@@ -237,4 +237,48 @@ test( 'honest about built-in texts; a new page has no title; a new rule looks at
 	await expect( page.getByRole( 'textbox', { name: 'Page title' } ) ).toHaveAttribute( 'placeholder', 'New page' );
 } );
 
+test( 'a menu longer than the page scrolls alone, and a choice never moves the page', async () => {
+	const longMenu = () => page.evaluate( () => {
+		const menu = document.getElementById( 'adminmenu' );
+		for ( let i = 0; menu.offsetHeight < 1500; i++ ) {
+			const item = menu.querySelector( 'li.menu-top' ).cloneNode( true );
+			item.id = 'long-menu-' + i;
+			menu.append( item );
+		}
+		// WordPress measures its menu again.
+		window.dispatchEvent( new Event( 'resize' ) );
+	} );
+	const place = () => page.evaluate( () => {
+		const box = document.getElementById( 'wpbody' ).getBoundingClientRect();
+		return { top: Math.round( box.top ), bottom: Math.round( box.bottom ), window: window.innerHeight };
+	} );
+	const down = async () => {
+		await expect.poll( () => page.evaluate( () => {
+			window.scrollTo( 0, 1e6 );
+			return window.scrollY;
+		} ) ).toBeGreaterThan( 300 );
+	};
+	const size = page.viewportSize();
+	await page.setViewportSize( { width: 1280, height: 800 } );
+	await go( 'openforms&form=' + form );
+	await longMenu();
+	const before = await place();
+	await down();
+	expect( await place(), 'the editor stays where it was' ).toEqual( before );
+	await page.evaluate( () => window.scrollTo( 0, 0 ) );
+	await page.getByRole( 'tab', { name: 'Look' } ).click();
+	const choice = page.locator( '.of-choice label:visible' ).last();
+	await choice.scrollIntoViewIfNeeded();
+	const y = await page.evaluate( () => window.scrollY );
+	await choice.click();
+	expect( await page.evaluate( () => window.scrollY ) ).toBe( y );
+	// Higher than the window, lower than the menu: its end is reached and stays.
+	await go( 'openforms-settings' );
+	await longMenu();
+	await down();
+	await expect.poll( async () => { const at = await place(); return at.bottom - at.window; } ).toBe( 0 );
+	await page.setViewportSize( size );
+	await go( 'openforms&form=' + form );
+} );
+
 quiet();

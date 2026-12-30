@@ -1,6 +1,7 @@
 /* Build tab: palette, form, settings of the selected field. */
 .of-build { display: grid; grid-template-columns: 232px minmax(0, 1fr) 320px; height: 100%; min-height: 0; }
 .of-build__switch { display: none; }
+.of-palette, .of-inspector, .of-canvas { position: relative; }
 .of-palette, .of-inspector { min-height: 0; overflow: auto; padding: 16px 14px 60px; background: var(--paper); }
 .of-palette { border-inline-end: 1px solid var(--line); }
 .of-inspector { border-inline-start: 1px solid var(--line); padding-inline: 18px; }

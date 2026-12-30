@@ -2,6 +2,7 @@ import { h, Fragment, createRoot } from './wp';
 import { boot } from './api';
 import { Toasts } from './ui';
 import { keepFocus } from './ui/focus';
+import { stay } from './ui/stay';
 import { Forms } from './pages/forms';
 import { Entries } from './pages/entries';
 import { Entry } from './pages/entry';
@@ -34,5 +35,6 @@ function App() {
 const root = document.getElementById( 'openforms-app' );
 if ( root ) {
 	keepFocus( root );
+	stay();
 	createRoot( root ).render( <Fragment><App /><Toasts /></Fragment> );
 }

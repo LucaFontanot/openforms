@@ -21,6 +21,11 @@ body.openforms-screen { background: #fff6e3; }
 [dir="rtl"] .openforms-screen #wpcontent, .rtl.openforms-screen #wpcontent { padding-right: 0; }
 .openforms-screen #wpbody-content { padding-bottom: 0; }
 .openforms-screen #wpfooter { display: none; }
+/* WordPress makes the page as long as its menu. Ours is as long as its content and stays in sight while the menu scrolls (ui/stay.js). */
+@media (min-width: 783px) {
+	.openforms-screen #wpbody { display: flow-root; position: sticky; top: min(32px, calc(100vh - var(--of-high, 0px))); }
+	.openforms-screen #wpcontent::after { content: ""; display: block; clear: both; }
+}
 .openforms-screen #wpbody-content > .notice, .openforms-screen #wpbody-content > .updated, .openforms-screen #wpbody-content > .error { margin: 16px 40px 0; }
 
 .of-app {
@@ -147,6 +152,8 @@ body.openforms-screen { background: #fff6e3; }
 .of-choice { min-width: 0; margin: 0; padding: 0; border: 0; }
 .of-choice legend { margin-bottom: 7px; }
 .of-choice > div { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px; border-radius: 9px; background: var(--tint); }
+/* The input is invisible but keeps the focus: without "relative" the browser would scroll the page to reach it. */
+.of-choice, .of-choice label { position: relative; }
 .of-choice label { display: flex; gap: 7px; align-items: center; justify-content: center; min-height: 34px; padding: 4px 13px; border-radius: 7px; font-weight: 550; cursor: pointer; }
 .of-app .of-choice input { position: absolute; opacity: 0; width: 1px; height: 1px; min-width: 0; margin: 0; }
 .of-choice label:hover { background: rgb(255 255 255 / .55); }
