@@ -107,6 +107,8 @@ test( '20: who only reads entries sees form names and no closed doors', async ( 
 	}
 } );
 test( '32: lists are cards on a phone', async () => {
+	// A new site has no mail: the list needs one of its own.
+	const mail = Number( wp( `$GLOBALS['wpdb']->insert( $GLOBALS['wpdb']->prefix . 'opf_mail', array( 'recipient' => 'a@example.com', 'subject' => 'Cards', 'body_html' => '', 'body_text' => 'x', 'headers' => '[]', 'status' => 'sent', 'last_error' => '', 'created_at' => gmdate( 'Y-m-d H:i:s' ) ) ); echo $GLOBALS['wpdb']->insert_id;` ) );
 	await page.setViewportSize( { width: 390, height: 844 } );
 	for ( const [ where, list ] of [ [ 'openforms', 'forms' ], [ 'openforms-entries', 'entries' ], [ 'openforms-mail', 'mail' ] ] ) {
 		await go( where );
@@ -118,6 +120,7 @@ test( '32: lists are cards on a phone', async () => {
 			await page.screenshot( { path: path.join( SHOTS, `390-cards-${ list }.png` ), fullPage: true } );
 		}
 	}
+	wp( `$GLOBALS['wpdb']->delete( $GLOBALS['wpdb']->prefix . 'opf_mail', array( 'id' => ${ mail } ) );` );
 	await page.setViewportSize( { width: 1280, height: 800 } );
 	await go( 'openforms' );
 	await mine();
