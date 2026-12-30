@@ -1,0 +1,205 @@
+<?php
+/**
+ * The administration screens.
+ *
+ * @package OpenForms
+ */
+
+namespace OpenForms;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Menu, root element and data of the panel. The screens themselves are built in the browser.
+ */
+class Admin {
+
+	/** Hook suffixes of the plugin's screens. */
+	private static $hooks = array();
+
+	/** Add hooks. */
+	public static function init() {
+		add_action( 'admin_menu', array( self::class, 'menu' ) );
+		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
+		add_filter( 'admin_body_class', array( self::class, 'body_class' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( OPENFORMS_FILE ), array( self::class, 'links' ) );
+	}
+
+	/** "Forms" beside the plugin in the list of plugins. */
+	public static function links( $links ) {
+		if ( current_user_can( 'opf_manage_forms' ) || current_user_can( 'opf_translate_forms' ) ) {
+			array_unshift( $links, sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=openforms' ) ), esc_html__( 'Forms', 'openforms' ) ) );
+		}
+		return $links;
+	}
+
+	/** Slug => title and capability of each screen. */
+	private static function screens() {
+		return array(
+			// Someone who may only translate gets this screen too, as a list of forms to translate.
+			'openforms'          => array( __( 'Forms', 'openforms' ), current_user_can( 'opf_manage_forms' ) ? 'opf_manage_forms' : 'opf_translate_forms' ),
+			'openforms-entries'  => array( __( 'Entries', 'openforms' ), 'opf_read_entries' ),
+			'openforms-mail'     => array( __( 'Mail log', 'openforms' ), 'opf_manage_settings' ),
+			'openforms-settings' => array( __( 'Settings', 'openforms' ), 'opf_manage_settings' ),
+		);
+	}
+
+	/** Register the menu, with the number of entries waiting in quarantine. */
+	public static function menu() {
+		$bubble = self::bubble();
+		// Someone who may only read entries gets the menu opening on them.
+		$first = current_user_can( 'opf_manage_forms' ) || current_user_can( 'opf_translate_forms' ) ? 'openforms' : ( current_user_can( 'opf_read_entries' ) ? 'openforms-entries' : 'openforms-settings' );
+		$all   = self::screens();
+
+		add_menu_page( 'OpenForms', 'OpenForms' . $bubble, $all[ $first ][1], $first, array( self::class, 'page' ), self::icon(), 58 );
+		foreach ( $all as $slug => $screen ) {
+			$label         = 'openforms-entries' === $slug ? $screen[0] . $bubble : $screen[0];
+			self::$hooks[] = add_submenu_page( $first, $screen[0], $label, $screen[1], $slug, array( self::class, 'page' ) );
+		}
+		self::$hooks = array_filter( self::$hooks );
+	}
+
+	private static function bubble() {
+		if ( ! current_user_can( 'opf_read_entries' ) || ! class_exists( __NAMESPACE__ . '\\Entries' ) ) {
+			return '';
+		}
+		$counts = Entries::counts();
+		$n      = isset( $counts['quarantine'] ) ? (int) $counts['quarantine'] : 0;
+		if ( ! $n ) {
+			return '';
+		}
+		/* translators: %s: number of entries waiting in quarantine. */
+		$label = sprintf( _n( '%s entry in quarantine', '%s entries in quarantine', $n, 'openforms' ), number_format_i18n( $n ) );
+		return sprintf( ' <span class="awaiting-mod"><span aria-hidden="true">%1$s</span><span class="screen-reader-text">%2$s</span></span>', esc_html( number_format_i18n( $n ) ), esc_html( $label ) );
+	}
+
+	private static function icon() {
+		// The colour is replaced by the admin's own, as for every menu icon.
+		return 'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="black" d="M4 1h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm1 4v2h10V5zm0 4v2h10V9zm0 4v2h6v-2z"/></svg>' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- the format WordPress asks for.
+	}
+
+	private static function current() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only says which screen is open.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		return array_key_exists( $page, self::screens() ) ? $page : '';
+	}
+
+	/** Class on the body of the plugin's screens only. */
+	public static function body_class( $classes ) {
+		return self::current() ? $classes . ' openforms-screen ' : $classes;
+	}
+
+	/** The element the interface is drawn into. */
+	public static function page() {
+		printf(
+			'<div id="openforms-app" class="of-app"><noscript><p>%s</p></noscript></div>',
+			esc_html__( 'OpenForms needs JavaScript on this screen. Your forms keep working for visitors without it.', 'openforms' )
+		);
+	}
+
+	/** Script, style and data, on the plugin's screens only. */
+	public static function assets( $hook ) {
+		if ( ! in_array( $hook, self::$hooks, true ) ) {
+			return;
+		}
+		$base = OPENFORMS_URL . 'assets/admin/';
+		$dir  = OPENFORMS_PATH . 'assets/admin/';
+		$ver  = static function ( $file ) use ( $dir ) {
+			return file_exists( $dir . $file ) ? (string) filemtime( $dir . $file ) : '1';
+		};
+		wp_enqueue_style( 'openforms-admin', $base . 'style.css', array(), $ver( 'style.css' ) );
+		wp_enqueue_script( 'openforms-admin', $base . 'app.js', array( 'wp-element', 'wp-i18n', 'wp-api-fetch', 'wp-a11y' ), $ver( 'app.js' ), true );
+		wp_set_script_translations( 'openforms-admin', 'openforms', OPENFORMS_PATH . 'languages' );
+		wp_add_inline_script( 'openforms-admin', 'window.openformsAdmin = ' . wp_json_encode( self::data(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+	}
+
+	/** What the interface knows before it asks the server anything. */
+	public static function data() {
+		$user = wp_get_current_user();
+		$caps = array();
+		foreach ( array( 'manage_forms' => 'opf_manage_forms', 'read_entries' => 'opf_read_entries', 'manage_settings' => 'opf_manage_settings', 'translate_forms' => 'opf_translate_forms' ) as $name => $cap ) {
+			$caps[ $name ] = current_user_can( $cap );
+		}
+		// For the button that makes a draft page with a form in it.
+		$caps['edit_pages'] = current_user_can( 'edit_pages' );
+		$pages = array();
+		foreach ( get_pages( array( 'number' => 300 ) ) as $page ) {
+			$pages[] = array(
+				'id'    => $page->ID,
+				'title' => wp_specialchars_decode( '' !== $page->post_title ? $page->post_title : '#' . $page->ID ),
+			);
+		}
+		return array(
+			'page'          => self::current(),
+			'version'       => defined( 'OPENFORMS_VERSION' ) ? OPENFORMS_VERSION : '',
+			'rest'          => esc_url_raw( rest_url() ),
+			'nonce'         => wp_create_nonce( 'wp_rest' ),
+			'user'          => array(
+				'id'    => $user->ID,
+				'name'  => $user->display_name,
+				'email' => $user->user_email,
+			),
+			'can'           => $caps,
+			// The design of the whole site, under the live preview of a form's own.
+			'design'        => (object) ( class_exists( __NAMESPACE__ . '\\Settings' ) ? Settings::get()['design'] : array() ),
+			'languages'     => (object) ( class_exists( __NAMESPACE__ . '\\Languages' ) ? Languages::site() : array() ),
+			'site_language' => get_locale(),
+			// Where the plugin's own texts are not in English.
+			'built_in'      => class_exists( __NAMESPACE__ . '\\Languages' ) ? Languages::built_in() : array(),
+			'field_types'   => self::field_types(),
+			'templates'     => self::templates(),
+			'pages'         => $pages,
+			'preview'       => add_query_arg( '_wpnonce', wp_create_nonce( 'opf_preview' ), home_url( '/' ) ),
+			'export'        => add_query_arg(
+				array(
+					'action'   => 'opf_export',
+					'_wpnonce' => wp_create_nonce( 'opf_export' ),
+				),
+				admin_url( 'admin-post.php' )
+			),
+			'urls'          => array(
+				'admin' => admin_url(),
+				'home'  => home_url( '/' ),
+			),
+			'locale'        => get_user_locale(),
+			'first_day'     => (int) get_option( 'start_of_week' ),
+		);
+	}
+
+	private static function field_types() {
+		$out = array();
+		if ( ! class_exists( __NAMESPACE__ . '\\Fields' ) ) {
+			return $out;
+		}
+		foreach ( Fields::all() as $field ) {
+			$out[] = array(
+				'type'        => $field->type(),
+				'name'        => $field->name(),
+				'group'       => $field->group(),
+				'icon'        => $field->icon(),
+				'is_input'    => $field->is_input(),
+				'is_group'    => $field->is_group(),
+				'has_options' => $field->has_options(),
+				'parts'       => (object) $field->parts(),
+				'settings'    => array_values( $field->settings() ),
+				'defaults'    => (object) $field->defaults(),
+				'prefill'     => $field->prefillable(),
+				'errors'      => (object) $field->error_codes(),
+			);
+		}
+		return $out;
+	}
+
+	/** Ready forms: only what the chooser shows, the server builds the document. */
+	private static function templates() {
+		$out = array();
+		foreach ( class_exists( __NAMESPACE__ . '\\Forms' ) ? Forms::templates() : array() as $id => $template ) {
+			$out[] = array(
+				'id'          => (string) $id,
+				'name'        => $template['name'],
+				'description' => isset( $template['description'] ) ? $template['description'] : '',
+			);
+		}
+		return $out;
+	}
+}

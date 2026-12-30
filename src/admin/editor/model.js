@@ -1,0 +1,151 @@
+// The form document in the browser: identifiers, fields, translatable texts, rules.
+import { __, sprintf, useState, useRef, useCallback, useMemo } from '../wp';
+import { boot } from '../api';
+
+export const uid = ( prefix ) => prefix + Array.from( window.crypto.getRandomValues( new Uint8Array( 3 ) ), ( b ) => b.toString( 16 ).padStart( 2, '0' ) ).join( '' );
+
+export const fieldType = ( type ) => boot().field_types.find( ( t ) => t.type === type ) || { type, name: type, group: 'data', icon: 'forms', is_input: true, parts: {}, settings: [], defaults: {} };
+
+const slug = ( text ) => String( text ).normalize( 'NFKD' ).replace( /[̀-ͯ]/g, '' ).toLowerCase().replace( /[^a-z0-9]+/g, '_' ).replace( /^[^a-z]+|_+$/g, '' ).slice( 0, 36 );
+
+// A type whose plugin is switched off: kept as it is, and only removed on purpose.
+export const isUnknown = ( field ) => ! boot().field_types.some( ( t ) => t.type === field.type );
+
+export function uniqueKey( fields, wanted, fallback, ownId ) {
+	const base = slug( wanted ) || slug( fallback ) || 'field';
+	const taken = new Set( fields.filter( ( f ) => f.id !== ownId ).map( ( f ) => f.key ) );
+	let key = base;
+	for ( let n = 2; taken.has( key ); n++ ) {
+		key = base + '_' + n;
+	}
+	return key;
+}
+
+export const validKey = ( fields, key, ownId ) => /^[a-z][a-z0-9_]{0,39}$/.test( key ) && ! fields.some( ( f ) => f.id !== ownId && f.key === key );
+
+export function newField( fields, type ) {
+	const t = fieldType( type );
+	let id = uid( 'f' );
+	while ( fields.some( ( f ) => f.id === id ) ) {
+		id = uid( 'f' );
+	}
+	const field = {
+		...JSON.parse( JSON.stringify( t.defaults || {} ) ),
+		id,
+		key: uniqueKey( fields, type, 'field' ),
+		type,
+		// Visitors would read the title of a page or a section: none unless the owner writes one.
+		label: type === 'page' || type === 'section' ? '' : consent( type ) || t.name,
+		help: '',
+		placeholder: '',
+		default: '',
+		// Consent is asked for unless the owner says otherwise.
+		required: type === 'privacy' || type === 'terms' || !! ( t.defaults || {} ).required,
+		width: 'full',
+		label_position: '',
+		class: '',
+		sensitive: type === 'password',
+		errors: { required: '' },
+		logic: [],
+	};
+	if ( t.has_options && ! ( field.options && field.options.length ) ) {
+		field.options = [ 1, 2 ].map( ( n ) => ( { value: 'option_' + n, label: sprintf( __( 'Option %d', 'openforms' ), n ), when: null } ) );
+	}
+	return field;
+}
+
+export const moveItem = ( list, from, to ) => {
+	const next = list.slice();
+	next.splice( to, 0, next.splice( from, 1 )[ 0 ] );
+	return next;
+};
+
+export const WIDTHS = [ 'quarter', 'third', 'half', 'two-thirds', 'full' ];
+
+// Consent labels carry links written as [text](target); only the text names the field.
+export const plain = ( text ) => String( text || '' ).replace( /\[([^\]]*)\]\([^)]*\)/g, '$1' );
+
+// The words of an HTML text, read by a parser that runs and loads nothing.
+export const htmlText = ( html ) => new window.DOMParser().parseFromString( String( html || '' ), 'text/html' ).body.textContent || '';
+
+// A consent text carries its links as [words](target): only the words are read here.
+export const linkWords = ( text ) => String( text || '' ).replace( /\[([^\[\]]+)\]\([^\s()]+\)/g, '$1' );
+// The sentence a new consent box starts with, the same the server falls back to.
+const consent = ( type ) => ( { privacy: __( 'I have read the [privacy policy](privacy).', 'openforms' ), terms: __( 'I accept the [terms](terms).', 'openforms' ) }[ type ] );
+export const fieldLabel = ( f ) => ( f && ( plain( linkWords( f.label ) ) || fieldType( f.type ).name + ' (' + f.key + ')' ) ) || '';
+
+/* Translatable texts, as path => text, with what each one is. */
+
+export function texts( doc ) {
+	const out = [];
+	const add = ( path, text, group, what ) => {
+		// As the server counts: anything written, spaces included.
+		if ( typeof text === 'string' && text !== '' ) {
+			out.push( { path, text, group, what } );
+		}
+	};
+	const s = doc.settings || {};
+	const general = __( 'General', 'openforms' );
+	add( 'title', doc.title, general, __( 'Form title', 'openforms' ) );
+	add( 'settings.submit', s.submit, general, __( 'Send button', 'openforms' ) );
+	add( 'settings.next', s.next, general, __( 'Next button', 'openforms' ) );
+	add( 'settings.back', s.back, general, __( 'Back button', 'openforms' ) );
+	add( 'settings.limit.message', s.limit && s.limit.message, general, __( 'Message when the form is closed', 'openforms' ) );
+	const names = { label: __( 'Label', 'openforms' ), help: __( 'Help text', 'openforms' ), placeholder: __( 'Placeholder', 'openforms' ), content: __( 'Content', 'openforms' ) };
+	( doc.fields || [] ).forEach( ( f ) => {
+		const group = fieldLabel( f );
+		Object.keys( names ).forEach( ( k ) => add( `field.${ f.key }.${ k }`, f[ k ], group, names[ k ] ) );
+		// Text settings declared by the field type are translatable too.
+		( fieldType( f.type ).settings || [] ).forEach( ( set ) => {
+			if ( ( set.type === 'text' || set.type === 'textarea' ) && set.translate && ! names[ set.key ] ) {
+				add( `field.${ f.key }.${ set.key }`, f[ set.key ], group, set.label );
+			}
+		} );
+		( f.options || [] ).forEach( ( o ) => add( `field.${ f.key }.option.${ o.value }`, o.label, group, __( 'Choice', 'openforms' ) ) );
+		Object.entries( f.errors || {} ).forEach( ( [ code, text ] ) => add( `field.${ f.key }.error.${ code }`, text, group, __( 'Error message', 'openforms' ) ) );
+	} );
+	( doc.notifications || [] ).forEach( ( n ) => {
+		const group = sprintf( __( 'E-mail: %s', 'openforms' ), n.name || n.id );
+		add( `notification.${ n.id }.subject`, n.subject, group, __( 'Subject', 'openforms' ) );
+		add( `notification.${ n.id }.message`, n.message, group, __( 'Message', 'openforms' ) );
+	} );
+	( doc.confirmations || [] ).forEach( ( c, i ) => c.type === 'message' && add( `confirmation.${ c.id }.message`, c.message, sprintf( __( 'Confirmation %d', 'openforms' ), i + 1 ), __( 'Message', 'openforms' ) ) );
+	return out;
+}
+
+export const missing = ( doc, lang ) => texts( doc ).filter( ( t ) => ! ( ( doc.translations || {} )[ lang ] || {} )[ t.path ] );
+
+/* Undo and redo. Typing in one place counts as one step. */
+
+export function useHistory( initial ) {
+	const [ state, setState ] = useState( { past: [], now: initial, future: [] } );
+	const last = useRef( { tag: null, at: 0 } );
+	const change = useCallback( ( next, tag ) => {
+		const at = Date.now();
+		const merge = tag && last.current.tag === tag && at - last.current.at < 1200;
+		last.current = { tag, at };
+		setState( ( s ) => {
+			const value = typeof next === 'function' ? next( s.now ) : next;
+			if ( value === s.now ) {
+				return s;
+			}
+			return { past: merge ? s.past : [ ...s.past.slice( -99 ), s.now ], now: value, future: [] };
+		} );
+	}, [] );
+	return useMemo( () => ( {
+		doc: state.now,
+		change,
+		canUndo: state.past.length > 0,
+		canRedo: state.future.length > 0,
+		undo: () => {
+			last.current = { tag: null, at: 0 };
+			setState( ( s ) => ( s.past.length ? { past: s.past.slice( 0, -1 ), now: s.past[ s.past.length - 1 ], future: [ s.now, ...s.future ] } : s ) );
+		},
+		redo: () => {
+			last.current = { tag: null, at: 0 };
+			setState( ( s ) => ( s.future.length ? { past: [ ...s.past, s.now ], now: s.future[ 0 ], future: s.future.slice( 1 ) } : s ) );
+		},
+		// What the server cleaned after a save takes the place of the current step.
+		replace: ( value ) => setState( ( s ) => ( { ...s, now: value } ) ),
+	} ), [ state, change ] );
+}

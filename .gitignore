@@ -1,0 +1,14 @@
+node_modules
+test-results
+playwright-report
+assets/public/*.min.js
+assets/public/*.min.css
+dist
+build
+research
+*.log
+.env
+.DS_Store
+.idea
+.vscode
+docs/superpowers

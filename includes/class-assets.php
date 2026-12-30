@@ -1,0 +1,140 @@
+<?php
+/**
+ * Scripts and styles of the public forms: only where a form is printed.
+ *
+ * @package OpenForms
+ */
+
+namespace OpenForms;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Registers the files and queues what a form needs.
+ */
+class Assets {
+
+	/** Scripts a field type can ask for. */
+	const MODULES = array( 'address', 'phone', 'mask', 'extras', 'prefill', 'counter' );
+
+	/** Add hooks. */
+	public static function init() {
+		add_action( 'init', array( __CLASS__, 'register' ), 5 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'early' ) );
+		add_action( 'wp_footer', array( Renderer::class, 'footer' ), 5 );
+		add_filter( 'template_include', array( Renderer::class, 'at_template' ), PHP_INT_MAX );
+		add_action( 'wp_head', array( Renderer::class, 'after_head' ), PHP_INT_MAX );
+		add_filter( 'the_content', array( Renderer::class, 'content_run' ), 0 );
+		add_filter( 'the_content', array( Renderer::class, 'content_ran' ), PHP_INT_MAX );
+	}
+
+	/** Register the files. */
+	public static function register() {
+		if ( is_readable( OPENFORMS_PATH . 'assets/public/form.css' ) ) {
+			wp_register_style( 'openforms', self::url( 'form', 'css' ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
+		}
+		foreach ( array_merge( array( 'form' ), self::MODULES ) as $name ) {
+			$url = self::url( $name );
+			if ( $url ) {
+				wp_register_script( 'openforms-' . $name, $url, array(), null, array( 'strategy' => 'defer', 'in_footer' => true ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion, WordPress.Arrays.ArrayDeclarationSpacing
+			}
+		}
+	}
+
+	/**
+	 * Address of a public file with its version: the small one when it is up to date.
+	 *
+	 * @param string $name File name without extension.
+	 * @param string $kind js or css.
+	 * @return string Empty when there is no such file.
+	 */
+	public static function url( $name, $kind = 'js' ) {
+		$file = 'assets/public/' . $name . '.' . $kind;
+		$path = OPENFORMS_PATH . $file;
+		if ( ! is_readable( $path ) ) {
+			return '';
+		}
+		$small = 'assets/public/' . $name . '.min.' . $kind;
+		if ( ! ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) && is_readable( OPENFORMS_PATH . $small ) && filemtime( OPENFORMS_PATH . $small ) >= filemtime( $path ) ) {
+			$file = $small;
+			$path = OPENFORMS_PATH . $small;
+		}
+		return add_query_arg( 'ver', OPENFORMS_VERSION . '.' . filemtime( $path ), OPENFORMS_URL . $file );
+	}
+
+	/** In the head already when the page itself holds a form, so that nothing jumps. */
+	public static function early() {
+		$post = is_singular() ? get_post() : null;
+		if ( $post && ( false !== strpos( $post->post_content, '<!-- wp:openforms/' ) || false !== strpos( $post->post_content, '[openforms' ) ) ) {
+			self::style();
+		}
+	}
+
+	/**
+	 * Queue what these fields need.
+	 *
+	 * @param array $fields Fields of a form.
+	 */
+	public static function need( array $fields ) {
+		self::style();
+		wp_enqueue_script( 'openforms-form' );
+		foreach ( $fields as $field ) {
+			$type = Fields::get( $field['type'] );
+			foreach ( $type ? $type->scripts( $field ) : array() as $name ) {
+				self::enqueue( $name );
+			}
+			if ( ! empty( $field['prefill'] ) ) {
+				wp_enqueue_script( 'openforms-prefill' );
+			}
+			if ( $type && self::counted( $type, $field ) ) {
+				wp_enqueue_script( 'openforms-counter' );
+			}
+		}
+	}
+
+	/** A script of ours by name, or one of another plugin by handle or address. */
+	private static function enqueue( $name ) {
+		if ( ! is_string( $name ) || '' === $name ) {
+			return;
+		}
+		if ( wp_script_is( 'openforms-' . $name, 'registered' ) ) {
+			wp_enqueue_script( 'openforms-' . $name );
+		} elseif ( wp_script_is( $name, 'registered' ) ) {
+			wp_enqueue_script( $name );
+		} elseif ( preg_match( '#^(https?:)?//#', $name ) ) {
+			// The address carries its own version, if it has one.
+			wp_enqueue_script( 'openforms-ext-' . md5( $name ), $name, array( 'openforms-form' ), null, true ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
+		}
+	}
+
+	/**
+	 * Whether a field shows how many characters are left.
+	 *
+	 * @param Fields\Field $type  Type.
+	 * @param array        $field Field.
+	 */
+	public static function counted( $type, array $field ) {
+		return in_array( $field['type'], array( 'text', 'textarea', 'richtext' ), true ) && $type->number_setting( $field, 'maxlength', 0 ) > 0;
+	}
+
+	/**
+	 * With the style sheet switched off, the one rule that is behaviour: printed once.
+	 *
+	 * @return string
+	 */
+	public static function inline() {
+		// With every form, not once: the one that had it may be thrown away.
+		if ( Settings::get( 'css' ) ) {
+			return '';
+		}
+		// The second rule keeps the trap out of sight where a content security policy drops style attributes.
+		return '<style>.opf [hidden],.opf[hidden],.opf-form>.opf-nojs{display:none!important}.opf-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>';
+	}
+
+	/** Queue the style sheet, unless it is switched off. */
+	public static function style() {
+		if ( Settings::get( 'css' ) ) {
+			wp_enqueue_style( 'openforms' );
+		}
+	}
+}

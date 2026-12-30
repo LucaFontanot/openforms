@@ -1,0 +1,32 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "openforms/messages",
+	"title": "Form messages",
+	"category": "openforms",
+	"icon": "info-outline",
+	"description": "Errors and the confirmation.",
+	"textdomain": "openforms",
+	"attributes": {
+		"formId": {
+			"type": "number",
+			"default": 0
+		},
+		"design": {
+			"type": "object",
+			"default": {}
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "openforms-blocks",
+	"editorStyle": [
+		"openforms-blocks",
+		"openforms"
+	],
+	"usesContext": [
+		"openforms/formId",
+		"openforms/design"
+	]
+}

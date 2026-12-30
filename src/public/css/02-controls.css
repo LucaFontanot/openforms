@@ -1,0 +1,172 @@
+/* Controls. */
+
+:where(.opf input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="submit"], [type="button"]), .opf select, .opf textarea, .opf .opf-rich) {
+	display: block;
+	inline-size: 100%;
+	max-inline-size: 100%;
+	margin: 0;
+	padding: var(--opf-field-padding);
+	border: var(--opf-border-width) solid var(--opf-border);
+	border-radius: var(--opf-radius);
+	background-color: var(--opf-field-background);
+	color: inherit;
+	font: inherit;
+	line-height: 1.4;
+	min-block-size: 2.75em;
+}
+
+:where(.opf textarea) {
+	min-block-size: 7em;
+	resize: vertical;
+}
+
+:where(.opf input[type="date"], .opf input[type="time"]) {
+	appearance: none;
+	text-align: start;
+}
+
+:where(.opf select[multiple]) {
+	min-block-size: 8em;
+}
+
+:where(.opf option, .opf optgroup) {
+	background: Canvas;
+	color: CanvasText;
+}
+
+:where(.opf input::placeholder, .opf textarea::placeholder) {
+	color: inherit;
+	opacity: 0.65;
+}
+
+:where(.opf input:disabled, .opf select:disabled, .opf textarea:disabled) {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+:where(.opf input:focus-visible, .opf select:focus-visible, .opf textarea:focus-visible, .opf .opf-rich:focus-visible, .opf button:focus-visible, .opf a:focus-visible, .opf [tabindex]:focus-visible) {
+	outline: 2px solid var(--opf-accent);
+	outline-offset: 2px;
+}
+
+:where(.opf [aria-invalid="true"]) {
+	border-color: var(--opf-error);
+	box-shadow: 0 0 0 1px var(--opf-error);
+}
+
+:where(.opf input[type="checkbox"], .opf input[type="radio"]) {
+	inline-size: 1.15em;
+	block-size: 1.15em;
+	min-inline-size: 1.15em;
+	margin: 0.18em 0 0;
+	accent-color: var(--opf-accent);
+}
+
+/* A label around a box or a radio button is one row of the list. */
+:where(.opf label:has(> input[type="checkbox"]), .opf label:has(> input[type="radio"]), .opf .opf-choice) {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.6em;
+	margin: 0;
+	padding-block: 0.2em;
+	font-weight: 400;
+	min-block-size: 1.75em;
+}
+
+:where(.opf .opf-choices) {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15em;
+}
+
+:where(.opf .opf-inline) {
+	flex-flow: row wrap;
+	column-gap: 1.5em;
+}
+
+/* Composed fields: name, address, date range, confirmations. */
+
+:where(.opf .opf-parts) {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+	gap: calc(var(--opf-gap) * 0.6);
+}
+
+:where(.opf .opf-address > .opf-part-line1, .opf .opf-address > .opf-part-line2, .opf .opf-address > .opf-part-country) {
+	grid-column: 1 / -1;
+}
+
+:where(.opf .opf-parts > .opf-part) {
+	display: block;
+	min-inline-size: 0;
+}
+
+:where(.opf .opf-affixed) {
+	display: flex;
+	align-items: center;
+	gap: 0.6em;
+}
+
+:where(.opf .opf-affixed > input) {
+	flex: 1;
+	min-inline-size: 0;
+}
+
+:where(.opf .opf-part > label) {
+	display: block;
+	margin: 0 0 0.25em;
+	font-size: 0.875em;
+}
+
+:where(.opf .opf-part-confirm) {
+	display: block;
+	margin-block-start: calc(var(--opf-gap) * 0.6);
+}
+
+/* Label beside the control. */
+
+@container opf (min-width: 34rem) {
+	:where(.opf-l-side) {
+		display: grid;
+		grid-template-columns: minmax(7rem, 30%) minmax(0, 1fr);
+		column-gap: 1em;
+		align-items: start;
+	}
+
+	:where(.opf-l-side > .opf-label) {
+		grid-column: 1;
+		grid-row: 1 / span 3;
+		padding-block-start: 0.6em;
+	}
+
+	:where(.opf-l-side > *:not(.opf-label)) {
+		grid-column: 2;
+	}
+}
+
+/* Label inside the box. */
+
+:where(.opf-l-inside) {
+	position: relative;
+}
+
+.opf .opf-l-inside > .opf-label {
+	position: absolute;
+	inset-block-start: 0.45em;
+	inset-inline: 0.85em 2em;
+	margin: 0;
+	font-size: 0.75em;
+	line-height: 1.3;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	pointer-events: none;
+}
+
+.opf .opf-l-inside > input,
+.opf .opf-l-inside > select,
+.opf .opf-l-inside > textarea {
+	padding-block: 1.55em 0.35em;
+	min-block-size: 3.4em;
+}
+

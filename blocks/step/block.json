@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "openforms/step",
+	"title": "Form step",
+	"category": "openforms",
+	"icon": "editor-ol",
+	"description": "One page of a form.",
+	"textdomain": "openforms",
+	"attributes": {
+		"formId": {
+			"type": "number",
+			"default": 0
+		},
+		"design": {
+			"type": "object",
+			"default": {}
+		},
+		"fieldId": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "openforms-blocks",
+	"editorStyle": [
+		"openforms-blocks",
+		"openforms"
+	],
+	"usesContext": [
+		"openforms/formId",
+		"openforms/design"
+	]
+}

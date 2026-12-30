@@ -1,0 +1,119 @@
+/*
+ * OpenForms. Base rules use :where() so any rule of the theme wins.
+ * What the owner chooses (presets, opf-d-* classes) has normal weight.
+ */
+
+:where(.opf) {
+	--opf-gap: 1.25rem;
+	--opf-radius: 0.375rem;
+	--opf-border-width: 1px;
+	--opf-border: color-mix(in srgb, currentColor 52%, transparent);
+	--opf-field-background: transparent;
+	--opf-field-padding: 0.6em 0.75em;
+	--opf-error: color-mix(in srgb, #d5281b 50%, currentColor);
+	--opf-soft: color-mix(in srgb, currentColor 7%, transparent);
+	--opf-accent: var(--wp--preset--color--accent, currentColor);
+	box-sizing: border-box;
+	container: opf / inline-size;
+	inline-size: 100%;
+	line-height: 1.5;
+	text-align: start;
+}
+
+:where(.opf *, .opf *::before, .opf *::after) {
+	box-sizing: border-box;
+}
+
+/* Hiding is behaviour, not looks: no theme may bring a hidden part back. */
+.opf [hidden],
+.opf[hidden] {
+	display: none !important;
+}
+
+:where(.opf-form, .opf-pages, .opf-page, .opf-section) {
+	margin: 0;
+}
+
+:where(.opf-form, .opf-fields) {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	gap: var(--opf-gap);
+	align-items: start;
+}
+
+:where(.opf-form > *, .opf-fields > *) {
+	grid-column: 1 / -1;
+	min-inline-size: 0;
+}
+
+/* The theme's flow spacing would add to the grid gap. */
+.opf .opf-form > *,
+.opf .opf-fields > * {
+	margin-block: 0;
+}
+
+:where(.opf-piece) {
+	margin-block-end: var(--opf-gap, 1.25rem);
+}
+
+:where(.opf-w-half) { grid-column: span 6; }
+:where(.opf-w-third) { grid-column: span 4; }
+:where(.opf-w-two-thirds) { grid-column: span 8; }
+:where(.opf-w-quarter) { grid-column: span 3; }
+
+@container opf (max-width: 40rem) {
+	:where(.opf-w-quarter) { grid-column: span 6; }
+}
+
+@container opf (max-width: 30rem) {
+	:where(.opf-fields > .opf-field) { grid-column: 1 / -1; }
+}
+
+/* Labels, help, errors. */
+
+:where(.opf-field) {
+	min-inline-size: 0;
+}
+
+:where(.opf fieldset) {
+	border: 0;
+	margin: 0;
+	padding: 0;
+	min-inline-size: 0;
+}
+
+:where(.opf-label) {
+	display: block;
+	margin: 0 0 0.35em;
+	padding: 0;
+	font-weight: var(--opf-label-weight, 600);
+}
+
+:where(.opf-required) {
+	color: var(--opf-error);
+}
+
+:where(.opf-help, .opf-error) {
+	display: block;
+	margin: 0.35em 0 0;
+	font-size: 0.875em;
+}
+
+:where(.opf-help) {
+	opacity: 0.85;
+}
+
+:where(.opf-error) {
+	color: var(--opf-error);
+	font-weight: 600;
+}
+
+:where(.opf-error)::before {
+	content: "\26A0\FE0E";
+	margin-inline-end: 0.4em;
+}
+
+/* Said only where the browser dropped the form element: see the renderer. */
+.opf-form > .opf-nojs {
+	display: none;
+}

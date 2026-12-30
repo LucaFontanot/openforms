@@ -1,0 +1,353 @@
+<?php
+/**
+ * What the script of a form needs to know, and nothing more.
+ *
+ * @package OpenForms
+ */
+
+namespace OpenForms;
+
+use OpenForms\Fields\Date;
+use OpenForms\Fields\Number;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Printed in the page, so it never holds e-mails to the owner, recipients or anything
+ * about the anti-bot.
+ */
+class Page_Data {
+
+	/**
+	 * Data of one copy of a form.
+	 *
+	 * @param array $form As built by the renderer.
+	 * @param bool  $done The form was sent and only its confirmation shows.
+	 * @return array
+	 */
+	public static function build( array $form, $done = false ) {
+		$doc  = $form['doc'];
+		$data = array(
+			'id'   => $form['id'],
+			'rest' => rest_url( 'openforms/v1/' ),
+			'lang' => $form['lang'],
+		);
+		if ( $done ) {
+			return $data + array(
+				'done'  => true,
+				'texts' => array( 'ui' => self::ui() ),
+			);
+		}
+
+		$logic   = array();
+		$options = array();
+		$fields  = array();
+		$texts   = array();
+		$moving  = false;
+		$counted = false;
+		$parents = Logic::parents( $doc['fields'] );
+		foreach ( $doc['fields'] as $i => $field ) {
+			$key = $field['key'];
+			if ( $field['logic'] ) {
+				$logic[ $key ] = $field['logic'];
+			}
+			foreach ( $field['options'] as $option ) {
+				if ( ! empty( $option['when'] ) ) {
+					// Every option is listed: those without a rule are always offered.
+					foreach ( $field['options'] as $one ) {
+						$options[ $key ][] = array( (string) $one['value'], $one['when'] );
+					}
+					break;
+				}
+			}
+			$item = array(
+				'key'      => $key,
+				'type'     => $field['type'],
+				'required' => (bool) $field['required'],
+				'page'     => '',
+				'section'  => '',
+			);
+			foreach ( $parents[ $i ] as $parent ) {
+				$item[ 'page' === $form['fields'][ $parent ]['type'] ? 'page' : 'section' ] = $parent;
+			}
+			$type = Fields::get( $field['type'] );
+			if ( $type && $type->prefillable() && ! $field['sensitive'] && ! empty( $field['prefill'] ) ) {
+				$item['prefill'] = $field['prefill'];
+			}
+			if ( $type && $type->is_input() ) {
+				$label = $form['fields'][ $key ]['label'];
+				$label = preg_replace( '/\[([^\[\]]+)\]\([^()\s]+\)/', '$1', '' !== $label ? $label : $type->name() );
+				list( $messages, $check ) = self::checks( $type, $field, $form['lang'] );
+				list( $messages, $check ) = self::moving( $field, $messages, $check );
+				$moving                   = $moving || isset( $check['relative'] );
+				$texts[ $key ]            = array( 'label' => $label ) + $messages;
+				$item                    += $check;
+				$counted                  = $counted || Assets::counted( $type, $field );
+			} elseif ( 'page' === $field['type'] || 'section' === $field['type'] ) {
+				$item['required'] = false;
+			}
+			$fields[] = $item;
+		}
+
+		$pages = array();
+		foreach ( $form['pages'] as $n => $page ) {
+			$pages[] = array(
+				'key'   => $page['key'],
+				'title' => Renderer::page_title( $page, $n + 1 ),
+			);
+		}
+
+		list( $decimal, $group ) = class_exists( Number::class ) ? Number::separators( $form['lang'] ) : array( '.', ',' );
+
+		$data += array(
+			'logic'   => (object) $logic,
+			'options' => (object) $options,
+			'fields'  => $fields,
+			'pages'   => $pages,
+			'texts'   => array(
+				'fields' => (object) $texts,
+				'ui'     => self::ui(),
+			),
+			'number'  => array( $decimal, $group ),
+			'mark'    => (bool) $doc['settings']['required_mark'],
+		);
+		if ( $counted ) {
+			$data['texts']['ui'] += array(
+				/* translators: %s: number of characters. */
+				'left' => __( 'Characters left: %s', 'openforms' ),
+				/* translators: %s: number of characters. */
+				'over' => __( 'Characters too many: %s', 'openforms' ),
+			);
+		}
+		if ( $moving ) {
+			// Whose day "today" is.
+			$data['zone'] = wp_timezone_string();
+			// And how this site writes a date, for the message that names the day.
+			$data['date'] = self::date_words();
+		}
+		if ( $form['preview'] ) {
+			// Only those who manage forms ever see a preview, so their own messages may travel with it.
+			$data['preview']       = true;
+			$data['confirmations'] = array();
+			foreach ( $doc['confirmations'] as $item ) {
+				$data['confirmations'][] = array(
+					'when' => $item['when'],
+					'html' => 'message' === $item['type'] ? wpautop( wp_kses_post( $item['message'] ) ) : '',
+				);
+			}
+		}
+		$challenge = Assets::url( 'challenge' );
+		if ( $challenge ) {
+			$data['challenge'] = $challenge;
+		}
+		return $data;
+	}
+
+	/**
+	 * The messages the server would give, and the limits they talk about. The type is asked with
+	 * values that are wrong on purpose, so both sides say the same words, the owner's included.
+	 */
+	private static function checks( $type, array $field, $lang ) {
+		$messages = array();
+		$check    = array();
+		$ctx      = array(
+			'lang'     => $lang,
+			'required' => true,
+			'options'  => null,
+			'values'   => array(),
+			'confirm'  => null,
+		);
+		$probe    = static function ( $value, array $with = array() ) use ( $type, $field, $ctx, &$messages ) {
+			try {
+				$found = $type->validate( $value, $field, $with + $ctx );
+			} catch ( \Throwable $e ) {
+				return;
+			}
+			foreach ( (array) $found as $code => $text ) {
+				$split = explode( ':', (string) $code, 2 );
+				$code  = isset( $split[1] ) ? $split[1] : $split[0];
+				if ( isset( $split[1] ) && 'required' === $code ) {
+					$messages['parts'][ $split[0] ] = $text;
+				}
+				if ( ! isset( $messages[ $code ] ) ) {
+					$messages[ $code ] = $text;
+				}
+			}
+		};
+
+		$probe( $type->parse( null, $field ) );
+		if ( 'address' === $field['type'] ) {
+			// With a country the other parts say what they miss.
+			$country = ! empty( $field['country'] ) ? $field['country'] : 'IT';
+			$probe( $type->parse( array( 'country' => $country ), $field ) );
+			// One where all four are required, unless the field has its own.
+			$probe( $type->parse( array( 'country' => 'US' ), $field ) );
+			$fixed = Fields\Address::fixed( $field );
+			if ( '' !== $fixed ) {
+				$check['needs'] = Countries::get( $fixed )['required'];
+			}
+		}
+
+		switch ( $field['type'] ) {
+			case 'email':
+				$probe( '!' );
+				$check['confirm'] = ! empty( $field['confirm'] );
+				$probe( 'a@example.com', array( 'confirm' => 'b@example.com' ) );
+				break;
+			case 'url':
+			case 'username':
+				$probe( '!' );
+				break;
+			case 'time':
+				$probe( '!' );
+				$check += array_filter(
+					array(
+						'min' => isset( $field['min'] ) ? (string) $field['min'] : '',
+						'max' => isset( $field['max'] ) ? (string) $field['max'] : '',
+					),
+					'strlen'
+				);
+				if ( isset( $check['min'] ) && '00:00' < $check['min'] ) {
+					$probe( '00:00' );
+				}
+				if ( isset( $check['max'] ) && '23:59' > $check['max'] ) {
+					$probe( '23:59' );
+				}
+				break;
+			case 'date':
+			case 'daterange':
+				$daterange = 'daterange' === $field['type'];
+				$wrap      = static function ( $date ) use ( $daterange ) {
+					return $daterange ? array(
+						'from' => $date,
+						'to'   => $date,
+					) : $date;
+				};
+				$probe( $wrap( '0001-01-01' ) );
+				$probe( $wrap( '9999-12-31' ) );
+				if ( $daterange ) {
+					$probe(
+						array(
+							'from' => '2000-01-02',
+							'to'   => '2000-01-01',
+						)
+					);
+				}
+				break;
+			case 'mask':
+				$check['mask'] = isset( $field['mask'] ) ? (string) $field['mask'] : '';
+				$probe( "\x01" );
+				break;
+			case 'number':
+			case 'currency':
+				// A setting that cannot be read, "1.000" say, is no limit here as on the server.
+				$check['decimals'] = $type->number_setting( $field, 'decimals', $type->defaults()['decimals'] );
+				$probe( '!x' );
+				$probe( '1.' . str_repeat( '1', $check['decimals'] + 1 ) );
+				foreach ( array(
+					'min' => -1,
+					'max' => 1,
+				) as $limit => $step ) {
+					$number = $type->number_setting( $field, $limit );
+					if ( null !== $number ) {
+						$check[ $limit ] = (string) $number;
+						$probe( (string) ( floor( $number ) + $step * 2 ) );
+					}
+				}
+				break;
+			case 'password':
+				$check['minlength'] = $type->number_setting( $field, 'minlength', 8 );
+				$check['confirm']   = ! empty( $field['confirm'] );
+				$probe( 'x', array( 'confirm' => 'x' ) );
+				$probe( str_repeat( 'x', max( 1, $check['minlength'] ) ), array( 'confirm' => '' ) );
+				break;
+			default:
+				foreach ( array( 'minlength', 'maxlength' ) as $limit ) {
+					$check[ $limit ] = $type->number_setting( $field, $limit, 0 );
+				}
+				if ( isset( $check['minlength'] ) && $check['minlength'] > 1 ) {
+					$probe( 'x' );
+				}
+				if ( isset( $check['maxlength'] ) && $check['maxlength'] < 20000 ) {
+					$probe( str_repeat( 'x', $check['maxlength'] + 1 ) );
+				}
+				$picks = wp_list_pluck( $field['options'], 'value' );
+				$least = $type->number_setting( $field, 'min_choices', 0 );
+				$most  = $type->number_setting( $field, 'max_choices', 0 );
+				if ( $least > 1 && $picks ) {
+					$check['min_choices'] = $least;
+					$probe( array_slice( $picks, 0, 1 ) );
+				}
+				if ( $most && count( $picks ) > $most ) {
+					$check['max_choices'] = $most;
+					$probe( $picks );
+				}
+		}
+		// The owner's texts of errors that no wrong value above brings out travel too.
+		$messages += array_intersect_key( (array) $field['errors'], $type->error_codes() );
+		return array( $messages, array_filter( $check ) );
+	}
+
+	/**
+	 * Limits such as "today" or "+30 days" are counted by the browser when the page is used, as a
+	 * cached page may be days old: the rule travels, and the date leaves the message.
+	 */
+	private static function moving( array $field, array $messages, array $check ) {
+		if ( ! class_exists( Date::class ) || ! in_array( $field['type'], array( 'date', 'daterange' ), true ) ) {
+			return array( $messages, $check );
+		}
+		foreach ( array( 'min', 'max' ) as $limit ) {
+			$rule = isset( $field[ $limit ] ) ? (string) $field[ $limit ] : '';
+			if ( '' === $rule || Date::is_date( $rule ) ) {
+				continue;
+			}
+			$check['relative'][ $limit ] = $rule;
+			if ( isset( $messages[ $limit ] ) ) {
+				$messages[ $limit ] = str_replace( Date::show( Date::resolve( $rule ) ), '{date}', $messages[ $limit ] );
+			}
+		}
+		return array( $messages, $check );
+	}
+
+	/** The date format of the site and the names it takes, in the language of the form. */
+	private static function date_words() {
+		global $wp_locale;
+		$format = (string) get_option( 'date_format', 'Y-m-d' );
+		$months = array();
+		$short  = array();
+		for ( $n = 1; $n <= 12; $n++ ) {
+			$name = $wp_locale->get_month( $n );
+			// Next to a day number some languages change the month's ending, as wp_date() does.
+			if ( preg_match( '/[dj]\.? F|F [dj]/', $format ) ) {
+				$name = substr( wp_maybe_decline_date( '15 ' . $name, 'j F' ), 3 );
+			}
+			$months[] = $name;
+			$short[]  = $wp_locale->get_month_abbrev( $wp_locale->get_month( $n ) );
+		}
+		$days       = array();
+		$days_short = array();
+		for ( $n = 0; $n <= 6; $n++ ) {
+			$days[]       = $wp_locale->get_weekday( $n );
+			$days_short[] = $wp_locale->get_weekday_abbrev( $wp_locale->get_weekday( $n ) );
+		}
+		return array( $format, $months, $short, $days, $days_short );
+	}
+
+	/** Words the script says by itself. */
+	private static function ui() {
+		return array(
+			'check'   => __( 'Please check the fields marked below.', 'openforms' ),
+			/* translators: 1: page number, 2: number of pages, 3: page title. */
+			'step'    => __( 'Step %1$s of %2$s: %3$s', 'openforms' ),
+			/* translators: 1: page number, 2: number of pages. */
+			'stepOf'  => __( 'Step %1$s of %2$s', 'openforms' ),
+			'sending' => __( 'Sending…', 'openforms' ),
+			'network' => __( 'Your message was not sent. Check the connection and try again: what you wrote is still here.', 'openforms' ),
+			'thanks'  => __( 'Thank you. Your message was sent.', 'openforms' ),
+			'copy'    => __( 'Send me a copy', 'openforms' ),
+			'preview' => __( 'This is a preview. Nothing you send is saved.', 'openforms' ),
+			'yes'     => __( 'Yes', 'openforms' ),
+			'fill'    => __( 'Fill in this field.', 'openforms' ),
+		);
+	}
+}

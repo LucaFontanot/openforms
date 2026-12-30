@@ -1,0 +1,6597 @@
+# Italian translation of OpenForms.
+#
+# Glossario. Una parola per cosa:
+#   form = modulo          field = campo            answer = risposta (il valore di un campo)
+#   entry, message = messaggio (quello che arriva da un modulo)
+#   e-mail = email         quarantine = quarantena  draft = bozza       publish = pubblicare
+#   consent = consenso     box = casella            choice, option = scelta
+#   rule = regola          step = passo             page = pagina       settings = impostazioni
+#   bin = cestino          block = blocco           integration = integrazione
+# Pannello: "tu". Visitatori: forme neutre ("Scegliere una voce"), senza "tu" né "Lei" dove si può.
+# Niente parole che obbligano a indovinare il genere.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: OpenForms\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/openforms\n"
+"POT-Creation-Date: 2026-12-30T16:03:34+00:00\n"
+"Language: it_IT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Plugin Name of the plugin
+#: openforms.php includes/class-abilities.php includes/class-settings.php
+msgid "OpenForms"
+msgstr "OpenForms"
+
+#. Description of the plugin
+#: openforms.php
+msgid ""
+"Free and open multilingual forms that work with and without JavaScript, with "
+"stored entries, e-mail, a local anti-bot and privacy tools."
+msgstr ""
+"Moduli multilingue gratuiti e liberi, che funzionano con e senza JavaScript, "
+"con messaggi salvati, email, un anti-bot locale e strumenti per la privacy."
+
+#. Author of the plugin
+#: openforms.php
+msgid "Luca Fontanot"
+msgstr "Luca Fontanot"
+
+#: includes/api/class-args.php
+msgid "An argument has the wrong type."
+msgstr "Un argomento è del tipo sbagliato."
+
+#: includes/api/class-entries.php includes/api/class-forms.php
+#: includes/api/class-spam.php
+msgid "This form is not published."
+msgstr "Questo modulo non è pubblicato."
+
+#: includes/api/class-entries.php
+msgid "This status cannot be set. Use new, read, archived, spam or trash."
+msgstr ""
+"Questo stato non si può impostare. Usa new, read, archived, spam o trash."
+
+#: includes/api/class-entries.php includes/class-rest-entries.php
+msgid "Write a note first."
+msgstr "Prima scrivi una nota."
+
+#: includes/api/class-entries.php
+msgid "\"stream\" is a stream that is open for writing."
+msgstr "\"stream\" è un flusso aperto in scrittura."
+
+#: includes/api/class-entries.php
+msgid "\"format\" is \"csv\" or \"json\"."
+msgstr "\"format\" è \"csv\" o \"json\"."
+
+#: includes/api/class-entries.php includes/api/class-spam.php
+msgid "This entry does not exist."
+msgstr "Questo messaggio non esiste."
+
+#: includes/api/class-entries.php includes/class-answers.php
+msgid "The change could not be saved."
+msgstr "Non è stato possibile salvare la modifica."
+
+#. translators: %s: field keys.
+#. translators: %s: field key.
+#: includes/api/class-entries.php includes/api/class-forms.php
+#, php-format
+msgid ""
+"The form has no field with the key \"%s\". Read the form to see its keys."
+msgstr ""
+"Il modulo non ha campi con la chiave \"%s\". Leggi il modulo per vedere le "
+"sue chiavi."
+
+#: includes/api/class-fields.php
+msgid "A field type must be a class that extends OpenForms\\Api\\Field."
+msgstr ""
+"Un tipo di campo deve essere una classe che estende OpenForms\\Api\\Field."
+
+#: includes/api/class-fields.php
+msgid ""
+"The name of a field type has up to 40 lowercase letters, numbers, - and _."
+msgstr ""
+"Il nome di un tipo di campo ha al massimo 40 caratteri tra lettere "
+"minuscole, numeri, - e _."
+
+#. translators: %s: name of a field type.
+#: includes/api/class-fields.php
+#, php-format
+msgid "A field type named \"%s\" is already registered."
+msgstr "Un tipo di campo chiamato \"%s\" è già registrato."
+
+#: includes/api/class-fields.php
+msgid "There is no field type with this name."
+msgstr "Non esiste un tipo di campo con questo nome."
+
+#. translators: 1: names, 2: names.
+#: includes/api/class-form-input.php
+#, php-format
+msgid "A form has no \"%1$s\". It has: %2$s."
+msgstr "Un modulo non ha \"%1$s\". Ha: %2$s."
+
+#. translators: %s: names of design settings.
+#: includes/api/class-form-input.php
+#, php-format
+msgid "These design settings do not exist or their value is not allowed: %s."
+msgstr ""
+"Queste impostazioni di grafica non esistono o il valore non è ammesso: %s."
+
+#: includes/api/class-form-input.php
+msgid ""
+"A redirect goes to an address that starts with https:// or http://, or to a "
+"path of the site."
+msgstr ""
+"Un reindirizzamento porta a un indirizzo che inizia con https:// o http://, "
+"o a un percorso del sito."
+
+#. translators: %s: id of an integration.
+#: includes/api/class-form-input.php
+#, php-format
+msgid ""
+"An integration has \"enabled\" and \"settings\": \"%s\" was given something "
+"else."
+msgstr ""
+"Un'integrazione ha \"enabled\" e \"settings\": a \"%s\" è stato dato "
+"qualcos'altro."
+
+#. translators: 1: id of an integration, 2: names, 3: names.
+#: includes/api/class-form-input.php
+#, php-format
+msgid "The integration \"%1$s\" has no setting \"%2$s\". It has: %3$s."
+msgstr "L'integrazione \"%1$s\" non ha l'impostazione \"%2$s\". Ha: %3$s."
+
+#: includes/api/class-form-input.php
+msgid "A field is an object with \"type\" and \"label\"."
+msgstr "Un campo è un oggetto con \"type\" e \"label\"."
+
+#: includes/api/class-form-input.php
+msgid ""
+"A field key starts with a lowercase letter and has up to 40 letters, numbers "
+"and _."
+msgstr ""
+"La chiave di un campo inizia con una lettera minuscola e ha al massimo 40 "
+"caratteri tra lettere, numeri e _."
+
+#. translators: 1: a name, 2: list of names.
+#: includes/api/class-form-input.php
+#, php-format
+msgid "There is no field type \"%1$s\". The types are: %2$s."
+msgstr "Non esiste il tipo di campo \"%1$s\". I tipi sono: %2$s."
+
+#. translators: 1: a type, 2: names, 3: names.
+#: includes/api/class-form-input.php
+#, php-format
+msgid "A field of type \"%1$s\" has no setting \"%2$s\". It has: %3$s."
+msgstr "Un campo di tipo \"%1$s\" non ha l'impostazione \"%2$s\". Ha: %3$s."
+
+#. translators: %s: field key.
+#: includes/api/class-form-input.php
+#, php-format
+msgid "Another field already has the key \"%s\"."
+msgstr "Un altro campo ha già la chiave \"%s\"."
+
+#: includes/api/class-forms.php
+msgid ""
+"The forms can be filtered by \"status\" (draft, published or closed), "
+"\"search\", \"page\" and \"per_page\"."
+msgstr ""
+"I moduli si possono filtrare per \"status\" (draft, published o closed), "
+"\"search\", \"page\" e \"per_page\"."
+
+#: includes/api/class-forms.php includes/class-rest-forms.php
+msgid "The form has errors and was not published."
+msgstr "Il modulo ha errori e non è stato pubblicato."
+
+#: includes/api/class-forms.php
+msgid ""
+"This status cannot be set. Use draft, published or closed; publish the form "
+"first."
+msgstr ""
+"Questo stato non si può impostare. Usa draft, published o closed; prima "
+"pubblica il modulo."
+
+#: includes/api/class-forms.php
+msgid "A field needs a \"type\"."
+msgstr "A un campo serve \"type\"."
+
+#: includes/api/class-forms.php
+msgid ""
+"The key of a field cannot be changed here: rules, e-mails and exports use "
+"it. Rename it in the form editor."
+msgstr ""
+"La chiave di un campo non si cambia qui: la usano regole, email ed "
+"esportazioni. Rinominala nell'editor del modulo."
+
+#: includes/api/class-forms.php includes/class-columns.php
+#: includes/class-preview.php includes/class-rest-forms.php
+#: includes/class-rest-translations.php includes/class-transfer.php
+#: includes/class-translations.php includes/compat/class-opentranslate.php
+msgid "This form does not exist."
+msgstr "Questo modulo non esiste."
+
+#: includes/api/class-forms.php includes/class-abilities-forms.php
+msgid ""
+"The form was changed in the meantime. Read it again, then repeat the change "
+"with the new revision."
+msgstr ""
+"Nel frattempo il modulo è cambiato. Leggilo di nuovo, poi ripeti la modifica "
+"con la nuova revisione."
+
+#: includes/api/class-forms.php includes/class-rest-forms.php
+#: includes/class-transfer.php
+msgid "The form could not be saved."
+msgstr "Non è stato possibile salvare il modulo."
+
+#: includes/api/class-integrations.php
+msgid "There is no such integration or run."
+msgstr "Questa integrazione o esecuzione non esiste."
+
+#: includes/api/class-mail.php includes/class-rest-entries.php
+msgid "That is not an e-mail address."
+msgstr "Questo non è un indirizzo email."
+
+#: includes/api/class-mail.php
+msgid "An e-mail needs a subject and a message."
+msgstr "A un'email servono un oggetto e un testo."
+
+#: includes/api/class-mail.php
+msgid "There is no message to send again with this number."
+msgstr "Non c'è un'email con questo numero da inviare di nuovo."
+
+#: includes/api/class-spam.php
+msgid "The verdict is \"spam\" or \"good\"."
+msgstr "Il giudizio è \"spam\" o \"good\"."
+
+#: includes/api/class-spam.php includes/class-rest-entries.php
+msgid "The status could not be changed."
+msgstr "Non è stato possibile cambiare lo stato."
+
+#. translators: %s: form title.
+#: includes/class-abilities-copy.php includes/class-forms.php
+#, php-format
+msgid "%s (copy)"
+msgstr "%s (copia)"
+
+#: includes/class-abilities-entries.php
+msgid "List entries"
+msgstr "Elencare i messaggi"
+
+#: includes/class-abilities-entries.php
+msgid "Read an entry"
+msgstr "Leggere un messaggio"
+
+#: includes/class-abilities-entries.php
+msgid "Move an entry"
+msgstr "Spostare un messaggio"
+
+#: includes/class-abilities-entries.php
+msgid "Add a note to an entry"
+msgstr "Aggiungere una nota a un messaggio"
+
+#: includes/class-abilities-entries.php
+msgid "Entries cannot be filtered by a sensitive field."
+msgstr "I messaggi non si possono filtrare in base a un campo sensibile."
+
+#: includes/class-abilities-entries.php
+msgid "\"field\" is the key of a field, as the form writes it."
+msgstr "\"field\" è la chiave di un campo, come la scrive il modulo."
+
+#: includes/class-abilities-entries.php
+msgid "\"field\" and \"value\" go together."
+msgstr "\"field\" e \"value\" vanno insieme."
+
+#: includes/class-abilities-entries.php
+msgid ""
+"This entry is in quarantine. Releasing it sends e-mails: ask a person to do "
+"it in the OpenForms panel."
+msgstr ""
+"Questo messaggio è in quarantena. Se lo rilasci partono delle email: chiedi "
+"a una persona di farlo nel pannello di OpenForms."
+
+#. translators: %s: status of an entry.
+#. translators: %s: status of a form.
+#: includes/class-abilities-entries.php includes/class-abilities-forms.php
+#, php-format
+msgid "Status set to \"%s\" through an AI assistant."
+msgstr "Stato impostato a \"%s\" tramite un assistente IA."
+
+#. translators: %s: a note.
+#: includes/class-abilities-entries.php
+#, php-format
+msgid "%s (written through an AI assistant)"
+msgstr "%s (scritto tramite un assistente IA)"
+
+#: includes/class-abilities-flow.php
+msgid ""
+"a rule that depends on a sensitive answer, directly or through other fields, "
+"would give that answer away"
+msgstr ""
+"una regola che dipende da una risposta sensibile, direttamente o tramite "
+"altri campi, rivelerebbe quella risposta"
+
+#: includes/class-abilities-flow.php
+msgid ""
+"it is shown or filled by a sensitive answer: an assistant sets no value in "
+"advance on it"
+msgstr ""
+"è mostrato o compilato da una risposta sensibile: un assistente non vi "
+"imposta valori in anticipo"
+
+#: includes/class-abilities-forms.php
+msgid "List field types"
+msgstr "Elencare i tipi di campo"
+
+#: includes/class-abilities-forms.php
+msgid "List forms"
+msgstr "Elencare i moduli"
+
+#: includes/class-abilities-forms.php
+msgid "Read a form"
+msgstr "Leggere un modulo"
+
+#: includes/class-abilities-forms.php src/blocks/shared.jsx
+msgid "Create a form"
+msgstr "Crea un modulo"
+
+#: includes/class-abilities-forms.php
+msgid "Change a form"
+msgstr "Modificare un modulo"
+
+#: includes/class-abilities-forms.php src/admin/editor/palette.jsx
+msgid "Add a field"
+msgstr "Aggiungere un campo"
+
+#: includes/class-abilities-forms.php
+msgid "Change a field"
+msgstr "Modificare un campo"
+
+#: includes/class-abilities-forms.php
+msgid "Remove a field"
+msgstr "Rimuovere un campo"
+
+#: includes/class-abilities-forms.php
+msgid "Check a form"
+msgstr "Controllare un modulo"
+
+#: includes/class-abilities-forms.php
+msgid "Publish a form"
+msgstr "Pubblicare un modulo"
+
+#: includes/class-abilities-forms.php
+msgid "Close a form"
+msgstr "Chiudere un modulo"
+
+#: includes/class-abilities-forms.php
+msgid "Duplicate a form"
+msgstr "Duplicare un modulo"
+
+#: includes/class-abilities-forms.php
+msgid "Put a form in a page"
+msgstr "Inserire un modulo in una pagina"
+
+#: includes/class-abilities-forms.php
+msgid "Count the entries of a form"
+msgstr "Contare i messaggi di un modulo"
+
+#: includes/class-abilities-forms.php
+msgid "New message"
+msgstr "Nuovo messaggio"
+
+#: includes/class-abilities-forms.php
+msgid "Created through an AI assistant."
+msgstr "Creato tramite un assistente IA."
+
+#. translators: %s: names of the parts of a form.
+#: includes/class-abilities-forms.php
+#, php-format
+msgid "Changed through an AI assistant: %s."
+msgstr "Modificato tramite un assistente IA: %s."
+
+#. translators: %s: key of a field.
+#: includes/class-abilities-forms.php
+#, php-format
+msgid "Field \"%s\" added through an AI assistant."
+msgstr "Campo \"%s\" aggiunto tramite un assistente IA."
+
+#. translators: %s: key of a field.
+#: includes/class-abilities-forms.php
+#, php-format
+msgid "Field \"%s\" changed through an AI assistant."
+msgstr "Campo \"%s\" modificato tramite un assistente IA."
+
+#. translators: %s: key of a field.
+#: includes/class-abilities-forms.php
+#, php-format
+msgid "Field \"%s\" removed through an AI assistant."
+msgstr "Campo \"%s\" rimosso tramite un assistente IA."
+
+#: includes/class-abilities-forms.php
+msgid ""
+"This form was taken off the site. Only a person can put it live again, in "
+"the OpenForms panel."
+msgstr ""
+"Questo modulo è stato tolto dal sito. Solo una persona può rimetterlo "
+"online, nel pannello di OpenForms."
+
+#: includes/class-abilities-forms.php
+msgid "Published through an AI assistant."
+msgstr "Pubblicato tramite un assistente IA."
+
+#: includes/class-abilities-forms.php
+msgid ""
+"\"status\" cannot be set to \"published\" by an assistant: only a person "
+"puts a form that was taken off the site live again, in the OpenForms panel. "
+"A form never published is published with publish-form."
+msgstr ""
+"Un assistente non può impostare \"status\" a \"published\": solo una persona "
+"rimette online, nel pannello di OpenForms, un modulo tolto dal sito. Un "
+"modulo mai pubblicato si pubblica con publish-form."
+
+#. translators: %d: number of a form.
+#: includes/class-abilities-forms.php
+#, php-format
+msgid "Copied from form %d through an AI assistant."
+msgstr "Copiato dal modulo %d tramite un assistente IA."
+
+#. translators: %s: name of a field type.
+#: includes/class-abilities-forms.php
+#, php-format
+msgid "There is no field type \"%s\". list-field-types gives the types."
+msgstr "Non esiste il tipo di campo \"%s\". list-field-types elenca i tipi."
+
+#. translators: %s: id of an integration.
+#: includes/class-abilities-forms.php
+#, php-format
+msgid ""
+"There is no integration \"%s\". list-field-types gives the integrations."
+msgstr ""
+"Non esiste l'integrazione \"%s\". list-field-types elenca le integrazioni."
+
+#. translators: %s: list of operators.
+#: includes/class-abilities-forms.php
+#, php-format
+msgid ""
+"A rule is {\"field\",\"op\",\"value\"} or a group {\"match\",\"rules\"}, at "
+"most five deep. \"op\" is one of: %s."
+msgstr ""
+"Una regola è {\"field\",\"op\",\"value\"} oppure un gruppo {\"match\","
+"\"rules\"}, al massimo cinque livelli. \"op\" è uno di: %s."
+
+#. translators: %s: locale.
+#: includes/class-abilities-forms.php
+#, php-format
+msgid ""
+"Put \"%s\" in \"languages\" before translating into it; the main language "
+"has no translations."
+msgstr ""
+"Metti \"%s\" in \"languages\" prima di tradurre in quella lingua; la lingua "
+"principale non ha traduzioni."
+
+#. translators: 1: names, 2: names.
+#: includes/class-abilities-forms.php
+#, php-format
+msgid "There is no text \"%1$s\". The paths of this form are: %2$s."
+msgstr "Non esiste il testo \"%1$s\". I percorsi di questo modulo sono: %2$s."
+
+#: includes/class-abilities-guard.php
+msgid "a person connects a form to other services"
+msgstr "solo una persona collega un modulo ad altri servizi"
+
+#: includes/class-abilities-guard.php
+msgid "it is not among the things an assistant may change"
+msgstr "non è tra le cose che un assistente può cambiare"
+
+#: includes/class-abilities-guard.php
+msgid "a link or address with a {tag}"
+msgstr "un link o un indirizzo con un {tag}"
+
+#: includes/class-abilities-guard.php
+msgid "it would send answers to whoever owns the address"
+msgstr "invierebbe le risposte al proprietario di quell'indirizzo"
+
+#: includes/class-abilities-guard.php
+msgid ""
+"the title is shown in e-mails and pages: a person writes an address in it"
+msgstr ""
+"il titolo compare in email e pagine: un indirizzo lì lo scrive una persona"
+
+#: includes/class-abilities-guard.php
+msgid ""
+"an assistant sets no initial value and no \"set\" rule on an e-mail field"
+msgstr ""
+"un assistente non imposta valori iniziali né regole \"set\" su un campo email"
+
+#: includes/class-abilities-guard.php
+msgid "it decides where answers go, what is kept or who can send the form"
+msgstr ""
+"decide dove vanno le risposte, cosa si conserva o chi può inviare il modulo"
+
+#. translators: %s: {site:email}.
+#: includes/class-abilities-guard.php
+#, php-format
+msgid ""
+"a new form sends its e-mail to %s, always, with no copies, rules or "
+"addresses in the text"
+msgstr ""
+"un modulo nuovo invia la sua email a %s, sempre, senza copie, regole o "
+"indirizzi nel testo"
+
+#: includes/class-abilities-guard.php
+msgid ""
+"who gets an e-mail, and when, is set by a person (keep the \"id\" of the e-"
+"mails you send back)"
+msgstr ""
+"chi riceve un'email, e quando, lo decide una persona (mantieni l'\"id\" "
+"delle email che rimandi)"
+
+#: includes/class-abilities-guard.php
+msgid ""
+"the words of an e-mail can change, but no {tag} or address can be added to "
+"them"
+msgstr ""
+"le parole di un'email si possono cambiare, ma non vi si possono aggiungere "
+"{tag} o indirizzi"
+
+#: includes/class-abilities-guard.php
+msgid "where visitors are sent is set by a person"
+msgstr "dove mandare i visitatori lo decide una persona"
+
+#: includes/class-abilities-guard.php
+msgid "it is a setting an assistant does not know"
+msgstr "è un'impostazione che un assistente non conosce"
+
+#: includes/class-abilities-guard.php
+msgid ""
+"its answers are or were marked as sensitive: it is not opened, removed, "
+"renamed or changed in type"
+msgstr ""
+"le sue risposte sono o sono state segnate come sensibili: non si apre, non "
+"si rimuove, non si rinomina e non cambia tipo"
+
+#. translators: 1: what was to be changed, 2: why not.
+#: includes/class-abilities-guard.php
+#, php-format
+msgid ""
+"\"%1$s\" cannot be changed by an assistant: %2$s. Ask a person to do it in "
+"the OpenForms panel."
+msgstr ""
+"Un assistente non può cambiare \"%1$s\": %2$s. Chiedi a una persona di farlo "
+"nel pannello di OpenForms."
+
+#: includes/class-abilities-kept.php
+msgid ""
+"it is a published consent: its words in every language, whether it is "
+"required, its class and rules and the page and section around it stay"
+msgstr ""
+"è un consenso pubblicato: restano com'è le sue parole in ogni lingua, "
+"l'obbligo, la classe, le regole e la pagina e la sezione intorno"
+
+#: includes/class-abilities-kept.php
+msgid "visitors would read another text of a published consent"
+msgstr "i visitatori leggerebbero un altro testo di un consenso pubblicato"
+
+#: includes/class-abilities-kept.php
+msgid "a class can hide a consent from the person who is asked"
+msgstr "una classe può nascondere un consenso alla persona a cui è chiesto"
+
+#: includes/class-abilities-kept.php
+msgid ""
+"its value decides who gets an e-mail or where the visitor is sent: its key, "
+"type, initial value, choices and rules stay"
+msgstr ""
+"il suo valore decide chi riceve un'email o dove viene mandato il visitatore: "
+"chiave, tipo, valore iniziale, scelte e regole restano"
+
+#: includes/class-abilities-kept.php
+msgid ""
+"the copy to the sender goes to the first e-mail field: none is put before "
+"the one in use"
+msgstr ""
+"la copia al mittente va al primo campo email: non se ne mette uno prima di "
+"quello in uso"
+
+#. translators: %s: what was found in the HTML.
+#: includes/class-abilities-markup.php
+#, php-format
+msgid ""
+"its HTML has %s: an assistant writes plain tags, each one closed, without "
+"style, class, id, data or aria attributes (the look is set by the design "
+"settings)"
+msgstr ""
+"il suo HTML ha %s: un assistente scrive tag semplici, tutti chiusi, senza "
+"attributi style, class, id, data o aria (l'aspetto si decide nelle "
+"impostazioni della grafica)"
+
+#: includes/class-abilities-partial.php
+msgid "A title with an address: a person writes it."
+msgstr "Un titolo con un indirizzo: lo scrive una persona."
+
+#: includes/class-abilities-partial.php
+msgid "A published consent: a person writes this translation in the panel."
+msgstr ""
+"Un consenso pubblicato: questa traduzione la scrive una persona nel pannello."
+
+#: includes/class-abilities-partial.php
+msgid "A choice that decides who gets an e-mail: a person writes it."
+msgstr "Una scelta che decide chi riceve un'email: la scrive una persona."
+
+#. translators: %d: number of texts.
+#: includes/class-abilities-partial.php
+#, php-format
+msgid "%d of them are waiting for a person."
+msgstr "%d di questi aspettano una persona."
+
+#: includes/class-abilities.php
+msgid "Build forms and read what was sent through them."
+msgstr "Crea moduli e leggi quello che è stato inviato."
+
+#: includes/class-admin.php includes/class-blocks.php
+#: includes/compat/class-opentranslate.php src/admin/pages/forms.jsx
+#: src/admin/pages/translate.jsx
+msgid "Forms"
+msgstr "Moduli"
+
+#: includes/class-admin.php src/admin/pages/entries.jsx
+#: src/admin/pages/forms.jsx
+msgid "Entries"
+msgstr "Messaggi"
+
+#: includes/class-admin.php src/admin/pages/mail.jsx
+msgid "Mail log"
+msgstr "Registro email"
+
+#: includes/class-admin.php src/admin/editor/canvas.jsx
+#: src/admin/editor/index.jsx src/admin/pages/settings.jsx
+msgid "Settings"
+msgstr "Impostazioni"
+
+#. translators: %s: number of entries waiting in quarantine.
+#: includes/class-admin.php
+#, php-format
+msgid "%s entry in quarantine"
+msgid_plural "%s entries in quarantine"
+msgstr[0] "%s messaggio in quarantena"
+msgstr[1] "%s messaggi in quarantena"
+
+#: includes/class-admin.php
+msgid ""
+"OpenForms needs JavaScript on this screen. Your forms keep working for "
+"visitors without it."
+msgstr ""
+"In questa schermata OpenForms ha bisogno di JavaScript. I moduli continuano "
+"a funzionare per i visitatori anche senza."
+
+#: includes/class-answers.php
+msgid "This text is too long."
+msgstr "Testo troppo lungo."
+
+#: includes/class-answers.php
+msgid "This value is not valid."
+msgstr "Valore non valido."
+
+#: includes/class-answers.php
+msgid "This e-mail address is too long."
+msgstr "Indirizzo email troppo lungo."
+
+#: includes/class-answers.php includes/class-page-data.php
+#: includes/class-renderer-frame.php includes/class-submission.php
+msgid "Please check the fields marked below."
+msgstr "Controllare i campi segnalati qui sotto."
+
+#: includes/class-bindings.php includes/class-exporter.php
+#: includes/class-privacy.php includes/compat/class-elementor-form.php
+#: includes/compat/class-opentranslate.php src/admin/editor/build.jsx
+#: src/admin/editor/insert.jsx src/admin/pages/entries.jsx
+#: src/admin/pages/forms.jsx src/admin/pages/translate.jsx src/blocks/index.jsx
+#: src/blocks/shared.jsx
+msgid "Form"
+msgstr "Modulo"
+
+#: includes/class-bindings.php
+msgid "Open"
+msgstr "Aperto"
+
+#: includes/class-bindings.php src/admin/editor/index.jsx
+msgid "Closed"
+msgstr "Chiuso"
+
+#: includes/class-cleaner.php includes/data/templates.php src/admin/design.jsx
+#: src/admin/editor/canvas.jsx
+msgid "Send"
+msgstr "Invia"
+
+#: includes/class-cleaner.php
+msgid "Next"
+msgstr "Avanti"
+
+#: includes/class-cleaner.php
+msgid "Back"
+msgstr "Indietro"
+
+#: includes/class-cleaner.php
+msgid "Thank you. Your answers have been sent."
+msgstr "Grazie. Risposte inviate."
+
+#: includes/class-confirmation.php includes/class-page-data.php
+#: includes/class-submission.php
+msgid "Thank you. Your message was sent."
+msgstr "Grazie. Messaggio inviato."
+
+#. translators: %s: form title.
+#: includes/class-copy.php
+#, php-format
+msgid "Copy of your answers: %s"
+msgstr "Copia delle risposte: %s"
+
+#: includes/class-copy.php
+msgid "Here is what you sent."
+msgstr "Ecco cosa è stato inviato."
+
+#. translators: %d: number of days.
+#: includes/class-copy.php
+#, php-format
+msgid "The link works for %d day."
+msgid_plural "The link works for %d days."
+msgstr[0] "Il link vale %d giorno."
+msgstr[1] "Il link vale %d giorni."
+
+#: includes/class-copy.php
+msgid "Read your answers"
+msgstr "Leggi le risposte"
+
+#: includes/class-countries.php
+msgid "Unknown country."
+msgstr "Paese sconosciuto."
+
+#: includes/class-countries.php
+msgid "Area"
+msgstr "Area"
+
+#: includes/class-countries.php
+msgid "County"
+msgstr "Contea"
+
+#: includes/class-countries.php
+msgid "Department"
+msgstr "Dipartimento"
+
+#: includes/class-countries.php
+msgid "District"
+msgstr "Distretto"
+
+#: includes/class-countries.php
+msgid "Province or city"
+msgstr "Provincia o città"
+
+#: includes/class-countries.php
+msgid "Emirate"
+msgstr "Emirato"
+
+#: includes/class-countries.php
+msgid "Island"
+msgstr "Isola"
+
+#: includes/class-countries.php
+msgid "Region"
+msgstr "Regione"
+
+#: includes/class-countries.php
+msgid "Parish"
+msgstr "Parrocchia"
+
+#: includes/class-countries.php
+msgid "Prefecture"
+msgstr "Prefettura"
+
+#: includes/class-countries.php
+msgid "State"
+msgstr "Stato"
+
+#: includes/class-countries.php
+msgid "Province"
+msgstr "Provincia"
+
+#: includes/class-countries.php includes/fields/class-address.php
+msgid "City"
+msgstr "Città"
+
+#: includes/class-countries.php
+msgid "Town or city"
+msgstr "Paese o città"
+
+#: includes/class-countries.php
+msgid "Suburb"
+msgstr "Quartiere"
+
+#: includes/class-countries.php includes/fields/class-address.php
+#: includes/fields/class-postcode.php
+msgid "Postal code"
+msgstr "Codice postale"
+
+#: includes/class-countries.php
+msgid "ZIP code"
+msgstr "CAP (ZIP)"
+
+#: includes/class-countries.php
+msgid "PIN code"
+msgstr "Codice PIN"
+
+#: includes/class-countries.php
+msgid "Eircode"
+msgstr "Eircode"
+
+#: includes/class-countries.php includes/fields/class-place.php
+msgid "Not in the list"
+msgstr "Non è nell'elenco"
+
+#. translators: %s: name of a filter.
+#: includes/class-entry-search.php
+#, php-format
+msgid "This filter is not understood: %s."
+msgstr "Filtro non riconosciuto: %s."
+
+#: includes/class-exporter.php
+msgid "You are not allowed to do this."
+msgstr "Non hai i permessi per farlo."
+
+#: includes/class-exporter.php src/admin/pages/entry-bits.js
+msgid "New"
+msgstr "Nuovo"
+
+#: includes/class-exporter.php
+msgid "Read"
+msgstr "Letto"
+
+#: includes/class-exporter.php src/admin/pages/entry-bits.js
+#: src/admin/pages/entry.jsx
+msgid "Archived"
+msgstr "Archiviato"
+
+#: includes/class-exporter.php src/admin/pages/entry-bits.js
+msgid "In quarantine"
+msgstr "In quarantena"
+
+#: includes/class-exporter.php src/admin/editor/form-settings.jsx
+#: src/admin/pages/entries.jsx src/admin/pages/entry-bits.js
+#: src/admin/pages/entry.jsx src/admin/pages/settings.jsx
+msgid "Spam"
+msgstr "Spam"
+
+#: includes/class-exporter.php src/admin/pages/entry-bits.js
+msgid "In the bin"
+msgstr "Nel cestino"
+
+#: includes/class-exporter.php includes/fields/class-number.php
+#: includes/fields/class-phone.php
+msgid "Number"
+msgstr "Numero"
+
+#: includes/class-exporter.php includes/class-privacy.php
+msgid "Date (UTC)"
+msgstr "Data (UTC)"
+
+#: includes/class-exporter.php src/admin/pages/entries.jsx
+#: src/admin/pages/forms.jsx src/admin/pages/mail.jsx
+msgid "Status"
+msgstr "Stato"
+
+#: includes/class-exporter.php includes/class-privacy.php
+#: src/admin/pages/entry.jsx
+msgid "Language"
+msgstr "Lingua"
+
+#: includes/class-exporter.php includes/class-privacy.php
+#: src/admin/editor/add-to-page.jsx src/admin/editor/messages.jsx
+msgid "Page"
+msgstr "Pagina"
+
+#: includes/class-exporter.php includes/class-translations.php
+#: src/admin/editor/model.js
+msgid "Form title"
+msgstr "Titolo del modulo"
+
+#. translators: %s: names of hooks.
+#: includes/class-extras.php
+#, php-format
+msgid ""
+"A check of another plugin failed when this message was received (%s), so it "
+"may not have taken place. What that plugin records, such as a consent of "
+"OpenGDPR, can be missing for this message."
+msgstr ""
+"Il controllo di un altro plugin è fallito alla ricezione di questo messaggio "
+"(%s), quindi potrebbe non essere avvenuto. Ciò che quel plugin registra, "
+"come un consenso di OpenGDPR, può mancare per questo messaggio."
+
+#. translators: 1: number of texts, 2: language code.
+#: includes/class-form-check.php
+#, php-format
+msgid "%1$d texts have no translation in %2$s."
+msgstr "%1$d testi non hanno una traduzione in %2$s."
+
+#. translators: %s: field label.
+#. translators: %s: field key.
+#: includes/class-form-check.php includes/class-transfer.php
+#, php-format
+msgid ""
+"The field \"%s\" needs a plugin that is not active. Visitors do not see it."
+msgstr ""
+"Il campo \"%s\" richiede un plugin non attivo. I visitatori non lo vedono."
+
+#. translators: %s: field key.
+#: includes/class-form-check.php
+#, php-format
+msgid ""
+"The field \"%s\" chooses who gets an e-mail or where the visitor goes, and "
+"has a value set in advance or by a rule. Check that it is what you want."
+msgstr ""
+"Il campo \"%s\" sceglie chi riceve un'email o dove va il visitatore, e ha un "
+"valore impostato in anticipo o da una regola. Controlla che sia quello che "
+"vuoi."
+
+#. translators: %s: field key.
+#: includes/class-form-check.php
+#, php-format
+msgid ""
+"Rules read the field \"%s\", which is sensitive: what they show or fill "
+"tells something about the answer."
+msgstr ""
+"Delle regole leggono il campo \"%s\", che è sensibile: quello che mostrano o "
+"compilano dice qualcosa sulla risposta."
+
+#. translators: %s: field key.
+#: includes/class-form-check.php
+#, php-format
+msgid ""
+"The copy to the sender goes to the first e-mail field that is filled in, now "
+"\"%s\". Choose the field in the settings of the copy."
+msgstr ""
+"La copia al mittente va al primo campo email compilato, ora \"%s\". Scegli "
+"il campo nelle impostazioni della copia."
+
+#: includes/class-form-check.php
+msgid "Add at least one field that people can fill in."
+msgstr "Aggiungi almeno un campo da compilare."
+
+#. translators: %d: number of levels.
+#: includes/class-form-check.php
+#, php-format
+msgid "A condition has more than %d levels of groups."
+msgstr "Una condizione ha più di %d livelli di gruppi."
+
+#. translators: %s: field key.
+#: includes/class-form-check.php
+#, php-format
+msgid ""
+"A rule of the field \"%s\" is not finished: choose the field it looks at."
+msgstr ""
+"Una regola del campo \"%s\" non è finita: scegli il campo da controllare."
+
+#: includes/class-form-check.php
+msgid ""
+"A condition of an e-mail or a message is not finished: choose the field it "
+"looks at."
+msgstr ""
+"Una condizione di un'email o di un messaggio non è finita: scegli il campo "
+"da controllare."
+
+#. translators: %s: field key.
+#: includes/class-form-check.php
+#, php-format
+msgid "A condition uses the field \"%s\", which does not exist."
+msgstr "Una condizione usa il campo \"%s\", che non esiste."
+
+#. translators: 1: a value, 2: field key.
+#: includes/class-form-check.php
+#, php-format
+msgid "A condition compares with \"%1$s\", which is not a choice of \"%2$s\"."
+msgstr ""
+"Una condizione confronta con \"%1$s\", che non è una scelta di \"%2$s\"."
+
+#. translators: %s: field key.
+#: includes/class-form-check.php
+#, php-format
+msgid "The field \"%s\" has two options with the same value."
+msgstr "Il campo \"%s\" ha due scelte con lo stesso valore."
+
+#: includes/class-form-check.php src/admin/editor/form-settings.jsx
+msgid "Stop after this many entries"
+msgstr "Fermati dopo questo numero di messaggi"
+
+#: includes/class-form-check.php includes/class-settings.php
+#: src/admin/editor/form-settings.jsx src/admin/pages/settings.jsx
+msgid "Delete entries after this many days"
+msgstr "Elimina i messaggi dopo questo numero di giorni"
+
+#: includes/class-form-check.php src/admin/editor/copy.jsx
+msgid "Days the link works"
+msgstr "Giorni di validità del link"
+
+#. translators: 1: name of a setting, 2: what it holds.
+#: includes/class-form-check.php includes/class-settings.php
+#, php-format
+msgid ""
+"\"%2$s\" in \"%1$s\" cannot be read as a whole number. Write digits only, "
+"like 1000."
+msgstr ""
+"\"%2$s\" in \"%1$s\" non si può leggere come numero intero. Scrivi solo "
+"cifre, per esempio 1000."
+
+#. translators: %s: field key.
+#: includes/class-form-check.php
+#, php-format
+msgid "Whether \"%s\" is visible depends on itself."
+msgstr "La visibilità di \"%s\" dipende da se stessa."
+
+#: includes/class-form-check.php
+msgid "No e-mail tells you about new answers."
+msgstr "Nessuna email ti avvisa delle nuove risposte."
+
+#. translators: %s: name of the e-mail.
+#: includes/class-form-check.php
+#, php-format
+msgid "The e-mail \"%s\" has no recipient."
+msgstr "L'email \"%s\" non ha destinatari."
+
+#. translators: %s: field key.
+#: includes/class-form-check.php
+#, php-format
+msgid "A placeholder or setting uses the field \"%s\", which does not exist."
+msgstr "Un segnaposto o un'impostazione usa il campo \"%s\", che non esiste."
+
+#. translators: %s: field key.
+#: includes/class-form-check.php
+#, php-format
+msgid ""
+"The field \"%s\" links to the privacy policy, but the site has no published "
+"privacy page, so visitors get no link. Publish the page (Settings, Privacy) "
+"or write its address in the field."
+msgstr ""
+"Il campo \"%s\" rimanda all'informativa sulla privacy, ma il sito non ha una "
+"pagina della privacy pubblicata: chi visita il sito non trova il link. "
+"Pubblica la pagina (Impostazioni, Privacy) o scrivi il suo indirizzo nel "
+"campo."
+
+#. translators: %s: field key.
+#: includes/class-form-check.php
+#, php-format
+msgid ""
+"The field \"%s\" links to the terms, but has no address for them, so "
+"visitors get no link."
+msgstr ""
+"Il campo \"%s\" rimanda alle condizioni, ma non ha un indirizzo: chi visita "
+"il sito non trova il link."
+
+#. translators: 1: field key, 2: name of a parameter of the address, 3: another name.
+#: includes/class-form-check.php
+#, php-format
+msgid ""
+"The field \"%1$s\": WordPress reads \"%2$s\" in the address itself, so the "
+"page would not open. Choose another name, such as \"%3$s\"."
+msgstr ""
+"Campo \"%1$s\": WordPress legge \"%2$s\" nell'indirizzo per conto suo, "
+"quindi la pagina non si aprirebbe. Scegli un altro nome, per esempio "
+"\"%3$s\"."
+
+#: includes/class-integrations.php
+msgid ""
+"An integration must be a class that extends OpenForms\\Api\\Integration."
+msgstr ""
+"Un'integrazione deve essere una classe che estende "
+"OpenForms\\Api\\Integration."
+
+#: includes/class-integrations.php
+msgid ""
+"The id of an integration has up to 64 lowercase letters, numbers, - and _."
+msgstr ""
+"L'id di un'integrazione ha al massimo 64 caratteri tra lettere minuscole, "
+"numeri, - e _."
+
+#. translators: %s: id of an integration.
+#: includes/class-integrations.php
+#, php-format
+msgid "An integration named \"%s\" is already registered."
+msgstr "Un'integrazione chiamata \"%s\" è già registrata."
+
+#. translators: %s: names of settings.
+#: includes/class-integrations.php
+#, php-format
+msgid "These settings do not exist: %s."
+msgstr "Queste impostazioni non esistono: %s."
+
+#: includes/class-integrations.php
+msgid "A setting is a text, a number or a yes or no."
+msgstr "Un'impostazione è un testo, un numero oppure un sì o un no."
+
+#: includes/class-integrations.php
+msgid ""
+"Not sent: a check of another plugin failed for this entry. Look at it, then "
+"use \"Try again\"."
+msgstr ""
+"Non inviato: il controllo di un altro plugin è fallito per questo messaggio. "
+"Guardalo, poi usa \"Riprova\"."
+
+#: includes/class-integrations.php
+msgid "The form of this entry is gone."
+msgstr "Il modulo di questo messaggio non c'è più."
+
+#. translators: %s: name of an integration.
+#: includes/class-integrations.php
+#, php-format
+msgid "Sent to %s."
+msgstr "Inviato a %s."
+
+#. translators: %s: name of an integration.
+#: includes/class-integrations.php
+#, php-format
+msgid "Not sent to %s. It will be tried again."
+msgstr "Non inviato a %s. Sarà ritentato."
+
+#. translators: %s: name of an integration.
+#: includes/class-integrations.php
+#, php-format
+msgid "Not sent to %s. It will not be tried again."
+msgstr "Non inviato a %s. Non sarà ritentato."
+
+#. translators: %s: name of an integration.
+#: includes/class-integrations.php
+#, php-format
+msgid "Sent to %s (UTC)"
+msgstr "Inviato a %s (UTC)"
+
+#: includes/class-mail-cron.php
+msgid ""
+"Waiting because the scheduled tasks of the site (WP-Cron) do not run. Ask "
+"your host to let the site call wp-cron.php, or to run it from the server."
+msgstr ""
+"In attesa perché le attività pianificate del sito (WP-Cron) non partono. "
+"Chiedi al tuo hosting di far chiamare wp-cron.php al sito, o di eseguirlo "
+"dal server."
+
+#: includes/class-mail-cron.php
+msgid "OpenForms e-mail"
+msgstr "Email di OpenForms"
+
+#: includes/class-mail-cron.php
+msgid "OpenForms visitor addresses"
+msgstr "Indirizzi dei visitatori in OpenForms"
+
+#: includes/class-mail-cron.php
+msgid "OpenForms checks of other plugins"
+msgstr "Controlli di altri plugin in OpenForms"
+
+#: includes/class-mail-cron.php
+msgid "Checks of other plugins on forms work"
+msgstr "I controlli di altri plugin sui moduli funzionano"
+
+#: includes/class-mail-cron.php
+msgid "No check has failed lately."
+msgstr "Nessun controllo è fallito di recente."
+
+#. translators: %s: date and time.
+#: includes/class-mail-cron.php
+#, php-format
+msgid "Last time: %s. The messages concerned have a note."
+msgstr "Ultima volta: %s. I messaggi interessati hanno una nota."
+
+#: includes/class-mail-cron.php
+msgid "A check of another plugin fails on messages of forms"
+msgstr "Il controllo di un altro plugin fallisce sui messaggi dei moduli"
+
+#. translators: %d: number of messages.
+#: includes/class-mail-cron.php
+#, php-format
+msgid "%d e-mail has been waiting for more than 15 minutes."
+msgid_plural "%d e-mails have been waiting for more than 15 minutes."
+msgstr[0] "%d email è in attesa da più di 15 minuti."
+msgstr[1] "%d email sono in attesa da più di 15 minuti."
+
+#. translators: %d: number of messages.
+#: includes/class-mail-cron.php
+#, php-format
+msgid ""
+"%d e-mail could not be written into the queue and waits to be tried again."
+msgid_plural ""
+"%d e-mails could not be written into the queue and wait to be tried again."
+msgstr[0] "Non è stato possibile mettere in coda %d email: sarà ritentata."
+msgstr[1] "Non è stato possibile mettere in coda %d email: saranno ritentate."
+
+#. translators: %d: number of messages.
+#: includes/class-mail-cron.php
+#, php-format
+msgid "%d e-mail could not be queued and was given up. Its entry has a note."
+msgid_plural ""
+"%d e-mails could not be queued and were given up. Their entries have a note."
+msgstr[0] ""
+"Non è stato possibile mettere in coda %d email, che è stata abbandonata. Il "
+"suo messaggio ha una nota."
+msgstr[1] ""
+"Non è stato possibile mettere in coda %d email, che sono state abbandonate. "
+"I loro messaggi hanno una nota."
+
+#. translators: %d: number of messages.
+#: includes/class-mail-cron.php
+#, php-format
+msgid ""
+"%d e-mail could not be sent in the last 7 days and was given up. The mail "
+"log says why and can send it again."
+msgid_plural ""
+"%d e-mails could not be sent in the last 7 days and were given up. The mail "
+"log says why and can send them again."
+msgstr[0] ""
+"Negli ultimi 7 giorni non è stato possibile inviare %d email, che è stata "
+"abbandonata. Il registro email dice perché e può inviarla di nuovo."
+msgstr[1] ""
+"Negli ultimi 7 giorni non è stato possibile inviare %d email, che sono state "
+"abbandonate. Il registro email dice perché e può inviarle di nuovo."
+
+#. translators: %d: number of messages.
+#: includes/class-mail-cron.php
+#, php-format
+msgid ""
+"%d e-mail may have been delivered: the server did not confirm it, so it was "
+"not sent again."
+msgid_plural ""
+"%d e-mails may have been delivered: the server did not confirm them, so they "
+"were not sent again."
+msgstr[0] ""
+"%d email forse è stata consegnata: il server non ha confermato, quindi non è "
+"stata inviata di nuovo."
+msgstr[1] ""
+"%d email forse sono state consegnate: il server non ha confermato, quindi "
+"non sono state inviate di nuovo."
+
+#. translators: %d: number of messages.
+#: includes/class-mail-cron.php
+#, php-format
+msgid ""
+"%d e-mail did not reach all its addresses: the server refused some. The mail "
+"log names them."
+msgid_plural ""
+"%d e-mails did not reach all their addresses: the server refused some. The "
+"mail log names them."
+msgstr[0] ""
+"%d email non è arrivata a tutti gli indirizzi: il server ne ha rifiutati "
+"alcuni. Il registro email li elenca."
+msgstr[1] ""
+"%d email non sono arrivate a tutti gli indirizzi: il server ne ha rifiutati "
+"alcuni. Il registro email li elenca."
+
+#. translators: %d: number of runs.
+#: includes/class-mail-cron.php
+#, php-format
+msgid ""
+"%d run of integrations is late: the other service has not received the "
+"message yet."
+msgid_plural ""
+"%d runs of integrations are late: the other services have not received the "
+"messages yet."
+msgstr[0] ""
+"%d esecuzione delle integrazioni è in ritardo: l'altro servizio non ha "
+"ancora ricevuto il messaggio."
+msgstr[1] ""
+"%d esecuzioni delle integrazioni sono in ritardo: gli altri servizi non "
+"hanno ancora ricevuto i messaggi."
+
+#. translators: %d: number of runs.
+#: includes/class-mail-cron.php
+#, php-format
+msgid ""
+"%d run of integrations failed in the last 7 days. The entry says why and can "
+"try again."
+msgid_plural ""
+"%d runs of integrations failed in the last 7 days. Their entries say why and "
+"can try again."
+msgstr[0] ""
+"%d esecuzione delle integrazioni è fallita negli ultimi 7 giorni. Il "
+"messaggio dice perché e può riprovare."
+msgstr[1] ""
+"%d esecuzioni delle integrazioni sono fallite negli ultimi 7 giorni. I "
+"messaggi dicono perché e possono riprovare."
+
+#: includes/class-mail-cron.php
+msgid "Some messages of forms were not passed on"
+msgstr "Alcuni messaggi dei moduli non sono stati inoltrati"
+
+#: includes/class-mail-cron.php
+msgid "E-mails of forms are being sent"
+msgstr "Le email dei moduli partono"
+
+#: includes/class-mail-cron.php
+msgid "No message is waiting."
+msgstr "Nessuna email in attesa."
+
+#: includes/class-mail-cron.php
+msgid "Forms cannot tell visitors apart by network"
+msgstr "I moduli non distinguono i visitatori in base alla rete"
+
+#: includes/class-mail-cron.php
+msgid ""
+"Visitors seem to arrive from a private address, so there is no limit by "
+"network on messages. If the site is behind a proxy, say where the address of "
+"the visitor is with the filter openforms_client_ip."
+msgstr ""
+"I visitatori sembrano arrivare da un indirizzo privato, quindi non c'è un "
+"limite di messaggi per rete. Se il sito è dietro un proxy, indica dove si "
+"trova l'indirizzo del visitatore con il filtro openforms_client_ip."
+
+#: includes/class-mail-cron.php
+msgid "Forms see the address of visitors"
+msgstr "I moduli vedono l'indirizzo dei visitatori"
+
+#: includes/class-mail-cron.php
+msgid "Limits by network are in place."
+msgstr "I limiti per rete sono attivi."
+
+#: includes/class-mail-spill.php
+msgid ""
+"An e-mail could not be queued and was not kept, because too many are already "
+"waiting. What was sent is in this entry."
+msgstr ""
+"Un'email non è stata messa in coda e non è stata conservata, perché ce ne "
+"sono già troppe in attesa. Quello che è stato inviato è in questo messaggio."
+
+#: includes/class-mail-spill.php
+msgid "An e-mail could not be queued. It will be tried again."
+msgstr "Non è stato possibile mettere in coda un'email. Sarà ritentata."
+
+#: includes/class-mail-spill.php
+msgid ""
+"An e-mail could not be queued after several attempts and was given up. What "
+"was sent is in this entry."
+msgstr ""
+"Dopo vari tentativi non è stato possibile mettere in coda un'email, che è "
+"stata abbandonata. Quello che è stato inviato è in questo messaggio."
+
+#: includes/class-mailer.php
+msgid "Every five minutes"
+msgstr "Ogni cinque minuti"
+
+#: includes/class-mailer.php
+msgid "The process that was sending it was stopped."
+msgstr "Il processo che la stava inviando è stato interrotto."
+
+#. translators: %s: e-mail addresses.
+#: includes/class-mailer.php
+#, php-format
+msgid "The server refused these addresses, so they did not get it: %s"
+msgstr ""
+"Il server ha rifiutato questi indirizzi, che quindi non l'hanno ricevuta: %s"
+
+#: includes/class-mailer.php
+msgid ""
+"The mail server did not confirm that it took the message. It may have been "
+"delivered, so it is not sent again by itself."
+msgstr ""
+"Il server di posta non ha confermato di aver preso l'email. Forse è stata "
+"consegnata, quindi non viene inviata di nuovo da sola."
+
+#. translators: %d: number of messages.
+#: includes/class-mailer.php
+#, php-format
+msgid "%d new message is waiting in quarantine."
+msgid_plural "%d new messages are waiting in quarantine."
+msgstr[0] "%d nuovo messaggio è in quarantena."
+msgstr[1] "%d nuovi messaggi sono in quarantena."
+
+#: includes/class-mailer.php
+msgid "Read them"
+msgstr "Leggili"
+
+#: includes/class-mailer.php
+msgid "Test message from OpenForms"
+msgstr "Email di prova di OpenForms"
+
+#: includes/class-mailer.php
+msgid "If you can read this, the site accepts and sends e-mail."
+msgstr "Se leggi questo, il sito accetta e invia le email."
+
+#. translators: %s: name of the notification.
+#: includes/class-notifications.php
+#, php-format
+msgid "The notification \"%s\" was not sent: there is no valid recipient."
+msgstr ""
+"La notifica \"%s\" non è stata inviata: non c'è un destinatario valido."
+
+#: includes/class-notifications.php
+msgid ""
+"Not sent: too many messages to this address in one hour. You can send it "
+"again from here."
+msgstr ""
+"Non inviata: troppe email a questo indirizzo in un'ora. Puoi inviarla di "
+"nuovo da qui."
+
+#. translators: %s: number of characters.
+#: includes/class-page-data.php
+#, php-format
+msgid "Characters left: %s"
+msgstr "Caratteri rimasti: %s"
+
+#. translators: %s: number of characters.
+#: includes/class-page-data.php
+#, php-format
+msgid "Characters too many: %s"
+msgstr "Caratteri di troppo: %s"
+
+#. translators: 1: page number, 2: number of pages, 3: page title.
+#: includes/class-page-data.php
+#, php-format
+msgid "Step %1$s of %2$s: %3$s"
+msgstr "Passo %1$s di %2$s: %3$s"
+
+#. translators: 1: page number, 2: number of pages.
+#: includes/class-page-data.php includes/class-renderer-fields.php
+#, php-format
+msgid "Step %1$s of %2$s"
+msgstr "Passo %1$s di %2$s"
+
+#: includes/class-page-data.php
+msgid "Sending…"
+msgstr "Invio in corso…"
+
+#: includes/class-page-data.php
+msgid ""
+"Your message was not sent. Check the connection and try again: what you "
+"wrote is still here."
+msgstr ""
+"Messaggio non inviato. Controllare la connessione e riprovare: quanto "
+"scritto è ancora qui."
+
+#: includes/class-page-data.php includes/class-renderer-frame.php
+msgid "Send me a copy"
+msgstr "Inviami una copia"
+
+#: includes/class-page-data.php includes/class-renderer-frame.php
+msgid "This is a preview. Nothing you send is saved."
+msgstr "Questa è un'anteprima. Nulla di quanto inviato viene salvato."
+
+#: includes/class-page-data.php includes/fields/class-consent.php
+#: includes/fields/class-yesno.php src/admin/editor/canvas.jsx
+#: src/admin/editor/rules.js src/admin/editor/tags.jsx
+#: src/admin/editor/tester.jsx src/admin/pages/entry-edit.jsx
+msgid "Yes"
+msgstr "Sì"
+
+#: includes/class-page-data.php includes/fields/class-input.php
+msgid "Fill in this field."
+msgstr "Compilare questo campo."
+
+#: includes/class-place.php
+msgid "This page does not exist."
+msgstr "Questa pagina non esiste."
+
+#: includes/class-preview.php
+msgid "You cannot see this preview."
+msgstr "Non puoi vedere questa anteprima."
+
+#: includes/class-privacy.php src/admin/editor/messages.jsx
+#: src/admin/editor/model.js src/admin/pages/mail.jsx
+msgid "Subject"
+msgstr "Oggetto"
+
+#: includes/class-privacy.php includes/fields/class-section.php
+#: includes/fields/class-text.php src/admin/design.jsx src/blocks/shared.jsx
+msgid "Text"
+msgstr "Testo"
+
+#: includes/class-privacy.php
+msgid "E-mails sent to you"
+msgstr "Email inviate a te"
+
+#: includes/class-privacy.php
+msgid "OpenForms entries"
+msgstr "Messaggi di OpenForms"
+
+#: includes/class-privacy.php src/admin/pages/entry.jsx
+msgid "IP address"
+msgstr "Indirizzo IP"
+
+#: includes/class-privacy.php
+msgid "Messages sent through forms"
+msgstr "Messaggi inviati tramite i moduli"
+
+#: includes/class-privacy.php includes/compat/class-opengdpr.php
+msgid "Your IP address is stored with the message."
+msgstr "Il tuo indirizzo IP viene salvato con il messaggio."
+
+#: includes/class-privacy.php includes/compat/class-opengdpr.php
+msgid "Your IP address is not stored."
+msgstr "Il tuo indirizzo IP non viene salvato."
+
+#. translators: %d: number of days.
+#: includes/class-privacy.php
+#, php-format
+msgid "Messages are deleted %d day after they were sent."
+msgid_plural "Messages are deleted %d days after they were sent."
+msgstr[0] "I messaggi vengono eliminati %d giorno dopo l'invio."
+msgstr[1] "I messaggi vengono eliminati %d giorni dopo l'invio."
+
+#: includes/class-privacy.php
+msgid "Messages are kept until the owner of the site deletes them."
+msgstr ""
+"I messaggi sono conservati finché il proprietario del sito non li elimina."
+
+#: includes/class-privacy.php
+msgid "Some forms set another time."
+msgstr "Alcuni moduli prevedono un tempo diverso."
+
+#: includes/class-privacy.php
+msgid ""
+"When you send a form on this site, we store what you wrote, the date, the "
+"language and the page you sent it from. If you are logged in, the message is "
+"linked to your account."
+msgstr ""
+"Quando invii un modulo su questo sito, salviamo quello che hai scritto, la "
+"data, la lingua e la pagina da cui l'hai inviato. Se hai effettuato "
+"l'accesso, il messaggio è collegato al tuo account."
+
+#: includes/class-privacy.php
+msgid ""
+"To stop unwanted messages, the site scores each one on the server itself, "
+"without outside services. It counts messages per network with a hash that "
+"changes every day."
+msgstr ""
+"Per fermare i messaggi indesiderati, il sito assegna un punteggio a ognuno "
+"direttamente sul server, senza servizi esterni. Conta i messaggi per rete "
+"con un hash che cambia ogni giorno."
+
+#: includes/class-privacy.php
+msgid ""
+"Messages are sent by e-mail to the people who answer them. If you ask for a "
+"copy, it goes to the address you wrote in the form."
+msgstr ""
+"I messaggi sono inviati per email a chi risponde. Se chiedi una copia, "
+"arriva all'indirizzo che hai scritto nel modulo."
+
+#: includes/class-privacy.php
+msgid ""
+"You can ask to see or delete your messages. What you receive holds your "
+"answers and the e-mails sent to you; it does not hold the score given "
+"against unwanted messages or the internal notes of the staff."
+msgstr ""
+"Puoi chiedere di vedere o eliminare i tuoi messaggi. Quello che ricevi "
+"contiene le tue risposte e le email che ti sono state inviate; non contiene "
+"il punteggio contro i messaggi indesiderati né le note interne del personale."
+
+#: includes/class-receipt.php
+msgid "This link is no longer valid."
+msgstr "Questo link non è più valido."
+
+#: includes/class-renderer-fields.php includes/fields/class-page.php
+#: src/admin/editor/canvas.jsx src/admin/editor/inspector.jsx
+msgid "New page"
+msgstr "Nuova pagina"
+
+#: includes/class-renderer-fields.php
+msgid "(required)"
+msgstr "(obbligatorio)"
+
+#: includes/class-renderer-frame.php
+msgid "This form is not open yet."
+msgstr "Questo modulo non è ancora aperto."
+
+#: includes/class-renderer-frame.php
+msgid "The time to send this form has passed."
+msgstr "Il tempo per inviare questo modulo è scaduto."
+
+#: includes/class-renderer-frame.php
+msgid "All places are taken."
+msgstr "Tutti i posti sono esauriti."
+
+#: includes/class-renderer-frame.php includes/class-submission.php
+msgid "This form is closed."
+msgstr "Questo modulo è chiuso."
+
+#: includes/class-renderer-frame.php
+msgid "This form cannot be sent here without JavaScript."
+msgstr "Questo modulo non si può inviare da qui senza JavaScript."
+
+#: includes/class-renderer-frame.php
+msgid "Leave this field empty"
+msgstr "Lasciare vuoto questo campo"
+
+#: includes/class-renderer-frame.php includes/compat/class-elementor-part.php
+#: src/blocks/index.jsx
+msgid "Progress"
+msgstr "Avanzamento"
+
+#: includes/class-renderer-frame.php
+msgid "Send me a copy of my answers"
+msgstr "Inviami una copia delle risposte"
+
+#: includes/class-renderer.php
+msgid "Your answers"
+msgstr "Risposte inviate"
+
+#: includes/class-renderer.php
+#, php-format
+msgid "Form %d is not published, so visitors do not see it here."
+msgstr "Il modulo %d non è pubblicato, quindi qui i visitatori non lo vedono."
+
+#: includes/class-renderer.php
+#, php-format
+msgid "Form %d was deleted. Visitors see nothing here."
+msgstr "Il modulo %d è stato eliminato. Qui i visitatori non vedono nulla."
+
+#: includes/class-rest-entries.php includes/class-rest-integrations.php
+msgid "Not found."
+msgstr "Non trovato."
+
+#: includes/class-rest-entries.php
+msgid "Nothing to do."
+msgstr "Niente da fare."
+
+#: includes/class-rest-forms.php
+msgid "This template does not exist."
+msgstr "Questo modello non esiste."
+
+#: includes/class-rest-forms.php
+msgid "The form is missing."
+msgstr "Manca il modulo."
+
+#: includes/class-rest-forms.php
+msgid "The form was changed in the meantime."
+msgstr "Nel frattempo il modulo è cambiato."
+
+#: includes/class-rest-forms.php
+msgid "This status cannot be set. Publish the form first."
+msgstr "Questo stato non si può impostare. Prima pubblica il modulo."
+
+#: includes/class-rest-public.php includes/class-submission.php
+msgid "This form is not available."
+msgstr "Questo modulo non è disponibile."
+
+#: includes/class-rest-public.php
+msgid "The copy can no longer be sent."
+msgstr "La copia non si può più inviare."
+
+#: includes/class-rest-public.php
+msgid "Too many copies were asked for. Please try again later."
+msgstr "Troppe copie richieste. Riprovare più tardi."
+
+#: includes/class-rest-public.php
+msgid "The copy is on its way."
+msgstr "La copia è in arrivo."
+
+#: includes/class-rest-translations.php
+msgid "Language and texts are needed."
+msgstr "Servono la lingua e i testi."
+
+#: includes/class-rest-translations.php includes/class-translations.php
+msgid "This is not a language to translate into."
+msgstr "Non si può tradurre in questa lingua."
+
+#: includes/class-rest-translations.php
+msgid "Too many texts at once. Translate fewer of them."
+msgstr "Troppi testi insieme. Traducine meno."
+
+#: includes/class-rest-translations.php
+msgid "This site has no plugin that can propose translations."
+msgstr "Su questo sito nessun plugin può proporre traduzioni."
+
+#: includes/class-roles.php
+msgid "The roles are missing."
+msgstr "Mancano i ruoli."
+
+#: includes/class-settings.php
+msgid "Ask for a check from this score"
+msgstr "Chiedi un controllo da questo punteggio"
+
+#: includes/class-settings.php
+msgid "Put in quarantine from this score"
+msgstr "Metti in quarantena da questo punteggio"
+
+#: includes/class-settings.php
+msgid "Fastest a person fills in a form, in seconds"
+msgstr "Tempo minimo perché una persona compili un modulo, in secondi"
+
+#: includes/class-settings.php
+msgid "OpenForms settings"
+msgstr "Impostazioni di OpenForms"
+
+#: includes/class-settings.php
+msgid "Some OpenForms settings cannot be read"
+msgstr "Alcune impostazioni di OpenForms non si riescono a leggere"
+
+#: includes/class-settings.php
+msgid "OpenForms settings can be read"
+msgstr "Le impostazioni di OpenForms si leggono correttamente"
+
+#: includes/class-settings.php
+msgid "Every number is written in digits."
+msgstr "Ogni numero è scritto in cifre."
+
+#: includes/class-submission-page.php
+msgid ""
+"What you sent is too large and was not saved. Please shorten it and try "
+"again."
+msgstr ""
+"Quanto inviato è troppo grande e non è stato salvato. Accorciare il testo e "
+"riprovare."
+
+#: includes/class-submission.php
+msgid "Something went wrong and your message was not saved. Please try again."
+msgstr ""
+"Qualcosa è andato storto e il messaggio non è stato salvato. Riprovare."
+
+#: includes/class-submission.php
+msgid "Fill in at least one field."
+msgstr "Compilare almeno un campo."
+
+#: includes/class-submission.php
+msgid ""
+"What another plugin changed with openforms_entry_data could not be saved, so "
+"the message is stored as it was received."
+msgstr ""
+"Non è stato possibile salvare la modifica fatta da un altro plugin con "
+"openforms_entry_data, quindi il messaggio è conservato com'è arrivato."
+
+#: includes/class-submission.php
+msgid ""
+"Data that another plugin wanted to keep with this message was larger than 16 "
+"KB and was not stored."
+msgstr ""
+"I dati che un altro plugin voleva conservare con questo messaggio superavano "
+"i 16 KB e non sono stati salvati."
+
+#. translators: %s: names.
+#: includes/class-transfer.php
+#, php-format
+msgid "Parts of the file that OpenForms does not know were left out: %s."
+msgstr "Le parti del file che OpenForms non conosce sono state escluse: %s."
+
+#: includes/class-transfer.php
+msgid "The connections to other services were left out: set them up again."
+msgstr ""
+"I collegamenti ad altri servizi sono stati esclusi: configurali di nuovo."
+
+#: includes/class-transfer.php
+msgid "The pages shown after sending were left out: choose them again."
+msgstr ""
+"Le pagine mostrate dopo l'invio sono state escluse: scegliele di nuovo."
+
+#. translators: %s: web addresses.
+#: includes/class-transfer.php
+#, php-format
+msgid ""
+"After sending, visitors are sent to these addresses. Check them before "
+"publishing: %s"
+msgstr ""
+"Dopo l'invio i visitatori vengono mandati a questi indirizzi. Controllali "
+"prima di pubblicare: %s"
+
+#. translators: %s: e-mail addresses.
+#: includes/class-transfer.php
+#, php-format
+msgid ""
+"The answers of this form will be sent to these addresses. Check them before "
+"publishing: %s"
+msgstr ""
+"Le risposte di questo modulo saranno inviate a questi indirizzi. Controllali "
+"prima di pubblicare: %s"
+
+#. translators: %s: e-mail addresses.
+#: includes/class-transfer.php
+#, php-format
+msgid "These e-mail addresses were left out: %s"
+msgstr "Questi indirizzi email sono stati esclusi: %s"
+
+#. translators: %s: number of days.
+#: includes/class-transfer.php
+#, php-format
+msgid ""
+"Entries of this form are deleted after %s days. Check it before publishing."
+msgstr ""
+"I messaggi di questo modulo vengono eliminati dopo %s giorni. Controlla "
+"prima di pubblicare."
+
+#: includes/class-transfer.php
+msgid ""
+"This form stores the IP address of the visitor. Check it before publishing."
+msgstr ""
+"Questo modulo salva l'indirizzo IP del visitatore. Controlla prima di "
+"pubblicare."
+
+#: includes/class-transfer.php
+msgid ""
+"This form sends a copy of the answers to the person who fills it in. Check "
+"it before publishing."
+msgstr ""
+"Questo modulo invia una copia delle risposte a chi lo compila. Controlla "
+"prima di pubblicare."
+
+#: includes/class-transfer.php
+msgid ""
+"The anti-bot protection of this form is off. Check it before publishing."
+msgstr ""
+"La protezione anti-bot di questo modulo è spenta. Controlla prima di "
+"pubblicare."
+
+#: includes/class-transfer.php
+msgid "The file is missing."
+msgstr "Manca il file."
+
+#: includes/class-transfer.php
+msgid "The file is too large."
+msgstr "Il file è troppo grande."
+
+#: includes/class-transfer.php
+msgid "This is not a form saved by OpenForms."
+msgstr "Questo non è un modulo salvato da OpenForms."
+
+#: includes/class-transfer.php
+msgid "This file was saved by a newer version of OpenForms."
+msgstr "Questo file è stato salvato da una versione più recente di OpenForms."
+
+#: includes/class-transfer.php
+msgid "The form in this file has too many fields or choices."
+msgstr "Il modulo in questo file ha troppi campi o scelte."
+
+#: includes/class-translation-shape.php
+msgid "It is much longer than the original."
+msgstr "È molto più lungo dell'originale."
+
+#. translators: %s: placeholder such as {field:email}.
+#: includes/class-translation-shape.php
+#, php-format
+msgid "The original has no placeholder %s."
+msgstr "L'originale non ha il segnaposto %s."
+
+#: includes/class-translation-shape.php
+msgid "Comments, styles and scripts cannot be added or changed."
+msgstr "Commenti, stili e script non si possono aggiungere né modificare."
+
+#: includes/class-translation-shape.php
+msgid "It has an element or an attribute that the original has not."
+msgstr "Ha un elemento o un attributo che l'originale non ha."
+
+#. translators: %s: web address.
+#: includes/class-translation-shape.php
+#, php-format
+msgid "The address %s is not in the original and is not on this site."
+msgstr "L'indirizzo %s non è nell'originale e non è di questo sito."
+
+#. translators: %s: shortcode.
+#: includes/class-translation-shape.php
+#, php-format
+msgid "The original has no shortcode %s."
+msgstr "L'originale non ha lo shortcode %s."
+
+#: includes/class-translations.php
+msgid "A translation is a text."
+msgstr "Una traduzione è un testo."
+
+#: includes/class-translations.php
+msgid "You may not translate forms."
+msgstr "Non puoi tradurre i moduli."
+
+#: includes/class-translations.php
+msgid "The form was changed in the meantime. Load it again."
+msgstr "Nel frattempo il modulo è cambiato. Ricaricalo."
+
+#: includes/class-translations.php
+msgid "The form has no such sentence."
+msgstr "Il modulo non ha questa frase."
+
+#: includes/class-translations.php
+msgid "The original text was changed in the meantime."
+msgstr "Nel frattempo il testo originale è cambiato."
+
+#: includes/class-translations.php
+msgid "The original text was changed in the meantime. Load it again."
+msgstr "Nel frattempo il testo originale è cambiato. Ricaricalo."
+
+#: includes/class-translations.php
+msgid "Some translations hold more than their original and were not saved."
+msgstr ""
+"Alcune traduzioni contengono più del loro originale e non sono state salvate."
+
+#. translators: 1: language, 2: number of texts.
+#: includes/class-translations.php
+#, php-format
+msgid "Translation %1$s saved, texts: %2$d."
+msgstr "Traduzione %1$s salvata, testi: %2$d."
+
+#. translators: 1: language, 2: path of a text, 3: the text before.
+#: includes/class-translations.php
+#, php-format
+msgid "Published consent, translation %1$s of \"%2$s\" replaced. It was: %3$s"
+msgstr ""
+"Consenso pubblicato, traduzione %1$s di \"%2$s\" sostituita. Prima era: %3$s"
+
+#: includes/class-translations.php
+msgid "The translation could not be saved. Please try again."
+msgstr "Non è stato possibile salvare la traduzione. Riprova."
+
+#: includes/class-translations.php src/admin/editor/form-settings.jsx
+#: src/admin/editor/model.js
+msgid "Send button"
+msgstr "Pulsante di invio"
+
+#: includes/class-translations.php src/admin/editor/form-settings.jsx
+#: src/admin/editor/model.js
+msgid "Next button"
+msgstr "Pulsante Avanti"
+
+#: includes/class-translations.php src/admin/editor/form-settings.jsx
+#: src/admin/editor/model.js
+msgid "Back button"
+msgstr "Pulsante Indietro"
+
+#: includes/class-translations.php src/admin/editor/form-settings.jsx
+#: src/admin/editor/model.js
+msgid "Message when the form is closed"
+msgstr "Testo mostrato quando il modulo è chiuso"
+
+#: includes/class-translations.php
+msgid "E-mail subject"
+msgstr "Oggetto dell'email"
+
+#: includes/class-translations.php
+msgid "E-mail text"
+msgstr "Testo dell'email"
+
+#: includes/class-translations.php
+msgid "Message after sending"
+msgstr "Testo dopo l'invio"
+
+#: includes/class-translations.php src/admin/editor/inspector.jsx
+#: src/admin/editor/model.js
+msgid "Label"
+msgstr "Etichetta"
+
+#: includes/class-translations.php src/admin/editor/inspector.jsx
+#: src/admin/editor/model.js
+msgid "Help text"
+msgstr "Testo di aiuto"
+
+#: includes/class-translations.php src/admin/editor/inspector.jsx
+#: src/admin/editor/model.js
+msgid "Placeholder"
+msgstr "Segnaposto"
+
+#: includes/class-translations.php src/admin/editor/model.js
+msgid "Content"
+msgstr "Contenuto"
+
+#: includes/class-translations.php src/admin/editor/model.js
+msgid "Choice"
+msgstr "Scelta"
+
+#: includes/class-translations.php src/admin/editor/model.js
+msgid "Error message"
+msgstr "Messaggio di errore"
+
+#: includes/compat/class-elementor-form.php src/blocks/shared.jsx
+msgid "Choose a form…"
+msgstr "Scegli un modulo…"
+
+#: includes/compat/class-elementor-form.php
+msgid "Nothing to show here: check the form and the part chosen."
+msgstr "Niente da mostrare: controlla il modulo e la parte scelta."
+
+#: includes/compat/class-elementor-form.php src/blocks/shared.jsx
+msgid "Choose which form to show here."
+msgstr "Scegli il modulo da mostrare qui."
+
+#: includes/compat/class-elementor-part.php
+msgid "Part of a form"
+msgstr "Parte di un modulo"
+
+#: includes/compat/class-elementor-part.php
+msgid "Part"
+msgstr "Parte"
+
+#: includes/compat/class-elementor-part.php src/blocks/index.jsx
+msgid "Boxes of other plugins"
+msgstr "Caselle di altri plugin"
+
+#: includes/compat/class-elementor-part.php src/admin/editor/conditions.jsx
+#: src/blocks/index.jsx src/blocks/rules.jsx
+msgid "Field"
+msgstr "Campo"
+
+#: includes/compat/class-elementor-part.php src/blocks/index.jsx
+msgid "Step"
+msgstr "Passo"
+
+#: includes/compat/class-elementor-part.php includes/fields/class-section.php
+#: src/blocks/index.jsx
+msgid "Section"
+msgstr "Sezione"
+
+#: includes/compat/class-elementor-part.php src/admin/editor/index.jsx
+#: src/blocks/index.jsx
+msgid "Messages"
+msgstr "Avvisi"
+
+#: includes/compat/class-elementor-part.php src/admin/editor/tags.jsx
+#: src/admin/pages/entry.jsx src/blocks/index.jsx
+msgid "Answers"
+msgstr "Risposte"
+
+#: includes/compat/class-elementor-part.php src/admin/design.jsx
+#: src/blocks/index.jsx src/blocks/shared.jsx
+msgid "Button"
+msgstr "Pulsante"
+
+#: includes/compat/class-elementor-part.php
+msgid "Field key"
+msgstr "Chiave del campo"
+
+#: includes/compat/class-elementor-part.php
+msgid ""
+"For a field, a step or a section: the key shown in the form editor. Empty "
+"for the first step."
+msgstr ""
+"Per un campo, un passo o una sezione: la chiave mostrata nell'editor del "
+"modulo. Vuota per il primo passo."
+
+#. translators: 1: part name, 2: form title.
+#. translators: 1: block name, 2: form title.
+#: includes/compat/class-elementor-part.php src/blocks/index.jsx
+#, php-format
+msgid "%1$s of “%2$s”"
+msgstr "%1$s di “%2$s”"
+
+#: includes/compat/class-opengdpr.php includes/fields/class-terms.php
+#: src/admin/editor/model.js
+msgid "I accept the [terms](terms)."
+msgstr "Accetto i [termini](terms)."
+
+#: includes/compat/class-opengdpr.php includes/data/templates.php
+#: includes/fields/class-privacy.php src/admin/editor/model.js
+msgid "I have read the [privacy policy](privacy)."
+msgstr "Ho letto l'[informativa sulla privacy](privacy)."
+
+#: includes/compat/class-opengdpr.php
+msgid "Forms on this site"
+msgstr "Moduli di questo sito"
+
+#: includes/compat/class-opengdpr.php
+#, php-format
+msgid "Kept for %d day, then deleted."
+msgid_plural "Kept for %d days, then deleted."
+msgstr[0] "Conservati per %d giorno, poi eliminati."
+msgstr[1] "Conservati per %d giorni, poi eliminati."
+
+#: includes/compat/class-opengdpr.php
+msgid "Kept until the owner of the site deletes it."
+msgstr "Conservati finché il proprietario del sito non li elimina."
+
+#: includes/compat/class-opengdpr.php
+msgid ""
+"What you write in a form is stored on this site and used to answer you and "
+"to do what the form is for. It is sent by e-mail to the people who handle it."
+msgstr ""
+"Quello che scrivi in un modulo viene salvato su questo sito e usato per "
+"risponderti e per lo scopo del modulo. Viene inviato per email a chi se ne "
+"occupa."
+
+#: includes/compat/class-opengdpr.php
+msgid ""
+"To stop unwanted messages, each one is checked on the server itself, without "
+"outside services."
+msgstr ""
+"Per fermare i messaggi indesiderati, ognuno viene controllato direttamente "
+"sul server, senza servizi esterni."
+
+#: includes/data/templates.php includes/fields/class-name.php
+msgid "Name"
+msgstr "Nome"
+
+#: includes/data/templates.php
+msgid "Email"
+msgstr "Email"
+
+#: includes/data/templates.php src/admin/editor/preview.jsx
+msgid "Phone"
+msgstr "Telefono"
+
+#: includes/data/templates.php
+msgid "To me"
+msgstr "A me"
+
+#: includes/data/templates.php
+msgid "Contact"
+msgstr "Contatti"
+
+#: includes/data/templates.php
+msgid "Name, email and a message."
+msgstr "Nome, email e un messaggio."
+
+#: includes/data/templates.php src/admin/design.jsx
+#: src/admin/editor/messages.jsx src/admin/editor/model.js
+msgid "Message"
+msgstr "Messaggio"
+
+#. translators: {field:email} is replaced with the address of the sender.
+#: includes/data/templates.php
+msgid "New message from {field:email}"
+msgstr "Nuovo messaggio da {field:email}"
+
+#: includes/data/templates.php
+msgid "Thank you. We have received your message."
+msgstr "Grazie. Il messaggio è arrivato."
+
+#: includes/data/templates.php
+msgid "Quote request"
+msgstr "Richiesta di preventivo"
+
+#: includes/data/templates.php
+msgid "What the person needs, the budget and when."
+msgstr "Cosa serve, con quale budget e per quando."
+
+#: includes/data/templates.php
+msgid "Company"
+msgstr "Azienda"
+
+#: includes/data/templates.php
+msgid "What do you need?"
+msgstr "Di cosa c'è bisogno?"
+
+#: includes/data/templates.php
+msgid "Budget"
+msgstr "Budget"
+
+#: includes/data/templates.php
+msgid "Under 1,000"
+msgstr "Meno di 1.000"
+
+#: includes/data/templates.php
+msgid "1,000 to 5,000"
+msgstr "Da 1.000 a 5.000"
+
+#: includes/data/templates.php
+msgid "Over 5,000"
+msgstr "Più di 5.000"
+
+#: includes/data/templates.php
+msgid "I do not know yet"
+msgstr "Non lo so ancora"
+
+#: includes/data/templates.php
+msgid "Needed by"
+msgstr "Serve entro il"
+
+#: includes/data/templates.php
+msgid "Ask for a quote"
+msgstr "Chiedi un preventivo"
+
+#. translators: {field:email} is replaced with the address of the sender.
+#: includes/data/templates.php
+msgid "New quote request from {field:email}"
+msgstr "Nuova richiesta di preventivo da {field:email}"
+
+#: includes/data/templates.php
+msgid "Thank you. We will get back to you with a quote."
+msgstr "Grazie. Presto arriverà un preventivo."
+
+#: includes/data/templates.php
+msgid "Event registration"
+msgstr "Iscrizione a un evento"
+
+#: includes/data/templates.php
+msgid "Sign-up with the number of people and food needs."
+msgstr "Iscrizione con numero di persone ed esigenze alimentari."
+
+#: includes/data/templates.php
+msgid "Number of people"
+msgstr "Numero di persone"
+
+#: includes/data/templates.php
+msgid "Food needs"
+msgstr "Esigenze alimentari"
+
+#: includes/data/templates.php
+msgid "Vegetarian"
+msgstr "Vegetariano"
+
+#: includes/data/templates.php
+msgid "Vegan"
+msgstr "Vegano"
+
+#: includes/data/templates.php
+msgid "No gluten"
+msgstr "Senza glutine"
+
+#: includes/data/templates.php
+msgid "Notes"
+msgstr "Note"
+
+#: includes/data/templates.php
+msgid "Register"
+msgstr "Iscriviti"
+
+#. translators: {field:email} is replaced with the address of the sender.
+#: includes/data/templates.php
+msgid "New registration from {field:email}"
+msgstr "Nuova iscrizione da {field:email}"
+
+#: includes/data/templates.php
+msgid "Thank you. Your registration has been received."
+msgstr "Grazie. L'iscrizione è arrivata."
+
+#: includes/data/templates.php
+msgid "Feedback"
+msgstr "Opinioni"
+
+#: includes/data/templates.php
+msgid "A rating and a comment."
+msgstr "Un voto e un commento."
+
+#: includes/data/templates.php
+msgid "How was your experience?"
+msgstr "Com'è andata?"
+
+#: includes/data/templates.php
+msgid "Good"
+msgstr "Bene"
+
+#: includes/data/templates.php
+msgid "So-so"
+msgstr "Così così"
+
+#: includes/data/templates.php
+msgid "Poor"
+msgstr "Male"
+
+#: includes/data/templates.php
+msgid "What should we know?"
+msgstr "Cosa dovremmo sapere?"
+
+#: includes/data/templates.php
+msgid "Email, if you want an answer"
+msgstr "Email, per ricevere una risposta"
+
+#: includes/data/templates.php
+msgid "Send feedback"
+msgstr "Invia l'opinione"
+
+#: includes/data/templates.php
+msgid "New feedback"
+msgstr "Nuova opinione"
+
+#: includes/data/templates.php
+msgid "Thank you for your feedback."
+msgstr "Grazie per il parere."
+
+#: includes/data/templates.php
+msgid "Job application"
+msgstr "Candidatura"
+
+#: includes/data/templates.php
+msgid "Contact details, position and a short introduction."
+msgstr "Contatti, posizione e una breve presentazione."
+
+#: includes/data/templates.php
+msgid "Position"
+msgstr "Posizione"
+
+#: includes/data/templates.php
+msgid "Link to your CV or profile"
+msgstr "Link al curriculum o al profilo"
+
+#: includes/data/templates.php
+msgid "About you"
+msgstr "Presentazione"
+
+#: includes/data/templates.php
+msgid "You can start from"
+msgstr "Disponibile dal"
+
+#: includes/data/templates.php src/admin/pages/entries.jsx
+msgid "Apply"
+msgstr "Invia la candidatura"
+
+#. translators: {field:email} is replaced with the address of the sender.
+#: includes/data/templates.php
+msgid "New application from {field:email}"
+msgstr "Nuova candidatura da {field:email}"
+
+#: includes/data/templates.php
+msgid "Thank you. We have received your application."
+msgstr "Grazie. La candidatura è arrivata."
+
+#: includes/data/templates.php
+msgid "Newsletter signup"
+msgstr "Iscrizione alla newsletter"
+
+#: includes/data/templates.php
+msgid "Email address and, if wanted, a name."
+msgstr "Indirizzo email e, se si vuole, un nome."
+
+#: includes/data/templates.php includes/fields/class-name.php
+msgid "First name"
+msgstr "Nome"
+
+#: includes/data/templates.php
+msgid "Subscribe"
+msgstr "Iscriviti"
+
+#. translators: {field:email} is replaced with the address of the sender.
+#: includes/data/templates.php
+msgid "New newsletter signup: {field:email}"
+msgstr "Nuova iscrizione alla newsletter: {field:email}"
+
+#: includes/data/templates.php
+msgid "Thank you. You are on the list."
+msgstr "Grazie. L'indirizzo è nella lista."
+
+#: includes/fields/class-address.php src/admin/editor/messages.jsx
+msgid "Address"
+msgstr "Indirizzo"
+
+#: includes/fields/class-address.php includes/fields/class-country.php
+#: includes/fields/class-phone.php includes/fields/class-regional.php
+msgid "Country"
+msgstr "Paese"
+
+#: includes/fields/class-address.php
+msgid "Address, second line"
+msgstr "Indirizzo, seconda riga"
+
+#: includes/fields/class-address.php
+msgid "State, province or region"
+msgstr "Stato, provincia o regione"
+
+#: includes/fields/class-address.php
+msgid "Chosen by the person"
+msgstr "Scelto da chi compila"
+
+#: includes/fields/class-address.php
+msgid "Always the same"
+msgstr "Sempre lo stesso"
+
+#: includes/fields/class-address.php
+msgid "Taken from another field"
+msgstr "Preso da un altro campo"
+
+#: includes/fields/class-address.php
+msgid "Fixed or first selected country"
+msgstr "Paese fisso o selezionato all'inizio"
+
+#: includes/fields/class-address.php includes/fields/class-phone.php
+#: includes/fields/class-regional.php src/admin/editor/default-value.jsx
+#: src/admin/editor/form-settings.jsx src/admin/editor/setting.jsx
+msgid "None"
+msgstr "Nessuno"
+
+#: includes/fields/class-address.php
+msgid "Key of the field with the country"
+msgstr "Chiave del campo con il paese"
+
+#: includes/fields/class-address.php includes/fields/class-country.php
+#: includes/fields/class-phone.php
+msgid "Allowed countries"
+msgstr "Paesi ammessi"
+
+#: includes/fields/class-address.php includes/fields/class-country.php
+#: includes/fields/class-phone.php
+msgid "Leave empty to allow all."
+msgstr "Lascia vuoto per ammetterli tutti."
+
+#: includes/fields/class-address.php
+msgid "Offer a second address line"
+msgstr "Offri una seconda riga di indirizzo"
+
+#: includes/fields/class-address.php
+msgid "Write at most 200 characters."
+msgstr "Scrivere al massimo 200 caratteri."
+
+#: includes/fields/class-address.php includes/fields/class-country.php
+msgid "Choose a country from the list."
+msgstr "Scegliere un paese dall'elenco."
+
+#. translators: %s: country name.
+#: includes/fields/class-address.php
+#, php-format
+msgid "Choose %s, as you did above."
+msgstr "Scegliere %s, come indicato sopra."
+
+#: includes/fields/class-address.php
+msgid "Write the street and number."
+msgstr "Scrivere via e numero civico."
+
+#: includes/fields/class-address.php
+msgid "Write the city."
+msgstr "Scrivere la città."
+
+#: includes/fields/class-address.php
+msgid "Fill in the state, province or region."
+msgstr "Compilare stato, provincia o regione."
+
+#: includes/fields/class-address.php
+msgid "Write the postal code."
+msgstr "Scrivere il codice postale."
+
+#: includes/fields/class-address.php includes/fields/class-state.php
+msgid "Choose one from the list, or write its full name."
+msgstr "Scegliere una voce dall'elenco, o scriverne il nome completo."
+
+#. translators: %s: example of a postal code.
+#: includes/fields/class-address.php includes/fields/class-postcode.php
+#, php-format
+msgid "Check the postal code. Example: %s."
+msgstr "Controllare il codice postale. Esempio: %s."
+
+#: includes/fields/class-checkboxes.php
+msgid "Checkboxes"
+msgstr "Caselle di scelta"
+
+#: includes/fields/class-choice.php
+msgid "Allow another answer"
+msgstr "Permetti un'altra risposta"
+
+#: includes/fields/class-choice.php
+msgid "Text of the other answer"
+msgstr "Testo dell'altra risposta"
+
+#: includes/fields/class-choice.php
+msgid "Fewest choices"
+msgstr "Scelte minime"
+
+#: includes/fields/class-choice.php
+msgid "Most choices"
+msgstr "Scelte massime"
+
+#: includes/fields/class-choice.php
+msgid "Arrange the choices"
+msgstr "Disposizione delle scelte"
+
+#: includes/fields/class-choice.php
+msgid "On a narrow screen they are always in one column."
+msgstr "Su uno schermo stretto stanno sempre in una colonna."
+
+#: includes/fields/class-choice.php
+msgid "One column"
+msgstr "Una colonna"
+
+#: includes/fields/class-choice.php
+msgid "Two columns"
+msgstr "Due colonne"
+
+#: includes/fields/class-choice.php
+msgid "Three columns"
+msgstr "Tre colonne"
+
+#: includes/fields/class-choice.php
+msgid "In a row"
+msgstr "In riga"
+
+#: includes/fields/class-choice.php
+msgid "Write your answer next to “Other”."
+msgstr "Scrivere la risposta accanto ad “Altro”."
+
+#: includes/fields/class-choice.php
+msgid "Choose one of the options in the list."
+msgstr "Scegliere una delle voci dell'elenco."
+
+#. translators: %d: number of choices.
+#: includes/fields/class-choice.php
+#, php-format
+msgid "Choose at least %d."
+msgstr "Scegliere almeno %d."
+
+#. translators: %d: number of choices.
+#: includes/fields/class-choice.php
+#, php-format
+msgid "Choose no more than %d."
+msgstr "Scegliere non più di %d."
+
+#: includes/fields/class-choice.php
+msgid "Choose an option."
+msgstr "Scegliere una voce."
+
+#: includes/fields/class-choice.php
+msgid "Other"
+msgstr "Altro"
+
+#: includes/fields/class-choice.php includes/fields/class-phone.php
+#: includes/fields/class-place.php src/admin/editor/conditions.jsx
+#: src/admin/editor/languages.jsx src/blocks/index.jsx
+msgid "Choose…"
+msgstr "Scegli…"
+
+#: includes/fields/class-consent.php
+msgid "Address of the privacy policy"
+msgstr "Indirizzo dell'informativa sulla privacy"
+
+#: includes/fields/class-consent.php
+msgid "Empty uses the privacy page of WordPress."
+msgstr "Se vuoto, usa la pagina privacy di WordPress."
+
+#: includes/fields/class-consent.php
+msgid "Address of the terms"
+msgstr "Indirizzo dei termini"
+
+#: includes/fields/class-consent.php
+msgid "Tick this box to continue."
+msgstr "Spuntare questa casella per continuare."
+
+#: includes/fields/class-consent.php includes/fields/class-yesno.php
+#: src/admin/editor/canvas.jsx src/admin/editor/rules.js
+#: src/admin/editor/tester.jsx src/admin/pages/entry-edit.jsx
+msgid "No"
+msgstr "No"
+
+#: includes/fields/class-currency.php
+msgid "Amount of money"
+msgstr "Importo"
+
+#: includes/fields/class-currency.php
+msgid "Currency"
+msgstr "Valuta"
+
+#: includes/fields/class-currency.php
+msgid "Three-letter code, such as EUR or USD."
+msgstr "Codice di tre lettere, come EUR o USD."
+
+#: includes/fields/class-date.php src/admin/pages/mail.jsx
+msgid "Date"
+msgstr "Data"
+
+#: includes/fields/class-date.php
+msgid ""
+"A date (2027-01-31), today, or a distance from today such as +30 days or -18 "
+"years."
+msgstr ""
+"Una data (2027-01-31), today, oppure una distanza da oggi come +30 days o "
+"-18 years."
+
+#: includes/fields/class-date.php
+msgid "Earliest date"
+msgstr "Data minima"
+
+#: includes/fields/class-date.php
+msgid "Latest date"
+msgstr "Data massima"
+
+#: includes/fields/class-date.php
+msgid "Write a date that exists, for example 2027-01-31."
+msgstr "Scrivere una data che esiste, per esempio 2027-01-31."
+
+#. translators: %s: date.
+#: includes/fields/class-date.php
+#, php-format
+msgid "Choose %s or a later date."
+msgstr "Scegliere il %s o una data successiva."
+
+#. translators: %s: date.
+#: includes/fields/class-date.php
+#, php-format
+msgid "Choose %s or an earlier date."
+msgstr "Scegliere il %s o una data precedente."
+
+#: includes/fields/class-daterange.php
+msgid "Date range"
+msgstr "Intervallo di date"
+
+#: includes/fields/class-daterange.php src/admin/pages/entries.jsx
+msgid "From"
+msgstr "Dal"
+
+#: includes/fields/class-daterange.php src/admin/pages/entries.jsx
+#: src/admin/pages/mail.jsx
+msgid "To"
+msgstr "Al"
+
+#: includes/fields/class-daterange.php
+msgid "Choose a date."
+msgstr "Scegliere una data."
+
+#: includes/fields/class-daterange.php
+msgid "The end date cannot be before the start date."
+msgstr "La data finale non può precedere quella iniziale."
+
+#: includes/fields/class-email.php src/admin/design.jsx
+#: src/admin/pages/settings.jsx
+msgid "E-mail"
+msgstr "Email"
+
+#: includes/fields/class-email.php includes/fields/class-password.php
+msgid "Ask to type it twice"
+msgstr "Chiedi di scriverla due volte"
+
+#: includes/fields/class-email.php
+msgid ""
+"Write the address with ordinary letters: full-width letters cannot be used."
+msgstr ""
+"Scrivere l'indirizzo con lettere normali: le lettere a larghezza piena non "
+"si possono usare."
+
+#: includes/fields/class-email.php
+msgid "Write an e-mail address, for example name@example.com."
+msgstr "Scrivere un indirizzo email, per esempio nome@example.com."
+
+#: includes/fields/class-email.php
+msgid "Write the same address in both boxes."
+msgstr "Scrivere lo stesso indirizzo nelle due caselle."
+
+#: includes/fields/class-email.php
+msgid "Write the address again"
+msgstr "Scrivere di nuovo l'indirizzo"
+
+#: includes/fields/class-field.php
+msgid "Message when the answer is not in the right form"
+msgstr "Messaggio se la risposta non ha la forma giusta"
+
+#: includes/fields/class-field.php
+msgid "Message when too short"
+msgstr "Messaggio se è troppo corta"
+
+#: includes/fields/class-field.php
+msgid "Message when too long"
+msgstr "Messaggio se è troppo lunga"
+
+#: includes/fields/class-field.php
+msgid "Message when too small or too early"
+msgstr "Messaggio se è troppo piccola o troppo presto"
+
+#: includes/fields/class-field.php
+msgid "Message when too large or too late"
+msgstr "Messaggio se è troppo grande o troppo tardi"
+
+#: includes/fields/class-field.php
+msgid "Message when too few are chosen"
+msgstr "Messaggio se le scelte sono troppo poche"
+
+#: includes/fields/class-field.php
+msgid "Message when too many are chosen"
+msgstr "Messaggio se le scelte sono troppe"
+
+#: includes/fields/class-field.php
+msgid "Default value"
+msgstr "Valore predefinito"
+
+#. translators: 1: field key, 2: name of the setting, 3: what it holds.
+#: includes/fields/class-field.php
+#, php-format
+msgid ""
+"The field \"%1$s\": \"%3$s\" in \"%2$s\" cannot be read as a number. Write "
+"it like 1000 or 2000.5, without thousands separators."
+msgstr ""
+"Campo \"%1$s\": \"%3$s\" in \"%2$s\" non si può leggere come numero. "
+"Scrivilo come 1000 o 2000.5, senza separatori delle migliaia."
+
+#: includes/fields/class-field.php
+msgid "This field is required."
+msgstr "Campo obbligatorio."
+
+#: includes/fields/class-field.php
+msgid "Choose one of the options."
+msgstr "Scegliere una delle voci."
+
+#: includes/fields/class-hidden.php
+msgid "Hidden value"
+msgstr "Valore nascosto"
+
+#: includes/fields/class-hidden.php
+msgid "Value taken from"
+msgstr "Valore preso da"
+
+#: includes/fields/class-hidden.php
+msgid "The initial value"
+msgstr "Il valore iniziale"
+
+#: includes/fields/class-hidden.php
+msgid "A parameter of the address (needs JavaScript)"
+msgstr "Un parametro dell'indirizzo (richiede JavaScript)"
+
+#: includes/fields/class-hidden.php
+msgid "The title of the page"
+msgstr "Il titolo della pagina"
+
+#: includes/fields/class-hidden.php
+msgid "The address of the page"
+msgstr "L'indirizzo della pagina"
+
+#: includes/fields/class-hidden.php
+msgid "Name of the parameter"
+msgstr "Nome del parametro"
+
+#: includes/fields/class-html.php
+msgid "Free content"
+msgstr "Contenuto libero"
+
+#: includes/fields/class-html.php
+msgid "HTML"
+msgstr "HTML"
+
+#. translators: %d: number of characters.
+#: includes/fields/class-input.php
+#, php-format
+msgid "Write at least %d characters."
+msgstr "Scrivere almeno %d caratteri."
+
+#. translators: %d: number of characters.
+#: includes/fields/class-input.php
+#, php-format
+msgid "Write at most %d characters."
+msgstr "Scrivere al massimo %d caratteri."
+
+#: includes/fields/class-mask.php
+msgid "Fixed format"
+msgstr "Formato fisso"
+
+#: includes/fields/class-mask.php
+msgid "Format"
+msgstr "Formato"
+
+#: includes/fields/class-mask.php
+msgid ""
+"9 is a digit, a is a letter, * is either. Anything else is written as it is."
+msgstr ""
+"9 è una cifra, a è una lettera, * può essere entrambe. Il resto è scritto "
+"com'è."
+
+#. translators: %s: pattern such as 99-aa.
+#: includes/fields/class-mask.php
+#, php-format
+msgid "Use this format: %s (9 is a digit, a is a letter)."
+msgstr "Usare questo formato: %s (9 è una cifra, a è una lettera)."
+
+#: includes/fields/class-multiselect.php
+msgid "Multiple choice menu"
+msgstr "Menu a scelta multipla"
+
+#: includes/fields/class-name.php
+msgid "Title"
+msgstr "Titolo"
+
+#: includes/fields/class-name.php
+msgid "Middle name"
+msgstr "Secondo nome"
+
+#: includes/fields/class-name.php
+msgid "Last name"
+msgstr "Cognome"
+
+#: includes/fields/class-name.php
+msgid "Ask for a title"
+msgstr "Chiedi il titolo"
+
+#: includes/fields/class-name.php
+msgid "Ask for a middle name"
+msgstr "Chiedi il secondo nome"
+
+#: includes/fields/class-name.php
+msgid "When required, ask for both first and last name"
+msgstr "Se obbligatorio, chiedi sia nome sia cognome"
+
+#: includes/fields/class-name.php
+msgid "Write your first name."
+msgstr "Scrivere il nome."
+
+#: includes/fields/class-name.php
+msgid "Write your last name."
+msgstr "Scrivere il cognome."
+
+#: includes/fields/class-name.php
+msgid "Write your name."
+msgstr "Scrivere il nome."
+
+#: includes/fields/class-name.php
+msgid "Write at most 100 characters."
+msgstr "Scrivere al massimo 100 caratteri."
+
+#: includes/fields/class-number.php
+msgid "Smallest number"
+msgstr "Numero più piccolo"
+
+#: includes/fields/class-number.php
+msgid "Largest number"
+msgstr "Numero più grande"
+
+#: includes/fields/class-number.php
+msgid "Decimal places"
+msgstr "Cifre decimali"
+
+#. translators: %s: example of a number.
+#: includes/fields/class-number.php
+#, php-format
+msgid "Write a number, for example %s."
+msgstr "Scrivere un numero, per esempio %s."
+
+#. translators: %s: the number the person probably meant.
+#: includes/fields/class-number.php
+#, php-format
+msgid "Write it as %s."
+msgstr "Scriverlo così: %s."
+
+#. translators: %d: number of decimal places.
+#: includes/fields/class-number.php
+#, php-format
+msgid "Use at most %d decimal places."
+msgstr "Usare al massimo %d cifre decimali."
+
+#: includes/fields/class-number.php src/admin/ui/fields.jsx
+msgid "Write a whole number, without decimals."
+msgstr "Scrivere un numero intero, senza decimali."
+
+#. translators: %s: number.
+#: includes/fields/class-number.php
+#, php-format
+msgid "Write %s or more."
+msgstr "Scrivere %s o più."
+
+#. translators: %s: number.
+#: includes/fields/class-number.php
+#, php-format
+msgid "Write %s or less."
+msgstr "Scrivere %s o meno."
+
+#: includes/fields/class-password.php
+msgid "Password"
+msgstr "Password"
+
+#: includes/fields/class-password.php includes/fields/class-textarea.php
+msgid "Fewest characters"
+msgstr "Caratteri minimi"
+
+#. translators: %d: number of characters.
+#: includes/fields/class-password.php
+#, php-format
+msgid "Use at least %d characters."
+msgstr "Usare almeno %d caratteri."
+
+#: includes/fields/class-password.php
+msgid "Write the same password in both boxes."
+msgstr "Scrivere la stessa password nelle due caselle."
+
+#: includes/fields/class-password.php
+msgid "Write the password again"
+msgstr "Scrivere di nuovo la password"
+
+#: includes/fields/class-phone.php
+msgid "Telephone"
+msgstr "Telefono"
+
+#: includes/fields/class-phone.php
+msgid "Country selected at first"
+msgstr "Paese selezionato all'inizio"
+
+#: includes/fields/class-phone.php
+msgid "Write the number without the extension."
+msgstr "Scrivere il numero senza l'interno."
+
+#: includes/fields/class-phone.php
+msgid ""
+"011 does not call abroad from this country. Write + and the country code "
+"instead, for example +39."
+msgstr ""
+"Da questo paese, 011 non chiama l'estero. Scrivere invece + e il prefisso "
+"del paese, per esempio +39."
+
+#. translators: %s: calling code with its plus, such as +39.
+#: includes/fields/class-phone.php
+#, php-format
+msgid ""
+"It is not clear whether this number starts with the country code. Write it "
+"in full, beginning with %s."
+msgstr ""
+"Non è chiaro se il numero inizia con il prefisso del paese. Scriverlo per "
+"intero, a partire da %s."
+
+#. translators: %s: example of a telephone number.
+#: includes/fields/class-phone.php
+#, php-format
+msgid ""
+"Check the number. Choose the country, or write it in full, for example %s."
+msgstr ""
+"Controllare il numero. Scegliere il paese, o scriverlo per intero, per "
+"esempio %s."
+
+#: includes/fields/class-postcode.php
+msgid "Check the postal code: 2 to 12 letters, digits, spaces or dashes."
+msgstr ""
+"Controllare il codice postale: da 2 a 12 tra lettere, cifre, spazi o "
+"trattini."
+
+#: includes/fields/class-privacy.php
+msgid "Privacy consent"
+msgstr "Consenso privacy"
+
+#: includes/fields/class-radio.php
+msgid "Single choice"
+msgstr "Scelta singola"
+
+#: includes/fields/class-regional.php
+msgid "Or take the country from this field"
+msgstr "Oppure prendi il paese da questo campo"
+
+#: includes/fields/class-regional.php
+msgid "Key of a country or address field."
+msgstr "Chiave di un campo paese o indirizzo."
+
+#: includes/fields/class-richtext.php
+msgid "Formatted text"
+msgstr "Testo formattato"
+
+#: includes/fields/class-select.php
+msgid "Menu"
+msgstr "Menu"
+
+#: includes/fields/class-state.php
+msgid "State or province"
+msgstr "Stato o provincia"
+
+#: includes/fields/class-terms.php
+msgid "Terms"
+msgstr "Termini"
+
+#: includes/fields/class-text.php
+msgid "Minimum length"
+msgstr "Lunghezza minima"
+
+#: includes/fields/class-text.php
+msgid "0 means no minimum."
+msgstr "0 significa nessun minimo."
+
+#: includes/fields/class-text.php
+msgid "Maximum length"
+msgstr "Lunghezza massima"
+
+#: includes/fields/class-text.php
+msgid "0 means no maximum."
+msgstr "0 significa nessun massimo."
+
+#: includes/fields/class-text.php
+msgid "Autofill"
+msgstr "Compilazione automatica"
+
+#: includes/fields/class-text.php
+msgid "What the browser may fill in, for example organization."
+msgstr "Cosa può compilare il browser, per esempio organization."
+
+#. translators: %d: number of characters.
+#: includes/fields/class-text.php
+#, php-format
+msgid "Enter at least %d characters."
+msgstr "Scrivere almeno %d caratteri."
+
+#. translators: %d: number of characters.
+#: includes/fields/class-text.php
+#, php-format
+msgid "Enter no more than %d characters."
+msgstr "Scrivere non più di %d caratteri."
+
+#: includes/fields/class-textarea.php
+msgid "Text area"
+msgstr "Area di testo"
+
+#: includes/fields/class-textarea.php
+msgid "Visible lines"
+msgstr "Righe visibili"
+
+#: includes/fields/class-textarea.php
+msgid "Most characters"
+msgstr "Caratteri massimi"
+
+#: includes/fields/class-time.php
+msgid "Time"
+msgstr "Ora"
+
+#: includes/fields/class-time.php
+msgid "Earliest time"
+msgstr "Ora minima"
+
+#: includes/fields/class-time.php
+msgid "Latest time"
+msgstr "Ora massima"
+
+#: includes/fields/class-time.php
+msgid "Steps of minutes"
+msgstr "Intervallo in minuti"
+
+#: includes/fields/class-time.php
+msgid "Write a time, for example 14:30."
+msgstr "Scrivere un orario, per esempio 14:30."
+
+#. translators: %s: time.
+#: includes/fields/class-time.php
+#, php-format
+msgid "Choose %s or later."
+msgstr "Scegliere le %s o un orario successivo."
+
+#. translators: %s: time.
+#: includes/fields/class-time.php
+#, php-format
+msgid "Choose %s or earlier."
+msgstr "Scegliere le %s o un orario precedente."
+
+#. translators: 1: number of minutes, 2: time.
+#: includes/fields/class-time.php
+#, php-format
+msgid "Choose a time every %1$d minutes, starting at %2$s."
+msgstr "Scegliere un orario ogni %1$d minuti, a partire dalle %2$s."
+
+#: includes/fields/class-url.php
+msgid "Website"
+msgstr "Sito web"
+
+#: includes/fields/class-url.php
+msgid "Write a web address, for example https://example.com."
+msgstr "Scrivere un indirizzo web, per esempio https://example.com."
+
+#: includes/fields/class-username.php
+msgid "User name"
+msgstr "Nome utente"
+
+#: includes/fields/class-username.php
+msgid "Use 3 to 60 letters, digits, spaces or . _ - @"
+msgstr "Usare da 3 a 60 tra lettere, cifre, spazi o . _ - @"
+
+#: includes/fields/class-yesno.php
+msgid "Yes or no"
+msgstr "Sì o no"
+
+#: includes/fields/class-yesno.php
+msgid "Choose yes or no."
+msgstr "Scegliere sì o no."
+
+#: includes/spam/class-browser.php
+msgid "The browser sent no information about how the form was filled in."
+msgstr ""
+"Il browser non ha inviato informazioni su come è stato compilato il modulo."
+
+#: includes/spam/class-browser.php
+msgid "The browser says it is driven by a program."
+msgstr "Il browser dichiara di essere guidato da un programma."
+
+#: includes/spam/class-browser.php
+msgid "No key, mouse or touch was used to fill in the form."
+msgstr "Il modulo è stato compilato senza usare tastiera, mouse o tocco."
+
+#. translators: %s: domain name.
+#: includes/spam/class-email-domain.php
+#, php-format
+msgid "The e-mail address is a throwaway one (%s)."
+msgstr "L'indirizzo email è usa e getta (%s)."
+
+#. translators: %s: domain name.
+#: includes/spam/class-email-domain.php
+#, php-format
+msgid "The domain %s cannot receive e-mail."
+msgstr "Il dominio %s non può ricevere email."
+
+#. translators: %d: number of links.
+#: includes/spam/class-links.php
+#, php-format
+msgid "Contains %d link."
+msgid_plural "Contains %d links."
+msgstr[0] "Contiene %d link."
+msgstr[1] "Contiene %d link."
+
+#: includes/spam/class-links.php
+msgid "Contains a shortened or chat link."
+msgstr "Contiene un link abbreviato o di chat."
+
+#: includes/spam/class-links.php
+msgid "A name contains a link."
+msgstr "Un nome contiene un link."
+
+#. translators: %d: number of messages.
+#: includes/spam/class-rate.php
+#, php-format
+msgid "%d messages came from the same network in the last hour."
+msgstr "Nell'ultima ora sono arrivati %d messaggi dalla stessa rete."
+
+#. translators: %d: number of messages.
+#: includes/spam/class-rate.php
+#, php-format
+msgid "%d messages used the same e-mail address in the last hour."
+msgstr "Nell'ultima ora %d messaggi hanno usato lo stesso indirizzo email."
+
+#: includes/spam/class-repetition.php
+msgid "The same character is repeated many times."
+msgstr "Lo stesso carattere è ripetuto molte volte."
+
+#: includes/spam/class-repetition.php
+msgid "The same words are repeated many times."
+msgstr "Le stesse parole sono ripetute molte volte."
+
+#. translators: %d: number of times.
+#: includes/spam/class-seen.php
+#, php-format
+msgid "The same text was already received %d time."
+msgid_plural "The same text was already received %d times."
+msgstr[0] "Lo stesso testo era già arrivato %d volta."
+msgstr[1] "Lo stesso testo era già arrivato %d volte."
+
+#. translators: %s: seconds, for example 0.4.
+#: includes/spam/class-timing.php
+#, php-format
+msgid "Filled in %s seconds."
+msgstr "Compilato in %s secondi."
+
+#: includes/spam/class-token.php
+msgid "The page had been open for a long time."
+msgstr "La pagina era aperta da molto tempo."
+
+#: includes/spam/class-token.php
+msgid "The same page token was already used for a different message."
+msgstr ""
+"Lo stesso token della pagina è già stato usato per un messaggio diverso."
+
+#: includes/spam/class-token.php
+msgid "The page token is too old or not valid for this form."
+msgstr "Il token della pagina è troppo vecchio o non valido per questo modulo."
+
+#: includes/spam/class-token.php
+msgid "Sent by a program without the page token."
+msgstr "Inviato da un programma senza il token della pagina."
+
+#: includes/spam/class-token.php
+msgid "Sent without JavaScript, so there is no page token."
+msgstr "Inviato senza JavaScript, quindi non c'è il token della pagina."
+
+#: includes/spam/class-trap.php
+msgid "A hidden field that people cannot see was filled in."
+msgstr "È stato compilato un campo nascosto che le persone non vedono."
+
+#: includes/spam/class-words.php
+msgid "It reads like messages you marked as spam."
+msgstr "Somiglia ai messaggi che hai segnato come spam."
+
+#: includes/spam/class-words.php
+msgid "It reads like messages you accepted."
+msgstr "Somiglia ai messaggi che hai accettato."
+
+#. translators: %s: date.
+#: templates/receipt.php
+#, php-format
+msgid "This link works until %s."
+msgstr "Questo link vale fino al %s."
+
+#: src/admin/design.jsx
+msgid "Theme"
+msgstr "Tema"
+
+#: src/admin/design.jsx
+msgid "Follows your theme"
+msgstr "Segue il tuo tema"
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "Clean"
+msgstr "Pulito"
+
+#: src/admin/design.jsx
+msgid "Light and airy"
+msgstr "Leggero e arioso"
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "Soft"
+msgstr "Morbido"
+
+#: src/admin/design.jsx
+msgid "Round and warm"
+msgstr "Tondo e caldo"
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "High contrast"
+msgstr "Alto contrasto"
+
+#: src/admin/design.jsx
+msgid "Easiest to read"
+msgstr "Il più facile da leggere"
+
+#: src/admin/design.jsx
+msgid "Back to the theme: %s"
+msgstr "Torna al tema: %s"
+
+#: src/admin/design.jsx
+msgid "Inherited"
+msgstr "Ereditato"
+
+#: src/admin/design.jsx
+msgid "%1$s is %2$s px. Back to the theme."
+msgstr "%1$s è %2$s px. Torna al tema."
+
+#: src/admin/design.jsx
+msgid "Hard to read: contrast is %1$s to 1, it should be at least %2$s to 1."
+msgstr ""
+"Difficile da leggere: il contrasto è %1$s a 1, dovrebbe essere almeno %2$s a "
+"1."
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "Style"
+msgstr "Stile"
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "Accent"
+msgstr "Colore principale"
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "Button text"
+msgstr "Testo del pulsante"
+
+#: src/admin/design.jsx
+msgid "More colours"
+msgstr "Altri colori"
+
+#: src/admin/design.jsx
+msgid "Form background"
+msgstr "Sfondo del modulo"
+
+#: src/admin/design.jsx
+msgid "Box background"
+msgstr "Sfondo delle caselle"
+
+#: src/admin/design.jsx
+msgid "Box border"
+msgstr "Bordo delle caselle"
+
+#: src/admin/design.jsx
+msgid "Error messages"
+msgstr "Messaggi di errore"
+
+#: src/admin/design.jsx
+msgid "Corners, spacing and letters"
+msgstr "Angoli, spazi e caratteri"
+
+#: src/admin/design.jsx
+msgid "Round corners"
+msgstr "Angoli arrotondati"
+
+#: src/admin/design.jsx
+msgid "Border thickness"
+msgstr "Spessore del bordo"
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "Space between fields"
+msgstr "Spazio tra i campi"
+
+#: src/admin/design.jsx
+msgid "Space inside boxes"
+msgstr "Spazio nelle caselle"
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "Text size"
+msgstr "Dimensione del testo"
+
+#: src/admin/design.jsx
+msgid "Button corners"
+msgstr "Angoli del pulsante"
+
+#: src/admin/design.jsx
+msgid "Font"
+msgstr "Font"
+
+#: src/admin/design.jsx
+msgid "The font of the theme"
+msgstr "Il font del tema"
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "Label weight"
+msgstr "Peso dell'etichetta"
+
+#: src/admin/design.jsx
+msgid "Regular"
+msgstr "Normale"
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "Bold"
+msgstr "Grassetto"
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "Button width"
+msgstr "Larghezza del pulsante"
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "As wide as its text"
+msgstr "Come il suo testo"
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "Full width"
+msgstr "Tutta la larghezza"
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "Light or dark"
+msgstr "Chiaro o scuro"
+
+#: src/admin/design.jsx
+msgid "Follow the visitor"
+msgstr "Segue il visitatore"
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "Light"
+msgstr "Chiaro"
+
+#: src/admin/design.jsx src/blocks/shared.jsx
+msgid "Dark"
+msgstr "Scuro"
+
+#: src/admin/design.jsx
+msgid "Your name"
+msgstr "Il tuo nome"
+
+#: src/admin/design.jsx
+msgid "Sample of the look"
+msgstr "Esempio dell'aspetto"
+
+#: src/admin/design.jsx
+msgid "Sample. The Look tab of each form shows it in your theme."
+msgstr "Esempio. La scheda Aspetto di ogni modulo lo mostra con il tuo tema."
+
+#: src/admin/design.jsx
+msgid "This is how an error looks."
+msgstr "Ecco come appare un errore."
+
+#: src/admin/editor/add-to-page.jsx src/admin/editor/index.jsx
+#: src/admin/pages/forms.jsx
+msgid "Published"
+msgstr "Pubblicato"
+
+#: src/admin/editor/add-to-page.jsx src/admin/editor/index.jsx
+msgid "Draft"
+msgstr "Bozza"
+
+#: src/admin/editor/add-to-page.jsx
+msgid "Waiting for review"
+msgstr "In attesa di revisione"
+
+#: src/admin/editor/add-to-page.jsx
+msgid "Private"
+msgstr "Privato"
+
+#: src/admin/editor/add-to-page.jsx
+msgid "Scheduled"
+msgstr "Programmato"
+
+#: src/admin/editor/add-to-page.jsx
+msgid "Search pages and posts"
+msgstr "Cerca pagine e articoli"
+
+#: src/admin/editor/add-to-page.jsx
+msgid "Nothing found."
+msgstr "Nessun risultato."
+
+#: src/admin/editor/add-to-page.jsx
+msgid "Post"
+msgstr "Articolo"
+
+#: src/admin/editor/add-to-page.jsx
+msgid ""
+"“%s” is not written with blocks. Copy this shortcode and paste it where you "
+"want the form."
+msgstr ""
+"“%s” non è scritta a blocchi. Copia questo shortcode e incollalo dove vuoi "
+"il modulo."
+
+#: src/admin/editor/add-to-page.jsx src/admin/editor/insert.jsx
+#: src/admin/pages/forms.jsx
+msgid "Copy"
+msgstr "Copia"
+
+#: src/admin/editor/add-to-page.jsx
+msgid "Edit that page"
+msgstr "Modifica quella pagina"
+
+#: src/admin/editor/build.jsx src/admin/editor/options.jsx
+msgid "%1$s is now in position %2$d of %3$d"
+msgstr "%1$s è ora in posizione %2$d di %3$d"
+
+#: src/admin/editor/build.jsx
+msgid "%1$s added in position %2$d of %3$d"
+msgstr "%1$s aggiunto in posizione %2$d di %3$d"
+
+#: src/admin/editor/build.jsx
+msgid "%s duplicated"
+msgstr "%s: duplicato"
+
+#: src/admin/editor/build.jsx
+msgid "%s removed. Use Undo to bring it back."
+msgstr "%s rimosso. Usa Annulla per recuperarlo."
+
+#: src/admin/editor/build.jsx src/admin/pages/entry-columns.jsx
+#: src/admin/pages/entry.jsx
+msgid "Show"
+msgstr "Mostra"
+
+#: src/admin/editor/build.jsx
+msgid "Add fields"
+msgstr "Aggiungi campi"
+
+#: src/admin/editor/build.jsx src/admin/editor/inspector.jsx
+msgid "Field settings"
+msgstr "Impostazioni del campo"
+
+#: src/admin/editor/build.jsx
+msgid "Remove “%s”?"
+msgstr "Rimuovere “%s”?"
+
+#: src/admin/editor/build.jsx src/admin/editor/options.jsx
+msgid "Remove anyway"
+msgstr "Rimuovi comunque"
+
+#: src/admin/editor/build.jsx
+msgid "Other parts of the form use its answer and will stop working:"
+msgstr ""
+"Altre parti del modulo usano la sua risposta e smetteranno di funzionare:"
+
+#: src/admin/editor/canvas.jsx
+msgid "Your own text"
+msgstr "Testo tuo"
+
+#: src/admin/editor/canvas.jsx
+msgid "Not visible to visitors"
+msgstr "Non visibile ai visitatori"
+
+#: src/admin/editor/canvas.jsx
+msgid "Your form"
+msgstr "Il tuo modulo"
+
+#: src/admin/editor/canvas.jsx
+msgid "Your form is empty"
+msgstr "Il modulo è vuoto"
+
+#: src/admin/editor/canvas.jsx
+msgid "Pick a field from the list, or drag it here."
+msgstr "Scegli un campo dall'elenco, o trascinalo qui."
+
+#: src/admin/editor/canvas.jsx
+msgid "Add a text field"
+msgstr "Aggiungi un campo di testo"
+
+#: src/admin/editor/canvas.jsx
+msgid "Fields in order"
+msgstr "Campi in ordine"
+
+#: src/admin/editor/canvas.jsx
+msgid "Page break: page %d starts here"
+msgstr "Cambio pagina: qui inizia la pagina %d"
+
+#: src/admin/editor/canvas.jsx src/admin/editor/inspector.jsx
+#: src/admin/editor/tester.jsx
+msgid "Required"
+msgstr "Obbligatorio"
+
+#: src/admin/editor/canvas.jsx
+msgid ""
+"This field needs a plugin that is not active. Visitors do not see it; it is "
+"kept as it is."
+msgstr ""
+"Questo campo richiede un plugin non attivo. I visitatori non lo vedono; "
+"resta com'è."
+
+#: src/admin/editor/canvas.jsx
+msgid "Actions for %s"
+msgstr "Azioni per %s"
+
+#: src/admin/editor/canvas.jsx
+msgid "Move up"
+msgstr "Sposta su"
+
+#: src/admin/editor/canvas.jsx
+msgid "Move up (Alt + arrow up)"
+msgstr "Sposta su (Alt + freccia su)"
+
+#: src/admin/editor/canvas.jsx
+msgid "Move down"
+msgstr "Sposta giù"
+
+#: src/admin/editor/canvas.jsx
+msgid "Move down (Alt + arrow down)"
+msgstr "Sposta giù (Alt + freccia giù)"
+
+#: src/admin/editor/canvas.jsx src/admin/pages/forms.jsx
+msgid "Duplicate"
+msgstr "Duplica"
+
+#: src/admin/editor/canvas.jsx src/admin/editor/messages.jsx
+msgid "Remove"
+msgstr "Rimuovi"
+
+#: src/admin/editor/conditions.jsx
+msgid "Values, separated by commas"
+msgstr "Valori separati da virgole"
+
+#: src/admin/editor/conditions.jsx
+msgid "one, two, three"
+msgstr "uno, due, tre"
+
+#: src/admin/editor/conditions.jsx src/admin/editor/inspector.jsx
+#: src/blocks/rules.jsx
+msgid "Value"
+msgstr "Valore"
+
+#: src/admin/editor/conditions.jsx
+msgid "Rule %d"
+msgstr "Regola %d"
+
+#: src/admin/editor/conditions.jsx
+msgid "Choose a field…"
+msgstr "Scegli un campo…"
+
+#: src/admin/editor/conditions.jsx
+msgid "Missing: %s"
+msgstr "Manca: %s"
+
+#: src/admin/editor/conditions.jsx
+msgid "Part of the answer"
+msgstr "Parte della risposta"
+
+#: src/admin/editor/conditions.jsx
+msgid "the whole answer"
+msgstr "tutta la risposta"
+
+#: src/admin/editor/conditions.jsx src/blocks/rules.jsx
+msgid "Comparison"
+msgstr "Confronto"
+
+#: src/admin/editor/conditions.jsx
+msgid "Remove rule %d"
+msgstr "Rimuovi la regola %d"
+
+#: src/admin/editor/conditions.jsx
+msgid "Rule removed"
+msgstr "Regola rimossa"
+
+#: src/admin/editor/conditions.jsx
+msgid "How many must be true"
+msgstr "Quante devono essere vere"
+
+#: src/admin/editor/conditions.jsx
+msgid "All of these are true"
+msgstr "Sono vere tutte"
+
+#: src/admin/editor/conditions.jsx
+msgid "At least one of these is true"
+msgstr "È vera almeno una"
+
+#: src/admin/editor/conditions.jsx
+msgid "Another rule"
+msgstr "Un'altra regola"
+
+#: src/admin/editor/conditions.jsx
+msgid "Add a group"
+msgstr "Aggiungi un gruppo"
+
+#: src/admin/editor/conditions.jsx
+msgid "Remove the condition"
+msgstr "Rimuovi la condizione"
+
+#: src/admin/editor/conditions.jsx
+msgid "Only in some cases"
+msgstr "Solo in alcuni casi"
+
+#: src/admin/editor/connections.jsx src/admin/pages/entry-runs.jsx
+msgid "Connected services"
+msgstr "Servizi collegati"
+
+#: src/admin/editor/connections.jsx
+msgid ""
+"Other plugins can do something with each entry of this form. They run after "
+"the visitor has the answer."
+msgstr ""
+"Altri plugin possono fare qualcosa con ogni messaggio di questo modulo. "
+"Partono dopo che il visitatore ha avuto la risposta."
+
+#: src/admin/editor/connections.jsx
+msgid "This service is not set up yet: it cannot run."
+msgstr "Questo servizio non è ancora configurato: non può partire."
+
+#: src/admin/editor/connections.jsx
+msgid "Set it up in Settings"
+msgstr "Configuralo in Impostazioni"
+
+#: src/admin/editor/connections.jsx
+msgid "Ask an administrator of the site."
+msgstr "Chiedi a un amministratore del sito."
+
+#: src/admin/editor/connections.jsx
+msgid "Changes made by AI assistants"
+msgstr "Modifiche fatte da assistenti IA"
+
+#: src/admin/editor/connections.jsx
+msgid "Nothing yet."
+msgstr "Ancora niente."
+
+#: src/admin/editor/copy.jsx
+msgid "Copy for the person who fills in the form"
+msgstr "Copia per chi compila il modulo"
+
+#: src/admin/editor/copy.jsx
+msgid "Send them a copy of their answers"
+msgstr "Invia una copia delle risposte"
+
+#: src/admin/editor/copy.jsx src/admin/pages/settings.jsx
+msgid "Never"
+msgstr "Mai"
+
+#: src/admin/editor/copy.jsx
+msgid "If they ask"
+msgstr "Se la chiede"
+
+#: src/admin/editor/copy.jsx
+msgid "Always"
+msgstr "Sempre"
+
+#: src/admin/editor/copy.jsx
+msgid "Add an e-mail field to the form: the copy needs an address to go to."
+msgstr ""
+"Aggiungi al modulo un campo email: la copia ha bisogno di un indirizzo."
+
+#: src/admin/editor/copy.jsx
+msgid "Send it to the address in"
+msgstr "Inviala all'indirizzo scritto in"
+
+#: src/admin/editor/copy.jsx
+msgid "Choose an e-mail field"
+msgstr "Scegli un campo email"
+
+#: src/admin/editor/copy.jsx
+msgid "How the answers arrive"
+msgstr "Come arrivano le risposte"
+
+#: src/admin/editor/copy.jsx
+msgid ""
+"A private link is better when the answers are delicate: nothing personal is "
+"written in the e-mail."
+msgstr ""
+"Un link privato è meglio quando le risposte sono delicate: nell'email non "
+"c'è nulla di personale."
+
+#: src/admin/editor/copy.jsx
+msgid "In the e-mail"
+msgstr "Nell'email"
+
+#: src/admin/editor/copy.jsx
+msgid "Behind a private link"
+msgstr "Dietro un link privato"
+
+#: src/admin/editor/copy.jsx
+msgid "At least 1 day."
+msgstr "Almeno 1 giorno."
+
+#: src/admin/editor/copy.jsx
+msgid "Choose which answers go in the copy"
+msgstr "Scegli quali risposte mettere nella copia"
+
+#: src/admin/editor/countries.jsx
+msgid "all countries"
+msgstr "tutti i paesi"
+
+#: src/admin/editor/countries.jsx
+msgid "Search in %s"
+msgstr "Cerca in %s"
+
+#: src/admin/editor/countries.jsx
+msgid "Search countries"
+msgstr "Cerca paesi"
+
+#: src/admin/editor/countries.jsx
+msgid "Allow all countries"
+msgstr "Ammetti tutti i paesi"
+
+#: src/admin/editor/field-extras.jsx
+msgid "Start value from the address"
+msgstr "Valore iniziale dall'indirizzo"
+
+#: src/admin/editor/field-extras.jsx
+msgid ""
+"Name of a parameter: with “city” here, an address ending in ?city=Rome fills "
+"the field. What the person typed is never replaced. Without JavaScript the "
+"field stays empty."
+msgstr ""
+"Nome di un parametro: con “city” qui, un indirizzo che finisce con ?"
+"city=Roma compila il campo. Quello che la persona ha scritto non viene mai "
+"sostituito. Senza JavaScript il campo resta vuoto."
+
+#: src/admin/editor/field-extras.jsx
+msgid "Letters, numbers, _ and - only, at most 60."
+msgstr "Solo lettere, numeri, _ e -, al massimo 60."
+
+#: src/admin/editor/field-extras.jsx src/admin/editor/inspector.jsx
+msgid "The standard message"
+msgstr "Il messaggio standard"
+
+#: src/admin/editor/form-settings.jsx
+msgid "Buttons and layout"
+msgstr "Pulsanti e disposizione"
+
+#: src/admin/editor/form-settings.jsx
+msgid "Used when the form has more pages."
+msgstr "Usato quando il modulo ha più pagine."
+
+#: src/admin/editor/form-settings.jsx
+msgid "Progress between pages"
+msgstr "Avanzamento tra le pagine"
+
+#: src/admin/editor/form-settings.jsx
+msgid "Bar"
+msgstr "Barra"
+
+#: src/admin/editor/form-settings.jsx
+msgid "Numbered steps"
+msgstr "Passi numerati"
+
+#: src/admin/editor/form-settings.jsx src/admin/editor/inspector.jsx
+msgid "Label position"
+msgstr "Posizione dell'etichetta"
+
+#: src/admin/editor/form-settings.jsx src/admin/editor/inspector.jsx
+msgid "Above"
+msgstr "Sopra"
+
+#: src/admin/editor/form-settings.jsx src/admin/editor/inspector.jsx
+msgid "Beside"
+msgstr "Accanto"
+
+#: src/admin/editor/form-settings.jsx src/admin/editor/inspector.jsx
+msgid "Inside the box"
+msgstr "Dentro la casella"
+
+#: src/admin/editor/form-settings.jsx
+msgid "Mark required fields with an asterisk"
+msgstr "Segna con un asterisco i campi obbligatori"
+
+#: src/admin/editor/form-settings.jsx src/admin/pages/settings.jsx
+msgid "Privacy"
+msgstr "Privacy"
+
+#: src/admin/editor/form-settings.jsx
+msgid "0 means the rule of the site, set under OpenForms, Settings."
+msgstr "0 significa la regola del sito, in OpenForms, Impostazioni."
+
+#: src/admin/editor/form-settings.jsx src/admin/pages/settings.jsx
+msgid "Keep the IP address with each entry"
+msgstr "Salva l'indirizzo IP con ogni messaggio"
+
+#: src/admin/editor/form-settings.jsx
+msgid ""
+"Off unless you need it. An IP address is personal data: say so in your "
+"privacy policy."
+msgstr ""
+"Lascialo spento se non serve. L'indirizzo IP è un dato personale: scrivilo "
+"nell'informativa sulla privacy."
+
+#: src/admin/editor/form-settings.jsx
+msgid "Check entries for spam"
+msgstr "Controlla se i messaggi sono spam"
+
+#: src/admin/editor/form-settings.jsx
+msgid "Suspicious entries wait in quarantine. Nothing is thrown away."
+msgstr "I messaggi sospetti aspettano in quarantena. Non si butta niente."
+
+#: src/admin/editor/form-settings.jsx
+msgid "Limit when and how often the form can be sent"
+msgstr "Limita quando e quante volte si può inviare il modulo"
+
+#: src/admin/editor/form-settings.jsx
+msgid "0 means no limit."
+msgstr "0 significa nessun limite."
+
+#: src/admin/editor/form-settings.jsx
+msgid "Open from"
+msgstr "Aperto dal"
+
+#: src/admin/editor/form-settings.jsx
+msgid "Open until"
+msgstr "Aperto fino al"
+
+#: src/admin/editor/index.jsx
+msgid "Showing the field %s"
+msgstr "Mostrato il campo %s"
+
+#: src/admin/editor/index.jsx
+msgid "Build"
+msgstr "Campi"
+
+#: src/admin/editor/index.jsx
+msgid "Logic"
+msgstr "Regole"
+
+#: src/admin/editor/index.jsx src/admin/pages/translate.jsx
+msgid "Languages"
+msgstr "Lingue"
+
+#: src/admin/editor/index.jsx src/blocks/shared.jsx
+msgid "Look"
+msgstr "Aspetto"
+
+#: src/admin/editor/index.jsx
+msgid "Back to all forms"
+msgstr "Torna a tutti i moduli"
+
+#: src/admin/editor/index.jsx
+msgid "Edit form"
+msgstr "Modifica modulo"
+
+#: src/admin/editor/index.jsx src/admin/editor/tags.jsx
+msgid "Form name"
+msgstr "Nome del modulo"
+
+#: src/admin/editor/index.jsx
+msgid "Not saved"
+msgstr "Non salvato"
+
+#: src/admin/editor/index.jsx
+msgid "Saved, not published"
+msgstr "Salvato, non pubblicato"
+
+#: src/admin/editor/index.jsx
+msgid "Undo"
+msgstr "Annulla"
+
+#: src/admin/editor/index.jsx src/admin/editor/shortcuts.jsx
+msgid "Redo"
+msgstr "Ripeti"
+
+#: src/admin/editor/index.jsx src/admin/editor/preview.jsx
+#: src/admin/pages/forms.jsx
+msgid "Preview"
+msgstr "Anteprima"
+
+#: src/admin/editor/index.jsx src/admin/editor/shortcuts.jsx
+msgid "Keyboard shortcuts"
+msgstr "Scorciatoie da tastiera"
+
+#: src/admin/editor/index.jsx
+msgid "Next steps"
+msgstr "Prossimi passi"
+
+#: src/admin/editor/index.jsx
+msgid "Save (Ctrl+S)"
+msgstr "Salva (Ctrl+S)"
+
+#: src/admin/editor/index.jsx src/admin/editor/shortcuts.jsx
+msgid "Save"
+msgstr "Salva"
+
+#: src/admin/editor/index.jsx src/admin/pages/forms.jsx
+msgid "Publish"
+msgstr "Pubblica"
+
+#: src/admin/editor/index.jsx
+msgid "Parts of the form"
+msgstr "Parti del modulo"
+
+#: src/admin/editor/index.jsx
+msgid "This form was changed elsewhere"
+msgstr "Questo modulo è stato cambiato altrove"
+
+#: src/admin/editor/index.jsx
+msgid "Load that version"
+msgstr "Carica quella versione"
+
+#: src/admin/editor/index.jsx
+msgid "Keep mine"
+msgstr "Tieni la mia"
+
+#: src/admin/editor/index.jsx
+msgid ""
+"Someone saved it after you opened it, perhaps in another tab. Loading that "
+"version can be undone with Undo; keeping yours overwrites theirs."
+msgstr ""
+"Qualcuno l'ha salvato dopo che l'hai aperto, forse in un'altra scheda. Se "
+"carichi quella versione puoi tornare indietro con Annulla; se tieni la tua, "
+"sovrascrivi l'altra."
+
+#: src/admin/editor/insert.jsx src/admin/pages/forms.jsx
+msgid "Put it on a page"
+msgstr "Mettilo in una pagina"
+
+#: src/admin/editor/insert.jsx
+msgid "Choose one of the ways below."
+msgstr "Scegli uno dei modi qui sotto."
+
+#: src/admin/editor/insert.jsx
+msgid "Try it and see it arrive"
+msgstr "Provalo e guarda che arrivi"
+
+#: src/admin/editor/insert.jsx
+msgid "Fill it in on that page, as a visitor would."
+msgstr "Compilalo in quella pagina, come un visitatore."
+
+#: src/admin/editor/insert.jsx
+msgid "See its entries"
+msgstr "Vedi i suoi messaggi"
+
+#: src/admin/editor/insert.jsx
+msgid "Check the e-mail"
+msgstr "Controlla l'email"
+
+#: src/admin/editor/insert.jsx
+msgid "See that the message about your test reached your inbox."
+msgstr "Controlla che l'avviso della prova sia arrivato nella tua posta."
+
+#: src/admin/editor/insert.jsx
+msgid "Open the mail log"
+msgstr "Apri il registro email"
+
+#: src/admin/editor/insert.jsx
+msgid "Draft page created"
+msgstr "Pagina in bozza creata"
+
+#: src/admin/editor/insert.jsx
+msgid "Published: what to do next"
+msgstr "Pubblicato: cosa fare adesso"
+
+#: src/admin/editor/insert.jsx
+msgid "Put the form on a page"
+msgstr "Metti il modulo in una pagina"
+
+#: src/admin/editor/insert.jsx src/admin/pages/entries.jsx
+#: src/admin/pages/entry-runs.jsx
+msgid "Done"
+msgstr "Fatto"
+
+#: src/admin/editor/insert.jsx
+msgid "On a page you already have"
+msgstr "In una pagina che hai già"
+
+#: src/admin/editor/insert.jsx
+msgid "On a new page"
+msgstr "In una pagina nuova"
+
+#: src/admin/editor/insert.jsx
+msgid "A draft: nobody sees it until you publish the page."
+msgstr "Una bozza: nessuno la vede finché non pubblichi la pagina."
+
+#: src/admin/editor/insert.jsx
+msgid "Open the draft page"
+msgstr "Apri la pagina in bozza"
+
+#: src/admin/editor/insert.jsx
+msgid "Create a draft page with this form"
+msgstr "Crea una pagina in bozza con questo modulo"
+
+#: src/admin/editor/insert.jsx
+msgid "By hand"
+msgstr "A mano"
+
+#: src/admin/editor/insert.jsx
+msgid ""
+"In the block editor press + and search for “Form” (OpenForms). Anywhere "
+"else, paste the shortcode."
+msgstr ""
+"Nell'editor a blocchi premi + e cerca “Modulo” (OpenForms). Altrove incolla "
+"lo shortcode."
+
+#: src/admin/editor/inspector.jsx
+msgid "Full"
+msgstr "Intera"
+
+#: src/admin/editor/inspector.jsx
+msgid "Field name in exports and e-mails"
+msgstr "Nome del campo in esportazioni ed email"
+
+#: src/admin/editor/inspector.jsx
+msgid "Lowercase letters, numbers and _. It starts with a letter."
+msgstr "Lettere minuscole, numeri e _. Inizia con una lettera."
+
+#: src/admin/editor/inspector.jsx
+msgid "This name is not valid or another field already uses it."
+msgstr "Questo nome non è valido o è già usato da un altro campo."
+
+#: src/admin/editor/inspector.jsx
+msgid "Select a field in the form to change it."
+msgstr "Seleziona un campo nel modulo per modificarlo."
+
+#: src/admin/editor/inspector.jsx
+msgid "Back to the form"
+msgstr "Torna al modulo"
+
+#: src/admin/editor/inspector.jsx
+msgid "Field of another plugin"
+msgstr "Campo di un altro plugin"
+
+#: src/admin/editor/inspector.jsx
+msgid ""
+"The plugin that gives this kind of field is not active. Visitors do not see "
+"the field. Switch the plugin on to change it, or remove the field."
+msgstr ""
+"Il plugin che fornisce questo tipo di campo non è attivo. I visitatori non "
+"vedono il campo. Attiva il plugin per modificarlo, oppure rimuovi il campo."
+
+#: src/admin/editor/inspector.jsx
+msgid "Field name"
+msgstr "Nome del campo"
+
+#: src/admin/editor/inspector.jsx src/admin/pages/mail.jsx
+msgid "Kind"
+msgstr "Tipo"
+
+#: src/admin/editor/inspector.jsx
+msgid "Text next to the box"
+msgstr "Testo accanto alla casella"
+
+#: src/admin/editor/inspector.jsx
+msgid ""
+"Write a link as [privacy policy](privacy), [terms](terms) or [read this]"
+"(https://…)."
+msgstr ""
+"Scrivi un link come [informativa sulla privacy](privacy), [termini](terms) o "
+"[leggi qui](https://…)."
+
+#: src/admin/editor/inspector.jsx
+msgid "Page title"
+msgstr "Titolo della pagina"
+
+#: src/admin/editor/inspector.jsx
+msgid "Section title"
+msgstr "Titolo della sezione"
+
+#: src/admin/editor/inspector.jsx
+msgid "Value when the address has none"
+msgstr "Valore se l'indirizzo non ne ha"
+
+#: src/admin/editor/inspector.jsx
+msgid "Shown under the label."
+msgstr "Mostrato sotto l'etichetta."
+
+#: src/admin/editor/inspector.jsx
+msgid "Width"
+msgstr "Larghezza"
+
+#: src/admin/editor/inspector.jsx
+msgid "This field follows rules."
+msgstr "Questo campo segue delle regole."
+
+#: src/admin/editor/inspector.jsx
+msgid "Rules here apply to everything inside."
+msgstr "Le regole qui valgono per tutto quello che c'è dentro."
+
+#: src/admin/editor/inspector.jsx
+msgid "Show or require it only in some cases."
+msgstr "Mostralo o rendilo obbligatorio solo in alcuni casi."
+
+#: src/admin/editor/inspector.jsx
+msgid "See the rules"
+msgstr "Vedi le regole"
+
+#: src/admin/editor/inspector.jsx src/blocks/rules.jsx
+msgid "Add a rule"
+msgstr "Aggiungi una regola"
+
+#: src/admin/editor/inspector.jsx src/admin/pages/settings.jsx
+msgid "More options"
+msgstr "Altre opzioni"
+
+#: src/admin/editor/inspector.jsx
+msgid "Grey example text inside the box."
+msgstr "Testo grigio di esempio nella casella."
+
+#: src/admin/editor/inspector.jsx
+msgid "Starting value"
+msgstr "Valore iniziale"
+
+#: src/admin/editor/inspector.jsx
+msgid "Message when left empty"
+msgstr "Messaggio se lasciato vuoto"
+
+#: src/admin/editor/inspector.jsx
+msgid "Same as the form"
+msgstr "Come il modulo"
+
+#: src/admin/editor/inspector.jsx
+msgid "Sensitive answer"
+msgstr "Risposta sensibile"
+
+#: src/admin/editor/inspector.jsx
+msgid "Hidden in lists until clicked, and shown as dots in e-mails."
+msgstr ""
+"Nascosta negli elenchi finché non fai clic, e mostrata come puntini nelle "
+"email."
+
+#: src/admin/editor/inspector.jsx
+msgid "CSS class"
+msgstr "Classe CSS"
+
+#: src/admin/editor/integration-setting.jsx
+msgid "Will be removed when you save."
+msgstr "Sarà rimosso quando salvi."
+
+#: src/admin/editor/integration-setting.jsx
+msgid "One is stored and is never shown. Leave empty to keep it."
+msgstr ""
+"Ce n'è uno salvato, che non viene mai mostrato. Lascia vuoto per tenerlo."
+
+#: src/admin/editor/integration-setting.jsx
+msgid "None is stored."
+msgstr "Nessuno salvato."
+
+#: src/admin/editor/integration-setting.jsx
+msgid "Remove the stored “%s”"
+msgstr "Rimuovi “%s” salvato"
+
+#: src/admin/editor/issues.jsx
+msgid "Advice"
+msgstr "Consiglio"
+
+#: src/admin/editor/issues.jsx
+msgctxt "link to a page of another plugin"
+msgid "Open"
+msgstr "Apri"
+
+#: src/admin/editor/issues.jsx
+msgid "(opens in a new tab)"
+msgstr "(si apre in una nuova scheda)"
+
+#: src/admin/editor/issues.jsx
+msgid "%d problem to fix before publishing"
+msgid_plural "%d problems to fix before publishing"
+msgstr[0] "%d problema da risolvere prima di pubblicare"
+msgstr[1] "%d problemi da risolvere prima di pubblicare"
+
+#: src/admin/editor/issues.jsx
+msgid "%d thing to check"
+msgid_plural "%d things to check"
+msgstr[0] "%d cosa da controllare"
+msgstr[1] "%d cose da controllare"
+
+#: src/admin/editor/issues.jsx
+msgid "Problems in this form"
+msgstr "Problemi di questo modulo"
+
+#: src/admin/editor/issues.jsx
+msgid "Problem"
+msgstr "Problema"
+
+#: src/admin/editor/issues.jsx
+msgid "Show me"
+msgstr "Mostrami"
+
+#: src/admin/editor/languages.jsx
+msgid "%s added"
+msgstr "%s aggiunta"
+
+#: src/admin/editor/languages.jsx
+msgid "Languages of this form"
+msgstr "Lingue di questo modulo"
+
+#: src/admin/editor/languages.jsx
+msgid ""
+"The form is written in %s. The language of the page decides which version "
+"visitors see: the language of your site, or the one your multilingual plugin "
+"gives to that page. Where a translation is missing, they see the original."
+msgstr ""
+"Il modulo è scritto in %s. La lingua della pagina decide quale versione "
+"vedono i visitatori: la lingua del sito, o quella che il plugin multilingue "
+"dà alla pagina. Dove manca una traduzione, vedono l'originale."
+
+#: src/admin/editor/languages.jsx
+msgid "Add a language"
+msgstr "Aggiungi una lingua"
+
+#: src/admin/editor/languages.jsx src/admin/editor/logic.jsx
+msgid "Add"
+msgstr "Aggiungi"
+
+#: src/admin/editor/languages.jsx src/admin/pages/translate.jsx
+msgid "Translate into"
+msgstr "Traduci in"
+
+#: src/admin/editor/languages.jsx src/admin/pages/translate.jsx
+msgid "%d missing"
+msgid_plural "%d missing"
+msgstr[0] "%d mancante"
+msgstr[1] "%d mancanti"
+
+#: src/admin/editor/languages.jsx src/admin/pages/translate.jsx
+msgid "%d to check"
+msgid_plural "%d to check"
+msgstr[0] "%d da controllare"
+msgstr[1] "%d da controllare"
+
+#: src/admin/editor/languages.jsx src/admin/pages/translate.jsx
+msgid "%d proposed, to read"
+msgid_plural "%d proposed, to read"
+msgstr[0] "%d proposta, da leggere"
+msgstr[1] "%d proposte, da leggere"
+
+#: src/admin/editor/languages.jsx src/admin/pages/translate.jsx
+msgid "Complete"
+msgstr "Completa"
+
+#: src/admin/editor/languages.jsx src/admin/pages/translate.jsx
+msgid "Form texts complete"
+msgstr "Testi del modulo completi"
+
+#: src/admin/editor/languages.jsx
+msgid "Built-in texts in English"
+msgstr "Testi fissi in inglese"
+
+#: src/admin/editor/languages.jsx
+msgid "One language for now"
+msgstr "Per ora una sola lingua"
+
+#: src/admin/editor/languages.jsx
+msgid ""
+"Add a language to translate labels, choices, messages and e-mails side by "
+"side."
+msgstr ""
+"Aggiungi una lingua per tradurre etichette, scelte, testi ed email "
+"affiancati."
+
+#: src/admin/editor/languages.jsx
+msgid "Remove this language"
+msgstr "Rimuovi questa lingua"
+
+#: src/admin/editor/languages.jsx
+msgid ""
+"OpenForms has no translation for this language: names of parts such as "
+"“First name”, the standard error messages and the e-mail with the copy stay "
+"in English. Error messages you write yourself in the settings of a field can "
+"be translated here. A language file openforms-%s.mo in wp-content/languages/"
+"plugins, with that WordPress language installed, translates the rest."
+msgstr ""
+"OpenForms non è tradotto in questa lingua: i nomi delle parti, come “First "
+"name”, i messaggi di errore standard e l'email con la copia restano in "
+"inglese. I messaggi di errore scritti da te nelle impostazioni di un campo "
+"si traducono qui. Il resto si traduce con un file di lingua openforms-%s.mo "
+"in wp-content/languages/plugins, se quella lingua di WordPress è installata."
+
+#: src/admin/editor/languages.jsx src/admin/pages/translate.jsx
+msgid "Show only what is missing or to check"
+msgstr "Mostra solo ciò che manca o è da controllare"
+
+#: src/admin/editor/languages.jsx src/admin/pages/translate.jsx
+msgid "%1$d of %2$d texts translated"
+msgstr "%1$d testi su %2$d tradotti"
+
+#: src/admin/editor/languages.jsx src/admin/pages/translate.jsx
+msgid "Everything is translated."
+msgstr "È tutto tradotto."
+
+#: src/admin/editor/logic.jsx
+msgid "No rules yet"
+msgstr "Ancora nessuna regola"
+
+#: src/admin/editor/logic.jsx
+msgid "Add fields first"
+msgstr "Prima aggiungi dei campi"
+
+#: src/admin/editor/logic.jsx
+msgid ""
+"Rules depend on answers, so the form needs at least one field that asks "
+"something."
+msgstr ""
+"Le regole dipendono dalle risposte, quindi al modulo serve almeno un campo "
+"che chieda qualcosa."
+
+#: src/admin/editor/logic.jsx
+msgid "Add a rule for"
+msgstr "Aggiungi una regola per"
+
+#: src/admin/editor/logic.jsx
+msgid "Choose a field, page or section…"
+msgstr "Scegli un campo, una pagina o una sezione…"
+
+#: src/admin/editor/logic.jsx
+msgid "Add a rule for “%s”"
+msgstr "Aggiungi una regola per “%s”"
+
+#: src/admin/editor/logic.jsx
+msgid ""
+"A rule shows, hides or requires a field depending on the other answers. For "
+"example: show “Company name” only when “I am a company” is yes."
+msgstr ""
+"Una regola mostra, nasconde o rende obbligatorio un campo in base alle altre "
+"risposte. Per esempio: mostra “Ragione sociale” solo se “Sono un'azienda” è "
+"sì."
+
+#: src/admin/editor/logic.jsx
+msgid "What happens"
+msgstr "Cosa succede"
+
+#: src/admin/editor/logic.jsx
+msgid "Value to fill in"
+msgstr "Valore da inserire"
+
+#: src/admin/editor/logic.jsx
+msgid "Delete this rule of %s"
+msgstr "Elimina questa regola di %s"
+
+#: src/admin/editor/logic.jsx
+msgid "Another action"
+msgstr "Un'altra azione"
+
+#: src/admin/editor/look.jsx
+msgid "Look of this form"
+msgstr "Aspetto di questo modulo"
+
+#: src/admin/editor/look.jsx
+msgid ""
+"Anything you leave on “Theme” follows your site design under OpenForms, "
+"Settings, and then your theme."
+msgstr ""
+"Tutto quello che lasci su “Tema” segue la grafica del sito, in OpenForms, "
+"Impostazioni, e poi il tuo tema."
+
+#: src/admin/editor/look.jsx
+msgid ""
+"Your colours and shapes show at once. Changes to fields and texts appear "
+"after you save."
+msgstr ""
+"Colori e forme si vedono subito. Le modifiche a campi e testi compaiono dopo "
+"il salvataggio."
+
+#: src/admin/editor/look.jsx
+msgid "Your form in your theme. Nothing sent from here is saved."
+msgstr ""
+"Il modulo con il tuo tema. Nulla di quanto inviato da qui viene salvato."
+
+#: src/admin/editor/look.jsx
+msgid "Your form with this look"
+msgstr "Il modulo con questo aspetto"
+
+#: src/admin/editor/messages.jsx
+msgid "E-mail %d"
+msgstr "Email %d"
+
+#: src/admin/editor/messages.jsx
+msgid "Off"
+msgstr "Spenta"
+
+#: src/admin/editor/messages.jsx
+msgid "No recipient yet"
+msgstr "Ancora nessun destinatario"
+
+#: src/admin/editor/messages.jsx src/admin/pages/mail-view.jsx
+msgid "To %s"
+msgstr "A %s"
+
+#: src/admin/editor/messages.jsx
+msgid "Send this e-mail"
+msgstr "Invia questa email"
+
+#: src/admin/editor/messages.jsx
+msgid "Name for you"
+msgstr "Nome per te"
+
+#: src/admin/editor/messages.jsx
+msgid "Add at least one recipient, or this e-mail is never sent."
+msgstr "Aggiungi almeno un destinatario, altrimenti l'email non parte mai."
+
+#: src/admin/editor/messages.jsx
+msgid "Send to"
+msgstr "Invia a"
+
+#: src/admin/editor/messages.jsx
+msgid ""
+"One or more addresses, separated by commas. {site:email} is the address of "
+"the site."
+msgstr ""
+"Uno o più indirizzi, separati da virgole. {site:email} è l'indirizzo del "
+"sito."
+
+#: src/admin/editor/messages.jsx
+msgid "Add the person who fills in “%s”"
+msgstr "Aggiungi chi compila “%s”"
+
+#: src/admin/editor/messages.jsx
+msgid "Also send to, depending on the answers"
+msgstr "Invia anche a, in base alle risposte"
+
+#: src/admin/editor/messages.jsx
+msgid "Remove extra address %d"
+msgstr "Rimuovi l'indirizzo extra %d"
+
+#: src/admin/editor/messages.jsx
+msgid "Also send here when"
+msgstr "Invia anche qui quando"
+
+#: src/admin/editor/messages.jsx
+msgid "Always sent to this address too."
+msgstr "Inviata sempre anche a questo indirizzo."
+
+#: src/admin/editor/messages.jsx
+msgid "Add an address"
+msgstr "Aggiungi un indirizzo"
+
+#: src/admin/editor/messages.jsx
+msgid "Replies go to"
+msgstr "Le risposte vanno a"
+
+#: src/admin/editor/messages.jsx
+msgid "When you press Reply, the message goes to this address."
+msgstr "Quando premi Rispondi, l'email va a questo indirizzo."
+
+#: src/admin/editor/messages.jsx
+msgid "The site"
+msgstr "Il sito"
+
+#: src/admin/editor/messages.jsx
+msgid "The person who fills in “%s”"
+msgstr "Chi compila “%s”"
+
+#: src/admin/editor/messages.jsx
+msgid "Hide the example"
+msgstr "Nascondi l'esempio"
+
+#: src/admin/editor/messages.jsx
+msgid "See an example"
+msgstr "Vedi un esempio"
+
+#: src/admin/editor/messages.jsx
+msgid "Example of the e-mail"
+msgstr "Esempio dell'email"
+
+#: src/admin/editor/messages.jsx
+msgid "Send this e-mail only when"
+msgstr "Invia questa email solo quando"
+
+#: src/admin/editor/messages.jsx
+msgid "Sent for every entry."
+msgstr "Inviata per ogni messaggio."
+
+#: src/admin/editor/messages.jsx
+msgid "Copies"
+msgstr "Copie"
+
+#: src/admin/editor/messages.jsx
+msgid "Copy to (CC)"
+msgstr "Copia a (CC)"
+
+#: src/admin/editor/messages.jsx
+msgid "Hidden copy to (BCC)"
+msgstr "Copia nascosta a (CCN)"
+
+#: src/admin/editor/messages.jsx
+msgid "Delete this e-mail"
+msgstr "Elimina questa email"
+
+#: src/admin/editor/messages.jsx
+msgid "Show a message"
+msgstr "Mostra un testo"
+
+#: src/admin/editor/messages.jsx
+msgid "Go to a page"
+msgstr "Apri pagina"
+
+#: src/admin/editor/messages.jsx
+msgid "Go to an address"
+msgstr "Apri link"
+
+#: src/admin/editor/messages.jsx src/admin/editor/model.js
+msgid "Confirmation %d"
+msgstr "Conferma %d"
+
+#: src/admin/editor/messages.jsx
+msgid "In every other case"
+msgstr "In tutti gli altri casi"
+
+#: src/admin/editor/messages.jsx
+msgid "Case %d"
+msgstr "Caso %d"
+
+#: src/admin/editor/messages.jsx
+msgid "After sending"
+msgstr "Dopo l'invio"
+
+#: src/admin/editor/messages.jsx
+msgid "Thank-you message"
+msgstr "Testo di ringraziamento"
+
+#: src/admin/editor/messages.jsx src/admin/editor/setting.jsx
+msgid "Choose a page"
+msgstr "Scegli una pagina"
+
+#: src/admin/editor/messages.jsx
+msgid "Use this one when"
+msgstr "Usa questa quando"
+
+#: src/admin/editor/messages.jsx
+msgid "Without a condition, this one always wins."
+msgstr "Senza condizioni, questa vince sempre."
+
+#: src/admin/editor/messages.jsx
+msgid "Move this case up"
+msgstr "Sposta questo caso su"
+
+#: src/admin/editor/messages.jsx
+msgid "Move this case down"
+msgstr "Sposta questo caso giù"
+
+#: src/admin/editor/messages.jsx
+msgid "New e-mail"
+msgstr "Nuova email"
+
+#: src/admin/editor/messages.jsx
+msgid "New entry: {form:title}"
+msgstr "Nuovo messaggio: {form:title}"
+
+#: src/admin/editor/messages.jsx
+msgid "E-mail added"
+msgstr "Email aggiunta"
+
+#: src/admin/editor/messages.jsx
+msgid "E-mails"
+msgstr "Email"
+
+#: src/admin/editor/messages.jsx
+msgid ""
+"Who gets an e-mail when the form is sent. Entries are saved even if an e-"
+"mail fails."
+msgstr ""
+"Chi riceve un'email quando il modulo viene inviato. I messaggi si salvano "
+"anche se un'email non parte."
+
+#: src/admin/editor/messages.jsx
+msgid "Add an e-mail"
+msgstr "Aggiungi un'email"
+
+#: src/admin/editor/messages.jsx
+msgid "No e-mail is sent for this form. Entries are still saved in the list."
+msgstr ""
+"Questo modulo non invia email. I messaggi restano comunque nell'elenco."
+
+#: src/admin/editor/messages.jsx src/admin/editor/rename.js
+msgid "What the visitor sees after sending"
+msgstr "Cosa vede il visitatore dopo l'invio"
+
+#: src/admin/editor/messages.jsx
+msgid "Thank you."
+msgstr "Grazie."
+
+#: src/admin/editor/messages.jsx
+msgid "A different one for some answers"
+msgstr "Una diversa per certe risposte"
+
+#: src/admin/editor/model.js src/admin/editor/options.jsx
+msgid "Option %d"
+msgstr "Scelta %d"
+
+#: src/admin/editor/model.js src/admin/pages/translate.jsx
+msgid "General"
+msgstr "Generale"
+
+#: src/admin/editor/model.js
+msgid "E-mail: %s"
+msgstr "Email: %s"
+
+#: src/admin/editor/number-box.jsx src/admin/editor/validate.js
+msgid "Write a number, for example 10 or 2.5."
+msgstr "Scrivi un numero, per esempio 10 o 2.5."
+
+#: src/admin/editor/number-box.jsx
+msgid "This was not stored as a plain number. Type it again."
+msgstr "Non era salvato come numero semplice. Scrivilo di nuovo."
+
+#: src/admin/editor/number-box.jsx
+msgid "Values, separated by semicolons"
+msgstr "Valori separati da punto e virgola"
+
+#: src/admin/editor/number.js
+msgid "Read as %1$s, not %2$s."
+msgstr "Letto come %1$s, non %2$s."
+
+#: src/admin/editor/number.js src/admin/ui/fields.jsx
+msgid "Read as %s"
+msgstr "Letto come %s"
+
+#: src/admin/editor/options.jsx
+msgid "The saved value cannot be empty."
+msgstr "Il valore salvato non può essere vuoto."
+
+#: src/admin/editor/options.jsx
+msgid "Another choice already saves this value."
+msgstr "Un'altra scelta salva già questo valore."
+
+#: src/admin/editor/options.jsx
+msgid "Remove choices of “%s”?"
+msgstr "Rimuovere delle scelte di “%s”?"
+
+#: src/admin/editor/options.jsx
+msgid ""
+"Other parts of the form compare the answer with what you are removing and "
+"will stop working:"
+msgstr ""
+"Altre parti del modulo confrontano la risposta con quello che stai "
+"rimuovendo e smetteranno di funzionare:"
+
+#: src/admin/editor/options.jsx
+msgid "Choices, one per line"
+msgstr "Scelte, una per riga"
+
+#: src/admin/editor/options.jsx
+msgid "Use this list"
+msgstr "Usa questo elenco"
+
+#: src/admin/editor/options.jsx src/admin/pages/entry-columns.jsx
+#: src/admin/pages/entry-edit.jsx src/admin/pages/transfer.jsx
+#: src/admin/ui/overlays.jsx
+msgid "Cancel"
+msgstr "Annulla"
+
+#: src/admin/editor/options.jsx src/admin/editor/palette.jsx
+msgid "Choices"
+msgstr "Scelte"
+
+#: src/admin/editor/options.jsx
+msgid "Choice %d"
+msgstr "Scelta %d"
+
+#: src/admin/editor/options.jsx
+msgid "Move choice %d up"
+msgstr "Sposta su la scelta %d"
+
+#: src/admin/editor/options.jsx
+msgid "Move choice %d down"
+msgstr "Sposta giù la scelta %d"
+
+#: src/admin/editor/options.jsx
+msgid "Remove choice %d"
+msgstr "Rimuovi la scelta %d"
+
+#: src/admin/editor/options.jsx
+msgid "Saved value and condition of “%s”"
+msgstr "Valore salvato e condizione di “%s”"
+
+#: src/admin/editor/options.jsx
+msgid "Saved value"
+msgstr "Valore salvato"
+
+#: src/admin/editor/options.jsx
+msgid "Offer this choice only when"
+msgstr "Offri questa scelta solo quando"
+
+#: src/admin/editor/options.jsx
+msgid "This choice is always offered."
+msgstr "Questa scelta è sempre offerta."
+
+#: src/admin/editor/options.jsx
+msgid "Add a condition"
+msgstr "Aggiungi una condizione"
+
+#: src/admin/editor/options.jsx
+msgid "Saved values and conditions"
+msgstr "Valori salvati e condizioni"
+
+#: src/admin/editor/options.jsx
+msgid "Add a choice"
+msgstr "Aggiungi una scelta"
+
+#: src/admin/editor/options.jsx
+msgid "Paste a list"
+msgstr "Incolla un elenco"
+
+#: src/admin/editor/palette.jsx
+msgid "Text and contacts"
+msgstr "Testo e contatti"
+
+#: src/admin/editor/palette.jsx
+msgid "Numbers"
+msgstr "Numeri"
+
+#: src/admin/editor/palette.jsx
+msgid "Date and time"
+msgstr "Data e ora"
+
+#: src/admin/editor/palette.jsx
+msgid "Places"
+msgstr "Luoghi"
+
+#: src/admin/editor/palette.jsx
+msgid "Consent"
+msgstr "Consenso"
+
+#: src/admin/editor/palette.jsx
+msgid "Layout"
+msgstr "Impaginazione"
+
+#: src/admin/editor/palette.jsx
+msgid "Hidden data"
+msgstr "Dati nascosti"
+
+#: src/admin/editor/palette.jsx
+msgid "Search fields"
+msgstr "Cerca campi"
+
+#: src/admin/editor/palette.jsx
+msgid "No field has that name."
+msgstr "Nessun campo ha questo nome."
+
+#: src/admin/editor/pending.js
+msgid "The pasted list is not used yet. Leave it behind?"
+msgstr "L'elenco incollato non è ancora stato usato. Lasciarlo perdere?"
+
+#: src/admin/editor/preview.jsx
+msgid "Tablet"
+msgstr "Tablet"
+
+#: src/admin/editor/preview.jsx
+msgid "Computer"
+msgstr "Computer"
+
+#: src/admin/editor/preview.jsx
+msgid "Screen size"
+msgstr "Dimensione dello schermo"
+
+#: src/admin/editor/preview.jsx
+msgid "This is a test. Nothing you send from here is saved."
+msgstr "Questa è una prova. Nulla di quanto invii da qui viene salvato."
+
+#: src/admin/editor/preview.jsx
+msgid "Open in a new tab"
+msgstr "Apri in una nuova scheda"
+
+#: src/admin/editor/propose.js
+msgid "%d translation proposed. Read it before you save."
+msgid_plural "%d translations proposed. Read them before you save."
+msgstr[0] "%d traduzione proposta. Leggila prima di salvare."
+msgstr[1] "%d traduzioni proposte. Leggile prima di salvare."
+
+#: src/admin/editor/propose.js
+msgid "%d sentence could not be translated and is left as it was."
+msgid_plural "%d sentences could not be translated and are left as they were."
+msgstr[0] "%d frase non è stata tradotta ed è rimasta com'era."
+msgstr[1] "%d frasi non sono state tradotte e sono rimaste com'erano."
+
+#: src/admin/editor/propose.js
+msgid "Nothing to translate."
+msgstr "Niente da tradurre."
+
+#: src/admin/editor/rename.js
+msgid "A rule of “%s”"
+msgstr "Una regola di “%s”"
+
+#: src/admin/editor/rename.js
+msgid "A setting of “%s”"
+msgstr "Un'impostazione di “%s”"
+
+#: src/admin/editor/rename.js
+msgid "Reply address of the e-mail “%s”"
+msgstr "Indirizzo di risposta dell'email “%s”"
+
+#: src/admin/editor/rename.js
+msgid "A recipient of the e-mail “%s”"
+msgstr "Un destinatario dell'email “%s”"
+
+#: src/admin/editor/rename.js
+msgid "The text of the e-mail “%s”"
+msgstr "Il testo dell'email “%s”"
+
+#: src/admin/editor/rename.js
+msgid "A condition of the e-mail “%s”"
+msgstr "Una condizione dell'email “%s”"
+
+#: src/admin/editor/rename.js
+msgid "The copy for the person who fills in the form"
+msgstr "La copia per chi compila il modulo"
+
+#: src/admin/editor/rules.js src/blocks/rules.jsx
+msgid "is"
+msgstr "è"
+
+#: src/admin/editor/rules.js src/blocks/rules.jsx
+msgid "is not"
+msgstr "non è"
+
+#: src/admin/editor/rules.js src/blocks/rules.jsx
+msgid "contains"
+msgstr "contiene"
+
+#: src/admin/editor/rules.js
+msgid "does not contain"
+msgstr "non contiene"
+
+#: src/admin/editor/rules.js
+msgid "starts with"
+msgstr "inizia con"
+
+#: src/admin/editor/rules.js
+msgid "ends with"
+msgstr "finisce con"
+
+#: src/admin/editor/rules.js src/blocks/rules.jsx
+msgid "is more than"
+msgstr "è più di"
+
+#: src/admin/editor/rules.js
+msgid "is at least"
+msgstr "è almeno"
+
+#: src/admin/editor/rules.js src/blocks/rules.jsx
+msgid "is less than"
+msgstr "è meno di"
+
+#: src/admin/editor/rules.js
+msgid "is at most"
+msgstr "è al massimo"
+
+#: src/admin/editor/rules.js src/blocks/rules.jsx
+msgid "is filled in"
+msgstr "è compilato"
+
+#: src/admin/editor/rules.js src/blocks/rules.jsx
+msgid "is empty"
+msgstr "è vuoto"
+
+#: src/admin/editor/rules.js
+msgid "is one of"
+msgstr "è uno di"
+
+#: src/admin/editor/rules.js
+msgid "is none of"
+msgstr "non è nessuno di"
+
+#: src/admin/editor/rules.js
+msgid "Show this field only when"
+msgstr "Mostra questo campo solo quando"
+
+#: src/admin/editor/rules.js
+msgid "Shown when"
+msgstr "Mostrato quando"
+
+#: src/admin/editor/rules.js
+msgid "Hide this field when"
+msgstr "Nascondi questo campo quando"
+
+#: src/admin/editor/rules.js
+msgid "Hidden when"
+msgstr "Nascosto quando"
+
+#: src/admin/editor/rules.js
+msgid "Make it required when"
+msgstr "Rendilo obbligatorio quando"
+
+#: src/admin/editor/rules.js
+msgid "Required when"
+msgstr "Obbligatorio quando"
+
+#: src/admin/editor/rules.js
+msgid "Lock it when"
+msgstr "Bloccalo quando"
+
+#: src/admin/editor/rules.js
+msgid "Locked when"
+msgstr "Bloccato quando"
+
+#: src/admin/editor/rules.js
+msgid "Fill it with a value when"
+msgstr "Compilalo con un valore quando"
+
+#: src/admin/editor/rules.js
+msgid "Filled when"
+msgstr "Compilato quando"
+
+#: src/admin/editor/rules.js
+msgid "always"
+msgstr "sempre"
+
+#: src/admin/editor/rules.js
+msgid "missing field “%s”"
+msgstr "campo mancante “%s”"
+
+#: src/admin/editor/rules.js
+msgid "or"
+msgstr "o"
+
+#: src/admin/editor/rules.js
+msgid "and"
+msgstr "e"
+
+#: src/admin/editor/shortcuts.jsx
+msgid "Undo (outside a text box)"
+msgstr "Annulla (fuori da una casella di testo)"
+
+#: src/admin/editor/shortcuts.jsx
+msgid "Move the selected field"
+msgstr "Sposta il campo selezionato"
+
+#: src/admin/editor/shortcuts.jsx
+msgid "Close a dialog"
+msgstr "Chiudi una finestra"
+
+#: src/admin/editor/tags.jsx
+msgid "All the answers"
+msgstr "Tutte le risposte"
+
+#: src/admin/editor/tags.jsx
+msgid "Form and site"
+msgstr "Modulo e sito"
+
+#: src/admin/editor/tags.jsx
+msgid "Entry number"
+msgstr "Numero del messaggio"
+
+#: src/admin/editor/tags.jsx
+msgid "Date sent"
+msgstr "Data di invio"
+
+#: src/admin/editor/tags.jsx
+msgid "Link to the entry (needs login)"
+msgstr "Link al messaggio (richiede l'accesso)"
+
+#: src/admin/editor/tags.jsx
+msgid "Site name"
+msgstr "Nome del sito"
+
+#: src/admin/editor/tags.jsx
+msgid "Site address"
+msgstr "Indirizzo del sito"
+
+#: src/admin/editor/tags.jsx
+msgid "Site e-mail address"
+msgstr "Indirizzo email del sito"
+
+#: src/admin/editor/tags.jsx
+msgid "Page of the form"
+msgstr "Pagina del modulo"
+
+#: src/admin/editor/tags.jsx
+msgid "Answer or detail to insert into %s"
+msgstr "Risposta o dettaglio da inserire in %s"
+
+#: src/admin/editor/tags.jsx
+msgid "Insert an answer or detail…"
+msgstr "Inserisci una risposta o un dettaglio…"
+
+#: src/admin/editor/tags.jsx
+msgid "Insert"
+msgstr "Inserisci"
+
+#: src/admin/editor/tags.jsx
+msgid "into %s"
+msgstr "in %s"
+
+#: src/admin/editor/tags.jsx
+msgid "Sample answer"
+msgstr "Risposta di esempio"
+
+#: src/admin/editor/tester.jsx src/admin/pages/entry-columns.jsx
+#: src/admin/pages/entry-edit.jsx src/admin/pages/entry.jsx
+msgid "No answer"
+msgstr "Nessuna risposta"
+
+#: src/admin/editor/tester.jsx
+msgid "empty"
+msgstr "vuota"
+
+#: src/admin/editor/tester.jsx
+msgid "%1$s %2$s %3$s: the answer is %4$s"
+msgstr "%1$s %2$s %3$s: la risposta è %4$s"
+
+#: src/admin/editor/tester.jsx
+msgid "Try the rules"
+msgstr "Prova le regole"
+
+#: src/admin/editor/tester.jsx
+msgid ""
+"When you add a rule, you can fill in sample answers here and see what "
+"happens."
+msgstr ""
+"Quando aggiungi una regola, qui puoi scrivere risposte di esempio e vedere "
+"cosa succede."
+
+#: src/admin/editor/tester.jsx
+msgid "Fill in sample answers. Nothing is saved."
+msgstr "Scrivi risposte di esempio. Non si salva nulla."
+
+#: src/admin/editor/tester.jsx
+msgid "What the visitor gets"
+msgstr "Cosa vede il visitatore"
+
+#: src/admin/editor/tester.jsx
+msgid "Visible"
+msgstr "Visibile"
+
+#: src/admin/editor/tester.jsx src/admin/pages/entry-columns.jsx
+#: src/admin/pages/entry.jsx
+msgid "Hidden"
+msgstr "Nascosto"
+
+#: src/admin/editor/tester.jsx
+msgid "Locked"
+msgstr "Bloccato"
+
+#: src/admin/editor/tester.jsx
+msgid "Value: %s"
+msgstr "Valore: %s"
+
+#: src/admin/editor/tester.jsx
+msgid "Rule applies"
+msgstr "La regola vale"
+
+#: src/admin/editor/tester.jsx
+msgid "Rule does not apply"
+msgstr "La regola non vale"
+
+#: src/admin/editor/tester.jsx
+msgid "show"
+msgstr "mostra"
+
+#: src/admin/editor/tester.jsx
+msgid "hide"
+msgstr "nascondi"
+
+#: src/admin/editor/tester.jsx
+msgid "require"
+msgstr "rendi obbligatorio"
+
+#: src/admin/editor/tester.jsx
+msgid "lock"
+msgstr "blocca"
+
+#: src/admin/editor/tester.jsx
+msgid "fill in"
+msgstr "compila"
+
+#: src/admin/editor/translate-rows.jsx
+msgid "Translate"
+msgstr "Traduci"
+
+#: src/admin/editor/translate-rows.jsx
+msgid "Stop waiting"
+msgstr "Smetti di aspettare"
+
+#: src/admin/editor/translate-rows.jsx
+msgid "Translating. This can take a while; you can go on working."
+msgstr ""
+"Traduzione in corso. Può volerci un po'; intanto puoi continuare a lavorare."
+
+#: src/admin/editor/translate-rows.jsx
+msgid ""
+"Proposes a translation for what is missing or to check. What is written "
+"stays."
+msgstr ""
+"Propone una traduzione per ciò che manca o è da controllare. Quello che è "
+"scritto resta."
+
+#: src/admin/editor/translate-rows.jsx
+msgid "Translation of “%1$s” (%2$s)"
+msgstr "Traduzione di “%1$s” (%2$s)"
+
+#: src/admin/editor/translate-rows.jsx
+msgid "Not translated"
+msgstr "Non tradotto"
+
+#: src/admin/editor/translate-rows.jsx
+msgid "Proposed, not checked yet"
+msgstr "Proposta, non ancora controllata"
+
+#: src/admin/editor/translate-rows.jsx
+msgid "To check: the original changed"
+msgstr "Da controllare: l'originale è cambiato"
+
+#: src/admin/editor/translate-rows.jsx
+msgid "It is still right"
+msgstr "È ancora giusta"
+
+#: src/admin/editor/translate-rows.jsx
+msgid "Proposal:"
+msgstr "Proposta:"
+
+#: src/admin/editor/translate-rows.jsx
+msgid "Use it"
+msgstr "Usala"
+
+#: src/admin/editor/use-form.js
+msgid "Published. Visitors see this version now."
+msgstr "Pubblicato. Ora i visitatori vedono questa versione."
+
+#: src/admin/editor/use-form.js
+msgid "Not published: fix the problems listed first."
+msgstr "Non pubblicato: prima risolvi i problemi elencati."
+
+#: src/admin/editor/use-form.js
+msgid "Saved. Visitors still see the last published version."
+msgstr "Salvato. I visitatori vedono ancora l'ultima versione pubblicata."
+
+#: src/admin/editor/validate.js
+msgid "Write a date like 2027-01-31, today, or a distance such as +30 days."
+msgstr "Scrivi una data come 2027-01-31, today, o una distanza come +30 days."
+
+#: src/admin/editor/validate.js
+msgid "Write a date like 2027-01-31."
+msgstr "Scrivi una data come 2027-01-31."
+
+#: src/admin/editor/validate.js
+msgid "Write a time like 09:30."
+msgstr "Scrivi un orario come 09:30."
+
+#: src/admin/editor/validate.js
+msgid "Write a whole number in the allowed range."
+msgstr "Scrivi un numero intero nell'intervallo ammesso."
+
+#: src/admin/editor/validate.js
+msgid "Write a whole number."
+msgstr "Scrivi un numero intero."
+
+#: src/admin/editor/validate.js
+msgid "In Settings, “%s” is not a whole number."
+msgstr "In Impostazioni, “%s” non è un numero intero."
+
+#: src/admin/editor/validate.js
+msgid ""
+"In Messages, the days the link works: “%s” is not a whole number above 0."
+msgstr ""
+"In Avvisi, i giorni di validità del link: “%s” non è un numero intero "
+"maggiore di 0."
+
+#: src/admin/editor/validate.js
+msgid "A rule has “%s” where a number is needed."
+msgstr "In una regola c'è “%s” dove serve un numero."
+
+#: src/admin/hooks.js
+msgid "You have been logged out. Log in again in a new tab, then save."
+msgstr "L'accesso è scaduto. Accedi di nuovo in una nuova scheda, poi salva."
+
+#: src/admin/hooks.js
+msgid "The site did not answer. Check your connection and try again."
+msgstr "Il sito non ha risposto. Controlla la connessione e riprova."
+
+#: src/admin/hooks.js
+msgid "Changes saved"
+msgstr "Modifiche salvate"
+
+#: src/admin/pages/entries.jsx
+msgid ""
+"Nothing changed: these entries cannot take that action, or were already "
+"dealt with elsewhere."
+msgstr ""
+"Non è cambiato nulla: questi messaggi non ammettono quell'azione, o sono già "
+"stati gestiti altrove."
+
+#: src/admin/pages/entries.jsx src/admin/pages/entry.jsx
+msgid "Marked as not spam. Its e-mails are being sent."
+msgid_plural "Marked as not spam. Their e-mails are being sent."
+msgstr[0] "Segnato come non spam. Le sue email stanno partendo."
+msgstr[1] "Segnati come non spam. Le loro email stanno partendo."
+
+#: src/admin/pages/entries.jsx src/admin/pages/entry.jsx
+msgid "Marked as spam"
+msgstr "Segnati come spam"
+
+#: src/admin/pages/entries.jsx src/admin/pages/entry.jsx
+msgid "Moved to the bin"
+msgstr "Spostati nel cestino"
+
+#: src/admin/pages/entries.jsx src/admin/pages/entry.jsx
+msgid "Deleted for good"
+msgstr "Eliminati definitivamente"
+
+#: src/admin/pages/entries.jsx
+msgid "Form %d"
+msgstr "Modulo %d"
+
+#: src/admin/pages/entries.jsx
+msgid "Choose an action…"
+msgstr "Scegli un'azione…"
+
+#: src/admin/pages/entries.jsx src/admin/pages/entry.jsx
+msgid "Not spam"
+msgstr "Non è spam"
+
+#: src/admin/pages/entries.jsx src/admin/pages/entry.jsx
+msgid "Put back"
+msgstr "Ripristina"
+
+#: src/admin/pages/entries.jsx src/admin/pages/entry.jsx
+msgid "Delete for good"
+msgstr "Elimina definitivamente"
+
+#: src/admin/pages/entries.jsx
+msgid "Mark as read"
+msgstr "Segna come letto"
+
+#: src/admin/pages/entries.jsx src/admin/pages/entry.jsx
+msgid "Mark as unread"
+msgstr "Segna come non letto"
+
+#: src/admin/pages/entries.jsx src/admin/pages/entry.jsx
+msgid "Archive"
+msgstr "Archivia"
+
+#: src/admin/pages/entries.jsx src/admin/pages/entry.jsx
+msgid "Move to the bin"
+msgstr "Sposta nel cestino"
+
+#: src/admin/pages/entries.jsx
+msgid "Everything people have sent, saved on this site."
+msgstr "Tutto quello che le persone hanno inviato, salvato su questo sito."
+
+#: src/admin/pages/entries.jsx
+msgid "Export CSV"
+msgstr "Esporta CSV"
+
+#: src/admin/pages/entries.jsx
+msgid "Export JSON"
+msgstr "Esporta JSON"
+
+#: src/admin/pages/entries.jsx
+msgid "Which entries"
+msgstr "Quali messaggi"
+
+#: src/admin/pages/entries.jsx
+msgid "Inbox"
+msgstr "In arrivo"
+
+#: src/admin/pages/entries.jsx
+msgid "Quarantine"
+msgstr "Quarantena"
+
+#: src/admin/pages/entries.jsx
+msgid ""
+"These looked like spam, so no e-mail was sent for them. Nothing is thrown "
+"away: check them and say which is which. The filter learns from your answer."
+msgstr ""
+"Sembravano spam, quindi non è partita nessuna email. Non si butta niente: "
+"controllali e di' quali lo sono. Il filtro impara dalle tue risposte."
+
+#: src/admin/pages/entries.jsx
+msgid "Filters (%d)"
+msgstr "Filtri (%d)"
+
+#: src/admin/pages/entries.jsx
+msgid "Filters"
+msgstr "Filtri"
+
+#: src/admin/pages/entries.jsx src/admin/pages/translate.jsx
+msgid "All forms"
+msgstr "Tutti i moduli"
+
+#: src/admin/pages/entries.jsx
+msgid "All in the inbox"
+msgstr "Tutti quelli in arrivo"
+
+#: src/admin/pages/entries.jsx
+msgid "Search"
+msgstr "Cerca"
+
+#: src/admin/pages/entries.jsx
+msgid "%d message waits in quarantine"
+msgid_plural "%d messages wait in quarantine"
+msgstr[0] "%d messaggio aspetta in quarantena"
+msgstr[1] "%d messaggi aspettano in quarantena"
+
+#: src/admin/pages/entries.jsx
+msgid "Open the quarantine"
+msgstr "Apri la quarantena"
+
+#: src/admin/pages/entries.jsx
+msgid "It looked like spam. Check it: nothing is thrown away."
+msgstr "Sembrava spam. Controllalo: non si butta niente."
+
+#: src/admin/pages/entries.jsx
+msgid "Nothing matches these filters"
+msgstr "Nessun risultato con questi filtri"
+
+#: src/admin/pages/entries.jsx
+msgid "Nothing is waiting"
+msgstr "Non c'è niente in attesa"
+
+#: src/admin/pages/entries.jsx
+msgid "No entries yet"
+msgstr "Ancora nessun messaggio"
+
+#: src/admin/pages/entries.jsx
+msgid "Clear the filters"
+msgstr "Azzera i filtri"
+
+#: src/admin/pages/entries.jsx
+msgid "When someone sends one of your forms, it appears here."
+msgstr "Quando qualcuno invia uno dei tuoi moduli, compare qui."
+
+#: src/admin/pages/entries.jsx
+msgid "Select"
+msgstr "Seleziona"
+
+#: src/admin/pages/entries.jsx
+msgid "Select all"
+msgstr "Seleziona tutto"
+
+#: src/admin/pages/entries.jsx
+msgid "Select entry %d"
+msgstr "Seleziona il messaggio %d"
+
+#: src/admin/pages/entries.jsx src/admin/pages/mail.jsx
+msgid "Entry"
+msgstr "Messaggio"
+
+#: src/admin/pages/entries.jsx src/admin/pages/entry.jsx
+msgid "Entry %d"
+msgstr "Messaggio %d"
+
+#: src/admin/pages/entries.jsx
+msgid "Sent"
+msgstr "Inviato"
+
+#: src/admin/pages/entries.jsx
+msgid "Verdict"
+msgstr "Giudizio"
+
+#: src/admin/pages/entries.jsx
+msgid "entry %d"
+msgstr "messaggio %d"
+
+#: src/admin/pages/entries.jsx
+msgid "%d selected"
+msgid_plural "%d selected"
+msgstr[0] "%d selezionato"
+msgstr[1] "%d selezionati"
+
+#: src/admin/pages/entries.jsx
+msgid "Action for the selected entries"
+msgstr "Azione per i messaggi selezionati"
+
+#: src/admin/pages/entries.jsx
+msgid "Columns"
+msgstr "Colonne"
+
+#: src/admin/pages/entries.jsx
+msgid "%d entry"
+msgid_plural "%d entries"
+msgstr[0] "%d messaggio"
+msgstr[1] "%d messaggi"
+
+#: src/admin/pages/entries.jsx src/admin/pages/entry.jsx
+msgid "Delete for good?"
+msgstr "Eliminare definitivamente?"
+
+#: src/admin/pages/entries.jsx
+msgid "Move to the bin?"
+msgstr "Spostare nel cestino?"
+
+#: src/admin/pages/entries.jsx src/admin/pages/entry.jsx
+#: src/admin/pages/forms.jsx
+msgid "Delete"
+msgstr "Elimina"
+
+#: src/admin/pages/entries.jsx
+msgid "%d entry will be deleted. This cannot be undone."
+msgid_plural "%d entries will be deleted. This cannot be undone."
+msgstr[0] "%d messaggio sarà eliminato. Non si può annullare."
+msgstr[1] "%d messaggi saranno eliminati. Non si può annullare."
+
+#: src/admin/pages/entries.jsx
+msgid "%d entry will move to the bin. You can put it back."
+msgid_plural "%d entries will move to the bin. You can put them back."
+msgstr[0] "%d messaggio sarà spostato nel cestino. Potrai ripristinarlo."
+msgstr[1] "%d messaggi saranno spostati nel cestino. Potrai ripristinarli."
+
+#: src/admin/pages/entry-bits.js
+msgctxt "status of an entry"
+msgid "Read"
+msgstr "Letto"
+
+#: src/admin/pages/entry-columns.jsx
+msgid "Position %1$d of %2$d"
+msgstr "Posizione %1$d di %2$d"
+
+#: src/admin/pages/entry-columns.jsx
+msgid "Columns of this list"
+msgstr "Colonne di questo elenco"
+
+#: src/admin/pages/entry-columns.jsx
+msgid "Back to the usual ones"
+msgstr "Torna a quelle solite"
+
+#: src/admin/pages/entry-columns.jsx
+msgid "Show these"
+msgstr "Mostra queste"
+
+#: src/admin/pages/entry-columns.jsx
+msgid "Your choice is yours only: other people keep theirs."
+msgstr "La scelta vale solo per te: gli altri tengono la loro."
+
+#: src/admin/pages/entry-columns.jsx
+msgid "%s (sensitive)"
+msgstr "%s (sensibile)"
+
+#: src/admin/pages/entry-columns.jsx
+msgid "Move %s earlier"
+msgstr "Sposta %s prima"
+
+#: src/admin/pages/entry-columns.jsx
+msgid "Move %s later"
+msgstr "Sposta %s dopo"
+
+#: src/admin/pages/entry-edit.jsx src/admin/pages/entry.jsx
+msgid "Answers changed"
+msgstr "Risposte modificate"
+
+#: src/admin/pages/entry-edit.jsx
+msgid "Saved. What you typed while saving is not saved yet."
+msgstr ""
+"Salvato. Quello che hai scritto durante il salvataggio non è ancora salvato."
+
+#: src/admin/pages/entry-edit.jsx
+msgid "Save answers"
+msgstr "Salva le risposte"
+
+#: src/admin/pages/entry-runs.jsx
+msgid "Waiting"
+msgstr "In attesa"
+
+#: src/admin/pages/entry-runs.jsx
+msgid "Running"
+msgstr "In corso"
+
+#: src/admin/pages/entry-runs.jsx src/admin/pages/mail.jsx
+msgid "Failed"
+msgstr "Fallita"
+
+#: src/admin/pages/entry-runs.jsx
+msgid "%s will be tried again"
+msgstr "%s sarà ritentata"
+
+#: src/admin/pages/entry-runs.jsx
+msgid "Next try: %s"
+msgstr "Prossimo tentativo: %s"
+
+#: src/admin/pages/entry-runs.jsx src/admin/ui/index.jsx
+msgid "Try again"
+msgstr "Riprova"
+
+#: src/admin/pages/entry.jsx
+msgid "Hide"
+msgstr "Nascondi"
+
+#: src/admin/pages/entry.jsx
+msgid "Put in quarantine"
+msgstr "Metti in quarantena"
+
+#: src/admin/pages/entry.jsx
+msgid "Marked as not spam"
+msgstr "Segnato come non spam"
+
+#: src/admin/pages/entry.jsx
+msgid "The spam filter learned from this entry"
+msgstr "Il filtro antispam ha imparato da questo messaggio"
+
+#: src/admin/pages/entry.jsx src/admin/pages/mail.jsx
+msgid "Queued to be sent again"
+msgstr "Messo in coda per un nuovo invio"
+
+#: src/admin/pages/entry.jsx
+msgid ""
+"Nothing changed: this entry was already dealt with, perhaps in another tab."
+msgstr ""
+"Non è cambiato nulla: questo messaggio era già stato gestito, forse in "
+"un'altra scheda."
+
+#: src/admin/pages/entry.jsx
+msgid "Note added"
+msgstr "Nota aggiunta"
+
+#: src/admin/pages/entry.jsx
+msgid "All entries"
+msgstr "Tutti i messaggi"
+
+#: src/admin/pages/entry.jsx
+msgid "Previous entry"
+msgstr "Messaggio precedente"
+
+#: src/admin/pages/entry.jsx
+msgid "Next entry"
+msgstr "Messaggio successivo"
+
+#: src/admin/pages/entry.jsx
+msgid "This entry is in quarantine because:"
+msgstr "Questo messaggio è in quarantena perché:"
+
+#: src/admin/pages/entry.jsx
+msgid "This entry is in quarantine. No reason was recorded."
+msgstr "Questo messaggio è in quarantena. Non è stato registrato un motivo."
+
+#: src/admin/pages/entry.jsx
+msgid "Edit answers"
+msgstr "Modifica le risposte"
+
+#: src/admin/pages/entry.jsx
+msgid "No field was filled in."
+msgstr "Nessun campo è stato compilato."
+
+#: src/admin/pages/entry.jsx
+msgid "Marked as unread"
+msgstr "Segnato come non letto"
+
+#: src/admin/pages/entry.jsx
+msgid "Notes and history"
+msgstr "Note e cronologia"
+
+#: src/admin/pages/entry.jsx
+msgid "Add a note"
+msgstr "Aggiungi una nota"
+
+#: src/admin/pages/entry.jsx
+msgid "Only people who can see entries read it."
+msgstr "La leggono solo le persone che possono vedere i messaggi."
+
+#: src/admin/pages/entry.jsx
+msgid "Save note"
+msgstr "Salva la nota"
+
+#: src/admin/pages/entry.jsx
+msgid "Received"
+msgstr "Ricevuto"
+
+#: src/admin/pages/entry.jsx
+msgid "E-mails about this entry"
+msgstr "Email di questo messaggio"
+
+#: src/admin/pages/entry.jsx src/admin/pages/mail.jsx
+msgid "Send again"
+msgstr "Invia di nuovo"
+
+#: src/admin/pages/entry.jsx
+msgctxt "button that opens an e-mail"
+msgid "Read"
+msgstr "Leggi"
+
+#: src/admin/pages/entry.jsx
+msgid "None yet: e-mails wait until you say it is not spam."
+msgstr "Ancora nessuna: le email aspettano che tu dica che non è spam."
+
+#: src/admin/pages/entry.jsx
+msgid "No e-mail for this entry."
+msgstr "Nessuna email per questo messaggio."
+
+#: src/admin/pages/entry.jsx
+msgid "Details"
+msgstr "Dettagli"
+
+#: src/admin/pages/entry.jsx
+msgid "Sent from"
+msgstr "Inviato da"
+
+#: src/admin/pages/entry.jsx
+msgid "Form version"
+msgstr "Versione del modulo"
+
+#: src/admin/pages/entry.jsx
+msgid "Spam signals"
+msgstr "Segnali di spam"
+
+#: src/admin/pages/entry.jsx
+msgid ""
+"This entry, its notes and its e-mails will be deleted. This cannot be undone."
+msgstr ""
+"Questo messaggio, le sue note e le sue email saranno eliminati. Non si può "
+"annullare."
+
+#: src/admin/pages/forms.jsx
+msgid "Empty form"
+msgstr "Modulo vuoto"
+
+#: src/admin/pages/forms.jsx
+msgid "Start from a blank page."
+msgstr "Parti da una pagina bianca."
+
+#: src/admin/pages/forms.jsx
+msgid "More actions for %s"
+msgstr "Altre azioni per %s"
+
+#: src/admin/pages/forms.jsx
+msgid "Reopen: accept answers again"
+msgstr "Riapri: accetta di nuovo risposte"
+
+#: src/admin/pages/forms.jsx
+msgid "Close: stop accepting answers"
+msgstr "Chiudi: smetti di accettare risposte"
+
+#: src/admin/pages/forms.jsx
+msgid "Export to a file"
+msgstr "Esporta in un file"
+
+#: src/admin/pages/forms.jsx
+msgid "New form"
+msgstr "Nuovo modulo"
+
+#: src/admin/pages/forms.jsx
+msgid "Form duplicated"
+msgstr "Modulo duplicato"
+
+#: src/admin/pages/forms.jsx
+msgid "Reopened. It accepts answers again."
+msgstr "Riaperto. Accetta di nuovo risposte."
+
+#: src/admin/pages/forms.jsx
+msgid "Closed. It no longer accepts answers."
+msgstr "Chiuso. Non accetta più risposte."
+
+#: src/admin/pages/forms.jsx
+msgid "Form deleted"
+msgstr "Modulo eliminato"
+
+#: src/admin/pages/forms.jsx
+msgid "(no name)"
+msgstr "(senza nome)"
+
+#: src/admin/pages/forms.jsx
+msgid "%1$d entry of %2$s"
+msgid_plural "%1$d entries of %2$s"
+msgstr[0] "%1$d messaggio di %2$s"
+msgstr[1] "%1$d messaggi di %2$s"
+
+#: src/admin/pages/forms.jsx
+msgid "Shortcode"
+msgstr "Shortcode"
+
+#: src/admin/pages/forms.jsx
+msgid "Changed"
+msgstr "Modificato"
+
+#: src/admin/pages/forms.jsx src/admin/pages/mail.jsx
+msgid "Actions"
+msgstr "Azioni"
+
+#: src/admin/pages/forms.jsx
+msgid ""
+"Create a form, publish it, then paste its shortcode or add the OpenForms "
+"block to a page."
+msgstr ""
+"Crea un modulo, pubblicalo, poi incolla il suo shortcode o aggiungi il "
+"blocco OpenForms a una pagina."
+
+#: src/admin/pages/forms.jsx src/admin/pages/transfer.jsx
+msgid "Import a form"
+msgstr "Importa un modulo"
+
+#: src/admin/pages/forms.jsx
+msgid "Make your first form"
+msgstr "Crea il tuo primo modulo"
+
+#: src/admin/pages/forms.jsx
+msgid ""
+"Pick a starting point. You can change everything afterwards, and nothing is "
+"visible on your site until you publish."
+msgstr ""
+"Scegli da dove partire. Poi puoi cambiare tutto, e sul sito non si vede "
+"niente finché non pubblichi."
+
+#: src/admin/pages/forms.jsx
+msgid "Delete “%s”?"
+msgstr "Eliminare “%s”?"
+
+#: src/admin/pages/forms.jsx
+msgid "Delete the form and its entries"
+msgstr "Elimina il modulo e i suoi messaggi"
+
+#: src/admin/pages/forms.jsx
+msgid "The form and %d entry will be deleted for good. This cannot be undone."
+msgid_plural ""
+"The form and its %d entries will be deleted for good. This cannot be undone."
+msgstr[0] ""
+"Il modulo e %d messaggio saranno eliminati definitivamente. Non si può "
+"annullare."
+msgstr[1] ""
+"Il modulo e i suoi %d messaggi saranno eliminati definitivamente. Non si può "
+"annullare."
+
+#: src/admin/pages/mail-view.jsx src/admin/pages/mail.jsx
+msgid "(no subject)"
+msgstr "(senza oggetto)"
+
+#: src/admin/pages/mail-view.jsx
+msgid "The e-mail"
+msgstr "L'email"
+
+#: src/admin/pages/mail-view.jsx
+msgid "Plain text"
+msgstr "Testo semplice"
+
+#: src/admin/pages/mail-view.jsx
+msgid "This message has no plain text version."
+msgstr "Questa email non ha una versione in testo semplice."
+
+#: src/admin/pages/mail.jsx
+msgid "Waiting to be sent"
+msgstr "In attesa di invio"
+
+#: src/admin/pages/mail.jsx
+msgid "Held until you release the entry"
+msgstr "Trattenuta finché non rilasci il messaggio"
+
+#: src/admin/pages/mail.jsx
+msgid "Being sent"
+msgstr "In invio"
+
+#: src/admin/pages/mail.jsx
+msgid "Accepted by the site"
+msgstr "Accettata dal sito"
+
+#: src/admin/pages/mail.jsx
+msgid "May have been delivered"
+msgstr "Forse consegnata"
+
+#: src/admin/pages/mail.jsx
+msgid "Notification"
+msgstr "Notifica"
+
+#: src/admin/pages/mail.jsx
+msgid "Copy to the sender"
+msgstr "Copia al mittente"
+
+#: src/admin/pages/mail.jsx
+msgid "Quarantine summary"
+msgstr "Riepilogo quarantena"
+
+#: src/admin/pages/mail.jsx
+msgid "Test"
+msgstr "Prova"
+
+#: src/admin/pages/mail.jsx
+msgid "Sent by code"
+msgstr "Inviata da codice"
+
+#: src/admin/pages/mail.jsx
+msgid "No recipient"
+msgstr "Nessun destinatario"
+
+#: src/admin/pages/mail.jsx
+msgid ""
+"Every e-mail OpenForms sends. “Accepted” means your site took it over for "
+"delivery; it cannot know whether it reached the inbox."
+msgstr ""
+"Tutte le email inviate da OpenForms. “Accettata” significa che il sito l'ha "
+"presa in carico per la consegna; non può sapere se è arrivata nella posta."
+
+#: src/admin/pages/mail.jsx
+msgid "No e-mails yet"
+msgstr "Ancora nessuna email"
+
+#: src/admin/pages/mail.jsx
+msgid "They appear here as soon as a form sends one."
+msgstr "Compaiono qui appena un modulo ne invia una."
+
+#: src/admin/pages/settings-roles.jsx
+msgid "Manage forms"
+msgstr "Gestire i moduli"
+
+#: src/admin/pages/settings-roles.jsx
+msgid "Read entries"
+msgstr "Leggere i messaggi"
+
+#: src/admin/pages/settings-roles.jsx src/admin/pages/translate.jsx
+msgid "Translate forms"
+msgstr "Tradurre i moduli"
+
+#: src/admin/pages/settings-roles.jsx src/admin/pages/settings-services.jsx
+msgid "Settings saved"
+msgstr "Impostazioni salvate"
+
+#: src/admin/pages/settings-roles.jsx src/admin/pages/settings.jsx
+msgid "Who can do what"
+msgstr "Chi può fare cosa"
+
+#: src/admin/pages/settings-roles.jsx
+msgid ""
+"Administrators can always do everything. Only they, or whoever may change "
+"the settings, see this."
+msgstr ""
+"Gli amministratori possono sempre fare tutto. Questo lo vedono solo loro o "
+"chi può cambiare le impostazioni."
+
+#: src/admin/pages/settings-roles.jsx
+msgid ""
+"Whoever manages forms chooses where their e-mails go, so can have the "
+"answers sent to any address."
+msgstr ""
+"Chi gestisce i moduli sceglie dove vanno le email, quindi può far inviare le "
+"risposte a qualsiasi indirizzo."
+
+#: src/admin/pages/settings-roles.jsx
+msgid "Save who can do what"
+msgstr "Salva chi può fare cosa"
+
+#: src/admin/pages/settings-services.jsx src/admin/pages/settings.jsx
+msgid "AI assistants"
+msgstr "Assistenti IA"
+
+#: src/admin/pages/settings-services.jsx
+msgid ""
+"An assistant that you connect, through WordPress 6.9 or later and the MCP "
+"Adapter plugin, works with the rights of the user you give it. These "
+"switches say what it may ask of OpenForms."
+msgstr ""
+"Un assistente che colleghi, con WordPress 6.9 o successivo e il plugin MCP "
+"Adapter, lavora con i permessi dell'utente che gli assegni. Questi "
+"interruttori dicono cosa può chiedere a OpenForms."
+
+#: src/admin/pages/settings-services.jsx
+msgid "Assistants can work on forms"
+msgstr "Gli assistenti possono lavorare sui moduli"
+
+#: src/admin/pages/settings-services.jsx
+msgid ""
+"It can read, create, change, translate, check, duplicate and publish forms, "
+"and close them. Only you, here, can choose who receives e-mails and when, "
+"add redirects or integrations, change spam, limit or privacy settings, "
+"published consents or what is sensitive, and put a closed or hidden form "
+"back. It cannot delete, export everything or change the settings of the "
+"site. Each change is written in the history of the form."
+msgstr ""
+"Può leggere, creare, modificare, tradurre, controllare, duplicare, "
+"pubblicare e chiudere i moduli. Solo tu, qui, puoi scegliere chi riceve le "
+"email e quando, aggiungere reindirizzamenti o integrazioni, cambiare le "
+"impostazioni di spam, limiti o privacy, i consensi pubblicati o ciò che è "
+"sensibile, e rimettere online un modulo chiuso o nascosto. Non può "
+"eliminare, esportare tutto o cambiare le impostazioni del sito. Ogni "
+"modifica resta nella cronologia del modulo."
+
+#: src/admin/pages/settings-services.jsx
+msgid "Assistants may read the answers of people"
+msgstr "Gli assistenti possono leggere le risposte delle persone"
+
+#: src/admin/pages/settings-services.jsx
+msgid ""
+"It can list and read entries, change their status and add notes. Answers "
+"marked as sensitive are masked; passwords and IP addresses are never given."
+msgstr ""
+"Può elencare e leggere i messaggi, cambiarne lo stato e aggiungere note. Le "
+"risposte segnate come sensibili sono mascherate; password e indirizzi IP non "
+"vengono mai forniti."
+
+#: src/admin/pages/settings-services.jsx
+msgid ""
+"The answers people send then reach the company that runs the assistant you "
+"connect. Name it in your privacy policy, among those who receive the data."
+msgstr ""
+"Le risposte delle persone arrivano così all'azienda che gestisce "
+"l'assistente che colleghi. Indicala nell'informativa sulla privacy, tra chi "
+"riceve i dati."
+
+#: src/admin/pages/settings-services.jsx
+msgid ""
+"With these choices, assistants can do nothing with OpenForms, whatever the "
+"second switch says."
+msgstr ""
+"Con queste scelte, gli assistenti non possono fare nulla con OpenForms, "
+"qualunque cosa dica il secondo interruttore."
+
+#: src/admin/pages/settings-services.jsx
+msgid "With these choices, an assistant can work on forms and read answers."
+msgstr ""
+"Con queste scelte, un assistente può lavorare sui moduli e leggere le "
+"risposte."
+
+#: src/admin/pages/settings-services.jsx
+msgid ""
+"With these choices, an assistant can work on forms and cannot read any "
+"answer."
+msgstr ""
+"Con queste scelte, un assistente può lavorare sui moduli ma non può leggere "
+"nessuna risposta."
+
+#: src/admin/pages/settings-services.jsx
+msgid "Nothing to set up here. Switch it on in the settings of each form."
+msgstr ""
+"Qui non c'è nulla da configurare. Attivalo nelle impostazioni di ogni modulo."
+
+#: src/admin/pages/settings-services.jsx
+msgid "Save “%s”"
+msgstr "Salva “%s”"
+
+#: src/admin/pages/settings.jsx
+msgid "Relaxed"
+msgstr "Permissivo"
+
+#: src/admin/pages/settings.jsx
+msgid "Lets more through. For forms that rarely get spam."
+msgstr "Lascia passare di più. Per moduli che ricevono poco spam."
+
+#: src/admin/pages/settings.jsx src/blocks/shared.jsx
+msgid "Normal"
+msgstr "Normale"
+
+#: src/admin/pages/settings.jsx
+msgid "Good for most sites."
+msgstr "Va bene per la maggior parte dei siti."
+
+#: src/admin/pages/settings.jsx
+msgid "Strict"
+msgstr "Severo"
+
+#: src/admin/pages/settings.jsx
+msgid "Holds back more. Look into the quarantine now and then."
+msgstr "Trattiene di più. Ogni tanto guarda nella quarantena."
+
+#: src/admin/pages/settings.jsx
+msgid "From 20 to 100."
+msgstr "Da 20 a 100."
+
+#: src/admin/pages/settings.jsx
+msgid "From 10 to 100."
+msgstr "Da 10 a 100."
+
+#: src/admin/pages/settings.jsx
+msgid "Not above the quarantine number."
+msgstr "Non oltre il numero della quarantena."
+
+#: src/admin/pages/settings.jsx
+msgid "From 0 to 60."
+msgstr "Da 0 a 60."
+
+#: src/admin/pages/settings.jsx
+msgid "Fix the spam numbers first."
+msgstr "Prima correggi i numeri dello spam."
+
+#: src/admin/pages/settings.jsx
+msgid "Write the number of days as a whole number."
+msgstr "Scrivi il numero di giorni come numero intero."
+
+#: src/admin/pages/settings.jsx
+msgid "The site could not send the message."
+msgstr "Il sito non è riuscito a inviare l'email."
+
+#: src/admin/pages/settings.jsx
+msgid ""
+"The site accepted the message for %s. Check that it arrived, spam folder "
+"included."
+msgstr ""
+"Il sito ha accettato l'email per %s. Controlla che sia arrivata, anche nello "
+"spam."
+
+#: src/admin/pages/settings.jsx
+msgid "Design"
+msgstr "Grafica"
+
+#: src/admin/pages/settings.jsx
+msgid "Privacy and data"
+msgstr "Privacy e dati"
+
+#: src/admin/pages/settings.jsx
+msgid "Integrations"
+msgstr "Integrazioni"
+
+#: src/admin/pages/settings.jsx
+msgid "Design of all forms"
+msgstr "Grafica di tutti i moduli"
+
+#: src/admin/pages/settings.jsx
+msgid ""
+"Each form and each block can change this. Leave everything on “Theme” to "
+"look like the rest of your site."
+msgstr ""
+"Ogni modulo e ogni blocco può cambiarla. Lascia tutto su “Tema” per avere "
+"l'aspetto del resto del sito."
+
+#: src/admin/pages/settings.jsx
+msgid "Styles"
+msgstr "Stili"
+
+#: src/admin/pages/settings.jsx
+msgid "Load the OpenForms style sheet"
+msgstr "Carica il foglio di stile di OpenForms"
+
+#: src/admin/pages/settings.jsx
+msgid "Turn off only if your theme styles forms by itself."
+msgstr "Spegnilo solo se il tema dà già uno stile ai moduli."
+
+#: src/admin/pages/settings.jsx
+msgid "Who the e-mails come from"
+msgstr "Chi è il mittente delle email"
+
+#: src/admin/pages/settings.jsx
+msgid ""
+"Leave empty to use what WordPress uses. The address should belong to your "
+"domain, or messages may be treated as spam."
+msgstr ""
+"Lascia vuoto per usare quello di WordPress. L'indirizzo dovrebbe essere del "
+"tuo dominio, altrimenti le email possono finire nello spam."
+
+#: src/admin/pages/settings.jsx
+msgid "Sender name"
+msgstr "Nome del mittente"
+
+#: src/admin/pages/settings.jsx
+msgid "Sender address"
+msgstr "Indirizzo del mittente"
+
+#: src/admin/pages/settings.jsx
+msgid "Send a test"
+msgstr "Invia una prova"
+
+#: src/admin/pages/settings.jsx
+msgid "Save your changes first: the test uses the saved sender."
+msgstr "Prima salva le modifiche: la prova usa il mittente salvato."
+
+#: src/admin/pages/settings.jsx
+msgid "Check that this site can send e-mail."
+msgstr "Controlla che il sito possa inviare email."
+
+#: src/admin/pages/settings.jsx
+msgid "Send it to"
+msgstr "Invia a"
+
+#: src/admin/pages/settings.jsx
+msgid "Send test e-mail"
+msgstr "Invia l'email di prova"
+
+#: src/admin/pages/settings.jsx
+msgid "How strict the spam filter is"
+msgstr "Quanto è severo il filtro antispam"
+
+#: src/admin/pages/settings.jsx
+msgid ""
+"Every entry gets points for suspicious signs: a form filled in faster than a "
+"person can, many links, a filled hidden field. Suspicious ones wait in "
+"quarantine; nothing is thrown away."
+msgstr ""
+"Ogni messaggio prende punti per i segnali sospetti: un modulo compilato più "
+"in fretta di quanto possa una persona, molti link, un campo nascosto "
+"compilato. Quelli sospetti aspettano in quarantena; non si butta niente."
+
+#: src/admin/pages/settings.jsx
+msgid ""
+"All visitors seem to come from the same address, probably because your site "
+"is behind a proxy. Ask your host to pass on the visitor’s address."
+msgstr ""
+"Tutti i visitatori sembrano arrivare dallo stesso indirizzo, forse perché il "
+"sito è dietro un proxy. Chiedi al tuo hosting di passare l'indirizzo del "
+"visitatore."
+
+#: src/admin/pages/settings.jsx
+msgid "Level"
+msgstr "Livello"
+
+#: src/admin/pages/settings.jsx
+msgid "You are using your own numbers, under More options."
+msgstr "Stai usando numeri tuoi, sotto Altre opzioni."
+
+#: src/admin/pages/settings.jsx
+msgid "Learn from my decisions"
+msgstr "Impara dalle mie scelte"
+
+#: src/admin/pages/settings.jsx
+msgid ""
+"When you mark an entry as spam or not spam, the filter remembers the words. "
+"It starts to use them after 10 examples of each."
+msgstr ""
+"Quando segni un messaggio come spam o non spam, il filtro ricorda le parole. "
+"Inizia a usarle dopo 10 esempi per tipo."
+
+#: src/admin/pages/settings.jsx
+msgid "E-mail me when something new is in quarantine"
+msgstr "Scrivimi un'email quando c'è qualcosa di nuovo in quarantena"
+
+#: src/admin/pages/settings.jsx
+msgid "Once a day"
+msgstr "Una volta al giorno"
+
+#: src/admin/pages/settings.jsx
+msgid "Ask the browser for a silent check from this many points"
+msgstr "Chiedi al browser un controllo silenzioso da questo punteggio"
+
+#: src/admin/pages/settings.jsx
+msgid ""
+"The visitor does nothing: their browser does a short calculation. Without "
+"JavaScript the entry goes to quarantine."
+msgstr ""
+"Il visitatore non fa nulla: il suo browser fa un breve calcolo. Senza "
+"JavaScript il messaggio va in quarantena."
+
+#: src/admin/pages/settings.jsx
+msgid "Put in quarantine from this many points"
+msgstr "Metti in quarantena da questo punteggio"
+
+#: src/admin/pages/settings.jsx
+msgid "Lower is stricter."
+msgstr "Più è basso, più è severo."
+
+#: src/admin/pages/settings.jsx
+msgid "Fewest seconds a person needs to fill in a form"
+msgstr "Secondi minimi che servono a una persona per compilare un modulo"
+
+#: src/admin/pages/settings.jsx
+msgid ""
+"For developers: the filter openforms_client_ip receives REMOTE_ADDR and "
+"returns the visitor’s address."
+msgstr ""
+"Per sviluppatori: il filtro openforms_client_ip riceve REMOTE_ADDR e "
+"restituisce l'indirizzo del visitatore."
+
+#: src/admin/pages/settings.jsx
+msgid "These apply to every form that does not say otherwise."
+msgstr "Valgono per ogni modulo che non dice altro."
+
+#: src/admin/pages/settings.jsx
+msgid "0 keeps them until you delete them."
+msgstr "0 li conserva finché non li elimini."
+
+#: src/admin/pages/settings.jsx
+msgid ""
+"An IP address is personal data. Keep it only if you have a reason, and say "
+"so in your privacy policy."
+msgstr ""
+"L'indirizzo IP è un dato personale. Conservalo solo se hai un motivo, e "
+"scrivilo nell'informativa sulla privacy."
+
+#: src/admin/pages/settings.jsx
+msgid "When the plugin is removed"
+msgstr "Quando il plugin viene rimosso"
+
+#: src/admin/pages/settings.jsx
+msgid "Delete all forms and entries"
+msgstr "Elimina tutti i moduli e i messaggi"
+
+#: src/admin/pages/settings.jsx
+msgid ""
+"Off: your data stays in the database, ready if you install the plugin again."
+msgstr "Spento: i dati restano nel database, pronti se reinstalli il plugin."
+
+#: src/admin/pages/transfer.jsx
+msgid "Export this form"
+msgstr "Esporta questo modulo"
+
+#: src/admin/pages/transfer.jsx
+msgid "Download the file"
+msgstr "Scarica il file"
+
+#: src/admin/pages/transfer.jsx
+msgid ""
+"The file holds the form only: no entries, no keys, no people of this site."
+msgstr ""
+"Il file contiene solo il modulo: niente messaggi, chiavi o persone di questo "
+"sito."
+
+#: src/admin/pages/transfer.jsx
+msgid "Keep the e-mail addresses written in the form"
+msgstr "Tieni gli indirizzi email scritti nel modulo"
+
+#: src/admin/pages/transfer.jsx
+msgid "The file is too large: at most 1 MB."
+msgstr "Il file è troppo grande: al massimo 1 MB."
+
+#: src/admin/pages/transfer.jsx
+msgid "Imported as a draft"
+msgstr "Importato come bozza"
+
+#: src/admin/pages/transfer.jsx
+msgid "Open the draft"
+msgstr "Apri la bozza"
+
+#: src/admin/pages/transfer.jsx
+msgid "Read this before you publish it:"
+msgstr "Leggi qui prima di pubblicarlo:"
+
+#: src/admin/pages/transfer.jsx
+msgid "Import"
+msgstr "Importa"
+
+#: src/admin/pages/transfer.jsx
+msgid "It becomes a new draft. Nothing is published and no form is replaced."
+msgstr ""
+"Diventa una nuova bozza. Non si pubblica nulla e nessun modulo viene "
+"sostituito."
+
+#: src/admin/pages/transfer.jsx
+msgid "File saved by OpenForms (.json)"
+msgstr "File salvato da OpenForms (.json)"
+
+#: src/admin/pages/transfer.jsx
+msgid "Keep the e-mail addresses in the file"
+msgstr "Tieni gli indirizzi email del file"
+
+#: src/admin/pages/translate.jsx
+msgid "Choose a form and a language."
+msgstr "Scegli un modulo e una lingua."
+
+#: src/admin/pages/translate.jsx
+msgid "Untitled"
+msgstr "Senza titolo"
+
+#: src/admin/pages/translate.jsx
+msgid "No forms yet"
+msgstr "Ancora nessun modulo"
+
+#: src/admin/pages/translate.jsx
+msgid "There is nothing to translate."
+msgstr "Non c'è nulla da tradurre."
+
+#: src/admin/pages/translate.jsx
+msgid "No other language yet"
+msgstr "Ancora nessun'altra lingua"
+
+#: src/admin/pages/translate.jsx
+msgid "Your translations are not saved. Leave them behind?"
+msgstr "Le traduzioni non sono salvate. Lasciarle perdere?"
+
+#: src/admin/pages/translate.jsx
+msgid "Translation saved"
+msgstr "Traduzione salvata"
+
+#: src/admin/pages/translate.jsx
+msgid "Loading…"
+msgstr "Caricamento…"
+
+#: src/admin/pages/translate.jsx
+msgid "Ask the owner of the form to add a language."
+msgstr "Chiedi al proprietario del modulo di aggiungere una lingua."
+
+#: src/admin/pages/translate.jsx
+msgid ""
+"The form was changed while you were translating. What you typed is still "
+"here: read the originals again, then save."
+msgstr ""
+"Il modulo è cambiato mentre traducevi. Quello che hai scritto è ancora qui: "
+"rileggi gli originali, poi salva."
+
+#: src/admin/retention.jsx
+msgid "Entries older than this will be deleted. They could not be counted."
+msgstr ""
+"I messaggi più vecchi di così saranno eliminati. Non è stato possibile "
+"contarli."
+
+#: src/admin/retention.jsx
+msgid ""
+"After you publish, up to %1$d entry will be deleted: the one sent on or "
+"before about %2$s."
+msgid_plural ""
+"After you publish, up to %1$d entries will be deleted: those sent on or "
+"before about %2$s."
+msgstr[0] ""
+"Dopo la pubblicazione potrà essere eliminato %1$d messaggio: quello inviato "
+"entro il %2$s circa."
+msgstr[1] ""
+"Dopo la pubblicazione potranno essere eliminati fino a %1$d messaggi: quelli "
+"inviati entro il %2$s circa."
+
+#: src/admin/retention.jsx
+msgid ""
+"After you save, up to %1$d entry will be deleted: the one sent on or before "
+"about %2$s. Forms with their own time follow theirs."
+msgid_plural ""
+"After you save, up to %1$d entries will be deleted: those sent on or before "
+"about %2$s. Forms with their own time follow theirs."
+msgstr[0] ""
+"Dopo il salvataggio potrà essere eliminato %1$d messaggio: quello inviato "
+"entro il %2$s circa. I moduli con un tempo proprio seguono il loro."
+msgstr[1] ""
+"Dopo il salvataggio potranno essere eliminati fino a %1$d messaggi: quelli "
+"inviati entro il %2$s circa. I moduli con un tempo proprio seguono il loro."
+
+#: src/admin/ui/copy.js
+msgid "Copied. Paste it into a page or post."
+msgstr "Copiato. Incollalo in una pagina o in un articolo."
+
+#: src/admin/ui/fields.jsx
+msgid "optional"
+msgstr "facoltativo"
+
+#: src/admin/ui/fields.jsx
+msgid "%s, colour code"
+msgstr "%s, codice colore"
+
+#: src/admin/ui/fields.jsx
+msgid "%s, opacity"
+msgstr "%s, opacità"
+
+#: src/admin/ui/index.jsx
+msgid "Unsaved changes"
+msgstr "Modifiche non salvate"
+
+#: src/admin/ui/index.jsx
+msgid "You have unsaved changes"
+msgstr "Hai modifiche non salvate"
+
+#: src/admin/ui/index.jsx
+msgid "Discard"
+msgstr "Scarta"
+
+#: src/admin/ui/index.jsx
+msgid "Save changes"
+msgstr "Salva le modifiche"
+
+#: src/admin/ui/index.jsx
+msgid "Loading"
+msgstr "Caricamento"
+
+#: src/admin/ui/overlays.jsx src/admin/ui/toast.jsx
+msgid "Close"
+msgstr "Chiudi"
+
+#: src/admin/ui/overlays.jsx
+msgid "Pages"
+msgstr "Pagine"
+
+#: src/admin/ui/overlays.jsx
+msgid "Previous page"
+msgstr "Pagina precedente"
+
+#: src/admin/ui/overlays.jsx
+msgid "Page %1$d of %2$d"
+msgstr "Pagina %1$d di %2$d"
+
+#: src/admin/ui/overlays.jsx
+msgid "Next page"
+msgstr "Pagina successiva"
+
+#: src/blocks/index.jsx
+msgid "Nothing to show here yet."
+msgstr "Ancora niente da mostrare qui."
+
+#: src/blocks/index.jsx
+msgid "Edit fields and rules"
+msgstr "Modifica campi e regole"
+
+#: src/blocks/index.jsx
+msgid "Split into blocks"
+msgstr "Dividi in blocchi"
+
+#: src/blocks/index.jsx
+msgid "Remove this block"
+msgstr "Rimuovi questo blocco"
+
+#: src/blocks/index.jsx
+msgid "This was deleted from the form. Visitors see nothing here."
+msgstr "È stato eliminato dal modulo. Qui i visitatori non vedono nulla."
+
+#: src/blocks/index.jsx
+msgid "Show the label"
+msgstr "Mostra l'etichetta"
+
+#: src/blocks/index.jsx
+msgid "Conditional content"
+msgstr "Contenuto condizionale"
+
+#: src/blocks/index.jsx
+msgid "Add a rule in the block settings, or this content always shows."
+msgstr ""
+"Aggiungi una regola nelle impostazioni del blocco, altrimenti il contenuto "
+"si vede sempre."
+
+#. translators: %d: page number.
+#: src/blocks/index.jsx
+msgid "Step %d"
+msgstr "Passo %d"
+
+#: src/blocks/insert.js
+msgid ""
+"The form was added at the end of the page. Nothing is saved yet: check it, "
+"then save the page."
+msgstr ""
+"Il modulo è stato aggiunto in fondo alla pagina. Non è ancora salvato nulla: "
+"controlla, poi salva la pagina."
+
+#: src/blocks/insert.js
+msgid "Add the form to this page"
+msgstr "Aggiungi il modulo a questa pagina"
+
+#: src/blocks/insert.js
+msgid "Add the form"
+msgstr "Aggiungi il modulo"
+
+#: src/blocks/insert.js
+msgid ""
+"The form was not added: somebody else was editing this page. Add it from the "
+"block inserter, or again from OpenForms."
+msgstr ""
+"Il modulo non è stato aggiunto: qualcun altro stava modificando la pagina. "
+"Aggiungilo dall'inseritore di blocchi, o di nuovo da OpenForms."
+
+#: src/blocks/rules.jsx
+msgid "When to show"
+msgstr "Quando mostrare"
+
+#: src/blocks/rules.jsx
+msgid "Show when"
+msgstr "Mostra quando"
+
+#: src/blocks/rules.jsx
+msgid "all rules are true"
+msgstr "tutte le regole sono vere"
+
+#: src/blocks/rules.jsx
+msgid "any rule is true"
+msgstr "almeno una regola è vera"
+
+#: src/blocks/rules.jsx
+msgid "Remove rule"
+msgstr "Rimuovi la regola"
+
+#. translators: %s: form title.
+#: src/blocks/shared.jsx
+msgid "%s (not published)"
+msgstr "%s (non pubblicato)"
+
+#: src/blocks/shared.jsx
+msgid "There is no form yet."
+msgstr "Non c'è ancora nessun modulo."
+
+#: src/blocks/shared.jsx
+msgid ""
+"The form shown here was deleted. Visitors see nothing. Choose another one, "
+"or remove this block."
+msgstr ""
+"Il modulo mostrato qui è stato eliminato. I visitatori non vedono nulla. "
+"Scegline un altro, o rimuovi il blocco."
+
+#: src/blocks/shared.jsx
+msgid ""
+"The form shown here was deleted or is not published. Visitors see nothing."
+msgstr ""
+"Il modulo mostrato qui è stato eliminato o non è pubblicato. I visitatori "
+"non vedono nulla."
+
+#: src/blocks/shared.jsx
+msgid "Background"
+msgstr "Sfondo"
+
+#: src/blocks/shared.jsx
+msgid "Field background"
+msgstr "Sfondo dei campi"
+
+#: src/blocks/shared.jsx
+msgid "Field border"
+msgstr "Bordo dei campi"
+
+#: src/blocks/shared.jsx
+msgid "Errors"
+msgstr "Errori"
+
+#: src/blocks/shared.jsx
+msgid "Corner radius"
+msgstr "Raggio degli angoli"
+
+#: src/blocks/shared.jsx
+msgid "Border width"
+msgstr "Spessore del bordo"
+
+#: src/blocks/shared.jsx
+msgid "Space inside fields"
+msgstr "Spazio nei campi"
+
+#: src/blocks/shared.jsx
+msgid "Button corner radius"
+msgstr "Raggio degli angoli del pulsante"
+
+#: src/blocks/shared.jsx
+msgid "As the form says"
+msgstr "Come dice il modulo"
+
+#: src/blocks/shared.jsx
+msgid "As the theme"
+msgstr "Come il tema"
+
+#: src/blocks/shared.jsx
+msgid "As the page"
+msgstr "Come la pagina"
+
+#: src/blocks/shared.jsx
+msgid "Semibold"
+msgstr "Semigrassetto"
+
+#: src/blocks/warnings.jsx
+msgid "Add them"
+msgstr "Aggiungili"
+
+#. translators: %s: field names.
+#: src/blocks/warnings.jsx
+msgid ""
+"Required fields that are not on the page: %s. The form cannot be sent "
+"without them."
+msgstr ""
+"Campi obbligatori che non sono nella pagina: %s. Senza di loro il modulo non "
+"si può inviare."
+
+#: src/blocks/warnings.jsx
+msgid "Remove the copies"
+msgstr "Rimuovi le copie"
+
+#. translators: %s: field names.
+#: src/blocks/warnings.jsx
+msgid "Placed more than once: %s. Only the first one shows."
+msgstr "Messi più di una volta: %s. Si vede solo il primo."
+
+#. translators: %s: field names.
+#: src/blocks/warnings.jsx
+msgid ""
+"Required fields inside conditional content: %s. They stay required while "
+"hidden: whoever does not fill them in is shown the content and cannot send "
+"without it. To ask for a field only sometimes, set the rule on the field "
+"itself."
+msgstr ""
+"Campi obbligatori dentro un contenuto condizionale: %s. Restano obbligatori "
+"anche da nascosti: chi non li compila vede il contenuto e senza non può "
+"inviare. Per chiedere un campo solo a volte, metti la regola sul campo."
+
+#: src/blocks/warnings.jsx
+msgid "Add the button"
+msgstr "Aggiungi il pulsante"
+
+#: src/blocks/warnings.jsx
+msgid "There is no button to send this form."
+msgstr "Manca il pulsante per inviare il modulo."
+
+#: blocks/condition/block.json
+msgctxt "block title"
+msgid "Conditional content"
+msgstr "Contenuto condizionale"
+
+#: blocks/condition/block.json
+msgctxt "block description"
+msgid "Any blocks, shown only for some answers."
+msgstr "Blocchi a scelta, mostrati solo per certe risposte."
+
+#: blocks/extras/block.json
+msgctxt "block title"
+msgid "Form: boxes of other plugins"
+msgstr "Modulo: caselle di altri plugin"
+
+#: blocks/extras/block.json
+msgctxt "block description"
+msgid ""
+"Where the boxes that other plugins add to the form stand. Without this block "
+"they are above the button."
+msgstr ""
+"Dove stanno le caselle che altri plugin aggiungono al modulo. Senza questo "
+"blocco sono sopra il pulsante."
+
+#: blocks/field/block.json
+msgctxt "block title"
+msgid "Form field"
+msgstr "Campo del modulo"
+
+#: blocks/field/block.json
+msgctxt "block description"
+msgid "One field of a form."
+msgstr "Un campo di un modulo."
+
+#: blocks/form/block.json
+msgctxt "block title"
+msgid "Form"
+msgstr "Modulo"
+
+#: blocks/form/block.json
+msgctxt "block description"
+msgid "A whole form, or the box for its parts."
+msgstr "Un modulo intero, o il riquadro per le sue parti."
+
+#: blocks/messages/block.json
+msgctxt "block title"
+msgid "Form messages"
+msgstr "Avvisi del modulo"
+
+#: blocks/messages/block.json
+msgctxt "block description"
+msgid "Errors and the confirmation."
+msgstr "Errori e conferma."
+
+#: blocks/progress/block.json
+msgctxt "block title"
+msgid "Form progress"
+msgstr "Avanzamento del modulo"
+
+#: blocks/progress/block.json
+msgctxt "block description"
+msgid "Which step the visitor is on."
+msgstr "A quale passo si trova il visitatore."
+
+#: blocks/section/block.json
+msgctxt "block title"
+msgid "Form section"
+msgstr "Sezione del modulo"
+
+#: blocks/section/block.json
+msgctxt "block description"
+msgid "A group of fields of a form."
+msgstr "Un gruppo di campi di un modulo."
+
+#: blocks/step/block.json
+msgctxt "block title"
+msgid "Form step"
+msgstr "Passo del modulo"
+
+#: blocks/step/block.json
+msgctxt "block description"
+msgid "One page of a form."
+msgstr "Una pagina di un modulo."
+
+#: blocks/submit/block.json
+msgctxt "block title"
+msgid "Form button"
+msgstr "Pulsante del modulo"
+
+#: blocks/submit/block.json
+msgctxt "block description"
+msgid "The button that sends the form."
+msgstr "Il pulsante che invia il modulo."
+
+#: blocks/summary/block.json
+msgctxt "block title"
+msgid "Form answers"
+msgstr "Risposte del modulo"
+
+#: blocks/summary/block.json
+msgctxt "block description"
+msgid "What the visitor has filled in so far."
+msgstr "Quello che il visitatore ha compilato finora."

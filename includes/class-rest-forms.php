@@ -1,0 +1,343 @@
+<?php
+/**
+ * Panel routes for forms, logic tester and settings.
+ *
+ * @package OpenForms
+ */
+
+namespace OpenForms;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Rest_Forms.
+ */
+class Rest_Forms {
+
+	/**
+	 * Adds the hooks.
+	 */
+	public static function init() {
+		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
+	}
+
+	/**
+	 * Registers the routes.
+	 */
+	public static function routes() {
+		$one    = '/admin/forms/(?P<id>\d+)';
+		$forms  = 'opf_manage_forms';
+		$routes = array(
+			array( '/admin/forms', 'GET', 'index', $forms ),
+			array( '/admin/forms', 'POST', 'create', $forms ),
+			array( $one, 'GET', 'show', $forms ),
+			array( $one, 'PUT', 'update', $forms ),
+			array( $one, 'DELETE', 'delete', $forms ),
+			array( $one . '/publish', 'POST', 'publish', $forms ),
+			array( $one . '/duplicate', 'POST', 'duplicate', $forms ),
+			array( $one . '/status', 'POST', 'status', $forms ),
+			array( '/admin/logic', 'POST', 'logic', $forms ),
+			array( '/admin/forms/check', 'POST', 'check', 'opf_manage_forms' ),
+			array( '/admin/forms/names', 'GET', 'names', 'opf_read_entries' ),
+			array( '/admin/settings', 'GET', 'settings', 'opf_manage_settings' ),
+			array( '/admin/settings', 'PUT', 'save_settings', 'opf_manage_settings' ),
+		);
+		foreach ( $routes as $route ) {
+			Rest::route( $route[0], $route[1], array( __CLASS__, $route[2] ), $route[3] );
+		}
+	}
+
+	/**
+	 * GET /admin/forms: a list without the documents.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array
+	 */
+	public static function index( $request ) {
+		$forms = Forms::all(
+			array(
+				'status'   => (string) $request['status'],
+				'search'   => (string) $request['search'],
+				'page'     => (int) $request['page'],
+				'per_page' => (int) $request['per_page'],
+			)
+		);
+		foreach ( $forms as $i => $form ) {
+			$forms[ $i ]['languages'] = $form['doc']['languages'];
+			unset( $forms[ $i ]['doc'] );
+		}
+		return $forms;
+	}
+
+	/**
+	 * POST /admin/forms with "template" or "doc".
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_Error
+	 */
+	public static function create( $request ) {
+		$doc = $request['doc'];
+		if ( $request['template'] ) {
+			$templates = Forms::templates();
+			$name      = (string) $request['template'];
+			if ( ! isset( $templates[ $name ] ) ) {
+				return Rest::error( 'opf_template', __( 'This template does not exist.', 'openforms' ) );
+			}
+			$doc = $templates[ $name ]['doc'];
+		}
+		if ( ! is_array( $doc ) ) {
+			return Rest::error( 'opf_doc', __( 'The form is missing.', 'openforms' ) );
+		}
+		$id = Forms::create( $doc );
+		return $id ? self::answer( $id ) : self::not_saved();
+	}
+
+	/**
+	 * GET /admin/forms/{id}.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_Error
+	 */
+	public static function show( $request ) {
+		return self::answer( (int) $request['id'] );
+	}
+
+	/**
+	 * PUT /admin/forms/{id} with "doc", and optionally "revision" and "force".
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_Error
+	 */
+	public static function update( $request ) {
+		$id = (int) $request['id'];
+		if ( ! is_array( $request['doc'] ) ) {
+			return Rest::error( 'opf_doc', __( 'The form is missing.', 'openforms' ) );
+		}
+		if ( ! Forms::get( $id ) ) {
+			return self::not_found();
+		}
+		return Forms::save( $id, $request['doc'], self::expected( $request ) ) ? self::answer( $id ) : self::refused();
+	}
+
+	/**
+	 * DELETE /admin/forms/{id}.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_Error
+	 */
+	public static function delete( $request ) {
+		return Forms::delete( (int) $request['id'] ) ? array( 'deleted' => true ) : self::not_found();
+	}
+
+	/**
+	 * POST /admin/forms/{id}/publish.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_Error
+	 */
+	public static function publish( $request ) {
+		$id   = (int) $request['id'];
+		$form = Forms::get( $id );
+		if ( ! $form ) {
+			return self::not_found();
+		}
+		$revision = self::expected( $request );
+		// Whoever looks at an old copy must hear that first, not the errors of another one.
+		if ( '' !== $revision && $revision !== $form['revision'] ) {
+			return self::conflict( $form['revision'], $form['updated_at'] );
+		}
+		$issues = Forms::check( $form['doc'], $id );
+		if ( in_array( 'error', array_column( $issues, 'level' ), true ) ) {
+			return Rest::error( 'opf_publish', __( 'The form has errors and was not published.', 'openforms' ), 422, array( 'issues' => $issues ) );
+		}
+		return Forms::publish( $id, $revision ) ? self::answer( $id ) : self::refused();
+	}
+
+	/**
+	 * POST /admin/forms/check with "doc" and, for a stored form, "id": the issues, nothing is saved.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_Error
+	 */
+	public static function check( $request ) {
+		if ( ! is_array( $request['doc'] ) ) {
+			return Rest::error( 'opf_doc', __( 'The form is missing.', 'openforms' ) );
+		}
+		return array( 'issues' => Forms::check( Schema::sanitize( $request['doc'] ), (int) $request['id'] ) );
+	}
+
+	/**
+	 * GET /admin/forms/names.
+	 *
+	 * @return array[]
+	 */
+	public static function names() {
+		return Forms::names();
+	}
+
+	/**
+	 * The revision the caller wants to be sure about.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return string '' when any will do.
+	 */
+	private static function expected( $request ) {
+		return rest_sanitize_boolean( $request['force'] ) || ! is_string( $request['revision'] ) ? '' : $request['revision'];
+	}
+
+	/**
+	 * The answer when nothing was written.
+	 *
+	 * @return \WP_Error
+	 */
+	private static function refused() {
+		$conflict = Forms::conflict();
+		return $conflict ? self::conflict( $conflict['revision'], $conflict['updated_at'] ) : self::not_saved();
+	}
+
+	/**
+	 * The answer when somebody else saved first.
+	 *
+	 * @param string $revision   Stored revision.
+	 * @param string $updated_at When it was stored.
+	 * @return \WP_Error
+	 */
+	private static function conflict( $revision, $updated_at ) {
+		return Rest::error(
+			'opf_conflict',
+			__( 'The form was changed in the meantime.', 'openforms' ),
+			409,
+			array(
+				'revision'   => $revision,
+				'updated_at' => $updated_at,
+			)
+		);
+	}
+
+	/**
+	 * POST /admin/forms/{id}/duplicate.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_Error
+	 */
+	public static function duplicate( $request ) {
+		$id = Forms::duplicate( (int) $request['id'] );
+		return $id ? self::answer( $id ) : self::not_found();
+	}
+
+	/**
+	 * POST /admin/forms/{id}/status with "status".
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_Error
+	 */
+	public static function status( $request ) {
+		$id = (int) $request['id'];
+		if ( ! Forms::get( $id ) ) {
+			return self::not_found();
+		}
+		if ( ! Forms::set_status( $id, (string) $request['status'] ) ) {
+			return Rest::error( 'opf_status', __( 'This status cannot be set. Publish the form first.', 'openforms' ) );
+		}
+		return self::answer( $id );
+	}
+
+	/**
+	 * POST /admin/logic with "doc" and "values".
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return object
+	 */
+	public static function logic( $request ) {
+		return (object) Logic::state( Schema::sanitize( (array) $request['doc'] ), (array) $request['values'] );
+	}
+
+	/**
+	 * GET /admin/settings.
+	 *
+	 * @return array
+	 */
+	public static function settings() {
+		$settings           = Settings::get();
+		$settings['design'] = (object) $settings['design'];
+		// Information for the panel, not a setting: save() ignores it.
+		$settings['proxy_suspected'] = class_exists( Spam\Counter::class ) && Spam\Counter::proxy_suspected();
+		$settings['issues']          = Settings::problems();
+		return $settings;
+	}
+
+	/**
+	 * PUT /admin/settings with the settings to change.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_Error
+	 */
+	public static function save_settings( $request ) {
+		$partial = $request->get_json_params();
+		$partial = is_array( $partial ) ? $partial : (array) $request->get_body_params();
+		$issues  = Settings::problems( $partial );
+		if ( $issues ) {
+			return Rest::error( 'opf_bad_number', $issues[0]['message'], 422, array( 'issues' => $issues ) );
+		}
+		Settings::save( $partial );
+		return self::settings();
+	}
+
+	/**
+	 * A form with its issues.
+	 *
+	 * @param int $id Form id.
+	 * @return array|\WP_Error
+	 */
+	private static function answer( $id ) {
+		$form = Forms::get( $id );
+		if ( ! $form ) {
+			return self::not_found();
+		}
+		$form['changed'] = Forms::changed( $form );
+		$form['issues']  = Forms::check( $form['doc'], $form['id'] );
+		$form['doc']    = self::maps( $form['doc'] );
+		return $form;
+	}
+
+	/**
+	 * Empty maps must reach the script as {} and not as [], or the keys it adds are lost.
+	 *
+	 * @param array $doc Document.
+	 * @return array
+	 */
+	private static function maps( array $doc ) {
+		$doc['design']       = (object) $doc['design'];
+		$doc['translations'] = (object) $doc['translations'];
+
+		$doc['translation_sources'] = (object) $doc['translation_sources'];
+		foreach ( $doc['integrations'] as $slug => $item ) {
+			if ( isset( $item['settings'] ) && array() === $item['settings'] ) {
+				$doc['integrations'][ $slug ]['settings'] = new \stdClass();
+			}
+		}
+		$doc['integrations'] = (object) $doc['integrations'];
+		foreach ( $doc['fields'] as $i => $field ) {
+			$doc['fields'][ $i ]['errors'] = (object) $field['errors'];
+		}
+		return $doc;
+	}
+
+	/**
+	 * The answer for a missing form.
+	 *
+	 * @return \WP_Error
+	 */
+	private static function not_found() {
+		return Rest::error( 'opf_not_found', __( 'This form does not exist.', 'openforms' ), 404 );
+	}
+
+	/**
+	 * The answer when the database refuses.
+	 *
+	 * @return \WP_Error
+	 */
+	private static function not_saved() {
+		return Rest::error( 'opf_save', __( 'The form could not be saved.', 'openforms' ), 500 );
+	}
+}

@@ -1,0 +1,252 @@
+<?php
+/**
+ * A form as a file, and a form from a file.
+ *
+ * @package OpenForms
+ */
+
+namespace OpenForms;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * The file is { openforms: 1, version, form }. A file from anywhere is not trusted: it is
+ * limited in size and depth, goes through Schema::sanitize() like every document, becomes a
+ * draft, and what could send answers or visitors elsewhere is left out or named.
+ */
+class Transfer {
+
+	const FORMAT = 1;
+
+	const MAX_BYTES = 1048576;
+
+	const MAX_DEPTH = 40;
+
+	const MAX_FIELDS = 500;
+
+	const MAX_OPTIONS = 5000;
+
+	/** A recipient that is no address: {site:email}, {field:key}. */
+	const PLACEHOLDER = '/^\{[a-z_]+:[a-z0-9_]+\}$/D';
+
+	/** Adds the hooks. */
+	public static function init() {
+		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
+	}
+
+	/** Registers the routes. */
+	public static function routes() {
+		Rest::route( '/admin/forms/(?P<id>\d+)/export', 'GET', array( __CLASS__, 'download' ), 'opf_manage_forms' );
+		Rest::route( '/admin/forms/import', 'POST', array( __CLASS__, 'upload' ), 'opf_manage_forms' );
+	}
+
+	/**
+	 * GET /admin/forms/{id}/export, with "addresses" to keep the e-mail addresses.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_Error
+	 */
+	public static function download( $request ) {
+		$file = self::export( (int) $request['id'], rest_sanitize_boolean( $request['addresses'] ) );
+		return $file ? $file : Rest::error( 'opf_not_found', __( 'This form does not exist.', 'openforms' ), 404 );
+	}
+
+	/**
+	 * POST /admin/forms/import with "content" (the text of the file) and "addresses".
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_Error { id, left_out: [ { code, message } ] }.
+	 */
+	public static function upload( $request ) {
+		return self::import( $request['content'], rest_sanitize_boolean( $request['addresses'] ) );
+	}
+
+	/**
+	 * The file of a form: its working copy without entries, revisions, keys and, unless asked, addresses.
+	 *
+	 * @param int  $id        Form id.
+	 * @param bool $addresses Whether the e-mail addresses of the owner stay.
+	 * @return array|null
+	 */
+	public static function export( $id, $addresses = false ) {
+		$form = Forms::get( $id );
+		if ( ! $form ) {
+			return null;
+		}
+		$doc = $form['doc'];
+		// Settings of an integration may hold keys, whatever its author was told.
+		unset( $doc['integrations'], $doc['translation_sources'] );
+		foreach ( $doc['confirmations'] as $i => $item ) {
+			// A page number of this site means another page elsewhere.
+			$doc['confirmations'][ $i ]['page_id'] = 0;
+		}
+		if ( ! $addresses ) {
+			$dropped = array();
+			$doc     = self::without_addresses( $doc, $dropped );
+		}
+		return array(
+			'openforms' => self::FORMAT,
+			'version'   => OPENFORMS_VERSION,
+			'form'      => $doc,
+		);
+	}
+
+	/**
+	 * Makes a draft from the text of a file.
+	 *
+	 * @param mixed $content   Text of the file.
+	 * @param bool  $addresses Whether the e-mail addresses in it are kept.
+	 * @return array|\WP_Error { id, left_out }.
+	 */
+	public static function import( $content, $addresses = false ) {
+		$doc = self::read( $content );
+		if ( is_wp_error( $doc ) ) {
+			return $doc;
+		}
+		$left = array();
+		$say  = static function ( $code, $message ) use ( &$left ) {
+			$left[] = compact( 'code', 'message' );
+		};
+		$unknown = array_diff( array_keys( $doc ), array_keys( Schema::sanitize( array() ) ) );
+		if ( $unknown ) {
+			/* translators: %s: names. */
+			$say( 'unknown_keys', sprintf( __( 'Parts of the file that OpenForms does not know were left out: %s.', 'openforms' ), Schema::line( implode( ', ', array_slice( $unknown, 0, 20 ) ) ) ) );
+		}
+		if ( ! empty( $doc['integrations'] ) ) {
+			$say( 'integrations', __( 'The connections to other services were left out: set them up again.', 'openforms' ) );
+		}
+		unset( $doc['integrations'], $doc['translation_sources'] );
+		$doc = Schema::sanitize( $doc );
+
+		$paged = false;
+		$urls  = array();
+		foreach ( $doc['confirmations'] as $i => $item ) {
+			$paged = $paged || $item['page_id'] > 0;
+
+			$doc['confirmations'][ $i ]['page_id'] = 0;
+			if ( 'url' === $item['type'] && '' !== $item['url'] ) {
+				$urls[] = $item['url'];
+			}
+		}
+		if ( $paged ) {
+			$say( 'page_redirect', __( 'The pages shown after sending were left out: choose them again.', 'openforms' ) );
+		}
+		if ( $urls ) {
+			/* translators: %s: web addresses. */
+			$say( 'url_redirect', sprintf( __( 'After sending, visitors are sent to these addresses. Check them before publishing: %s', 'openforms' ), implode( ' ', array_unique( $urls ) ) ) );
+		}
+
+		$found   = array();
+		$cleaned = self::without_addresses( $doc, $found );
+		if ( $found ) {
+			$list = Schema::line( implode( ', ', array_slice( array_unique( $found ), 0, 50 ) ) );
+			if ( $addresses ) {
+				/* translators: %s: e-mail addresses. */
+				$say( 'recipients_kept', sprintf( __( 'The answers of this form will be sent to these addresses. Check them before publishing: %s', 'openforms' ), $list ) );
+			} else {
+				$doc = $cleaned;
+				/* translators: %s: e-mail addresses. */
+				$say( 'recipients', sprintf( __( 'These e-mail addresses were left out: %s', 'openforms' ), $list ) );
+			}
+		}
+		foreach ( $doc['fields'] as $field ) {
+			if ( ! Fields::get( $field['type'] ) ) {
+				/* translators: %s: field key. */
+				$say( 'unknown_type', sprintf( __( 'The field "%s" needs a plugin that is not active. Visitors do not see it.', 'openforms' ), $field['key'] ) );
+			}
+		}
+
+		// Kept as the file says, and worth a look before publishing: what is done with the data.
+		$settings = $doc['settings'];
+		if ( $settings['privacy']['retention_days'] ) {
+			/* translators: %s: number of days. */
+			$say( 'retention', sprintf( __( 'Entries of this form are deleted after %s days. Check it before publishing.', 'openforms' ), $settings['privacy']['retention_days'] ) );
+		}
+		if ( $settings['privacy']['store_ip'] ) {
+			$say( 'store_ip', __( 'This form stores the IP address of the visitor. Check it before publishing.', 'openforms' ) );
+		}
+		if ( 'off' !== $settings['copy']['mode'] ) {
+			$say( 'copy', __( 'This form sends a copy of the answers to the person who fills it in. Check it before publishing.', 'openforms' ) );
+		}
+		if ( ! $settings['spam']['enabled'] ) {
+			$say( 'spam_off', __( 'The anti-bot protection of this form is off. Check it before publishing.', 'openforms' ) );
+		}
+
+		$id = Forms::create( $doc );
+		if ( ! $id ) {
+			return Rest::error( 'opf_save', __( 'The form could not be saved.', 'openforms' ), 500 );
+		}
+		return array(
+			'id'       => $id,
+			'left_out' => $left,
+		);
+	}
+
+	/**
+	 * The document inside a file, or why it is refused.
+	 *
+	 * @param mixed $content Text.
+	 * @return array|\WP_Error
+	 */
+	private static function read( $content ) {
+		$refuse = static function ( $message, $status = 400 ) {
+			return Rest::error( 'opf_import', $message, $status );
+		};
+		if ( ! is_string( $content ) ) {
+			return $refuse( __( 'The file is missing.', 'openforms' ) );
+		}
+		if ( strlen( $content ) > self::MAX_BYTES ) {
+			return $refuse( __( 'The file is too large.', 'openforms' ), 413 );
+		}
+		$file = json_decode( 0 === strpos( $content, "\xEF\xBB\xBF" ) ? substr( $content, 3 ) : $content, true, self::MAX_DEPTH );
+		if ( ! is_array( $file ) || ! isset( $file['openforms'], $file['form'] ) || ! is_array( $file['form'] ) ) {
+			return $refuse( __( 'This is not a form saved by OpenForms.', 'openforms' ) );
+		}
+		if ( self::FORMAT !== $file['openforms'] ) {
+			return $refuse( __( 'This file was saved by a newer version of OpenForms.', 'openforms' ) );
+		}
+		$fields  = isset( $file['form']['fields'] ) ? (array) $file['form']['fields'] : array();
+		$options = 0;
+		foreach ( $fields as $field ) {
+			$options += isset( $field['options'] ) && is_array( $field['options'] ) ? count( $field['options'] ) : 0;
+		}
+		if ( count( $fields ) > self::MAX_FIELDS || $options > self::MAX_OPTIONS ) {
+			return $refuse( __( 'The form in this file has too many fields or choices.', 'openforms' ), 413 );
+		}
+		return $file['form'];
+	}
+
+	/**
+	 * The notifications without literal recipients; placeholders stay.
+	 *
+	 * @param array $doc   Clean document.
+	 * @param array $found Gets what was taken out.
+	 * @return array
+	 */
+	private static function without_addresses( array $doc, array &$found ) {
+		$keep = static function ( $value ) use ( &$found ) {
+			if ( '' === $value || preg_match( self::PLACEHOLDER, $value ) ) {
+				return true;
+			}
+			$found[] = $value;
+			return false;
+		};
+		foreach ( $doc['notifications'] as $i => $item ) {
+			foreach ( array( 'to', 'cc', 'bcc' ) as $key ) {
+				$item[ $key ] = array_values( array_filter( $item[ $key ], $keep ) );
+			}
+			$item['reply_to'] = $keep( $item['reply_to'] ) ? $item['reply_to'] : '';
+			$item['routes']   = array_values(
+				array_filter(
+					$item['routes'],
+					static function ( $route ) use ( $keep ) {
+						return $keep( $route['to'] );
+					}
+				)
+			);
+
+			$doc['notifications'][ $i ] = $item;
+		}
+		return $doc;
+	}
+}

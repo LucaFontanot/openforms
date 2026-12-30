@@ -1,0 +1,392 @@
+<?php
+/**
+ * Install, settings, signing, languages, fields.
+ *
+ * @package OpenForms
+ */
+
+require __DIR__ . '/helpers.php';
+
+use OpenForms\Fields;
+use OpenForms\Install;
+use OpenForms\Languages;
+use OpenForms\Settings;
+
+global $wpdb;
+
+// Tables, capabilities, options.
+foreach ( Install::TABLES as $name ) {
+	$table = Install::table( $name );
+	opf_eq( $table, $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ), "table $name" );
+}
+opf_eq( $wpdb->prefix . 'opf_forms', Install::table( 'forms' ), 'table name' );
+foreach ( Install::CAPABILITIES as $cap ) {
+	opf_ok( get_role( 'administrator' )->has_cap( $cap ), "capability $cap" );
+}
+opf_eq( OPENFORMS_DB_VERSION, get_option( 'opf_db_version' ), 'db version' );
+$queries = array();
+$spy     = static function ( $query ) use ( &$queries ) {
+	if ( preg_match( '/^\s*(ALTER|CREATE|DROP)\b/i', $query ) ) {
+		$queries[] = $query;
+	}
+	return $query;
+};
+add_filter( 'query', $spy );
+Install::upgrade();
+remove_filter( 'query', $spy );
+opf_eq( array(), $queries, 'a second upgrade changes no table' );
+opf_eq( '', $wpdb->last_error, 'no database error' );
+
+// Settings.
+$before = get_option( 'opf_settings' );
+update_option( 'opf_settings', array() );
+opf_eq( 30, Settings::get( 'spam.challenge' ), 'default by path' );
+opf_eq( null, Settings::get( 'spam.nothing' ), 'unknown path' );
+Settings::save(
+	array(
+		'spam'   => array(
+			'challenge' => '45',
+			'digest'    => 'weekly',
+		),
+		'design' => array( 'accent' => '#123456' ),
+		'junk'   => 1,
+	)
+);
+opf_eq( 45, Settings::get( 'spam.challenge' ), 'saved as number' );
+opf_eq( 60, Settings::get( 'spam.quarantine' ), 'others kept' );
+opf_eq( 'daily', Settings::get( 'spam.digest' ), 'unknown digest' );
+opf_ok( ! array_key_exists( 'junk', Settings::get() ), 'unknown key dropped' );
+Settings::save( array( 'spam' => null, 'mail' => 'x', 'privacy' => array( 'store_ip' => null ) ) );
+opf_eq( 45, Settings::get( 'spam.challenge' ), 'null does not reset a group' );
+opf_eq( array( 'accent' => '#123456' ), array_intersect_key( Settings::get( 'design' ), array( 'accent' => 1 ) ), 'design kept' );
+Settings::save( array( 'design' => array() ) );
+
+// Upgrade from database version 1, with rows: on tables of their own, the site is not touched.
+// The options too: a request arriving meanwhile would see version 1 and upgrade the site itself.
+global $wpdb;
+$prefix       = $wpdb->prefix;
+$options      = $wpdb->options;
+$wpdb->prefix = 'opfup' . wp_rand( 100, 999 ) . '_';
+$wpdb->query( "CREATE TABLE {$wpdb->prefix}options LIKE $options" );
+$wpdb->query( "INSERT INTO {$wpdb->prefix}options SELECT * FROM $options" );
+$wpdb->options = $wpdb->prefix . 'options';
+wp_cache_flush();
+$collate      = $wpdb->get_charset_collate();
+$values       = OpenForms\Install::table( 'values' );
+$mail         = OpenForms\Install::table( 'mail' );
+$wpdb->query( "CREATE TABLE $values (
+  id bigint(20) unsigned NOT NULL auto_increment,
+  entry_id bigint(20) unsigned NOT NULL,
+  form_id bigint(20) unsigned NOT NULL,
+  field_key varchar(40) NOT NULL,
+  value varchar(190) NOT NULL default '',
+  text_value longtext NOT NULL,
+  PRIMARY KEY  (id),
+  KEY entry_id (entry_id),
+  KEY form_field_value (form_id,field_key,value)
+) $collate" );
+$long = str_repeat( 'k', 40 );
+$row  = array( 'entry_id' => 1, 'form_id' => 2, 'field_key' => $long, 'value' => str_repeat( 'v', 190 ), 'text_value' => 'all of it' );
+// Not through insert(), which would remember the old lengths for the rest of this request.
+$wpdb->query( $wpdb->prepare( "INSERT INTO $values (entry_id,form_id,field_key,value,text_value) VALUES (%d,%d,%s,%s,%s)", array_values( $row ) ) );
+update_option( 'opf_db_version', '1' );
+// Another request is upgrading: this one leaves the tables to it.
+$other = new wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+$lock  = 'opf_' . md5( DB_NAME . $wpdb->prefix . 'upgrade' );
+$other->get_var( $other->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) );
+OpenForms\Install::init();
+opf_eq( '1', get_option( 'opf_db_version' ), 'one upgrade at a time' );
+$other->get_var( $other->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+OpenForms\Install::init();
+opf_eq( OPENFORMS_DB_VERSION, get_option( 'opf_db_version' ), 'database version' );
+opf_eq( array_map( 'strval', $row ), array_diff_key( (array) $wpdb->get_row( "SELECT * FROM $values", ARRAY_A ), array( 'id' => 0 ) ), 'rows survive' );
+$composed = $long . '.postcode';
+$wpdb->insert( $values, array( 'field_key' => $composed ) + $row );
+opf_eq( 1, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $values WHERE field_key = %s", $composed ) ), 'key of a part is stored whole' );
+opf_eq( array( '', 'field_key:60', 'value:128' ), array_merge( array( (string) $wpdb->last_error ), array_map( static function ( $p ) { return $p->Column_name . ':' . $p->Sub_part; }, array_slice( $wpdb->get_results( "SHOW INDEX FROM $values WHERE Key_name = 'form_field_value'" ), 1 ) ) ), 'new index' );
+OpenForms\Install::upgrade();
+opf_eq( '', $wpdb->last_error, 'a second run changes nothing' );
+
+// Every index fits the 767 bytes of old row formats, every table is utf8mb4.
+$long_indexes = array();
+$charsets     = array();
+foreach ( OpenForms\Install::TABLES as $name ) {
+	$table = OpenForms\Install::table( $name );
+	$types = array();
+	foreach ( $wpdb->get_results( "SHOW COLUMNS FROM $table" ) as $column ) {
+		$types[ $column->Field ] = $column->Type;
+	}
+	$bytes = array();
+	foreach ( $wpdb->get_results( "SHOW INDEX FROM $table" ) as $part ) {
+		$type   = $types[ $part->Column_name ];
+		$length = preg_match( '/char\((\d+)\)/', $type, $m ) ? 4 * ( $part->Sub_part ? (int) $part->Sub_part : (int) $m[1] ) + 2 : 8;
+
+		$bytes[ $part->Key_name ] = ( isset( $bytes[ $part->Key_name ] ) ? $bytes[ $part->Key_name ] : 0 ) + $length;
+	}
+	foreach ( $bytes as $key => $total ) {
+		if ( $total > 767 ) {
+			$long_indexes[] = "$name.$key $total";
+		}
+	}
+	$charsets[] = strtok( (string) $wpdb->get_row( $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $wpdb->esc_like( $table ) ) )->Collation, '_' );
+}
+opf_eq( array(), $long_indexes, 'indexes' );
+opf_eq( array( $wpdb->has_cap( 'utf8mb4' ) ? 'utf8mb4' : 'utf8' ), array_values( array_unique( $charsets ) ), 'character set' );
+foreach ( OpenForms\Install::TABLES as $name ) {
+	$wpdb->query( 'DROP TABLE IF EXISTS ' . OpenForms\Install::table( $name ) );
+}
+$wpdb->query( "DROP TABLE {$wpdb->options}" );
+list( $wpdb->prefix, $wpdb->options ) = array( $prefix, $options );
+wp_cache_flush();
+
+// Limits of the anti-bot, when saving and when reading what an older release stored.
+$kept = get_option( 'opf_settings' );
+$spam = static function ( $values ) {
+	Settings::save( array( 'spam' => $values ) );
+	$got = Settings::get( 'spam' );
+	return array( $got['challenge'], $got['quarantine'], $got['min_seconds'] );
+};
+opf_eq( array( 20, 20, 0 ), $spam( array( 'challenge' => 50, 'quarantine' => 1, 'min_seconds' => 0 ) ), 'lowest' );
+opf_eq( array( 100, 100, 60 ), $spam( array( 'challenge' => 500, 'quarantine' => 500, 'min_seconds' => 500 ) ), 'highest' );
+opf_eq( array( 10, 60, 3 ), $spam( array( 'challenge' => 0, 'quarantine' => 60, 'min_seconds' => 3 ) ), 'lowest challenge' );
+foreach ( array( array( 45, 80, 2 ), array( 30, 60, 3 ), array( 20, 40, 4 ) ) as $level ) {
+	opf_eq( $level, $spam( array_combine( array( 'challenge', 'quarantine', 'min_seconds' ), $level ) ), 'level of the panel' );
+}
+update_option( 'opf_settings', array( 'spam' => array( 'challenge' => 1, 'quarantine' => 5, 'min_seconds' => 900 ) ) );
+opf_eq( array( 10, 20, 60 ), array( Settings::get( 'spam.challenge' ), Settings::get( 'spam.quarantine' ), Settings::get( 'spam.min_seconds' ) ), 'raised when read' );
+if ( false === $kept ) {
+	delete_option( 'opf_settings' );
+} else {
+	update_option( 'opf_settings', $kept );
+}
+opf_eq( array(), Settings::get( 'design' ), 'design replaced as a whole' );
+update_option( 'opf_settings', $before );
+
+// Secret and tokens.
+$secret = Settings::secret();
+opf_ok( strlen( $secret ) >= 32, 'secret length' );
+opf_eq( $secret, Settings::secret(), 'secret stable' );
+opf_ok( ! isset( wp_load_alloptions()['opf_secret'] ), 'secret not autoloaded' );
+$token = Settings::sign( 'copy', array( 'entry' => 7 ), 60 );
+opf_eq( 1, preg_match( '/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/', $token ), 'URL safe' );
+opf_eq( array( 'entry' => 7 ), Settings::unsign( 'copy', $token ), 'round trip' );
+opf_eq( null, Settings::unsign( 'receipt', $token ), 'other purpose' );
+opf_eq( null, Settings::unsign( 'copy', $token . 'x' ), 'tampered signature' );
+opf_eq( null, Settings::unsign( 'copy', 'x' . $token ), 'tampered body' );
+opf_eq( null, Settings::unsign( 'copy', Settings::sign( 'copy', array(), -1 ) ), 'expired' );
+opf_eq( null, Settings::unsign( 'copy', '' ), 'empty' );
+opf_eq( null, Settings::unsign( 'copy', 'a.b.c' ), 'malformed' );
+
+// Languages.
+$doc = array(
+	'language'  => 'it_IT',
+	'languages' => array( 'it_IT', 'en_US', 'fr_FR' ),
+);
+opf_eq( 'en_US', Languages::pick( $doc, 'en_US' ), 'exact' );
+opf_eq( 'it_IT', Languages::pick( $doc, 'it_CH' ), 'same tongue' );
+opf_eq( 'en_US', Languages::pick( $doc, 'en_GB' ), 'same tongue, not main' );
+opf_eq( 'it_IT', Languages::pick( $doc, 'de_DE' ), 'main' );
+opf_ok( Languages::is_rtl( 'ar' ) && Languages::is_rtl( 'he_IL' ) && ! Languages::is_rtl( 'it_IT' ), 'rtl' );
+opf_ok( isset( Languages::site()[ get_locale() ] ), 'site language listed' );
+opf_ok( '' !== Languages::current(), 'current' );
+$locale = determine_locale();
+opf_eq( 5, Languages::in( 'xx_XX', static function () {
+	return 5;
+} ), 'returns the result' );
+try {
+	Languages::in( 'en_US', static function () {
+		throw new RuntimeException( 'x' );
+	} );
+} catch ( RuntimeException $e ) {
+	opf_eq( 'x', $e->getMessage(), 'exception passes' );
+}
+opf_eq( $locale, determine_locale(), 'locale restored' );
+
+// Fields.
+$text = Fields::get( 'text' );
+opf_ok( $text instanceof OpenForms\Fields\Text, 'text registered' );
+opf_eq( null, Fields::get( 'nothing' ), 'unknown type' );
+opf_ok( isset( Fields::all()['text'] ), 'all' );
+$field = array(
+	'key'          => 'a',
+	'errors'       => array(),
+	'minlength'    => 3,
+	'maxlength'    => 5,
+	'placeholder'  => '"x"',
+	'autocomplete' => '',
+);
+opf_eq( 'a <b>b</b>', $text->parse( " a\r\n<b>b</b> ", $field ), 'parse one line' );
+opf_eq( '', $text->parse( array( 'a' ), $field ), 'parse array' );
+opf_eq( array(), $text->validate( '', $field, array( 'required' => false ) ), 'empty optional' );
+opf_ok( isset( $text->validate( '', $field, array( 'required' => true ) )['required'] ), 'required' );
+opf_ok( isset( $text->validate( 'ab', $field, array() )['minlength'] ), 'too short' );
+opf_ok( isset( $text->validate( 'abcdef', $field, array() )['maxlength'] ), 'too long' );
+opf_eq( array(), $text->validate( 'èèè', $field, array() ), 'characters, not bytes' );
+$field['errors'] = array( 'required' => 'Say it' );
+opf_eq( array( 'required' => 'Say it' ), $text->validate( '', $field, array( 'required' => true ) ), 'own message' );
+opf_ok( ! $text->is_empty( '0' ) && $text->is_empty( array( '', array() ) ), 'is_empty' );
+$html = $text->control(
+	$field,
+	'<"v">',
+	array(
+		'name'        => 'opf[a]',
+		'id'          => 'opf-1-a',
+		'form'        => 'opf-1',
+		'describedby' => 'h e',
+		'invalid'     => true,
+		'required'    => true,
+	)
+);
+foreach ( array( 'name="opf[a]"', 'id="opf-1-a"', 'form="opf-1"', 'aria-describedby="h e"', 'aria-invalid="true"', ' required', 'maxlength="5"', 'placeholder="&quot;x&quot;"', 'value="&lt;&quot;v&quot;&gt;"' ) as $piece ) {
+	opf_ok( false !== strpos( $html, $piece ), "control has $piece" );
+}
+opf_eq( 'x', $text->format( 'x', $field, 'it_IT' ), 'format' );
+
+/**
+ * The names of the options, transients, hooks and user meta the plugin writes.
+ */
+function opf_written_names( $root ) {
+	$names = array_fill_keys( array( 'option', 'transient', 'hook', 'meta', 'unread' ), array() );
+	$files = array( $root . '/openforms.php' );
+	foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root . '/includes', FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+		$files[] = (string) $file;
+	}
+	$calls = '/\b(add_option|update_option|set_transient|set_site_transient|add_site_option|update_site_option|wp_schedule_event|wp_schedule_single_event|add_user_meta|update_user_meta|update_user_option)\(\s*(.*)/';
+	foreach ( $files as $file ) {
+		$code = file_get_contents( $file ); // phpcs:ignore
+		preg_match_all( $calls, $code, $found, PREG_SET_ORDER );
+		foreach ( $found as $call ) {
+			list( , $function, $rest ) = $call;
+			$args = array_map( 'trim', explode( ',', $rest ) );
+			if ( 0 === strpos( $function, 'wp_schedule' ) ) {
+				$kind = 'hook';
+				$arg  = isset( $args[ 'wp_schedule_event' === $function ? 2 : 1 ] ) ? $args[ 'wp_schedule_event' === $function ? 2 : 1 ] : '';
+			} elseif ( false !== strpos( $function, '_user_' ) ) {
+				$kind = 'meta';
+				$arg  = isset( $args[1] ) ? $args[1] : '';
+			} else {
+				$kind = false !== strpos( $function, 'transient' ) ? 'transient' : 'option';
+				$arg  = $args[0];
+			}
+			// A property that holds a constant, a constant, a variable built from a text, then the text.
+			if ( preg_match( '/^self::\$(\w+)/', $arg, $m ) && preg_match( '/static \$' . $m[1] . '\s*=\s*(self::\w+)/', $code, $held ) ) {
+				$arg = $held[1];
+			}
+			if ( preg_match( '/^self::([A-Z_]+)/', $arg, $m ) && preg_match( '/const ' . $m[1] . "\s*=\s*('\w+')/", $code, $held ) ) {
+				$arg = $held[1];
+			}
+			if ( preg_match( '/^\$(\w+)/', $arg, $m ) && preg_match( '/\$' . $m[1] . "\s*=\s*('\w+')/", $code, $held ) ) {
+				$arg = $held[1];
+			}
+			if ( preg_match( "/^'(\w+)'/", $arg, $m ) ) {
+				$names[ $kind ][ $m[1] ] = $m[1];
+			} else {
+				$names['unread'][] = basename( $file ) . ': ' . trim( $call[0] );
+			}
+		}
+	}
+	return array_map( 'array_values', $names );
+}
+
+// Deactivation and uninstall, on copies of the tables they write to: the site is not touched.
+global $wpdb;
+$real = array( $wpdb->prefix, $wpdb->options, $wpdb->usermeta );
+$temp = 'opfun' . wp_rand( 100, 999 ) . '_';
+$wpdb->query( "CREATE TABLE {$temp}options LIKE {$wpdb->options}" );
+$wpdb->query( "INSERT INTO {$temp}options SELECT * FROM {$wpdb->options}" );
+$wpdb->query( "CREATE TABLE {$temp}usermeta LIKE {$wpdb->usermeta}" );
+$roles = wp_roles()->roles;
+list( $wpdb->prefix, $wpdb->options, $wpdb->usermeta ) = array( $temp, $temp . 'options', $temp . 'usermeta' );
+wp_cache_flush();
+// The role option is named after the prefix.
+update_option( $temp . 'user_roles', $roles );
+$hooks    = array( 'opf_mail_event', 'opf_daily_event', 'opf_domain_event' );
+$schedule = static function () use ( $hooks ) {
+	foreach ( $hooks as $hook ) {
+		wp_schedule_single_event( time() + 600, $hook );
+		wp_schedule_single_event( time() + 900, $hook, array( 'now' ) );
+		wp_schedule_single_event( time() + 900, $hook, array( 7 ) );
+	}
+};
+$left     = static function () {
+	$names = array();
+	foreach ( (array) _get_cron_array() as $events ) {
+		$names = array_merge( $names, preg_grep( '/^opf_/', array_keys( (array) $events ) ) );
+	}
+	return array_values( array_unique( $names ) );
+};
+$stored   = static function () use ( $wpdb ) {
+	return $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s ORDER BY option_name', $wpdb->options, '%opf\_%' ) );
+};
+$fill     = static function () {
+	update_option( 'opf_mail_retry', array( 'a message' ), false );
+	update_option( 'opf_words_key', 'k', false );
+	update_option( 'opf_secret', str_repeat( 's', 64 ), false );
+	set_transient( 'opf_r_x', array( 1 ), 600 );
+	set_transient( 'opf_mx_y', 'no' );
+};
+$schedule();
+opf_eq( 3, count( $left() ), 'events scheduled' );
+OpenForms\Install::deactivate();
+opf_eq( array(), $left(), 'deactivation removes every event, whatever its arguments' );
+
+$schedule();
+$fill();
+update_option( 'opf_settings', array( 'delete_data' => false ) );
+OpenForms\Install::uninstall();
+opf_eq( array(), $left(), 'uninstall removes the events' );
+$kept = $stored();
+opf_eq( array(), array_values( preg_grep( '/_transient|opf_secret|opf_words_key/', $kept ) ), 'keys and transients always go' );
+opf_ok( in_array( 'opf_mail_retry', $kept, true ) && in_array( 'opf_settings', $kept, true ), 'waiting mail stays with the data' );
+
+$fill();
+// A right given to one person by a plugin for roles; other rights of that person stay.
+$person = wp_insert_user( array( 'user_login' => $temp . 'one', 'user_pass' => wp_generate_password(), 'role' => 'author' ) );
+( new WP_User( $person ) )->add_cap( 'opf_read_entries' );
+update_option( 'opf_settings', array( 'delete_data' => true ) );
+OpenForms\Install::uninstall();
+opf_eq( array(), $stored(), 'nothing left with delete_data' );
+clean_user_cache( $person );
+opf_eq( array( 'author' => true ), get_user_meta( $person, $wpdb->get_blog_prefix() . 'capabilities', true ), 'uninstall takes back rights given to single persons' );
+$wpdb->delete( $wpdb->users, array( 'ID' => $person ) );
+clean_user_cache( $person );
+
+// The title of a form is text, also where a classic theme prints it in the head.
+$titled = \OpenForms\Preview::document_title( '</title><script>alert(1)</script>' );
+opf_ok( false === strpos( $titled( '' ), '<' ), 'a title brings no markup into the head of the preview' );
+
+// Every name the code writes is found in the source and put through uninstall: a new one fails here
+// until uninstall knows it, or until it is added to what stays with the data.
+$found = opf_written_names( dirname( __DIR__, 2 ) );
+opf_eq( array(), $found['unread'], 'every written name can be read from the source' );
+opf_ok( count( $found['option'] ) >= 9 && count( $found['transient'] ) >= 4, 'names found: ' . wp_json_encode( $found ) );
+opf_eq( array(), array_values( array_diff( $found['hook'], OpenForms\Install::EVENTS ) ), 'every scheduled hook is in Install::EVENTS' );
+opf_eq( array(), array_values( preg_grep( '/^opf_/', array_merge( $found['option'], $found['transient'], $found['meta'] ), PREG_GREP_INVERT ) ), 'every name starts with opf_' );
+opf_eq( array(), array_values( array_diff( $found['meta'], array( 'opf_preferences' ) ) ), 'uninstall knows the user meta' );
+$seed = static function () use ( $found ) {
+	foreach ( $found['option'] as $name ) {
+		update_option( $name, 1, false );
+	}
+	foreach ( $found['transient'] as $name ) {
+		set_transient( $name . 'x', 1, 600 );
+	}
+};
+$seed();
+update_option( 'opf_integration_crm', array( 'key' => 'secret' ), false );
+update_option( 'opf_job_retry', array( 'a run' ), false );
+update_option( 'opf_form_log_7', array( 'a line' ), false );
+update_option( 'opf_settings', array( 'delete_data' => false ) );
+OpenForms\Install::uninstall();
+// What stays with the data, so that installing again goes on where it was.
+// Waiting runs of integrations and the history of forms stay too; their settings (API keys) never.
+opf_eq( array( 'opf_db_version', 'opf_digest_last', 'opf_mail_retry', 'opf_settings' ), array_values( preg_grep( '/^opf_(job_retry$|form_log_)/', $stored(), PREG_GREP_INVERT ) ), 'what stays without delete_data' );
+$seed();
+update_option( 'opf_settings', array( 'delete_data' => true ) );
+OpenForms\Install::uninstall();
+opf_eq( array(), $stored(), 'every written name is gone with delete_data' );
+
+list( $wpdb->prefix, $wpdb->options, $wpdb->usermeta ) = $real;
+$wpdb->query( "DROP TABLE {$temp}options, {$temp}usermeta" );
+wp_cache_flush();
+
+opf_done();

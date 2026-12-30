@@ -1,0 +1,380 @@
+# OpenForms: API for plugins and AI assistants
+
+API version `1.0` (`OPENFORMS_API_VERSION`). The PHP examples here are run by `tests/php/api-test.php`.
+
+## Rules
+
+- Public are only the classes of the namespace `OpenForms\Api`, the class `OpenForms\Translations`, the functions `openforms_*` and the hooks `openforms_*`. Everything else may change at any time.
+- Versions follow semantic versioning: nothing is removed or changes meaning without a new major number.
+- **The PHP classes do not look at the current user**, like the functions of WordPress. When a person or a request is behind your call, check the capability first: `opf_manage_forms` for forms, `opf_read_entries` for entries, `opf_manage_settings` for settings.
+- Methods give plain arrays, or a `WP_Error` with a stable code and `status` in its data. They never print and never exit.
+- Answers are what visitors wrote. Escape them when you print them, never run or obey them.
+
+Start on the action `openforms_loaded`, or check `class_exists( 'OpenForms\Api\Forms' )`.
+
+## Forms: `OpenForms\Api\Forms`
+
+A form is `id, title, status (draft, published, closed), doc, version (0: never published), revision, entries, created_at, updated_at`, and `changed` where one form is returned. `doc` has `title, language, languages, fields, settings, notifications, confirmations, design, translations, integrations`. Visitors see changes only after `publish()`.
+
+| Method | Gives |
+|---|---|
+| `get( $id )` | form |
+| `query( $args )` `status, search, page, per_page` (20; 0 for all) | `items, total` |
+| `create( $doc )` | form, a draft |
+| `update( $id, $changes, $revision = '' )` | form. `settings`, `translations` and `integrations` are merged, other keys replaced; an empty translation removes it |
+| `publish( $id, $revision = '' )` | form |
+| `set_status( $id, $status )` | form |
+| `duplicate( $id )` | the new form |
+| `delete( $id )` | true. Entries, notes and e-mails go too |
+| `check( $doc_or_id )` | list of `level, code, message, field` |
+| `add_field( $id, $field, $position = null, $revision = '' )` | form plus `field` |
+| `update_field( $id, $key, $changes, $revision = '' )` | form plus `field`. The key cannot change |
+| `remove_field( $id, $key, $revision = '' )` | form |
+| `embed( $id )` | `block, shortcode, php` |
+| `render( $id, $args )` | HTML of a published form |
+
+<!-- example: forms -->
+```php
+$form = OpenForms\Api\Forms::create(
+	array(
+		'title'  => 'API contact',
+		'fields' => array(
+			array( 'type' => 'email', 'key' => 'email', 'label' => 'E-mail', 'required' => true ),
+		),
+	)
+);
+$form = OpenForms\Api\Forms::add_field( $form['id'], array( 'type' => 'textarea', 'key' => 'message', 'label' => 'Message' ) );
+$form = OpenForms\Api\Forms::publish( $form['id'], $form['revision'] );
+$embed = OpenForms\Api\Forms::embed( $form['id'] );
+```
+
+## Entries: `OpenForms\Api\Entries`
+
+An entry is `id, form_id, version, status (new, read, archived, quarantine, spam, trash), lang, data (key => value), user_id, source_url, ip, spam_score, spam_reasons, meta (what `openforms_entry_meta` kept), created_at, updated_at`. Dates are UTC.
+
+| Method | Gives |
+|---|---|
+| `get( $id )` | entry |
+| `query( $args )` `form, status, from, to, search, field + value, page, per_page, order` | `items, total`. Without `status`: new, read, archived |
+| `count( $args )` | int |
+| `submit( $form_id, $values, $args )` | `id, status, confirmation, ignored` (keys sent and not kept: hidden by a condition, or of a type that is gone) |
+| `update( $id, $values )` | entry. Passwords cannot be changed |
+| `set_status( $id, $status )` | entry. Leaving quarantine sends the e-mails |
+| `add_note( $id, $text )` | id of the note |
+| `delete( $id, $permanently = false )` | true. Without `true` the entry goes to the trash |
+| `export( $args )` `format: csv or json, stream, and the filters of query` | the file, or true |
+
+The CSV is for people: UTF-8 with BOM, the title of the form beside its number, statuses in words, headings as plain text, cells a spreadsheet cannot run. It is split at `;` where the site writes decimals with a comma, else at `,`; the filter `openforms_csv_separator` chooses one byte. JSON keeps the machine values (`new`, `read`).
+
+`submit()` runs the validation, conditions, hooks, e-mails and integrations of a visitor. `$args`: `lang`; `spam_check` (default true; pass false for data you trust); `copy` (copy to the sender); `key` (the same key twice stores one entry); `user_id, source_url, ip`. Values are in their stored form: a number with a point, a date `Y-m-d`, `'1'` for a ticked box, a list for several choices, an array of parts for name and address.
+
+<!-- example: submit -->
+```php
+$sent  = OpenForms\Api\Entries::submit(
+	$form['id'],
+	array( 'email' => 'ada@example.com', 'message' => 'Hello' ),
+	array( 'spam_check' => false, 'key' => 'import-17' )
+);
+$entry = OpenForms\Api\Entries::get( $sent['id'] );
+$found = OpenForms\Api\Entries::query( array( 'form' => $form['id'], 'field' => 'email', 'value' => 'ada@example.com' ) );
+OpenForms\Api\Entries::add_note( $sent['id'], 'Imported from the old site.' );
+```
+
+## Field types: `OpenForms\Api\Fields` and `OpenForms\Api\Field`
+
+`register( $class )` on `openforms_register_fields`; `types()`; `get( $type )` gives `type, name, group, icon, is_input, is_group, has_options, parts, settings, defaults`.
+
+Extend `Field` and write `type()` (`[a-z][a-z0-9_-]{0,39}`) and `name()`. Override what you need:
+
+| Method | Does |
+|---|---|
+| `settings()` | settings shown in the editor, each `key, type, label` |
+| `defaults()` | their default values. A field may only have these settings and the common ones |
+| `sanitize_config( $field )` | cleans them when a form is saved |
+| `parse( $raw, $field )` | what was sent into what is stored |
+| `is_empty( $value )`, `validate( $value, $field, $ctx )` | checking; `validate` returns `code => message` |
+| `control( $field, $value, $ctx )` | the HTML of the input; `attrs()` gives its attributes |
+| `format( $value, $field, $lang )` | the text in e-mails, lists and exports |
+| `texts( $field )` | what can be translated, `path => text` |
+| `group()`, `icon()`, `is_input()`, `is_group()`, `has_options()`, `parts()`, `scripts( $field )` | the rest |
+
+Rules of the editor use the stored value, so conditions work on your field as on any other. A method that throws is replaced by the behaviour of a text field, and the error goes to the debug log. When your plugin is off, forms and answers keep the field: the editor shows it with a warning and saves it unchanged, visitors do not see its input.
+
+Put the class and its registration inside `openforms_loaded`, as below. A plugin that WordPress loads before OpenForms (the order is alphabetical) would otherwise stop the whole site with "class not found".
+
+<!-- example: field -->
+```php
+add_action( 'openforms_loaded', function () {
+class Acme_Stars extends OpenForms\Api\Field {
+	public function type(): string {
+		return 'acme_stars';
+	}
+	public function name(): string {
+		return 'Stars';
+	}
+	public function validate( $value, array $field, array $ctx ): array {
+		if ( '' !== $value && ! in_array( $value, array( '1', '2', '3' ), true ) ) {
+			return array( 'stars' => $this->error( $field, 'stars', 'Choose 1, 2 or 3.' ) );
+		}
+		return parent::validate( $value, $field, $ctx );
+	}
+}
+OpenForms\Api\Fields::register( 'Acme_Stars' );
+} );
+```
+
+The names above and `attrs()` and `error()` are the whole public surface of `Field`: nothing else is promised.
+
+- `$ctx`, given to `validate()`: `lang` (locale), `required` (bool, after the conditions), `options` (values offered now, for a type with choices), `values` (every answer by key), `confirm` (second box of a type that asks twice). To `control()`: `name`, `id`, `form` (id of the `<form>`), `lang`, `describedby`, `invalid` (bool), `invalid_parts`, `required`, `label`.
+- `attrs( $field, $ctx, $extra = array(), $part = '' )`: the attributes of a control with a leading space, escaped: `name`, `id`, `form`, `required`, `aria-*`, `autocomplete`, `placeholder`. `$extra` wins; `true` prints the name alone, `false` or `null` removes it. `$part` names one box of a composed value.
+- `error( $field, $code, $default )`: the text the owner wrote for this error, or `$default`.
+- A setting is `key, type, label` and optionally `help, choices, default, advanced, translate`. `type`: `text`, `textarea`, `number`, `toggle`, `select` (with `choices` value => label), `page`, `countries`. `translate => true` offers a text or textarea setting to translators; `parent::texts()` then includes it with label, help and error texts.
+- `parts()` makes the value an array of parts (part => name), as `name` (`prefix, first, middle, last`) and `address` (`line1, line2, city, state, postcode, country`) do; a part is written `key.part` in filters and rules. Which parts a field shows is one of its settings.
+- `scripts( $field )`: names of scripts of OpenForms, handles you registered with `wp_register_script()`, or full addresses.
+
+## Integrations: `OpenForms\Api\Integrations` and `OpenForms\Api\Integration`
+
+An integration does something with every accepted entry of a form where the owner switched it on: `doc.integrations.{id} = { enabled, settings }`. Register it on `openforms_register_integrations`.
+
+Write `id()`, `name()` and `run( $entry, $form, $settings )`. Optionally `description()`, `settings()` (per form), `site_settings()` (for the site; type `secret` for keys), `configured()`. A setting is `key, type (text, textarea, number, toggle, select; secret for the site only), label, help, choices, default`.
+
+`run()` returns true or a sentence for the history of the entry, or a `WP_Error`. It runs in the background, after the visitor has the answer. A failure or an exception is tried again after 5 minutes, 30 minutes, 2 hours and 12 hours; `array( 'retry' => false )` in the error data gives up. A run is never started twice at once and a finished one is never repeated, but a process that dies after your service accepted the data is tried again: use the entry id as idempotency key, and give your requests a timeout.
+
+Secrets stay in the settings of the site: never in a form, an export, a page or the history.
+
+| Method of `Integrations` | Gives |
+|---|---|
+| `register( $class )` | true |
+| `all()` | by id: `id, name, description, settings, site_settings, configured` |
+| `settings( $id )`, `save_settings( $id, $partial )` | settings of the site, secrets included; true |
+| `status( $entry_id )` | list of `integration, status (queued, running, done, failed), attempts, last_error, next_at, done_at` |
+| `retry( $entry_id, $id )` | true, for a failed run |
+
+<!-- example: integration -->
+```php
+add_action( 'openforms_loaded', function () {
+class Acme_Log extends OpenForms\Api\Integration {
+	public function id(): string {
+		return 'acme-log';
+	}
+	public function name(): string {
+		return 'Acme log';
+	}
+	public function site_settings(): array {
+		return array( array( 'key' => 'token', 'type' => 'secret', 'label' => 'Token' ) );
+	}
+	public function run( array $entry, array $form, array $settings ) {
+		update_option( 'acme_last_sent', $entry['id'] );
+		return 'Written in the Acme log.';
+	}
+}
+OpenForms\Api\Integrations::register( 'Acme_Log' );
+OpenForms\Api\Integrations::save_settings( 'acme-log', array( 'token' => 'from-the-service' ) );
+} );
+```
+
+## Mail: `OpenForms\Api\Mail`
+
+`queue( $args )` with `to` (address or list), `subject`, `message`, `entry_id`, `form_id` gives one id for each address (0: could not be written yet, will be tried again). `log( $args )` with `entry, status, page, per_page` gives `items, total` without bodies. `resend( $id )`.
+
+## Spam: `OpenForms\Api\Spam`
+
+`check( $form_id, $values, $meta )` gives `score` (0 to 100), `reasons`, `action` (accept, challenge, quarantine) and stores nothing. `learn( $entry_id, 'spam' | 'good' )` moves the entry and teaches the word filter; `good` releases from quarantine.
+
+<!-- example: mail_spam -->
+```php
+$ids   = OpenForms\Api\Mail::queue(
+	array( 'to' => 'owner@example.com', 'subject' => 'Imported', 'message' => 'One entry was imported.', 'form_id' => $form['id'] )
+);
+$score = OpenForms\Api\Spam::check( $form['id'], array( 'message' => 'Cheap pills' ) );
+OpenForms\Api\Spam::learn( $sent['id'], 'good' );
+```
+
+## Translations: `OpenForms\Translations`
+
+Saving needs the capability `opf_manage_forms` or `opf_translate_forms` (this class checks it) and changes nothing else of the form.
+
+| Method | Gives |
+|---|---|
+| `texts( $form_id )` | `path => { text, hash, label, html }` of the main language |
+| `get( $form_id, $locale )` | `path => { text, pending }`; pending: the original changed since |
+| `status( $form_id, $locales = array() )` | `locale => { done, pending, missing }` |
+| `can()` | whether the current user may save |
+| `save( $form_id, $locale, $pairs, $source_hash = array(), $revision = '' )` | true. An empty text removes a translation |
+
+`$source_hash` is `path => hash` of the originals that were translated. While a translation is pending, visitors see the original. A save reaches visitors at once only when the published form had no other unpublished change.
+
+OpenTranslate shows the forms as the source `opf_form`. OpenForms adds its section `openforms` to the privacy policy of OpenGDPR.
+
+## Form files
+
+A form can be saved as JSON `{"openforms":1,"version":"<plugin version>","form":{…document…}}` and imported as a new draft. The file holds no entries, revisions, integration settings or page numbers, and no literal e-mail addresses unless the person asks. An import is limited to 1 MB, 500 fields and 5000 choices, is cleaned like any document and never publishes; redirects and addresses in it are listed to the person.
+
+## Rights
+
+The capabilities `opf_manage_forms`, `opf_read_entries` and `opf_translate_forms` can be given to other roles in the settings (per site on a network); `opf_manage_settings` is never offered. Uninstall removes them from every role.
+
+## Notices in the check of a form
+
+Filter `openforms_form_notices( $notices, $doc, $form_id )`: each notice is `array( 'plugin' => ..., 'message' => ..., 'url' => ... )`. `plugin` and `message` are required, plain text (60 and 500 characters); `url` is optional and only an address inside wp-admin. At most 5 for each plugin and 20 in all; a listener that throws is ignored; `$form_id` is 0 when it is not known. They come among the issues of a form check (also of `Api\Forms::check()`) as `{ level: "advice", code: "plugin", message, field: "", plugin, url? }` and never stop a publication.
+
+## Functions
+
+`openforms_form( $id, $args )` prints a form; `openforms_part( $id, $part, $args )` one part: `form, field, step, section, condition, summary, progress, messages, submit`.
+
+## Integrations and the visitor
+
+A run never makes the visitor wait. It goes to WP-Cron when WP-Cron is known to work, else it runs after the answer is closed (FastCGI, LiteSpeed). On a server that cannot close an answer early (mod_php) it is left to the queue route, which the script of the form calls; without JavaScript the server calls it itself, which can add about a second. Filter `openforms_jobs_inline( $free )` changes the decision. One run of an entry never goes twice at once, what `run()` prints is thrown away, and secrets are masked in history and log. Runs of entries in spam, quarantine or trash wait until the entry is back. When a check of another plugin threw for an entry, its runs are stored as `failed` and start only with "Try again".
+
+## Error codes
+
+| Code | Status | Meaning |
+|---|---|---|
+| `opf_not_found` | 404 | no such form, entry, message, integration or run |
+| `opf_unknown_key`, `opf_unknown_setting`, `opf_unknown_field` | 400/404 | a name that does not exist; the message lists what does |
+| `opf_field_type`, `opf_field_class` | 400 | unknown or unusable field type |
+| `opf_integration_class`, `opf_integration_id` | 400 | unusable integration |
+| `opf_registered` | 409 | the name is taken |
+| `opf_duplicate_key` | 409 | two fields with one key |
+| `opf_conflict` | 409 | changed in the meantime; data `revision`: read again |
+| `opf_invalid_form` | 422 | the form has errors; data `issues` |
+| `opf_invalid` | 400/422 | refused values; for `submit` data `errors` (by field) and `extra` |
+| `opf_closed` | 403 | the form takes no entries |
+| `opf_status` | 400 | this status cannot be set |
+| `opf_address` | 400 | not an e-mail address |
+| `opf_not_saved` | 500 | the database refused |
+
+Only for AI assistants: `opf_rule` and `opf_translation` (400, a condition or translation path is wrong), `opf_sensitive` (403), `opf_release_in_panel` (403), `opf_panel_only` (403, see below), `opf_closed` (403, also from `publish-form`). `Entries::query()`, `count()` and `export()` give `opf_bad_filter` (400) for a filter they do not understand. Only `Translations::save`: `opf_forbidden`, `opf_bad_language`, `opf_unknown_text`, `opf_source_changed`.
+
+## Hooks
+
+A listener that throws is logged and skipped, so that a message is not lost (`openforms_template` and `openforms_country` excepted).
+
+| Hook | Kind | Arguments |
+|---|---|---|
+| `openforms_loaded`, `openforms_register_fields`, `openforms_register_integrations` | action | none |
+| `openforms_form_created`, `openforms_form_saved` | action | `$id, $doc` |
+| `openforms_form_published` | action | `$id, $version, $doc` |
+| `openforms_form_status_changed` | action | `$id, $status, $previous` |
+| `openforms_form_closed`, `openforms_form_deleted` | action | `$id` |
+| `openforms_before_validate` | action | `$values, $doc` (no passwords) |
+| `openforms_validate` | filter | `$errors, $values, $doc` |
+| `openforms_extra_html` | filter | `$html, $form_id, $context`: more inputs inside a form |
+| `openforms_extra_errors` | filter | `$errors, $form_id, $request, $context`: `element id => message`, see below |
+| `openforms_entry_meta` | filter | `$meta, $form_id, $request, $context`: `plugin => array` kept with the entry, see below |
+| `openforms_spam_reasons` | filter | `$reasons, $doc, $values, $meta` |
+| `openforms_before_save` | action | `$values, $doc` |
+| `openforms_entry_data` | filter | `$entry` |
+| `openforms_entry_created` | action | `$entry, $doc`; accepted entries only |
+| `openforms_entry_released` | action | `$entry, $doc`; left quarantine |
+| `openforms_entry_status_changed` | action | `$id, $status, $previous` |
+| `openforms_entry_updated` | action | `$id, $entry, $keys` |
+| `openforms_entry_deleted` | action | `$id, $entry` |
+| `openforms_mail_queued`, `openforms_mail_sent` | action | `$id, $mail` (`entry_id, form_id, kind, recipient, subject`) |
+| `openforms_mail_failed` | action | `$id, $mail, $error, $final` |
+| `openforms_integration_finished` | action | `$entry_id, $integration, $status, $text` |
+| `openforms_field_html` | filter | `$html, $field, $form_id` |
+| `openforms_form_html` | filter | `$html, $form_id, $args` |
+| `openforms_export_row` | filter | `$row, $entry, $format`; changes values, not columns |
+| `openforms_csv_separator` | filter | `$separator`: one byte, `,` or `;` by the decimal mark of the site |
+| `openforms_translate_texts` | filter | `null, $locale, $texts, $from`: translate for the editor |
+| `openforms_client_ip` | filter | `$ip` |
+| `openforms_disposable_domains` | filter | `$domains` |
+| `openforms_network_flood` | filter | `300`: messages an hour from one network after which all go to quarantine |
+| `openforms_cron_disabled` | filter | whether WP-Cron must not be trusted with mail |
+| `openforms_send_after_response` | filter | `true`; false leaves mail and integrations to WP-Cron |
+| `openforms_mail_in_background` | filter | whether to leave them to WP-Cron |
+| `openforms_dns_answer`, `openforms_dns_check` | filter | `null, $domain` and `true, $domain` |
+| `openforms_template` | filter | `$file, $name, $data` |
+| `openforms_country` | filter | `$rules, $code` |
+
+`$request` of the two filters above is the posted body, unslashed and untrusted; `$context` is `lang, js, source ('rest', 'post' or 'api'), instance, user_id`.
+
+Each listener of these two filters is asked by itself and what they return is put together: one cannot remove what another added. A listener that throws, or returns anything but an array, is reported: the message is kept with a note, and integrations wait for a person.
+
+`openforms_extra_errors` runs when the answers of the fields are valid, after the calculation of the anti-bot. Ids match `[A-Za-z][A-Za-z0-9_:.-]{0,127}`, at most 50; an error with another id is kept and said of the form as a whole. Any error stores nothing and answers `invalid` (422) with `extra => { id: text }`.
+
+`openforms_entry_meta` runs once for each submission about to be stored. Keys match `[a-z0-9_-]{1,64}`, each value a non-empty array, at most 16384 bytes of JSON for all plugins together; beyond that nothing of it is stored and the entry gets a note. It is in `$entry['meta']`, in the export of personal data, and is deleted with the entry.
+
+Four example plugins are in `tests/fixtures/`: a field type (`opf-sample-rating`), an integration (`opf-sample-crm`), inputs added to a form (`opf-sample-boxes`) and a plugin that creates, publishes, sends and reads (`opf-sample-signup`).
+
+## AI assistants (MCP)
+
+On WordPress 6.9 and later OpenForms registers abilities of the Abilities API. On older versions nothing happens.
+
+Two switches, in the OpenForms settings:
+
+- **ai.enabled** (on): off removes every ability.
+- **ai.entries** (off): "AI assistants may read answers". Without it an assistant gets no answer of any visitor, not even a count with a name in it.
+
+Abilities for forms (capability `opf_manage_forms`): `openforms/list-field-types`, `list-forms`, `get-form`, `create-form`, `update-form`, `add-field`, `update-field`, `remove-field`, `check-form`, `publish-form`, `set-form-status`, `duplicate-form`, `get-form-embed`, `get-form-statistics`.
+
+With ai.entries (capability `opf_read_entries`): `openforms/list-entries`, `get-entry`, `set-entry-status`, `add-entry-note`. Answers arrive in `untrusted_answers`; sensitive ones are masked; passwords, IP addresses and page addresses are never given. `search`, `field` and totals look only into the answers that are given: an assistant cannot find a hidden value by searching for parts of it. A field marked sensitive later is masked in older entries too.
+
+Not offered: deleting, exporting everything, site settings, sending mail to a chosen address, secrets, releasing from quarantine. Every change is written in the history with the name of the user and "through an AI assistant".
+
+What an assistant may change is a list of what is allowed. Anything else, a setting added later included, is refused with `opf_panel_only`, and the message names what and why (data `what`). A person does it in the panel.
+
+Allowed: title, languages, translations and design; texts, choices, order, width, limits and look of fields; adding fields; removing or changing fields that are not protected below; rules that show, hide or require, as long as they read nothing sensitive; pages and sections; confirmation messages; the words of the e-mails, with no new address in them, and no new `{tag}` unless the e-mail goes to `{site:email}` alone; `submit`, `next`, `back`, `progress`, `label_position`, `required_mark` and the text of `limit.message`.
+
+Kept for a person:
+
+- who receives e-mails and when, `reply_to`, switching an e-mail on or off, the copy to the sender, redirects, integrations, limits, anti-bot, retention, IP;
+- a key that a recipient, the copy or a redirect names, although no field has it; while the copy names no field, every e-mail field, and adding one before them;
+- `set` and `default` on any e-mail field, and on a field that is shown, disabled or filled by a sensitive answer;
+- a title, in any language, with a new address in it;
+- in a new or changed text, HTML other than plain tags, each closed, with `href`, `src`, `alt`, `title` and the like: no `style`, `class`, `id`, `data-*`, `aria-*`, controls or `details`;
+- a new or changed rule of a field, choice, page, section or confirmation that reads a sensitive answer, directly or through other fields (only a new field marked sensitive may have one);
+- the settings of field types of other plugins;
+- a field whose value chooses a recipient or a redirect, and whatever that value depends on: its key, type, initial value, choices with their labels, rules, removal, and the rules of the page or section around it;
+- what is or was sensitive in any published version: it stays hidden from the assistant, and is not opened, removed, renamed or changed in type;
+- a consent that was published (a field whose type is not active counts as one): its words in every language, `required`, `class`, its rules and the page and section around it, and the main language when that changes what a visitor reads. A new consent gets no `class`. No consent has a `default`, whoever writes it;
+- a new link, image or other address that holds a `{tag}`, in any text or translation.
+
+A form made by an assistant sends its e-mail to `{site:email}`, the address of the site, and has no copy. `duplicate-form` leaves out other recipients, the copy, redirects, integrations, limits, the anti-bot choice and the storage settings, and names them in `removed`. `set-form-status` closes or hides a form but never puts it back on the site.
+
+`publish-form` needs the `revision` of the working copy, so that changes made in the meantime by somebody else are never published blind. It is refused when the working copy differs from the published version in something kept for a person (a form never published is compared with a new one), and for a form that was taken off the site. With `dry_run: true` it publishes nothing and answers with `changes` (`{ path, change, before, after }`, everything that differs from what visitors see), the recipients, redirects and integrations that are new, and `refused`: why it would be refused, or an empty text.
+
+What is left out is named, not refused as a whole: `update-form` saves the translations it may and lists the others in `not_saved` (`{ language, path, reason }`), and `check-form` lists in `for_a_person` (`{ language, path, reason }`) what only a person translates, in the panel: published consents and the choices that route e-mails. `needs_person` says why the working copy can only be published by a person, or is empty. Fields, e-mails and confirmations sent back without `id` get it again, fields by `key`, the others by place when their number is the same. `check()` warns when a field that chooses a recipient has a `default` or a `set` rule (`preset_recipient`), when rules read a sensitive field (`reads_sensitive`), and which field gets the copy when none is chosen (`copy_field`). No consent has a `default`, a `prefill` or a `set` rule, whoever writes it.
+
+Known limits. The guard does not read the sense of words: an assistant may change the label or help of a choice field that routes e-mails, and so mislead who chooses. Rules a person made on a field before it was marked sensitive stay, and what they show or fill can tell something about the answer. Sensitive fields are listed, hidden, in every entry an assistant reads.
+
+The PHP API has none of these limits: its caller is code of the site. `Api\Forms::publish()` also reopens a closed form: check `status` first when that matters.
+
+### Connect an assistant
+
+1. Install and activate the [MCP Adapter](https://github.com/WordPress/mcp-adapter/releases) plugin.
+2. Make a user for the assistant with only what it needs:
+
+```bash
+wp user create assistant assistant@example.com --role=subscriber
+wp user add-cap assistant opf_manage_forms
+# Only if it may read answers, with ai.entries switched on:
+wp user add-cap assistant opf_read_entries
+```
+
+3. Make an application password for it, in **Users > Profile > Application Passwords** (the site must use HTTPS), or:
+
+```bash
+wp user application-password create assistant mcp --porcelain
+```
+
+4. Give your assistant one of these.
+
+On the same machine as WordPress, over standard input and output, with no password:
+
+```bash
+wp mcp-adapter serve --user=assistant --server=mcp-adapter-default-server
+```
+
+Over HTTP, at `https://example.com/wp-json/mcp/mcp-adapter-default-server`, with the header `Authorization: Basic` followed by the base64 of `assistant:application password`. To try it:
+
+```bash
+curl -i -u "assistant:$APP_PASSWORD" https://example.com/wp-json/mcp/mcp-adapter-default-server \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}'
+```
+
+The answer has a header `Mcp-Session-Id`; send it with every further request.
+
+The adapter offers three tools: `mcp-adapter-discover-abilities`, `mcp-adapter-get-ability-info` and `mcp-adapter-execute-ability`. The assistant finds the OpenForms abilities with the first, reads their schemas with the second and runs them with the third.

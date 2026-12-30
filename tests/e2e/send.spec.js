@@ -1,0 +1,147 @@
+// Sending from the script when something goes wrong around it: the message is stored once.
+const { test, expect } = require( '@playwright/test' );
+const { make, unmake, entries, calm, install, uninstall } = require( './site' );
+
+const FIXTURES = `
+$forms['plain'] = $make( array( 'title' => 'E2E send', 'fields' => array( $f( 'text', 'who', 'Your name' ) ), 'confirmations' => array( array( 'message' => 'Thank <strong>you</strong>.' ) ) ) );
+$pages['plain'] = $page( 'send', $block( 'form', array( 'formId' => $forms['plain'] ) ) );
+`;
+
+const SUBMIT = /openforms(\/|%2F)v1(\/|%2F)submit/;
+const URL = '/opf-p-send/';
+
+let site;
+
+test.beforeAll( () => {
+	install();
+	site = make( FIXTURES );
+} );
+test.afterAll( () => {
+	unmake( site );
+	uninstall();
+} );
+test.beforeEach( () => calm() );
+
+const count = () => entries( site.forms.plain ).length;
+
+// The names a multipart or an urlencoded body carries for one sending.
+const sentBy = ( request ) =>
+	Object.fromEntries( [ ...request.postData().matchAll( /(opf_try|opf_token)(?:"\r\n\r\n|=)([^\r&]*)/g ) ].map( ( found ) => [ found[ 1 ], decodeURIComponent( found[ 2 ] ) ] ) );
+
+async function send( page, who = 'Anna' ) {
+	await page.locator( '[name="opf[who]"]' ).fill( who );
+	await page.locator( '.opf-submit' ).click();
+}
+
+for ( const [ name, policy, shown ] of [
+	[ 'allowed', "require-trusted-types-for 'script'", 'strong' ],
+	[ 'refused', "require-trusted-types-for 'script'; trusted-types 'none'", null ],
+] ) {
+	test( `Trusted Types, our policy ${ name }: stored once, thanked`, async ( { page } ) => {
+		await page.route( /opf-p-send/, async ( route ) => {
+			const response = await route.fetch();
+			await route.fulfill( { response, headers: { ...response.headers(), 'content-security-policy': policy } } );
+		} );
+		const before = count();
+		let posts = 0;
+		page.on( 'request', ( request ) => 'POST' === request.method() && ( SUBMIT.test( request.url() ) || request.url().includes( URL ) ) && posts++ );
+		await page.goto( URL );
+		await send( page );
+		await expect( page.locator( '.opf-confirmation' ) ).toBeVisible();
+		if ( shown ) {
+			await expect( page.locator( '.opf-confirmation strong' ) ).toHaveText( 'you' );
+		}
+		await page.waitForTimeout( 1000 );
+		expect( posts ).toBe( 1 );
+		expect( count() ).toBe( before + 1 );
+	} );
+}
+
+test( 'an ok answer without a confirmation is thanked, not sent again', async ( { page } ) => {
+	await page.route( SUBMIT, async ( route ) => {
+		const response = await route.fetch();
+		const answer = await response.json();
+		delete answer.confirmation;
+		await route.fulfill( { response, json: answer } );
+	} );
+	const before = count();
+	await page.goto( URL );
+	await send( page );
+	await expect( page.locator( '.opf-confirmation' ) ).toBeVisible();
+	await page.waitForTimeout( 1000 );
+	expect( count() ).toBe( before + 1 );
+} );
+
+test( 'the script breaks on an answer: the browser posts with the same token and name', async ( { page } ) => {
+	const sent = [];
+	page.on( 'request', ( request ) => 'POST' === request.method() && sent.push( sentBy( request ) ) );
+	await page.route( SUBMIT, ( route ) => route.fulfill( { json: { status: 'invalid', errors: { who: null } } } ) );
+	const before = count();
+	await page.goto( URL );
+	await send( page );
+	await expect( page.locator( '.opf-confirmation' ) ).toBeVisible();
+	expect( sent.length ).toBe( 2 );
+	expect( sent[ 1 ] ).toEqual( sent[ 0 ] );
+	expect( sent[ 1 ].opf_try ).toMatch( /^[0-9a-f]{32}$/ );
+	expect( count() ).toBe( before + 1 );
+} );
+
+for ( const blocked of [ false, true ] ) {
+	test( `a dropped connection: the retry has the same name and token${ blocked ? ', none' : '' }`, async ( { page } ) => {
+		if ( blocked ) {
+			await page.route( /openforms(\/|%2F)v1(\/|%2F)token/, ( route ) => route.abort() );
+		}
+		const sent = [];
+		await page.route( SUBMIT, ( route ) => {
+			sent.push( sentBy( route.request() ) );
+			return 1 === sent.length ? route.abort( 'connectionreset' ) : route.continue();
+		} );
+		await page.goto( URL );
+		await send( page );
+		await expect( page.locator( '.opf-summary-errors' ) ).toBeVisible();
+		await page.locator( '.opf-submit' ).click();
+		await expect( page.locator( '.opf-confirmation' ) ).toBeVisible();
+		expect( sent.length ).toBe( 2 );
+		expect( sent[ 1 ] ).toEqual( sent[ 0 ] );
+	} );
+}
+
+test( 'answers changed after a failure are a new message with a new token', async ( { page } ) => {
+	const sent = [];
+	await page.route( SUBMIT, async ( route ) => {
+		sent.push( sentBy( route.request() ) );
+		if ( 1 === sent.length ) {
+			// Stored, and the answer lost on the way.
+			await route.fetch();
+			return route.abort( 'connectionreset' );
+		}
+		return route.continue();
+	} );
+	const before = count();
+	await page.goto( URL );
+	await send( page );
+	await expect( page.locator( '.opf-summary-errors' ) ).toBeVisible();
+	await send( page, 'Bruno' );
+	await expect( page.locator( '.opf-confirmation' ) ).toBeVisible();
+	expect( sent[ 1 ].opf_try ).not.toBe( sent[ 0 ].opf_try );
+	expect( sent[ 1 ].opf_token ).not.toBe( sent[ 0 ].opf_token );
+	expect( count() ).toBe( before + 2 );
+} );
+
+for ( const type of [ 'message', 'redirect' ] ) {
+	test( `mail left waiting is asked to go, after the ${ type }`, async ( { page } ) => {
+		const queued = [];
+		page.context().on( 'request', ( request ) => /openforms(\/|%2F)v1(\/|%2F)queue/.test( request.url() ) && queued.push( request.method() ) );
+		await page.route( SUBMIT, ( route ) =>
+			route.fulfill( { json: { status: 'ok', queue: true, confirmation: 'redirect' === type ? { type, url: URL + '?after=1' } : { type, html: 'Done.' } } } )
+		);
+		await page.goto( URL );
+		await send( page );
+		if ( 'redirect' === type ) {
+			await page.waitForURL( /after=1/ );
+		} else {
+			await expect( page.locator( '.opf-confirmation' ) ).toContainText( 'Done.' );
+		}
+		await expect.poll( () => queued ).toEqual( [ 'POST' ] );
+	} );
+}

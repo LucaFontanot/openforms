@@ -1,0 +1,128 @@
+<?php
+/**
+ * What the form API accepts.
+ *
+ * @package OpenForms
+ */
+
+namespace OpenForms\Api;
+
+use OpenForms\Cleaner;
+use OpenForms\Fields as Registry;
+use OpenForms\Integrations as Runner;
+use OpenForms\Schema;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Sanitising drops what it does not know or finds unsafe without a word. Somebody who writes
+ * from code, or an assistant, is told instead.
+ *
+ * @internal
+ */
+class Form_Input {
+
+	private static function check_keys( array $doc ) {
+		$unknown = array_diff( array_keys( $doc ), Forms::DOC_KEYS );
+		/* translators: 1: names, 2: names. */
+		return $unknown ? self::error( 'opf_unknown_key', sprintf( __( 'A form has no "%1$s". It has: %2$s.', 'openforms' ), implode( '", "', $unknown ), implode( ', ', Forms::DOC_KEYS ) ), 400 ) : null;
+	}
+
+	/** Sanitising drops what it does not know or finds unsafe: say it instead. */
+	public static function check_doc( array $doc ) {
+		$error = self::check_keys( $doc );
+		$keys  = array();
+		foreach ( ! $error && isset( $doc['fields'] ) ? (array) $doc['fields'] : array() as $field ) {
+			$error = $error ? $error : self::check_field( $field );
+			if ( ! $error && isset( $field['key'] ) ) {
+				$error                 = isset( $keys[ $field['key'] ] ) ? self::duplicate_key( $field['key'] ) : null;
+				$keys[ $field['key'] ] = true;
+			}
+		}
+		foreach ( ! $error && isset( $doc['integrations'] ) ? (array) $doc['integrations'] : array() as $name => $item ) {
+			$error = $error ? $error : self::check_integration( (string) $name, $item );
+		}
+		if ( $error ) {
+			return $error;
+		}
+		if ( isset( $doc['design'] ) ) {
+			$given = array_filter(
+				(array) $doc['design'],
+				static function ( $value ) {
+					return '' !== $value && null !== $value;
+				}
+			);
+			$lost  = array_diff_key( $given, Schema::design( $given ) );
+			if ( $lost ) {
+				/* translators: %s: names of design settings. */
+				return Args::bad( sprintf( __( 'These design settings do not exist or their value is not allowed: %s.', 'openforms' ), implode( ', ', array_keys( $lost ) ) ) );
+			}
+		}
+		foreach ( isset( $doc['confirmations'] ) ? (array) $doc['confirmations'] : array() as $item ) {
+			$url = is_array( $item ) && isset( $item['url'] ) ? $item['url'] : '';
+			if ( '' === $url ) {
+				continue;
+			}
+			$kept = Cleaner::confirmations( array( $item ) );
+			if ( ! is_string( $url ) || empty( $kept[0]['url'] ) ) {
+				return Args::bad( __( 'A redirect goes to an address that starts with https:// or http://, or to a path of the site.', 'openforms' ) );
+			}
+		}
+		return null;
+	}
+
+	private static function check_integration( $name, $item ) {
+		$known = is_array( $item ) && ! array_diff( array_keys( $item ), array( 'enabled', 'settings' ) ) && ( ! isset( $item['settings'] ) || is_array( $item['settings'] ) || is_object( $item['settings'] ) );
+		if ( ! $known ) {
+			/* translators: %s: id of an integration. */
+			return self::error( 'opf_unknown_setting', sprintf( __( 'An integration has "enabled" and "settings": "%s" was given something else.', 'openforms' ), $name ), 400 );
+		}
+		$integration = Runner::get( $name );
+		$settings    = isset( $item['settings'] ) ? (array) $item['settings'] : array();
+		if ( ! $integration ) {
+			return null;
+		}
+		$has     = array_column( Runner::describe( $integration )['settings'], 'key' );
+		$unknown = array_diff( array_keys( $settings ), $has );
+		if ( $unknown ) {
+			/* translators: 1: id of an integration, 2: names, 3: names. */
+			return self::error( 'opf_unknown_setting', sprintf( __( 'The integration "%1$s" has no setting "%2$s". It has: %3$s.', 'openforms' ), $name, implode( '", "', $unknown ), implode( ', ', $has ) ), 400 );
+		}
+		return array_filter( $settings, 'is_array' ) || array_filter( $settings, 'is_object' ) ? Args::bad() : null;
+	}
+
+	/** Sanitising would drop what it does not know without a word: say it instead. */
+	public static function check_field( $field ) {
+		if ( ! is_array( $field ) ) {
+			return self::error( 'opf_invalid', __( 'A field is an object with "type" and "label".', 'openforms' ), 400 );
+		}
+		if ( isset( $field['key'] ) && ( ! is_string( $field['key'] ) || ! preg_match( '/^[a-z][a-z0-9_]{0,39}$/D', $field['key'] ) ) ) {
+			return self::error( 'opf_invalid', __( 'A field key starts with a lowercase letter and has up to 40 letters, numbers and _.', 'openforms' ), 400 );
+		}
+		if ( ! isset( $field['type'] ) ) {
+			return null;
+		}
+		$type = is_string( $field['type'] ) ? Registry::get( $field['type'] ) : null;
+		if ( ! $type ) {
+			// A field of a plugin that is switched off is passed back as it was.
+			if ( isset( $field['id'] ) ) {
+				return null;
+			}
+			/* translators: 1: a name, 2: list of names. */
+			return self::error( 'opf_field_type', sprintf( __( 'There is no field type "%1$s". The types are: %2$s.', 'openforms' ), is_string( $field['type'] ) ? $field['type'] : '', implode( ', ', array_keys( Registry::all() ) ) ), 400 );
+		}
+		$known   = array_merge( Forms::FIELD_KEYS, array_keys( $type->defaults() ) );
+		$unknown = array_diff( array_keys( $field ), $known, array( 'id' ) );
+		/* translators: 1: a type, 2: names, 3: names. */
+		return $unknown ? self::error( 'opf_unknown_setting', sprintf( __( 'A field of type "%1$s" has no setting "%2$s". It has: %3$s.', 'openforms' ), $field['type'], implode( '", "', $unknown ), implode( ', ', array_unique( $known ) ) ), 400 ) : null;
+	}
+
+	public static function duplicate_key( $key ) {
+		/* translators: %s: field key. */
+		return self::error( 'opf_duplicate_key', sprintf( __( 'Another field already has the key "%s".', 'openforms' ), $key ), 409 );
+	}
+
+	private static function error( $code, $message, $status ) {
+		return new \WP_Error( $code, $message, array( 'status' => $status ) );
+	}
+}

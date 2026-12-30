@@ -1,0 +1,62 @@
+/* Messages. */
+
+:where(.opf-summary-errors, .opf-confirmation, .opf-notice) {
+	margin: 0;
+	padding: 1em 1.15em;
+	border-inline-start: 0.3rem solid var(--opf-accent);
+	background: var(--opf-soft);
+	border-radius: var(--opf-radius);
+}
+
+:where(.opf-summary-errors) {
+	border-inline-start-color: var(--opf-error);
+}
+
+:where(.opf-summary-errors h2, .opf-summary-errors .opf-errors-title) {
+	margin: 0 0 0.4em;
+	font-size: 1.05em;
+	line-height: 1.3;
+}
+
+.opf .opf-summary-errors ul {
+	margin: 0;
+	padding-inline-start: 1.25em;
+}
+
+.opf .opf-summary-errors a {
+	color: inherit;
+}
+
+:where(.opf-confirmation > *:first-child) {
+	margin-block-start: 0;
+}
+
+:where(.opf-confirmation > *:last-child) {
+	margin-block-end: 0;
+}
+
+:where(.opf-preview-note) {
+	font-size: 0.875em;
+	opacity: 0.85;
+}
+
+/* Live summary of the answers. */
+
+:where(.opf-answers) {
+	display: grid;
+	grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr);
+	gap: 0.25em 1em;
+	margin: 0;
+}
+
+.opf .opf-answers dt {
+	margin: 0;
+	font-weight: 600;
+}
+
+.opf .opf-answers dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+	white-space: pre-line;
+}
+

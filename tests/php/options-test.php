@@ -1,0 +1,152 @@
+<?php
+/**
+ * Start value from the address, choices in columns, own error texts, character counter.
+ *
+ * @package OpenForms
+ */
+
+require __DIR__ . '/helpers.php';
+
+use OpenForms\Fields;
+use OpenForms\Forms;
+use OpenForms\Renderer;
+use OpenForms\Schema;
+
+wp_set_current_user( 0 );
+
+/** A field as the schema stores it. */
+function opf_one( $type, array $extra = array() ) {
+	$doc = Schema::sanitize( array( 'fields' => array( $extra + array( 'type' => $type, 'key' => 'a', 'label' => 'A' ) ) ) );
+	return $doc['fields'][0];
+}
+
+/* Name of the parameter. */
+opf_eq( 'utm_Source-2', opf_one( 'text', array( 'prefill' => 'utm_Source-2' ) )['prefill'], 'name kept, case too' );
+opf_eq( '', opf_one( 'text' )['prefill'], 'empty by default' );
+foreach ( array( 'a b', 'x"><script>', 'a[b]', 'a=b', str_repeat( 'a', 61 ), array( 'x' ), "a\n" ) as $bad ) {
+	opf_eq( '', opf_one( 'text', array( 'prefill' => $bad ) )['prefill'], 'refused name ' . wp_json_encode( $bad ) );
+}
+foreach ( array( 'password', 'privacy', 'terms', 'name', 'address', 'daterange', 'section', 'page', 'html' ) as $type ) {
+	opf_eq( '', opf_one( $type, array( 'prefill' => 'x' ) )['prefill'], "never for $type" );
+}
+opf_eq( '', opf_one( 'text', array( 'prefill' => 'x', 'sensitive' => true ) )['prefill'], 'never when sensitive' );
+foreach ( array( 'email', 'number', 'select', 'checkboxes', 'textarea', 'date', 'country', 'phone' ) as $type ) {
+	opf_eq( 'x', opf_one( $type, array( 'prefill' => 'x' ) )['prefill'], "allowed for $type" );
+	opf_ok( Fields::get( $type )->prefillable(), "$type says so" );
+}
+
+/* The hidden field reads the address the same way. */
+$hidden = opf_one( 'hidden', array( 'source' => 'param', 'param' => 'Ref', 'default' => 'none' ) );
+opf_eq( array( 'Ref', 'Ref' ), array( $hidden['param'], $hidden['prefill'] ), 'hidden: parameter becomes prefill' );
+opf_eq( '', opf_one( 'hidden', array( 'source' => 'page_url', 'prefill' => 'x' ) )['prefill'], 'hidden: other sources are not replaced' );
+opf_eq( '', opf_one( 'hidden', array( 'source' => 'param', 'param' => 'ref', 'sensitive' => true ) )['prefill'], 'hidden sensitive' );
+$ctx          = array( 'name' => 'opf[a]', 'id' => 'f-a', 'form' => 'f', 'lang' => 'en_US' );
+$_GET['Ref']  = 'from-the-address';
+$_GET['ref']  = 'from-the-address';
+$html         = Fields::get( 'hidden' )->control( $hidden, 'none', $ctx );
+opf_ok( false !== strpos( $html, 'value="none"' ) && false === strpos( $html, 'from-the-address' ), 'PHP never reads the address' );
+unset( $_GET['Ref'], $_GET['ref'] );
+
+/* Names that WordPress reads itself would open another page, or none. */
+$issues = static function ( array $field ) {
+	$doc = Schema::sanitize( array( 'fields' => array( $field + array( 'key' => 'a', 'label' => 'A' ) ) ) );
+	return array_values(
+		array_filter(
+			OpenForms\Form_Check::issues( $doc ),
+			static function ( $issue ) {
+				return 'reserved_parameter' === $issue['code'];
+			}
+		)
+	);
+};
+foreach ( array( 'name', 's', 'attachment', 'p', 'page', 'year', 'error', 'author', 'category_name', 'rest_route', 'opf_done', 'opf_preview' ) as $taken ) {
+	$found = $issues( array( 'type' => 'text', 'prefill' => $taken ) );
+	opf_eq( array( 'error', 'a', 'prefill' ), $found ? array( $found[0]['level'], $found[0]['field'], $found[0]['setting'] ) : array(), "$taken refused" );
+	opf_ok( $found && false !== strpos( $found[0]['message'], '"your_' . $taken . '"' ), "$taken: another name is suggested" );
+}
+opf_eq( 'param', $issues( array( 'type' => 'hidden', 'source' => 'param', 'param' => 'name' ) )[0]['setting'] ?? null, 'hidden too' );
+opf_eq( array(), $issues( array( 'type' => 'text', 'prefill' => 'who' ) ), 'free name' );
+opf_eq( array(), $issues( array( 'type' => 'text', 'prefill' => 'Name' ) ), 'case matters, as for WordPress' );
+$own = static function ( $vars ) {
+	$vars[] = 'shop_only';
+	return $vars;
+};
+add_filter( 'query_vars', $own );
+opf_eq( 1, count( $issues( array( 'type' => 'text', 'prefill' => 'shop_only' ) ) ), 'variables of the running site too' );
+remove_filter( 'query_vars', $own );
+
+/* Columns. */
+foreach ( array( 'radio', 'checkboxes' ) as $type ) {
+	$options = array( 'options' => array( array( 'value' => 'x', 'label' => 'X' ) ), 'other' => true );
+	opf_eq( '1', opf_one( $type )['layout'], "$type: one column at first" );
+	opf_eq( '1', opf_one( $type, array( 'layout' => '7" onclick="' ) )['layout'], "$type: unknown layout" );
+	foreach ( array( '1' => 'opf-choices"', '2' => 'opf-choices opf-cols-2"', '3' => 'opf-choices opf-cols-3"', 'row' => 'opf-choices opf-cols-row"' ) as $layout => $class ) {
+		$html = Fields::get( $type )->control( opf_one( $type, array( 'layout' => (string) $layout ) + $options ), '', $ctx );
+		opf_ok( false !== strpos( $html, 'class="' . $class ), "$type layout $layout" );
+	}
+}
+opf_ok( ! isset( opf_one( 'multiselect' )['layout'] ), 'a list has no columns' );
+
+/* Own texts of the other errors. */
+$codes = array(
+	'text'        => array( 'minlength', 'maxlength' ),
+	'textarea'    => array( 'minlength', 'maxlength' ),
+	'richtext'    => array( 'minlength', 'maxlength' ),
+	'password'    => array( 'minlength' ),
+	'email'       => array( 'invalid' ),
+	'number'      => array( 'invalid', 'min', 'max' ),
+	'currency'    => array( 'invalid', 'min', 'max' ),
+	'date'        => array( 'invalid', 'min', 'max' ),
+	'time'        => array( 'invalid', 'min', 'max' ),
+	'checkboxes'  => array( 'invalid', 'min_choices', 'max_choices' ),
+	'multiselect' => array( 'invalid', 'min_choices', 'max_choices' ),
+	'radio'       => array( 'invalid' ),
+);
+foreach ( $codes as $type => $wanted ) {
+	opf_eq( $wanted, array_keys( Fields::get( $type )->error_codes() ), "codes of $type" );
+}
+foreach ( array( 'hidden', 'section', 'privacy' ) as $type ) {
+	opf_eq( array(), Fields::get( $type )->error_codes(), "no codes for $type" );
+}
+
+/* On the page: data, scripts, translations. */
+$id = Forms::create(
+	array(
+		'title'     => 'Options test',
+		'languages' => array( 'it_IT' ),
+		'fields'    => array(
+			array( 'type' => 'text', 'key' => 'who', 'label' => 'Who', 'prefill' => 'who', 'maxlength' => 20, 'errors' => array( 'maxlength' => 'Too long "<b>' ) ),
+			array( 'type' => 'date', 'key' => 'day', 'label' => 'Day', 'errors' => array( 'invalid' => 'Not a day' ) ),
+			array( 'type' => 'text', 'key' => 'secret', 'label' => 'Secret', 'prefill' => 'secret', 'sensitive' => true ),
+			array( 'type' => 'hidden', 'key' => 'ref', 'source' => 'param', 'param' => 'ref' ),
+		),
+	)
+);
+Forms::publish( $id );
+$_GET['ref'] = 'leak';
+Renderer::reset();
+$page        = Renderer::form( $id );
+unset( $_GET['ref'] );
+opf_ok( false === strpos( $page, 'leak' ), 'the page is the same for every address' );
+preg_match( '~<script type="application/json"[^>]*data-opf-data="[^"]*">(.*?)</script>~s', $page, $found );
+$data = json_decode( isset( $found[1] ) ? $found[1] : '{}', true );
+$item = array_column( isset( $data['fields'] ) ? $data['fields'] : array(), null, 'key' );
+opf_eq( 'who', isset( $item['who']['prefill'] ) ? $item['who']['prefill'] : null, 'prefill travels' );
+opf_eq( 'ref', isset( $item['ref']['prefill'] ) ? $item['ref']['prefill'] : null, 'hidden prefill travels' );
+opf_ok( ! isset( $item['secret']['prefill'] ) && ! isset( $item['day']['prefill'] ), 'only where set' );
+opf_eq( 'Too long "<b>', $data['texts']['fields']['who']['maxlength'] ?? null, 'own text on the page' );
+opf_eq( 'Not a day', $data['texts']['fields']['day']['invalid'] ?? null, 'own text of a date that is none' );
+opf_ok( ! empty( $data['texts']['ui']['left'] ) && ! empty( $data['texts']['ui']['over'] ), 'words of the counter' );
+opf_ok( wp_script_is( 'openforms-prefill' ) && wp_script_is( 'openforms-counter' ), 'scripts asked for' );
+$doc = Forms::published( $id );
+$key = 'field.who.error.maxlength';
+$doc['translations']['it_IT'][ $key ] = 'Troppo lungo';
+opf_eq( 'Troppo lungo', Schema::localize( Schema::sanitize( $doc ), 'it_IT' )['fields'][0]['errors']['maxlength'], 'error text is translated' );
+Forms::delete( $id );
+
+wp_dequeue_script( 'openforms-prefill' );
+wp_dequeue_script( 'openforms-counter' );
+OpenForms\Assets::need( array( opf_one( 'text' ) ) );
+opf_ok( ! wp_script_is( 'openforms-prefill' ) && ! wp_script_is( 'openforms-counter' ), 'nothing for forms that do not ask' );
+
+opf_done();

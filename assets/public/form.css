@@ -1,0 +1,817 @@
+/*
+ * OpenForms. Base rules use :where() so any rule of the theme wins.
+ * What the owner chooses (presets, opf-d-* classes) has normal weight.
+ */
+
+:where(.opf) {
+	--opf-gap: 1.25rem;
+	--opf-radius: 0.375rem;
+	--opf-border-width: 1px;
+	--opf-border: color-mix(in srgb, currentColor 52%, transparent);
+	--opf-field-background: transparent;
+	--opf-field-padding: 0.6em 0.75em;
+	--opf-error: color-mix(in srgb, #d5281b 50%, currentColor);
+	--opf-soft: color-mix(in srgb, currentColor 7%, transparent);
+	--opf-accent: var(--wp--preset--color--accent, currentColor);
+	box-sizing: border-box;
+	container: opf / inline-size;
+	inline-size: 100%;
+	line-height: 1.5;
+	text-align: start;
+}
+
+:where(.opf *, .opf *::before, .opf *::after) {
+	box-sizing: border-box;
+}
+
+/* Hiding is behaviour, not looks: no theme may bring a hidden part back. */
+.opf [hidden],
+.opf[hidden] {
+	display: none !important;
+}
+
+:where(.opf-form, .opf-pages, .opf-page, .opf-section) {
+	margin: 0;
+}
+
+:where(.opf-form, .opf-fields) {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	gap: var(--opf-gap);
+	align-items: start;
+}
+
+:where(.opf-form > *, .opf-fields > *) {
+	grid-column: 1 / -1;
+	min-inline-size: 0;
+}
+
+/* The theme's flow spacing would add to the grid gap. */
+.opf .opf-form > *,
+.opf .opf-fields > * {
+	margin-block: 0;
+}
+
+:where(.opf-piece) {
+	margin-block-end: var(--opf-gap, 1.25rem);
+}
+
+:where(.opf-w-half) { grid-column: span 6; }
+:where(.opf-w-third) { grid-column: span 4; }
+:where(.opf-w-two-thirds) { grid-column: span 8; }
+:where(.opf-w-quarter) { grid-column: span 3; }
+
+@container opf (max-width: 40rem) {
+	:where(.opf-w-quarter) { grid-column: span 6; }
+}
+
+@container opf (max-width: 30rem) {
+	:where(.opf-fields > .opf-field) { grid-column: 1 / -1; }
+}
+
+/* Labels, help, errors. */
+
+:where(.opf-field) {
+	min-inline-size: 0;
+}
+
+:where(.opf fieldset) {
+	border: 0;
+	margin: 0;
+	padding: 0;
+	min-inline-size: 0;
+}
+
+:where(.opf-label) {
+	display: block;
+	margin: 0 0 0.35em;
+	padding: 0;
+	font-weight: var(--opf-label-weight, 600);
+}
+
+:where(.opf-required) {
+	color: var(--opf-error);
+}
+
+:where(.opf-help, .opf-error) {
+	display: block;
+	margin: 0.35em 0 0;
+	font-size: 0.875em;
+}
+
+:where(.opf-help) {
+	opacity: 0.85;
+}
+
+:where(.opf-error) {
+	color: var(--opf-error);
+	font-weight: 600;
+}
+
+:where(.opf-error)::before {
+	content: "\26A0\FE0E";
+	margin-inline-end: 0.4em;
+}
+
+/* Said only where the browser dropped the form element: see the renderer. */
+.opf-form > .opf-nojs {
+	display: none;
+}
+/* Controls. */
+
+:where(.opf input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="submit"], [type="button"]), .opf select, .opf textarea, .opf .opf-rich) {
+	display: block;
+	inline-size: 100%;
+	max-inline-size: 100%;
+	margin: 0;
+	padding: var(--opf-field-padding);
+	border: var(--opf-border-width) solid var(--opf-border);
+	border-radius: var(--opf-radius);
+	background-color: var(--opf-field-background);
+	color: inherit;
+	font: inherit;
+	line-height: 1.4;
+	min-block-size: 2.75em;
+}
+
+:where(.opf textarea) {
+	min-block-size: 7em;
+	resize: vertical;
+}
+
+:where(.opf input[type="date"], .opf input[type="time"]) {
+	appearance: none;
+	text-align: start;
+}
+
+:where(.opf select[multiple]) {
+	min-block-size: 8em;
+}
+
+:where(.opf option, .opf optgroup) {
+	background: Canvas;
+	color: CanvasText;
+}
+
+:where(.opf input::placeholder, .opf textarea::placeholder) {
+	color: inherit;
+	opacity: 0.65;
+}
+
+:where(.opf input:disabled, .opf select:disabled, .opf textarea:disabled) {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+:where(.opf input:focus-visible, .opf select:focus-visible, .opf textarea:focus-visible, .opf .opf-rich:focus-visible, .opf button:focus-visible, .opf a:focus-visible, .opf [tabindex]:focus-visible) {
+	outline: 2px solid var(--opf-accent);
+	outline-offset: 2px;
+}
+
+:where(.opf [aria-invalid="true"]) {
+	border-color: var(--opf-error);
+	box-shadow: 0 0 0 1px var(--opf-error);
+}
+
+:where(.opf input[type="checkbox"], .opf input[type="radio"]) {
+	inline-size: 1.15em;
+	block-size: 1.15em;
+	min-inline-size: 1.15em;
+	margin: 0.18em 0 0;
+	accent-color: var(--opf-accent);
+}
+
+/* A label around a box or a radio button is one row of the list. */
+:where(.opf label:has(> input[type="checkbox"]), .opf label:has(> input[type="radio"]), .opf .opf-choice) {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.6em;
+	margin: 0;
+	padding-block: 0.2em;
+	font-weight: 400;
+	min-block-size: 1.75em;
+}
+
+:where(.opf .opf-choices) {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15em;
+}
+
+:where(.opf .opf-inline) {
+	flex-flow: row wrap;
+	column-gap: 1.5em;
+}
+
+/* Composed fields: name, address, date range, confirmations. */
+
+:where(.opf .opf-parts) {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+	gap: calc(var(--opf-gap) * 0.6);
+}
+
+:where(.opf .opf-address > .opf-part-line1, .opf .opf-address > .opf-part-line2, .opf .opf-address > .opf-part-country) {
+	grid-column: 1 / -1;
+}
+
+:where(.opf .opf-parts > .opf-part) {
+	display: block;
+	min-inline-size: 0;
+}
+
+:where(.opf .opf-affixed) {
+	display: flex;
+	align-items: center;
+	gap: 0.6em;
+}
+
+:where(.opf .opf-affixed > input) {
+	flex: 1;
+	min-inline-size: 0;
+}
+
+:where(.opf .opf-part > label) {
+	display: block;
+	margin: 0 0 0.25em;
+	font-size: 0.875em;
+}
+
+:where(.opf .opf-part-confirm) {
+	display: block;
+	margin-block-start: calc(var(--opf-gap) * 0.6);
+}
+
+/* Label beside the control. */
+
+@container opf (min-width: 34rem) {
+	:where(.opf-l-side) {
+		display: grid;
+		grid-template-columns: minmax(7rem, 30%) minmax(0, 1fr);
+		column-gap: 1em;
+		align-items: start;
+	}
+
+	:where(.opf-l-side > .opf-label) {
+		grid-column: 1;
+		grid-row: 1 / span 3;
+		padding-block-start: 0.6em;
+	}
+
+	:where(.opf-l-side > *:not(.opf-label)) {
+		grid-column: 2;
+	}
+}
+
+/* Label inside the box. */
+
+:where(.opf-l-inside) {
+	position: relative;
+}
+
+.opf .opf-l-inside > .opf-label {
+	position: absolute;
+	inset-block-start: 0.45em;
+	inset-inline: 0.85em 2em;
+	margin: 0;
+	font-size: 0.75em;
+	line-height: 1.3;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	pointer-events: none;
+}
+
+.opf .opf-l-inside > input,
+.opf .opf-l-inside > select,
+.opf .opf-l-inside > textarea {
+	padding-block: 1.55em 0.35em;
+	min-block-size: 3.4em;
+}
+
+/* Sections and pages. */
+
+:where(.opf-section) {
+	display: block;
+}
+
+:where(.opf-section-title, .opf-page-title) {
+	margin: 0 0 0.6em;
+	font-size: 1.25em;
+	line-height: 1.3;
+}
+
+:where(.opf-section > .opf-help) {
+	margin: -0.25em 0 1em;
+}
+
+:where(.opf-page-title:focus) {
+	outline: none;
+}
+
+:where(.opf-page-title:focus-visible) {
+	outline: 2px solid var(--opf-accent);
+	outline-offset: 4px;
+}
+
+/* Without the script every page shows: a line keeps them apart. */
+:where(.opf-form:not(.opf-js) .opf-page + .opf-page) {
+	border-block-start: 1px solid var(--opf-soft);
+	padding-block-start: var(--opf-gap);
+}
+
+/* Progress. */
+
+:where(.opf-progress-text) {
+	margin: 0 0 0.4em;
+	font-size: 0.875em;
+}
+
+:where(.opf-progress-track) {
+	block-size: 0.5rem;
+	border-radius: 1rem;
+	background: color-mix(in srgb, currentColor 15%, transparent);
+	overflow: hidden;
+}
+
+:where(.opf-progress-fill) {
+	display: block;
+	block-size: 100%;
+	background: var(--opf-accent);
+	border-radius: inherit;
+	transition: inline-size 0.25s ease;
+}
+
+:where(.opf-steps) {
+	display: flex;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: opf-step;
+}
+
+.opf .opf-steps li {
+	flex: 1;
+	min-inline-size: 0;
+	margin: 0;
+	padding-block-start: 0.5em;
+	border-block-start: 0.25rem solid color-mix(in srgb, currentColor 18%, transparent);
+	font-size: 0.875em;
+	overflow-wrap: anywhere;
+	counter-increment: opf-step;
+}
+
+.opf .opf-steps li::before {
+	content: counter(opf-step) ". ";
+}
+
+.opf .opf-steps li.opf-done {
+	border-block-start-color: var(--opf-accent);
+}
+
+.opf .opf-steps li[aria-current="step"] {
+	border-block-start-color: var(--opf-accent);
+	font-weight: 700;
+}
+
+@container opf (max-width: 30rem) {
+	.opf .opf-steps li:not([aria-current="step"]) {
+		font-size: 0;
+	}
+
+	.opf .opf-steps li:not([aria-current="step"])::before {
+		font-size: 0.875rem;
+	}
+
+	.opf .opf-steps li[aria-current="step"] {
+		flex: 4;
+	}
+}
+
+/* Buttons. The theme paints them; only layout here. */
+
+:where(.opf-actions) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+:where(.opf-copy-ask) {
+	flex-basis: 100%;
+}
+
+:where(.opf button) {
+	font: inherit;
+	cursor: pointer;
+	min-block-size: 2.75em;
+}
+
+:where(.opf button:not(.wp-element-button)) {
+	padding: 0.5em 1.1em;
+	border: var(--opf-border-width) solid var(--opf-border);
+	border-radius: var(--opf-radius);
+	background: transparent;
+	color: inherit;
+}
+
+.opf .opf-actions .opf-back {
+	background: transparent;
+	color: inherit;
+	border: var(--opf-border-width) solid currentColor;
+}
+
+:where(.opf button[aria-disabled="true"]) {
+	opacity: 0.65;
+	cursor: progress;
+}
+
+/* Messages. */
+
+:where(.opf-summary-errors, .opf-confirmation, .opf-notice) {
+	margin: 0;
+	padding: 1em 1.15em;
+	border-inline-start: 0.3rem solid var(--opf-accent);
+	background: var(--opf-soft);
+	border-radius: var(--opf-radius);
+}
+
+:where(.opf-summary-errors) {
+	border-inline-start-color: var(--opf-error);
+}
+
+:where(.opf-summary-errors h2, .opf-summary-errors .opf-errors-title) {
+	margin: 0 0 0.4em;
+	font-size: 1.05em;
+	line-height: 1.3;
+}
+
+.opf .opf-summary-errors ul {
+	margin: 0;
+	padding-inline-start: 1.25em;
+}
+
+.opf .opf-summary-errors a {
+	color: inherit;
+}
+
+:where(.opf-confirmation > *:first-child) {
+	margin-block-start: 0;
+}
+
+:where(.opf-confirmation > *:last-child) {
+	margin-block-end: 0;
+}
+
+:where(.opf-preview-note) {
+	font-size: 0.875em;
+	opacity: 0.85;
+}
+
+/* Live summary of the answers. */
+
+:where(.opf-answers) {
+	display: grid;
+	grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr);
+	gap: 0.25em 1em;
+	margin: 0;
+}
+
+.opf .opf-answers dt {
+	margin: 0;
+	font-weight: 600;
+}
+
+.opf .opf-answers dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+	white-space: pre-line;
+}
+
+/* Ready-made looks. */
+
+.opf.opf-p-clean {
+	--opf-radius: 0.5rem;
+	--opf-field-padding: 0.7em 0.85em;
+	--opf-gap: 1.4rem;
+}
+
+.opf.opf-p-soft {
+	--opf-radius: 0.9rem;
+	--opf-field-padding: 0.75em 1em;
+	--opf-field-background: color-mix(in srgb, currentColor 6%, transparent);
+	--opf-border: color-mix(in srgb, currentColor 48%, transparent);
+}
+
+.opf.opf-p-contrast {
+	--opf-radius: 0.2rem;
+	--opf-border-width: 2px;
+	--opf-border: currentColor;
+	--opf-label-weight: 700;
+}
+
+.opf:is(.opf-p-clean, .opf-p-soft, .opf-p-contrast) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="submit"], [type="button"]), select, textarea, .opf-rich) {
+	border: var(--opf-border-width) solid var(--opf-border);
+	border-radius: var(--opf-radius);
+	background-color: var(--opf-field-background);
+	color: inherit;
+	box-sizing: border-box;
+}
+
+.opf:is(.opf-p-clean, .opf-p-soft, .opf-p-contrast) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea):not(.opf-l-inside > *) {
+	padding: var(--opf-field-padding);
+}
+
+.opf.opf-p-soft .opf-actions button {
+	border-radius: 2rem;
+}
+
+.opf.opf-p-contrast :is(input, select, textarea, button, a):focus-visible {
+	outline: 4px solid var(--opf-accent);
+	outline-offset: 2px;
+}
+
+.opf.opf-p-contrast .opf-help {
+	opacity: 1;
+}
+
+.opf:is(.opf-p-clean, .opf-p-soft, .opf-p-contrast) [aria-invalid="true"][aria-invalid] {
+	border-color: var(--opf-error);
+}
+
+/* What the owner sets. One rule per key, using the variable of that name. */
+
+.opf.opf-d-text { color: var(--opf-text); }
+
+.opf.opf-d-background {
+	background-color: var(--opf-background);
+	padding: clamp(1rem, 4cqi, 2rem);
+	border-radius: var(--opf-radius);
+}
+
+.opf.opf-d-field_background :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) { background-color: var(--opf-field_background); }
+.opf.opf-d-border :is(input, select, textarea, .opf-rich) { border-color: var(--opf-border); }
+.opf.opf-d-border_width :is(input, select, textarea, .opf-rich) { border-width: var(--opf-border_width); border-style: solid; }
+.opf.opf-d-radius :is(input:not([type="radio"]), select, textarea, .opf-rich, button) { border-radius: var(--opf-radius); }
+.opf.opf-d-accent :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--opf-accent); }
+.opf.opf-d-accent :is(input, select, textarea, button, a):focus-visible { outline-color: var(--opf-accent); }
+.opf.opf-d-gap :is(.opf-form, .opf-fields) { gap: var(--opf-gap); }
+.opf.opf-d-field_padding :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { padding: var(--opf-field_padding); }
+.opf.opf-d-font { font-family: var(--opf-font); }
+.opf.opf-d-font_size { font-size: var(--opf-font_size); }
+.opf.opf-d-label_weight .opf-label { font-weight: var(--opf-label_weight); }
+.opf.opf-d-button_background .opf-actions :is(.opf-submit, .opf-next, .opf-send-copy) { background: var(--opf-button_background); border-color: var(--opf-button_background); }
+.opf.opf-d-button_text .opf-actions :is(.opf-submit, .opf-next, .opf-send-copy) { color: var(--opf-button_text); }
+.opf.opf-d-button_radius .opf-actions button { border-radius: var(--opf-button_radius); }
+.opf.opf-d-button_width .opf-actions button { inline-size: var(--opf-button_width); flex-basis: var(--opf-button_width); }
+
+.opf.opf-scheme-light {
+	color-scheme: light;
+	color: var(--opf-text, #1d1f1e);
+	background-color: var(--opf-background, #fff);
+	padding: clamp(1rem, 4cqi, 2rem);
+	border-radius: var(--opf-radius);
+}
+
+.opf.opf-scheme-dark {
+	color-scheme: dark;
+	color: var(--opf-text, #f1f3f2);
+	background-color: var(--opf-background, #16191a);
+	padding: clamp(1rem, 4cqi, 2rem);
+	border-radius: var(--opf-radius);
+}
+
+.opf:is(.opf-scheme-light, .opf-scheme-dark) :is(input, select, textarea, .opf-label, legend, a) {
+	color: inherit;
+}
+
+.opf:is(.opf-scheme-light, .opf-scheme-dark) :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) {
+	background-color: var(--opf-field_background, transparent);
+	border: var(--opf-border-width) solid var(--opf-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.opf *,
+	.opf *::before {
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+@media (forced-colors: active) {
+	.opf :is(input, select, textarea, button, .opf-rich) {
+		border: 1px solid CanvasText;
+	}
+
+	.opf [aria-invalid="true"] {
+		border-width: 3px;
+	}
+
+	.opf .opf-progress-track {
+		border: 1px solid CanvasText;
+	}
+
+	.opf .opf-progress-fill {
+		background: Highlight;
+	}
+
+	.opf :is(.opf-summary-errors, .opf-confirmation, .opf-notice) {
+		border: 1px solid CanvasText;
+	}
+}
+
+/* A label the owner chose not to show is still read aloud. */
+.opf-no-label > .opf-label,
+.opf-no-label > fieldset > legend.opf-label {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Themes that box every fieldset, or give legends and headings their own sizes, would break the columns. */
+.opf .opf-field fieldset {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-inline-size: 0;
+}
+
+.opf .opf-label {
+	padding: 0;
+	font-size: 1em;
+}
+
+.opf .opf-errors-title {
+	margin: 0 0 0.5em;
+	font-size: 1.125em;
+	line-height: 1.35;
+	letter-spacing: normal;
+}
+
+/* A dark button would vanish on the dark background. Colours chosen by the owner still win. */
+.opf.opf-scheme-dark:not(.opf-d-button_background) .opf-actions button:is(.opf-submit, .opf-next, .opf-send-copy) {
+	background: #f1f3f2;
+	border-color: #f1f3f2;
+	color: #16191a;
+}
+
+/* Some themes space every input and label on the page; here the form decides the spacing. */
+.opf .opf-field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+	margin: 0;
+}
+
+.opf .opf-field :is(label, legend) {
+	margin-block: 0 0.3em;
+	margin-inline: 0;
+}
+
+/* Nothing to say yet: no room taken. */
+.opf-messages:not(:has(*)) {
+	display: none;
+}
+
+/* A theme's own arrow is drawn for a light page. */
+.opf.opf-scheme-dark select {
+	appearance: auto;
+	background-image: none;
+}
+
+/* Boxes and radio buttons as large as the text, centred on the first line of their label. */
+.opf :is(.opf-field, .opf-actions) input:is([type="checkbox"], [type="radio"]) {
+	font: inherit;
+	inline-size: 1.15em;
+	block-size: 1.15em;
+	min-inline-size: 1.15em;
+	margin-block: calc((1lh - 1.15em) / 2) 0;
+}
+
+/* Parts side by side keep their boxes on one line when a label wraps. */
+.opf .opf-parts {
+	align-items: end;
+}
+
+/* Lists look like the inputs beside them, whatever the theme gives each. */
+.opf .opf-field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+	background-color: var(--opf-field-background);
+}
+
+/* A theme that draws its own dot (Twenty Twenty-One) places it for its own size of button. */
+.opf :is(.opf-field, .opf-actions) input[type="radio"]:checked::after {
+	inset: 0;
+	margin: auto;
+	inline-size: 55%;
+	block-size: 55%;
+}
+
+/* Out of sight also where a content security policy drops the style attribute. */
+.opf .opf-trap {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+/* Choices in columns or in a row, as the owner chose: one column where there is no room. */
+
+.opf .opf-cols-2,
+.opf .opf-cols-3 {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, max(10rem, calc(50% - 1em))), 1fr));
+	column-gap: 1.5em;
+}
+
+.opf .opf-cols-3 {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, max(8rem, calc(33.333% - 1.1em))), 1fr));
+}
+
+.opf .opf-cols-row {
+	flex-flow: row wrap;
+	column-gap: 1.5em;
+}
+
+.opf .opf-cols-2 > input,
+.opf .opf-cols-3 > input {
+	grid-column: 1 / -1;
+}
+
+.opf .opf-cols-row > input {
+	flex-basis: 100%;
+}
+
+/* Characters used, under the box. */
+
+:where(.opf .opf-count) {
+	display: block;
+	text-align: end;
+	font-size: 0.85em;
+}
+
+:where(.opf .opf-count.opf-over) {
+	color: var(--opf-error);
+}
+
+/* Read aloud, not shown. */
+.opf .opf-sr {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/*
+ * A field's background and text colour are one choice. Ours is transparent, so the text is the
+ * colour of the page around the form, whatever the theme had paired with its own background.
+ */
+.opf .opf-field :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) {
+	color: var(--opf-field_color, inherit);
+	caret-color: currentColor;
+}
+
+.opf .opf-field :is(input, textarea)::placeholder {
+	color: inherit;
+	opacity: 0.75;
+}
+
+/* An open list is painted by the system: its own pair. */
+.opf .opf-field select :is(option, optgroup) {
+	background-color: Canvas;
+	color: CanvasText;
+}
+
+/* The browser paints what it fills in: text and background together. */
+.opf .opf-field :is(input, select, textarea):-webkit-autofill {
+	-webkit-text-fill-color: #111;
+	caret-color: #111;
+	box-shadow: 0 0 0 100em #e8f0fe inset;
+}
+
+/* A theme's own arrow and the browser's own icons are drawn for a light page. */
+.opf .opf-field select:not([multiple]) {
+	appearance: auto;
+	background-image: none;
+}
+
+.opf .opf-field input::-webkit-calendar-picker-indicator {
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 1h2v2h4V1h2v2h3v12H1V3h3zM3 7v6h10V7z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.opf .opf-field input[type="time"]::-webkit-calendar-picker-indicator {
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m0 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2M7 4h2v4l3 2-1 1.5-4-2.5z'/%3E%3C/svg%3E");
+}
+
+/* Links in the form's own texts look like links, also where a page builder strips them. */
+.opf :is(.opf-consent, .opf-help, .opf-field, .opf-confirmation) a:not(.wp-element-button) {
+	text-decoration: underline;
+}

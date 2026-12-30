@@ -1,0 +1,65 @@
+// Original and translation side by side, for the owner of a form and for a translator.
+import { h, Fragment, __, sprintf } from '../wp';
+import { Button, Badge, Notice } from '../ui';
+import { stop } from './propose';
+
+const RTL = [ 'ar', 'ary', 'he', 'fa', 'ur' ];
+export const direction = ( locale ) => ( RTL.includes( String( locale ).split( '_' )[ 0 ] ) ? 'rtl' : 'ltr' );
+
+// The button that asks for proposals, and what is happening with them.
+export function Proposer( { store, state, count, onAsk } ) {
+	return (
+		<div className="of-propose">
+			<div className="of-row">
+				<Button icon="languages" disabled={ ! count && ! state.busy } busy={ !! state.busy } onClick={ state.busy ? undefined : onAsk }>{ __( 'Translate', 'openforms' ) }</Button>
+				{ state.busy && <Button kind="ghost" onClick={ () => stop( store ) }>{ __( 'Stop waiting', 'openforms' ) }</Button> }
+				<span className="of-muted">{ state.busy ? __( 'Translating. This can take a while; you can go on working.', 'openforms' ) : __( 'Proposes a translation for what is missing or to check. What is written stays.', 'openforms' ) }</span>
+			</div>
+			<div role="status">{ state.notice && state.notice.text && <Notice tone={ state.notice.tone }>{ state.notice.text }</Notice> }</div>
+		</div>
+	);
+}
+
+// rows: { path, source, group, what, text, stale, proposed, suggestion }.
+export function TranslateRows( { rows, lang, from, onText, onLook, onConfirm, onUse } ) {
+	const groups = [ ...new Set( rows.map( ( r ) => r.group ) ) ];
+	return groups.map( ( g ) => (
+		<fieldset key={ g } className="of-translate">
+			<legend>{ g }</legend>
+			{ rows.filter( ( r ) => r.group === g ).map( ( r ) => {
+				const long = r.source.length > 60 || r.source.includes( '\n' );
+				const Input = long ? 'textarea' : 'input';
+				const id = 'of-tr-' + r.path.replace( /[^a-z0-9]/gi, '-' );
+				return (
+					<div key={ r.path } data-of-row={ r.path } className={ 'of-translate__row' + ( r.text ? '' : ' is-missing' ) + ( r.stale ? ' is-stale' : '' ) + ( r.error ? ' is-refused' : '' ) }>
+						<div>
+							<small>{ r.what }</small>
+							<p dir={ direction( from ) } id={ id + '-s' }>{ r.source }</p>
+						</div>
+						<div>
+							<Input className="of-input" id={ id } data-of-path={ r.path } rows={ long ? 3 : undefined } dir={ direction( lang ) } lang={ lang.replace( '_', '-' ) } aria-label={ sprintf( __( 'Translation of “%1$s” (%2$s)', 'openforms' ), r.source.slice( 0, 60 ), r.what ) } aria-invalid={ r.error ? true : undefined } aria-describedby={ [ ( r.stale || r.proposed ) && id + '-n', r.error && id + '-e' ].filter( Boolean ).join( ' ' ) || undefined } placeholder={ __( 'Not translated', 'openforms' ) } value={ r.text } onChange={ ( e ) => onText( r, e.target.value ) } onFocus={ () => r.proposed && onLook( r ) } />
+							{ ( r.stale || r.proposed ) && (
+								<div className="of-translate__state" id={ id + '-n' }>
+									{ r.proposed && <Badge tone="info">{ __( 'Proposed, not checked yet', 'openforms' ) }</Badge> }
+									{ r.stale && (
+										<Fragment>
+											<Badge tone="warn">{ __( 'To check: the original changed', 'openforms' ) }</Badge>
+											<Button small kind="ghost" onClick={ () => onConfirm( r ) }>{ __( 'It is still right', 'openforms' ) }</Button>
+										</Fragment>
+									) }
+								</div>
+							) }
+							{ r.error && <p className="of-mailerror" id={ id + '-e' } role="alert">{ r.error }</p> }
+							{ r.suggestion && r.stale && (
+								<div className="of-translate__state">
+									<span>{ __( 'Proposal:', 'openforms' ) } <q dir={ direction( lang ) }>{ r.suggestion }</q></span>
+									<Button small onClick={ () => onUse( r ) }>{ __( 'Use it', 'openforms' ) }</Button>
+								</div>
+							) }
+						</div>
+					</div>
+				);
+			} ) }
+		</fieldset>
+	) );
+}

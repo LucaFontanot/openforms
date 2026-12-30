@@ -1,0 +1,179 @@
+<?php
+/**
+ * The blocks: a whole form or its parts.
+ *
+ * @package OpenForms
+ */
+
+namespace OpenForms;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Every block is printed by the renderer, so a change in the panel shows everywhere.
+ */
+class Blocks {
+
+	const NAMES = array( 'form', 'field', 'step', 'section', 'condition', 'summary', 'progress', 'messages', 'submit', 'extras' );
+
+	/** Add hooks. */
+	public static function init() {
+		add_action( 'init', array( __CLASS__, 'register' ) );
+		add_filter( 'block_categories_all', array( __CLASS__, 'category' ) );
+		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'editor' ) );
+	}
+
+	/** Register the editor script and the blocks. */
+	public static function register() {
+		$script = OPENFORMS_PATH . 'assets/blocks/index.js';
+		if ( is_readable( $script ) ) {
+			wp_register_script(
+				'openforms-blocks',
+				OPENFORMS_URL . 'assets/blocks/index.js',
+				array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-data', 'wp-server-side-render' ),
+				OPENFORMS_VERSION . '.' . filemtime( $script ),
+				true
+			);
+			wp_set_script_translations( 'openforms-blocks', 'openforms', OPENFORMS_PATH . 'languages' );
+		}
+		// The preview in the editor cannot be clicked, so it never sends anything.
+		wp_register_style( 'openforms-blocks', false, array(), OPENFORMS_VERSION );
+		wp_add_inline_style( 'openforms-blocks', '.opf-editor-preview{pointer-events:none}.opf-editor-preview [data-opf-next],.opf-editor-preview [data-opf-back]{display:none}' );
+
+		foreach ( self::NAMES as $name ) {
+			register_block_type(
+				OPENFORMS_PATH . 'blocks/' . $name,
+				array(
+					'render_callback' => static function ( $attributes, $content, $block ) use ( $name ) {
+						return self::render( $name, (array) $attributes, (string) $content, $block );
+					},
+				)
+			);
+		}
+	}
+
+	/**
+	 * A category of our own in the inserter.
+	 *
+	 * @param array $categories Categories.
+	 * @return array
+	 */
+	public static function category( $categories ) {
+		$categories[] = array(
+			'slug'  => 'openforms',
+			'title' => __( 'Forms', 'openforms' ),
+		);
+		return $categories;
+	}
+
+	/** Give the editor the forms and their fields. */
+	public static function editor() {
+		wp_add_inline_script(
+			'openforms-blocks',
+			'window.openformsBlocks = ' . wp_json_encode(
+				array(
+					'forms'     => self::forms(),
+					'manage'    => current_user_can( 'opf_manage_forms' ) ? admin_url( 'admin.php?page=openforms' ) : '',
+					'canManage' => current_user_can( 'opf_manage_forms' ),
+					// The block for the boxes of other plugins is offered only when one adds some.
+					'extras'    => (bool) has_filter( 'openforms_extra_html' ),
+				),
+				JSON_HEX_TAG | JSON_HEX_AMP
+			) . ';',
+			'before'
+		);
+	}
+
+	/**
+	 * The forms to choose from. Who cannot manage them sees only what is public: the published
+	 * forms as published, never a draft or a change not yet published.
+	 *
+	 * @return array[]
+	 */
+	public static function forms() {
+		$manage = current_user_can( 'opf_manage_forms' );
+		$list   = array();
+		foreach ( Forms::all( array() ) as $form ) {
+			$doc = $manage ? $form['doc'] : Forms::published( $form['id'] );
+			if ( ! $doc ) {
+				continue;
+			}
+			$fields = array();
+			foreach ( $doc['fields'] as $field ) {
+				$type     = Fields::get( $field['type'] );
+				$fields[] = array(
+					'id'       => $field['id'],
+					'key'      => $field['key'],
+					'type'     => $field['type'],
+					'width'    => $field['width'],
+					'label'    => '' !== $field['label'] ? $field['label'] : ( $type ? $type->name() : $field['key'] ),
+					'required' => (bool) $field['required'],
+					'input'    => $type ? $type->is_input() : false,
+					'options'  => $field['options'] ? array_values( wp_list_pluck( $field['options'], 'value' ) ) : array(),
+				);
+			}
+			$list[] = array(
+				'id'       => $form['id'],
+				'title'    => $manage ? $form['title'] : $doc['title'],
+				'status'   => $manage ? $form['status'] : 'published',
+				'progress' => $doc['settings']['progress'],
+				'fields'   => $fields,
+			);
+		}
+		return $list;
+	}
+
+	private static function render( $name, array $attributes, $content, $block ) {
+		$context = is_object( $block ) ? (array) $block->context : array();
+		$id      = ! empty( $context['openforms/formId'] ) && 'form' !== $name ? (int) $context['openforms/formId'] : (int) ( isset( $attributes['formId'] ) ? $attributes['formId'] : 0 );
+		if ( ! $id ) {
+			return in_array( $name, array( 'form', 'condition' ), true ) ? $content : '';
+		}
+		$design = isset( $attributes['design'] ) ? (array) $attributes['design'] : array();
+		if ( 'form' !== $name && ! empty( $context['openforms/design'] ) ) {
+			$design = array_merge( (array) $context['openforms/design'], $design );
+		}
+		$class = 'wp-block-openforms-' . $name;
+		if ( ! empty( $attributes['className'] ) ) {
+			$class .= ' ' . $attributes['className'];
+		}
+		if ( ! empty( $attributes['align'] ) ) {
+			$class .= ' align' . $attributes['align'];
+		}
+		$args = array(
+			'design'     => $design,
+			'class'      => $class,
+			'content'    => $content,
+			'field'      => isset( $attributes['fieldId'] ) ? $attributes['fieldId'] : '',
+			'show_label' => ! isset( $attributes['showLabel'] ) || $attributes['showLabel'],
+			'when'       => isset( $attributes['when'] ) ? $attributes['when'] : null,
+		);
+
+		$editing = self::editing();
+		if ( $editing ) {
+			// The working copy, so that a form not yet published can be laid out.
+			$form = current_user_can( 'opf_manage_forms' ) ? Forms::get( $id ) : null;
+			if ( $form ) {
+				$args['preview'] = $form['doc'];
+			}
+			// Each preview is its own page.
+			Renderer::reset();
+		}
+
+		if ( 'form' === $name && empty( $attributes['parts'] ) ) {
+			return Renderer::form( $id, $args );
+		}
+		if ( 'form' === $name ) {
+			$html = Renderer::part( $id, 'form', $args );
+			return '' === $html ? $content : '<div class="' . Seal::html( esc_attr( $class ) ) . '">' . $html . '</div>';
+		}
+		return Renderer::part( $id, $name, $args );
+	}
+
+	/** Whether the editor is asking for a preview. */
+	private static function editing() {
+		return defined( 'REST_REQUEST' ) && REST_REQUEST && current_user_can( 'edit_posts' )
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only.
+			&& isset( $_GET['context'] ) && 'edit' === $_GET['context'];
+	}
+}

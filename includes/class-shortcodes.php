@@ -1,0 +1,91 @@
+<?php
+/**
+ * [openforms] and [openforms_part], for pages built without blocks.
+ *
+ * @package OpenForms
+ */
+
+namespace OpenForms;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * The same renderer as the blocks.
+ */
+class Shortcodes {
+
+	/** Add hooks. */
+	public static function init() {
+		add_shortcode( 'openforms', array( __CLASS__, 'form' ) );
+		add_shortcode( 'openforms_part', array( __CLASS__, 'part' ) );
+	}
+
+	/**
+	 * [openforms id="1" class=""].
+	 *
+	 * @param array|string $atts Attributes.
+	 * @return string
+	 */
+	public static function form( $atts ) {
+		$atts = shortcode_atts(
+			array(
+				'id'    => 0,
+				'class' => '',
+			),
+			$atts,
+			'openforms'
+		);
+		return Renderer::form( absint( $atts['id'] ), array( 'class' => $atts['class'] ) );
+	}
+
+	/**
+	 * [openforms_part form="1" part="field" key="email"].
+	 *
+	 * @param array|string $atts    Attributes.
+	 * @param string|null  $content Content of a condition.
+	 * @return string
+	 */
+	public static function part( $atts, $content = null ) {
+		$atts = shortcode_atts(
+			array(
+				'form'  => 0,
+				'part'  => 'field',
+				'key'   => '',
+				'label' => 'yes',
+				'when'  => '',
+				'class' => '',
+			),
+			$atts,
+			'openforms_part'
+		);
+		return Renderer::part(
+			absint( $atts['form'] ),
+			sanitize_key( $atts['part'] ),
+			array(
+				'field'      => sanitize_key( $atts['key'] ),
+				'show_label' => ! in_array( $atts['label'], array( 'no', '0', 'false' ), true ),
+				// "key=value" shows the content only for that answer.
+				'when'       => self::when( (string) $atts['when'] ),
+				'class'      => $atts['class'],
+				'content'    => null === $content ? '' : do_shortcode( $content ),
+			)
+		);
+	}
+
+	private static function when( $text ) {
+		$pair = explode( '=', $text, 2 );
+		if ( 2 !== count( $pair ) ) {
+			return null;
+		}
+		return array(
+			'match' => 'all',
+			'rules' => array(
+				array(
+					'field' => sanitize_key( $pair[0] ),
+					'op'    => 'is',
+					'value' => $pair[1],
+				),
+			),
+		);
+	}
+}

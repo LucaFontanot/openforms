@@ -1,0 +1,152 @@
+<?php
+/**
+ * Which stored message a request repeats.
+ *
+ * @package OpenForms
+ */
+
+namespace OpenForms;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * One filled form is one entry: a double click, a retry or a reload finds it again.
+ */
+class Submission_Key {
+
+	/**
+	 * The name of this message, and the entry that holds it when it was stored before.
+	 *
+	 * @param int   $form_id Form.
+	 * @param array $doc     Published document.
+	 * @param array $post    Posted fields, unslashed.
+	 * @param array $data    Answers as they are stored.
+	 * @param array $meta    As Submission::process() completes it.
+	 * @return array { old: entry or null, key, token: what a page token says or null, state }.
+	 */
+	public static function find( $form_id, array $doc, array $post, array $data, array $meta ) {
+		$token = isset( $post['opf_token'] ) && is_string( $post['opf_token'] ) && strlen( $post['opf_token'] ) < 1000 ? $post['opf_token'] : '';
+		$read  = $token ? Settings::unsign( 'token', $token ) : null;
+		$state = $token ? 'bad' : 'missing';
+		$key   = '';
+		$aged  = $token && ! $read ? Spam\Token::expired( $token ) : null;
+		if ( $aged && time() - (int) $aged['t'] > Submission::TOKEN_AGE ) {
+			// Too old to say anything: as if none had been sent.
+			$aged  = null;
+			$state = 'missing';
+		} elseif ( $aged ) {
+			$read = $aged;
+		}
+		if ( $meta['trusted'] ) {
+			// Code of the site, not a browser: its own name for the message, or none.
+			$key = '' !== (string) $meta['key'] ? md5( 'api|' . $form_id . '|' . $meta['key'] ) : '';
+			$old = $key ? Entries::by_key( $key ) : null;
+			if ( $old ) {
+				return self::repeat( $old );
+			}
+		} elseif ( $read && (int) $read['f'] === $form_id ) {
+			$state = $aged ? 'old' : 'ok';
+			$key   = md5( $form_id . '|' . $read['n'] );
+			$old   = Entries::by_key( $key );
+			// The message this token sent may have been deleted since: the token stays spent.
+			if ( $old ? ! self::same( $old['data'], $data ) : (bool) get_transient( 'opf_spent_' . $key ) ) {
+				// Another message with a spent token: it is kept, but looked at.
+				$state = 'used';
+				$key   = md5( $form_id . '|' . $read['n'] . '|' . wp_json_encode( $data ) );
+				$old   = Entries::by_key( $key );
+			}
+			// The first try of this filled form may have had no token.
+			$old = $old ? $old : self::tried( $form_id, $post, $data )[1];
+			if ( $old ) {
+				return self::repeat( $old );
+			}
+		} elseif ( self::attempt_of( $post ) ) {
+			list( $key, $old ) = self::tried( $form_id, $post, $data );
+			if ( $old ) {
+				return self::repeat( $old );
+			}
+		} elseif ( self::substantial( $doc, $data ) ) {
+			// Without a token, a double click is the same answers from the same browser within a minute.
+			$base = 'twice|' . $form_id . '|' . $meta['ip'] . '|' . $meta['user_agent'] . '|' . wp_json_encode( $data );
+			$slot = (int) floor( time() / MINUTE_IN_SECONDS );
+			$key  = md5( $base . '|' . $slot );
+			$old  = Entries::by_key( $key );
+			$old  = $old ? $old : Entries::by_key( md5( $base . '|' . ( $slot - 1 ) ) );
+			if ( $old ) {
+				return self::repeat( $old );
+			}
+		}
+
+		return array(
+			'old'   => null,
+			'key'   => $key,
+			'token' => $read,
+			'state' => $state,
+		);
+	}
+
+	/** The answer of find() for a message that is already stored. */
+	private static function repeat( array $old ) {
+		return array(
+			'old'   => $old,
+			'key'   => '',
+			'token' => null,
+			'state' => '',
+		);
+	}
+
+	/**
+	 * The key of a message named by the script, and the entry that holds it. Another message
+	 * under the same name (the answers were corrected) has a key of its own.
+	 *
+	 * @return array { key or '', entry or null }.
+	 */
+	private static function tried( $form_id, array $post, array $data ) {
+		$try = self::attempt_of( $post );
+		if ( '' === $try ) {
+			return array( '', null );
+		}
+		$name = 'try|' . $form_id . '|' . $try;
+		$key  = md5( $name );
+		$old  = Entries::by_key( $key );
+		if ( $old && ! self::same( $old['data'], $data ) ) {
+			$name .= '|' . wp_json_encode( $data );
+			$key   = md5( $name );
+			$old   = Entries::by_key( $key );
+		}
+		if ( $old && strtotime( $old['created_at'] . ' UTC' ) < time() - DAY_IN_SECONDS ) {
+			$key = md5( $name . '|' . gmdate( 'Y-m-d' ) );
+			$old = Entries::by_key( $key );
+		}
+		return array( $key, $old );
+	}
+
+	/** The opf_try of a request, or '' when it is not 32 hex digits. */
+	private static function attempt_of( array $post ) {
+		return isset( $post['opf_try'] ) && is_string( $post['opf_try'] ) && preg_match( '/^[0-9a-f]{32}$/iD', $post['opf_try'] ) ? strtolower( $post['opf_try'] ) : '';
+	}
+
+	/** Whether two sets of answers are the same. */
+	private static function same( array $a, array $b ) {
+		ksort( $a );
+		ksort( $b );
+		return wp_json_encode( $a ) === wp_json_encode( $b );
+	}
+
+	/**
+	 * Answers particular enough that two equal ones are surely one person: a long free text
+	 * or an e-mail address. Choices, dates, numbers and hidden values repeat between people.
+	 */
+	private static function substantial( array $doc, array $data ) {
+		foreach ( $doc['fields'] as $field ) {
+			$value = isset( $data[ $field['key'] ] ) ? $data[ $field['key'] ] : '';
+			if ( ! is_string( $value ) || '' === $value ) {
+				continue;
+			}
+			if ( 'email' === $field['type'] || ( in_array( $field['type'], array( 'text', 'textarea', 'richtext' ), true ) && strlen( wp_strip_all_tags( $value ) ) >= 20 ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+}

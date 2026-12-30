@@ -1,0 +1,164 @@
+		/* Conditions, live. */
+
+		// "today" and "+30 days" are counted when the page is used: it may be an old copy.
+		const later = data.fields.filter( ( field ) => field.relative );
+		const templates = new Map( later.map( ( field ) => [ field, { ...data.texts.fields[ field.key ] } ] ) );
+		const today = () => {
+			const offset = /^([+-])(\d\d):(\d\d)$/.exec( data.zone );
+			if ( offset ) {
+				const minutes = ( '-' === offset[ 1 ] ? -1 : 1 ) * ( 60 * offset[ 2 ] + Number( offset[ 3 ] ) );
+				return new Date( Date.now() + minutes * 60000 ).toISOString().slice( 0, 10 );
+			}
+			return new Intl.DateTimeFormat( 'en-CA', { timeZone: data.zone, year: 'numeric', month: '2-digit', day: '2-digit' } ).format( new Date() );
+		};
+		const resolve = ( rule, day ) => {
+			const date = new Date( day + 'T00:00:00Z' );
+			const [ , count, unit ] = /^([+-]\d+) (day|week|month|year)/.exec( rule ) || [];
+			const n = Number( count );
+			if ( 'month' === unit ) {
+				date.setUTCMonth( date.getUTCMonth() + n );
+			} else if ( 'year' === unit ) {
+				date.setUTCFullYear( date.getUTCFullYear() + n );
+			} else if ( unit ) {
+				date.setUTCDate( date.getUTCDate() + n * ( 'week' === unit ? 7 : 1 ) );
+			}
+			return date.toISOString().slice( 0, 10 );
+		};
+		// As the server writes it: the site's date format (PHP's letters) and names.
+		const written = ( day ) => {
+			const [ format, months, monthsShort, weekdays, weekdaysShort ] = data.date;
+			const [ y, m, d ] = day.split( '-' ).map( Number );
+			const w = new Date( day + 'T00:00:00Z' ).getUTCDay();
+			const two = ( n ) => String( n ).padStart( 2, '0' );
+			const suffix = ( d > 10 && d < 14 ) || ! [ 'st', 'nd', 'rd' ][ ( d % 10 ) - 1 ] ? 'th' : [ 'st', 'nd', 'rd' ][ ( d % 10 ) - 1 ];
+			const parts = { d: two( d ), j: d, D: weekdaysShort[ w ], l: weekdays[ w ], N: w || 7, w, S: suffix, m: two( m ), n: m, F: months[ m - 1 ], M: monthsShort[ m - 1 ], Y: y, y: two( y % 100 ) };
+			return format.replace( /\\(.)|[a-z]/gi, ( letter, literal ) => literal ?? parts[ letter ] ?? letter );
+		};
+		const limits = () => {
+			for ( const field of later ) {
+				for ( const [ limit, rule ] of Object.entries( field.relative ) ) {
+					const day = resolve( rule, today() );
+					// One day is left to the server: the clock of this device may be wrong. The
+					// message names the day itself.
+					const loose = resolve( 'min' === limit ? '-1 day' : '+1 day', day );
+					field[ limit ] = loose;
+					controls( field.key ).forEach( ( el ) => 'date' === el.type && el.setAttribute( limit, loose ) );
+					const template = templates.get( field )[ limit ];
+					if ( template ) {
+						data.texts.fields[ field.key ][ limit ] = template.replace( '{date}', () => written( day ) );
+					}
+				}
+			}
+		};
+
+		const update = () => {
+			limits();
+			// A value put there by a rule is not what the person wrote.
+			const raw = { ...values(), ...typed };
+			const next = state( doc, raw );
+			current = { state: next, values: {} };
+			for ( const field of data.fields ) {
+				const { key, type } = field;
+				const s = next[ key ];
+				const input = !! data.texts.fields[ key ];
+				current.values[ key ] = s.value;
+				if ( 'page' === type ) {
+					pageNodes()
+						.filter( ( node ) => node.dataset.opfPage === key )
+						.forEach( ( node ) => ( s.visible ? delete node.dataset.opfOff : ( node.dataset.opfOff = 1 ) ) );
+				} else if ( 'section' === type ) {
+					all( `[data-opf-section="${ key }"]` ).forEach( ( node ) => ( node.hidden = ! s.visible ) );
+				} else {
+					const wrap = wrapper( key );
+					if ( wrap && 'hidden' !== type ) {
+						wrap.hidden = ! s.visible;
+						// A field placed alone takes its box with it, so no gap is left.
+						if ( wrap.parentElement.classList.contains( 'opf-piece' ) ) {
+							wrap.parentElement.hidden = ! s.visible;
+						}
+					}
+				}
+				if ( ! input ) {
+					continue;
+				}
+				if ( s.visible && ( data.logic[ key ] || [] ).some( ( item ) => 'set' === item.action ) ) {
+					if ( ! same( s.value, raw[ key ] ) ) {
+						typed[ key ] = raw[ key ];
+						write( field, s.value );
+					} else if ( has( typed, key ) ) {
+						write( field, typed[ key ] );
+						delete typed[ key ];
+					}
+				}
+				for ( const el of controls( key ) ) {
+					// Only what this script switched off is switched on again.
+					if ( s.disabled && ! el.disabled ) {
+						el.disabled = true;
+						el.dataset.opfDisabled = 1;
+					} else if ( ! s.disabled && el.dataset.opfDisabled ) {
+						el.disabled = false;
+						delete el.dataset.opfDisabled;
+					}
+					if ( ! s.options ) {
+						continue;
+					}
+					const choices = 'SELECT' === el.tagName ? [ ...el.options ] : 'checkbox' === el.type || 'radio' === el.type ? [ el ] : [];
+					for ( const choice of choices ) {
+						const off = !! choice.value && '__other__' !== choice.value && ! s.options.includes( choice.value );
+						choice.disabled = off || s.disabled;
+						( 'OPTION' === choice.tagName ? choice : choice.closest( 'label' ) || choice ).hidden = off;
+						if ( off ) {
+							if ( 'OPTION' === choice.tagName ) {
+								choice.selected = false;
+							} else {
+								choice.checked = false;
+							}
+						}
+					}
+				}
+				require( field, s.required );
+			}
+			for ( const block of all( '[data-opf-when]' ) ) {
+				// One that was opened to show a mistake stays open.
+				block.hidden = ! block.dataset.opfForced && ! test( JSON.parse( block.dataset.opfWhen ), current.values, numericKeys( data.fields ) );
+			}
+			answers();
+			showPage( index );
+			emit( 'change', { values: current.values } );
+		};
+
+		/* The live summary. */
+
+		const shown = ( field ) => {
+			const words = [];
+			for ( const el of controls( field.key ) ) {
+				if ( 'password' === el.type || 'hidden' === el.type || 'confirm' === partName( el, field.key ) || el.disabled ) {
+					continue;
+				}
+				if ( 'SELECT' === el.tagName ) {
+					words.push( ...[ ...el.selectedOptions ].filter( ( o ) => o.value && '__other__' !== o.value ).map( ( o ) => o.text ) );
+				} else if ( 'checkbox' === el.type || 'radio' === el.type ) {
+					if ( el.checked && '__other__' !== el.value ) {
+						words.push( CONSENT.test( field.type ) ? ui.yes : el.closest( 'label' )?.textContent.trim() || el.value );
+					}
+				} else if ( el.value.trim() ) {
+					words.push( el.value.trim() );
+				}
+			}
+			return words.join( /^(checkboxes|multiselect)$/.test( field.type ) ? ', ' : ' ' );
+		};
+
+		const answers = () => {
+			for ( const box of all( '[data-opf-summary]' ) ) {
+				const rows = [];
+				for ( const field of inputs ) {
+					const value = current.state[ field.key ].visible && ! /^(password|hidden)$/.test( field.type ) ? shown( field ) : '';
+					if ( value ) {
+						rows.push( make( 'dt', {}, data.texts.fields[ field.key ].label ), make( 'dd', {}, value ) );
+					}
+				}
+				box.firstElementChild.replaceChildren( ...rows );
+				box.hidden = ! rows.length;
+			}
+		};
+

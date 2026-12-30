@@ -1,0 +1,40 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "openforms/form",
+	"title": "Form",
+	"category": "openforms",
+	"icon": "feedback",
+	"description": "A whole form, or the box for its parts.",
+	"textdomain": "openforms",
+	"attributes": {
+		"formId": {
+			"type": "number",
+			"default": 0
+		},
+		"parts": {
+			"type": "boolean",
+			"default": false
+		},
+		"design": {
+			"type": "object",
+			"default": {}
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		]
+	},
+	"editorScript": "openforms-blocks",
+	"editorStyle": [
+		"openforms-blocks",
+		"openforms"
+	],
+	"providesContext": {
+		"openforms/formId": "formId",
+		"openforms/design": "design"
+	}
+}

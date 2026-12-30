@@ -1,0 +1,132 @@
+/* Ready-made looks. */
+
+.opf.opf-p-clean {
+	--opf-radius: 0.5rem;
+	--opf-field-padding: 0.7em 0.85em;
+	--opf-gap: 1.4rem;
+}
+
+.opf.opf-p-soft {
+	--opf-radius: 0.9rem;
+	--opf-field-padding: 0.75em 1em;
+	--opf-field-background: color-mix(in srgb, currentColor 6%, transparent);
+	--opf-border: color-mix(in srgb, currentColor 48%, transparent);
+}
+
+.opf.opf-p-contrast {
+	--opf-radius: 0.2rem;
+	--opf-border-width: 2px;
+	--opf-border: currentColor;
+	--opf-label-weight: 700;
+}
+
+.opf:is(.opf-p-clean, .opf-p-soft, .opf-p-contrast) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="submit"], [type="button"]), select, textarea, .opf-rich) {
+	border: var(--opf-border-width) solid var(--opf-border);
+	border-radius: var(--opf-radius);
+	background-color: var(--opf-field-background);
+	color: inherit;
+	box-sizing: border-box;
+}
+
+.opf:is(.opf-p-clean, .opf-p-soft, .opf-p-contrast) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea):not(.opf-l-inside > *) {
+	padding: var(--opf-field-padding);
+}
+
+.opf.opf-p-soft .opf-actions button {
+	border-radius: 2rem;
+}
+
+.opf.opf-p-contrast :is(input, select, textarea, button, a):focus-visible {
+	outline: 4px solid var(--opf-accent);
+	outline-offset: 2px;
+}
+
+.opf.opf-p-contrast .opf-help {
+	opacity: 1;
+}
+
+.opf:is(.opf-p-clean, .opf-p-soft, .opf-p-contrast) [aria-invalid="true"][aria-invalid] {
+	border-color: var(--opf-error);
+}
+
+/* What the owner sets. One rule per key, using the variable of that name. */
+
+.opf.opf-d-text { color: var(--opf-text); }
+
+.opf.opf-d-background {
+	background-color: var(--opf-background);
+	padding: clamp(1rem, 4cqi, 2rem);
+	border-radius: var(--opf-radius);
+}
+
+.opf.opf-d-field_background :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) { background-color: var(--opf-field_background); }
+.opf.opf-d-border :is(input, select, textarea, .opf-rich) { border-color: var(--opf-border); }
+.opf.opf-d-border_width :is(input, select, textarea, .opf-rich) { border-width: var(--opf-border_width); border-style: solid; }
+.opf.opf-d-radius :is(input:not([type="radio"]), select, textarea, .opf-rich, button) { border-radius: var(--opf-radius); }
+.opf.opf-d-accent :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--opf-accent); }
+.opf.opf-d-accent :is(input, select, textarea, button, a):focus-visible { outline-color: var(--opf-accent); }
+.opf.opf-d-gap :is(.opf-form, .opf-fields) { gap: var(--opf-gap); }
+.opf.opf-d-field_padding :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { padding: var(--opf-field_padding); }
+.opf.opf-d-font { font-family: var(--opf-font); }
+.opf.opf-d-font_size { font-size: var(--opf-font_size); }
+.opf.opf-d-label_weight .opf-label { font-weight: var(--opf-label_weight); }
+.opf.opf-d-button_background .opf-actions :is(.opf-submit, .opf-next, .opf-send-copy) { background: var(--opf-button_background); border-color: var(--opf-button_background); }
+.opf.opf-d-button_text .opf-actions :is(.opf-submit, .opf-next, .opf-send-copy) { color: var(--opf-button_text); }
+.opf.opf-d-button_radius .opf-actions button { border-radius: var(--opf-button_radius); }
+.opf.opf-d-button_width .opf-actions button { inline-size: var(--opf-button_width); flex-basis: var(--opf-button_width); }
+
+.opf.opf-scheme-light {
+	color-scheme: light;
+	color: var(--opf-text, #1d1f1e);
+	background-color: var(--opf-background, #fff);
+	padding: clamp(1rem, 4cqi, 2rem);
+	border-radius: var(--opf-radius);
+}
+
+.opf.opf-scheme-dark {
+	color-scheme: dark;
+	color: var(--opf-text, #f1f3f2);
+	background-color: var(--opf-background, #16191a);
+	padding: clamp(1rem, 4cqi, 2rem);
+	border-radius: var(--opf-radius);
+}
+
+.opf:is(.opf-scheme-light, .opf-scheme-dark) :is(input, select, textarea, .opf-label, legend, a) {
+	color: inherit;
+}
+
+.opf:is(.opf-scheme-light, .opf-scheme-dark) :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) {
+	background-color: var(--opf-field_background, transparent);
+	border: var(--opf-border-width) solid var(--opf-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.opf *,
+	.opf *::before {
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+@media (forced-colors: active) {
+	.opf :is(input, select, textarea, button, .opf-rich) {
+		border: 1px solid CanvasText;
+	}
+
+	.opf [aria-invalid="true"] {
+		border-width: 3px;
+	}
+
+	.opf .opf-progress-track {
+		border: 1px solid CanvasText;
+	}
+
+	.opf .opf-progress-fill {
+		background: Highlight;
+	}
+
+	.opf :is(.opf-summary-errors, .opf-confirmation, .opf-notice) {
+		border: 1px solid CanvasText;
+	}
+}
+
