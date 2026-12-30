@@ -25,6 +25,8 @@ class Submission_Key {
 	 * @return array { old: entry or null, key, token: what a page token says or null, state }.
 	 */
 	public static function find( $form_id, array $doc, array $post, array $data, array $meta ) {
+		self::$doc   = $doc;
+		self::$given = array_flip( array_column( wp_list_filter( $doc['fields'], array( 'type' => 'serial' ) ), 'key' ) );
 		$token = isset( $post['opf_token'] ) && is_string( $post['opf_token'] ) && strlen( $post['opf_token'] ) < 1000 ? $post['opf_token'] : '';
 		$read  = $token ? Settings::unsign( 'token', $token ) : null;
 		$state = $token ? 'bad' : 'missing';
@@ -52,7 +54,7 @@ class Submission_Key {
 			if ( $old ? ! self::same( $old['data'], $data ) : (bool) get_transient( 'opf_spent_' . $key ) ) {
 				// Another message with a spent token: it is kept, but looked at.
 				$state = 'used';
-				$key   = md5( $form_id . '|' . $read['n'] . '|' . wp_json_encode( $data ) );
+				$key   = md5( $form_id . '|' . $read['n'] . '|' . self::said( $data ) );
 				$old   = Entries::by_key( $key );
 			}
 			// The first try of this filled form may have had no token.
@@ -67,7 +69,7 @@ class Submission_Key {
 			}
 		} elseif ( self::substantial( $doc, $data ) ) {
 			// Without a token, a double click is the same answers from the same browser within a minute.
-			$base = 'twice|' . $form_id . '|' . $meta['ip'] . '|' . $meta['user_agent'] . '|' . wp_json_encode( $data );
+			$base = 'twice|' . $form_id . '|' . $meta['ip'] . '|' . $meta['user_agent'] . '|' . self::said( $data );
 			$slot = (int) floor( time() / MINUTE_IN_SECONDS );
 			$key  = md5( $base . '|' . $slot );
 			$old  = Entries::by_key( $key );
@@ -110,7 +112,7 @@ class Submission_Key {
 		$key  = md5( $name );
 		$old  = Entries::by_key( $key );
 		if ( $old && ! self::same( $old['data'], $data ) ) {
-			$name .= '|' . wp_json_encode( $data );
+			$name .= '|' . self::said( $data );
 			$key   = md5( $name );
 			$old   = Entries::by_key( $key );
 		}
@@ -126,20 +128,36 @@ class Submission_Key {
 		return isset( $post['opf_try'] ) && is_string( $post['opf_try'] ) && preg_match( '/^[0-9a-f]{32}$/iD', $post['opf_try'] ) ? strtolower( $post['opf_try'] ) : '';
 	}
 
+	/** Fields whose number is given while saving: a message sent again does not have it yet. */
+	private static $given = array();
+
+	/** The form the message is for. */
+	private static $doc = array();
+
+	/** The answers as one text. A file sent again has a new random name: its content says what it is. */
+	private static function said( array $data ) {
+		return (string) wp_json_encode( Uploads::told( self::$doc, $data ) );
+	}
+
 	/** Whether two sets of answers are the same. */
 	private static function same( array $a, array $b ) {
+		$a = array_diff_key( $a, self::$given );
+		$b = array_diff_key( $b, self::$given );
 		ksort( $a );
 		ksort( $b );
-		return wp_json_encode( $a ) === wp_json_encode( $b );
+		return wp_json_encode( $a ) === wp_json_encode( $b ) || self::said( $a ) === self::said( $b );
 	}
 
 	/**
 	 * Answers particular enough that two equal ones are surely one person: a long free text
-	 * or an e-mail address. Choices, dates, numbers and hidden values repeat between people.
+	 * an e-mail address or a file. Choices, dates, numbers and hidden values repeat between people.
 	 */
 	private static function substantial( array $doc, array $data ) {
 		foreach ( $doc['fields'] as $field ) {
 			$value = isset( $data[ $field['key'] ] ) ? $data[ $field['key'] ] : '';
+			if ( Uploads::holds_files( $field ) && Uploads::read( $value ) ) {
+				return true;
+			}
 			if ( ! is_string( $value ) || '' === $value ) {
 				continue;
 			}

@@ -55,7 +55,18 @@
 			limits();
 			// A value put there by a rule is not what the person wrote.
 			const raw = { ...values(), ...typed };
-			const next = state( doc, raw );
+			let next = state( doc, raw );
+			// A total may show a field that changes the total: as class-calculations.php goes round.
+			for ( let round = 0, before = ''; data.calc && window.opfCalc && round < 10; round++ ) {
+				const seen = Object.fromEntries( data.fields.map( ( { key } ) => [ key, next[ key ].visible && ! next[ key ].disabled ? next[ key ].value : '' ] ) );
+				const totals = window.opfCalc.all( data.calc, seen, today() );
+				if ( before === JSON.stringify( totals ) ) {
+					break;
+				}
+				before = JSON.stringify( totals );
+				Object.assign( raw, totals );
+				next = state( doc, raw );
+			}
 			current = { state: next, values: {} };
 			for ( const field of data.fields ) {
 				const { key, type } = field;
@@ -70,7 +81,7 @@
 					all( `[data-opf-section="${ key }"]` ).forEach( ( node ) => ( node.hidden = ! s.visible ) );
 				} else {
 					const wrap = wrapper( key );
-					if ( wrap && 'hidden' !== type ) {
+					if ( wrap && 'hidden' !== type && ! field.silent ) {
 						wrap.hidden = ! s.visible;
 						// A field placed alone takes its box with it, so no gap is left.
 						if ( wrap.parentElement.classList.contains( 'opf-piece' ) ) {
@@ -104,7 +115,7 @@
 					}
 					const choices = 'SELECT' === el.tagName ? [ ...el.options ] : 'checkbox' === el.type || 'radio' === el.type ? [ el ] : [];
 					for ( const choice of choices ) {
-						const off = !! choice.value && '__other__' !== choice.value && ! s.options.includes( choice.value );
+						const off = !! choice.value && ! /^__(other|none)__$/.test( choice.value ) && ! s.options.includes( choice.value );
 						choice.disabled = off || s.disabled;
 						( 'OPTION' === choice.tagName ? choice : choice.closest( 'label' ) || choice ).hidden = off;
 						if ( off ) {
@@ -118,28 +129,38 @@
 				}
 				require( field, s.required );
 			}
+			if ( line() ) {
+				line().hidden = ! group().length;
+			}
 			for ( const block of all( '[data-opf-when]' ) ) {
 				// One that was opened to show a mistake stays open.
 				block.hidden = ! block.dataset.opfForced && ! test( JSON.parse( block.dataset.opfWhen ), current.values, numericKeys( data.fields ) );
 			}
 			answers();
-			showPage( index );
+			samePage();
 			emit( 'change', { values: current.values } );
 		};
 
 		/* The live summary. */
 
 		const shown = ( field ) => {
+			if ( own( field, 'shown' ) ) {
+				return own( field, 'shown' )( field, api );
+			}
 			const words = [];
 			for ( const el of controls( field.key ) ) {
 				if ( 'password' === el.type || 'hidden' === el.type || 'confirm' === partName( el, field.key ) || el.disabled ) {
 					continue;
 				}
 				if ( 'SELECT' === el.tagName ) {
+					// A telephone number written in full says its country already.
+					if ( 'phone' === field.type && controls( field.key ).some( ( one ) => /^\s*(\+|00)/.test( one.value ) ) ) {
+						continue;
+					}
 					words.push( ...[ ...el.selectedOptions ].filter( ( o ) => o.value && '__other__' !== o.value ).map( ( o ) => o.text ) );
 				} else if ( 'checkbox' === el.type || 'radio' === el.type ) {
 					if ( el.checked && '__other__' !== el.value ) {
-						words.push( CONSENT.test( field.type ) ? ui.yes : el.closest( 'label' )?.textContent.trim() || el.value );
+						words.push( CONSENT.test( field.type ) ? el.parentElement.querySelector( '.opf-switch-on' )?.textContent || ui.yes : ( el.closest( 'label' )?.querySelector( '.opf-choice-label' ) || el.closest( 'label' ) )?.textContent.trim() || el.value );
 					}
 				} else if ( el.value.trim() ) {
 					words.push( el.value.trim() );
@@ -152,7 +173,7 @@
 			for ( const box of all( '[data-opf-summary]' ) ) {
 				const rows = [];
 				for ( const field of inputs ) {
-					const value = current.state[ field.key ].visible && ! /^(password|hidden)$/.test( field.type ) ? shown( field ) : '';
+					const value = current.state[ field.key ].visible && ! field.silent && ! /^(password|hidden)$/.test( field.type ) ? shown( field ) : '';
 					if ( value ) {
 						rows.push( make( 'dt', {}, data.texts.fields[ field.key ].label ), make( 'dd', {}, value ) );
 					}

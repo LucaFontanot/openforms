@@ -7,6 +7,7 @@
 
 namespace OpenForms;
 
+use OpenForms\Fields\Choice;
 use OpenForms\Fields\Date;
 use OpenForms\Fields\Number;
 
@@ -45,13 +46,14 @@ class Page_Data {
 		$texts   = array();
 		$moving  = false;
 		$counted = false;
+		$words   = array();
 		$parents = Logic::parents( $doc['fields'] );
 		foreach ( $doc['fields'] as $i => $field ) {
 			$key = $field['key'];
 			if ( $field['logic'] ) {
 				$logic[ $key ] = $field['logic'];
 			}
-			foreach ( $field['options'] as $option ) {
+			foreach ( empty( $field['choices_from'] ) ? $field['options'] : array() as $option ) {
 				if ( ! empty( $option['when'] ) ) {
 					// Every option is listed: those without a rule are always offered.
 					foreach ( $field['options'] as $one ) {
@@ -74,14 +76,25 @@ class Page_Data {
 			if ( $type && $type->prefillable() && ! $field['sensitive'] && ! empty( $field['prefill'] ) ) {
 				$item['prefill'] = $field['prefill'];
 			}
+			$start = Start_Values::client( $field, array( 'title' => $doc['title'] ) );
+			if ( $start ) {
+				$item['start'] = $start;
+			}
 			if ( $type && $type->is_input() ) {
 				$label = $form['fields'][ $key ]['label'];
 				$label = preg_replace( '/\[([^\[\]]+)\]\([^()\s]+\)/', '$1', '' !== $label ? $label : $type->name() );
 				list( $messages, $check ) = self::checks( $type, $field, $form['lang'] );
 				list( $messages, $check ) = self::moving( $field, $messages, $check );
+				$more                     = $type->client( $field, $form['lang'] );
+				$check                    = ( isset( $more['data'] ) ? $more['data'] : array() ) + $check;
+				$messages                += isset( $more['messages'] ) ? $more['messages'] : array();
+				$words                   += isset( $more['words'] ) ? $more['words'] : array();
 				$moving                   = $moving || isset( $check['relative'] );
 				$texts[ $key ]            = array( 'label' => $label ) + $messages;
 				$item                    += $check;
+				if ( $type->silent( $field ) && 'hidden' !== $field['type'] ) {
+					$item['silent'] = true;
+				}
 				$counted                  = $counted || Assets::counted( $type, $field );
 			} elseif ( 'page' === $field['type'] || 'section' === $field['type'] ) {
 				$item['required'] = false;
@@ -119,7 +132,18 @@ class Page_Data {
 				'over' => __( 'Characters too many: %s', 'openforms' ),
 			);
 		}
-		if ( $moving ) {
+		$data['texts']['ui'] += $words;
+		$calc = Calculations::page_data( $doc, $form['lang'] );
+		if ( $calc ) {
+			$data['calc'] = $calc;
+		}
+		$dated = array_filter(
+			$fields,
+			static function ( $item ) {
+				return isset( $item['start'] ) && false !== strpos( implode( $item['start'] ), '{date:' );
+			}
+		);
+		if ( $moving || $calc || $dated || isset( $words['weekStart'] ) ) {
 			// Whose day "today" is.
 			$data['zone'] = wp_timezone_string();
 			// And how this site writes a date, for the message that names the day.
@@ -128,11 +152,12 @@ class Page_Data {
 		if ( $form['preview'] ) {
 			// Only those who manage forms ever see a preview, so their own messages may travel with it.
 			$data['preview']       = true;
+			$data['me']            = (object) Start_Values::of_user( $doc, get_current_user_id() );
 			$data['confirmations'] = array();
 			foreach ( $doc['confirmations'] as $item ) {
 				$data['confirmations'][] = array(
 					'when' => $item['when'],
-					'html' => 'message' === $item['type'] ? wpautop( wp_kses_post( $item['message'] ) ) : '',
+					'html' => After\Screen::preview( $doc, $item, $form['lang'] ),
 				);
 			}
 		}
@@ -141,6 +166,22 @@ class Page_Data {
 			$data['challenge'] = $challenge;
 		}
 		return $data;
+	}
+
+	/**
+	 * The error messages of a field, for those who translate them.
+	 *
+	 * @return array Code => different texts it can have, one for each box.
+	 */
+	public static function messages( $type, array $field, $lang ): array {
+		list( $messages ) = self::checks( $type, $field, $lang );
+		$parts            = isset( $messages['parts'] ) ? $messages['parts'] : array();
+		unset( $messages['parts'] );
+		$out = array();
+		foreach ( $messages as $code => $text ) {
+			$out[ $code ] = array_values( array_unique( 'required' === $code && $parts ? $parts : array( $text ) ) );
+		}
+		return $out;
 	}
 
 	/**
@@ -182,10 +223,6 @@ class Page_Data {
 			$probe( $type->parse( array( 'country' => $country ), $field ) );
 			// One where all four are required, unless the field has its own.
 			$probe( $type->parse( array( 'country' => 'US' ), $field ) );
-			$fixed = Fields\Address::fixed( $field );
-			if ( '' !== $fixed ) {
-				$check['needs'] = Countries::get( $fixed )['required'];
-			}
 		}
 
 		switch ( $field['type'] ) {
@@ -223,6 +260,7 @@ class Page_Data {
 						'to'   => $date,
 					) : $date;
 				};
+				$probe( $wrap( 'x' ) );
 				$probe( $wrap( '0001-01-01' ) );
 				$probe( $wrap( '9999-12-31' ) );
 				if ( $daterange ) {
@@ -271,7 +309,7 @@ class Page_Data {
 				if ( isset( $check['maxlength'] ) && $check['maxlength'] < 20000 ) {
 					$probe( str_repeat( 'x', $check['maxlength'] + 1 ) );
 				}
-				$picks = wp_list_pluck( $field['options'], 'value' );
+				$picks = $type instanceof Choice ? array_values( array_diff( wp_list_pluck( Choice::choices( $field ), 'value' ), array( Choice::NONE ) ) ) : wp_list_pluck( $field['options'], 'value' );
 				$least = $type->number_setting( $field, 'min_choices', 0 );
 				$most  = $type->number_setting( $field, 'max_choices', 0 );
 				if ( $least > 1 && $picks ) {

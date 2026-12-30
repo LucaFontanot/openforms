@@ -18,14 +18,14 @@ class Answers {
 	const MAX_BYTES = 60000;
 
 	/** Make posted data safe to handle: valid UTF-8, no NUL, bounded depth and size. */
-	private static function clean( $raw, $depth, &$too_long ) {
+	private static function clean( $raw, $depth, &$too_long, $longest = self::MAX_BYTES ) {
 		if ( is_array( $raw ) ) {
 			if ( $depth > 4 ) {
 				return array();
 			}
 			$out = array();
 			foreach ( array_slice( $raw, 0, 500, true ) as $key => $item ) {
-				$out[ $key ] = self::clean( $item, $depth + 1, $too_long );
+				$out[ $key ] = self::clean( $item, $depth + 1, $too_long, $longest );
 			}
 			return $out;
 		}
@@ -33,7 +33,7 @@ class Answers {
 			return '';
 		}
 		$raw = (string) $raw;
-		if ( strlen( $raw ) > self::MAX_BYTES ) {
+		if ( strlen( $raw ) > $longest ) {
 			$too_long = true;
 			return '';
 		}
@@ -66,7 +66,7 @@ class Answers {
 			// Numbers are read with the separators of the form's language, pack installed or not.
 			// Code gives numbers with a point, whatever the language.
 			$field['lang'] = $trusted && $type instanceof Fields\Number ? 'en_US' : $lang;
-			$raw      = isset( $posted[ $key ] ) ? self::clean( $posted[ $key ], 0, $too_long ) : null;
+			$raw      = isset( $posted[ $key ] ) ? self::clean( $posted[ $key ], 0, $too_long, $type->longest() ) : null;
 			if ( is_array( $raw ) && array_key_exists( 'confirm', $raw ) ) {
 				$confirm[ $key ] = $raw['confirm'];
 				unset( $raw['confirm'] );
@@ -94,7 +94,8 @@ class Answers {
 
 		Hooks::action( 'openforms_before_validate', array_diff_key( $values, $secrets ), $doc );
 
-		$states = Logic::state( $doc, $values );
+		list( $values, $states ) = Calculations::resolve( $doc, $values );
+
 		$clean  = array();
 		$errors = array();
 		foreach ( $fields as $key => $pair ) {
@@ -136,6 +137,27 @@ class Answers {
 			}
 		}
 
+		// At least one of several products. Only those that can be chosen count, and the first answers for all.
+		$group = array_intersect_key( Fields\Product::one_of( array_column( $fields, 0 ) ), $clean );
+		$none  = $group && ! array_filter(
+			array_keys( $group ),
+			static function ( $key ) use ( $clean, $fields ) {
+				return ! $fields[ $key ][1]->is_empty( $clean[ $key ] );
+			}
+		);
+		if ( $none && ! isset( $errors[ key( $group ) ] ) ) {
+			$first  = key( $group );
+			$wrong  = array(
+				'message' => Fields\Product::none_chosen( reset( $group ) ),
+				'line'    => true,
+			);
+			$sorted = array();
+			foreach ( array_keys( $clean ) as $key ) {
+				$sorted += $key === $first ? array( $key => $wrong ) : array_intersect_key( $errors, array( $key => true ) );
+			}
+			$errors = $sorted;
+		}
+
 		$filtered = Submission::filtered( 'openforms_validate', $errors, array_diff_key( $clean, $secrets ), $doc );
 		$errors   = is_array( $filtered ) ? $filtered : $errors;
 		foreach ( $errors as $key => $error ) {
@@ -161,16 +183,24 @@ class Answers {
 	public static function edit( array $entry, array $values ) {
 		$clean  = array();
 		$errors = array();
-		$doc    = Entries::doc( $entry );
+		$doc    = Entries::doc( $entry ) + array( 'fields' => array() );
+		// A pasted list of choices may have other values in each language.
+		$lists  = array_column( Schema::localize( $doc, $entry['lang'] )['fields'], 'source_list', 'key' );
 		foreach ( $doc['fields'] as $field ) {
 			$type = Fields::get( $field['type'] );
 			$key  = $field['key'];
 			if ( ! array_key_exists( $key, $values ) || ! $type || ! $type->is_input() || 'password' === $field['type'] ) {
 				continue;
 			}
+			if ( isset( $lists[ $key ] ) ) {
+				$field['source_list'] = $lists[ $key ];
+			}
+			// What is there stays allowed, also when the form does not offer it any more.
+			$field['stored'] = isset( $entry['data'][ $key ] ) ? $entry['data'][ $key ] : '';
 			// A number has a point here, whatever the language.
 			$field['lang'] = $type instanceof Fields\Number ? 'en_US' : $entry['lang'];
 			$value         = $type->parse( $values[ $key ], $field );
+			$value         = $type->revised( $value, $field['stored'] );
 			$field['lang'] = $entry['lang'];
 			$found         = $type->validate(
 				$value,
@@ -198,8 +228,9 @@ class Answers {
 				)
 			);
 		}
-		if ( $clean && ! Entries::update_values( $entry['id'], $clean ) ) {
-			return new \WP_Error( 'opf_not_saved', __( 'The change could not be saved.', 'openforms' ), array( 'status' => 500 ) );
+		$done = $clean ? Unique::change( $entry, $doc, $clean ) : true;
+		if ( is_wp_error( $done ) ) {
+			return $done;
 		}
 		if ( $clean ) {
 			Entries::note( $entry['id'], 'edited', 'event' );
@@ -231,17 +262,17 @@ class Answers {
 	 * A form that shows no field to fill in is never blank.
 	 */
 	public static function blank( array $doc, array $values ) {
-		$states = Logic::state( $doc, $values );
+		$states = Calculations::resolve( $doc, $values )[1];
 		$asked  = false;
 		foreach ( $doc['fields'] as $field ) {
 			$type = Fields::get( $field['type'] );
 			$key  = $field['key'];
-			if ( ! $type || ! $type->is_input() || 'hidden' === $field['type'] || ! array_key_exists( $key, $values )
+			if ( ! $type || ! $type->is_input() || $type->silent( $field ) || ! array_key_exists( $key, $values )
 				|| ( isset( $states[ $key ]['visible'] ) && ! $states[ $key ]['visible'] ) || ! empty( $states[ $key ]['disabled'] ) ) {
 				continue;
 			}
 			$asked = true;
-			if ( $type->is_empty( $values[ $key ] ) ) {
+			if ( $type->is_empty( $values[ $key ] ) || ! $type->answered( $values[ $key ], $field ) ) {
 				continue;
 			}
 			$default = isset( $field['default'] ) ? $field['default'] : '';

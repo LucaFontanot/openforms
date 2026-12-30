@@ -202,12 +202,8 @@ class Mail_Spill {
 				self::forget_entry( $mail['entry_id'] );
 				return true;
 			}
-			$held = 'quarantine' === $entry['status'];
-			$copy = isset( $mail['kind'] ) && 'copy' === $mail['kind'];
-			// Spam and the bin are not mailed; in quarantine only a copy may wait in the queue.
-			if ( 'spam' === $entry['status'] || 'trash' === $entry['status'] || ( $held && ! $copy ) ) {
-				return true;
-			}
+			// Held as the queue holds its own: it leaves when the entry comes back, see Mail_Design::status_changed().
+			$held = in_array( $entry['status'], array( 'spam', 'trash', 'quarantine' ), true );
 			// What was over the limit stays so: only a person may send it.
 			if ( ! isset( $mail['status'] ) || 'failed' !== $mail['status'] ) {
 				$mail['status'] = $held ? 'held' : 'queued';

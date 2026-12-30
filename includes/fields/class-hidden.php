@@ -8,6 +8,7 @@
 namespace OpenForms\Fields;
 
 use OpenForms\Schema;
+use OpenForms\Start_Values;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -111,7 +112,7 @@ class Hidden extends Input {
 			$value = $id && is_singular() ? (string) get_permalink( $id ) : home_url( '/' );
 		}
 
-		return $this->parse( $value, $field );
+		return $this->parse( Start_Values::printed( $value ), $field );
 	}
 
 	/**
@@ -122,9 +123,8 @@ class Hidden extends Input {
 	 * @param array $ctx   Context.
 	 */
 	public function control( array $field, $value, array $ctx ): string {
-		$source = isset( $field['source'] ) ? $field['source'] : 'default';
-		// The renderer passes the initial value as it is in the document; other sources replace it.
-		if ( ! is_string( $value ) || '' === $value || ( 'page_' === substr( $source, 0, 5 ) && isset( $field['default'] ) && $value === $field['default'] ) ) {
+		// The renderer passes the initial value as it is in the document.
+		if ( ! is_string( $value ) || '' === $value || ( isset( $field['default'] ) && $value === $field['default'] ) ) {
 			$value = $this->initial( $field );
 		}
 

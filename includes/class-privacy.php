@@ -21,10 +21,11 @@ class Privacy {
 	/** Add hooks. */
 	public static function init() {
 		add_action( 'init', array( self::class, 'schedule' ) );
-		add_action( 'opf_daily_event', array( self::class, 'cleanup' ) );
+		add_action( 'opf_daily_event', Hooks::safe( array( self::class, 'cleanup' ) ) );
 		add_filter( 'wp_privacy_personal_data_exporters', array( self::class, 'exporters' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( self::class, 'erasers' ) );
 		add_action( 'admin_init', array( self::class, 'policy' ) );
+		Services\Policy::init();
 	}
 
 	/** Make sure the daily event exists. */
@@ -221,7 +222,7 @@ class Privacy {
 			foreach ( Merge_Tags::rows( $doc, $entry, array( 'mask' => false, 'skip' => array( 'password' ) ) ) as $row ) {
 				$items[] = array(
 					'name'  => $row['label'],
-					'value' => $row['text'],
+					'value' => empty( $row['files'] ) ? $row['text'] : Merge_Tags::linked( $row['files'], 'html' ),
 				);
 			}
 			foreach ( Extras::readable( Extras::read( $id ) ) as $name => $value ) {
@@ -314,12 +315,13 @@ class Privacy {
 		}
 		$texts = array(
 			__( 'When you send a form on this site, we store what you wrote, the date, the language and the page you sent it from. If you are logged in, the message is linked to your account.', 'openforms' ),
-			__( 'To stop unwanted messages, the site scores each one on the server itself, without outside services. It counts messages per network with a hash that changes every day.', 'openforms' ),
+			__( 'To stop unwanted messages, the site scores each one on the server itself. It counts messages per network with a hash that changes every day.', 'openforms' ),
 			self::ip_sentence(),
 			__( 'Messages are sent by e-mail to the people who answer them. If you ask for a copy, it goes to the address you wrote in the form.', 'openforms' ),
 			self::retention_sentence(),
 			__( 'You can ask to see or delete your messages. What you receive holds your answers and the e-mails sent to you; it does not hold the score given against unwanted messages or the internal notes of the staff.', 'openforms' ),
 		);
+		$texts = array_merge( $texts, Services\Policy::texts() );
 		wp_add_privacy_policy_content( 'OpenForms', wp_kses_post( '<p>' . implode( '</p><p>', $texts ) . '</p>' ) );
 	}
 }

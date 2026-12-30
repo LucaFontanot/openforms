@@ -1,0 +1,78 @@
+/* Signature. */
+
+.opf .opf-sign {
+	display: grid;
+	gap: 0.5em;
+}
+
+.opf .opf-sign-typed {
+	display: grid;
+	gap: 0.3em;
+}
+
+.opf .opf-sign-typed > label {
+	font-size: 0.9em;
+}
+
+.opf.opf.opf .opf-sign input.opf-sign-name {
+	font-family: "Segoe Script", "Snell Roundhand", "Bradley Hand", "Apple Chancery", "Lucida Handwriting", "URW Chancery L", cursive;
+	font-size: 1.6em;
+}
+
+/* Paper stays white: the picture that is kept is dark ink on white, also in a dark form. */
+.opf.opf.opf .opf-field .opf-sign-pad {
+	position: relative;
+	display: block;
+	block-size: var(--opf-pad, 180px);
+	background-color: #fff;
+	color: #4b5563;
+	overflow: hidden;
+	cursor: crosshair;
+}
+
+.opf .opf-sign-pad canvas {
+	position: absolute;
+	inset: 0;
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	touch-action: none;
+}
+
+.opf .opf-sign-pad::after {
+	content: "";
+	position: absolute;
+	inset-inline: 1.5em;
+	inset-block-end: 22%;
+	border-block-end: 1px solid #9ca3af;
+	pointer-events: none;
+}
+
+.opf .opf-sign-hint {
+	position: absolute;
+	inset-inline: 1em;
+	inset-block-end: calc(22% + 0.4em);
+	text-align: center;
+	pointer-events: none;
+}
+
+.opf .opf-sign-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.3em;
+}
+
+.opf .opf-sign-ways {
+	display: inline-flex;
+	margin-inline-end: auto;
+	padding: 3px;
+	border-radius: min(var(--opf-radius), 1.4em);
+	background: var(--opf-soft);
+}
+
+.opf.opf.opf .opf-field .opf-sign-act[aria-pressed="true"] {
+	background: var(--opf-chosen-soft);
+	box-shadow: inset 0 0 0 1px var(--opf-chosen);
+	font-weight: 600;
+}

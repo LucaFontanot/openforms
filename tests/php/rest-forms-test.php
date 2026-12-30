@@ -468,4 +468,91 @@ OpenForms\Forms::save( $said, $sure );
 opf_eq( 'Cognome', $show(), 'confirmed as still right' );
 opf_ok( get_role( 'administrator' )->has_cap( 'opf_translate_forms' ), 'administrators may translate' );
 
+// Files of the media library: only those a person may read get into a form.
+$tag    = strtolower( wp_generate_password( 6, false ) );
+$secret = wp_insert_post( array( 'post_title' => "opfmedia $tag", 'post_status' => 'private', 'post_author' => 1 ) );
+$media  = static function ( $parent ) use ( $tag ) {
+	return wp_insert_attachment( array( 'post_title' => "opfmedia $tag", 'post_mime_type' => 'image/png', 'post_author' => 1 ), false, $parent );
+};
+$closed = $media( $secret );
+$open   = $media( 0 );
+$sent   = $media( 0 );
+$wpdb->insert( Install::table( 'files' ), array( 'uid' => md5( $tag ), 'form_id' => 0, 'entry_id' => 0, 'field_key' => 'cv', 'name' => 'cv.png', 'path' => '', 'mime' => 'image/png', 'size' => 1, 'status' => 'kept', 'created_at' => gmdate( 'Y-m-d H:i:s' ), 'media_id' => $sent ) );
+opf_eq( '', $wpdb->last_error, 'a file of a visitor' );
+$who   = get_current_user_id();
+$maker = wp_insert_user( array( 'user_login' => "opfmedia$tag", 'user_pass' => wp_generate_password(), 'user_email' => "opfmedia-$tag@example.test", 'role' => 'subscriber' ) );
+get_user_by( 'id', $maker )->add_cap( 'opf_manage_forms' );
+wp_set_current_user( $maker );
+// One document for every place that holds a file.
+$places = static function ( $id ) {
+	$fields = array( array( 'key' => 'a', 'type' => 'text', 'label' => 'A' ) );
+	return array(
+		'attachment' => array( 'fields' => $fields, 'notifications' => array( array( 'id' => 'n00000a', 'subject' => 'S', 'attach' => array( 'files' => array( $id ) ) ) ) ),
+		'block'      => array( 'fields' => $fields, 'notifications' => array( array( 'id' => 'n00000a', 'subject' => 'S', 'format' => 'blocks', 'blocks' => array( array( 'type' => 'columns', 'columns' => array( array( array( 'type' => 'image', 'image' => $id ) ), array() ) ) ) ) ) ),
+		'mail logo'  => array( 'fields' => $fields, 'settings' => array( 'mail' => array( 'logo' => $id ) ) ),
+		'download'   => array( 'fields' => $fields, 'settings' => array( 'download' => array( 'files' => array( array( 'kind' => 'media', 'name' => 'F', 'ref' => (string) $id ) ) ) ) ),
+		'pdf'        => array( 'fields' => $fields, 'settings' => array( 'pdf' => array( 'logo' => $id ) ) ),
+		'picture'    => array( 'fields' => array( array( 'key' => 'p', 'type' => 'image', 'image' => $id ) ) ),
+		'option'     => array( 'fields' => array( array( 'key' => 'o', 'type' => 'radio', 'label' => 'O', 'options' => array( array( 'value' => 'x', 'label' => 'X', 'image' => $id ) ) ) ) ),
+		'design'     => array( 'fields' => $fields, 'design' => array( 'background_image' => $id ) ),
+	);
+};
+foreach ( $places( $closed ) as $name => $with ) {
+	list( $status, $said ) = opf_rest( 'POST', '/admin/forms', array( 'doc' => $with ) );
+	opf_eq( array( 403, 'opf_media' ), array( $status, isset( $said['code'] ) ? $said['code'] : '' ), "$name: not the file of a private post" );
+}
+opf_eq( 403, opf_rest( 'POST', '/admin/forms', array( 'doc' => $places( $sent )['attachment'] ) )[0], 'nor one that a visitor sent' );
+opf_eq( 403, opf_rest( 'POST', '/admin/forms', array( 'doc' => $places( $secret )['attachment'] ) )[0], 'nor something that is no file' );
+list( $status, $made ) = opf_rest( 'POST', '/admin/forms', array( 'doc' => $places( $open )['attachment'] ) );
+opf_ok( 200 === $status && array( $open ) === $made['doc']['notifications'][0]['attach']['files'], 'a file anybody may read' );
+$GLOBALS['opf_test']['forms'][] = $made['id'];
+opf_eq( 403, opf_rest( 'PUT', '/admin/forms/' . $made['id'], array( 'doc' => $places( $closed )['download'] ) )[0], 'nor by saving again' );
+$old = opf_form( $places( $closed )['attachment'] );
+opf_eq( 200, opf_rest( 'PUT', "/admin/forms/$old", array( 'doc' => array( 'title' => 'New name' ) + $places( $closed )['attachment'] ) )[0], 'a form that has the file already keeps working' );
+// Another site has other files under the same numbers: also what may be read is left out, by name.
+foreach ( array( 'attachment', 'block', 'mail logo', 'picture', 'option', 'design' ) as $name ) {
+	$in  = OpenForms\Transfer::import( wp_json_encode( array( 'openforms' => OpenForms\Transfer::FORMAT, 'form' => $places( $open )[ $name ] ) ) );
+	$got = is_wp_error( $in ) ? array() : Forms::get( $in['id'] )['doc'];
+	opf_ok( $got && in_array( 'media', array_column( $in['left_out'], 'code' ), true ) && array() === OpenForms\Media_Check::ids( $got ), "$name: an import leaves the file out and says so" );
+	$GLOBALS['opf_test']['forms'][] = $got ? $in['id'] : 0;
+}
+$got = array();
+OpenForms\Media_Check::portable( OpenForms\Schema::sanitize( $places( $open )['picture'] ), $got );
+opf_ok( 1 === count( $got ) && false !== strpos( $got[0], '"p"' ), 'the field is named' );
+// Drawing a draft: the picture of a private post shows only where the stored form has it.
+$file = static function ( $url, $id ) use ( $closed ) {
+	return $id === $closed ? 'https://example.test/opf-closed.png' : $url;
+};
+add_filter( 'wp_get_attachment_url', $file, 10, 2 );
+update_post_meta( $closed, '_wp_attached_file', 'opf-closed.png' );
+$draws = static function ( array $body ) {
+	list( $status, $out ) = opf_rest( 'POST', '/admin/render', $body );
+	return 200 === $status ? false !== strpos( $out['html'], 'opf-closed.png' ) : $status;
+};
+$drawn = opf_form( $places( $closed )['picture'] );
+$draft = $places( $closed )['picture'];
+opf_eq( array( false, false, true, true ), array( $draws( array( 'doc' => $draft ) ), $draws( array( 'doc' => $draft, 'id' => $made['id'] ) ), $draws( array( 'doc' => $draft, 'id' => $drawn ) ), $draws( array( 'form' => $drawn ) ) ), 'a drawing gives away no other picture' );
+add_filter( 'image_downsize', $large = static function ( $out, $id ) {
+	return array( "https://example.test/opf-look-$id.png", 10, 10, false );
+}, 10, 2 );
+$looks = wp_json_encode( opf_rest( 'POST', '/admin/render/looks', array( 'designs' => array( array( 'background_image' => $closed ), array( 'background_image' => $open ) ) ) )[1] );
+opf_eq( array( false, true ), array( false !== strpos( $looks, "opf-look-$closed.png" ), false !== strpos( $looks, "opf-look-$open.png" ) ), 'nor does the look of a design' );
+remove_filter( 'image_downsize', $large, 10 );
+remove_filter( 'wp_get_attachment_url', $file, 10 );
+$left = array();
+OpenForms\Media_Check::without( OpenForms\Schema::sanitize( $places( $closed )['block'] ), null, $left );
+opf_eq( array( $closed ), $left, 'a preview goes without it' );
+get_user_by( 'id', $maker )->add_cap( 'opf_read_entries' );
+clean_user_cache( $maker );
+wp_set_current_user( 0 );
+wp_set_current_user( $maker );
+opf_eq( null, OpenForms\Media_Check::refused( OpenForms\Schema::sanitize( $places( $sent )['attachment'] ) ), 'who reads entries may use what a visitor sent' );
+wp_set_current_user( $who );
+require_once ABSPATH . 'wp-admin/includes/user.php';
+wp_delete_user( $maker );
+$wpdb->delete( Install::table( 'files' ), array( 'uid' => md5( $tag ) ) );
+foreach ( array( $closed, $open, $sent, $secret ) as $gone ) {
+	wp_delete_post( $gone, true );
+}
+
 opf_done();

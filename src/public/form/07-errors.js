@@ -12,13 +12,36 @@
 			}
 		};
 
+		// What carries the mark of a mistake: a type of its own may have no control with a name.
+		const marked = ( key ) => {
+			const list = controls( key ).filter( ( el ) => 'hidden' !== el.type );
+			return list.length ? list : [ document.getElementById( `${ dom }-${ key }` ) ].filter( Boolean );
+		};
+
+		// The messages of a field: one at its end, or one under each box it means.
+		const errorsOf = ( key ) => [ document.getElementById( `${ dom }-${ key }-error` ), ...( wrapper( key )?.querySelectorAll( '[data-opf-part] > .opf-error' ) || [] ) ].filter( Boolean );
+
 		const clearError = ( key ) => {
-			const id = `${ dom }-${ key }-error`;
-			document.getElementById( id )?.remove();
-			for ( const el of controls( key ) ) {
-				el.removeAttribute( 'aria-invalid' );
-				describe( el, id, false );
+			const list = marked( key );
+			list.forEach( ( el ) => el.removeAttribute( 'aria-invalid' ) );
+			for ( const said of errorsOf( key ) ) {
+				list.forEach( ( el ) => describe( el, said.id, false ) );
+				said.remove();
 			}
+		};
+
+		// The products of which one at least must be chosen, and the line above them that says so.
+		// When none is chosen the line itself is the error.
+		const group = () => inputs.filter( ( field ) => field.one_of && current.state[ field.key ].visible && ! current.state[ field.key ].disabled );
+		const noneChosen = () => {
+			const list = group();
+			return list.every( ( field ) => 0 === Number( read( field ) || 0 ) ) ? list[ 0 ] : undefined;
+		};
+		const line = () => all( '.opf-one-of' )[ 0 ];
+		const markLine = ( on ) => {
+			const said = line()?.firstElementChild;
+			said?.classList.toggle( 'opf-error', on );
+			said?.classList.toggle( 'opf-help', ! on );
 		};
 
 		// Returns the id of the control to go to.
@@ -33,16 +56,35 @@
 				node.dataset.opfForced = 1;
 				node.hidden = false;
 			}
+			const list = marked( key );
+			if ( error.line && line() ) {
+				markLine( true );
+				return list[ 0 ]?.id;
+			}
 			const id = `${ dom }-${ key }-error`;
-			const messages = [ ...new Set( [ error.message, ...Object.values( error.parts || {} ) ] ) ].filter( Boolean );
-			( wrap.querySelector( 'fieldset' ) || wrap ).append( make( 'span', { class: 'opf-error', id }, messages.join( ' ' ) ) );
-			const list = controls( key ).filter( ( el ) => 'hidden' !== el.type );
-			const parts = error.part ? [ error.part ] : Object.keys( error.parts || {} );
-			const named = list.filter( ( el ) => parts.includes( partName( el, key ) ) );
+			const parts = error.part ? { [ error.part ]: error.message } : error.parts || {};
+			// Under the box it means; the boxes of a telephone number are drawn as one.
+			const boxes = [ ...wrap.querySelectorAll( '.opf-parts:not(.opf-phone) > [data-opf-part]' ) ].filter( ( box ) => ! box.hidden && has( parts, box.dataset.opfPart ) );
+			const placed = boxes.map( ( box ) => box.dataset.opfPart );
+			for ( const box of boxes ) {
+				box.append( make( 'span', { class: 'opf-error', id: `${ dom }-${ key }-${ box.dataset.opfPart }-error` }, parts[ box.dataset.opfPart ] ) );
+			}
+			const elsewhere = placed.map( ( part ) => parts[ part ] );
+			const messages = [ ...new Set( [ error.message, ...Object.keys( parts ).filter( ( part ) => ! placed.includes( part ) ).map( ( part ) => parts[ part ] ) ] ) ].filter( ( text ) => text && ! elsewhere.includes( text ) );
+			if ( messages.length ) {
+				( wrap.querySelector( 'fieldset' ) || wrap ).append( make( 'span', { class: 'opf-error', id }, messages.join( ' ' ) ) );
+			}
+			const named = list.filter( ( el ) => has( parts, partName( el, key ) ) );
 			const wrong = named.length ? named : list;
 			for ( const el of wrong ) {
+				const part = partName( el, key );
 				el.setAttribute( 'aria-invalid', 'true' );
-				describe( el, id, true );
+				if ( messages.length ) {
+					describe( el, id, true );
+				}
+				if ( placed.includes( part ) ) {
+					describe( el, `${ dom }-${ key }-${ part }-error`, true );
+				}
 			}
 			return wrong[ 0 ]?.id;
 		};
@@ -63,7 +105,7 @@
 			const items = [];
 			for ( const [ key, error ] of Object.entries( errors || {} ) ) {
 				const id = showError( key, error );
-				const link = make( 'a', { href: '#' + ( id || dom ) }, titled( data.texts.fields[ key ]?.label || key, error.message ) );
+				const link = make( 'a', { href: '#' + ( id || dom ) }, error.line ? error.message : titled( data.texts.fields[ key ]?.label || key, error.message ) );
 				link.addEventListener( 'click', ( event ) => {
 					event.preventDefault();
 					goTo( id );
@@ -86,12 +128,16 @@
 
 		const validate = ( keys ) => {
 			const errors = {};
+			// On a form of several pages, once the last product of the group is left behind.
+			const last = group().pop();
+			const none = last && ( ! keys || keys.includes( last.key ) ) && noneChosen();
+			markLine( false );
 			for ( const field of inputs ) {
-				if ( keys && ! keys.includes( field.key ) ) {
+				if ( keys && ! keys.includes( field.key ) && field !== none ) {
 					continue;
 				}
 				clearError( field.key );
-				const error = check( field );
+				const error = check( field ) || ( field === none ? { message: data.texts.fields[ field.key ].one_of, line: true } : null );
 				if ( error ) {
 					errors[ field.key ] = error;
 				}

@@ -1,7 +1,7 @@
 // Translating forms: the owner with proposals, and a person who may only translate.
 // Own users and forms; may run beside the other files.
 const { execFileSync } = require( 'child_process' );
-const { test, expect, path, BASE, name, open, close, quiet, go, shot, axe, wp, api, field, choice, create, read } = require( './admin-helpers' );
+const { signIn: enter, test, expect, path, BASE, name, open, close, quiet, go, shot, axe, wp, api, field, choice, create, read } = require( './admin-helpers' );
 
 test.describe.configure( { mode: 'serial' } );
 
@@ -21,11 +21,7 @@ const signIn = async ( browser, role, locale, caps ) => {
 	// WordPress's own profile screen, where a subscriber lands, raises one of its own.
 	other.on( 'pageerror', ( e ) => /openforms/.test( other.url() ) && other.wrong.push( e.message ) );
 	other.on( 'response', ( r ) => r.status() >= 400 && /openforms/.test( r.url() ) && other.wrong.push( r.status() + ' ' + r.url() ) );
-	await other.goto( `${ BASE }/wp-login.php` );
-	await other.fill( '#user_login', login );
-	await other.fill( '#user_pass', secret );
-	await other.click( '#wp-submit' );
-	await other.waitForURL( /wp-admin/ );
+	await enter( other, login, secret );
 	return other;
 };
 
@@ -90,7 +86,11 @@ test( 'the owner: proposals, undo, to check, errors, leaving a long wait', async
 			await other.getByRole( 'textbox', { name: 'Label', exact: true } ).fill( to );
 		}
 		if ( text !== undefined ) {
-			await other.getByLabel( 'Help text' ).fill( text );
+			const head = other.locator( '[data-of-fold="field-help"] > h3 button' );
+			if ( ( await head.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+				await head.click();
+			}
+			await other.getByLabel( 'Help text', { exact: true } ).fill( text );
 		}
 		await tab( other, /Languages/ );
 	};
@@ -131,6 +131,33 @@ test( 'the owner: proposals, undo, to check, errors, leaving a long wait', async
 	await expect( box( other, 'field.name.help' ) ).toHaveValue( '' );
 	expect( other.wrong.filter( ( w ) => ! /^502/.test( w ) ) ).toEqual( [] );
 	await other.context().close();
+} );
+
+test( 'every text of the form, the standard words too, and a way to publish them', async () => {
+	const id = await create( `${ name } standard`, [
+		field( 'f1', 'name', 'name', 'Name', { required: true, tooltip: 'As on your card', part_labels: { first: 'Given name' }, part_placeholders: { first: 'Ada' } } ),
+		field( 'f2', 'radio', 'topic', 'Topic', { options: [ { ...choice( 'sales', 'Sales' ), description: 'Prices and offers' } ] } ),
+		field( 'f3', 'matrix', 'grid', 'Grid', { options: [ choice( 'good', 'Good' ) ], matrix_rows: [ { value: 'food', label: 'Food' } ] } ),
+	], false, { languages: [ 'en_US', 'it_IT' ] } );
+	wp( `OpenForms\\Forms::publish( ${ id } );` );
+	await go( `openforms&form=${ id }`, '#languages' );
+	const last = 'field.name.part_labels.last';
+	await expect( row( admin, last ) ).toContainText( 'Standard text, already translated' );
+	// The panel lists what the server counts, no more and no less.
+	const paths = JSON.parse( wp( `echo wp_json_encode( array_keys( OpenForms\\Translations::texts( ${ id } ) ) );` ) );
+	const seen = await admin.locator( '.of-translate__row' ).evaluateAll( ( all ) => all.filter( ( r ) => ! r.querySelector( 'small[id$="-d"]' ) ).map( ( r ) => r.dataset.ofRow ) );
+	expect( seen.sort() ).toEqual( paths.sort() );
+	expect( paths ).toEqual( expect.arrayContaining( [ 'field.name.tooltip', 'field.name.part_labels.first', 'field.topic.option_description.sales', 'field.grid.matrix_rows.food' ] ) );
+	await box( admin, last ).fill( 'Casato' );
+	await expect( row( admin, last ) ).toContainText( 'Instead of the standard text' );
+	const notice = admin.locator( '.of-languages .of-notice', { hasText: 'Visitors do not see your latest changes yet' } );
+	await axe( 'standard texts', '#openforms-app' );
+	await notice.getByRole( 'button', { name: 'Publish' } ).click();
+	await expect( notice ).toHaveCount( 0 );
+	expect( ( await italianOf( id ) )[ last ] ).toBe( 'Casato' );
+	expect( JSON.parse( wp( `echo wp_json_encode( OpenForms\\Forms::published( ${ id } )['translations']['it_IT'] );` ) )[ last ] ).toBe( 'Casato' );
+	await admin.keyboard.press( 'Escape' );
+	await go( 'openforms' );
 } );
 
 test( 'a translator in an Italian panel, by keyboard: nothing but translations', async ( { browser } ) => {

@@ -1,0 +1,69 @@
+/* Colour. */
+
+.opf .opf-color {
+	display: grid;
+	gap: 0.6em;
+}
+
+.opf .opf-color-box {
+	position: relative;
+	display: block;
+	max-inline-size: 14em;
+}
+
+.opf.opf.opf .opf-color-box > input.opf-color-pick[type="color"] {
+	position: absolute;
+	inset-block: 0.45em;
+	inset-inline-start: 0.5em;
+	z-index: 1;
+	inline-size: 1.9em;
+	block-size: auto;
+	min-block-size: 0;
+	padding: 0;
+	border: 1px solid var(--opf-border);
+	border-radius: min(var(--opf-radius), 0.5em);
+	background: none;
+	box-shadow: none;
+	overflow: hidden;
+	cursor: pointer;
+
+	&::-webkit-color-swatch-wrapper { padding: 0; }
+	&::-webkit-color-swatch { border: 0; }
+	&::-moz-color-swatch { border: 0; }
+}
+
+.opf.opf.opf .opf-color-pick:not([hidden]) + input.opf-input {
+	padding-inline-start: 3em;
+}
+
+.opf .opf-swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--opf-choice_gap, 0.5em);
+}
+
+.opf .opf-swatch {
+	position: relative;
+	display: block;
+	inline-size: 2.4em;
+	block-size: 2.4em;
+	min-block-size: 0;
+	margin: 0;
+	padding: 3px;
+	border: 2px solid transparent;
+	border-radius: 50%;
+	background: none;
+	cursor: pointer;
+}
+
+.opf .opf-swatch-dot {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+	border-radius: 50%;
+}
+
+.opf .opf-swatch:is(:has(:checked), [aria-pressed="true"]) {
+	border-color: var(--opf-chosen);
+}

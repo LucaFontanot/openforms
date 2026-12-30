@@ -25,7 +25,7 @@ class Token extends Signal {
 			return array( $this->reason( 'token_old', 10, __( 'The page had been open for a long time.', 'openforms' ) ) );
 		}
 		if ( 'used' === $ctx['token_state'] ) {
-			return array( $this->reason( 'token_used', 30, __( 'The same page token was already used for a different message.', 'openforms' ) ) );
+			return array( $this->reason( 'token_used', 30, __( 'The same page token was already used for a different entry.', 'openforms' ) ) );
 		}
 		if ( 'bad' === $ctx['token_state'] ) {
 			return array( $this->reason( 'token_bad', $ctx['js'] ? 35 : 25, __( 'The page token is too old or not valid for this form.', 'openforms' ) ) );

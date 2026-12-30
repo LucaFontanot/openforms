@@ -1,0 +1,88 @@
+/* Names of the parts. */
+
+.opf .opf-sub-below > .opf-part,
+.opf .opf-part.opf-sub-below {
+	display: flex;
+	flex-direction: column;
+}
+
+.opf .opf-sub-below > .opf-part > label,
+.opf .opf-part.opf-sub-below > label {
+	order: 2;
+	margin: 0.25em 0 0;
+	opacity: 0.85;
+}
+
+.opf .opf-part > .opf-error {
+	order: 3;
+}
+
+/* A message under one box does not push down the box beside it. */
+.opf .opf-parts:has(> .opf-part > .opf-error) {
+	align-items: start;
+}
+
+.opf .opf-parts.opf-parts-stack {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.opf .opf-part-mark {
+	color: var(--opf-required_color, var(--opf-error));
+}
+
+/* Without a title above, the names of the parts are the labels, and look like them. */
+.opf .opf-no-label .opf-parts:not(.opf-phone) > .opf-part > label:not(.opf-sr) {
+	color: var(--opf-label_color, inherit);
+	font-family: var(--opf-label_font, inherit);
+	font-size: var(--opf-label_size, 1em);
+	font-weight: var(--opf-label_weight, var(--opf-label-weight, 600));
+	letter-spacing: var(--opf-label_spacing, normal);
+	text-transform: var(--opf-label_case, none);
+}
+
+/* Did you mean? */
+
+.opf .opf-suggest:not(:empty) {
+	display: block;
+	margin-block-start: 0.35em;
+	font-size: 0.875em;
+}
+
+.opf.opf.opf .opf-field .opf-suggest button {
+	min-block-size: 1.7em;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	font-weight: 700;
+	letter-spacing: normal;
+	text-decoration: underline;
+	text-transform: none;
+	cursor: pointer;
+}
+
+/* Text areas that grow with the text. */
+.opf .opf-field textarea.opf-grow {
+	overflow: hidden;
+	resize: none;
+}
+
+.opf .opf-field.opf-l-inside > .opf-label {
+	z-index: 2;
+}
+
+.opf .opf-parts.opf-range {
+	display: grid;
+}
+
+/* The box of "Other" is there when "Other" is chosen. */
+.opf .opf-field:has([value="__other__"]):not(:has([value="__other__"]:checked)) input[name$="[other]"] {
+	display: none;
+}
+
+.opf .opf-field :is(select, .opf-combo, .opf-ico) + input[name$="[other]"] {
+	margin-block-start: 0.5em;
+}

@@ -8,6 +8,7 @@
 namespace OpenForms\Spam;
 
 use OpenForms\Install;
+use OpenForms\Letters;
 use OpenForms\Settings;
 
 defined( 'ABSPATH' ) || exit;
@@ -23,7 +24,7 @@ class Words extends Signal {
 	/** Distinct words of a text, in any script. */
 	public static function tokens( $text ) {
 		$text  = (string) $text;
-		$text  = mb_strtolower( mb_substr( $text, 0, 20000 ) );
+		$text  = Letters::lower( mb_substr( $text, 0, 20000 ) );
 		$parts = preg_split( '/[^\p{L}\p{M}\p{N}]+/u', $text, -1, PREG_SPLIT_NO_EMPTY );
 		$out   = array();
 		foreach ( (array) $parts as $part ) {
@@ -143,10 +144,10 @@ class Words extends Signal {
 			return array();
 		}
 		if ( $p >= 0.8 ) {
-			return array( $this->reason( 'words', $p >= 0.95 ? 25 : 20, __( 'It reads like messages you marked as spam.', 'openforms' ) ) );
+			return array( $this->reason( 'words', $p >= 0.95 ? 25 : 20, __( 'It reads like entries you marked as spam.', 'openforms' ) ) );
 		}
 		if ( $p <= 0.05 ) {
-			return array( $this->reason( 'words_good', -10, __( 'It reads like messages you accepted.', 'openforms' ) ) );
+			return array( $this->reason( 'words_good', -10, __( 'It reads like entries you accepted.', 'openforms' ) ) );
 		}
 		return array();
 	}

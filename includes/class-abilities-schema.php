@@ -162,7 +162,14 @@ class Abilities_Schema {
 					'prefill'        => self::text( 'Name of a parameter of the page address that fills the field. Only for some types, never for sensitive fields.' ),
 					'required'       => self::flag(),
 					'width'          => self::choice( Schema::WIDTHS ),
-					'label_position' => self::choice( array( '', 'top', 'side', 'inside' ) ),
+					'label_position' => self::choice( array( '', 'top', 'side', 'inside', 'hidden' ) ),
+					'icon'           => self::text( 'Name of an icon of the library, such as "mail". Shown in the box or beside the label.' ),
+					'icon_position'  => self::choice( array( 'start', 'end', 'label' ) ),
+					'tooltip'        => self::text( 'A hint behind a small "?" beside the label.' ),
+					'help_position'  => self::choice( array( 'below', 'above' ) ),
+					'part_labels'    => self::map( self::text(), 'Own labels for the parts of a composed field, such as {"first":"Your first name"}.' ),
+					'part_placeholders' => self::map( self::text(), 'Placeholders for the parts of a composed field.' ),
+					'style'          => array( 'type' => 'object', 'description' => 'Design keys that differ from the form for this field only.' ),
 					'class'          => self::text( 'CSS classes.' ),
 					'sensitive'      => self::flag( 'Mask the answer in e-mails and for assistants.' ),
 					'errors'         => self::map( self::text(), 'Own error messages, by code such as "required".' ),
@@ -183,6 +190,10 @@ class Abilities_Schema {
 								'value' => self::text( 'Stored answer.' ),
 								'label' => self::text( 'What visitors read.' ),
 								'when'  => self::when( 'When the option is offered.' ),
+								'icon'        => self::text( 'Name of an icon of the library.' ),
+								'image'       => array( 'type' => 'integer', 'description' => 'Id of a picture in the media library.' ),
+								'description' => self::text( 'A small line under the label.' ),
+								'amount'      => self::text( 'Number used by calculations, such as "49.90".' ),
 							),
 							array( 'label' )
 						),
@@ -216,8 +227,24 @@ class Abilities_Schema {
 				'subject'  => self::text(),
 				'message'  => self::text( 'HTML. {all_fields} lists the answers, {field:key} one of them.' ),
 				'when'     => self::when(),
-			)
+				'preheader' => self::text( 'Words an inbox shows after the subject.' ),
+			) + self::kept_by_a_person()
 		);
+	}
+
+	/** Keys of the e-mail designer: sent back as they were read, changed by a person. */
+	private static function kept_by_a_person() {
+		$out = array();
+		foreach ( Mail_Design::options( array() ) as $key => $value ) {
+			if ( 'preheader' !== $key ) {
+				$type        = 'blocks' === $key ? 'array' : ( is_array( $value ) ? 'object' : ( is_bool( $value ) ? 'boolean' : 'string' ) );
+				$out[ $key ] = array(
+					'type'        => $type,
+					'description' => 'Set by a person in the panel. Send it back as it is.',
+				);
+			}
+		}
+		return $out;
 	}
 
 	private static function confirmation() {
@@ -229,6 +256,14 @@ class Abilities_Schema {
 				'page_id' => self::number( 'Page to go to.', 0 ),
 				'url'     => self::text( 'Address to go to.' ),
 				'when'    => self::when( 'The first confirmation whose condition is met is used; the last has none.' ),
+				// Set by a person; here so that a confirmation can be sent back as it was read.
+				'summary'  => self::flag( 'Show the answers. Set by a person.' ),
+				'buttons'  => self::items( array( 'type' => 'object' ), 'Set by a person.' ),
+				'keep'     => self::flag( 'Set by a person.' ),
+				'still'    => self::flag( 'Set by a person.' ),
+				'confetti' => self::flag( 'Set by a person.' ),
+				'delay'    => self::number( 'Set by a person.', 0, 120 ),
+				'pass'     => self::items( self::text(), 'Set by a person.' ),
 			)
 		);
 	}
@@ -240,7 +275,7 @@ class Abilities_Schema {
 				'next'           => self::text(),
 				'back'           => self::text(),
 				'progress'       => self::choice( array( 'none', 'bar', 'steps' ) ),
-				'label_position' => self::choice( array( 'top', 'side', 'inside' ) ),
+				'label_position' => self::choice( array( 'top', 'side', 'inside', 'hidden' ) ),
 				'required_mark'  => self::flag(),
 				'limit'          => self::object(
 					array(
@@ -273,7 +308,7 @@ class Abilities_Schema {
 	/** The parts of a form document that can be written. */
 	public static function document() {
 		$design = array();
-		foreach ( array_merge( array( 'preset', 'scheme', 'button_width', 'label_weight', 'font' ), Design::COLORS, Design::LENGTHS ) as $key ) {
+		foreach ( array_merge( array( 'preset' ), array_keys( Design_Tokens::types() ) ) as $key ) {
 			$design[ $key ] = array( 'type' => array( 'string', 'number' ) );
 		}
 		return array(
@@ -294,6 +329,7 @@ class Abilities_Schema {
 					array(
 						'enabled'  => self::flag(),
 						'settings' => array( 'type' => 'object' ),
+						'feeds'    => self::items( array( 'type' => 'object' ) ),
 					)
 				),
 				'By the id of an integration of list-field-types.'

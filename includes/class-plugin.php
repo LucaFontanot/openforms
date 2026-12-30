@@ -17,6 +17,10 @@ final class Plugin {
 	const MODULES = array(
 		'Install',
 		'Languages',
+		'Icons',
+		'Fonts',
+		'Design',
+		'Custom_Css',
 		'Fields',
 		'Countries',
 		'Rest_Forms',
@@ -25,8 +29,11 @@ final class Plugin {
 		'Roles',
 		'Place',
 		'Rest_Public',
+		'Start_Values',
 		'Rest_Entries',
 		'Submission',
+		'Uploads',
+		'Calculations',
 		'Entries',
 		'Mailer',
 		'Copy',
@@ -34,6 +41,10 @@ final class Plugin {
 		'Privacy',
 		'Exporter',
 		'Integrations',
+		'Services\\Library',
+		'Captcha\\Captcha',
+		'After\\After',
+		'Mail_Design',
 		'Rest_Integrations',
 		'Abilities',
 		'Spam\\Guard',
@@ -72,6 +83,6 @@ final class Plugin {
 		/**
 		 * Fires when every OpenForms module is ready.
 		 */
-		do_action( 'openforms_loaded' );
+		Hooks::action( 'openforms_loaded' );
 	}
 }

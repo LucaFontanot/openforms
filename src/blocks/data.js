@@ -2,6 +2,9 @@
 const data = window.openformsBlocks || { forms: [], manage: '' };
 
 export const forms = data.forms;
+// What can be styled in a block, and the ready looks: see Blocks::looks().
+export const tokens = data.tokens || [];
+export const presets = data.presets || [];
 export const manageUrl = data.manage;
 export const canManage = !! data.canManage;
 export const formById = ( id ) => forms.find( ( form ) => form.id === id );

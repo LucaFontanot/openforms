@@ -1,9 +1,6 @@
-// Settings that belong to services: AI assistants, and the integrations of other plugins.
-import { h, useState, useEffect, __, sprintf } from '../wp';
-import { get, put } from '../api';
-import { errorText } from '../hooks';
-import { Section, Switch, Button, Notice, toast } from '../ui';
-import { IntegrationSetting } from '../editor/integration-setting';
+// What AI assistants may do. The services have a page of their own: integrations.jsx.
+import { h, __ } from '../wp';
+import { Section, Switch, Notice } from '../ui';
 
 export function Assistants( { ai, set } ) {
 	return (
@@ -23,44 +20,3 @@ export function Assistants( { ai, set } ) {
 		</Section>
 	);
 }
-
-function Service( { integration } ) {
-	const [ stored, setStored ] = useState( null );
-	const [ edits, setEdits ] = useState( {} );
-	const [ busy, setBusy ] = useState( false );
-	const [ error, setError ] = useState( '' );
-	const path = `/integrations/${ integration.id }/settings`;
-	useEffect( () => {
-		get( path ).then( setStored, ( e ) => setError( errorText( e ) ) );
-	}, [] );
-	const save = async ( e ) => {
-		e.preventDefault();
-		setBusy( true );
-		try {
-			setStored( await put( path, { values: edits } ) );
-			setEdits( {} );
-			setError( '' );
-			toast( __( 'Settings saved', 'openforms' ) );
-		} catch ( x ) {
-			setError( errorText( x ) );
-		} finally {
-			setBusy( false );
-		}
-	};
-	const dirty = Object.keys( edits ).length > 0;
-	const edit = ( key, v ) => setEdits( ( now ) => ( { ...now, [ key ]: v } ) );
-	return (
-		<Section title={ integration.name } intro={ integration.description }>
-			<form className="of-stack" data-of-integration={ integration.id } onSubmit={ save }>
-				{ error && <Notice tone="fail">{ error }</Notice> }
-				{ ! integration.site_settings.length && <p className="of-muted">{ __( 'Nothing to set up here. Switch it on in the settings of each form.', 'openforms' ) }</p> }
-				{ stored && integration.site_settings.map( ( item ) => (
-					<IntegrationSetting key={ item.key } item={ item } value={ edits[ item.key ] !== undefined ? edits[ item.key ] : stored.values[ item.key ] } stored={ !! stored.secret_set[ item.key ] } onChange={ ( v ) => edit( item.key, v ) } onClear={ () => edit( item.key, null ) } />
-				) ) }
-				{ integration.site_settings.length > 0 && <div><Button type="submit" kind="primary" busy={ busy } disabled={ ! dirty } onClick={ save }>{ sprintf( __( 'Save “%s”', 'openforms' ), integration.name ) }</Button></div> }
-			</form>
-		</Section>
-	);
-}
-
-export const Services = ( { list } ) => list.map( ( i ) => <Service key={ i.id } integration={ i } /> );

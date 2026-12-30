@@ -1,6 +1,6 @@
 // The panel on the shared test site (tests/env/setup.sh): one form from start to finish.
 // Uses quarantine, mail and settings: not side by side with admin-data.spec.js.
-const { test, expect, path, BASE, SHOTS, name, made, open, close, quiet, go, shot, axe, keys, wp, api, field, choice, sample, create, read, button, saved, notBody, pick, more, mine } = require( './admin-helpers' );
+const { test, expect, path, BASE, SHOTS, name, made, open, close, quiet, go, shot, axe, keys, wp, api, field, choice, sample, create, read, button, saved, store, notBody, pick, more, mine } = require( './admin-helpers' );
 
 test.describe.configure( { mode: 'serial' } );
 
@@ -15,6 +15,7 @@ test( 'creates a form from a template', async () => {
 	await go( 'openforms' );
 	await axe( 'forms' );
 	const start = page.getByRole( 'button', { name: 'New form' } );
+	await expect( start.or( page.locator( '.of-templates' ) ).first() ).toBeVisible();
 	if ( await start.count() ) {
 		await start.click();
 		await axe( 'new form dialog', 'dialog' );
@@ -25,8 +26,7 @@ test( 'creates a form from a template', async () => {
 	made.push( formId );
 	await expect( page.locator( '.of-card' ).first() ).toBeVisible();
 	await page.getByLabel( 'Form name' ).fill( name );
-	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
-	await expect( page.getByRole( 'button', { name: 'Save', exact: true } ) ).toBeDisabled();
+	await store();
 	await go( 'openforms&form=' + formId );
 } );
 test( 'adds a field and reorders it with keyboard and mouse', async () => {
@@ -48,7 +48,14 @@ test( 'adds a field and reorders it with keyboard and mouse', async () => {
 	await page.keyboard.press( 'Alt+ArrowUp' );
 	await expect.poll( async () => ( await keys() ).at( -3 ) ).toBe( 'Company' );
 
-	// Mouse: drag the field to the top.
+	// Mouse: drag the field to the top. The grip follows a moment after the list, once the form is
+	// drawn again: wait until it rests, as a person does.
+	let rest = -1;
+	await expect.poll( async () => {
+		const was = rest;
+		rest = ( await page.locator( '.of-card.is-on .of-card__grip' ).boundingBox() ).y;
+		return rest === was;
+	}, { intervals: [ 250 ] } ).toBe( true );
 	const from = await page.locator( '.of-card.is-on .of-card__grip' ).boundingBox();
 	const to = await page.locator( '.of-card' ).first().boundingBox();
 	await page.mouse.move( from.x + from.width / 2, from.y + from.height / 2 );
@@ -74,8 +81,7 @@ test( 'adds a field and reorders it with keyboard and mouse', async () => {
 	await page.locator( '.of-card__pick' ).first().click();
 	await axe( 'editor, build' );
 	await shot( 'editor-build' );
-	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
-	await expect( page.getByRole( 'button', { name: 'Save', exact: true } ) ).toBeDisabled();
+	await store();
 } );
 test( 'adds a rule and tries it', async () => {
 	await go( 'openforms&form=' + formId, '#logic' );
@@ -101,12 +107,7 @@ test( 'adds a rule and tries it', async () => {
 } );
 test( 'edits messages and shows an example', async () => {
 	await go( 'openforms&form=' + formId, '#messages' );
-	const first = page.locator( '.of-message' ).first();
-	if ( ! ( await first.getAttribute( 'open' ) !== null ) ) {
-		await first.locator( 'summary' ).first().click();
-	}
-	await first.getByRole( 'button', { name: 'See an example' } ).click();
-	const frame = first.locator( 'iframe' );
+	const frame = page.locator( '.of-mailpreview iframe' );
 	await expect( frame ).toHaveAttribute( 'sandbox', '' );
 	await axe( 'editor, messages' );
 	await shot( 'editor-messages' );
@@ -121,14 +122,13 @@ test( 'translates the form', async () => {
 	await expect( count ).toContainText( /^1 of/ );
 	await axe( 'editor, languages' );
 	await shot( 'editor-languages' );
-	await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
-	await expect( page.getByRole( 'button', { name: 'Save', exact: true } ) ).toBeDisabled();
+	await store();
 	const saved = await api( `/forms/${ formId }` );
 	expect( saved.doc.translations.it_IT[ 'settings.submit' ] ).toBe( 'Invia' );
 } );
 test( 'changes the look and the settings, previews and publishes', async () => {
 	await go( 'openforms&form=' + formId, '#look' );
-	await page.getByRole( 'radio', { name: /Soft/ } ).check();
+	await page.getByRole( 'radio', { name: 'Soft', exact: true } ).check();
 	await axe( 'editor, look' );
 	await shot( 'editor-look' );
 	await page.getByRole( 'tab', { name: 'Settings' } ).click();
@@ -137,7 +137,14 @@ test( 'changes the look and the settings, previews and publishes', async () => {
 	await page.getByRole( 'tab', { name: 'Build' } ).click();
 	await page.getByRole( 'button', { name: 'Preview' } ).click();
 	await expect( page.locator( 'dialog iframe' ) ).toBeVisible();
-	await page.getByRole( 'radio', { name: 'Phone' } ).check();
+	const preview = page.getByRole( 'dialog', { name: 'Preview' } );
+	await preview.getByRole( 'radio', { name: 'Phone' } ).check();
+	// The page behind cannot be reached.
+	expect( await page.evaluate( () => {
+		const behind = document.querySelector( '.of-build input[type="radio"]' );
+		behind.focus();
+		return document.activeElement === behind;
+	} ) ).toBe( false );
 	await axe( 'preview dialog', '.of-preview__bar' );
 	await shot( 'preview' );
 	await page.keyboard.press( 'Escape' );
@@ -148,7 +155,9 @@ test( 'changes the look and the settings, previews and publishes', async () => {
 	// 23: after the first publish, how to put it on a page.
 	const insert = page.getByRole( 'dialog', { name: 'Published: what to do next' } );
 	await expect( insert ).toContainText( `[openforms id="${ formId }"]` );
-	await expect( insert ).toContainText( 'On a page you already have' );
+	// The shortest way first, and it is the main button.
+	await expect( insert.getByRole( 'heading', { name: /^On a / } ) ).toHaveText( [ 'On a new page', 'On a page you already have' ] );
+	await expect( insert.getByRole( 'button', { name: 'Create a draft page with this form' } ) ).toHaveClass( /of-btn--primary/ );
 	await axe( 'insert dialog', 'dialog' );
 	await shot( 'insert' );
 	await insert.getByRole( 'button', { name: 'Create a draft page with this form' } ).click();
@@ -276,12 +285,12 @@ test( '31: the look is applied live to the real form', async () => {
 	await go( 'openforms&form=' + formId, '#look' );
 	const form = page.frameLocator( '.of-live iframe' ).locator( '.opf' ).first();
 	await expect( form ).toBeVisible();
-	await page.getByRole( 'radio', { name: /High contrast/ } ).check();
+	await page.getByRole( 'radio', { name: 'High contrast', exact: true } ).check();
 	await expect( form ).toHaveClass( /opf-p-contrast/ );
-	await page.getByRole( 'radio', { name: /Clean/ } ).check();
+	await page.getByRole( 'radio', { name: 'Clean', exact: true } ).check();
 	await expect( form ).toHaveClass( /opf-p-clean/ );
 	await expect( form ).not.toHaveClass( /opf-p-contrast/ );
-	await axe( 'look, live', '.of-look > div:first-child' );
+	await axe( 'look, live', '.of-designer' );
 	await shot( 'editor-look-live' );
 	await button( 'Undo' ).click();
 } );

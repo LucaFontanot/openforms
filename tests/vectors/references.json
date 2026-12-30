@@ -1,0 +1,1351 @@
+{
+	"doc": {
+		"schema": 1,
+		"title": "Every place that names a field",
+		"language": "en_US",
+		"languages": [
+			"en_US",
+			"it_IT"
+		],
+		"fields": [
+			{
+				"id": "f000001",
+				"key": "zz_target",
+				"type": "radio",
+				"label": "Target",
+				"help": "",
+				"placeholder": "",
+				"default": "zz_choice",
+				"required": false,
+				"width": "full",
+				"label_position": "",
+				"class": "",
+				"sensitive": false,
+				"errors": [],
+				"logic": [],
+				"options": [
+					{
+						"value": "zz_choice",
+						"label": "Choice",
+						"when": null
+					},
+					{
+						"value": "b",
+						"label": "B",
+						"when": null
+					}
+				],
+				"prefill": "",
+				"icon": "",
+				"icon_position": "start",
+				"tooltip": "",
+				"help_position": "below",
+				"part_labels": [],
+				"part_placeholders": [],
+				"style": [],
+				"choices_from": "",
+				"source_list": "",
+				"source_type": "page",
+				"source_taxonomy": "category",
+				"source_role": "",
+				"source_order": "name",
+				"source_value": "name",
+				"other": false,
+				"other_label": "",
+				"shuffle": false,
+				"display": "list",
+				"layout": "1",
+				"check_mark": "start",
+				"image_ratio": "4-3"
+			},
+			{
+				"id": "f000002",
+				"key": "plain",
+				"type": "text",
+				"label": "Plain",
+				"help": "",
+				"placeholder": "",
+				"default": "",
+				"required": false,
+				"width": "full",
+				"label_position": "",
+				"class": "",
+				"sensitive": false,
+				"errors": [],
+				"logic": [
+					{
+						"action": "show",
+						"when": {
+							"match": "all",
+							"rules": [
+								{
+									"field": "zz_target",
+									"part": "",
+									"op": "is",
+									"value": "zz_choice"
+								},
+								{
+									"match": "any",
+									"rules": [
+										{
+											"field": "zz_target",
+											"part": "",
+											"op": "in",
+											"value": [
+												"zz_choice",
+												"b"
+											]
+										}
+									]
+								}
+							]
+						},
+						"value": ""
+					}
+				],
+				"options": [],
+				"prefill": "",
+				"icon": "",
+				"icon_position": "start",
+				"tooltip": "",
+				"help_position": "below",
+				"part_labels": [],
+				"part_placeholders": [],
+				"style": [],
+				"text_kind": "",
+				"code_country": "",
+				"pattern": "",
+				"transform": "",
+				"minlength": 0,
+				"maxlength": 0,
+				"unique": false,
+				"refuse_cards": false,
+				"suggestions": "",
+				"before_text": "",
+				"after_text": "",
+				"autocomplete": ""
+			},
+			{
+				"id": "f000003",
+				"key": "pick",
+				"type": "select",
+				"label": "Pick",
+				"help": "",
+				"placeholder": "",
+				"default": "",
+				"required": false,
+				"width": "full",
+				"label_position": "",
+				"class": "",
+				"sensitive": false,
+				"errors": [],
+				"logic": [],
+				"options": [
+					{
+						"value": "one",
+						"label": "One",
+						"when": {
+							"match": "all",
+							"rules": [
+								{
+									"field": "zz_target",
+									"part": "",
+									"op": "is",
+									"value": "zz_choice"
+								},
+								{
+									"match": "any",
+									"rules": [
+										{
+											"field": "zz_target",
+											"part": "",
+											"op": "in",
+											"value": [
+												"zz_choice",
+												"b"
+											]
+										}
+									]
+								}
+							]
+						}
+					}
+				],
+				"prefill": "",
+				"icon": "",
+				"icon_position": "start",
+				"tooltip": "",
+				"help_position": "below",
+				"part_labels": [],
+				"part_placeholders": [],
+				"style": [],
+				"choices_from": "",
+				"source_list": "",
+				"source_type": "page",
+				"source_taxonomy": "category",
+				"source_role": "",
+				"source_order": "name",
+				"source_value": "name",
+				"other": false,
+				"other_label": "",
+				"searchable": false
+			},
+			{
+				"id": "f000004",
+				"key": "total",
+				"type": "calculation",
+				"label": "Total",
+				"help": "",
+				"placeholder": "",
+				"default": "",
+				"required": false,
+				"width": "full",
+				"label_position": "",
+				"class": "",
+				"sensitive": false,
+				"errors": [],
+				"logic": [],
+				"options": [],
+				"prefill": "",
+				"icon": "",
+				"icon_position": "start",
+				"tooltip": "",
+				"help_position": "below",
+				"part_labels": [],
+				"part_placeholders": [],
+				"style": [],
+				"formula": "{zz_target} + { zz_target } * 2",
+				"hide": false,
+				"total": false,
+				"format": "number",
+				"currency": "EUR",
+				"decimals": 2,
+				"prefix": "",
+				"suffix": "",
+				"total_look": "plain"
+			},
+			{
+				"id": "f000005",
+				"key": "amount",
+				"type": "quantity",
+				"label": "Amount",
+				"help": "",
+				"placeholder": "",
+				"default": "",
+				"required": false,
+				"width": "full",
+				"label_position": "",
+				"class": "",
+				"sensitive": false,
+				"errors": [],
+				"logic": [],
+				"options": [],
+				"prefill": "",
+				"icon": "",
+				"icon_position": "start",
+				"tooltip": "",
+				"help_position": "below",
+				"part_labels": [],
+				"part_placeholders": [],
+				"style": [],
+				"product_field": "zz_target",
+				"min": "0",
+				"max": "",
+				"step": "1"
+			},
+			{
+				"id": "f000006",
+				"key": "home",
+				"type": "address",
+				"label": "Home",
+				"help": "",
+				"placeholder": "",
+				"default": "",
+				"required": false,
+				"width": "full",
+				"label_position": "",
+				"class": "",
+				"sensitive": false,
+				"errors": [],
+				"logic": [],
+				"options": [],
+				"prefill": "",
+				"icon": "",
+				"icon_position": "start",
+				"tooltip": "",
+				"help_position": "below",
+				"part_labels": [],
+				"part_placeholders": [],
+				"style": [],
+				"country_mode": "field",
+				"country_field": "zz_target",
+				"country": "",
+				"countries": [],
+				"ask_line1": "auto",
+				"ask_line2": "optional",
+				"ask_city": "auto",
+				"ask_state": "auto",
+				"ask_postcode": "auto",
+				"sub_labels": "above",
+				"part_layout": "row"
+			},
+			{
+				"id": "f000007",
+				"key": "state",
+				"type": "state",
+				"label": "State",
+				"help": "",
+				"placeholder": "",
+				"default": "",
+				"required": false,
+				"width": "full",
+				"label_position": "",
+				"class": "",
+				"sensitive": false,
+				"errors": [],
+				"logic": [],
+				"options": [],
+				"prefill": "",
+				"icon": "",
+				"icon_position": "start",
+				"tooltip": "",
+				"help_position": "below",
+				"part_labels": [],
+				"part_placeholders": [],
+				"style": [],
+				"country_field": "zz_target",
+				"country": ""
+			},
+			{
+				"id": "f000008",
+				"key": "zip",
+				"type": "postcode",
+				"label": "Zip",
+				"help": "",
+				"placeholder": "",
+				"default": "",
+				"required": false,
+				"width": "full",
+				"label_position": "",
+				"class": "",
+				"sensitive": false,
+				"errors": [],
+				"logic": [],
+				"options": [],
+				"prefill": "",
+				"icon": "",
+				"icon_position": "start",
+				"tooltip": "",
+				"help_position": "below",
+				"part_labels": [],
+				"part_placeholders": [],
+				"style": [],
+				"country_field": "zz_target",
+				"country": ""
+			}
+		],
+		"settings": {
+			"submit": "Send",
+			"next": "Next",
+			"back": "Back",
+			"progress": "none",
+			"label_position": "top",
+			"required_mark": true,
+			"limit": {
+				"entries": 0,
+				"from": "",
+				"until": "",
+				"message": "Closed"
+			},
+			"copy": {
+				"mode": "always",
+				"delivery": "text",
+				"email_field": "zz_target",
+				"fields": [
+					"zz_target",
+					"plain"
+				],
+				"days": 7
+			},
+			"privacy": {
+				"retention_days": 0,
+				"store_ip": false
+			},
+			"spam": {
+				"enabled": true
+			},
+			"css": {
+				"code": ""
+			},
+			"captcha": {
+				"provider": "site",
+				"theme": "auto",
+				"size": "normal",
+				"position": "right",
+				"align": "start",
+				"language": "",
+				"load": "site",
+				"score": 0.5,
+				"consent": "I agree",
+				"akismet": "site"
+			},
+			"download": {
+				"enabled": true,
+				"when": {
+					"match": "all",
+					"rules": [
+						{
+							"field": "zz_target",
+							"part": "",
+							"op": "is",
+							"value": "zz_choice"
+						},
+						{
+							"match": "any",
+							"rules": [
+								{
+									"field": "zz_target",
+									"part": "",
+									"op": "in",
+									"value": [
+										"zz_choice",
+										"b"
+									]
+								}
+							]
+						}
+					]
+				},
+				"files": [
+					{
+						"id": "db33e9a",
+						"kind": "link",
+						"name": "N {field:zz_target}",
+						"file": "",
+						"size": 0,
+						"ref": "",
+						"url": "https://example.test/a.pdf",
+						"when": {
+							"match": "all",
+							"rules": [
+								{
+									"field": "zz_target",
+									"part": "",
+									"op": "is",
+									"value": "zz_choice"
+								},
+								{
+									"match": "any",
+									"rules": [
+										{
+											"field": "zz_target",
+											"part": "",
+											"op": "in",
+											"value": [
+												"zz_choice",
+												"b"
+											]
+										}
+									]
+								}
+							]
+						}
+					}
+				],
+				"on_screen": true,
+				"by_mail": true,
+				"email_field": "zz_target",
+				"wait": "none",
+				"days": 7,
+				"limit": 0,
+				"title": "T {field:zz_target}",
+				"button": "",
+				"subject": "S {field:zz_target}",
+				"mail_message": "<p>M {field:zz_target}</p>",
+				"wait_message": "<p>W {field:zz_target}</p>"
+			},
+			"pdf": {
+				"enabled": true,
+				"when": {
+					"match": "all",
+					"rules": [
+						{
+							"field": "zz_target",
+							"part": "",
+							"op": "is",
+							"value": "zz_choice"
+						},
+						{
+							"match": "any",
+							"rules": [
+								{
+									"field": "zz_target",
+									"part": "",
+									"op": "in",
+									"value": [
+										"zz_choice",
+										"b"
+									]
+								}
+							]
+						}
+					]
+				},
+				"template": "summary",
+				"paper": "A4",
+				"landscape": false,
+				"margin": 18,
+				"color": "",
+				"font": "sans",
+				"logo": 0,
+				"title": "T {field:zz_target}",
+				"header": "H {field:zz_target}",
+				"footer": "F {field:zz_target}",
+				"numbers": true,
+				"name": "N {field:zz_target}",
+				"attach": [],
+				"on_screen": true,
+				"wait": "none",
+				"days": 30,
+				"blocks": [
+					{
+						"id": "pbe70f6",
+						"type": "text",
+						"text": "T {field:zz_target}",
+						"html": "<p>{field:zz_target}</p>",
+						"align": "start",
+						"size": "medium",
+						"field": "zz_target",
+						"keys": [
+							"zz_target"
+						],
+						"image": 0
+					}
+				]
+			},
+			"calendar": {
+				"enabled": true,
+				"when": {
+					"match": "all",
+					"rules": [
+						{
+							"field": "zz_target",
+							"part": "",
+							"op": "is",
+							"value": "zz_choice"
+						},
+						{
+							"match": "any",
+							"rules": [
+								{
+									"field": "zz_target",
+									"part": "",
+									"op": "in",
+									"value": [
+										"zz_choice",
+										"b"
+									]
+								}
+							]
+						}
+					]
+				},
+				"source": "field",
+				"date_field": "zz_target",
+				"time_field": "zz_target",
+				"date": "",
+				"minutes": 60,
+				"title": "T {field:zz_target}",
+				"place": "P {field:zz_target}",
+				"details": "D {field:zz_target}",
+				"web": true
+			},
+			"account": {
+				"enabled": true,
+				"when": {
+					"match": "all",
+					"rules": [
+						{
+							"field": "zz_target",
+							"part": "",
+							"op": "is",
+							"value": "zz_choice"
+						},
+						{
+							"match": "any",
+							"rules": [
+								{
+									"field": "zz_target",
+									"part": "",
+									"op": "in",
+									"value": [
+										"zz_choice",
+										"b"
+									]
+								}
+							]
+						}
+					]
+				},
+				"mode": "register",
+				"role": "subscriber",
+				"email_field": "zz_target",
+				"username_field": "zz_target",
+				"password_field": "zz_target",
+				"typed_password": false,
+				"map": [
+					{
+						"field": "zz_target",
+						"to": "first_name"
+					}
+				],
+				"approve": false,
+				"login": false,
+				"tell": false,
+				"subject": "S {field:zz_target}",
+				"mail_message": "<p>M {field:zz_target}</p>"
+			},
+			"post": {
+				"enabled": true,
+				"when": {
+					"match": "all",
+					"rules": [
+						{
+							"field": "zz_target",
+							"part": "",
+							"op": "is",
+							"value": "zz_choice"
+						},
+						{
+							"match": "any",
+							"rules": [
+								{
+									"field": "zz_target",
+									"part": "",
+									"op": "in",
+									"value": [
+										"zz_choice",
+										"b"
+									]
+								}
+							]
+						}
+					]
+				},
+				"type": "post",
+				"status": "pending",
+				"author": 0,
+				"title": "T {field:zz_target}",
+				"content_html": "<p>C {field:zz_target}</p>",
+				"excerpt": "E {field:zz_target}",
+				"image_field": "zz_target",
+				"terms": [
+					{
+						"taxonomy": "category",
+						"field": "zz_target",
+						"create": false
+					}
+				],
+				"meta": [
+					{
+						"field": "zz_target",
+						"to": "color"
+					}
+				],
+				"approve": false
+			},
+			"approval": {
+				"enabled": true,
+				"when": {
+					"match": "all",
+					"rules": [
+						{
+							"field": "zz_target",
+							"part": "",
+							"op": "is",
+							"value": "zz_choice"
+						},
+						{
+							"match": "any",
+							"rules": [
+								{
+									"field": "zz_target",
+									"part": "",
+									"op": "in",
+									"value": [
+										"zz_choice",
+										"b"
+									]
+								}
+							]
+						}
+					]
+				},
+				"email_field": "zz_target",
+				"mail_yes": true,
+				"yes_subject": "Y {field:zz_target}",
+				"yes_message": "<p>Y {field:zz_target}</p>",
+				"mail_no": false,
+				"no_subject": "N {field:zz_target}",
+				"no_message": "<p>N {field:zz_target}</p>"
+			},
+			"front": {
+				"enabled": true,
+				"when": {
+					"match": "all",
+					"rules": [
+						{
+							"field": "zz_target",
+							"part": "",
+							"op": "is",
+							"value": "zz_choice"
+						},
+						{
+							"match": "any",
+							"rules": [
+								{
+									"field": "zz_target",
+									"part": "",
+									"op": "in",
+									"value": [
+										"zz_choice",
+										"b"
+									]
+								}
+							]
+						}
+					]
+				},
+				"public": false,
+				"own": true,
+				"fields": [
+					"zz_target"
+				],
+				"layout": "table",
+				"per_page": 10,
+				"search": true,
+				"date": true,
+				"edit": false,
+				"edit_fields": [
+					"zz_target"
+				],
+				"withdraw": false,
+				"empty": "Nothing"
+			},
+			"mail": {
+				"theme": "",
+				"accent": "",
+				"background": "",
+				"card": "",
+				"text": "",
+				"font": "",
+				"button": "",
+				"width": 0,
+				"logo": 0,
+				"logo_width": 0,
+				"footer": "",
+				"address": "",
+				"form_colors": false
+			},
+			"optin": {
+				"enabled": true,
+				"field": "zz_target",
+				"days": 7,
+				"hold": true,
+				"subject": "Confirm",
+				"message": "<p>Confirm</p>",
+				"button": "Yes",
+				"done_message": "<p>Done {field:zz_target}</p>"
+			}
+		},
+		"notifications": [
+			{
+				"id": "n000001",
+				"name": "Blocks",
+				"enabled": true,
+				"to": [
+					"team@example.test",
+					"{field:zz_target}"
+				],
+				"routes": [
+					{
+						"to": "{field:zz_target}",
+						"when": {
+							"match": "all",
+							"rules": [
+								{
+									"field": "zz_target",
+									"part": "",
+									"op": "is",
+									"value": "zz_choice"
+								},
+								{
+									"match": "any",
+									"rules": [
+										{
+											"field": "zz_target",
+											"part": "",
+											"op": "in",
+											"value": [
+												"zz_choice",
+												"b"
+											]
+										}
+									]
+								}
+							]
+						}
+					}
+				],
+				"cc": [
+					"{field:zz_target}"
+				],
+				"bcc": [
+					"{field:zz_target}"
+				],
+				"reply_to": "zz_target",
+				"subject": "S {field:zz_target}",
+				"message": "",
+				"when": {
+					"match": "all",
+					"rules": [
+						{
+							"field": "zz_target",
+							"part": "",
+							"op": "is",
+							"value": "zz_choice"
+						},
+						{
+							"match": "any",
+							"rules": [
+								{
+									"field": "zz_target",
+									"part": "",
+									"op": "in",
+									"value": [
+										"zz_choice",
+										"b"
+									]
+								}
+							]
+						}
+					]
+				},
+				"preheader": "P {field:zz_target}",
+				"format": "blocks",
+				"blocks": [
+					{
+						"id": "ba249ab",
+						"type": "heading",
+						"text": "A {field:zz_target}",
+						"level": 1,
+						"align": "start",
+						"color": ""
+					},
+					{
+						"id": "b7eba7a",
+						"type": "text",
+						"html": "<p>B {field:zz_target}</p>",
+						"align": "start",
+						"size": "normal"
+					},
+					{
+						"id": "bf66b9e",
+						"type": "answers",
+						"layout": "table",
+						"fields": [
+							"zz_target",
+							"plain"
+						],
+						"empty": false
+					},
+					{
+						"id": "bf4c2df",
+						"type": "button",
+						"label": "C {field:zz_target}",
+						"url": "https://example.test/?a={field:zz_target}",
+						"align": "start",
+						"wide": false,
+						"style": "filled",
+						"color": ""
+					},
+					{
+						"id": "b23df13",
+						"type": "image",
+						"image": 0,
+						"alt": "D {field:zz_target}",
+						"url": "https://example.test/?b={field:zz_target}",
+						"width": 100,
+						"align": "start"
+					},
+					{
+						"id": "bb98e69",
+						"type": "divider",
+						"style": "solid",
+						"color": ""
+					},
+					{
+						"id": "bd4194e",
+						"type": "spacer",
+						"height": 24
+					},
+					{
+						"id": "bdc3fa8",
+						"type": "signature",
+						"image": 0,
+						"name": "E {field:zz_target}",
+						"role": "F {field:zz_target}",
+						"details": "G {field:zz_target}"
+					},
+					{
+						"id": "bc70993",
+						"type": "social",
+						"align": "start"
+					},
+					{
+						"id": "ba9424d",
+						"type": "columns",
+						"split": "equal",
+						"columns": [
+							[
+								{
+									"id": "bd983a6",
+									"type": "answers",
+									"layout": "table",
+									"fields": [
+										"zz_target"
+									],
+									"empty": false
+								}
+							],
+							[
+								{
+									"id": "bafd845",
+									"type": "text",
+									"html": "<p>H {field:zz_target}</p>",
+									"align": "start",
+									"size": "normal"
+								}
+							]
+						]
+					}
+				],
+				"look": {
+					"theme": "",
+					"accent": "",
+					"background": "",
+					"card": "",
+					"text": "",
+					"font": "",
+					"button": "",
+					"width": 0,
+					"logo": 0,
+					"logo_width": 0
+				},
+				"from_name": "",
+				"from_email": "",
+				"priority": "normal",
+				"language": "form",
+				"event": "sent",
+				"confirmed": false,
+				"attach": {
+					"uploads": false,
+					"csv": false,
+					"files": []
+				},
+				"delay": {
+					"mode": "date",
+					"amount": 1,
+					"unit": "minutes",
+					"field": "zz_target",
+					"side": "before",
+					"time": "09:00"
+				}
+			},
+			{
+				"id": "n000002",
+				"name": "Words",
+				"enabled": true,
+				"to": [
+					"team@example.test"
+				],
+				"routes": [],
+				"cc": [],
+				"bcc": [],
+				"reply_to": "",
+				"subject": "Plain",
+				"message": "<p>M {field:zz_target} {field:zz_target_two}</p>",
+				"when": null,
+				"preheader": "",
+				"format": "text",
+				"blocks": [],
+				"look": {
+					"theme": "",
+					"accent": "",
+					"background": "",
+					"card": "",
+					"text": "",
+					"font": "",
+					"button": "",
+					"width": 0,
+					"logo": 0,
+					"logo_width": 0
+				},
+				"from_name": "",
+				"from_email": "",
+				"priority": "normal",
+				"language": "form",
+				"event": "sent",
+				"confirmed": false,
+				"attach": {
+					"uploads": false,
+					"csv": false,
+					"files": []
+				},
+				"delay": {
+					"mode": "now",
+					"amount": 1,
+					"unit": "minutes",
+					"field": "",
+					"side": "before",
+					"time": "09:00"
+				}
+			}
+		],
+		"confirmations": [
+			{
+				"id": "c000001",
+				"type": "url",
+				"message": "<p>M {field:zz_target}</p>",
+				"page_id": 0,
+				"url": "https://example.test/?c={field:zz_target}",
+				"when": {
+					"match": "all",
+					"rules": [
+						{
+							"field": "zz_target",
+							"part": "",
+							"op": "is",
+							"value": "zz_choice"
+						},
+						{
+							"match": "any",
+							"rules": [
+								{
+									"field": "zz_target",
+									"part": "",
+									"op": "in",
+									"value": [
+										"zz_choice",
+										"b"
+									]
+								}
+							]
+						}
+					]
+				},
+				"summary": false,
+				"buttons": [
+					{
+						"id": "b3f3dd4",
+						"type": "link",
+						"label": "More",
+						"url": "https://example.test/?d={field:zz_target}"
+					}
+				],
+				"keep": false,
+				"still": false,
+				"confetti": false,
+				"delay": 2,
+				"pass": [
+					"zz_target"
+				]
+			},
+			{
+				"id": "c000002",
+				"type": "message",
+				"message": "<p>Thanks</p>",
+				"page_id": 0,
+				"url": "",
+				"when": null,
+				"summary": false,
+				"buttons": [],
+				"keep": false,
+				"still": false,
+				"confetti": false,
+				"delay": 0,
+				"pass": []
+			}
+		],
+		"design": [],
+		"translations": {
+			"it_IT": {
+				"field.zz_target.label": "Bersaglio",
+				"field.zz_target.option.zz_choice": "Scelta",
+				"notification.n000001.subject": "O {field:zz_target}",
+				"settings.download.title": "U {field:zz_target}"
+			}
+		},
+		"integrations": {
+			"mailchimp": {
+				"enabled": true,
+				"settings": [],
+				"feeds": [
+					{
+						"id": "s000001",
+						"name": "News",
+						"enabled": true,
+						"action": "subscribe",
+						"when": {
+							"match": "all",
+							"rules": [
+								{
+									"field": "zz_target",
+									"part": "",
+									"op": "is",
+									"value": "zz_choice"
+								},
+								{
+									"match": "any",
+									"rules": [
+										{
+											"field": "zz_target",
+											"part": "",
+											"op": "in",
+											"value": [
+												"zz_choice",
+												"b"
+											]
+										}
+									]
+								}
+							]
+						},
+						"consent": "zz_target",
+						"sensitive": false,
+						"order": 10,
+						"values": {
+							"list": "",
+							"email": "{field:zz_target}",
+							"double": true,
+							"tags": "",
+							"groups": [],
+							"update": true
+						},
+						"custom": [
+							{
+								"name": "FNAME",
+								"value": "{field:zz_target}"
+							}
+						]
+					}
+				]
+			},
+			"other-plugin": {
+				"enabled": true,
+				"settings": {
+					"note": "N {field:zz_target}",
+					"fields": [
+						"zz_theirs"
+					]
+				}
+			}
+		},
+		"translation_sources": {
+			"it_IT": {
+				"field.zz_target.label": "c41a31890959",
+				"field.zz_target.option.zz_choice": "458b9dcc0921",
+				"notification.n000001.subject": "1a7f99150157",
+				"settings.download.title": "acbe6c694dc7"
+			}
+		}
+	},
+	"field_settings": [
+		"after_text",
+		"allowed_domains",
+		"alt",
+		"amount",
+		"ask_city",
+		"ask_line1",
+		"ask_line2",
+		"ask_postcode",
+		"ask_state",
+		"attach",
+		"auto_grow",
+		"autocomplete",
+		"before_text",
+		"block_free",
+		"blocked_dates",
+		"blocked_days",
+		"blocked_domains",
+		"bubble",
+		"button_look",
+		"camera",
+		"caption",
+		"check_mark",
+		"choices_from",
+		"class",
+		"code_country",
+		"confirm",
+		"content",
+		"countries",
+		"country",
+		"country_field",
+		"country_mode",
+		"currency",
+		"currency_look",
+		"currency_side",
+		"date_look",
+		"decimals",
+		"default",
+		"detect_country",
+		"display",
+		"drop_text",
+		"errors",
+		"extensions",
+		"format",
+		"formula",
+		"from_user",
+		"half",
+		"help",
+		"help_position",
+		"hide",
+		"high_label",
+		"icon",
+		"icon_position",
+		"id",
+		"image",
+		"image_ratio",
+		"image_width",
+		"key",
+		"kinds",
+		"label",
+		"label_position",
+		"layout",
+		"level",
+		"line_color",
+		"line_style",
+		"line_width",
+		"link_url",
+		"logic",
+		"low_label",
+		"map_address",
+		"map_height",
+		"map_point",
+		"map_source",
+		"mask",
+		"matrix_rows",
+		"max",
+		"max_choices",
+		"max_days",
+		"max_files",
+		"max_side",
+		"max_size",
+		"max_words",
+		"maxlength",
+		"media",
+		"min",
+		"min_choices",
+		"min_days",
+		"min_files",
+		"min_words",
+		"minlength",
+		"must_have",
+		"name_format",
+		"name_order",
+		"name_required",
+		"new_tab",
+		"no_label",
+		"none",
+		"none_label",
+		"off_text",
+		"on_text",
+		"one_of",
+		"only_swatches",
+		"options",
+		"other",
+		"other_label",
+		"pad_height",
+		"padding",
+		"param",
+		"part_labels",
+		"part_layout",
+		"part_placeholders",
+		"pattern",
+		"pen_color",
+		"phone_look",
+		"placeholder",
+		"point_names",
+		"points",
+		"prefill",
+		"prefix",
+		"price",
+		"privacy_url",
+		"product_field",
+		"ratio",
+		"refuse_cards",
+		"required",
+		"rounded",
+		"row_answer",
+		"rows",
+		"searchable",
+		"select_all",
+		"sensitive",
+		"show_button",
+		"show_ends",
+		"show_middle",
+		"show_prefix",
+		"show_suffix",
+		"shuffle",
+		"sign_with",
+		"sold",
+		"source",
+		"source_list",
+		"source_order",
+		"source_role",
+		"source_taxonomy",
+		"source_type",
+		"source_value",
+		"space_height",
+		"start_at",
+		"step",
+		"step_by",
+		"stepper",
+		"strength",
+		"striped",
+		"style",
+		"sub_labels",
+		"suffix",
+		"suggest_domain",
+		"suggestions",
+		"swatches",
+		"symbol",
+		"symbol_color",
+		"symbol_icon",
+		"symbol_size",
+		"terms_url",
+		"text_align",
+		"text_kind",
+		"thousands",
+		"time_look",
+		"time_max",
+		"time_min",
+		"time_step",
+		"titles",
+		"tone",
+		"tones",
+		"toolbar",
+		"tooltip",
+		"total",
+		"total_look",
+		"transform",
+		"type",
+		"unique",
+		"video_url",
+		"wide_only",
+		"width",
+		"with_time",
+		"yes_label",
+		"zoom"
+	]
+}

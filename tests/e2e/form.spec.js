@@ -6,6 +6,7 @@ const { execFileSync } = require( 'node:child_process' );
 const { readFileSync } = require( 'node:fs' );
 const { join } = require( 'node:path' );
 const { gzipSync } = require( 'node:zlib' );
+const { signIn } = require( './admin-helpers' );
 const AXE = require.resolve( 'axe-core/axe.min.js' );
 
 const env = join( __dirname, '..', 'env' );
@@ -97,6 +98,10 @@ $ids = array(
 	'contact' => $make( $contact ),
 	'rich'    => $make( $rich ),
 	'rtl'     => $make( $rtl ),
+	'dressed' => $make( array( 'title' => 'E2E dressed', 'design' => array( 'preset' => 'material', 'choice_variant' => 'cards' ), 'fields' => array_merge( $contact['fields'], array(
+		$f( 'text', 'job', 'Your job', array( 'icon' => 'briefcase', 'tooltip' => 'What you do all day' ) ),
+		$f( 'radio', 'size', 'Size', array( 'options' => $opt( array( 's' => 'Small', 'l' => 'Large' ) ) ) ),
+	) ) ) + $contact ),
 	'closed'  => $make( array( 'title' => 'E2E closed', 'fields' => array( $f( 'text', 'a', 'A' ) ), 'settings' => array( 'limit' => array( 'until' => '2001-01-01', 'message' => 'Registrations are <strong>over</strong>.' ) ) ) ),
 	'draft'   => $make( $contact, false ),
 );
@@ -119,6 +124,7 @@ $pages = array(
 		. $block( 'submit', array( 'formId' => $c ) ) ),
 	'rich'    => $page( 'opf-e2e-rich', $block( 'form', array( 'formId' => $ids['rich'] ) ) ),
 	'rtl'     => $page( 'opf-e2e-rtl', $block( 'form', array( 'formId' => $ids['rtl'] ) ) ),
+	'dressed' => $page( 'opf-e2e-dressed', $block( 'form', array( 'formId' => $ids['dressed'] ) ) ),
 	'closed'  => $page( 'opf-e2e-closed', $block( 'form', array( 'formId' => $ids['closed'] ) ) . $block( 'form', array( 'formId' => $ids['draft'] ) ) ),
 );
 echo wp_json_encode( array( 'forms' => $ids, 'pages' => $pages ) );
@@ -322,7 +328,7 @@ test( 'pages: conditions, checks page by page, focus and progress', async ( { pa
 	const order = await address.locator( '[data-opf-part]:visible' ).evaluateAll( ( all ) => all.map( ( el ) => el.dataset.opfPart ) );
 	expect( order.indexOf( 'postcode' ) ).toBeLessThan( order.indexOf( 'city' ) );
 	await next.click();
-	await expect( address.locator( '.opf-error' ) ).toBeVisible();
+	await expect( part( 'line1' ).locator( '.opf-error' ) ).toBeVisible();
 	await part( 'line1' ).locator( 'input' ).fill( 'Via Roma 1' );
 	await part( 'postcode' ).locator( 'input' ).fill( '34121' );
 	await part( 'state' ).locator( 'select' ).selectOption( 'TS' );
@@ -475,11 +481,7 @@ test( 'a closed form says so, a draft shows nothing to visitors', async ( { page
 } );
 
 test( 'preview: the working copy sends nothing and asks for no token', async ( { page } ) => {
-	await page.goto( '/wp-login.php' );
-	await page.getByLabel( 'Username or Email Address' ).fill( 'admin' );
-	await page.locator( '#user_pass' ).fill( 'admin' );
-	await page.getByRole( 'button', { name: 'Log In' } ).click();
-	await page.waitForURL( '**/wp-admin/**' );
+	await signIn( page, 'admin', 'admin' );
 	const nonce = await page.evaluate( () => window.wpApiSettings?.nonce || '' ) || ( await ( await page.request.get( '/wp-admin/admin-ajax.php?action=rest-nonce' ) ).text() );
 	const asked = [];
 	page.on( 'request', ( request ) => request.url().includes( '/openforms/v1/' ) && asked.push( request.url() ) );
@@ -493,7 +495,8 @@ test( 'preview: the working copy sends nothing and asks for no token', async ( {
 	expect( entries( 'draft' ) ).toEqual( [] );
 } );
 
-test( 'weight: a contact form stays under 20 KB of compressed JavaScript and styles', async ( { page } ) => {
+// Every file of ours that a page asks for, compressed.
+const weigh = async ( page, address ) => {
 	const sizes = {};
 	page.on( 'request', ( request ) => {
 		const at = new URL( request.url() ).pathname.split( 'plugins/openforms/' )[ 1 ];
@@ -501,13 +504,29 @@ test( 'weight: a contact form stays under 20 KB of compressed JavaScript and sty
 			sizes[ at ] = gzipSync( readFileSync( join( __dirname, '..', '..', at ) ), { level: 9 } ).length;
 		}
 	} );
-	await open( page, url( 'contact' ) );
+	await open( page, address );
 	await page.waitForLoadState( 'networkidle' );
 	const total = Object.values( sizes ).reduce( ( a, b ) => a + b, 0 );
 	console.log( 'weight', JSON.stringify( sizes ), 'total', total );
-	expect( Object.keys( sizes ).some( ( at ) => at.endsWith( '.js' ) ) ).toBe( true );
+	const names = Object.keys( sizes ).map( ( at ) => at.split( '/' ).pop() );
+	expect( names.some( ( name ) => name.endsWith( '.js' ) ) ).toBe( true );
+	return { names, total };
+};
+
+test( 'weight: a contact form stays under 20 KB of compressed JavaScript and styles', async ( { page } ) => {
+	const { names, total } = await weigh( page, url( 'contact' ) );
 	expect( total ).toBeLessThan( 20 * 1024 );
+	// The styles of other controls stay away.
+	expect( names.filter( ( name ) => name.endsWith( '.css' ) ) ).toEqual( [ 'form.min.css' ] );
 } );
+
+test( 'weight: with a full design, icons and a tooltip it stays under 30 KB', async ( { page } ) => {
+	const { names, total } = await weigh( page, url( 'dressed' ) );
+	expect( names ).toContain( 'design.min.css' );
+	expect( total ).toBeLessThan( 30 * 1024 );
+} );
+
+const parity = require( './parity-fields' );
 
 // The check in the browser may let through what the server refuses, never the other way round.
 const TRICKY = [
@@ -563,14 +582,19 @@ $fields = array(
 	$f( 'text', 'textlimit', array( 'minlength' => 773, 'maxlength' => 774 ) ),
 	$f( 'textarea', 'arealimit', array( 'maxlength' => 774 ) ),
 	$f( 'password', 'passlimit', array( 'minlength' => 773 ) ),
-	$f( 'checkboxes', 'picklimit', array( 'options' => $options, 'min_choices' => 775, 'max_choices' => 776 ) ),
+	$f( 'checkboxes', 'picklimit', array( 'options' => $options, 'min_choices' => 1, 'max_choices' => 2 ) ),
 );
+${ parity.FIELDS }
+${ parity.ARRIVED }
 $missing = array();
 foreach ( Fields::all() as $name => $type ) {
 	if ( $type->is_input() && 'hidden' !== $name && ! in_array( $name, array_column( $fields, 'type' ), true ) ) {
 		$missing[] = $name;
 	}
 }
+// The form has the fields of these cases only.
+$asked  = array_flip( array( '${ [ ...new Set( cases.map( ( one ) => one[ 0 ] ) ) ].join( "', '" ) }' ) );
+$fields = array_values( array_filter( $fields, static function ( $field ) use ( $asked ) { return isset( $asked[ $field['key'] ] ); } ) );
 $id = Forms::create( array( 'title' => 'E2E parity', 'language' => '${ language }', 'fields' => $fields ) );
 Forms::publish( $id );
 global $wpdb;
@@ -592,7 +616,7 @@ foreach ( json_decode( <<<'JSON'
 ${ JSON.stringify( cases ) }
 JSON
 , true ) as $case ) {
-	list( , $errors ) = OpenForms\\Answers::read( $doc, array( 'opf' => array( $case[0] => $case[1] ) ), '${ language }' );
+	list( , $errors ) = OpenForms\\Answers::read( $doc, array( 'opf' => array( $case[0] => $arrived( $id, $doc, $case ) ) ), '${ language }' );
 	$server[] = ! isset( $errors[ $case[0] ] );
 }
 $page = wp_insert_post( array( 'post_title' => 'opf-e2e-parity', 'post_name' => 'opf-e2e-parity', 'post_status' => 'publish', 'post_type' => 'page', 'post_content' => '[openforms id="' . $id . '"]' ) );
@@ -639,20 +663,26 @@ function parityCases() {
 }
 
 // Numbers are written differently from language to language.
-for ( const language of [ 'en_US', 'it_IT' ] ) test( `the browser never refuses what the server accepts, ${ language }`, async ( { page } ) => {
-	const cases = parityCases();
+// Files, orders, tables and prices have a form of their own: every case checks the whole form again.
+const PARITY = { '': parityCases, ', newer fields': () => parity.newCases( TRICKY ) };
+for ( const language of [ 'en_US', 'it_IT' ] ) for ( const [ which, list ] of Object.entries( PARITY ) ) test( `the browser never refuses what the server accepts, ${ language }${ which }`, async ( { page } ) => {
+	// Thousands of submissions, on a computer that may be busy with other tests.
+	test.setTimeout( 240000 );
+	const cases = list();
 	const made = JSON.parse( php( parityPhp( cases, language ) ) );
 	try {
 		expect( made.missing, 'types without a case' ).toEqual( [] );
 		await open( page, '/opf-e2e-parity/' );
 		let sent = 0;
-		page.on( 'request', ( request ) => ( sent += 'POST' === request.method() ? 1 : 0 ) );
-		const browser = await page.evaluate( ( list ) => {
+		page.on( 'request', ( request ) => ( sent += 'POST' === request.method() && ! request.url().includes( '/openforms/v1/upload/' ) ? 1 : 0 ) );
+		await page.evaluate( `window.opfPng = '${ parity.PNG }'; window.opfFill = ${ parity.opfFill }` );
+		const browser = await page.evaluate( async ( list ) => {
 			const form = document.querySelector( 'form.opf-form' );
-			return list.map( ( [ key, value ] ) => {
+			const one = async ( [ key, value ] ) => {
 				form.reset();
 				const controls = [ ...form.elements ].filter( ( el ) => el.name === `opf[${ key }]` || el.name.startsWith( `opf[${ key }][` ) );
-				if ( ! controls.length ) {
+				const given = await window.opfFill( key, value );
+				if ( undefined === given && ! controls.length ) {
 					return 'absent';
 				}
 				let held = false;
@@ -675,7 +705,9 @@ for ( const language of [ 'en_US', 'it_IT' ] ) test( `the browser never refuses 
 						}
 					}
 				};
-				if ( picks ) {
+				if ( undefined !== given ) {
+					held = given;
+				} else if ( picks ) {
 					set( null, '' );
 				} else if ( 'string' === typeof value ) {
 					set( 'value', value );
@@ -688,8 +720,13 @@ for ( const language of [ 'en_US', 'it_IT' ] ) test( `the browser never refuses 
 					return 'cannot';
 				}
 				form.requestSubmit();
-				return ! form.querySelector( `.opf-field[data-opf-field="${ key }"] .opf-error` );
-			} );
+				return ! form.querySelector( `.opf-field[data-opf-field="${ key }"] .opf-error:not([hidden])` );
+			};
+			const out = [];
+			for ( const item of list ) {
+				out.push( await one( item ) );
+			}
+			return out;
 		}, cases );
 		const stricter = cases.filter( ( one, i ) => false === browser[ i ] && made.server[ i ] );
 		expect( stricter, 'refused here, accepted by the server' ).toEqual( [] );
@@ -697,9 +734,12 @@ for ( const language of [ 'en_US', 'it_IT' ] ) test( `the browser never refuses 
 		const compared = browser.filter( ( verdict ) => 'boolean' === typeof verdict ).length;
 		console.log( `parity: ${ compared } of ${ cases.length } cases compared` );
 		expect( compared ).toBeGreaterThan( cases.length / 2 );
+		// Those the site fills in: nothing on the page, nothing to refuse.
+		const given = cases.map( ( one, i ) => [ one[ 0 ], browser[ i ], made.server[ i ] ] ).filter( ( [ key ] ) => parity.GIVEN.includes( key ) );
+		expect( given.filter( ( [ , here, there ] ) => 'absent' !== here || ! there ) ).toEqual( [] );
 		// Every field had at least one value that both sides looked at and the server accepts.
 		const unseen = [ ...new Set( cases.map( ( one ) => one[ 0 ] ) ) ].filter(
-			( key ) => ! cases.some( ( one, i ) => one[ 0 ] === key && 'boolean' === typeof browser[ i ] && made.server[ i ] )
+			( key ) => ! parity.GIVEN.includes( key ) && ! cases.some( ( one, i ) => one[ 0 ] === key && 'boolean' === typeof browser[ i ] && made.server[ i ] )
 		);
 		expect( unseen, 'fields never compared on a good value' ).toEqual( [] );
 	} finally {

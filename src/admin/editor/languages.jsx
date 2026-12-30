@@ -1,7 +1,7 @@
 import { h, Fragment, useState, useEffect, __, _n, sprintf, speak } from '../wp';
 import { boot, translations } from '../api';
 import { Section, Button, Select, Check, Badge, Empty, Notice } from '../ui';
-import { texts, missing } from './model';
+import { texts, missing, fieldLabel } from './model';
 import { sourceHash } from './md5';
 import { useProposals, useMarks, update, propose } from './propose';
 import { TranslateRows, Proposer } from './translate-rows';
@@ -54,7 +54,7 @@ export function languageName( locale ) {
 // Whether the plugin's own texts (parts of names, errors, the copy e-mail) exist in a language.
 export const hasBuiltIn = ( locale ) => /^en(_|$)/.test( locale ) || ( boot().built_in || [] ).includes( locale );
 
-export function Languages( { doc, change, formId, dirty } ) {
+export function Languages( { doc, change, formId, dirty, onPublish, live } ) {
 	const others = ( doc.languages || [] ).filter( ( l ) => l !== doc.language );
 	const [ picked, setPicked ] = useState( '' );
 	const [ onlyMissing, setOnlyMissing ] = useState( false );
@@ -79,12 +79,23 @@ export function Languages( { doc, change, formId, dirty } ) {
 	};
 
 	// Only the server knows whether another plugin can propose translations.
+	// And only it knows the words the plugin puts in the form by itself. They follow each save.
 	const [ canPropose, setCanPropose ] = useState( false );
+	const [ standard, setStandard ] = useState( {} );
 	useEffect( () => {
+		let gone = false;
 		if ( lang ) {
-			translations( `/forms/${ formId }/translations?lang=${ lang }` ).then( ( out ) => setCanPropose( !! out.can_propose ), () => {} );
+			translations( `/forms/${ formId }/translations?lang=${ lang }` ).then( ( out ) => {
+				if ( ! gone ) {
+					setCanPropose( !! out.can_propose );
+					setStandard( { lang, rows: out.standard || {} } );
+				}
+			}, () => {} );
 		}
-	}, [ formId, !! lang ] );
+		return () => {
+			gone = true;
+		};
+	}, [ formId, lang, dirty ] );
 	const store = formId + ':' + lang;
 	const proposals = useProposals( store );
 	// Saved means read: the marks of the proposals go.
@@ -110,8 +121,21 @@ export function Languages( { doc, change, formId, dirty } ) {
 	const gaps = rows.filter( ( r ) => ! r.text );
 	const waiting = rows.filter( ( r ) => r.proposed ).length;
 	const todo = rows.filter( ( r ) => ! r.text || r.stale );
-	const shown = onlyMissing ? todo : rows;
-	const set = ( row, text ) => change( ( now ) => written( now, lang, [ { path: row.path, text, source: row.source } ] ), 'tr' + lang + row.path );
+	// The plugin's own words are never missing: they are translated already, and can be said otherwise.
+	const own = new Set( rows.map( ( r ) => r.path ) );
+	const byKey = Object.fromEntries( ( doc.fields || [] ).map( ( f ) => [ f.key, f ] ) );
+	const ready = ! lang || standard.lang !== lang ? [] : Object.entries( standard.rows ).filter( ( [ path ] ) => ! own.has( path ) && byKey[ path.split( '.' )[ 1 ] ] ).map( ( [ path, r ] ) => ( {
+		path,
+		source: r.source,
+		original: '',
+		group: fieldLabel( byKey[ path.split( '.' )[ 1 ] ] ),
+		what: r.what,
+		text: map[ path ] || '',
+		standard: r.standard,
+		stale: !! map[ path ] && ( ( doc.translation_sources || {} )[ lang ] || {} )[ path ] !== sourceHash( '' ),
+	} ) );
+	const shown = onlyMissing ? todo : [ ...rows, ...ready ];
+	const set = ( row, text ) => change( ( now ) => written( now, lang, [ { path: row.path, text, source: row.original ?? row.source } ] ), 'tr' + lang + row.path );
 	const look = ( row ) => update( store, ( now ) => ( { marks: { ...now.marks, [ row.path ]: undefined } } ) );
 	const ask = () => propose( store, {
 		form: formId,
@@ -157,7 +181,13 @@ export function Languages( { doc, change, formId, dirty } ) {
 				<Empty icon="languages" title={ __( 'One language for now', 'openforms' ) }>{ __( 'Add a language to translate labels, choices, messages and e-mails side by side.', 'openforms' ) }</Empty>
 			) : (
 				<Section title={ languageName( lang ) } actions={ <Button small kind="ghost" icon="trash" onClick={ remove }>{ __( 'Remove this language', 'openforms' ) }</Button> }>
-					{ ! hasBuiltIn( lang ) && <Notice tone="warn">{ sprintf( __( 'OpenForms has no translation for this language: names of parts such as “First name”, the standard error messages and the e-mail with the copy stay in English. Error messages you write yourself in the settings of a field can be translated here. A language file openforms-%s.mo in wp-content/languages/plugins, with that WordPress language installed, translates the rest.', 'openforms' ), lang ) }</Notice> }
+					{ ! hasBuiltIn( lang ) && <Notice tone="warn">{ sprintf( __( 'OpenForms has no translation for this language: names of boxes such as “First name” and the error messages are in English until you write them here; the e-mail with the copy stays in English. A language file openforms-%s.mo in wp-content/languages/plugins, with that WordPress language installed, translates the rest.', 'openforms' ), lang ) }</Notice> }
+					{ onPublish && (
+						<Notice tone="info">
+							<span>{ live ? __( 'Visitors do not see your latest changes yet, translations included. They will once you publish.', 'openforms' ) : __( 'Visitors see this form and its translations once you publish it.', 'openforms' ) }</span>{ ' ' }
+							<Button small onClick={ onPublish }>{ __( 'Publish', 'openforms' ) }</Button>
+						</Notice>
+					) }
 					{ canPropose && <Proposer store={ store } state={ proposals } count={ todo.length } onAsk={ ask } /> }
 					<div className="of-row of-spread">
 						<Check label={ __( 'Show only what is missing or to check', 'openforms' ) } checked={ onlyMissing } onChange={ setOnlyMissing } />

@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 class Assets {
 
 	/** Scripts a field type can ask for. */
-	const MODULES = array( 'address', 'phone', 'mask', 'extras', 'prefill', 'counter' );
+	const MODULES = array( 'address', 'phone', 'mask', 'extras', 'prefill', 'counter', 'tooltip', 'upload', 'signature', 'rating', 'slider', 'matrix', 'ranking', 'calc', 'color', 'embed', 'combobox', 'calendar', 'choices', 'typing', 'suggest', 'grow', 'richtext', 'captcha' );
 
 	/** Add hooks. */
 	public static function init() {
@@ -32,6 +32,8 @@ class Assets {
 	public static function register() {
 		if ( is_readable( OPENFORMS_PATH . 'assets/public/form.css' ) ) {
 			wp_register_style( 'openforms', self::url( 'form', 'css' ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
+			wp_register_style( 'openforms-design', self::url( 'design', 'css' ), array( 'openforms' ), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
+			Style_Parts::register();
 		}
 		foreach ( array_merge( array( 'form' ), self::MODULES ) as $name ) {
 			$url = self::url( $name );
@@ -67,6 +69,18 @@ class Assets {
 		$post = is_singular() ? get_post() : null;
 		if ( $post && ( false !== strpos( $post->post_content, '<!-- wp:openforms/' ) || false !== strpos( $post->post_content, '[openforms' ) ) ) {
 			self::style();
+			if ( preg_match( '/<!-- wp:openforms\/entries|\[openforms_(entries|login)/', $post->post_content ) ) {
+				Style_Parts::enqueue( array( 'after' ) );
+			}
+			// The looks of the forms named there too. A block with a look of its own adds it later.
+			preg_match_all( '/"formId":(\d+)|\[openforms\w*[^\]]*?\b(?:id|form)="?(\d+)/', $post->post_content, $found, PREG_SET_ORDER );
+			foreach ( array_slice( $found, 0, 20 ) as $match ) {
+				$id  = (int) end( $match );
+				$doc = Forms::published( $id );
+				if ( $doc ) {
+					Renderer::sheets( $id, $doc, Design::merge( (array) Settings::get( 'design' ), (array) $doc['design'] ) );
+				}
+			}
 		}
 	}
 
@@ -83,7 +97,7 @@ class Assets {
 			foreach ( $type ? $type->scripts( $field ) : array() as $name ) {
 				self::enqueue( $name );
 			}
-			if ( ! empty( $field['prefill'] ) ) {
+			if ( ! empty( $field['prefill'] ) || Start_Values::templates( $field ) ) {
 				wp_enqueue_script( 'openforms-prefill' );
 			}
 			if ( $type && self::counted( $type, $field ) ) {
@@ -114,7 +128,7 @@ class Assets {
 	 * @param array        $field Field.
 	 */
 	public static function counted( $type, array $field ) {
-		return in_array( $field['type'], array( 'text', 'textarea', 'richtext' ), true ) && $type->number_setting( $field, 'maxlength', 0 ) > 0;
+		return in_array( $field['type'], array( 'text', 'textarea', 'richtext' ), true ) && ( $type->number_setting( $field, 'maxlength', 0 ) > 0 || $type->number_setting( $field, 'max_words', 0 ) > 0 );
 	}
 
 	/**
@@ -129,6 +143,11 @@ class Assets {
 		}
 		// The second rule keeps the trap out of sight where a content security policy drops style attributes.
 		return '<style>.opf [hidden],.opf[hidden],.opf-form>.opf-nojs{display:none!important}.opf-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>';
+	}
+
+	/** Queue every style, for the editors in which forms come and go. */
+	public static function every_style() {
+		Style_Parts::enqueue( array_merge( Style_Parts::ORDER, array( 'design' ) ) );
 	}
 
 	/** Queue the style sheet, unless it is switched off. */

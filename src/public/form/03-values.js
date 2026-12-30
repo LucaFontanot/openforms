@@ -6,7 +6,8 @@
 		};
 		const wrapper = ( key ) => all( `.opf-field[data-opf-field="${ key }"]` )[ 0 ];
 		// "opf[key][city]" has the part "city"; "opf[key]" and "opf[key][]" have none.
-		const partName = ( el, key ) => el.name.slice( key.length + 5 ).replace( /^\[|\]$/g, '' );
+		// What stands for a field without named controls (an order, files) has no name at all.
+		const partName = ( el, key ) => ( el.name || '' ).slice( key.length + 5 ).replace( /^\[|(\]\[)?\]$/g, '' );
 
 		const number = ( raw ) => {
 			const [ point, group ] = data.number;
@@ -35,7 +36,14 @@
 		};
 
 		// The value of a field as the server would read it.
-		const read = ( { key, type } ) => {
+		// A type with controls of its own brings what is particular to it: { read, write, check, shown }.
+		const own = ( { type }, name ) => window.opfTypes?.[ type ]?.[ name ];
+
+		const read = ( field ) => {
+			const { key, type } = field;
+			if ( own( field, 'read' ) ) {
+				return own( field, 'read' )( field, api );
+			}
 			const list = controls( key );
 			const sub = ( part ) => list.find( ( el ) => partName( el, key ) === part );
 			if ( COMPOSED.test( type ) ) {
@@ -45,10 +53,8 @@
 				}
 				return value;
 			}
-			if ( 'phone' === type ) {
-				const digits = figures( sub( 'number' )?.value || '' ).replace( /[\s().\-/]/g, '' ).replace( /^00/, '+' );
-				const code = sub( 'country' )?.selectedOptions[ 0 ]?.dataset.code;
-				return digits && '+' !== digits[ 0 ] && code ? '+' + code + digits.replace( /^0/, '' ) : digits;
+			if ( 'date' === type && sub( 'time' ) ) {
+				return trim( `${ sub( 'date' ).value } ${ sub( 'time' ).value }` );
 			}
 			if ( 'password' === type ) {
 				// Spaces are part of a password.
@@ -81,18 +87,27 @@
 			if ( 'mask' === type ) {
 				return figures( value );
 			}
-			return 'number' === type || 'currency' === type ? number( value ) : value;
+			return WRITTEN.test( type ) ? number( value ) : value;
 		};
 
 		const write = ( field, value ) => {
+			if ( own( field, 'write' ) ) {
+				own( field, 'write' )( field, api, value );
+				return;
+			}
 			const wanted = ( Array.isArray( value ) ? value : [ value ] ).map( String );
+			const composed = value && 'object' === typeof value && ! Array.isArray( value );
+			const moment = 'date' === field.type && String( value ).split( ' ' );
 			for ( const el of controls( field.key ) ) {
-				if ( 'checkbox' === el.type || 'radio' === el.type ) {
+				const part = partName( el, field.key );
+				if ( composed ) {
+					el.value = value[ part ] || '';
+				} else if ( moment && part ) {
+					el.value = moment[ 'time' === part ? 1 : 0 ] || '';
+				} else if ( 'checkbox' === el.type || 'radio' === el.type ) {
 					el.checked = wanted.includes( el.value );
 				} else if ( 'SELECT' === el.tagName ) {
 					[ ...el.options ].forEach( ( option ) => ( option.selected = wanted.includes( option.value ) ) );
-				} else if ( value && 'object' === typeof value && ! Array.isArray( value ) ) {
-					el.value = value[ partName( el, field.key ) ] || '';
 				} else {
 					el.value = wanted[ 0 ];
 				}
@@ -110,7 +125,7 @@
 		// Puts back on the controls what a rule requires: the page prints conditional fields without it.
 		const require = ( field, on ) => {
 			const wrap = wrapper( field.key );
-			const mark = wrap?.querySelector( '.opf-required' );
+			const mark = wrap?.querySelector( '.opf-required:not(.opf-part-mark)' );
 			const label = wrap?.querySelector( 'legend.opf-label, label.opf-label, .opf-consent span' );
 			if ( on && ! mark && data.mark && label ) {
 				label.append( ' ', make( 'span', { class: 'opf-required', 'aria-hidden': 'true' }, '*' ) );
@@ -125,6 +140,12 @@
 				}
 			}
 			const parts = data.texts.fields[ field.key ].parts || {};
+			// A name of which one word is enough carries its mark on the first box.
+			const some = 'name' === field.type && field.any;
+			wrap?.querySelectorAll( '.opf-part-mark' ).forEach( ( one ) => {
+				const part = one.closest( '[data-opf-part]' )?.dataset.opfPart;
+				one.hidden = ! on || ( 'address' === field.type ? 'country' !== part && ! ( wrap.querySelector( '[data-opf-needs]' )?.dataset.opfNeeds.split( ' ' ) || field.needs || [ 'line1' ] ).includes( part ) : some ? 'first' !== part : 'name' === field.type && ! has( parts, part ) );
+			} );
 			for ( const el of controls( field.key ) ) {
 				const part = partName( el, field.key );
 				if ( 'hidden' === el.type || 'other' === part || ( 'checkbox' === el.type && ! CONSENT.test( field.type ) ) ) {
@@ -133,11 +154,11 @@
 				if ( 'address' === field.type ) {
 					if ( ! on ) {
 						el.required = false;
-					} else if ( 'country' === part || 'line1' === part ) {
-						el.required = true;
+					} else if ( ! wrap.querySelector( '[data-opf-needs]' ) ) {
+						el.required = 'country' === part || ( field.needs || [ 'line1' ] ).includes( part );
 					}
 				} else {
-					el.required = on && ( ! part || 'value' === part || 'confirm' === part || has( parts, part ) || 'number' === part );
+					el.required = on && ( ! part || 'value' === part || 'confirm' === part || ( has( parts, part ) && ! some ) || field.needs?.includes( part ) || [ 'number', 'date', 'time' ].includes( part ) );
 				}
 			}
 		};

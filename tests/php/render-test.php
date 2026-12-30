@@ -684,7 +684,7 @@ Renderer::reset();
 $out = Renderer::form( $misc );
 opf_ok( ! preg_match( '/<(input|textarea)[^>]*\smaxlength=/', $out ), 'no maxlength for the browser to cut with' );
 opf_ok( false !== strpos( $out, 'value="a &amp;amp; b"' ), 'an entity in a value stays as written' );
-opf_ok( ! preg_match( '/<input[^>]*type="date"[^>]*\s(min|max)=/', $out ), 'no relative date limit frozen in the page' );
+opf_ok( ! preg_match( '/<input[^>]*type="date"[^>]*\s(min|max)=(?!"9999-12-31")/', $out ), 'no relative date limit frozen in the page' );
 opf_ok( false !== strpos( $out, '"relative":{"min":"today","max":"+30 days"}' ) && false !== strpos( $out, '{date}' ) && false !== strpos( $out, '"zone":' ), 'the rule travels instead' );
 preg_match_all( '/opf-field [^"]*/', $out, $classes );
 opf_ok( false === strpos( $out, 'opf-w-third opf-l-side' ) && false !== strpos( $out, 'opf-w-two-thirds opf-l-side' ), 'side labels only where there is room: ' . implode( ' | ', $classes[0] ) );

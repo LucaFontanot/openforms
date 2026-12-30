@@ -98,6 +98,15 @@ trait Renderer_Copies {
 		return 'opf-' . $id . '-' . ( 100 + crc32( $here . '|' . $count ) % 900 );
 	}
 
+	/**
+	 * Names the code that makes the pages. What a copy posts is made of lines of code: after an
+	 * update, a page kept in a cache names copies that nobody prints any more.
+	 */
+	public static function code(): string {
+		$theme = wp_get_theme();
+		return hash( 'crc32b', OPENFORMS_VERSION . '|' . filemtime( __FILE__ ) . '|' . get_bloginfo( 'version' ) . '|' . $theme->get_stylesheet() . '|' . $theme->get( 'Version' ) );
+	}
+
 	/** The group of parts printed here. */
 	private static function group() {
 		$place = doing_filter( 'the_content' ) && get_the_ID() ? (int) get_the_ID() : 0;

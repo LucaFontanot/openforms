@@ -50,7 +50,8 @@ class Rest_Public {
 
 	/** POST submit/{form}. */
 	public static function submit( \WP_REST_Request $request ) {
-		$post           = (array) $request->get_body_params();
+		// Files come before, unless their own script did not load.
+		$post           = Uploads::receive( (int) $request['form'], (array) $request->get_body_params(), $request->get_file_params() );
 		$meta           = Submission::meta( true, $post );
 		$meta['user_id'] = self::user();
 		$result         = Submission::process( (int) $request['form'], $post, $meta );
@@ -66,13 +67,8 @@ class Rest_Public {
 	 * cookie without a nonce, and cached pages have none, so only same-site requests count.
 	 */
 	private static function user() {
-		if ( get_current_user_id() ) {
-			return get_current_user_id();
-		}
-		$site   = isset( $_SERVER['HTTP_SEC_FETCH_SITE'] ) ? sanitize_key( wp_unslash( $_SERVER['HTTP_SEC_FETCH_SITE'] ) ) : '';
-		$origin = get_http_origin();
-		$same   = 'same-origin' === $site || ( $origin && wp_parse_url( $origin, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST ) );
-		return $same ? (int) wp_validate_auth_cookie( '', 'logged_in' ) : 0;
+		// With a nonce WordPress has already said who it is.
+		return get_current_user_id() ? get_current_user_id() : After\Origin::user();
 	}
 
 	/**

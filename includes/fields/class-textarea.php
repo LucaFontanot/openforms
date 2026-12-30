@@ -40,28 +40,23 @@ class Textarea extends Input {
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'rows', 'type' => 'number', 'label' => __( 'Visible lines', 'openforms' ), 'default' => 5 ),
-			array( 'key' => 'minlength', 'type' => 'number', 'label' => __( 'Fewest characters', 'openforms' ), 'default' => 0, 'advanced' => true ),
-			array( 'key' => 'maxlength', 'type' => 'number', 'label' => __( 'Most characters', 'openforms' ), 'default' => 0, 'advanced' => true ),
+			array( 'key' => 'rows', 'type' => 'number', 'label' => __( 'Visible lines', 'openforms' ), 'default' => 5, 'group' => 'look' ),
+			array( 'key' => 'auto_grow', 'type' => 'toggle', 'label' => __( 'Grow with the text', 'openforms' ), 'default' => true, 'group' => 'look' ),
+			array( 'key' => 'minlength', 'type' => 'number', 'label' => __( 'Fewest characters', 'openforms' ), 'default' => 0, 'advanced' => true, 'group' => 'limits' ),
+			array( 'key' => 'maxlength', 'type' => 'number', 'label' => __( 'Most characters', 'openforms' ), 'default' => 0, 'advanced' => true, 'group' => 'limits' ),
+			array( 'key' => 'min_words', 'type' => 'number', 'label' => __( 'Fewest words', 'openforms' ), 'default' => 0, 'group' => 'limits' ),
+			array( 'key' => 'max_words', 'type' => 'number', 'label' => __( 'Most words', 'openforms' ), 'default' => 0, 'group' => 'limits' ),
 		);
 	}
 
-	/** Type settings and their defaults. */
-	public function defaults(): array {
-		return array(
-			'rows'      => 5,
-			'minlength' => 0,
-			'maxlength' => 0,
-		);
-	}
-
-	/** Number settings. */
-	protected function numbers(): array {
-		return array(
-			'rows'      => 'whole',
-			'minlength' => 'whole',
-			'maxlength' => 'whole',
-		);
+	/**
+	 * Forms of the first version keep a box of one height.
+	 *
+	 * @param array $field Field as given.
+	 * @param bool  $old   Saved by the first version.
+	 */
+	public function inherited( array $field, bool $old ): array {
+		return $old ? array( 'auto_grow' => false ) : array();
 	}
 
 	/**
@@ -70,12 +65,98 @@ class Textarea extends Input {
 	 * @param array $field Field.
 	 */
 	public function sanitize_config( array $field ): array {
-		$rows               = $this->keep_number( $field, 'rows', 5 );
-		$field['rows']      = is_int( $rows ) ? min( 40, max( 2, $rows ) ) : $rows;
-		$field['minlength'] = $this->keep_number( $field, 'minlength', 0 );
-		$field['maxlength'] = $this->keep_number( $field, 'maxlength', 0 );
+		$field = parent::sanitize_config( $field );
+		if ( is_int( $field['rows'] ) ) {
+			$field['rows'] = min( 40, max( 2, $field['rows'] ) );
+		}
 
 		return $field;
+	}
+
+	/** Errors the owner may rewrite. */
+	public function error_codes(): array {
+		return parent::error_codes() + array(
+			'min_words' => __( 'Message when there are too few words', 'openforms' ),
+			'max_words' => __( 'Message when there are too many words', 'openforms' ),
+		);
+	}
+
+	/**
+	 * Words of a text. Chinese and Japanese put no space between words: each sign is counted. The
+	 * script counts in the same way.
+	 *
+	 * @param string $text Text.
+	 */
+	public static function words( $text ): int {
+		return (int) preg_match_all( '/[\p{Han}\p{Hiragana}\p{Katakana}]|(?:(?![\p{Han}\p{Hiragana}\p{Katakana}])[\p{L}\p{M}\p{N}])+(?:[\'’.,\-](?:(?![\p{Han}\p{Hiragana}\p{Katakana}])[\p{L}\p{M}\p{N}])+)*/u', (string) $text );
+	}
+
+	/**
+	 * What to say of too few or too many words.
+	 *
+	 * @param array  $field Field.
+	 * @param string $limit min_words or max_words.
+	 */
+	private function words_error( array $field, $limit ): string {
+		$count = $this->number_setting( $field, $limit, 0 );
+		/* translators: %d: number of words. */
+		$text = 'min_words' === $limit ? _n( 'Write at least %d word.', 'Write at least %d words.', $count, 'openforms' ) : _n( 'Write at most %d word.', 'Write at most %d words.', $count, 'openforms' );
+
+		return $this->error( $field, $limit, sprintf( $text, $count ) );
+	}
+
+	/**
+	 * Limits of words, once those of characters are kept.
+	 *
+	 * @param string $text  Text as it is read.
+	 * @param array  $field Field.
+	 */
+	protected function check_words( $text, array $field ): array {
+		$min = $this->number_setting( $field, 'min_words', 0 );
+		$max = $this->number_setting( $field, 'max_words', 0 );
+		if ( ! $min && ! $max ) {
+			return array();
+		}
+		$count = self::words( $text );
+		if ( $count < $min ) {
+			return array( 'min_words' => $this->words_error( $field, 'min_words' ) );
+		}
+
+		return $max && $count > $max ? array( 'max_words' => $this->words_error( $field, 'max_words' ) ) : array();
+	}
+
+	/**
+	 * What the script checks and does.
+	 *
+	 * @param array  $field Field.
+	 * @param string $lang  Locale.
+	 */
+	public function client( array $field, string $lang ): array {
+		$out = array( 'data' => array_filter( array( 'grow' => ! empty( $field['auto_grow'] ) ) ) );
+		foreach ( array( 'min_words', 'max_words' ) as $limit ) {
+			$count = $this->number_setting( $field, $limit, 0 );
+			if ( $count ) {
+				$out['data'][ $limit ]     = $count;
+				$out['messages'][ $limit ] = $this->words_error( $field, $limit );
+			}
+		}
+		if ( isset( $out['data']['max_words'] ) ) {
+			$out['words'] = array(
+				/* translators: %s: number of words. */
+				'wordsLeft' => __( 'Words left: %s', 'openforms' ),
+				/* translators: %s: number of words. */
+				'wordsOver' => __( 'Words too many: %s', 'openforms' ),
+				/* translators: 1: words written, 2: most words. */
+				'wordsOf'   => __( '%1$s / %2$s words', 'openforms' ),
+			);
+		}
+
+		return $out;
+	}
+
+	/** Script. */
+	public function scripts( array $field ): array {
+		return empty( $field['auto_grow'] ) ? array() : array( 'grow' );
 	}
 
 	/**
@@ -96,7 +177,9 @@ class Textarea extends Input {
 	 * @param array $ctx   Context.
 	 */
 	protected function check( $value, array $field, array $ctx ): array {
-		return $this->check_length( $value, $field, self::MAX );
+		$errors = $this->check_length( $value, $field, self::MAX );
+
+		return $errors ? $errors : $this->check_words( $value, $field );
 	}
 
 	/**

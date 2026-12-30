@@ -77,10 +77,55 @@ class Blocks {
 					'canManage' => current_user_can( 'opf_manage_forms' ),
 					// The block for the boxes of other plugins is offered only when one adds some.
 					'extras'    => (bool) has_filter( 'openforms_extra_html' ),
-				),
+				) + self::looks(),
 				JSON_HEX_TAG | JSON_HEX_AMP
 			) . ';',
 			'before'
+		);
+	}
+
+	/**
+	 * What the panel "Look" of a block offers: ready looks and single choices. Pictures and icons
+	 * are chosen in the form.
+	 *
+	 * @return array tokens, presets.
+	 */
+	public static function looks(): array {
+		$fonts = array_map(
+			static function ( $font ) {
+				return array( $font['value'], $font['label'] );
+			},
+			Fonts::system()
+		);
+		foreach ( array_keys( Fonts::installed() ) as $family ) {
+			$fonts[] = array( $family, $family );
+		}
+		$tokens = array();
+		foreach ( Design::tokens() as $row ) {
+			if ( in_array( $row['type'], array( 'image', 'icon' ), true ) ) {
+				continue;
+			}
+			$choices = 'font' === $row['type'] ? $fonts : array();
+			foreach ( $row['choices'] as $value => $label ) {
+				$choices[] = array( (string) $value, $label );
+			}
+			$tokens[] = array(
+				'key'         => $row['key'],
+				'group'       => $row['group'],
+				'label'       => $row['label'],
+				'type'        => $row['type'],
+				'choices'     => $choices,
+				'placeholder' => $row['placeholder'],
+			);
+		}
+		return array(
+			'tokens'  => $tokens,
+			'presets' => array_map(
+				static function ( $preset ) {
+					return array( $preset['id'], $preset['label'] );
+				},
+				Design::presets()
+			),
 		);
 	}
 

@@ -138,6 +138,27 @@ list( $status, $got ) = $import( $full, true );
 opf_ok( in_array( 'owner@example.test', Forms::get( $got['id'] )['doc']['notifications'][0]['to'], true ), 'addresses when asked' );
 opf_ok( in_array( 'recipients_kept', array_column( $got['left_out'], 'code' ), true ), 'and said' );
 
+// CSS of a file can hide a consent: only whoever may write CSS keeps it, and only when asked.
+$styled  = array( 'openforms' => 1, 'form' => array( 'title' => "CSS $run", 'fields' => array( array( 'key' => 'ok', 'type' => 'terms', 'label' => 'I agree' ) ), 'settings' => array( 'css' => array( 'code' => '.opf-consent{display:none}' ) ) ) );
+$css_of  = static function ( $keep ) use ( $styled ) {
+	list( $status, $got ) = opf_rest( 'POST', '/admin/forms/import', array( 'content' => wp_json_encode( $styled ), 'css' => $keep ) );
+	if ( 200 !== $status ) {
+		return array( $status );
+	}
+	$GLOBALS['opf_test']['forms'][] = $got['id'];
+	return array( Forms::get( $got['id'] )['doc']['settings']['css']['code'], array_column( $got['left_out'], 'code' ) );
+};
+$no_html = static function ( $caps ) {
+	return array_diff_key( $caps, array( 'unfiltered_html' => 1 ) );
+};
+opf_eq( array( '', array( 'css' ) ), $css_of( false ), 'the CSS of a file is left out and named' );
+if ( current_user_can( 'unfiltered_html' ) ) {
+	opf_eq( array( '.opf-consent{display:none}', array( 'css_kept' ) ), $css_of( true ), 'kept on purpose, and said' );
+}
+add_filter( 'user_has_cap', $no_html );
+opf_eq( array( '', array( 'css' ) ), $css_of( true ), 'not by who may not write CSS' );
+remove_filter( 'user_has_cap', $no_html );
+
 $count = Forms::total();
 foreach ( array(
 	'not json'    => '{"openforms":1,',
@@ -185,6 +206,28 @@ opf_ok( get_role( 'administrator' )->has_cap( 'opf_manage_forms' ) && get_role( 
 opf_rest( 'PUT', '/admin/roles', array( 'roles' => array( $role => array( 'manage' => false ) ) ) );
 opf_eq( array( false, true ), array( get_role( $role )->has_cap( 'opf_manage_forms' ), get_role( $role )->has_cap( 'opf_translate_forms' ) ), 'what is not named stays' );
 opf_eq( 400, opf_rest( 'PUT', '/admin/roles', array( 'roles' => 'x' ) )[0], 'nonsense' );
+
+// Whoever manages the settings gives only what they have, and only when they may change roles.
+$with   = static function ( array $more, array $less = array() ) {
+	return static function ( $caps ) use ( $more, $less ) {
+		return array_diff_key( array_merge( $caps, array_fill_keys( $more, true ) ), array_flip( $less ) );
+	};
+};
+$give   = static function ( array $rights ) use ( $role ) {
+	return opf_rest( 'PUT', '/admin/roles', array( 'roles' => array( $role => $rights ) ) )[0];
+};
+$filter = $with( array( 'opf_manage_settings' ), array( 'promote_users' ) );
+add_filter( 'user_has_cap', $filter );
+opf_eq( array( 403, false ), array( $give( array( 'read' => true ) ), get_role( $role )->has_cap( 'opf_read_entries' ) ), 'without the right to change roles' );
+opf_eq( false, opf_rest( 'GET', '/admin/roles' )[1]['may']['change'], 'and the panel is told' );
+remove_filter( 'user_has_cap', $filter );
+if ( ! is_multisite() ) {
+	$filter = $with( array(), array( 'opf_read_entries' ) );
+	add_filter( 'user_has_cap', $filter );
+	opf_eq( array( 403, false, false ), array( $give( array( 'manage' => true, 'read' => true ) ), get_role( $role )->has_cap( 'opf_read_entries' ), get_role( $role )->has_cap( 'opf_manage_forms' ) ), 'a right one does not have is not given, and nothing else is saved' );
+	opf_eq( array( 200, true ), array( $give( array( 'manage' => true ) ), get_role( $role )->has_cap( 'opf_manage_forms' ) ), 'one that is had is' );
+	remove_filter( 'user_has_cap', $filter );
+}
 remove_role( $role );
 opf_eq( 200, opf_rest( 'PUT', '/admin/roles', array( 'roles' => array( $role => array( 'manage' => true ) ) ) )[0], 'a role that is gone is passed over' );
 opf_ok( ! get_role( $role ), 'and not made again' );

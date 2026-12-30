@@ -24,6 +24,7 @@ class Settings {
 			'delete_data' => false,
 			'css'         => true,
 			'design'      => array(),
+			'custom_css'  => '',
 			'ai'          => array(
 				'enabled' => true,
 				'entries' => false,
@@ -31,6 +32,7 @@ class Settings {
 			'mail'        => array(
 				'from_name'  => '',
 				'from_email' => '',
+				'brand'      => Mail_Themes::brand_keys(),
 			),
 			'spam'        => array(
 				'challenge'   => 30,
@@ -78,6 +80,9 @@ class Settings {
 		foreach ( self::problems( $partial ) as $problem ) {
 			list( $group, $key ) = explode( '.', $problem['setting'] );
 			unset( $partial[ $group ][ $key ] );
+		}
+		if ( ! Custom_Css::allowed() ) {
+			unset( $partial['custom_css'] );
 		}
 		update_option( 'opf_settings', self::clean( self::merge( self::get(), $partial ), self::defaults() ) );
 	}
@@ -251,6 +256,8 @@ class Settings {
 			$value = array_key_exists( $key, $values ) ? $values[ $key ] : $default;
 			if ( 'design' === $key ) {
 				$clean[ $key ] = Schema::design( $value );
+			} elseif ( 'custom_css' === $key ) {
+				$clean[ $key ] = Custom_Css::text( $value );
 			} elseif ( is_array( $default ) ) {
 				$clean[ $key ] = self::clean( (array) $value, $default );
 			} elseif ( is_bool( $default ) ) {

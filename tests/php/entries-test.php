@@ -180,6 +180,45 @@ curl_setopt_array( $curl, array( CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEA
 $body = (string) curl_exec( $curl );
 opf_ok( false === strpos( $body, $run ), 'no export without login' );
 
+// Correcting choices: what the field offers comes with the entry, and what it holds stays allowed.
+$pick = opf_form(
+	array(
+		'title'    => 'Entries choices',
+		'language' => 'en_US',
+		'fields'   => array(
+			array( 'key' => 'where', 'type' => 'select', 'label' => 'Where', 'choices_from' => 'countries' ),
+			array( 'key' => 'many', 'type' => 'checkboxes', 'label' => 'Many', 'none' => true, 'options' => array( array( 'value' => 'x', 'label' => 'Ics' ), array( 'value' => 'y', 'label' => 'Ypsilon' ) ) ),
+			array( 'key' => 'day', 'type' => 'date', 'label' => 'Day', 'with_time' => true, 'time_min' => '10:00', 'time_max' => '11:00', 'time_step' => 30 ),
+		),
+	),
+	true
+);
+$held = Entries::create( array( 'form_id' => $pick, 'version' => 1, 'status' => 'new', 'lang' => 'it_IT', 'data' => array( 'where' => 'IT', 'many' => array( 'x', 'gone' ), 'day' => '2027-01-04 10:00' ), 'spam_score' => 0, 'spam_reasons' => array() ) );
+list( , $one ) = opf_rest( 'GET', "/admin/entries/$held" );
+$sent = array_column( $one['fields'], null, 'key' );
+$in_italian = OpenForms\Languages::in(
+	'it_IT',
+	static function () {
+		return OpenForms\Countries::name( 'DE', determine_locale() );
+	}
+);
+opf_eq( $in_italian, array_column( $sent['where']['options'], 'label', 'value' )['DE'] ?? '', 'choices of the site, in the language of the entry' );
+opf_eq( array( 'x', 'y', '__none__' ), array_column( $sent['many']['options'], 'value' ), 'choices written by hand, and none of these' );
+opf_eq( array( '10:00', '10:30', '11:00' ), array_column( $sent['day']['times'], 'value' ), 'times of a date' );
+list( $code ) = opf_rest( 'PATCH', "/admin/entries/$held", array( 'values' => array( 'many' => array( 'x', 'gone', 'y' ), 'day' => '2027-01-04 11:00', 'where' => 'FR' ) ) );
+opf_eq( 200, $code, 'a choice no longer offered does not stop the rest' );
+opf_eq( array( 'where' => 'FR', 'many' => array( 'x', 'gone', 'y' ), 'day' => '2027-01-04 11:00' ), Entries::get( $held )['data'], 'all three changed' );
+list( $code ) = opf_rest( 'PATCH', "/admin/entries/$held", array( 'values' => array( 'many' => array( 'never' ) ) ) );
+opf_eq( 422, $code, 'one that never was is refused' );
+Entries::delete( $held );
+
+// A document that never went through the sanitiser may lack what came later.
+$bare = OpenForms\Forms::published( $pick );
+$bare['confirmations'] = array( array( 'id' => 'c1', 'type' => 'url', 'url' => 'https://example.com/', 'message' => '', 'when' => null ) );
+opf_eq( array( 'type' => 'redirect', 'url' => 'https://example.com/' ), OpenForms\Confirmation::pick( $bare, array( 'lang' => 'en_US', 'data' => array() ) )[1], 'a confirmation without a delay' );
+unset( $bare['confirmations'], $bare['notifications'] );
+opf_ok( is_array( OpenForms\Abilities_Kept::decides( $bare ) ) && array() === OpenForms\After\Parts::keys( $bare ), 'a document without those groups' );
+
 opf_rest( 'DELETE', "/admin/entries/$b" );
 opf_eq( null, Entries::get( $b ), 'deleted' );
 list( , $test ) = opf_rest( 'POST', '/admin/mail/test', array( 'to' => "t-$run@example.test" ) );

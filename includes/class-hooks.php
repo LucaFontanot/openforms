@@ -29,4 +29,15 @@ class Hooks {
 			Submission::log( $e );
 		}
 	}
+
+	/** Work of WP-Cron as a callback: a failure is only logged, so the events after it still run. */
+	public static function safe( callable $work ): \Closure {
+		return static function () use ( $work ) {
+			try {
+				$work();
+			} catch ( \Throwable $e ) {
+				Submission::log( $e );
+			}
+		};
+	}
 }

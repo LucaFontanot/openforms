@@ -55,17 +55,37 @@ class Notifications {
 		return array_values( $out );
 	}
 
-	/** Queue the notifications of a form for an accepted entry. */
-	public static function send( array $entry, array $doc, $ip = '' ) {
+	/**
+	 * Queue the notifications of a form for an accepted entry.
+	 *
+	 * @param array  $entry  Entry.
+	 * @param array  $doc    Form.
+	 * @param string $ip     Address of the visitor, '' when nobody waits.
+	 * @param string $moment What has just happened: "sent", "confirmed" (the address),
+	 *                       "approved" or "rejected" (the entry).
+	 */
+	public static function send( array $entry, array $doc, $ip = '', $moment = 'sent' ) {
+		$waits   = 'sent' === $moment ? Mail_Optin::ask( $entry, $doc, $ip ) : Mail_Optin::PENDING === Mail_Optin::state( $entry['id'] );
+		$reached = array( 'sent', $moment );
+		if ( 'confirmed' === $moment ) {
+			// The entry may have been answered while the address was not confirmed yet.
+			$reached[] = After\Approval::state( $entry['id'] );
+		}
 		// The owner reads in the main language of the form.
 		$lang = isset( $doc['language'] ) ? $doc['language'] : '';
 		Languages::in(
 			$lang ? $lang : get_locale(),
-			function () use ( $entry, $doc, $lang, $ip ) {
+			function () use ( $entry, $doc, $lang, $ip, $moment, $waits, $reached ) {
 				foreach ( (array) ( isset( $doc['notifications'] ) ? $doc['notifications'] : array() ) as $n ) {
+					$event = isset( $n['event'] ) ? $n['event'] : 'sent';
+					$holds = ! empty( $n['confirmed'] );
+					// Without an address to confirm there is nothing to wait for.
+					if ( 'confirmed' === $moment ? ! $holds || ! in_array( $event, $reached, true ) : $event !== $moment || ( $waits && $holds ) ) {
+						continue;
+					}
 					try {
 						if ( ! empty( $n['enabled'] ) && self::matches( isset( $n['when'] ) ? $n['when'] : null, $doc, $entry ) ) {
-							self::one( $n, $entry, $doc, $lang, $ip );
+							self::one( $n, $entry, $doc, $lang, $ip, 'confirmed' === $moment ? self::queued( $entry, $n ) : array() );
 						}
 					} catch ( \Throwable $e ) {
 						// One broken notification must not silence the others.
@@ -76,7 +96,25 @@ class Notifications {
 		);
 	}
 
-	private static function one( array $n, array $entry, array $doc, $lang, $ip ) {
+	/** Whether an e-mail of the form leaves only when somebody has accepted or refused this entry. */
+	public static function awaits( array $doc, array $entry ) {
+		foreach ( (array) ( isset( $doc['notifications'] ) ? $doc['notifications'] : array() ) as $n ) {
+			if ( ! empty( $n['enabled'] ) && isset( $n['event'] ) && 'sent' !== $n['event'] && self::matches( isset( $n['when'] ) ? $n['when'] : null, $doc, $entry ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Who has this e-mail in the queue already: a confirmation that was interrupted is done again. */
+	private static function queued( array $entry, array $n ) {
+		global $wpdb;
+		$rows = empty( $n['id'] ) ? array() : $wpdb->get_col( $wpdb->prepare( "SELECT recipient FROM %i WHERE entry_id = %d AND source = %s AND kind = 'notification'", Install::table( 'mail' ), $entry['id'], $n['id'] ) ); // phpcs:ignore WordPress.DB
+		return array_fill_keys( array_map( 'strtolower', $rows ), true );
+	}
+
+	/** @param array $done Gets no second copy: addresses, in small letters, as keys. */
+	private static function one( array $n, array $entry, array $doc, $lang, $ip, array $done = array() ) {
 		$to = (array) $n['to'];
 		foreach ( (array) ( isset( $n['routes'] ) ? $n['routes'] : array() ) as $route ) {
 			if ( ! empty( $route['to'] ) && self::matches( isset( $route['when'] ) ? $route['when'] : null, $doc, $entry ) ) {
@@ -140,11 +178,12 @@ class Notifications {
 			);
 			return;
 		}
-		$ctx     = array(
-			'doc'   => $doc,
-			'entry' => $entry,
-			'lang'  => $lang,
-		);
+		$due = Mail_Design::due( $n, $entry );
+		if ( null === $due ) {
+			/* translators: %s: name of the notification. */
+			Entries::note( $entry['id'], sprintf( __( 'The notification "%s" was not sent: the date it counts from is missing, or its moment has passed.', 'openforms' ), isset( $n['name'] ) ? (string) $n['name'] : '' ), 'event', 0 );
+			return;
+		}
 		$headers = array();
 		foreach ( array( 'Cc' => $cc, 'Bcc' => $bcc ) as $name => $list ) {
 			foreach ( $list as $address ) {
@@ -155,20 +194,38 @@ class Notifications {
 		if ( $reply ) {
 			$headers[] = 'Reply-To: ' . $reply;
 		}
-		$subject = Merge_Tags::replace( isset( $n['subject'] ) ? $n['subject'] : '', $ctx, 'line' );
-		$subject = Entries::cut( $subject, 200 );
-		$message = isset( $n['message'] ) && '' !== $n['message'] ? $n['message'] : '{all_fields}';
-		$content = Merge_Tags::html( $message, $ctx );
-		$text    = Merge_Tags::text( $message, $ctx );
-		$broken  = Extras::unchecked( $entry );
-		if ( $broken ) {
-			$content .= '<p><strong>' . esc_html( Extras::warning( $broken ) ) . '</strong></p>';
-			$text    .= "\n\n" . Extras::warning( $broken );
+		$from = Mailer::address( isset( $n['from_email'] ) ? $n['from_email'] : '' );
+		$from = $from ? $from : ( empty( $n['from_name'] ) ? '' : Mail_Delivery::sender() );
+		if ( $from ) {
+			$name      = Mail_Delivery::name( empty( $n['from_name'] ) ? Settings::get( 'mail.from_name' ) : Merge_Tags::replace( $n['from_name'], array( 'doc' => $doc, 'entry' => $entry, 'lang' => $lang ), 'line' ) );
+			$headers[] = 'From: ' . ( '' !== $name ? '"' . $name . '" ' : '' ) . '<' . $from . '>';
 		}
-		$html = Mailer::page( $subject, $content, $lang );
+		if ( isset( $n['priority'] ) && 'normal' !== $n['priority'] ) {
+			$headers[] = 'X-Priority: ' . ( 'high' === $n['priority'] ? '1 (Highest)' : '5 (Lowest)' );
+			$headers[] = 'Importance: ' . ucfirst( $n['priority'] );
+		}
+		// The person reads in the language of the page that was filled in.
+		$read = isset( $n['language'] ) && 'visitor' === $n['language'] && ! empty( $entry['lang'] ) ? $entry['lang'] : $lang;
+		$mail = Languages::in(
+			$read ? $read : get_locale(),
+			static function () use ( $n, $entry, $doc, $lang, $read ) {
+				$local = $read === $lang ? $doc : Schema::localize( $doc, $read );
+				$said  = isset( $n['id'] ) ? array_column( $local['notifications'], null, 'id' ) : array();
+				return Mail_Design::compose( isset( $n['id'], $said[ $n['id'] ] ) ? $said[ $n['id'] ] : $n, $local, $entry, $read );
+			}
+		);
+		$attach = isset( $n['attach'] ) ? (array) $n['attach'] : array();
+		// A field can ask for its files to go with the e-mails for the owner, never with one for the sender.
+		if ( empty( $attach['uploads'] ) && ! $typed && array_filter( array_column( $doc['fields'], 'attach' ) ) ) {
+			$attach['uploads'] = 'fields';
+		}
 		$first = true;
 		foreach ( array_merge( $to, $extra ) as $address ) {
 			$sendable = ! isset( $over[ strtolower( $address ) ] );
+			if ( isset( $done[ strtolower( $address ) ] ) ) {
+				$first = $first && ! $sendable;
+				continue;
+			}
 			Mailer::queue(
 				( $sendable ? array() : array(
 					'status' => 'failed',
@@ -178,11 +235,14 @@ class Notifications {
 					'form_id'   => $entry['form_id'],
 					'kind'      => 'notification',
 					'recipient' => $address,
-					'subject'   => $subject,
-					'body_html' => $html,
-					'body_text' => $text,
+					'source'    => isset( $n['id'] ) ? $n['id'] : '',
+					'subject'   => $mail['subject'],
+					'body_html' => $mail['html'],
+					'body_text' => $mail['text'],
 					// Cc and Bcc go once, not with every recipient.
-					'headers'   => $first && $sendable ? $headers : array_values( preg_grep( '/^Reply-To:/', $headers ) ),
+					'headers'   => $first && $sendable ? $headers : array_values( preg_grep( '/^B?cc:/i', $headers, PREG_GREP_INVERT ) ),
+					'next_at'   => $due ? gmdate( 'Y-m-d H:i:s', max( time(), $due ) ) : '',
+					'attach'    => $attach,
 				)
 			);
 			$first = $first && ! $sendable;

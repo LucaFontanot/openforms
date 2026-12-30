@@ -80,7 +80,8 @@ class Submission {
 			'ip'         => Counter::client_ip(),
 			'user_agent' => Entries::cut( $server( 'HTTP_USER_AGENT' ), 255 ),
 			'source_url' => Entries::cut( Schema::text( esc_url_raw( $source ) ), 500 ),
-			'user_id'    => get_current_user_id(),
+			// Cached pages have no nonce, so the browser has to say that the request is of this site.
+			'user_id'    => After\Origin::own() ? get_current_user_id() : 0,
 		);
 	}
 
@@ -100,6 +101,17 @@ class Submission {
 			'status'  => 'error',
 			'message' => $message,
 		);
+	}
+
+	/** An answer that may be given once was given before. */
+	private static function taken( array $errors, array $values, array $secrets, array $meta ) {
+		self::$status = 422;
+		$result       = array(
+			'status'  => 'invalid',
+			'message' => __( 'Please check the fields marked below.', 'openforms' ),
+			'errors'  => $errors,
+		);
+		return $meta['js'] ? $result : $result + array( 'values' => array_diff_key( $values, $secrets ) );
 	}
 
 	private static function not_saved() {
@@ -171,7 +183,9 @@ class Submission {
 				'errors'  => $errors,
 			);
 			if ( ! $meta['js'] ) {
-				$result['values'] = array_diff_key( $values, $secrets );
+				// The page shows what was given again: a drawing has to be there for that.
+				$lost             = Signature_Image::store( $form_id, $local, $values, false );
+				$result['values'] = array_diff_key( $values, $secrets, $lost );
 			}
 			return $result;
 		}
@@ -186,7 +200,7 @@ class Submission {
 
 		$found = Submission_Key::find( $form_id, $doc, $post, $data, $meta );
 		if ( $found['old'] ) {
-			return self::answer( $local, $found['old'] );
+			return self::repeated( $local, $found['old'], $data );
 		}
 		$key   = $found['key'];
 		$read  = $found['token'];
@@ -195,6 +209,20 @@ class Submission {
 		$closed = self::closed( $form_id, $doc, $local );
 		if ( $closed ) {
 			return $closed;
+		}
+
+		$gone = Uploads::gone( $form_id, $doc, $data );
+		if ( $gone ) {
+			self::$status = 422;
+			$result       = array(
+				'status'  => 'invalid',
+				'message' => __( 'Please check the fields marked below.', 'openforms' ),
+				'errors'  => array_fill_keys( $gone, array( 'message' => __( 'This file was sent already, or waited too long. Choose it again.', 'openforms' ) ) ),
+			);
+			if ( ! $meta['js'] ) {
+				$result['values'] = array_diff_key( $values, $secrets, array_flip( $gone ) );
+			}
+			return $result;
 		}
 
 		$context = array(
@@ -208,6 +236,29 @@ class Submission {
 			'reasons' => array(),
 			'action'  => 'accept',
 		) : Guard::assess( $doc, $data, $post, $context );
+		$local['id'] = $form_id;
+		/**
+		 * What becomes of a message, after the anti-bot of the plugin: for a captcha.
+		 *
+		 * @param array $spam score, reasons (code, points, text) and action (accept, challenge,
+		 *                    quarantine). "error" stops the message and asks the visitor again.
+		 * @param array $doc  Form in the language of the visitor, with its id.
+		 * @param array $data Answers.
+		 * @param array $ctx  post (untrusted) and meta (js, ip, user_agent, source_url, source, trusted).
+		 */
+		$verdict = self::filtered( 'openforms_spam_verdict', $spam, $local, $data, array( 'post' => $post, 'meta' => $meta ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
+		$spam    = is_array( $verdict ) && isset( $verdict['score'], $verdict['reasons'], $verdict['action'] ) ? $verdict : $spam;
+		if ( ! empty( $spam['error'] ) ) {
+			self::$status = 422;
+			$box          = isset( $post['opf_instance'] ) && is_string( $post['opf_instance'] ) && preg_match( '/^opf-' . $form_id . '(-\d{1,3})?$/D', $post['opf_instance'] ) ? $post['opf_instance'] : 'opf-' . $form_id;
+			$result       = array(
+				'status'  => 'invalid',
+				'message' => __( 'Please check the fields marked below.', 'openforms' ),
+				'errors'  => array(),
+				'extra'   => array( $box . '-captcha' => (string) $spam['error'] ),
+			);
+			return $meta['js'] ? $result : $result + array( 'values' => array_diff_key( $values, $secrets ) );
+		}
 		$action    = $spam['action'];
 		if ( 'challenge' === $action ) {
 			if ( ! $meta['js'] ) {
@@ -217,6 +268,13 @@ class Submission {
 			} else {
 				return array( 'status' => 'challenge' ) + Proof::create( $form_id, $spam['score'] );
 			}
+		}
+
+		// Drawings are opened only now, for a message that is going to be kept.
+		$taken = Signature_Image::store( $form_id, $local, $data, in_array( $state, array( 'ok', 'old', 'used' ), true ), $meta['trusted'] );
+		$taken = $taken ? $taken : Unique::errors( $form_id, $local, $data );
+		if ( $taken ) {
+			return self::taken( $taken, $values, $secrets, $meta );
 		}
 
 		// Other plugins are asked once everything else is in order, so that a single-use value of
@@ -280,7 +338,8 @@ class Submission {
 		$plain['meta']  = $entry_meta;
 		$unfiltered     = false;
 
-		$limited = ! empty( $doc['settings']['limit']['entries'] );
+		$unique  = (bool) Unique::fields( $doc );
+		$limited = $unique || ! empty( $doc['settings']['limit']['entries'] );
 		$lock    = 'limit' . $form_id;
 		if ( $limited && ! Counter::lock( $lock, 10 ) ) {
 			return self::not_saved();
@@ -288,7 +347,7 @@ class Submission {
 		try {
 			$old = $key ? Entries::by_key( $key ) : null;
 			if ( $old ) {
-				return self::answer( $local, $old );
+				return self::repeated( $local, $old, $data );
 			}
 			// The owner may have deleted the form a moment ago: an entry of it would be seen by nobody.
 			if ( ! Forms::published( $form_id ) ) {
@@ -301,7 +360,14 @@ class Submission {
 					return $closed;
 				}
 			}
-			$id = Submission_Record::create( $record, $record !== $plain );
+			$taken = $unique ? Unique::errors( $form_id, $local, $data ) : array();
+			if ( $taken ) {
+				return self::taken( $taken, $values, $secrets, $meta );
+			}
+			$numbers        = Calculations::numbers( $form_id, $doc, $data );
+			$record['data'] = array_replace( $record['data'], $numbers );
+			$plain['data']  = array_replace( $plain['data'], $numbers );
+			$id             = Submission_Record::create( $record, $record !== $plain );
 			// What another plugin made of it cannot be saved: the message as it was received is.
 			if ( ! $id && $record !== $plain && ! ( $key && Entries::by_key( $key ) ) ) {
 				$record     = $plain;
@@ -316,11 +382,17 @@ class Submission {
 		if ( ! $id ) {
 			// The other half of a double click may have won the race.
 			$old = $key ? Entries::by_key( $key ) : null;
-			return $old ? self::answer( $local, $old ) : self::not_saved();
+			return $old ? self::repeated( $local, $old, $data ) : self::not_saved();
 		}
 
 		// From here on the message is safe: nothing below may turn the answer into an error.
 		$entry = $record + array( 'id' => $id );
+		try {
+			// By what was sent: a filter may have hidden a file from the entry, but not made it another's.
+			Uploads::claim( array( 'data' => $data ) + $entry, $doc );
+		} catch ( \Throwable $e ) {
+			self::log( $e );
+		}
 		try {
 			$entry = Entries::get( $id );
 			Guard::remember( $doc, $data, $context );
@@ -334,10 +406,10 @@ class Submission {
 				Extras::broke( $broken );
 			}
 			if ( $unfiltered ) {
-				Entries::note( $id, __( 'What another plugin changed with openforms_entry_data could not be saved, so the message is stored as it was received.', 'openforms' ), 'event', 0 );
+				Entries::note( $id, __( 'What another plugin changed with openforms_entry_data could not be saved, so the entry is stored as it was received.', 'openforms' ), 'event', 0 );
 			}
 			if ( $too_large ) {
-				Entries::note( $id, __( 'Data that another plugin wanted to keep with this message was larger than 16 KB and was not stored.', 'openforms' ), 'event', 0 );
+				Entries::note( $id, __( 'Data that another plugin wanted to keep with this entry was larger than 16 KB and was not stored.', 'openforms' ), 'event', 0 );
 			}
 		} catch ( \Throwable $e ) {
 			self::log( $e );
@@ -351,7 +423,10 @@ class Submission {
 			self::log( $e );
 		}
 		if ( in_array( $entry['status'], Submission_Record::INBOX, true ) ) {
+			// In memory only, for the account this form may make.
+			After\Secrets::hold( $id, $secrets, ! $meta['trusted'] );
 			self::deliver( $entry, $doc, false, $meta['ip'] );
+			After\Secrets::drop( $id );
 		}
 		try {
 			Mail_Cron::catch_up();
@@ -401,54 +476,20 @@ class Submission {
 		return self::error( '' !== $message ? Merge_Tags::plain( $message ) : __( 'This form is closed.', 'openforms' ), 403 );
 	}
 
-	/**
-	 * Whether the script should ask for the queue. Read from the form, not from what was queued
-	 * for this entry: a quarantined message must get the same answer as an accepted one.
-	 */
-	private static function may_wait( array $doc ) {
-		foreach ( array( 'notifications', 'integrations' ) as $list ) {
-			foreach ( isset( $doc[ $list ] ) ? (array) $doc[ $list ] : array() as $item ) {
-				if ( ! empty( $item['enabled'] ) ) {
-					return true;
-				}
-			}
-		}
-		$copy = isset( $doc['settings']['copy']['mode'] ) ? $doc['settings']['copy']['mode'] : 'off';
+	/** A message that is stored already. The files that came with this copy of it go. */
+	private static function repeated( array $doc, array $old, array $data ) {
 		try {
-			return 'off' !== $copy || Mail_Cron::due();
+			Uploads::drop( $doc, $data, $old['data'] );
 		} catch ( \Throwable $e ) {
 			self::log( $e );
-			return false;
 		}
+		return self::answer( $doc, $old );
 	}
 
 	/** The same answer for an accepted entry, a quarantined one and a repeated one. */
 	private static function answer( array $doc, array $entry ) {
 		self::$status = 200;
-		try {
-			list( $id, $confirmation ) = Confirmation::pick( $doc, $entry );
-			// A copy that always goes is not offered again.
-			$copy                      = isset( $doc['settings']['copy']['mode'] ) && 'always' === $doc['settings']['copy']['mode'] ? '' : Copy::token( $doc, $entry );
-		} catch ( \Throwable $e ) {
-			self::log( $e );
-			$id           = '';
-			$copy         = '';
-			$confirmation = array(
-				'type' => 'message',
-				'html' => '<p>' . esc_html__( 'Thank you. Your message was sent.', 'openforms' ) . '</p>',
-			);
-		}
-		$out = array(
-			'status'        => 'ok',
-			'confirmation'  => $confirmation,
-			'copy'          => $copy,
-			'_entry'        => $entry['id'],
-			'_confirmation' => $id,
-		);
-		if ( self::may_wait( $doc ) ) {
-			$out['queue'] = true;
-		}
-		return $out;
+		return Submission_Answer::accepted( $doc, $entry );
 	}
 
 	/** Note a failure in the debug log; visitors never see it. */

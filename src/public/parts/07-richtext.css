@@ -1,0 +1,81 @@
+/* Formatted text. */
+
+.opf .opf-field .opf-rich-box {
+	display: block;
+}
+
+.opf .opf-rich-bar,
+.opf .opf-rich-link {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.15em;
+	padding: 0.3em;
+	border-block-end: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.opf .opf-rich-box .opf-rich {
+	max-block-size: 24em;
+	overflow-y: auto;
+	overflow-wrap: anywhere;
+}
+
+.opf .opf-rich.opf-empty::before {
+	content: attr(data-placeholder);
+	float: inline-start;
+	block-size: 0;
+	color: var(--opf-placeholder_color, inherit);
+	opacity: 0.75;
+	pointer-events: none;
+}
+
+.opf .opf-rich > * {
+	margin-block: 0 0.5em;
+}
+
+.opf .opf-rich :is(ul, ol) {
+	padding-inline-start: 1.6em;
+}
+
+.opf .opf-field .opf-rich-bar button {
+	display: grid;
+	place-items: center;
+	inline-size: 2.2rem;
+	block-size: 2.2rem;
+	min-block-size: 0;
+	margin: 0;
+	padding: 0;
+	cursor: pointer;
+}
+
+.opf .opf-box.opf-box.opf-box.opf-box.opf-box.opf-rich-box .opf-rich-bar button {
+	border-radius: 0.35rem;
+}
+
+.opf .opf-box.opf-box.opf-box.opf-box.opf-box.opf-rich-box .opf-rich-bar button:is(:hover, [aria-pressed="true"]) {
+	background: color-mix(in srgb, currentColor 13%, transparent);
+}
+
+.opf .opf-box.opf-box.opf-box.opf-box.opf-box.opf-rich-box .opf-rich-bar button:focus-visible {
+	outline: 2px solid var(--opf-focus_ring, var(--opf-accent));
+}
+
+.opf .opf-field .opf-rich-link > input[type="url"] {
+	flex: 1 1 12em;
+	inline-size: auto;
+	min-block-size: 2.3em;
+	padding: 0.3em 0.6em;
+}
+
+.opf .opf-field .opf-rich-link button {
+	min-block-size: 2.3em;
+	margin: 0;
+	padding: 0.3em 0.8em;
+	border: 1px solid currentColor;
+	border-radius: min(var(--opf-radius), 0.5rem);
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}

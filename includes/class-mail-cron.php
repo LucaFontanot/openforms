@@ -232,8 +232,8 @@ class Mail_Cron {
 			return self::result( 'openforms_checks', 'good', __( 'Checks of other plugins on forms work', 'openforms' ), __( 'No check has failed lately.', 'openforms' ) );
 		}
 		/* translators: %s: date and time. */
-		$when = sprintf( __( 'Last time: %s. The messages concerned have a note.', 'openforms' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $broke['time'] ) );
-		return self::result( 'openforms_checks', 'recommended', __( 'A check of another plugin fails on messages of forms', 'openforms' ), Extras::warning( (array) $broke['hooks'] ) . ' ' . $when );
+		$when = sprintf( __( 'Last time: %s. The entries concerned have a note.', 'openforms' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $broke['time'] ) );
+		return self::result( 'openforms_checks', 'recommended', __( 'A check of another plugin fails on entries', 'openforms' ), Extras::warning( (array) $broke['hooks'] ) . ' ' . $when );
 	}
 
 	private static function result( $test, $status, $label, $text ) {
@@ -283,21 +283,21 @@ class Mail_Cron {
 		list( $slow, $dropped ) = self::jobs();
 		if ( $slow ) {
 			/* translators: %d: number of runs. */
-			$problems[] = sprintf( _n( '%d run of integrations is late: the other service has not received the message yet.', '%d runs of integrations are late: the other services have not received the messages yet.', $slow, 'openforms' ), $slow );
+			$problems[] = sprintf( _n( '%d run of integrations is late: the other service has not received the entry yet.', '%d runs of integrations are late: the other services have not received the entries yet.', $slow, 'openforms' ), $slow );
 		}
 		if ( $dropped ) {
 			/* translators: %d: number of runs. */
 			$problems[] = sprintf( _n( '%d run of integrations failed in the last 7 days. The entry says why and can try again.', '%d runs of integrations failed in the last 7 days. Their entries say why and can try again.', $dropped, 'openforms' ), $dropped );
 		}
 		return $problems
-			? self::result( 'openforms_mail', 'recommended', __( 'Some messages of forms were not passed on', 'openforms' ), implode( ' ', $problems ) )
+			? self::result( 'openforms_mail', 'recommended', __( 'Some entries were not passed on', 'openforms' ), implode( ' ', $problems ) )
 			: self::result( 'openforms_mail', 'good', __( 'E-mails of forms are being sent', 'openforms' ), __( 'No message is waiting.', 'openforms' ) );
 	}
 
 	/** Behind an undeclared proxy every visitor has the same private address. */
 	public static function test_address() {
 		return Counter::proxy_suspected()
-			? self::result( 'openforms_address', 'recommended', __( 'Forms cannot tell visitors apart by network', 'openforms' ), __( 'Visitors seem to arrive from a private address, so there is no limit by network on messages. If the site is behind a proxy, say where the address of the visitor is with the filter openforms_client_ip.', 'openforms' ) )
+			? self::result( 'openforms_address', 'recommended', __( 'Forms cannot tell visitors apart by network', 'openforms' ), __( 'Visitors seem to arrive from a private address, so there is no limit by network on entries. If the site is behind a proxy, say where the address of the visitor is with the filter openforms_client_ip.', 'openforms' ) )
 			: self::result( 'openforms_address', 'good', __( 'Forms see the address of visitors', 'openforms' ), __( 'Limits by network are in place.', 'openforms' ) );
 	}
 }

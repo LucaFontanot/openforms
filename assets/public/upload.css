@@ -1,0 +1,159 @@
+/* Files. */
+
+.opf .opf-files {
+	display: grid;
+	gap: 0.6em;
+}
+
+.opf .opf-drop {
+	position: relative;
+	display: grid;
+	justify-items: center;
+	gap: 0.3em;
+	padding: 1.5em 1em;
+	text-align: center;
+	transition: border-color 0.15s, background-color 0.15s;
+}
+
+.opf.opf .opf-field:not(.opf-d-border_style) .opf-files-live .opf-drop {
+	border-style: dashed;
+}
+
+.opf .opf-drop-icon {
+	inline-size: 1.9em;
+	block-size: 1.9em;
+	color: var(--opf-icon_color, var(--opf-accent));
+}
+
+.opf .opf-drop-words {
+	font-weight: 600;
+}
+
+.opf .opf-files:not(.opf-files-live) :is(.opf-drop-words, .opf-drop-icon) {
+	display: none;
+}
+
+.opf .opf-drop-limits {
+	font-size: 0.85em;
+	opacity: 0.8;
+}
+
+/* The input fills the box: a click, a drop and the keyboard all reach it. */
+.opf.opf.opf .opf-field .opf-files-live input.opf-file-input[type="file"] {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	min-block-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.opf .opf-drop:has(.opf-file-input:focus-visible) {
+	outline: var(--opf-focus_ring_width, 2px) solid var(--opf-focus_ring, var(--opf-accent));
+	outline-offset: 2px;
+}
+
+.opf .opf-files-live .opf-drop:is(:hover, .opf-drop-over) {
+	border-color: var(--opf-accent);
+	background-color: var(--opf-chosen-soft);
+}
+
+.opf .opf-drop:has([aria-invalid="true"]),
+.opf .opf-sign-pad[aria-invalid="true"] {
+	border-color: var(--opf-error);
+	background-color: var(--opf-error_background, transparent);
+}
+
+.opf .opf-file-camera {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5em;
+	min-block-size: 2.75em;
+	padding: 0.5em 1em;
+	font: inherit;
+	cursor: pointer;
+}
+
+.opf .opf-file-list:not(:empty) {
+	display: grid;
+	gap: 0.5em;
+}
+
+.opf .opf-file {
+	display: grid;
+	grid-template-columns: 2.75em minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0 0.8em;
+	padding: 0.5em 0.6em;
+}
+
+.opf .opf-file-face {
+	display: grid;
+	place-items: center;
+	grid-row: span 2;
+	inline-size: 2.75em;
+	block-size: 2.75em;
+	border-radius: min(var(--opf-radius), 0.6em);
+	background: var(--opf-soft);
+	font-size: 1em;
+	overflow: hidden;
+}
+
+.opf .opf-file-face > span {
+	font-size: 0.7em;
+	font-weight: 700;
+}
+
+.opf .opf-file-face img {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	max-inline-size: none;
+	object-fit: cover;
+}
+
+.opf .opf-file-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 500;
+}
+
+.opf .opf-file-state {
+	grid-column: 2;
+	font-size: 0.85em;
+	opacity: 0.85;
+}
+
+.opf .opf-file-bad .opf-file-state {
+	color: var(--opf-error);
+	opacity: 1;
+}
+
+.opf .opf-file-acts {
+	grid-column: 3;
+	grid-row: 1 / span 2;
+	display: flex;
+}
+
+.opf .opf-file-bar {
+	grid-column: 1 / -1;
+	block-size: min(var(--opf-progress_height, 4px), 8px);
+	margin-block-start: 0.5em;
+	border-radius: var(--opf-progress_radius, 1em);
+	background: var(--opf-progress_track, var(--opf-soft));
+	overflow: hidden;
+}
+
+.opf .opf-file-bar > span {
+	display: block;
+	inline-size: 0;
+	block-size: 100%;
+	background: var(--opf-progress_color, var(--opf-accent));
+	transition: inline-size 0.2s;
+}

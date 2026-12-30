@@ -43,6 +43,18 @@ abstract class Place extends Input {
 	}
 
 	/**
+	 * The countries that may be chosen, none for all. A list left from before the country was
+	 * taken from elsewhere counts for nothing.
+	 *
+	 * @param array $field Field.
+	 */
+	protected static function listed( array $field ): array {
+		$chosen = ! isset( $field['country_mode'] ) || 'choose' === $field['country_mode'];
+
+		return self::codes( $chosen && isset( $field['countries'] ) ? $field['countries'] : array() );
+	}
+
+	/**
 	 * Country names by code, only the allowed ones.
 	 *
 	 * @param array  $field Field.
@@ -50,7 +62,7 @@ abstract class Place extends Input {
 	 */
 	protected static function allowed( array $field, $lang ): array {
 		$names   = Countries::all( $lang );
-		$allowed = self::codes( isset( $field['countries'] ) ? $field['countries'] : array() );
+		$allowed = self::listed( $field );
 
 		return $allowed ? array_intersect_key( $names, array_flip( $allowed ) ) : $names;
 	}
@@ -78,11 +90,12 @@ abstract class Place extends Input {
 	 * @param string $country  Country code.
 	 * @param array  $states   Code => name.
 	 * @param string $selected Code or typed text.
+	 * @param string $first    What the empty choice says.
 	 */
-	protected function select_state( $attrs, $country, array $states, $selected ): string {
+	protected function select_state( $attrs, $country, array $states, $selected, $first = '' ): string {
 		$open = ! in_array( $country, Countries::STRICT, true );
 		$html = '<select ' . $attrs . ( $open ? ' data-opf-unlisted="' . esc_attr__( 'Not in the list', 'openforms' ) . '"' : '' )
-			. '><option value="">' . esc_html__( 'Choose…', 'openforms' ) . '</option>';
+			. '><option value="">' . esc_html( '' !== $first ? $first : __( 'Choose…', 'openforms' ) ) . '</option>';
 
 		if ( $open && __( 'Not in the list', 'openforms' ) === $selected ) {
 			$selected = self::UNLISTED;
@@ -109,10 +122,11 @@ abstract class Place extends Input {
 	 * @param string $selected Chosen code.
 	 * @param array  $ctx      Context.
 	 * @param string $part     Part of an address.
+	 * @param string $first    What the empty choice says.
 	 */
-	protected function select_country( array $field, $selected, array $ctx, $part = '' ): string {
+	protected function select_country( array $field, $selected, array $ctx, $part = '', $first = '' ): string {
 		$html = '<select ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $ctx, array( 'class' => 'opf-input', 'autocomplete' => 'country' ), $part ) )
-			. '><option value="">' . esc_html__( 'Choose…', 'openforms' ) . '</option>';
+			. '><option value="">' . esc_html( '' !== $first ? $first : __( 'Choose…', 'openforms' ) ) . '</option>';
 		foreach ( self::allowed( $field, $ctx['lang'] ) as $code => $name ) {
 			$html .= '<option value="' . esc_attr( $code ) . '"' . selected( $selected, $code, false ) . '>' . esc_html( $name ) . '</option>';
 		}

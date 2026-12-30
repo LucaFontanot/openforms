@@ -1,3 +1,7 @@
+.opf-inbox {
+	display: block;
+}
+
 /* Sections and pages. */
 
 :where(.opf-section) {

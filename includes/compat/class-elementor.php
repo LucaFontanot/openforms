@@ -19,7 +19,7 @@ class Elementor {
 	/** Add hooks. The hook never runs without Elementor. */
 	public static function init() {
 		add_action( 'elementor/widgets/register', array( __CLASS__, 'register' ) );
-		add_action( 'elementor/preview/enqueue_styles', array( Assets::class, 'style' ) );
+		add_action( 'elementor/preview/enqueue_styles', array( Assets::class, 'every_style' ) );
 	}
 
 	/**

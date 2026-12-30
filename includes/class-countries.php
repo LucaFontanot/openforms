@@ -181,7 +181,7 @@ class Countries {
 		 * @param array  $data Rules.
 		 * @param string $code Country code.
 		 */
-		return (array) apply_filters( 'openforms_country', self::file( $code ), $code );
+		return (array) Submission::filtered( 'openforms_country', self::file( $code ), $code );
 	}
 
 	/**

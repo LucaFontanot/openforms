@@ -19,6 +19,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class Number extends Input {
 
+	use Affixed;
+
 	/** Type key. */
 	public function type(): string {
 		return 'number';
@@ -41,19 +43,17 @@ class Number extends Input {
 
 	/** Extra settings. */
 	public function settings(): array {
-		return array(
-			array( 'key' => 'min', 'type' => 'text', 'label' => __( 'Smallest number', 'openforms' ), 'default' => '' ),
-			array( 'key' => 'max', 'type' => 'text', 'label' => __( 'Largest number', 'openforms' ), 'default' => '' ),
-			array( 'key' => 'decimals', 'type' => 'number', 'label' => __( 'Decimal places', 'openforms' ), 'default' => 0 ),
-		);
-	}
-
-	/** Type settings and their defaults. */
-	public function defaults(): array {
-		return array(
-			'min'      => '',
-			'max'      => '',
-			'decimals' => 0,
+		return array_merge(
+			array(
+				array( 'key' => 'min', 'type' => 'text', 'label' => __( 'Smallest number', 'openforms' ), 'default' => '', 'group' => 'limits' ),
+				array( 'key' => 'max', 'type' => 'text', 'label' => __( 'Largest number', 'openforms' ), 'default' => '', 'group' => 'limits' ),
+				array( 'key' => 'decimals', 'type' => 'number', 'label' => __( 'Decimal places', 'openforms' ), 'default' => 0, 'group' => 'format' ),
+				array( 'key' => 'thousands', 'type' => 'toggle', 'label' => __( 'Separate the thousands', 'openforms' ), 'default' => false, 'group' => 'format' ),
+				self::unique_setting(),
+				array( 'key' => 'stepper', 'type' => 'toggle', 'label' => __( 'Buttons for less and more', 'openforms' ), 'default' => false, 'group' => 'look' ),
+				array( 'key' => 'step_by', 'type' => 'text', 'label' => __( 'How much each press adds', 'openforms' ), 'default' => '1', 'group' => 'look', 'show_if' => array( 'stepper' => true ) ),
+			),
+			self::affix_settings()
 		);
 	}
 
@@ -64,7 +64,15 @@ class Number extends Input {
 			'max'      => 'decimal',
 			'decimals' => 'whole',
 			'default'  => 'decimal',
+			'step_by'  => 'decimal',
 		);
+	}
+
+	/** Decimal places of a field that sets none. A type that counts pieces has no such setting. */
+	private function places(): int {
+		$defaults = $this->defaults();
+
+		return isset( $defaults['decimals'] ) ? (int) $defaults['decimals'] : 0;
 	}
 
 	/**
@@ -73,10 +81,12 @@ class Number extends Input {
 	 * @param array $field Field.
 	 */
 	public function sanitize_config( array $field ): array {
+		$field = parent::sanitize_config( $field );
 		foreach ( array( 'min', 'max' ) as $limit ) {
 			$field[ $limit ] = $this->keep_number( $field, $limit, '' );
 		}
-		$decimals          = $this->keep_number( $field, 'decimals', $this->defaults()['decimals'] );
+		$field['step_by'] = $this->keep_number( $field, 'step_by', '1' );
+		$decimals          = $this->keep_number( $field, 'decimals', $this->places() );
 		$field['decimals'] = is_int( $decimals ) ? min( 6, $decimals ) : $decimals;
 
 		return $field;
@@ -160,7 +170,7 @@ class Number extends Input {
 			return '!' . $text;
 		}
 
-		$decimals = $this->number_setting( $field, 'decimals', $this->defaults()['decimals'] );
+		$decimals = $this->number_setting( $field, 'decimals', $this->places() );
 		$parts    = explode( '.', $number );
 		$fraction = isset( $parts[1] ) ? rtrim( $parts[1], '0' ) : '';
 
@@ -180,7 +190,7 @@ class Number extends Input {
 	 */
 	protected function check( $value, array $field, array $ctx ): array {
 		$lang     = ! empty( $ctx['lang'] ) ? $ctx['lang'] : self::locale();
-		$decimals = $this->number_setting( $field, 'decimals', $this->defaults()['decimals'] );
+		$decimals = $this->number_setting( $field, 'decimals', $this->places() );
 
 		if ( ! is_string( $value ) || ! preg_match( '/^-?\d+(\.\d+)?$/D', $value ) ) {
 			/* translators: %s: example of a number. */
@@ -252,14 +262,61 @@ class Number extends Input {
 			$value = '';
 		}
 
-		return $this->input(
-			'text',
-			$field,
-			self::show( $value, $ctx['lang'] ),
-			$ctx,
+		$extra = array(
 			// Phone keypads have no minus sign.
-			array( 'inputmode' => $negative ? 'text' : ( $this->number_setting( $field, 'decimals', $this->defaults()['decimals'] ) ? 'decimal' : 'numeric' ), 'maxlength' => 30 )
+			'inputmode' => $negative ? 'text' : ( $this->number_setting( $field, 'decimals', $this->places() ) ? 'decimal' : 'numeric' ),
+			'maxlength' => 30,
 		);
+		$text  = self::show( $value, $ctx['lang'], ! empty( $field['thousands'] ) );
+
+		return self::between(
+			$this->side( $field, 'before' ),
+			$this->side( $field, 'after' ),
+			$ctx,
+			function ( array $ctx ) use ( $field, $text, $extra ) {
+				return $this->input( 'text', $field, $text, $ctx, $extra );
+			}
+		);
+	}
+
+	/**
+	 * The text on one side of the box.
+	 *
+	 * @param array  $field Field.
+	 * @param string $side  before or after.
+	 */
+	protected function side( array $field, $side ): string {
+		return isset( $field[ $side . '_text' ] ) ? (string) $field[ $side . '_text' ] : '';
+	}
+
+	/** Errors the owner may rewrite. */
+	public function error_codes(): array {
+		return parent::error_codes() + self::unique_error();
+	}
+
+	/**
+	 * What the buttons and the separators need.
+	 *
+	 * @param array  $field Field.
+	 * @param string $lang  Locale.
+	 */
+	public function client( array $field, string $lang ): array {
+		$out = array( 'data' => array_filter( array( 'thousands' => ! empty( $field['thousands'] ) ) ) );
+		if ( ! empty( $field['stepper'] ) ) {
+			$step                   = $this->number_setting( $field, 'step_by', 1 );
+			$out['data']['stepper'] = $step > 0 ? $step : 1;
+			$out['words']           = array(
+				'less' => __( 'Less', 'openforms' ),
+				'more' => __( 'More', 'openforms' ),
+			);
+		}
+
+		return $out;
+	}
+
+	/** Script. */
+	public function scripts( array $field ): array {
+		return empty( $field['stepper'] ) && empty( $field['thousands'] ) ? array() : array( 'typing' );
 	}
 
 	/**

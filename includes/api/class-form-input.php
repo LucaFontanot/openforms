@@ -72,10 +72,10 @@ class Form_Input {
 	}
 
 	private static function check_integration( $name, $item ) {
-		$known = is_array( $item ) && ! array_diff( array_keys( $item ), array( 'enabled', 'settings' ) ) && ( ! isset( $item['settings'] ) || is_array( $item['settings'] ) || is_object( $item['settings'] ) );
+		$known = is_array( $item ) && ! array_diff( array_keys( $item ), array( 'enabled', 'settings', 'feeds' ) ) && ( ! isset( $item['feeds'] ) || is_array( $item['feeds'] ) ) && ( ! isset( $item['settings'] ) || is_array( $item['settings'] ) || is_object( $item['settings'] ) );
 		if ( ! $known ) {
 			/* translators: %s: id of an integration. */
-			return self::error( 'opf_unknown_setting', sprintf( __( 'An integration has "enabled" and "settings": "%s" was given something else.', 'openforms' ), $name ), 400 );
+			return self::error( 'opf_unknown_setting', sprintf( __( 'An integration has "enabled", "settings" and "feeds": "%s" was given something else.', 'openforms' ), $name ), 400 );
 		}
 		$integration = Runner::get( $name );
 		$settings    = isset( $item['settings'] ) ? (array) $item['settings'] : array();

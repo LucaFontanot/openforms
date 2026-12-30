@@ -64,7 +64,8 @@ function Value( { rule, field, onChange } ) {
 }
 
 function Rule( { rule, index, fields, exclude, onChange, onRemove } ) {
-	const list = fields.filter( ( f ) => f.key !== exclude && fieldType( f.type ).is_input );
+	// A rule may already look at its own field, as those of a ready form do: it must still say which.
+	const list = fields.filter( ( f ) => ( f.key !== exclude || f.key === rule.field ) && fieldType( f.type ).is_input );
 	const field = fields.find( ( f ) => f.key === rule.field );
 	const parts = field ? Object.entries( fieldType( field.type ).parts || {} ) : [];
 	return (

@@ -28,7 +28,7 @@ class Forms {
 	const DOC_KEYS = array( 'title', 'language', 'languages', 'fields', 'settings', 'notifications', 'confirmations', 'design', 'translations', 'integrations' );
 
 	/** Keys every field has. "id" is given by the plugin. */
-	const FIELD_KEYS = array( 'key', 'type', 'label', 'help', 'placeholder', 'default', 'required', 'width', 'label_position', 'class', 'sensitive', 'errors', 'logic', 'options', 'prefill' );
+	const FIELD_KEYS = array( 'key', 'type', 'label', 'help', 'placeholder', 'default', 'required', 'width', 'label_position', 'class', 'sensitive', 'errors', 'logic', 'options', 'prefill', 'icon', 'icon_position', 'tooltip', 'help_position', 'part_labels', 'part_placeholders', 'style' );
 
 	/**
 	 * One form. Does not check the current user.

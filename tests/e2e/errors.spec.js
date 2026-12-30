@@ -32,6 +32,11 @@ $forms['mixed'] = $make( array( 'title' => 'E2E pages mixed errors', 'fields' =>
 	$f( 'name', 'n_mid', 'Middle only', $req + array( 'show_middle' => true ) ),
 	$f( 'phone', 'tel', 'Telephone' ),
 ) ) );
+$forms['shop'] = $make( array( 'title' => 'E2E pages shop', 'fields' => array(
+	$f( 'product', 'tea', 'Tea', array( 'price' => '4.00', 'one_of' => true ) ),
+	$f( 'product', 'cup', 'Cup', array( 'price' => '9.00', 'one_of' => true ) ),
+) ) );
+$pages['shop'] = $page( 'e-shop', $block( 'form', array( 'formId' => $forms['shop'] ) ) );
 $pages['every'] = $page( 'e-every', $block( 'form', array( 'formId' => $forms['every'] ) ) );
 $pages['mixed'] = $page( 'e-mixed', $block( 'form', array( 'formId' => $forms['mixed'] ) ) );
 `;
@@ -101,11 +106,62 @@ test( 'an empty name is marked and its link goes to the first box', async ( { pa
 	await page.locator( '.opf-submit' ).click();
 	await page.locator( '.opf-summary-errors a[href*="-f_name"]' ).click();
 	await expect( page.locator( '[name="opf[f_name][first]"]' ) ).toBeFocused();
-	for ( const part of [ 'first', 'last' ] ) {
-		await expect( page.locator( `[name="opf[f_name][${ part }]"]` ) ).toHaveAttribute( 'aria-invalid', 'true' );
-		await expect( page.locator( `[name="opf[f_name][${ part }]"]` ) ).toHaveAttribute( 'aria-describedby', /f_name-error/ );
-	}
+	await expect( page.locator( '[name="opf[f_name][first]"]' ) ).toHaveAttribute( 'aria-invalid', 'true' );
+	await expect( page.locator( '[name="opf[f_name][last]"]' ) ).not.toHaveAttribute( 'aria-invalid' );
+	await page.locator( '[name="opf[f_name][last]"]' ).fill( 'Rossi' );
+	await expect( page.locator( '[data-opf-field="f_name"] .opf-error' ) ).toHaveCount( 0 );
 } );
+
+for ( const js of [ true, false ] ) {
+	test( `a message stands under the box it means, ${ js ? 'with' : 'without' } the script`, async ( { browser } ) => {
+		const context = await browser.newContext( { javaScriptEnabled: js } );
+		const page = await context.newPage();
+		await page.goto( '/opf-p-e-every/' );
+		if ( js ) {
+			await expect( page.locator( '.opf-form.opf-js' ) ).toBeAttached();
+		} else {
+			await page.locator( '.opf-form' ).evaluate( ( form ) => ( form.noValidate = true ) );
+		}
+		await page.locator( '.opf-submit' ).click();
+		await expect( page.locator( '.opf-summary-errors' ) ).toBeVisible();
+		for ( const [ key, wrong, right ] of [ [ 'f_name', 'first', 'last' ], [ 'both', 'last', '' ], [ 'fixed', 'city', 'line2' ], [ 'f_daterange', 'to', '' ] ] ) {
+			const box = page.locator( `[name="opf[${ key }][${ wrong }]"]` );
+			const id = ( await box.getAttribute( 'id' ) ) + '-error';
+			await expect( page.locator( `[data-opf-field="${ key }"] [data-opf-part="${ wrong }"] > .opf-error` ) ).toHaveAttribute( 'id', id );
+			expect( ( await box.getAttribute( 'aria-describedby' ) ).split( ' ' ) ).toContain( id );
+			await expect( box ).toHaveAttribute( 'aria-invalid', 'true' );
+			if ( right && await page.locator( `[name="opf[${ key }][${ right }]"]` ).count() ) {
+				await expect( page.locator( `[name="opf[${ key }][${ right }]"]` ) ).not.toHaveAttribute( 'aria-invalid' );
+			}
+		}
+		await context.close();
+	} );
+
+	test( `one product at least, ${ js ? 'with' : 'without' } the script`, async ( { browser } ) => {
+		const context = await browser.newContext( { javaScriptEnabled: js } );
+		const page = await context.newPage();
+		await page.goto( '/opf-p-e-shop/' );
+		if ( js ) {
+			await expect( page.locator( '.opf-form.opf-js' ) ).toBeAttached();
+		}
+		await expect( page.locator( '[name="opf[tea]"]' ) ).toHaveValue( '0' );
+		await expect( page.locator( '.opf-t-product .opf-required' ) ).toHaveCount( 0 );
+		await page.locator( '.opf-submit' ).click();
+		await expect( page.locator( '.opf-summary-errors li' ) ).toHaveText( [ 'Choose at least one product.' ] );
+		await expect( page.locator( '.opf-one-of .opf-error' ) ).toContainText( 'Choose at least one product' );
+		await expect( page.locator( '.opf-error' ) ).toHaveCount( 1 );
+		await expect( page.locator( '[aria-invalid]' ) ).toHaveCount( 0 );
+		if ( js ) {
+			await page.locator( '[data-opf-field="cup"] [data-opf-step="1"]' ).click();
+			await expect( page.locator( '.opf-error' ) ).toHaveCount( 0 );
+		} else {
+			await page.locator( '[name="opf[cup]"]' ).fill( '1' );
+		}
+		await page.locator( '.opf-submit' ).click();
+		await expect( page.locator( '.opf-confirmation' ) ).toBeVisible();
+		await context.close();
+	} );
+}
 
 test( 'parts filled here and there', async ( { page, browser } ) => {
 	const { script, server } = await both( page, browser, 'mixed', {

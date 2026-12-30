@@ -17,6 +17,7 @@ class Renderer {
 
 	use Renderer_Frame;
 	use Renderer_Fields;
+	use Renderer_Looks;
 	use Renderer_Extras;
 	use Renderer_Copies;
 
@@ -319,7 +320,7 @@ class Renderer {
 					isset( $args['design'] ) ? (array) $args['design'] : array()
 				);
 				$look   = Design::attributes( $design );
-				$class  = $look['class'];
+				$class  = 'opf-f-' . $id . ' ' . $look['class'];
 				foreach ( preg_split( '/\s+/', isset( $args['class'] ) ? (string) $args['class'] : '', -1, PREG_SPLIT_NO_EMPTY ) as $name ) {
 					$class .= ' ' . sanitize_html_class( $name );
 				}
@@ -333,7 +334,11 @@ class Renderer {
 					$fields[ $field['key'] ] = $field;
 				}
 				Assets::need( $local['fields'] );
-				return $render(
+				if ( After\Screen::needs_script( $local ) ) {
+					wp_enqueue_script( 'openforms-after' );
+				}
+				// Before the form, so that it is never seen without its styles.
+				return self::sheets( $id, $local, $design ) . $render(
 					array(
 						'id'      => $id,
 						'doc'     => $local,
@@ -343,6 +348,7 @@ class Renderer {
 						'wrapper' => $wrapper,
 						'preview' => (bool) $preview,
 						'pages'   => self::pages( $local['fields'] ),
+						'design'  => Design::expand( $design ),
 					)
 				) . Assets::inline();
 			}

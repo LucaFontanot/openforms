@@ -95,7 +95,7 @@ class Extras {
 	/** One sentence about a check that broke, for the history and the notification. */
 	public static function warning( array $hooks ) {
 		/* translators: %s: names of hooks. */
-		return sprintf( __( 'A check of another plugin failed when this message was received (%s), so it may not have taken place. What that plugin records, such as a consent of OpenGDPR, can be missing for this message.', 'openforms' ), implode( ', ', $hooks ) );
+		return sprintf( __( 'A check of another plugin failed when this entry was received (%s), so it may not have taken place. What that plugin records, such as a consent of OpenGDPR, can be missing for this entry.', 'openforms' ), implode( ', ', $hooks ) );
 	}
 
 	/** Remember it for Site Health. */

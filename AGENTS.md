@@ -10,8 +10,9 @@
 | Requires | WordPress 6.5, PHP 7.4 |
 | PHP namespace | `OpenForms` (`OpenForms\Sub\Some_Class` is `includes/sub/class-some-class.php`) |
 | Prefixes | `openforms_` (functions, hooks), `OPENFORMS_` (constants), `opf_` (options, tables, cron, posted names), `opf-` (CSS) |
-| REST namespace | `openforms/v1` (public: `token`, `submit`, `copy`, `country`, `queue`; panel: `admin/…`) |
-| Tables | `{prefix}opf_` + `forms, versions, entries, values, notes, mail, words, jobs` |
+| REST namespace | `openforms/v1` (public: `token`, `submit`, `upload`, `copy`, `country`, `queue`, `me`, `connected`; panel: `admin/…`, `translations`, `forms/…/translations`) |
+| Tables | `{prefix}opf_` + `forms, versions, entries, values, notes, mail, words, jobs, files` |
+| Database version | `7` (`OPENFORMS_DB_VERSION`). Since 0.2.0: table `files`; in `mail` the columns `source` (id of the e-mail in the form) and `attach` |
 | Capabilities | `opf_manage_forms`, `opf_read_entries`, `opf_manage_settings`, `opf_translate_forms` (administrator) |
 
 Design (Italian) and contracts between the parts: `docs/superpowers/`, kept by the owner and not in the repository. Public API: `docs/API.md`. Users and developers: `readme.txt`, `README.md`.
@@ -22,10 +23,14 @@ Design (Italian) and contracts between the parts: `docs/superpowers/`, kept by t
 - A form has a working copy and published versions. Visitors see versions only. Saving and publishing check the revision under a row lock (`Form_Lock`).
 - A message is saved before anything else happens to it. Nothing the anti-bot stops is thrown away; a failing filter or mail never turns a saved message into an error.
 - Cached pages have no nonce: public routes do nothing in the name of a user. No cookies for visitors.
-- No request to outside services. DNS is asked by WP-Cron only, never while the visitor waits.
-- The conditions of `class-logic.php` and of the script agree: `tests/vectors/logic.json`.
+- No request to outside services unless the owner switches that service on. A form with no service on makes none, and nothing of an outside service loads in a page unless its form uses it. Only a captcha and a payment may make the visitor wait, with a short timeout. DNS is asked by WP-Cron, or when an administrator presses the button that checks the sender.
+- Keys of services: only in site settings, encrypted (`Services\Vault`), never in a document or sent back to the browser. Requests go through `Services\Http`, which refuses private hosts.
+- The conditions of `class-logic.php` and of the script agree: `tests/vectors/logic.json`. So do the telephone numbers of `Phone_Numbers` and of `assets/public/phone.js`: `tests/vectors/phone.json`.
+- Every place that names a field is reached by `src/admin/editor/references.js`. A new setting goes in `tests/vectors/references.json`, with `zz_target` where it holds the key of a field.
 - SQL through `$wpdb->prepare()` with `%i`. No `unserialize` of outside data.
 - Index keys stay within 767 bytes. Change the schema together with `OPENFORMS_DB_VERSION`.
+- A file of a visitor arrives before its message (`files`: `part`, `temp`, `kept`, `gone`) and is given out only by a signed link. `network` is a daily keyed hash, emptied when a message takes the file.
+- Every service, captcha or embed that is added goes in "External services" of `readme.txt`, with what it receives, its terms and privacy policy; every third-party file in `includes/data/SOURCES.md`.
 - Data is removed on uninstall only with `delete_data`. Keys, scheduled events and transients always go.
 - WordPress coding standards, PHP 7.4 syntax, visible texts through `__( …, 'openforms' )`, files of about 500 lines at most.
 
@@ -38,22 +43,36 @@ includes/
   class-plugin.php       boot order of the modules
   class-install.php      tables, capabilities, upgrade, deactivation, uninstall
   class-settings.php     settings, secret key, signed tokens
-  class-schema.php       document sanitiser, translations   (class-cleaner.php: its parts)
+  class-schema.php       document sanitiser, translations   (class-cleaner.php: its parts, class-safe-style.php: styles a text may have)
+  class-schema-texts.php texts of a document, their translations and the originals they were made from (called through Schema; class-standard-texts.php: the plugin's own words in a form, which one form may translate otherwise)
   class-forms.php        forms and versions                 (class-form-check.php: problems, class-form-lock.php: revisions)
+                         (class-ready-forms.php: ready forms, class-ready-parts.php: what they share, data/templates/: one file per category,
+                         names of the categories in data/ready-categories.php)
                          (class-form-queries.php: lists and totals, class-form-notices.php: notes of other plugins)
-  class-fields.php       registry of field types            (fields/: one class per type)
+  class-fields.php       registry of field types            (fields/: one class per type; traits: field-settings, part of Field; new in this version: `Fields::ADDED`; shared by types: composed, affixed, choice-looks, choice-controls, phone-numbers; option-sources: choices taken from the site, text-kinds: IBAN, VAT, patterns)
+  class-start-values.php starting values that depend on the visitor (route `me`: data of the logged-in person)
+  class-unique.php       answers accepted once
   class-logic.php        conditions
+  class-letters.php      small and capital letters, cutting, also without mbstring (never call mb_strtolower, mb_strcut… elsewhere)
+  class-calculations.php totals and formulas                (class-formula.php, class-formula-parser.php: the language, class-money.php; the script agrees: tests/vectors/calc.json)
+  class-uploads.php      files of the answers               (class-upload-rules.php: what is refused, class-upload-limits.php: how much may arrive, class-upload-store.php: where they are, class-signature-image.php, class-rest-uploads.php: pieces)
   class-languages.php    languages of the site
   class-renderer*.php    HTML of a form and its parts       (class-templates.php, ../templates/)
   class-design.php, class-assets.php, class-page-data.php   styles, scripts, data for the script
+                         (class-design-tokens.php: the table of what can be styled, class-design-presets.php and data/presets.php: ready looks, class-design-scheme.php: a look in light or dark,
+                         class-custom-css.php: the owner's CSS, class-fonts.php, class-font-files.php: Google Fonts kept on the site, class-icons.php: Lucide, built by tools/icons.mjs)
   class-blocks.php, class-shortcodes.php, class-bindings.php, class-preview.php
+  class-preview-render.php draws an unsaved form for the panel (class-design-library.php: designs saved by the owner)
   class-submission.php   receiving, both roads           (class-submission-key.php: repeats, class-submission-page.php: no script, class-submission-record.php: the entry filter)
+  class-submission-answer.php what the visitor is told about an accepted message
   class-extras.php       errors and data other plugins add to a submission
   class-translations.php translations of a form          (class-rest-translations.php, class-translation-shape.php: what a translation may hold, compat/class-opentranslate.php)
   class-answers.php      parsing and validation
   class-confirmation.php, class-merge-tags.php
   class-entries.php      stored messages                    (class-entry-search.php: list and numbers, class-exporter.php: CSV and JSON)
   class-mailer.php       mail queue                         (class-notifications.php, class-copy.php, class-receipt.php)
+  class-mail-design.php  e-mail designer: options of an e-mail (class-mail-blocks.php: the document, class-mail-render.php: HTML and text, class-mail-themes.php: looks, class-mail-starters.php, class-mail-sample.php)
+                         (class-mail-optin.php: confirmed address, class-mail-attachments.php, class-mail-server.php: own SMTP, class-mail-check.php: SPF, DKIM, DMARC, class-rest-mail.php)
   class-mail-delivery.php one message handed to wp_mail() (class-smtp.php: the bounded SMTP talk)
   class-privacy.php      retention, export, erasure
   class-mail-cron.php, class-mail-spill.php   when WP-Cron cannot be trusted, messages the table refused
@@ -66,15 +85,29 @@ includes/
   api/                   the public API (OpenForms\Api), documented in docs/API.md
   class-abilities*.php   abilities for AI assistants        (class-form-log.php: their changes to a form)
   class-integrations.php runs the integrations of other plugins (class-field-guard.php, class-field-base.php: their field types)
+  class-integration-spill.php runs the table refused
   class-integration-settings.php, class-redactor.php, class-after-response.php: parts of the above
   class-abilities-guard.php what an assistant may change, a list of what is allowed (class-abilities-kept.php: protected fields, class-abilities-text.php: tags in addresses, class-abilities-flow.php: rules that read sensitive answers, class-abilities-partial.php: what is saved in part, class-abilities-markup.php: the HTML it writes, class-abilities-copy.php, class-abilities-changes.php; class-form-gate.php: checks under the save)
+  class-form-parts.php   groups a module adds to the settings of a form (after sending, captcha, e-mails)
+  functions.php          openforms_form(), openforms_part()
+  class-media-check.php  files of the media library in a form: only those the person may read
+  services/              the services of OpenForms > Integrations (class-library.php: list, class-connection.php, class-service.php: bases, class-http.php: every request, class-vault.php: keys, class-delivery.php: values of one message, class-payload.php: webhooks, class-feeds.php: what a form sends, class-runner.php, class-oauth.php, class-rest-services.php, class-address.php: which hosts may be asked, class-places.php: a secret goes only where it was entered for; one class per service in the folders)
+  captcha/               captchas and Akismet (class-captcha.php: choices, box, verdict; script: assets/public/captcha.js)
   compat/                OpenGDPR, OpenTranslate, Elementor
-  data/                  ready-made forms, countries (built by tools/countries.mjs), SOURCES.md
+  after/                 what happens after sending, off by default: class-after.php calls the parts (class-parts.php: their list, class-screen.php: thank-you screen, class-downloads.php, class-file-card.php: how a file looks in e-mails, on pages and in plain text, class-pdf*.php, class-accounts.php, class-posts.php, class-approval.php, class-calendar.php, class-front-*.php: entries on pages, class-vault.php: private files, class-secrets.php: passwords, never stored, class-origin.php: who is logged in, on cached pages). Templates of documents: ../templates/pdf-*.php
+  lib/                   mPDF and fonts, built by tools/pdf-lib.mjs: do not edit
+  data/                  ready forms, looks, fonts, icons, countries (built by tools/countries.mjs), SOURCES.md: licences
 blocks/                  block.json files
-src/admin, src/blocks    panel and block editor (React from wp.element)
+src/admin, src/blocks    panel and block editor (React from wp.element); src/admin/editor/mail: the e-mail designer
+  admin/editor/          the editor of a form: canvas.jsx, stage.jsx and dress.js (the real form, in a shadow tree, with the face the visitors' script gives it), inspector.jsx and field-*.jsx (settings of a field), commands.jsx (Ctrl+/)
+  admin/look/            controls of a design: for one form, one field and the site
+  admin/ui/              the kit every screen is made of
+  admin/examples-note.jsx  tells the owner that legal and health texts of a ready form (flag `examples` in data/templates) are examples
 src/public/form/         script of the forms, joined into assets/public/form.js
+src/public/css, design/  styles, joined into form.css (always, for every form) and design.css (forms with a design, icons or tooltips)
+src/public/parts/        styles of one kind of control, each a file of its own that only the forms with it load (class-style-parts.php)
 assets/                  built files, visitor scripts and styles, fonts, icons
-tools/, build.sh         builds, translations (i18n.mjs)
+tools/, build.sh         builds, translations (i18n.mjs); tools/social.mjs draws assets/mail/, the marks of the networks in e-mails; tools/flags.mjs the flags
 languages/               template and Italian (built files: do not edit .mo, .l10n.php, .json)
 tests/                   env (Docker), php, e2e (Playwright), vectors
 ```

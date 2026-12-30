@@ -2,6 +2,7 @@
 // links that look like links, and fields side by side after "Split into blocks".
 const { test, expect } = require( '@playwright/test' );
 const { inSite, make, unmake, calm, install, uninstall, editorPreferences } = require( './site' );
+const { signIn } = require( './admin-helpers' );
 
 const MU = `<?php
 defined( 'ABSPATH' ) || exit;
@@ -25,6 +26,13 @@ $forms['looks'] = $make( array( 'title' => 'E2E looks', 'fields' => array(
 	$f( 'terms', 'ok', 'I accept the [rules](https://example.org/rules).', array( 'required' => true ) ),
 ) ) );
 $forms['row'] = $make( array( 'title' => 'E2E looks row', 'fields' => array( $f( 'name', 'person', 'Name', array( 'width' => 'half' ) ), $f( 'email', 'mail', 'Email', array( 'width' => 'half' ) ), $f( 'textarea', 'msg', 'Message' ) ) ) );
+$forms['dress'] = $make( array( 'title' => 'E2E looks dress', 'design' => array( 'preset' => 'material' ), 'fields' => array(
+	$f( 'text', 'who', 'Nickname', array( 'icon' => 'user', 'tooltip' => 'As friends call you', 'placeholder' => 'Annie' ) ),
+	$f( 'radio', 'size', 'Size', array( 'style' => array( 'choice_variant' => 'pills' ), 'options' => array( array( 'value' => 's', 'label' => 'Small' ), array( 'value' => 'l', 'label' => 'Large' ) ) ) ),
+) ) );
+$forms['own'] = $make( array( 'title' => 'E2E looks own', 'design' => array( 'background' => '#fff8f0', 'button_background' => '#1b1b3a' ), 'fields' => array( $f( 'text', 'who', 'Nickname' ) ) ) );
+$pages['own'] = $page( 'l-own', $block( 'form', array( 'formId' => $forms['own'] ) ) );
+$pages['dress'] = $page( 'l-dress', $block( 'form', array( 'formId' => $forms['dress'] ) ) );
 $pages['looks'] = $page( 'l-looks', $block( 'form', array( 'formId' => $forms['looks'] ) ) );
 `;
 
@@ -115,6 +123,36 @@ for ( const [ name, theme ] of Object.entries( THEMES ) ) {
 	} );
 }
 
+for ( const theme of [ '', 'twentytwentyone' ] ) {
+	test( `icons, tooltips and moving labels ${ theme }`, async ( { page } ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await page.goto( `/opf-p-l-dress/?opf_theme=${ theme }` );
+		const input = page.locator( '[name="opf[who]"]' );
+		const label = page.locator( '.opf-float .opf-label' );
+		const top = async () => ( await label.boundingBox() ).y;
+		const before = await top();
+		await input.fill( 'Anna' );
+		expect( await top() ).toBeLessThan( before - 5 );
+
+		// The text starts after the icon.
+		const icon = await page.locator( '.opf-ico-mark svg' ).boundingBox();
+		const box = await input.boundingBox();
+		const padding = await input.evaluate( ( el ) => parseFloat( getComputedStyle( el ).paddingLeft ) );
+		expect( box.x + padding ).toBeGreaterThanOrEqual( icon.x + icon.width );
+
+		const tip = page.getByRole( 'tooltip', { includeHidden: true } );
+		await expect( tip ).toBeHidden();
+		await page.getByRole( 'button', { name: 'About: Nickname' } ).click();
+		await expect( tip ).toBeVisible();
+		await page.keyboard.press( 'Escape' );
+		await expect( tip ).toBeHidden();
+
+		await page.getByRole( 'radio', { name: 'Large' } ).focus();
+		await page.keyboard.press( 'Space' );
+		await expect( page.getByRole( 'radio', { name: 'Large' } ) ).toBeChecked();
+	} );
+}
+
 test( 'the link of a consent is underlined also where a page builder strips links', async ( { page } ) => {
 	await page.goto( '/opf-p-l-looks/' );
 	await page.addStyleTag( { content: '.elementor a { text-decoration: none; box-shadow: none }' } );
@@ -124,11 +162,7 @@ test( 'the link of a consent is underlined also where a page builder strips link
 
 test( 'fields side by side stay so after "Split into blocks"', async ( { page } ) => {
 	editorPreferences();
-	await page.goto( '/wp-login.php' );
-	await page.fill( '#user_login', 'admin' );
-	await page.fill( '#user_pass', 'admin' );
-	await page.click( '#wp-submit' );
-	await page.waitForURL( '**/wp-admin/**' );
+	await signIn( page, 'admin', 'admin' );
 	await page.goto( '/wp-admin/post-new.php?post_type=page' );
 	await page.waitForFunction( () => window.wp?.data?.select( 'core/block-editor' )?.getBlocks );
 	await page.evaluate( ( formId ) => {
@@ -143,4 +177,52 @@ test( 'fields side by side stay so after "Split into blocks"', async ( { page } 
 			return window.wp.data.select( 'core/block-editor' ).getBlocks()[ 0 ].innerBlocks.map( walk );
 		} );
 	await expect.poll( tree ).toEqual( [ [ 'messages' ], [ 'columns', [ 'column 50%', [ 'field' ] ], [ 'column 50%', [ 'field' ] ] ], [ 'field' ], [ 'submit' ] ] );
+} );
+
+// Pages cached by 0.1.0: the colours are in the HTML, and design.css, which has their rules now, is
+// not asked for. The page of today is written as that version wrote it.
+const DESIGN = /<link[^>]*openforms-design-css[^>]*>/g;
+const older = ( html ) => html.replace( / opf-f-\d+/g, '' );
+const asked = ( page ) => {
+	const list = [];
+	page.on( 'request', ( request ) => /design(\.min)?\.css/.test( request.url() ) && list.push( request.url() ) );
+	return list;
+};
+const colour = ( page, selector ) => page.locator( selector ).first().evaluate( ( el ) => getComputedStyle( el ).backgroundColor );
+const cached = async ( page, change ) => {
+	const url = `/?page_id=${ site.pages.own }`;
+	const html = await ( await page.request.get( url ) ).text();
+	expect( html ).toMatch( DESIGN );
+	expect( html ).toMatch( / opf-f-\d+/ );
+	await page.route( ( address ) => address.pathname.includes( 'opf-cached' ), ( route ) => route.fulfill( { contentType: 'text/html; charset=utf-8', body: change( html ) } ) );
+	await page.goto( '/opf-cached/', { waitUntil: 'networkidle' } );
+};
+
+test( 'a page cached by 0.1.0 gets the colours of the owner back, with one request', async ( { page } ) => {
+	const list = asked( page );
+	await cached( page, ( html ) => older( html ).replace( DESIGN, '' ) );
+	await expect.poll( () => colour( page, '.opf-whole' ) ).toBe( 'rgb(255, 248, 240)' );
+	expect( await colour( page, '.opf-submit' ) ).toBe( 'rgb(27, 27, 58)' );
+	expect( list ).toHaveLength( 1 );
+} );
+
+test( 'a page of today asks for no second sheet of the designs', async ( { page } ) => {
+	const list = asked( page );
+	await page.goto( `/?page_id=${ site.pages.own }`, { waitUntil: 'networkidle' } );
+	expect( await colour( page, '.opf-whole' ) ).toBe( 'rgb(255, 248, 240)' );
+	expect( list ).toHaveLength( 1 );
+} );
+
+test( 'the rules of the designs count, not the name of their file', async ( { page } ) => {
+	const css = await ( await page.request.get( '/wp-content/plugins/openforms/assets/public/design.min.css' ) ).text();
+	const list = asked( page );
+	await cached( page, ( html ) => older( html ).replace( DESIGN, () => `<style>${ css }</style>` ) );
+	expect( await colour( page, '.opf-whole' ) ).toBe( 'rgb(255, 248, 240)' );
+	expect( list ).toHaveLength( 0 );
+} );
+
+test( 'with the styles of the forms switched off, the script brings none', async ( { page } ) => {
+	const list = asked( page );
+	await cached( page, ( html ) => older( html ).replace( DESIGN, '' ).replace( /<link[^>]*id=.openforms-[^>]*>/g, '' ) );
+	expect( list ).toHaveLength( 0 );
 } );

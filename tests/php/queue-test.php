@@ -107,6 +107,27 @@ Mail_Spill::retry();
 opf_eq( array( 'failed', 'failed' ), array( $status( 'over' ), $status( 'over2' ) ), 'still failed after the retry' );
 $reset();
 
+// The entry is in spam or the bin when the table works again: its e-mail is parked as the queue parks its own.
+foreach ( array( 'spam', 'trash' ) as $away ) {
+	$gone = OpenForms\Entries::create( array( 'form_id' => $form, 'data' => array( 'message' => $away ) ) );
+	$wpdb->suppress_errors( true );
+	add_filter( 'query', $break );
+	Mailer::queue( $mine( $away ) + array( 'kind' => 'notification', 'entry_id' => $gone, 'form_id' => $form ) );
+	remove_filter( 'query', $break );
+	$wpdb->suppress_errors( $silent );
+	opf_eq( 1, count( Mail_Spill::items() ), "$away: kept aside" );
+	OpenForms\Entries::set_status( $gone, $away );
+	Mail_Spill::retry();
+	opf_eq( array( array(), 'held' ), array( Mail_Spill::items(), $status( $away ) ), "$away: nothing is waiting any more" );
+	Mailer::run( 20 );
+	opf_eq( 'held', $status( $away ), "$away: it does not leave" );
+	OpenForms\Entries::set_status( $gone, 'new' );
+	opf_eq( 'queued', $status( $away ), "$away: until the entry comes back" );
+	OpenForms\Entries::delete( $gone );
+}
+$wpdb->suppress_errors( true );
+$reset();
+
 // A table that refuses: the run stops at the first, and the option has a size.
 add_filter( 'query', $break );
 for ( $i = 0; $i < 5; $i++ ) {

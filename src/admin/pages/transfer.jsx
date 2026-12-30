@@ -42,6 +42,7 @@ export function ExportDialog( { form, onClose } ) {
 export function ImportDialog( { onClose } ) {
 	const [ file, setFile ] = useState( null );
 	const [ addresses, setAddresses ] = useState( false );
+	const [ css, setCss ] = useState( false );
 	const [ busy, setBusy ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const [ made, setMade ] = useState( null );
@@ -53,7 +54,7 @@ export function ImportDialog( { onClose } ) {
 			if ( file.size > 1048576 ) {
 				throw new Error( __( 'The file is too large: at most 1 MB.', 'openforms' ) );
 			}
-			const out = await post( '/forms/import', { content: await file.text(), addresses } );
+			const out = await post( '/forms/import', { content: await file.text(), addresses, css } );
 			if ( out.left_out.length ) {
 				setMade( out );
 			} else {
@@ -87,6 +88,7 @@ export function ImportDialog( { onClose } ) {
 					setFile( e.target.files[ 0 ] || null );
 				} } /> }</Field>
 				<Check label={ __( 'Keep the e-mail addresses in the file', 'openforms' ) } checked={ addresses } onChange={ setAddresses } />
+				<Check label={ __( 'Keep the CSS in the file. It can hide or cover parts of the form: do it only when you trust who made it.', 'openforms' ) } checked={ css } onChange={ setCss } />
 				{ error && <Notice tone="fail">{ error }</Notice> }
 			</div>
 		</Modal>

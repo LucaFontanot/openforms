@@ -104,8 +104,10 @@ function problems( entry, forms ) {
 }
 
 async function template() {
+	// Reading all the sources takes more than the 128 MB PHP gives. What WP-CLI says goes to
+	// stderr: it is shown when the command fails, and stdout holds the template alone.
 	const pot = run( 'docker', 'compose', '-f', 'tests/env/docker-compose.yml', 'exec', '-T', 'cli', 'sh', '-c',
-		`wp i18n make-pot ${ PLUGIN } /tmp/${ DOMAIN }.pot --domain=${ DOMAIN } --slug=${ DOMAIN } --exclude=node_modules,tests,research,dist,docs,assets,tools >/dev/null 2>&1 && cat /tmp/${ DOMAIN }.pot` );
+		`rm -f /tmp/${ DOMAIN }.pot; php -d memory_limit=1G "$(command -v wp)" i18n make-pot ${ PLUGIN } /tmp/${ DOMAIN }.pot --domain=${ DOMAIN } --slug=${ DOMAIN } --exclude=node_modules,tests,research,dist,docs,assets,tools >&2 && cat /tmp/${ DOMAIN }.pot` );
 	// A new date alone is not a change.
 	const undated = ( text ) => text.replace( /^"POT-Creation-Date.*$/m, '' );
 	const same = existsSync( POT ) && undated( pot ) === undated( readFileSync( POT, 'utf8' ) );

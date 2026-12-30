@@ -28,8 +28,8 @@ export const Area = ( { label, help, error, value, onChange, optional, rows = 3,
 	<Field { ...{ label, help, error, optional } }>{ ( p ) => <textarea className="of-input" rows={ rows } value={ value ?? '' } onChange={ ( e ) => onChange( e.target.value ) } { ...p } { ...rest } /> }</Field>
 );
 
-export const Select = ( { label, help, value, onChange, options, inline, ...rest } ) => (
-	<Field { ...{ label, help, inline } }>
+export const Select = ( { label, help, error, value, onChange, options, inline, ...rest } ) => (
+	<Field { ...{ label, help, error, inline } }>
 		{ ( p ) => (
 			<select className="of-input of-select" value={ value ?? '' } onChange={ ( e ) => onChange( e.target.value ) } { ...p } { ...rest }>
 				{ options.map( ( o ) => <option key={ o.value } value={ o.value }>{ o.label }</option> ) }

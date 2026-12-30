@@ -27,7 +27,10 @@
 	const SHAPES = [ /^\d{4}-\d{2}-\d{2}$/, /^\d{2}:\d{2}(:\d{2})?$/, /^\d{4}-\d{2}-\d{2}[t ]\d{2}:\d{2}(:\d{2})?$/ ];
 
 	// Types whose stored answer is a plain number, padded to the decimals of the field.
-	const numericKeys = ( fields ) => new Set( fields.filter( ( field ) => 'number' === field.type || 'currency' === field.type ).map( ( field ) => field.key ) );
+	const NUMERIC = /^(number|currency|slider|rating|scale|quantity|product|calculation)$/;
+	// Types that hold no answer: NO_ANSWER of class-logic.php.
+	const NO_ANSWER = /^(page|section|html|heading|paragraph|alert|image|video|map|divider|spacer|button)$/;
+	const numericKeys = ( fields ) => new Set( fields.filter( ( field ) => NUMERIC.test( field.type ) ).map( ( field ) => field.key ) );
 
 	const DECIMAL = /^-?[0-9]+(\.[0-9]+)?$/;
 
@@ -84,7 +87,8 @@
 
 	const compare = ( op, actual, wanted, numeric ) => {
 		const list = isList( actual );
-		let items = ( list ? Object.values( actual ) : [ actual ] ).map( text );
+		// A row of a table may hold several answers.
+		let items = ( list ? Object.values( actual ).flatMap( ( item ) => ( isList( item ) ? Object.values( item ) : [ item ] ) ) : [ actual ] ).map( text );
 		if ( numeric ) {
 			items = items.map( plain );
 		}
@@ -171,7 +175,7 @@
 		for ( let round = 0, changed = true; round < 10 && changed; round++ ) {
 			changed = false;
 			fields.forEach( ( field, i ) => {
-				const input = ! [ 'page', 'section', 'html' ].includes( field.type );
+				const input = ! NO_ANSWER.test( field.type );
 				let visible = parents[ i ].every( ( key ) => out[ key ].visible );
 				let disabled = parents[ i ].some( ( key ) => out[ key ].disabled );
 				let required = !! field.required;

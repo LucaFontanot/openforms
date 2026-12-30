@@ -1,6 +1,6 @@
 // Columns of entries, export and import, roles, add to a page, start value and error texts,
 // notices of other plugins, small things. Own forms; roles are put back.
-const { test, expect, BASE, name, open, close, quiet, go, shot, axe, wp, api, field, choice, create, read, pick } = require( './admin-helpers' );
+const { test, expect, BASE, name, open, close, quiet, go, shot, axe, wp, api, field, choice, create, read, pick, side, fold } = require( './admin-helpers' );
 const fs = require( 'fs' );
 
 test.describe.configure( { mode: 'serial' } );
@@ -39,7 +39,7 @@ test( 'the quarantine is named when the inbox is empty; an entry without answers
 	await api( `/forms/${ form }/publish`, { method: 'POST' } );
 	const held = entry( 'quarantine', {} );
 	await go( 'openforms-entries&form_id=' + form );
-	await expect( page.getByRole( 'heading', { name: '1 message waits in quarantine' } ) ).toBeVisible();
+	await expect( page.getByRole( 'heading', { name: '1 entry waits in quarantine' } ) ).toBeVisible();
 	await shot( 'inbox-quarantine' );
 	await page.getByRole( 'button', { name: 'Open the quarantine' } ).click();
 	await expect( page.locator( '.of-table tbody tr, .of-cards--entries tbody tr' ) ).toHaveCount( 1 );
@@ -77,7 +77,7 @@ test( 'answers as columns: the usual four, then the choice of the person', async
 
 test( 'export to a file and import it again as a draft', async () => {
 	await go( 'openforms' );
-	await page.locator( `summary[aria-label="More actions for ${ title }"]` ).click();
+	await page.getByLabel( `More actions for ${ title }`, { exact: true } ).click();
 	await page.getByRole( 'button', { name: 'Export to a file' } ).click();
 	const out = page.getByRole( 'dialog', { name: 'Export this form' } );
 	await expect( out.getByRole( 'checkbox' ) ).not.toBeChecked();
@@ -134,6 +134,7 @@ test( 'put it on a page you already have: shortcode shown for an old page, edito
 	make( 'Plain old text', 'classic' );
 	const blocks = make( '<!-- wp:paragraph --><p>Hello</p><!-- /wp:paragraph -->', 'blocks' );
 	await go( 'openforms&form=' + form );
+	await page.getByRole( 'button', { name: 'More', exact: true } ).click();
 	await page.getByRole( 'button', { name: 'Next steps' } ).click();
 	const dialog = page.getByRole( 'dialog', { name: 'Published: what to do next' } );
 	await dialog.getByLabel( 'Search pages and posts' ).fill( `${ name } classic` );
@@ -151,25 +152,28 @@ test( 'put it on a page you already have: shortcode shown for an old page, edito
 test( 'start value from the address, own error texts, other answer, saved values, shortcuts', async () => {
 	await go( 'openforms&form=' + form );
 	await pick( 'Your name' );
-	await page.locator( '.of-inspector details.of-more > summary' ).click();
+	await side( 'Advanced' );
 	const start = page.getByRole( 'textbox', { name: 'Start value from the address' } );
 	// A name the site reads itself is refused, with another one suggested.
 	await start.fill( 'name' );
 	await expect( page.locator( '.of-inspector' ) ).toContainText( 'your_name' );
 	await start.fill( 'who' );
 	const codes = page.locator( '.of-inspector' ).getByPlaceholder( 'The standard message' );
-	await expect( codes ).toHaveCount( 3 );
-	await codes.nth( 1 ).fill( 'Write a longer name.' );
+	// Empty, too short, too long, wrong form, number of a card, given already.
+	await expect( codes ).toHaveCount( 6 );
+	await page.getByRole( 'textbox', { name: 'Message when too short' } ).fill( 'Write a longer name.' );
 	await axe( 'field-extras' );
 	await shot( 'field-extras' );
 	await pick( 'Secret code' );
 	await expect( page.getByRole( 'textbox', { name: 'Start value from the address' } ) ).toHaveCount( 0 );
 	await pick( 'Topic' );
+	await side( 'Content' );
 	await expect( page.getByRole( 'textbox', { name: 'Text of the other answer' } ) ).toHaveCount( 0 );
 	await page.getByRole( 'switch', { name: 'Allow another answer' } ).check();
 	await expect( page.getByRole( 'textbox', { name: 'Text of the other answer' } ) ).toBeVisible();
 	await page.keyboard.press( 'Control+s' );
 	await expect.poll( async () => ( await read( form ) ).doc.fields[ 0 ] ).toMatchObject( { prefill: 'who', errors: { minlength: 'Write a longer name.' } } );
+	await page.getByRole( 'button', { name: 'More', exact: true } ).click();
 	await page.getByRole( 'button', { name: 'Keyboard shortcuts' } ).click();
 	await expect( page.getByRole( 'dialog', { name: 'Keyboard shortcuts' } ) ).toContainText( 'Undo' );
 	await axe( 'shortcuts', 'dialog' );
@@ -186,14 +190,16 @@ test( 'a notice of another plugin is shown as text, with a link only into wp-adm
 	await go( 'openforms&form=' + form );
 	await page.route( check, ( r ) => r.fulfill( { json: answer } ) );
 	await page.getByLabel( 'Form name' ).fill( `${ title }!` );
-	const box = page.locator( '.of-issues' );
-	await expect( box ).toContainText( '2 things' );
-	await box.locator( '.of-issues__head' ).click();
+	const head = page.locator( '.of-issues__head' );
+	await expect( head ).toContainText( '2 hints' );
+	await head.click();
+	const box = page.getByRole( 'dialog', { name: 'Problems in this form' } );
 	await expect( box ).toContainText( '<b>Two consent boxes</b>' );
 	await expect( box.locator( 'a' ) ).toHaveCount( 1 );
 	await expect( box.locator( 'li' ).first() ).toContainText( 'OpenGDPR' );
 	await axe( 'notices' );
 	await shot( 'notices' );
+	await page.keyboard.press( 'Escape' );
 	await page.unroute( check );
 	await page.getByRole( 'button', { name: 'Undo' } ).click();
 } );
@@ -205,7 +211,7 @@ test( 'a consent is never set in advance: no start value, address or filling rul
 	], false );
 	await go( 'openforms&form=' + id );
 	await page.locator( '.of-card__pick' ).nth( 1 ).click();
-	await page.locator( '.of-inspector details.of-more > summary' ).click();
+	await side( 'Advanced' );
 	await expect( page.locator( '.of-inspector' ).getByText( 'Starting value' ) ).toHaveCount( 0 );
 	await expect( page.getByRole( 'textbox', { name: 'Start value from the address' } ) ).toHaveCount( 0 );
 	await page.getByRole( 'tab', { name: 'Logic' } ).click();
@@ -266,8 +272,9 @@ test( 'a menu longer than the page scrolls alone, and a choice never moves the p
 	await down();
 	expect( await place(), 'the editor stays where it was' ).toEqual( before );
 	await page.evaluate( () => window.scrollTo( 0, 0 ) );
-	await page.getByRole( 'tab', { name: 'Look' } ).click();
-	const choice = page.locator( '.of-choice label:visible' ).last();
+	await page.getByRole( 'tab', { name: 'Design' } ).click();
+	// Named by its bar: right after the click the switch of the Build screen is still there.
+	const choice = page.locator( '.of-live__bar .of-choice label:visible' ).last();
 	await choice.scrollIntoViewIfNeeded();
 	const y = await page.evaluate( () => window.scrollY );
 	await choice.click();

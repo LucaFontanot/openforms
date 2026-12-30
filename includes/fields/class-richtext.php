@@ -29,6 +29,58 @@ class Richtext extends Textarea {
 		return 'richtext';
 	}
 
+	/** Extra settings. */
+	public function settings(): array {
+		$settings   = parent::settings();
+		$settings[] = array( 'key' => 'toolbar', 'type' => 'toggle', 'label' => __( 'Buttons for bold, lists and links', 'openforms' ), 'help' => __( 'Without them, or without JavaScript, people can write the tags.', 'openforms' ), 'default' => true, 'group' => 'look' );
+
+		return $settings;
+	}
+
+	/**
+	 * Forms of the first version have no buttons.
+	 *
+	 * @param array $field Field as given.
+	 * @param bool  $old   Saved by the first version.
+	 */
+	public function inherited( array $field, bool $old ): array {
+		return parent::inherited( $field, $old ) + ( $old ? array( 'toolbar' => false ) : array() );
+	}
+
+	/**
+	 * The words of the buttons.
+	 *
+	 * @param array  $field Field.
+	 * @param string $lang  Locale.
+	 */
+	public function client( array $field, string $lang ): array {
+		$out = parent::client( $field, $lang );
+		if ( ! empty( $field['toolbar'] ) ) {
+			$out['data']['toolbar'] = true;
+			$out['words']           = ( isset( $out['words'] ) ? $out['words'] : array() ) + array(
+				'rich' => array(
+					'bar'    => __( 'Formatting', 'openforms' ),
+					'bold'   => __( 'Bold', 'openforms' ),
+					'italic' => __( 'Italic', 'openforms' ),
+					'ul'     => __( 'List', 'openforms' ),
+					'ol'     => __( 'Numbered list', 'openforms' ),
+					'link'   => __( 'Link', 'openforms' ),
+					'clear'  => __( 'Remove the formatting', 'openforms' ),
+					'url'    => __( 'Address of the link', 'openforms' ),
+					'add'    => __( 'Add', 'openforms' ),
+					'unlink' => __( 'Remove the link', 'openforms' ),
+				),
+			);
+		}
+
+		return $out;
+	}
+
+	/** Scripts. */
+	public function scripts( array $field ): array {
+		return empty( $field['toolbar'] ) ? parent::scripts( $field ) : array( 'richtext' );
+	}
+
 	/**
 	 * The tags a visitor may use.
 	 */
@@ -61,7 +113,10 @@ class Richtext extends Textarea {
 		// A "<" that starts no tag is a sign the person typed, as in "a<b".
 		$text = (string) preg_replace( '#<(?!/?[a-zA-Z][a-zA-Z0-9-]*(\s[^<>]*)?/?>|!--)#', '&lt;', $text );
 
-		return trim( wp_kses( $text, self::allowed(), array( 'http', 'https', 'mailto' ) ) );
+		$text = trim( wp_kses( $text, self::allowed(), array( 'http', 'https', 'mailto' ) ) );
+
+		// Tags around nothing, or a comment, are no answer.
+		return preg_match( '/[^\s\p{Z}]/u', html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ? $text : '';
 	}
 
 	/**
@@ -72,7 +127,10 @@ class Richtext extends Textarea {
 	 * @param array $ctx   Context.
 	 */
 	protected function check( $value, array $field, array $ctx ): array {
-		return $this->check_length( $this->format( $value, $field, '' ), $field, self::MAX );
+		$text   = $this->format( $value, $field, '' );
+		$errors = $this->check_length( $text, $field, self::MAX );
+
+		return $errors ? $errors : $this->check_words( $text, $field );
 	}
 
 	/**

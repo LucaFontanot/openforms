@@ -1,5 +1,5 @@
 // Editing: forms of their own, no quarantine, mail or settings. May run beside the others.
-const { test, expect, path, BASE, SHOTS, name, open, close, quiet, go, shot, axe, keys, wp, api, field, choice, sample, create, read, button, saved, notBody, pick, more, mine } = require( './admin-helpers' );
+const { signIn, test, expect, path, BASE, SHOTS, name, open, close, quiet, go, shot, axe, keys, wp, api, field, choice, sample, create, read, button, saved, store, side, fold, notBody, pick, more, mine } = require( './admin-helpers' );
 
 test.describe.configure( { mode: 'serial' } );
 
@@ -16,8 +16,7 @@ test( '1, 8: a published form keeps Publish after an edit; reopening does not pu
 	await page.getByRole( 'dialog' ).getByRole( 'button', { name: 'Done' } ).click();
 	await expect( button( 'Publish' ) ).toBeDisabled();
 	await page.getByLabel( 'Form name' ).fill( `${ name } live 2` );
-	await button( 'Save' ).click();
-	await saved();
+	await store();
 	await go( 'openforms&form=' + id );
 	await expect( button( 'Publish' ) ).toBeEnabled();
 	await expect( page.locator( '.of-editor__state' ) ).toHaveText( 'Saved, not published' );
@@ -48,6 +47,8 @@ test( '2, 10: typing during a slow save stays, a busy button acts once', async (
 	await button( 'Save' ).click();
 	await expect( button( 'Save' ) ).toBeDisabled();
 	await page.keyboard.press( 'Control+s' );
+	// Typed once the first words are on their way.
+	await expect.poll( () => puts ).toBe( 1 );
 	await title.fill( 'First and more' );
 	await expect( page.locator( '.of-toast' ) ).toContainText( 'Saved' );
 	await expect( title ).toHaveValue( 'First and more' );
@@ -57,8 +58,7 @@ test( '2, 10: typing during a slow save stays, a busy button acts once', async (
 	await expect( title ).not.toHaveValue( 'First and more' );
 	await page.unroute( /admin(%2F|\/)forms(%2F|\/)\d+/ );
 	await button( 'Redo' ).click();
-	await button( 'Save' ).click();
-	await saved();
+	await store();
 	expect( ( await read( id ) ).doc.title ).toBe( 'First and more' );
 } );
 test( '3: two tabs do not overwrite each other silently', async () => {
@@ -81,8 +81,7 @@ test( '3: two tabs do not overwrite each other silently', async () => {
 	await expect( title ).toHaveValue( 'Theirs' );
 	await button( 'Undo' ).click();
 	await expect( title ).toHaveValue( 'Mine' );
-	await button( 'Save' ).click();
-	await saved();
+	await store();
 	await theirs( 'Theirs again' );
 	await title.fill( 'Mine wins' );
 	await button( 'Save' ).click();
@@ -96,7 +95,7 @@ test( '4, 5, 6: menus wait for their button, choices keep their rules, used fiel
 	const label = page.getByRole( 'textbox', { name: 'Choice 1' } );
 	await label.fill( 'Sales team' );
 	await label.blur();
-	await page.getByRole( 'switch', { name: 'Saved values and conditions' } ).check();
+	await button( 'Details of choice 1' ).click();
 	const more = page.locator( '.of-option__more' ).first();
 	const value = more.getByRole( 'textbox', { name: 'Saved value' } );
 	await value.fill( 'help' );
@@ -135,18 +134,21 @@ test( '7, 11, 12, 13, 14: defaults, offered choices, refused settings, country n
 	await page.locator( '[data-of-type="privacy"]' ).click();
 	await expect( page.getByRole( 'switch', { name: /Required/ } ).or( page.getByRole( 'checkbox', { name: /Required/ } ) ) ).toBeChecked();
 	// 27: the text of the consent once in the canvas.
-	const card = page.locator( '.of-card.is-on' );
-	const text = ( await card.locator( '.of-card__sketch' ).innerText() ).trim().split( '\n' )[ 0 ];
-	expect( ( await card.innerText() ).split( text ).length - 1 ).toBe( 1 );
+	const drawn = () => page.evaluate( ( words ) => {
+		const host = document.querySelector( '.of-canvas .of-stagehost' );
+		return host.shadowRoot.textContent.split( words ).length - 1;
+	}, 'I have read the' );
+	await expect.poll( drawn ).toBe( 1 );
 
 	await pick( 'Topic' );
-	await more();
+	await side( 'Advanced' );
 	await page.getByRole( 'combobox', { name: 'Starting value' } ).selectOption( { label: 'Help' } );
 	await pick( 'Land' );
-	await more();
+	await side( 'Advanced' );
 	await page.getByRole( 'combobox', { name: 'Starting value' } ).selectOption( { label: 'Italy' } );
 	await pick( 'When' );
-	await more();
+	await side( 'Content' );
+	await fold( 'field-limits' );
 	const min = page.getByLabel( /Earliest|Minimum|First/ ).first();
 	await min.fill( '31/12/2027' );
 	await expect( page.getByText( /Write a date like/ ) ).toBeVisible();
@@ -154,8 +156,7 @@ test( '7, 11, 12, 13, 14: defaults, offered choices, refused settings, country n
 	await expect( page.locator( '.of-toast--error' ) ).toContainText( 'Write a date' );
 	await expect( min ).toHaveValue( '31/12/2027' );
 	await min.fill( '+1 day' );
-	await button( 'Save' ).click();
-	await saved();
+	await store();
 	let doc = ( await read( id ) ).doc;
 	expect( doc.fields.find( ( f ) => f.key === 'topic' ).default ).toBe( 'help' );
 	expect( doc.fields.find( ( f ) => f.key === 'land' ).default ).toBe( 'IT' );
@@ -179,7 +180,7 @@ test( '17, 18, 19: no blank scroll, live issues, translations counted as written
 	await create( `${ name } empty`, [] );
 	await expect( page.locator( '.of-issues' ).getByText( /problem|error/i ) ).toHaveCount( 0 );
 	expect( await page.evaluate( () => document.documentElement.scrollHeight - window.innerHeight ) ).toBeLessThanOrEqual( 1 );
-	await page.getByRole( 'tab', { name: 'Messages' } ).click();
+	await page.getByRole( 'tab', { name: 'E-mails' } ).click();
 	expect( await page.evaluate( () => document.documentElement.scrollHeight - window.innerHeight ) ).toBeLessThanOrEqual( 1 );
 	await page.getByRole( 'tab', { name: 'Build' } ).click();
 	// The problem goes away without saving, and comes back with Undo.
@@ -195,8 +196,7 @@ test( '17, 18, 19: no blank scroll, live issues, translations counted as written
 	const count = page.getByRole( 'status' ).filter( { hasText: 'texts translated' } );
 	await page.locator( '[data-of-path="settings.submit"]' ).fill( ' ' );
 	await expect( count ).toContainText( /^1 of/ );
-	await button( 'Save' ).click();
-	await saved();
+	await store();
 } );
 test( '24, 25, 26: hidden value first, plain names', async () => {
 	const note = { id: 'n1', name: 'Team', enabled: true, to: [ 'team@example.com' ], routes: [], cc: [], bcc: [], reply_to: '', subject: 'New', message: '{all_fields}', when: null };
@@ -205,24 +205,27 @@ test( '24, 25, 26: hidden value first, plain names', async () => {
 	await expect( page.getByRole( 'textbox', { name: 'Value', exact: true } ) ).toBeVisible();
 	await expect( page.getByLabel( 'Label position' ) ).toHaveCount( 0 );
 	await expect( page.getByLabel( 'Placeholder' ) ).toHaveCount( 0 );
-	await page.getByRole( 'tab', { name: 'Messages' } ).click();
-	const mail = page.locator( '.of-message' ).first();
-	if ( ( await mail.getAttribute( 'open' ) ) === null ) {
-		await mail.locator( 'summary' ).first().click();
-	}
-	await expect( mail.locator( '.of-routes legend' ) ).toContainText( 'Also send to' );
+	await page.getByRole( 'tab', { name: 'E-mails' } ).click();
+	await page.getByRole( 'tab', { name: 'Recipients' } ).click();
+	await expect( page.locator( '.of-routes legend' ) ).toContainText( 'Also send to' );
 } );
 
-test( 'style cards pair up, inherited colours are true, the bar keeps its height', async () => {
+test( 'style cards pair up, unset colours show what they inherit, the bar keeps its height', async () => {
 	const id = await create( `${ name } bar`, sample() );
-	await page.getByRole( 'tab', { name: 'Look' } ).click();
-	const rows = async () => Object.values( ( await page.locator( '.of-presets label' ).evaluateAll( ( all ) => all.map( ( l ) => l.offsetTop ) ) ).reduce( ( n, top ) => ( { ...n, [ top ]: ( n[ top ] || 0 ) + 1 } ), {} ) );
-	const chip = page.locator( '.of-look__color.is-theme .of-color__chip' ).first();
-	expect( await chip.evaluate( ( el ) => window.getComputedStyle( el ).opacity ) ).toBe( '1' );
-	await expect( page.locator( '.of-look__color.is-theme' ).first() ).toContainText( 'Inherited' );
+	await page.getByRole( 'tab', { name: 'Design' } ).click();
+	// From top to bottom, whatever the list is scrolled to: only the last row may have a single card.
+	const rows = () => page.locator( '.of-preset > label' ).evaluateAll( ( all ) => {
+		const count = new Map();
+		all.map( ( l ) => Math.round( l.getBoundingClientRect().top ) ).sort( ( a, b ) => a - b ).forEach( ( top ) => count.set( top, ( count.get( top ) || 0 ) + 1 ) );
+		return [ ...count.values() ];
+	} );
+	await fold( 'look-form' );
+	await expect( page.locator( '[data-of-token="accent"] .of-colorbtn > button' ) ).toContainText( 'Auto' );
 	for ( const width of [ 1600, 1280, 1000, 783, 600, 390, 320 ] ) {
 		await page.setViewportSize( { width, height: 800 } );
-		expect( [ '2,2', '4' ], `style cards at ${ width }` ).toContain( String( await rows() ) );
+		const all = await rows();
+		expect( all.slice( 0, -1 ).every( ( n ) => n === 2 ), `style cards at ${ width }: ${ all }` ).toBe( true );
+		expect( await page.evaluate( () => document.documentElement.scrollWidth - window.innerWidth ), `no sideways scroll at ${ width }` ).toBeLessThanOrEqual( 0 );
 	}
 	await page.setViewportSize( { width: 390, height: 844 } );
 	const bar = page.locator( '.of-editor__bar' );
@@ -268,15 +271,13 @@ test( 're-check 2: a choice in use is not lost without a question', async () => 
 	await button( 'Paste a list' ).click();
 	await page.getByLabel( 'Choices, one per line' ).fill( 'Sales team\nHelp' );
 	await button( 'Use this list' ).click();
-	await button( 'Save' ).click();
-	await saved();
+	await store();
 	expect( ( await read( id ) ).doc.fields[ 0 ].options.map( ( o ) => o.value ) ).toEqual( [ 'sales', 'help' ] );
 	// Same words elsewhere keep their value; no two values are ever the same.
 	await button( 'Paste a list' ).click();
 	await page.getByLabel( 'Choices, one per line' ).fill( 'help\nSales team\nSales team' );
 	await button( 'Use this list' ).click();
-	await button( 'Save' ).click();
-	await saved();
+	await store();
 	expect( ( await read( id ) ).doc.fields[ 0 ].options.map( ( o ) => o.value ) ).toEqual( [ 'help', 'sales', 'sales_team' ] );
 
 	await button( 'Paste a list' ).click();
@@ -292,7 +293,7 @@ test( 're-check 2: a choice in use is not lost without a question', async () => 
 	await expect( page.locator( '.of-issues' ) ).toContainText( '1 thing' );
 	await page.locator( '.of-issues button' ).first().click();
 	await page.getByRole( 'button', { name: /A choice is gone/ } ).click();
-	await expect( page.getByRole( 'tab', { name: 'Messages' } ) ).toHaveAttribute( 'aria-selected', 'true' );
+	await expect( page.getByRole( 'tab', { name: 'E-mails' } ) ).toHaveAttribute( 'aria-selected', 'true' );
 	await page.unroute( checkRoute );
 } );
 
@@ -328,7 +329,8 @@ test( 're-check 8: a refused name stays with its reason, a half-typed label warn
 	await page.getByRole( 'textbox', { name: 'Choice 1' } ).fill( 'Sal' );
 	expect( await leaving() ).toBe( true );
 	await page.getByRole( 'textbox', { name: 'Choice 1' } ).fill( 'Sales' );
-	await more();
+	await page.keyboard.press( 'Tab' );
+	await side( 'Advanced' );
 	const key = page.getByLabel( 'Field name in exports and e-mails' );
 	await key.fill( 'email' );
 	await page.keyboard.press( 'Control+s' );
@@ -352,8 +354,7 @@ test( 're-check 9: a save whose answer is lost blames nobody', async () => {
 	await expect( page.locator( '.of-toast--error' ) ).toBeVisible();
 	await page.unroute( putForm );
 	await title.fill( 'And the next change' );
-	await button( 'Save' ).click();
-	await saved();
+	await store();
 	await expect( page.getByRole( 'dialog' ) ).toHaveCount( 0 );
 	// The button is also disabled while the save is on its way.
 	await expect.poll( async () => ( await read( id ) ).doc.title ).toBe( 'And the next change' );
@@ -365,7 +366,7 @@ const box = ( on, label ) => on.getByRole( 'textbox', { name: label } );
 test( 'numbers in an English panel', async () => {
 	const id = await create( `${ name } numbers`, amounts() );
 	await pick( 'Amount' );
-	await more();
+	await fold( 'field-limits' );
 	const max = box( page, 'Largest number' );
 	await max.fill( '1,000' );
 	await expect( page.getByText( 'Read as 1000, not 1.' ) ).toBeVisible();
@@ -374,12 +375,11 @@ test( 'numbers in an English panel', async () => {
 	await expect( page.getByText( 'Read as 1, not 1000.' ) ).toBeVisible();
 	await min.fill( '2000.5' );
 	await expect( page.getByText( 'Read as 2,000.5' ) ).toBeVisible();
-	await button( 'Save' ).click();
-	await saved();
+	await store();
 	expect( ( await read( id ) ).doc.fields[ 0 ] ).toMatchObject( { min: '2000.5', max: '1000' } );
 	await go( 'openforms&form=' + id );
 	await pick( 'Amount' );
-	await more();
+	await fold( 'field-limits' );
 	await expect( max ).toHaveValue( '1,000' );
 	await expect( min ).toHaveValue( '2,000.5' );
 	await max.fill( '12abc' );
@@ -407,15 +407,11 @@ test( 'numbers in an Italian panel', async ( { browser } ) => {
 	const user = Number( wp( `$u = wp_insert_user( array( 'user_login' => '${ login }', 'user_pass' => '${ secret }', 'role' => 'subscriber', 'locale' => 'it_IT' ) ); get_userdata( $u )->add_cap( 'opf_manage_forms' ); echo $u;` ) );
 	const other = await browser.newPage();
 	try {
-		await other.goto( `${ BASE }/wp-login.php` );
-		await other.fill( '#user_login', login );
-		await other.fill( '#user_pass', secret );
-		await other.click( '#wp-submit' );
-		await other.waitForURL( /wp-admin/ );
+		await signIn( other, login, secret );
 		await other.goto( `${ BASE }/wp-admin/admin.php?page=openforms&form=${ id }` );
 		const open = async ( label ) => {
 			await other.locator( '.of-card__pick', { hasText: label } ).click();
-			await other.locator( 'details.of-more > summary' ).filter( { hasText: /More options|Altre opzioni/ } ).first().click();
+			await fold( 'field-limits', other );
 		};
 		await open( 'Amount' );
 		const max = other.locator( 'input[inputmode="decimal"]' ).nth( 1 );
@@ -496,11 +492,7 @@ test( 'a number limit typed in Italian reaches a real submission', async ( { bro
 	const visitor = await browser.newPage();
 	let shown = 0;
 	try {
-		await other.goto( `${ BASE }/wp-login.php` );
-		await other.fill( '#user_login', login );
-		await other.fill( '#user_pass', secret );
-		await other.click( '#wp-submit' );
-		await other.waitForURL( /wp-admin/ );
+		await signIn( other, login, secret );
 		await other.goto( `${ BASE }/wp-admin/admin.php?page=openforms&form=${ id }` );
 		await other.getByRole( 'tab' ).nth( 1 ).click();
 		const value = other.locator( '.of-rule input[inputmode="decimal"]' ).first();

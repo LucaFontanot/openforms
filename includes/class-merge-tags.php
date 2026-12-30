@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Merge_Tags {
 
-	const PATTERN = '/\{(field|form|entry|site|page|all_fields)(?::([a-z0-9_.]+))?\}/';
+	const PATTERN = '/\{(field|form|entry|site|page|user|date|all_fields|download|pdf|calendar)(?::([a-z0-9_.]+))?\}/';
 	const HIDDEN  = '••••';
 
 	/** Tags an owner may mean as markup; any other "<" is a character of the text. */
@@ -24,7 +24,7 @@ class Merge_Tags {
 	const QUIET = array( 'alt', 'title', 'aria-label' );
 
 	/** Field types that carry no answer. */
-	const NO_INPUT = array( 'section', 'page', 'html' );
+	const NO_INPUT = Logic::NO_ANSWER;
 
 	/**
 	 * The answers of an entry ready to be read.
@@ -46,7 +46,8 @@ class Merge_Tags {
 				continue;
 			}
 			$value = isset( $entry['data'][ $key ] ) ? $entry['data'][ $key ] : null;
-			if ( null === $value || '' === $value || array() === $value ) {
+			// A product nobody took is no answer.
+			if ( null === $value || '' === $value || array() === $value || ( 'product' === $type && '0' === (string) ( is_scalar( $value ) ? $value : '' ) ) ) {
 				if ( empty( $opts['empty'] ) ) {
 					continue;
 				}
@@ -66,6 +67,9 @@ class Merge_Tags {
 				'value'     => $mask && $sensitive ? '' : $value,
 				'sensitive' => $sensitive,
 			);
+			if ( Uploads::holds_files( $field ) && ! ( $mask && $sensitive ) && Uploads::read( $value ) ) {
+				$rows[ count( $rows ) - 1 ]['files'] = Uploads::links( $value, isset( $opts['link_ttl'] ) ? $opts['link_ttl'] : null );
+			}
 		}
 		return $rows;
 	}
@@ -107,20 +111,43 @@ class Merge_Tags {
 		return str_replace( array( "\u{E000}", "\u{E001}" ), array( '&#091;', '&#093;' ), $html );
 	}
 
+	/** A text of a visitor as HTML that no page or mail program reads as anything else. */
+	public static function safe( $text ) {
+		return self::seal( self::inert( $text ) );
+	}
+
+	/**
+	 * Files as links that work for some days.
+	 *
+	 * @param array[] $files As Uploads::links() gives them.
+	 * @param string  $mode  html or text.
+	 */
+	public static function linked( array $files, $mode ) {
+		$out = array();
+		foreach ( $files as $file ) {
+			if ( 'html' === $mode ) {
+				$out[] = $file['url'] ? '<a href="' . esc_url( $file['url'] ) . '">' . self::safe( $file['name'] ) . '</a>' : self::safe( $file['name'] );
+			} else {
+				$out[] = $file['name'] . ( $file['url'] ? "\n" . $file['url'] : '' );
+			}
+		}
+		return implode( 'html' === $mode ? '<br>' : "\n", $out );
+	}
+
 	/** Plain table of the answers, for the {all_fields} tag. */
 	public static function table( array $rows, $mode ) {
 		if ( 'html' !== $mode ) {
 			$lines = array();
 			foreach ( $rows as $row ) {
 				// A question or an exclamation needs no colon after it.
-				$lines[] = $row['label'] . ( preg_match( '/[?!\x{FF1F}\x{FF01}]$/u', $row['label'] ) ? ' ' : ': ' ) . $row['text'];
+				$lines[] = $row['label'] . ( preg_match( '/[?!\x{FF1F}\x{FF01}]$/u', $row['label'] ) ? ' ' : ': ' ) . ( empty( $row['files'] ) ? $row['text'] : "\n" . self::linked( $row['files'], 'text' ) );
 			}
 			return implode( "\n", $lines );
 		}
 		$out = '';
 		foreach ( $rows as $row ) {
 			$out .= '<tr><th style="text-align:start;vertical-align:top;padding:6px 12px 6px 0;font-weight:600">' . self::inert( $row['label'] ) . '</th>'
-				. '<td style="vertical-align:top;padding:6px 0">' . nl2br( self::inert( $row['text'] ) ) . '</td></tr>';
+				. '<td style="vertical-align:top;padding:6px 0">' . ( empty( $row['files'] ) ? nl2br( self::inert( $row['text'] ) ) : self::linked( $row['files'], 'html' ) ) . '</td></tr>';
 		}
 		return $out ? self::seal( '<table class="opf-answers" role="presentation" style="border-collapse:collapse">' . $out . '</table>' ) : '';
 	}
@@ -168,7 +195,7 @@ class Merge_Tags {
 		$text = array();
 		foreach ( $held as $key => $tag ) {
 			$text[ $key ] = self::fill( $tag, $ctx, 'html' );
-			$raw[ $key ]  = 0 === strpos( $tag, '{all_fields' ) ? '' : self::fill( $tag, $ctx, 'text' );
+			$raw[ $key ]  = 0 === strpos( $tag, '{all_fields' ) ? '' : self::fill( $tag, $ctx, 'address' );
 		}
 		$none  = array_fill_keys( array_keys( $held ), '' );
 		$empty = function ( $m ) use ( $none ) {
@@ -211,6 +238,15 @@ class Merge_Tags {
 			function ( $m ) use ( $ctx, $mode ) {
 				if ( 'all_fields' === $m[1] ) {
 					return 'url' === $mode ? '' : self::table( self::rows( $ctx['doc'], $ctx['entry'] ), $mode );
+				}
+				if ( in_array( $m[1], After\Tags::NAMES, true ) ) {
+					return After\Tags::fill( $m[1], $ctx, $mode );
+				}
+				if ( 'field' === $m[1] && isset( $m[2] ) && ( 'html' === $mode || 'text' === $mode ) ) {
+					$files = self::rows( $ctx['doc'], $ctx['entry'], array( 'keys' => array( $m[2] ) ) );
+					if ( ! empty( $files[0]['files'] ) ) {
+						return self::linked( $files[0]['files'], $mode );
+					}
 				}
 				$value = self::value( $m[1], isset( $m[2] ) ? $m[2] : '', $ctx );
 				if ( null === $value ) {
@@ -261,6 +297,8 @@ class Merge_Tags {
 				return (string) $id;
 			case 'entry:date':
 				return isset( $entry['created_at'] ) ? (string) wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $entry['created_at'] . ' UTC' ) ) : '';
+			case 'entry:day':
+				return isset( $entry['created_at'] ) ? (string) wp_date( get_option( 'date_format' ), strtotime( $entry['created_at'] . ' UTC' ) ) : '';
 			case 'entry:link':
 				return admin_url( 'admin.php?page=openforms-entries&entry=' . $id );
 			case 'site:name':
@@ -272,7 +310,70 @@ class Merge_Tags {
 			case 'page:url':
 				return isset( $entry['source_url'] ) ? (string) $entry['source_url'] : '';
 		}
+		if ( 'user' === $group ) {
+			return Start_Values::user( $name, isset( $entry['user_id'] ) ? (int) $entry['user_id'] : 0 );
+		}
+		if ( 'date:today' === $group . ':' . $name ) {
+			return (string) wp_date( get_option( 'date_format' ) );
+		}
+		if ( 'page:title' === $group . ':' . $name || 'page:id' === $group . ':' . $name ) {
+			$page = empty( $entry['source_url'] ) ? 0 : url_to_postid( $entry['source_url'] );
+			return ! $page ? '' : ( 'id' === $name ? (string) $page : wp_specialchars_decode( wp_strip_all_tags( get_the_title( $page ) ), ENT_QUOTES ) );
+		}
 		return null;
+	}
+
+	/**
+	 * Every tag that is not an answer, for the lists of the panel.
+	 *
+	 * @return array[] { group, tag, label, message: works in mails and confirmations, start: a field may start with it }.
+	 */
+	public static function catalog(): array {
+		$form = __( 'Form and site', 'openforms' );
+		$page = __( 'Page', 'openforms' );
+		$user = __( 'Who is logged in', 'openforms' );
+		$date = __( 'Date', 'openforms' );
+		$from = __( 'Where the visitor comes from', 'openforms' );
+		$rows = array(
+			array( $form, '{form:title}', __( 'Form name', 'openforms' ), true, true ),
+			array( $form, '{entry:id}', __( 'Entry number', 'openforms' ), true, false ),
+			array( $form, '{entry:date}', __( 'Date sent', 'openforms' ), true, false ),
+			array( $form, '{entry:day}', __( 'Day sent, without the time', 'openforms' ), true, false ),
+			array( $form, '{download}', __( 'Files to download', 'openforms' ), true, false ),
+			array( $form, '{pdf}', __( 'Link to the PDF', 'openforms' ), true, false ),
+			array( $form, '{calendar}', __( 'Links for the calendar', 'openforms' ), true, false ),
+			array( $form, '{entry:link}', __( 'Link to the entry (needs login)', 'openforms' ), true, false ),
+			array( $form, '{site:name}', __( 'Site name', 'openforms' ), true, true ),
+			array( $form, '{site:url}', __( 'Site address', 'openforms' ), true, true ),
+			array( $form, '{site:email}', __( 'Site e-mail address', 'openforms' ), true, false ),
+			array( $page, '{page:title}', __( 'Title of the page', 'openforms' ), true, true ),
+			array( $page, '{page:url}', __( 'Address of the page', 'openforms' ), true, true ),
+			array( $page, '{page:id}', __( 'Number (ID) of the page', 'openforms' ), true, true ),
+			array( $user, '{user:name}', __( 'Full name', 'openforms' ), true, true ),
+			array( $user, '{user:first_name}', __( 'First name', 'openforms' ), true, true ),
+			array( $user, '{user:last_name}', __( 'Last name', 'openforms' ), true, true ),
+			array( $user, '{user:email}', __( 'E-mail address', 'openforms' ), true, true ),
+			array( $user, '{user:login}', __( 'User name', 'openforms' ), true, true ),
+			array( $user, '{user:website}', __( 'Website', 'openforms' ), true, true ),
+			array( $user, '{user:id}', __( 'Number (ID) of the user', 'openforms' ), true, true ),
+			array( $user, '{user:meta.billing_phone}', __( 'Another detail of the profile, by its key', 'openforms' ), true, true ),
+			array( $date, '{date:today}', __( 'Today', 'openforms' ), true, true ),
+			array( $date, '{date:+7 days}', __( 'A distance from today', 'openforms' ), false, true ),
+			array( $from, '{query:name}', __( 'Something in the address of the page, by its name', 'openforms' ), false, true ),
+			array( $from, '{utm:source}', __( 'Campaign: source', 'openforms' ), false, true ),
+			array( $from, '{utm:medium}', __( 'Campaign: medium', 'openforms' ), false, true ),
+			array( $from, '{utm:campaign}', __( 'Campaign: name', 'openforms' ), false, true ),
+			array( $from, '{utm:term}', __( 'Campaign: word searched', 'openforms' ), false, true ),
+			array( $from, '{utm:content}', __( 'Campaign: content', 'openforms' ), false, true ),
+			array( $from, '{referrer}', __( 'Page visited before', 'openforms' ), false, true ),
+		);
+
+		return array_map(
+			static function ( $row ) {
+				return array_combine( array( 'group', 'tag', 'label', 'message', 'start' ), $row );
+			},
+			$rows
+		);
 	}
 
 	private static function literal( $text ) {
@@ -290,7 +391,7 @@ class Merge_Tags {
 		$html = wpautop( self::literal( $template ) );
 		// A table must not sit inside a paragraph.
 		$html = preg_replace( '~<p>\s*(\{all_fields\})\s*</p>~', '$1', $html );
-		return self::markup( $html, $ctx, true );
+		return self::markup( After\File_Card::apart( $html ), $ctx, true );
 	}
 
 	/** The same text without markup. */

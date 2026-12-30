@@ -1,0 +1,18 @@
+// At once, after the address is confirmed, or after a yes.
+import { h, Fragment, __ } from '../../wp';
+import { Button, Choice, Notice } from '../../ui';
+
+export function Waits( { label, value, onChange, doc, openOptin } ) {
+	const asks = ( ( doc.settings || {} ).optin || {} ).enabled;
+	return (
+		<Fragment>
+			<Choice label={ label } value={ value } onChange={ onChange } options={ [
+				{ value: 'none', label: __( 'At once', 'openforms' ) },
+				{ value: 'confirmed', label: __( 'After confirming the address', 'openforms' ) },
+				{ value: 'approved', label: __( 'After my approval', 'openforms' ) },
+			] } />
+			{ value === 'confirmed' && ! asks && <Notice tone="warn" action={ <Button small onClick={ openOptin }>{ __( 'Set it up', 'openforms' ) }</Button> }>{ __( 'The form does not ask for the confirmation yet: turn it on in the tab E-mails.', 'openforms' ) }</Notice> }
+			{ value === 'approved' && <p className="of-muted">{ __( 'Each entry gets the buttons “Approve” and “Refuse”.', 'openforms' ) }</p> }
+		</Fragment>
+	);
+}

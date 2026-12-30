@@ -1,0 +1,382 @@
+/* After sending: files, buttons, summary, and entries on pages. Outside of a form there are no
+   colours of a design, so each value has one of its own. */
+
+.opf-after-title {
+	margin: 1.25em 0 0.5em;
+	font-size: 1.1em;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.opf-after-files ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.opf-after-files li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.9em 1em;
+	margin: 0;
+	padding: 0.9em 0;
+}
+
+.opf-after-files li + li {
+	border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.opf-after-files li::before {
+	content: none;
+}
+
+/* The kind of the file, on a sheet with a folded corner. */
+.opf-after-kind {
+	flex: none;
+	display: flex;
+	align-items: end;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 3rem;
+	height: 3.6rem;
+	padding: 0 0 0.6rem;
+	background: color-mix(in srgb, var(--opf-accent, #1f4b99) 14%, transparent);
+	clip-path: polygon(0 0, 68% 0, 100% 27%, 100% 100%, 0 100%);
+	font-size: 0.75rem;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: 0.02em;
+}
+
+.opf-after-file {
+	flex: 1 1 0;
+	min-width: 8rem;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
+.opf-after-file strong {
+	display: block;
+	font-size: 1.1em;
+	font-weight: 700;
+}
+
+.opf-after-file small {
+	opacity: 0.8;
+	white-space: nowrap;
+}
+
+.opf-after-until {
+	margin: 0.25em 0 0;
+	font-size: 0.925em;
+	opacity: 0.85;
+}
+
+:where(.opf-after-button) {
+	display: inline-block;
+	padding: 0.65em 1.15em;
+	border: 0;
+	border-radius: var(--opf-radius, 0.35rem);
+	background: var(--opf-accent, #1f4b99);
+	color: var(--opf-on-accent, #fff);
+	font: inherit;
+	line-height: 1.3;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.opf-after-files .opf-after-button {
+	box-sizing: border-box;
+	padding: 0.8em 1.6em;
+	font-weight: 700;
+	text-align: center;
+}
+
+/* In a form with a design the buttons are those of the form, not those of the theme. */
+.opf.opf:is(.opf-d-accent, .opf-d-button_background) .opf-after-button.opf-after-button {
+	background: var(--opf-button_background, var(--opf-accent));
+	color: var(--opf-button_text, var(--opf-on-accent, #fff));
+	border-radius: var(--opf-button_radius, var(--opf-radius));
+}
+
+.opf.opf.opf-d-button_gradient .opf-after-button.opf-after-button {
+	background: linear-gradient(calc(var(--opf-button_angle, 90) * 1deg), var(--opf-button_background, var(--opf-accent)), var(--opf-button_gradient));
+}
+
+.opf-after-button[hidden],
+.opf-after-stay[hidden] {
+	display: none;
+}
+
+.opf-after-button:focus-visible,
+.opf-after a:focus-visible,
+.opf-entries a:focus-visible,
+.opf-entries summary:focus-visible {
+	outline: 3px solid currentColor;
+	outline-offset: 3px;
+}
+
+.opf-after-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75em;
+	margin: 1.25em 0 0;
+}
+
+.opf-after-calendar p {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em 1.25em;
+	margin: 0;
+}
+
+.opf-after-summary dl {
+	margin: 0;
+}
+
+.opf-after-summary dt {
+	margin: 0.75em 0 0;
+	font-weight: 600;
+}
+
+.opf-after-summary dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.opf-after-stay {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.opf-confetti {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	z-index: 99999;
+}
+
+:is(.opf-entries, .opf-after-files) .opf-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.opf-entries-search {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+	margin: 0 0 1em;
+}
+
+.opf-entries-search input {
+	flex: 1 1 12rem;
+}
+
+.opf-entries .opf-control,
+.opf-login .input {
+	box-sizing: border-box;
+	max-width: 100%;
+	min-height: 2.75rem;
+	padding: 0.5em 0.75em;
+	border: 1px solid #757f8a;
+	border-radius: 0.35rem;
+	background: #fff;
+	color: #1b1f24;
+	font: inherit;
+}
+
+.opf-entries-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.opf-entries-table :is(th, td) {
+	padding: 0.7em 0.9em 0.7em 0;
+	border: 0;
+	border-block-end: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+	text-align: start;
+	vertical-align: top;
+	overflow-wrap: anywhere;
+}
+
+.opf-entries-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+	gap: 2rem 1.75rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.opf-entries-cards li {
+	margin: 0;
+	padding-block-start: 1rem;
+	border-block-start: 3px solid currentColor;
+	overflow-wrap: anywhere;
+}
+
+.opf-entries-cards h3 {
+	margin: 0 0 0.5em;
+	font-size: 1.2em;
+	line-height: 1.3;
+}
+
+.opf-entries-cards dl {
+	margin: 0;
+}
+
+.opf-entries-cards dt {
+	font-size: 0.875em;
+	opacity: 0.8;
+}
+
+.opf-entries-cards dd {
+	margin: 0 0 0.6em;
+}
+
+.opf-entries-pages {
+	display: flex;
+	gap: 1.25em;
+	margin: 1.25em 0 0;
+}
+
+.opf-entries-said {
+	padding: 0.75em 1em;
+	border-inline-start: 0.3rem solid #1c7c4a;
+	background: #eaf6ef;
+	color: #123c26;
+}
+
+.opf-entries-said.is-wrong {
+	border-color: #b3261e;
+	background: #fcefee;
+	color: #5c1410;
+}
+
+.opf-entries .opf-error {
+	margin: 0 0 1em;
+	color: #b3261e;
+}
+
+.opf-entries-edit :is(p > label, legend) {
+	display: block;
+	margin: 0 0 0.3em;
+	padding: 0;
+	font-weight: 600;
+}
+
+.opf-entries-edit p > .opf-control {
+	width: 100%;
+}
+
+.opf-entries-edit fieldset {
+	margin: 0 0 1em;
+	padding: 0;
+	border: 0;
+}
+
+.opf-entries-edit fieldset label {
+	display: block;
+	padding: 0.25em 0;
+}
+
+.opf-entries details[open] summary {
+	margin-block-end: 0.5em;
+}
+
+.opf-login .input {
+	width: 100%;
+}
+
+.opf-login-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em 1.25em;
+}
+
+@media (max-width: 40rem) {
+	.opf-after-files .opf-after-button {
+		flex: 1 1 100%;
+	}
+
+	.opf-entries-table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.opf-entries-table :is(tbody, tr, td) {
+		display: block;
+	}
+
+	.opf-entries-table tr {
+		padding-block: 0.75em;
+		border-block-end: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	}
+
+	.opf-entries-table td {
+		padding: 0.2em 0;
+		border: 0;
+	}
+
+	.opf-entries-table td[data-label]::before {
+		content: attr(data-label);
+		display: block;
+		font-size: 0.875em;
+		opacity: 0.8;
+	}
+}
+
+/* The login form of WordPress, with the measures of the page. */
+.opf-login form {
+	display: grid;
+	gap: 1em;
+	margin: 0;
+}
+
+.opf-login p {
+	margin: 0;
+}
+
+.opf-login :is(.login-username, .login-password) {
+	display: grid;
+	gap: 0.35em;
+}
+
+.opf-login :is(input[type="text"], input[type="password"]) {
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-block-size: 2.75em;
+	padding: 0.5em 0.75em;
+	font: inherit;
+}
+
+.opf-login .button {
+	min-block-size: 2.75em;
+	padding: 0.5em 1.5em;
+	border: 0;
+	border-radius: 0.375em;
+	background: CanvasText;
+	color: Canvas;
+	font: inherit;
+	cursor: pointer;
+}
+
+.opf-login-links {
+	margin-block-start: 1em;
+}

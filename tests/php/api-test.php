@@ -167,15 +167,15 @@ opf_eq( 'opf_invalid', Spam::learn( $entry['id'], 'maybe' )->get_error_code(), '
 opf_eq( 'opf_field_class', Fields::register( 'stdClass' )->get_error_code(), 'not a field' );
 require_once $fixtures . 'opf-sample-rating/opf-sample-rating.php';
 opf_sample_rating_register();
-opf_eq( 'Rating', Fields::get( 'rating' )['name'], 'type registered' );
+opf_eq( 'Sample rating', Fields::get( 'sample_rating' )['name'], 'type registered' );
 opf_eq( 'opf_registered', Fields::register( 'Opf_Sample_Rating' )->get_error_code(), 'twice' );
-opf_ok( isset( Fields::types()['text'], Fields::types()['rating'] ), 'types' );
+opf_ok( isset( Fields::types()['text'], Fields::types()['sample_rating'] ), 'types' );
 $rated = Forms::create(
 	array(
 		'title'        => 'Rate us',
 		'languages'    => array( get_locale(), 'it_IT' ),
 		'fields'       => array(
-			array( 'type' => 'rating', 'key' => 'stars', 'label' => 'Stars', 'max' => 7, 'hint' => 'seven is best', 'required' => true ),
+			array( 'type' => 'sample_rating', 'key' => 'stars', 'label' => 'Stars', 'max' => 7, 'hint' => 'seven is best', 'required' => true ),
 			array( 'type' => 'textarea', 'key' => 'why', 'label' => 'Why', 'logic' => array( array( 'action' => 'show', 'when' => array( 'match' => 'all', 'rules' => array( array( 'field' => 'stars', 'op' => 'lt', 'value' => '3' ) ) ) ) ) ),
 		),
 		'translations' => array( 'it_IT' => array( 'field.stars.hint' => 'sette il massimo' ) ),
@@ -199,15 +199,15 @@ $registry = new ReflectionProperty( 'OpenForms\Fields', 'types' );
 $registry->setAccessible( true );
 $all = $registry->getValue();
 $off = $all;
-unset( $off['rating'] );
+unset( $off['sample_rating'] );
 $registry->setValue( null, $off );
 opf_eq( 6, (int) Entries::get( $high['id'] )['data']['stars'], 'off: answers stay' );
 opf_ok( false !== strpos( Entries::export( array( 'form' => $rid ) ), 'Stars' ), 'off: still exported' );
 $saved = Forms::update( $rid, array( 'title' => 'Rate us again' ) );
-opf_ok( 'rating' === $saved['doc']['fields'][0]['type'] && 7 === $saved['doc']['fields'][0]['max'] && 'seven is best' === $saved['doc']['fields'][0]['hint'], 'off: a save keeps the field and its settings' );
+opf_ok( 'sample_rating' === $saved['doc']['fields'][0]['type'] && 7 === $saved['doc']['fields'][0]['max'] && 'seven is best' === $saved['doc']['fields'][0]['hint'], 'off: a save keeps the field and its settings' );
 wp_set_current_user( 1 );
 $panel = opf_rest( 'GET', "/admin/forms/$rid" );
-opf_eq( 'rating', $panel[1]['doc']['fields'][0]['type'], 'off: the editor gets the unknown field' );
+opf_eq( 'sample_rating', $panel[1]['doc']['fields'][0]['type'], 'off: the editor gets the unknown field' );
 opf_ok( in_array( 'unknown_type', array_column( $panel[1]['issues'], 'code' ), true ), 'off: and is warned' );
 $put = opf_rest( 'PUT', "/admin/forms/$rid", array( 'doc' => $panel[1]['doc'], 'revision' => $panel[1]['revision'] ) );
 opf_eq( 7, $put[1]['doc']['fields'][0]['max'], 'off: saving from the editor keeps it' );

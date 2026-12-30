@@ -67,7 +67,7 @@ function formProblem( doc ) {
 		return { key: 'setting', message: sprintf( __( 'In Settings, “%s” is not a whole number.', 'openforms' ), wrong ) };
 	}
 	const days = s.copy && s.copy.delivery === 'link' ? s.copy.days : undefined;
-	return unreadable( days ) || String( days ) === '0' ? { key: 'copy', message: sprintf( __( 'In Messages, the days the link works: “%s” is not a whole number above 0.', 'openforms' ), days ) } : null;
+	return unreadable( days ) || String( days ) === '0' ? { key: 'copy', message: sprintf( __( 'In E-mails, the days the link works: “%s” is not a whole number above 0.', 'openforms' ), days ) } : null;
 }
 
 // The first value of a rule, or filled in by one, that is not a number where it must be.

@@ -40,7 +40,7 @@ jobs:
             exit 1
           fi
       - name: Conditions in the script
-        run: node --test tests/e2e/logic.test.mjs
+        run: node --test tests/e2e/logic.test.mjs tests/e2e/calc.test.mjs tests/e2e/phone.test.mjs tests/e2e/references.test.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: openforms
@@ -128,7 +128,7 @@ jobs:
       fail-fast: false
       matrix:
         # Each group has a site of its own, because the tests of a site take turns.
-        files: [pages places, form send extras errors options, insert, admin admin-data admin-editor admin-more admin-services admin-translate]
+        files: [pages places, after, new-fields, form send extras errors options looks, fields-upgrade, insert, admin admin-build admin-data admin-editor admin-more admin-services integrations admin-translate emails]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

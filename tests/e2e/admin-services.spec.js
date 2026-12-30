@@ -1,7 +1,7 @@
 // AI assistants, integrations of other plugins, history, fields of a plugin that is off, retry.
 // Changes site settings (put back): does not run beside files that use the settings.
 const { execFileSync } = require( 'child_process' );
-const { test, expect, path, BASE, name, open, close, quiet, go, shot, axe, wp, api, field, create, read } = require( './admin-helpers' );
+const { signIn, test, expect, path, BASE, name, open, close, quiet, go, shot, axe, wp, api, field, create, read } = require( './admin-helpers' );
 
 test.describe.configure( { mode: 'serial' } );
 
@@ -22,11 +22,7 @@ test.beforeAll( async ( { browser } ) => {
 	page.wrong = [];
 	page.on( 'pageerror', ( e ) => page.wrong.push( e.message ) );
 	page.on( 'response', ( r ) => r.status() >= 400 && /openforms/.test( r.url() ) && page.wrong.push( r.status() + ' ' + r.url() ) );
-	await page.goto( `${ BASE }/wp-login.php` );
-	await page.fill( '#user_login', login );
-	await page.fill( '#user_pass', secret );
-	await page.click( '#wp-submit' );
-	await page.waitForURL( /wp-admin/ );
+	await signIn( page, login, secret );
 	form = await create( `${ name } services`, [ field( 'f1', 'text', 'name', 'Your name' ), field( 'f2', 'nobodys', 'stars', 'Your stars' ) ] );
 } );
 test.afterAll( async () => {
@@ -42,13 +38,13 @@ const to = async ( on, query, hash = '' ) => {
 	await on.locator( '#openforms-app > *' ).first().waitFor();
 };
 
-test( 'without an integration nothing about integrations appears', async () => {
-	await go( 'openforms-settings' );
-	await expect( admin.getByRole( 'tab', { name: 'AI assistants' } ) ).toBeVisible();
-	await expect( admin.getByRole( 'tab', { name: 'Integrations' } ) ).toHaveCount( 0 );
-	await to( admin, `openforms&form=${ form }`, '#settings' );
-	await expect( admin.getByText( 'Changes made by AI assistants' ) ).toBeVisible();
-	await expect( admin.getByRole( 'heading', { name: 'Connected services' } ) ).toHaveCount( 0 );
+test( 'without a plugin that adds an integration nothing about other plugins appears', async () => {
+	await to( admin, 'openforms-integrations' );
+	await expect( admin.locator( '[data-of-service="webhook"]' ) ).toBeVisible();
+	await expect( admin.getByRole( 'button', { name: /Other plugins/ } ) ).toHaveCount( 0 );
+	await to( admin, `openforms&form=${ form }`, '#integrations' );
+	await expect( admin.getByText( 'Entries stay on this site' ) ).toBeVisible();
+	await expect( admin.getByRole( 'heading', { name: 'Other plugins' } ) ).toHaveCount( 0 );
 } );
 
 test( 'assistants: the state is said, reading answers carries its warning', async () => {
@@ -67,30 +63,31 @@ test( 'assistants: the state is said, reading answers carries its warning', asyn
 } );
 
 test( 'site settings of an integration: the secret is never shown, empty keeps, remove clears', async () => {
-	await to( page, 'openforms-settings', '#integrations' );
-	const own = page.locator( 'form[data-of-integration="sample-crm"]' );
+	await to( page, 'openforms-integrations' );
+	await page.locator( '[data-of-service="sample-crm"]' ).last().click();
+	const own = page.locator( '.of-drawer[data-of-integration="sample-crm"]' );
 	const key = own.getByLabel( 'API key', { exact: true } );
 	const account = own.getByLabel( 'Account', { exact: true } );
 	await expect( own ).toContainText( 'None is stored.' );
 	await key.fill( 'not-a-real-key' );
-	await own.getByRole( 'button', { name: 'Save “Sample CRM”' } ).click();
+	await own.getByRole( 'button', { name: 'Save', exact: true } ).click();
 	await expect( own ).toContainText( 'One is stored and is never shown.' );
 	await expect( key ).toHaveValue( '' );
 	await account.fill( 'north' );
 	await account.press( 'Enter' );
-	await expect( own.getByRole( 'button', { name: 'Save “Sample CRM”' } ) ).toBeDisabled();
+	await expect( own.getByRole( 'button', { name: 'Save', exact: true } ) ).toBeDisabled();
 	await expect( own ).toContainText( 'One is stored' );
-	await axe( 'integrations', '#openforms-app', page );
+	await axe( 'integrations', '.of-modal', page );
 	await shot( 'integrations', page );
 	await own.getByRole( 'button', { name: /Remove the stored/ } ).click();
 	await expect( own ).toContainText( 'Will be removed when you save.' );
-	await own.getByRole( 'button', { name: 'Save “Sample CRM”' } ).click();
+	await own.getByRole( 'button', { name: 'Save', exact: true } ).click();
 	await expect( own ).toContainText( 'None is stored.' );
 	await expect( account ).toHaveValue( 'north' );
 } );
 
 test( 'per form: switch, warning, choice saved; history; a field of a plugin that is off stays', async () => {
-	await to( page, `openforms&form=${ form }`, '#settings' );
+	await to( page, `openforms&form=${ form }`, '#integrations' );
 	const own = page.locator( '.of-connection[data-of-integration="sample-crm"]' );
 	await own.getByRole( 'checkbox', { name: /Sample CRM/ } ).or( own.getByRole( 'switch', { name: /Sample CRM/ } ) ).check();
 	await expect( own ).toContainText( 'This service is not set up yet' );
@@ -100,6 +97,7 @@ test( 'per form: switch, warning, choice saved; history; a field of a plugin tha
 	await shot( 'form-services', page );
 	await page.keyboard.press( 'Control+s' );
 	await expect.poll( async () => ( await read( form ) ).doc.integrations[ 'sample-crm' ] ).toEqual( { enabled: true, settings: { list: 'customers' } } );
+	await page.getByRole( 'tab', { name: 'Settings' } ).click();
 
 	await page.getByText( 'Changes made by AI assistants' ).click();
 	await expect( page.getByText( 'Nothing yet.' ) ).toBeVisible();
@@ -111,7 +109,7 @@ test( 'per form: switch, warning, choice saved; history; a field of a plugin tha
 
 	await page.getByRole( 'tab', { name: 'Build' } ).click();
 	const card = page.locator( '.of-card', { hasText: 'Your stars' } );
-	await expect( card ).toContainText( 'needs a plugin that is not active' );
+	await expect( card.locator( '.of-card__pick' ) ).toContainText( 'needs a plugin that is not active' );
 	await card.locator( '.of-card__pick' ).click();
 	await expect( page.getByRole( 'heading', { name: 'Field of another plugin' } ) ).toBeVisible();
 	await axe( 'unknown-field', '#openforms-app', page );

@@ -1,10 +1,11 @@
-import { h, Fragment, useState, useEffect, __, sprintf } from '../wp';
+import { h, Fragment, useState, useEffect, __ } from '../wp';
+import { MailSettings } from './settings-mail';
 import { Roles } from './settings-roles';
-import { Assistants, Services } from './settings-services';
-import { boot, get, put, post } from '../api';
+import { Assistants } from './settings-services';
+import { get, put } from '../api';
 import { useLoad, useDraft, setIn, errorText, changes, applyChanges } from '../hooks';
-import { Page, Section, Button, Tabs, useTab, Loaded, SaveBar, Text, Num, Switch, Choice, Notice, toast } from '../ui';
-import { DesignControls, DesignSample } from '../design';
+import { Page, Section, Button, Tabs, useTab, Loaded, SaveBar, Num, Switch, Choice, Notice, toast } from '../ui';
+import { SiteDesign } from '../design';
 import { RetentionWarning } from '../retention';
 import { isWhole } from '../editor/number';
 
@@ -39,15 +40,8 @@ const spamErrors = ( spam ) => {
 
 function Form( { saved } ) {
 	const [ tab, setTab ] = useTab( 'design' );
-	const [ test, setTest ] = useState( boot().user.email );
-	const [ sending, setSending ] = useState( false );
-	const [ result, setResult ] = useState( null );
 	// An error may open "More options"; only the person closes it.
 	const [ opened, setOpened ] = useState( false );
-	const [ services, setServices ] = useState( [] );
-	useEffect( () => {
-		get( '/integrations' ).then( setServices, () => {} );
-	}, [] );
 	const { draft, setDraft, dirty, saving, save, discard } = useDraft( saved, async ( value, base ) => {
 		if ( Object.keys( spamErrors( value.spam ) ).length ) {
 			window.location.hash = 'spam';
@@ -77,20 +71,6 @@ function Form( { saved } ) {
 	}, [ wrong ] );
 	const level = LEVELS().find( ( l ) => Object.entries( l.numbers ).every( ( [ k, v ] ) => Number( spam[ k ] ) === v ) );
 
-	const sendTest = async () => {
-		setSending( true );
-		setResult( null );
-		try {
-			const out = await post( '/mail/test', { to: test } );
-			const failed = out && ( out.status === 'failed' || out.sent === false || out.ok === false );
-			setResult( failed ? { tone: 'fail', text: out.error || out.message || __( 'The site could not send the message.', 'openforms' ) } : { tone: 'ok', text: sprintf( __( 'The site accepted the message for %s. Check that it arrived, spam folder included.', 'openforms' ), test ) } );
-		} catch ( e ) {
-			setResult( { tone: 'fail', text: errorText( e ) } );
-		} finally {
-			setSending( false );
-		}
-	};
-
 	return (
 		<Page title={ __( 'Settings', 'openforms' ) } wide={ tab === 'design' }>
 			<Tabs label={ __( 'Settings', 'openforms' ) } value={ tab } onChange={ setTab } tabs={ [
@@ -100,40 +80,12 @@ function Form( { saved } ) {
 				{ id: 'privacy', label: __( 'Privacy and data', 'openforms' ), icon: 'privacy' },
 				{ id: 'roles', label: __( 'Who can do what', 'openforms' ), icon: 'shield' },
 				...( ai ? [ { id: 'assistants', label: __( 'AI assistants', 'openforms' ), icon: 'logic' } ] : [] ),
-				...( services.length ? [ { id: 'integrations', label: __( 'Integrations', 'openforms' ), icon: 'plus' } ] : [] ),
 			] } />
 			{ tab === 'assistants' && ai && <Assistants ai={ ai } set={ set } /> }
 			{ tab === 'roles' && <Roles /> }
-			{ tab === 'integrations' && <Services list={ services } /> }
-			{ tab === 'design' && (
-				<div className="of-look">
-					<div>
-						<Section title={ __( 'Design of all forms', 'openforms' ) } intro={ __( 'Each form and each block can change this. Leave everything on “Theme” to look like the rest of your site.', 'openforms' ) }>
-							<DesignControls value={ draft.design } onChange={ ( design ) => set( 'design', design ) } />
-						</Section>
-						<Section title={ __( 'Styles', 'openforms' ) }>
-							<Switch label={ __( 'Load the OpenForms style sheet', 'openforms' ) } help={ __( 'Turn off only if your theme styles forms by itself.', 'openforms' ) } checked={ draft.css } onChange={ ( v ) => set( 'css', v ) } />
-						</Section>
-					</div>
-					<DesignSample design={ draft.design } />
-				</div>
-			) }
+			{ tab === 'design' && <SiteDesign draft={ draft } set={ set } /> }
 			{ tab === 'email' && (
-				<Fragment>
-					<Section title={ __( 'Who the e-mails come from', 'openforms' ) } intro={ __( 'Leave empty to use what WordPress uses. The address should belong to your domain, or messages may be treated as spam.', 'openforms' ) }>
-						<div className="of-grid">
-							<Text label={ __( 'Sender name', 'openforms' ) } value={ mail.from_name } onChange={ ( v ) => set( 'mail.from_name', v ) } />
-							<Text label={ __( 'Sender address', 'openforms' ) } type="email" value={ mail.from_email } onChange={ ( v ) => set( 'mail.from_email', v ) } />
-						</div>
-					</Section>
-					<Section title={ __( 'Send a test', 'openforms' ) } intro={ dirty ? __( 'Save your changes first: the test uses the saved sender.', 'openforms' ) : __( 'Check that this site can send e-mail.', 'openforms' ) }>
-						<div className="of-row of-row--end">
-							<Text label={ __( 'Send it to', 'openforms' ) } type="email" value={ test } onChange={ setTest } />
-							<Button icon="mail" busy={ sending } onClick={ sendTest }>{ __( 'Send test e-mail', 'openforms' ) }</Button>
-						</div>
-						<div role="status">{ result && <Notice tone={ result.tone }>{ result.text }</Notice> }</div>
-					</Section>
-				</Fragment>
+				<MailSettings mail={ mail } set={ set } dirty={ dirty } />
 			) }
 			{ tab === 'spam' && (
 				<Section title={ __( 'How strict the spam filter is', 'openforms' ) } intro={ __( 'Every entry gets points for suspicious signs: a form filled in faster than a person can, many links, a filled hidden field. Suspicious ones wait in quarantine; nothing is thrown away.', 'openforms' ) }>

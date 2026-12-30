@@ -47,6 +47,9 @@ class Fields {
 			return true;
 		}
 		if ( Registry::get( $type ) ) {
+			if ( Registry::taken( $type ) ) {
+				Registry::warn( $type );
+			}
 			/* translators: %s: name of a field type. */
 			return new \WP_Error( 'opf_registered', sprintf( __( 'A field type named "%s" is already registered.', 'openforms' ), $type ), array( 'status' => 409 ) );
 		}

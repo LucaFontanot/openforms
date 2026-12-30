@@ -13,6 +13,7 @@ import { insertFromPanel } from './insert';
 import { FormSelect, Picker, Problem, DesignPanel } from './shared';
 import { Warnings } from './warnings';
 import { Rules } from './rules';
+import { EntriesEdit } from './entries';
 
 // The server draws the preview, exactly as the page will.
 function Preview( { name, attributes } ) {
@@ -127,6 +128,7 @@ function partEdit( name, title, choose ) {
 						{ 'openforms/field' === name && (
 							<ToggleControl __nextHasNoMarginBottom label={ __( 'Show the label', 'openforms' ) } checked={ attributes.showLabel } onChange={ ( showLabel ) => setAttributes( { showLabel } ) } />
 						) }
+						{ manageUrl && <ExternalLink href={ manageUrl }>{ __( 'Edit fields and rules', 'openforms' ) }</ExternalLink> }
 						<Warnings formId={ formId } />
 					</PanelBody>
 					<DesignPanel design={ attributes.design } onChange={ ( design ) => setAttributes( { design } ) } />
@@ -164,6 +166,7 @@ function ConditionEdit( { attributes, setAttributes, context } ) {
 }
 
 registerBlockType( 'openforms/form', { edit: FormEdit, save: () => <InnerBlocks.Content /> } );
+registerBlockType( 'openforms/entries', { edit: EntriesEdit, save: () => null } );
 registerBlockType( 'openforms/condition', { edit: ConditionEdit, save: () => <InnerBlocks.Content /> } );
 
 const fieldsOf = ( form ) => form.fields.filter( ( field ) => ! [ 'page', 'section' ].includes( field.type ) ).map( ( field ) => ( { value: field.id, label: field.label } ) );

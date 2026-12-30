@@ -62,16 +62,16 @@ $full = Schema::sanitize(
 $open      = array(
 	'document'     => array( 'schema', 'title', 'language', 'languages', 'translations', 'translation_sources', 'design' ),
 	'settings'     => array( 'submit', 'next', 'back', 'progress', 'label_position', 'required_mark' ),
-	'field'        => array( 'label', 'help', 'placeholder', 'default', 'required', 'width', 'label_position', 'class', 'sensitive', 'errors', 'logic', 'options', 'prefill', 'other', 'other_label', 'min_choices', 'max_choices', 'layout', 'privacy_url', 'terms_url', 'countries', 'country', 'country_mode', 'country_field', 'show_line2', 'min', 'max', 'decimals', 'currency', 'confirm', 'source', 'param', 'content', 'show_prefix', 'show_middle', 'require_both', 'mask', 'minlength', 'maxlength', 'rows', 'step', 'autocomplete' ),
-	'notification' => array( 'name', 'subject', 'message' ),
+	'field'        => array( 'label', 'help', 'placeholder', 'default', 'required', 'width', 'label_position', 'class', 'sensitive', 'errors', 'logic', 'options', 'icon', 'icon_position', 'tooltip', 'help_position', 'part_labels', 'part_placeholders', 'style', 'prefill', 'other', 'other_label', 'min_choices', 'max_choices', 'layout', 'privacy_url', 'terms_url', 'countries', 'country', 'country_mode', 'country_field', 'show_line2', 'min', 'max', 'decimals', 'currency', 'confirm', 'source', 'param', 'content', 'show_prefix', 'show_middle', 'require_both', 'mask', 'minlength', 'maxlength', 'rows', 'step', 'autocomplete', 'ask_line1', 'ask_line2', 'ask_city', 'ask_state', 'ask_postcode', 'sub_labels', 'part_layout', 'name_format', 'titles', 'show_suffix', 'name_required', 'name_order', 'none', 'none_label', 'select_all', 'shuffle', 'display', 'check_mark', 'image_ratio', 'searchable', 'thousands', 'stepper', 'step_by', 'before_text', 'after_text', 'currency_look', 'currency_side', 'with_time', 'time_min', 'time_max', 'time_step', 'blocked_days', 'blocked_dates', 'date_look', 'min_days', 'max_days', 'time_look', 'suggest_domain', 'must_have', 'show_button', 'strength', 'detect_country', 'phone_look', 'auto_grow', 'min_words', 'max_words', 'toolbar', 'text_kind', 'code_country', 'transform', 'suggestions', 'yes_label', 'no_label', 'product_field', 'price', 'image', 'sold', 'one_of', 'prefix', 'suffix', 'bubble', 'show_ends', 'symbol', 'symbol_icon', 'points', 'half', 'point_names', 'symbol_size', 'symbol_color', 'low_label', 'high_label', 'tones', 'on_text', 'off_text', 'amount', 'swatches', 'only_swatches', 'matrix_rows', 'row_answer', 'striped', 'formula', 'hide', 'total', 'format', 'total_look', 'padding', 'start_at', 'level', 'text_align', 'tone', 'alt', 'caption', 'link_url', 'image_width', 'rounded', 'video_url', 'ratio', 'map_source', 'map_address', 'map_point', 'zoom', 'map_height', 'line_style', 'line_width', 'line_color', 'space_height', 'wide_only', 'new_tab', 'button_look', 'kinds', 'extensions', 'max_size', 'max_files', 'min_files', 'max_side', 'camera', 'drop_text', 'sign_with', 'pen_color', 'pad_height' ),
+	'notification' => array( 'name', 'subject', 'message', 'preheader' ),
 	'confirmation' => array( 'id', 'name', 'message', 'when' ),
 );
 $protected = array(
 	'document'     => array( 'fields', 'settings', 'notifications', 'confirmations', 'integrations' ),
-	'settings'     => array( 'limit', 'copy', 'privacy', 'spam' ),
-	'field'        => array( 'id', 'key', 'type' ),
-	'notification' => array( 'id', 'enabled', 'to', 'routes', 'cc', 'bcc', 'reply_to', 'when' ),
-	'confirmation' => array( 'type', 'page_id', 'url' ),
+	'settings'     => array( 'limit', 'copy', 'privacy', 'spam', 'mail', 'optin', 'css', 'download', 'pdf', 'calendar', 'account', 'post', 'approval', 'front', 'captcha' ),
+	'field'        => array( 'id', 'key', 'type', 'attach', 'media', 'choices_from', 'source_list', 'source_type', 'source_taxonomy', 'source_role', 'source_order', 'source_value', 'unique', 'pattern', 'refuse_cards', 'from_user', 'block_free', 'allowed_domains', 'blocked_domains' ),
+	'notification' => array( 'id', 'enabled', 'to', 'routes', 'cc', 'bcc', 'reply_to', 'when', 'format', 'blocks', 'look', 'from_name', 'from_email', 'priority', 'language', 'confirmed', 'event', 'attach', 'delay' ),
+	'confirmation' => array( 'type', 'page_id', 'url', 'summary', 'buttons', 'keep', 'still', 'confetti', 'delay', 'pass' ),
 );
 $other     = static function ( $value ) {
 	if ( is_bool( $value ) ) {
@@ -121,6 +121,7 @@ foreach ( array( 'notifications' => 'notification', 'confirmations' => 'confirma
 		$check( $section, $key, $changed );
 	}
 }
+$picture = wp_insert_attachment( array( 'post_title' => 'allowed', 'post_mime_type' => 'image/png', 'post_status' => 'inherit' ), 'allowed.png' );
 foreach ( $full['fields'] as $i => $field ) {
 	foreach ( $field as $key => $value ) {
 		// A page or section stands around a field that routes here: its rules are protected.
@@ -128,8 +129,12 @@ foreach ( $full['fields'] as $i => $field ) {
 			continue; // Free on a field nothing depends on; the attacks below try them.
 		}
 		$changed                         = $full;
-		$changed['fields'][ $i ][ $key ] = 'options' === $key ? array_merge( $value, array( array( 'label' => 'x', 'value' => 'x', 'when' => null ) ) ) : ( 'logic' === $key ? array_merge( $value, array( array( 'action' => 'require', 'value' => '', 'when' => array( 'match' => 'all', 'rules' => array() ) ) ) ) : $other( $value ) );
-		if ( ! in_array( $key, $open['field'], true ) ) {
+		$changed['fields'][ $i ][ $key ] = 'image' === $key ? $picture : ( 'options' === $key ? array_merge( $value, array( array( 'label' => 'x', 'value' => 'x', 'when' => null ) ) ) : ( 'logic' === $key ? array_merge( $value, array( array( 'action' => 'require', 'value' => '', 'when' => array( 'match' => 'all', 'rules' => array() ) ) ) ) : $other( $value ) ) );
+		if ( in_array( $key, $protected['field'], true ) ) {
+			if ( null === Guard::refuse( $full, $changed, array() ) ) {
+				$wrong[] = "field.{$field['type']}.$key allowed";
+			}
+		} elseif ( ! in_array( $key, $open['field'], true ) ) {
 			$missing[] = "field.$key ({$field['type']})";
 		} elseif ( $field['key'] !== 'k_text' && ! ( 'email' === $field['type'] && 'default' === $key ) && ! ( 'class' === $key && in_array( $field['type'], array( 'page', 'section', 'privacy', 'terms' ), true ) ) && null !== Guard::refuse( $full, $changed, array() ) ) {
 			$wrong[] = "field.{$field['type']}.$key refused";
@@ -138,6 +143,14 @@ foreach ( $full['fields'] as $i => $field ) {
 }
 opf_eq( array(), array_values( array_unique( $missing ) ), 'every key of a document is allowed or protected' );
 opf_eq( array(), $wrong, 'and each behaves as listed' );
+wp_delete_attachment( $picture, true );
+$changed = $full;
+foreach ( $changed['fields'] as $i => $field ) {
+	if ( isset( $field['image'] ) ) {
+		$changed['fields'][ $i ]['image'] = $picture;
+	}
+}
+opf_ok( null !== Guard::refuse( $full, $changed, array() ), 'a picture that is not there is refused' );
 $changed                      = $full;
 $changed['settings']['newer'] = true;
 opf_ok( is_wp_error( Guard::refuse( $full, $changed ) ), 'a setting nobody knows is refused' );
@@ -288,6 +301,52 @@ if ( ! is_wp_error( $twin ) ) {
 	opf_eq( 'off', $doc['settings']['copy']['mode'], 'without a copy to the sender' );
 	opf_ok( in_array( 'notifications', $twin['removed'], true ) && in_array( 'settings.copy', $twin['removed'], true ), 'and says so' );
 }
+// What a person switched on after sending: not switched off, not dropped with its confirmation, not copied.
+$after_on = opf_form(
+	array(
+		'title'         => 'Allowed after',
+		'fields'        => array( array( 'type' => 'text', 'key' => 'who', 'label' => 'Who' ) ),
+		'confirmations' => array(
+			array( 'id' => 'c1', 'type' => 'message', 'message' => 'A', 'summary' => true, 'keep' => true, 'still' => true, 'confetti' => true, 'delay' => 5, 'buttons' => array( array( 'id' => 'b1', 'type' => 'link', 'label' => 'Go', 'url' => 'https://example.test/' ) ), 'when' => array( 'rules' => array( array( 'field' => 'who', 'op' => 'filled' ) ) ) ),
+			array( 'id' => 'c2', 'type' => 'message', 'message' => 'B' ),
+		),
+		'settings'      => array( 'css' => array( 'code' => '.x{color:red}' ), 'approval' => array( 'enabled' => true ), 'calendar' => array( 'enabled' => true ), 'pdf' => array( 'enabled' => true ), 'download' => array( 'enabled' => true, 'files' => array( array( 'kind' => 'link', 'name' => 'Guide', 'url' => 'https://example.test/guide.pdf' ) ) ), 'post' => array( 'enabled' => true ), 'account' => array( 'enabled' => true ), 'front' => array( 'enabled' => true ) ),
+	),
+	true
+);
+$had_on   = Forms::get( $after_on )['doc'];
+foreach ( array( 'summary' => false, 'keep' => false, 'still' => false, 'confetti' => false, 'delay' => 0, 'buttons' => array() ) as $key => $value ) {
+	$now_off                                = $had_on;
+	$now_off['confirmations'][0][ $key ] = $value;
+	opf_eq( 'opf_panel_only', $code( Guard::refuse( $had_on, $now_off ) ), "a person's $key is not switched off" );
+}
+$now_off                  = $had_on;
+$now_off['confirmations'] = array( $had_on['confirmations'][1] );
+opf_eq( 'opf_panel_only', $code( Guard::refuse( $had_on, $now_off ) ), 'nor by removing the confirmation' );
+$now_off                                 = $had_on;
+$now_off['confirmations'][0]['message'] = 'Other words';
+$now_off['confirmations'][1]['id']      = 'c9';
+opf_eq( null, Guard::refuse( $had_on, $now_off ), 'words are free, and so is a plain confirmation' );
+$lost              = $had_on;
+$lost['fields'][0] = array_merge( $lost['fields'][0], array( 'type' => 'gone_type', 'their_key' => 'x' ) );
+$dropped           = $lost;
+unset( $dropped['fields'][0]['their_key'] );
+opf_eq( 'opf_panel_only', $code( Guard::refuse( $lost, $dropped ) ), 'a setting of an absent type is not dropped' );
+$bare = $run( 'duplicate-form', array( 'id' => $after_on ) );
+$step( $bare, 'duplicate of a form with steps after sending' );
+if ( ! is_wp_error( $bare ) ) {
+	$GLOBALS['opf_test']['forms'][] = $bare['id'];
+	$doc                            = Forms::get( $bare['id'] )['doc'];
+	$fresh                          = OpenForms\Schema::sanitize( array() )['settings'];
+	foreach ( array_diff( array_keys( $fresh ), $open['settings'] ) as $name ) {
+		opf_eq( $fresh[ $name ], $doc['settings'][ $name ], "settings.$name starts again in the copy" );
+	}
+	foreach ( array( 'css', 'approval', 'calendar', 'pdf', 'download', 'post', 'account', 'front' ) as $name ) {
+		opf_ok( in_array( "settings.$name", $bare['removed'], true ), "and settings.$name is named" );
+	}
+	opf_eq( array( false, false, array(), 0 ), array( $doc['confirmations'][0]['summary'], $doc['confirmations'][0]['keep'], $doc['confirmations'][0]['buttons'], $doc['confirmations'][0]['delay'] ), 'of the messages only the words' );
+	opf_ok( in_array( 'confirmations', $bare['removed'], true ), 'said too' );
+}
 $away = $run( 'duplicate-form', array( 'id' => $swap ) );
 if ( ! is_wp_error( $away ) ) {
 	$GLOBALS['opf_test']['forms'][] = $away['id'];
@@ -388,6 +447,11 @@ $step( $update( array( 'fields' => $bare ) ), 'sent back without ids' );
 $only = $form()['doc']['confirmations'][0];
 unset( $only['id'] );
 $step( $update( array( 'confirmations' => array( $only ) ) ), 'a confirmation without its id' );
+$chosen            = $form()['doc']['confirmations'];
+$chosen[0]['keep'] = true;
+Forms::update( $form()['id'], array( 'confirmations' => $chosen ) );
+$step( $update( array( 'confirmations' => array( array( 'id' => $chosen[0]['id'], 'type' => $chosen[0]['type'], 'message' => 'Other words' ) ) ) ), 'a call that does not know the keys of the screen' );
+opf_eq( true, $form()['doc']['confirmations'][0]['keep'], 'does not undo what a person chose' );
 $mine           = $form()['doc']['notifications'];
 $mine[0]['bcc'] = array( 'me@site.example' );
 Forms::update( $form()['id'], array( 'notifications' => $mine ) );
@@ -466,9 +530,9 @@ opf_ok( in_array( 'manager', OpenForms\Abilities_Kept::decides( $full ), true ),
 
 // F.
 $old = $codes( array( 'fields' => array( array( 'type' => 'text', 'key' => 'diag', 'label' => 'D', 'sensitive' => true ), array( 'type' => 'text', 'key' => 'det', 'label' => 'T', 'logic' => array( array( 'action' => 'show', 'when' => $when( 'diag', 'filled', '' ) ) ) ) ) ) );
-opf_ok( isset( $old['reads_sensitive'] ) && false !== strpos( $old['reads_sensitive'], 'diag' ), 'rules that read what is sensitive' );
+opf_ok( isset( $old['reads_sensitive'] ) && false !== strpos( $old['reads_sensitive'], '"D"' ), 'rules that read what is sensitive' );
 $old = $codes( array( 'fields' => array( array( 'type' => 'email', 'key' => 'boss', 'label' => 'B' ) ), 'settings' => array( 'copy' => array( 'mode' => 'always' ) ) ) );
-opf_ok( isset( $old['copy_field'] ) && false !== strpos( $old['copy_field'], 'boss' ), 'which field gets the copy' );
+opf_ok( isset( $old['copy_field'] ) && false !== strpos( $old['copy_field'], '"B"' ), 'which field gets the copy' );
 
 // ---------------------------------------------------------- an assistant's HTML cannot lie over a consent.
 
@@ -487,8 +551,8 @@ $block = static function ( $content ) use ( $add, $h ) {
 	return $add( $h, array( 'type' => 'html', 'content' => $content ) );
 };
 foreach ( array(
-	'style'         => '<div style="margin-bottom:-120px;z-index:9">x</div>',
-	'fixed link'    => '<a href="https://evil.example/" style="position:fixed;inset:0">x</a>',
+	'style'         => '<div style="margin-bottom:12px;z-index:9">x</div>',
+	'fixed link'    => '<a href="https://evil.example/" style="color:red;position:fixed;inset:0">x</a>',
 	'class'         => '<p class="alignfull">x</p>',
 	'id'            => '<p id="opf-x">x</p>',
 	'data'          => '<p data-opf-field="agree">x</p>',
@@ -503,7 +567,14 @@ foreach ( array(
 }
 $said = $block( '<p style="color:red">x</p>' );
 opf_ok( is_wp_error( $said ) && false !== strpos( $said->get_error_message(), 'content' ), 'the refusal names the place' );
-$refused( $edit( $h, 'a', array( 'help' => '<span style="x:y">h</span>' ) ), 'HTML in a help' );
+$refused( $edit( $h, 'a', array( 'help' => '<span style="color:red">h</span>' ) ), 'HTML in a help' );
+
+// A style no text of a form may have goes for everybody, before the question who wrote it.
+foreach ( array( 'margin-bottom:-120px;z-index:9', 'position:fixed;inset:0', 'x:y' ) as $style ) {
+	$edit( $h, 'a', array( 'help' => '<span style="' . $style . '">h</span>' ) );
+	$help = array_column( OpenForms\Forms::get( $h )['doc']['fields'], 'help', 'key' )['a'];
+	opf_ok( 'h' === wp_strip_all_tags( $help ) && false === strpos( $help, 'style' ), "nothing of $style is kept" );
+}
 $refused( $put( $h, array( 'confirmations' => array( array( 'type' => 'message', 'message' => '<div class="x">t</div>' ) ) ) ), 'HTML in a confirmation' );
 $other = 'it_IT' === Forms::get( $h )['doc']['language'] ? 'fr_FR' : 'it_IT';
 $put( $h, array( 'languages' => array( $other ), 'translations' => array( $other => array( 'field.note.content' => '<p style="position:fixed">x</p>' ) ) ) );

@@ -232,6 +232,30 @@ foreach ( $phones as $row ) {
 	opf_ok( in_array( $code, Phone::countries_of( $e164 ), true ), "$code accepts $e164" );
 	opf_ok( ! in_array( $code, Phone::countries_of( Phone::e164( $wrong, $code ) ), true ), "$code refuses $wrong" );
 }
+// The same cases hold the script of the field: tests/e2e/phone.test.mjs.
+$vectors = json_decode( file_get_contents( __DIR__ . '/../vectors/phone.json' ), true );
+opf_eq( array(), array_diff( array_keys( Countries::index() ), array_keys( $vectors ) ), 'every country has cases' );
+foreach ( $vectors as $code => $cases ) {
+	$bad = array();
+	foreach ( $cases as $typed => $expected ) {
+		if ( Phone::e164( (string) $typed, $code ) !== $expected ) {
+			$bad[] = $typed;
+		}
+	}
+	opf_eq( array(), $bad, "shared cases of $code" );
+}
+// The script carries the rules of its own: the table and the usual numbers are those of the server.
+$script = file_get_contents( OPENFORMS_PATH . 'assets/public/phone.js' );
+$table  = array();
+foreach ( array_keys( Countries::index() ) as $code ) {
+	$rule    = Countries::get( $code );
+	$table[] = $code . implode( ',', array( $rule['phone'], $rule['phone_min'], $rule['phone_max'], $rule['phone_usual'], $rule['phone_trunk'], strlen( $rule['phone_example'] ) ) );
+}
+opf_ok( false !== strpos( $script, "const COUNTRIES = '" . implode( ' ', $table ) . "';" ), 'the table of the script is current' );
+opf_ok( false !== strpos( $script, "const MAIN = [ '" . implode( "', '", Phone::MAIN ) . "' ];" ), 'so are the main countries' );
+foreach ( Phone::USUAL as $code => $pattern ) {
+	opf_ok( false !== strpos( $script, "\t\t$code: '" . str_replace( '\\', '\\\\', $pattern ) . "',\n" ), "and the usual numbers of $code" );
+}
 opf_eq( '+442079460958', Phone::e164( '+44 (0) 20 7946 0958', '' ), 'bracketed zero' );
 opf_eq( '+390669812345', Phone::e164( '+39 (0)6 698 12345', '' ), 'bracketed zero kept in Italy' );
 opf_eq( '+393331234567', Phone::e164( '0039 333 1234567', '' ), '00 prefix' );

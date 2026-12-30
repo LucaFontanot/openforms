@@ -52,7 +52,7 @@ class Cleaner {
 		// A tag as a whole address: its colon would be read as the one of a protocol.
 		$held = array();
 		$text = (string) preg_replace_callback(
-			'~(\b(?:href|src)\s*=\s*(["\']))(\{(?:field|form|entry|site|page)(?::[a-z0-9_.]+)?\})(?=\2)~',
+			'~(\b(?:href|src)\s*=\s*(["\']))(\{(?:field|form|entry|site|page|download|pdf|calendar)(?::[a-z0-9_.]+)?\})(?=\2)~',
 			static function ( $m ) use ( &$held ) {
 				$mark          = 'opfaddress' . count( $held ) . 'z';
 				$held[ $mark ] = $m[3];
@@ -60,7 +60,7 @@ class Cleaner {
 			},
 			$text
 		);
-		return trim( strtr( wp_kses_post( $text ), $held ) );
+		return trim( strtr( Safe_Style::kses( $text ), $held ) );
 	}
 
 	/**
@@ -244,7 +244,7 @@ class Cleaner {
 		}
 		return $texts + array(
 			'progress'       => self::choice( self::at( $settings, 'progress' ), array( 'none', 'bar', 'steps' ) ),
-			'label_position' => self::choice( self::at( $settings, 'label_position' ), array( 'top', 'side', 'inside' ) ),
+			'label_position' => self::choice( self::at( $settings, 'label_position' ), array( 'top', 'side', 'inside', 'hidden' ) ),
 			'required_mark'  => rest_sanitize_boolean( self::at( $settings, 'required_mark', true ) ),
 			'limit'          => array(
 				'entries' => self::kept( self::at( $limit, 'entries', 0 ), 0 ),
@@ -266,7 +266,7 @@ class Cleaner {
 			'spam'           => array(
 				'enabled' => rest_sanitize_boolean( self::at( $spam, 'enabled', true ) ),
 			),
-		);
+		) + Form_Parts::clean( $settings );
 	}
 
 	/**
@@ -350,7 +350,7 @@ class Cleaner {
 				'subject'  => self::line( self::at( $item, 'subject' ) ),
 				'message'  => self::rich( self::at( $item, 'message' ) ),
 				'when'     => self::group( self::at( $item, 'when', null ) ),
-			);
+			) + Mail_Design::options( $item );
 		}
 		return $clean;
 	}
@@ -376,7 +376,7 @@ class Cleaner {
 				'page_id' => absint( self::at( $item, 'page_id', 0 ) ),
 				'url'     => self::url( self::at( $item, 'url' ) ),
 				'when'    => count( $items ) - 1 === $i ? null : self::group( self::at( $item, 'when', null ) ),
-			);
+			) + After\Screen::clean( $item );
 		}
 		return $clean;
 	}
@@ -387,7 +387,7 @@ class Cleaner {
 	 * @param mixed $value Address.
 	 * @return string
 	 */
-	private static function url( $value ) {
+	public static function url( $value ) {
 		$tags = array();
 		// esc_url_raw() would drop the braces: the placeholders wait aside.
 		$value = preg_replace_callback(
@@ -399,6 +399,8 @@ class Cleaner {
 			},
 			self::line( $value )
 		);
-		return strtr( esc_url_raw( (string) $value ), $tags );
+		$clean = strtr( esc_url_raw( (string) $value ), $tags );
+		// These two are whole addresses: the "http://" put before a word would break them.
+		return (string) preg_replace( '~^http://(?=\{(?:entry:link|site:url)\})~', '', $clean );
 	}
 }

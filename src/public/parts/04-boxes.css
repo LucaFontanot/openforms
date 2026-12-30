@@ -1,0 +1,302 @@
+/* What opens under a box: its own pair of colours, as the page behind may be anything. */
+
+.opf .opf-pop {
+	z-index: 40;
+	display: block;
+	line-height: 1.4;
+}
+
+.opf .opf-pop:not(.opf-cal-inline) {
+	position: absolute;
+	inset-block-start: calc(100% + 5px);
+	inset-inline-start: 0;
+	border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+	border-radius: min(var(--opf-radius), 0.9rem);
+	background: Canvas;
+	box-shadow: 0 12px 32px rgb(0 0 0 / 18%), 0 2px 6px rgb(0 0 0 / 10%);
+	color: CanvasText;
+}
+
+.opf.opf-d-background.opf-d-text .opf-pop:not(.opf-cal-inline) {
+	background: linear-gradient(var(--opf-background), var(--opf-background)), Canvas;
+	color: var(--opf-text);
+}
+
+.opf:not(.opf-d-accent) .opf-pop:not(.opf-cal-inline) {
+	--opf-accent: CanvasText;
+	--opf-tick: Canvas;
+	--opf-on-accent: Canvas;
+}
+
+.opf .opf-pop.opf-up {
+	inset-block: auto calc(100% + 5px);
+}
+
+/*
+ * Boxes made of several things: telephone, searchable lists, calendar, units, passwords, steps,
+ * formatted text. The frame is the element with .opf-box, which the design paints like an input;
+ * what stands inside has no frame of its own.
+ */
+
+:where(.opf .opf-box) {
+	display: flex;
+	align-items: stretch;
+	min-inline-size: 0;
+	border: var(--opf-border-width) solid var(--opf-border);
+	border-radius: var(--opf-radius);
+	background-color: var(--opf-field-background);
+}
+
+.opf .opf-field .opf-box {
+	color: var(--opf-field_text, var(--opf-field_color, inherit));
+	font-family: var(--opf-field_font, inherit);
+	font-size: var(--opf-field_size, inherit);
+}
+
+.opf .opf-box.opf-box.opf-box.opf-box.opf-box :is(input:not([type="checkbox"], [type="radio"]), select, textarea, button, .opf-rich, .opf-box):not(.opf-pop *, .opf-tag *, .opf-rich-link *) {
+	border: 0;
+	border-radius: 0;
+	outline: 0;
+	background-color: transparent;
+	box-shadow: none;
+	color: inherit;
+	font-family: inherit;
+	font-size: inherit;
+}
+
+.opf .opf-box .opf-box {
+	flex: 1;
+}
+
+.opf .opf-box:not(.opf-cal-inline, :has(.opf-pop :focus-visible)):is(:has(input:focus-visible, select:focus-visible, .opf-rich:focus-visible, .opf-combo-button:focus-visible)) {
+	outline: var(--opf-focus_ring_width, 2px) solid var(--opf-focus_ring, var(--opf-accent));
+	outline-offset: 1px;
+}
+
+.opf .opf-box .opf-box.opf-box.opf-box {
+	outline: 0;
+}
+
+.opf .opf-field .opf-box.opf-box.opf-box.opf-box:is(.opf-wrong, :has(> [aria-invalid="true"], > * > [aria-invalid="true"])) {
+	border-color: var(--opf-error);
+	box-shadow: 0 0 0 1px var(--opf-error);
+}
+
+/* The control it takes the place of: in the form, out of sight. */
+.opf .opf-field .opf-native.opf-native.opf-native.opf-native {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	min-block-size: 0;
+	padding: 0;
+	border: 0;
+	clip-path: inset(50%);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.opf .opf-field:has(.opf-native) {
+	position: relative;
+}
+
+/* Texts before and after a box. */
+
+.opf .opf-affixed {
+	gap: 0;
+}
+
+.opf .opf-affix {
+	flex: none;
+	display: flex;
+	align-items: center;
+	max-inline-size: 45%;
+	padding-inline: 0.55em;
+	font-size: 0.9em;
+	background: color-mix(in srgb, currentColor 7%, transparent);
+	overflow-wrap: anywhere;
+}
+
+/* Where there is little room, the texts give way to the answer. */
+.opf .opf-field .opf-affixed > :is(input, .opf-ico) {
+	flex: 1 1 5em;
+	min-inline-size: 0;
+	inline-size: auto;
+	padding-inline: 0.55em;
+}
+
+.opf .opf-affix-before {
+	border-inline-end: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+	border-start-start-radius: inherit;
+	border-end-start-radius: inherit;
+}
+
+.opf .opf-affix-after {
+	border-inline-start: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+	border-start-end-radius: inherit;
+	border-end-end-radius: inherit;
+}
+
+/* Numbers with buttons. */
+
+.opf .opf-field .opf-stepper input {
+	min-inline-size: 3em;
+	text-align: center;
+}
+
+.opf .opf-stepper > :is(input, .opf-ico, .opf-affixed) {
+	flex: 1;
+}
+
+.opf .opf-field button.opf-step {
+	flex: none;
+	inline-size: 2.75em;
+	min-block-size: 0;
+	margin: 0;
+	padding: 0;
+	font-size: 1.15em;
+	font-weight: 400;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.opf .opf-field button.opf-step:hover:not(:disabled) {
+	background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.opf .opf-field button.opf-step:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+/* With an icon or a label in the box, there is one more thing between it and the input. */
+
+.opf .opf-ico > :is(.opf-combo, .opf-cal, .opf-cal-host, .opf-pass, .opf-rich-box) {
+	grid-area: 1 / 1;
+	min-inline-size: 0;
+}
+
+.opf .opf-field .opf-ico-start :is(.opf-combo-button, .opf-cal > input, .opf-pass > input) {
+	padding-inline-start: calc(var(--opf-icon_size, 1.25em) + 1.35em);
+}
+
+.opf .opf-field .opf-ico-end :is(.opf-combo-button, .opf-cal > input, .opf-pass > input) {
+	padding-inline-end: calc(var(--opf-icon_size, 1.25em) + 3.6em);
+}
+
+.opf .opf-ico-end:has(> :is(.opf-combo, .opf-cal, .opf-cal-host, .opf-pass)) > .opf-ico-mark {
+	margin-inline-end: 2em;
+}
+
+.opf .opf-field.opf-l-inside :is(.opf-combo-button, .opf-affixed input, .opf-cal > input, .opf-pass > input, .opf-stepper input) {
+	min-block-size: 3.4em;
+	padding-block: 1.55em 0.35em;
+}
+
+.opf .opf-field.opf-l-inside .opf-affix {
+	align-items: end;
+	padding-block-end: 0.5em;
+}
+
+.opf .opf-field.opf-l-inside .opf-tags {
+	padding-block-start: 1.55em;
+}
+
+@media (forced-colors: active) {
+	.opf .opf-combo-list li.opf-on,
+	.opf .opf-cal-pop td.opf-picked > button {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+
+	.opf .opf-cal-icon {
+		background: ButtonText;
+	}
+
+	.opf .opf-strength-bar > .opf-on {
+		background: Highlight;
+		forced-color-adjust: none;
+	}
+}
+
+/*
+ * Fields that draw their own controls. Boxes carry the class opf-box, which the design reaches as
+ * it reaches an input; the rest reads the same variables. A name with "_" is what the owner chose,
+ * and one with "-" the plugin's own value.
+ */
+
+:where(.opf .opf-box) {
+	border: var(--opf-border-width) solid var(--opf-border);
+	border-radius: var(--opf-radius);
+	background-color: var(--opf-field-background);
+	color: var(--opf-field_text, inherit);
+}
+
+:where(.opf .opf-box:has(:focus-visible)) {
+	border-color: var(--opf-focus_border, var(--opf-accent));
+}
+
+:where(.opf) {
+	--opf-chosen: var(--opf-choice_color, var(--opf-accent));
+	--opf-chosen-soft: color-mix(in srgb, var(--opf-accent) 12%, transparent);
+}
+
+/* A field with a look of its own computes them again. */
+:where(.opf-field) {
+	--opf-chosen: var(--opf-choice_color, var(--opf-accent));
+	--opf-chosen-soft: color-mix(in srgb, var(--opf-accent) 12%, transparent);
+}
+
+/* The marks of choices painted when chosen are made for that paint, and may be white. */
+:where(.opf-d-choice_checked_background, .opf-d-choice_checked_background .opf-field:not(.opf-d-choice_color)) {
+	--opf-chosen: var(--opf-accent);
+}
+
+/* Radio buttons and boxes that something else draws: still there for the keyboard and for screen readers. */
+.opf.opf.opf .opf-field :is(.opf-mark-pick, .opf-point, label.opf-swatch) > input[type="radio"] {
+	appearance: none;
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	min-inline-size: 0;
+	margin: 0;
+	border: 0;
+	opacity: 0;
+	cursor: inherit;
+}
+
+.opf :is(.opf-point, .opf-swatch, .opf-mark-pick):has(:focus-visible) {
+	outline: var(--opf-focus_ring_width, 2px) solid var(--opf-focus_ring, var(--opf-accent));
+	outline-offset: 2px;
+}
+
+/* The small buttons of the order, the files and the signature. */
+.opf.opf.opf .opf-field :is(.opf-rank-move, .opf-rank-keep, .opf-file-act, .opf-sign-act) {
+	flex: none;
+	min-inline-size: 2.5em;
+	min-block-size: 2.5em;
+	padding: 0.3em 0.6em;
+	border: 0;
+	border-radius: min(var(--opf-radius), 0.8em);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 0.9em;
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+.opf.opf.opf .opf-field :is(.opf-rank-move, .opf-rank-keep, .opf-file-act, .opf-sign-act):hover:not(:disabled) {
+	background: var(--opf-soft);
+}
+
+.opf.opf.opf .opf-field :is(.opf-rank-move, .opf-rank-keep, .opf-file-act, .opf-sign-act):disabled {
+	opacity: 0.3;
+	cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.opf :is(.opf-mark, .opf-point, .opf-step, .opf-facade-play, .opf-file-bar > span, .opf-switch > input) {
+		transition: none;
+	}
+}

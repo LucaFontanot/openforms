@@ -14,9 +14,9 @@ defined( 'ABSPATH' ) || exit;
  */
 class Schema {
 
-	const FIELD_KEYS = array( 'id', 'key', 'type', 'label', 'help', 'placeholder', 'default', 'required', 'width', 'label_position', 'class', 'sensitive', 'errors', 'logic', 'options', 'prefill' );
+	const FIELD_KEYS = array( 'id', 'key', 'type', 'label', 'help', 'placeholder', 'default', 'required', 'width', 'label_position', 'class', 'sensitive', 'errors', 'logic', 'options', 'prefill', 'icon', 'icon_position', 'tooltip', 'help_position', 'part_labels', 'part_placeholders', 'style' );
 
-	const WIDTHS = array( 'full', 'half', 'third', 'two-thirds', 'quarter' );
+	const WIDTHS = array( 'full', 'half', 'third', 'two-thirds', 'quarter', 'three-quarters', 'sixth', 'five-sixths' );
 
 	const ACTIONS = array( 'show', 'hide', 'require', 'disable', 'set' );
 
@@ -51,8 +51,8 @@ class Schema {
 			'integrations'  => class_exists( Integrations::class ) ? Integrations::sanitize_config( Cleaner::at( $doc, 'integrations', array() ) ) : array(),
 		);
 
-		$clean['translations']        = self::translations( (array) Cleaner::at( $doc, 'translations', array() ), $clean );
-		$clean['translation_sources'] = self::sources( (array) Cleaner::at( $doc, 'translation_sources', array() ), $clean );
+		$clean['translations']        = Schema_Texts::translations( (array) Cleaner::at( $doc, 'translations', array() ), $clean );
+		$clean['translation_sources'] = Schema_Texts::sources( (array) Cleaner::at( $doc, 'translation_sources', array() ), $clean );
 		return $clean;
 	}
 
@@ -63,27 +63,7 @@ class Schema {
 	 * @return array Path => text.
 	 */
 	public static function texts( array $doc ): array {
-		$texts = array( 'title' => Cleaner::at( $doc, 'title' ) );
-		foreach ( array( 'submit', 'next', 'back' ) as $key ) {
-			$texts[ 'settings.' . $key ] = isset( $doc['settings'][ $key ] ) ? $doc['settings'][ $key ] : '';
-		}
-		$texts['settings.limit.message'] = isset( $doc['settings']['limit']['message'] ) ? $doc['settings']['limit']['message'] : '';
-		foreach ( (array) Cleaner::at( $doc, 'fields', array() ) as $field ) {
-			$type = Fields::get( $field['type'] );
-			foreach ( $type ? $type->texts( $field ) : self::common_texts( $field ) as $suffix => $text ) {
-				$texts[ 'field.' . $field['key'] . '.' . $suffix ] = $text;
-			}
-		}
-		foreach ( (array) Cleaner::at( $doc, 'notifications', array() ) as $item ) {
-			$texts[ 'notification.' . $item['id'] . '.subject' ] = $item['subject'];
-			$texts[ 'notification.' . $item['id'] . '.message' ] = $item['message'];
-		}
-		foreach ( (array) Cleaner::at( $doc, 'confirmations', array() ) as $item ) {
-			if ( 'message' === $item['type'] ) {
-				$texts[ 'confirmation.' . $item['id'] . '.message' ] = $item['message'];
-			}
-		}
-		return array_filter( $texts, 'strlen' );
+		return Schema_Texts::texts( $doc );
 	}
 
 	/**
@@ -93,19 +73,7 @@ class Schema {
 	 * @return array Suffix => text.
 	 */
 	public static function common_texts( array $field ) {
-		$texts = array();
-		foreach ( array( 'label', 'help', 'placeholder', 'content' ) as $key ) {
-			if ( isset( $field[ $key ] ) && is_string( $field[ $key ] ) ) {
-				$texts[ $key ] = $field[ $key ];
-			}
-		}
-		foreach ( (array) Cleaner::at( $field, 'options', array() ) as $option ) {
-			$texts[ 'option.' . $option['value'] ] = $option['label'];
-		}
-		foreach ( (array) Cleaner::at( $field, 'errors', array() ) as $code => $text ) {
-			$texts[ 'error.' . $code ] = $text;
-		}
-		return array_filter( $texts, 'strlen' );
+		return Schema_Texts::common_texts( $field );
 	}
 
 	/**
@@ -116,63 +84,7 @@ class Schema {
 	 * @return array
 	 */
 	public static function localize( array $doc, $lang ): array {
-		if ( Cleaner::at( $doc, 'language' ) === $lang || empty( $doc['translations'][ $lang ] ) ) {
-			return $doc;
-		}
-		$texts = self::texts( $doc );
-		$paths = array_intersect_key( array_filter( (array) $doc['translations'][ $lang ], 'strlen' ), $texts );
-		// A translation of a sentence that has changed since would say something else.
-		foreach ( array_keys( $paths ) as $path ) {
-			if ( isset( $doc['translation_sources'][ $lang ][ $path ] ) && self::source_hash( $texts[ $path ] ) !== $doc['translation_sources'][ $lang ][ $path ] ) {
-				unset( $paths[ $path ] );
-			}
-		}
-
-		if ( isset( $paths['title'] ) ) {
-			$doc['title'] = $paths['title'];
-		}
-		foreach ( array( 'submit', 'next', 'back' ) as $key ) {
-			if ( isset( $paths[ 'settings.' . $key ] ) ) {
-				$doc['settings'][ $key ] = $paths[ 'settings.' . $key ];
-			}
-		}
-		if ( isset( $paths['settings.limit.message'] ) ) {
-			$doc['settings']['limit']['message'] = $paths['settings.limit.message'];
-		}
-		foreach ( array( 'notification', 'confirmation' ) as $kind ) {
-			foreach ( $doc[ $kind . 's' ] as $i => $item ) {
-				foreach ( array( 'subject', 'message' ) as $key ) {
-					$path = $kind . '.' . $item['id'] . '.' . $key;
-					if ( isset( $paths[ $path ] ) ) {
-						$doc[ $kind . 's' ][ $i ][ $key ] = $paths[ $path ];
-					}
-				}
-			}
-		}
-		foreach ( $doc['fields'] as $i => $field ) {
-			$prefix = 'field.' . $field['key'] . '.';
-			foreach ( $paths as $path => $text ) {
-				if ( 0 !== strpos( $path, $prefix ) ) {
-					continue;
-				}
-				$suffix = substr( $path, strlen( $prefix ) );
-				// Option values may contain dots, so only the first one separates.
-				$pair = explode( '.', $suffix, 2 );
-				if ( 1 === count( $pair ) ) {
-					$field[ $suffix ] = $text;
-				} elseif ( 'option' === $pair[0] ) {
-					foreach ( $field['options'] as $j => $option ) {
-						if ( (string) $option['value'] === $pair[1] ) {
-							$field['options'][ $j ]['label'] = $text;
-						}
-					}
-				} else {
-					$field[ 'error' === $pair[0] ? 'errors' : $pair[0] ][ $pair[1] ] = $text;
-				}
-			}
-			$doc['fields'][ $i ] = $field;
-		}
-		return $doc;
+		return Schema_Texts::localize( $doc, $lang );
 	}
 
 	/**
@@ -183,11 +95,7 @@ class Schema {
 	 * @return string[]
 	 */
 	public static function missing( array $doc, $lang ): array {
-		if ( Cleaner::at( $doc, 'language' ) === $lang ) {
-			return array();
-		}
-		$done = isset( $doc['translations'][ $lang ] ) ? array_filter( (array) $doc['translations'][ $lang ], 'strlen' ) : array();
-		return array_keys( array_diff_key( self::texts( $doc ), $done ) );
+		return Schema_Texts::missing( $doc, $lang );
 	}
 
 	/**
@@ -331,6 +239,53 @@ class Schema {
 	}
 
 	/**
+	 * The name of an icon of the library, or nothing.
+	 *
+	 * @param mixed $name Name.
+	 * @return string
+	 */
+	public static function icon( $name ) {
+		return is_string( $name ) && preg_match( '/^[a-z0-9]+(-[a-z0-9]+){0,7}$/D', $name ) ? substr( $name, 0, 60 ) : '';
+	}
+
+	/**
+	 * Texts of the parts of a composed field.
+	 *
+	 * @param mixed $texts Part => text.
+	 * @return array Without the empty ones.
+	 */
+	private static function parts( $texts ) {
+		$clean = array();
+		foreach ( (array) $texts as $part => $text ) {
+			if ( self::is_key( $part ) && '' !== self::line( $text ) ) {
+				$clean[ $part ] = self::line( $text );
+			}
+		}
+		return $clean;
+	}
+
+	/**
+	 * What an option may carry besides its value and label. Only what is there is kept.
+	 *
+	 * @param array $option Option as given.
+	 * @return array icon, image (id in the media library), description, amount (for calculations).
+	 */
+	private static function option_extras( array $option ) {
+		$amount = self::line( Cleaner::at( $option, 'amount' ) );
+		return array_filter(
+			array(
+				'icon'        => self::icon( Cleaner::at( $option, 'icon' ) ),
+				'image'       => absint( is_scalar( Cleaner::at( $option, 'image', 0 ) ) ? Cleaner::at( $option, 'image', 0 ) : 0 ),
+				'description' => self::line( Cleaner::at( $option, 'description' ) ),
+				'amount'      => preg_match( '/^-?\d{1,12}(\.\d{1,6})?$/D', $amount ) ? $amount : '',
+			),
+			static function ( $value ) {
+				return '' !== $value && 0 !== $value;
+			}
+		);
+	}
+
+	/**
 	 * Cleans one field.
 	 *
 	 * @param array  $field Field.
@@ -376,7 +331,7 @@ class Schema {
 				'value' => $value,
 				'label' => '' !== $label ? $label : $value,
 				'when'  => self::group( Cleaner::at( $option, 'when', null ) ),
-			);
+			) + self::option_extras( $option );
 		}
 		$clean = array(
 			'id'             => $id,
@@ -388,13 +343,21 @@ class Schema {
 			'default'        => is_array( $default ) ? self::deep( $default ) : self::text( $default ),
 			'required'       => rest_sanitize_boolean( Cleaner::at( $field, 'required', false ) ),
 			'width'          => Cleaner::choice( Cleaner::at( $field, 'width' ), self::WIDTHS ),
-			'label_position' => Cleaner::choice( Cleaner::at( $field, 'label_position' ), array( '', 'top', 'side', 'inside' ) ),
+			'label_position' => Cleaner::choice( Cleaner::at( $field, 'label_position' ), array( '', 'top', 'side', 'inside', 'hidden' ) ),
 			'class'          => implode( ' ', array_filter( array_map( 'sanitize_html_class', explode( ' ', self::line( Cleaner::at( $field, 'class' ) ) ) ) ) ),
 			'sensitive'      => rest_sanitize_boolean( Cleaner::at( $field, 'sensitive', false ) ),
 			'errors'         => $errors,
 			'logic'          => $logic,
 			'options'        => $options,
 			'prefill'        => self::parameter( Cleaner::at( $field, 'prefill' ) ),
+			'icon'           => self::icon( Cleaner::at( $field, 'icon' ) ),
+			'icon_position'  => Cleaner::choice( Cleaner::at( $field, 'icon_position' ), array( 'start', 'end', 'label' ) ),
+			'tooltip'        => self::line( Cleaner::at( $field, 'tooltip' ) ),
+			'help_position'  => Cleaner::choice( Cleaner::at( $field, 'help_position' ), array( 'below', 'above' ) ),
+			'part_labels'    => self::parts( Cleaner::at( $field, 'part_labels', array() ) ),
+			'part_placeholders' => self::parts( Cleaner::at( $field, 'part_placeholders', array() ) ),
+			// What this field looks like, when it differs from the form: the same keys as the design.
+			'style'          => self::design( Cleaner::at( $field, 'style', array() ) ),
 		);
 		$extra = array_diff_key( $field, $clean );
 		$known = Fields::get( $type );
@@ -420,11 +383,15 @@ class Schema {
 			$clean['prefill'] = '';
 		}
 		// The type may give a common key another default, used only when the document has none.
-		$defaults = $known->defaults();
+		// A document of the first version has every common key of then, and none of the later ones.
+		$old      = isset( $field['errors'], $field['logic'], $field['prefill'] ) && ! array_key_exists( 'icon', $field );
+		$defaults = $known->inherited( $field, $old ) + $known->defaults();
 		foreach ( array_intersect_key( array_diff_key( $defaults, $field ), $clean ) as $name => $value ) {
 			$clean[ $name ] = $value;
 		}
-		return array_intersect_key( $known->sanitize_config( $clean + $extra + $defaults ), $clean + $defaults );
+		$left   = Fields::left_over( array( 'type' => $type ) + $field, array_diff_key( $extra, $defaults ) );
+		$result = array_intersect_key( $known->sanitize_config( $clean + $extra + $defaults ), $clean + $defaults );
+		return $left ? $result + array( 'left_over' => self::deep( $left ) ) : $result;
 	}
 
 	/**
@@ -434,47 +401,7 @@ class Schema {
 	 * @return string
 	 */
 	public static function source_hash( $text ): string {
-		return substr( md5( (string) $text ), 0, 12 );
-	}
-
-	/**
-	 * The originals that may have a translation.
-	 *
-	 * @param array $doc Clean document.
-	 * @return array Path => text.
-	 */
-	private static function originals( array $doc ) {
-		$texts = self::texts( $doc );
-		// A message that is not shown now keeps its translations, for when it is shown again.
-		foreach ( $doc['confirmations'] as $item ) {
-			if ( '' !== $item['message'] ) {
-				$texts[ 'confirmation.' . $item['id'] . '.message' ] = $item['message'];
-			}
-		}
-		return $texts;
-	}
-
-	/**
-	 * One mark for every translation: the one recorded, or that of the present original.
-	 *
-	 * @param array $sources Locale => path => mark, as given.
-	 * @param array $doc     Clean document with its translations.
-	 * @return array
-	 */
-	private static function sources( array $sources, array $doc ) {
-		$texts = self::originals( $doc );
-		$clean = array();
-		foreach ( $doc['translations'] as $locale => $map ) {
-			foreach ( array_keys( $map ) as $path ) {
-				$mark = isset( $sources[ $locale ][ $path ] ) ? $sources[ $locale ][ $path ] : '';
-				if ( is_string( $mark ) && preg_match( '/^[0-9a-f]{12}$/D', $mark ) ) {
-					$clean[ $locale ][ $path ] = $mark;
-				} elseif ( isset( $texts[ $path ] ) ) {
-					$clean[ $locale ][ $path ] = self::source_hash( $texts[ $path ] );
-				}
-			}
-		}
-		return $clean;
+		return Schema_Texts::source_hash( $text );
 	}
 
 	/**
@@ -488,69 +415,6 @@ class Schema {
 	 * @return array The document to store.
 	 */
 	public static function restamp( array $doc, array $old, array $given ): array {
-		$texts = self::originals( $doc );
-		foreach ( $doc['translations'] as $locale => $map ) {
-			foreach ( $map as $path => $text ) {
-				if ( ! isset( $texts[ $path ] ) ) {
-					continue;
-				}
-				$now    = self::source_hash( $texts[ $path ] );
-				$same   = isset( $old['translations'][ $locale ][ $path ], $old['translation_sources'][ $locale ][ $path ] ) && $old['translations'][ $locale ][ $path ] === $text;
-				$marked = isset( $given[ $locale ][ $path ] ) ? $given[ $locale ][ $path ] : '';
-
-				$doc['translation_sources'][ $locale ][ $path ] = $same && $marked !== $now ? $old['translation_sources'][ $locale ][ $path ] : $now;
-			}
-		}
-		return $doc;
-	}
-
-	/**
-	 * Keeps the translations whose path still exists.
-	 *
-	 * @param array $translations Locale => path => text.
-	 * @param array $doc          Clean document.
-	 * @return array
-	 */
-	private static function translations( array $translations, array $doc ) {
-		$texts = self::originals( $doc );
-		// The texts of a type that is switched off are unknown: keep all of its field.
-		$unknown = array();
-		foreach ( $doc['fields'] as $field ) {
-			if ( ! Fields::get( $field['type'] ) ) {
-				$unknown[] = 'field.' . $field['key'] . '.';
-			}
-		}
-		$clean = array();
-		foreach ( $translations as $locale => $map ) {
-			if ( '' === Cleaner::locale( $locale ) || ! is_array( $map ) ) {
-				continue;
-			}
-			foreach ( $map as $path => $text ) {
-				$keep = isset( $texts[ $path ] );
-				foreach ( $unknown as $prefix ) {
-					$keep = $keep || 0 === strpos( $path, $prefix );
-				}
-				$text = self::translation( $path, $text );
-				if ( $keep && '' !== $text ) {
-					$clean[ $locale ][ $path ] = $text;
-				}
-			}
-		}
-		return $clean;
-	}
-
-	/**
-	 * Cleans a translated text as its original is cleaned.
-	 *
-	 * @param string $path Path.
-	 * @param mixed  $text Text.
-	 * @return string
-	 */
-	private static function translation( $path, $text ) {
-		if ( preg_match( '/^(notification\.[^.]+\.message|confirmation\.[^.]+\.message|settings\.limit\.message|field\.[a-z0-9_]+\.(content|help))$/D', $path ) ) {
-			return self::rich( $text );
-		}
-		// A translation of a plain setting may hold several lines; labels and the like do not.
-		return preg_match( '/^(title$|settings\.|notification\.|field\.[a-z0-9_]+\.(label$|placeholder$|option\.|error\.))/D', $path ) ? self::line( $text ) : self::text( $text );
+		return Schema_Texts::restamp( $doc, $old, $given );
 	}
 }

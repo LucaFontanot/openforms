@@ -34,6 +34,7 @@ class Mail_Delivery {
 			'error'   => '',
 			'unsure'  => false,
 			'refused' => array(),
+			'missing' => array(),
 		);
 		$recipient = Mailer::address( $row['recipient'] );
 		if ( ! $recipient ) {
@@ -45,18 +46,20 @@ class Mail_Delivery {
 		$mine    = null;
 		$smtp    = null;
 		$restore = null;
+		$release = null;
 		$sent    = false;
 		$error   = '';
 		$heard   = false;
 		$threw   = false;
 
-		$alt = static function ( $mailer ) use ( $row, $timeout, $token, $recipient, $subject, $handing, &$mine, &$smtp, &$restore, &$heard, &$sent, &$error ) {
+		$alt = static function ( $mailer ) use ( $row, $timeout, $token, $recipient, $subject, $handing, &$mine, &$smtp, &$restore, &$release, &$heard, &$sent, &$error ) {
 			// Not what somebody sends once ours is over.
 			$heard = $heard || ( ! $sent && '' === $error );
 			if ( $mine || ! self::is_ours( $mailer, $token, $recipient, $subject ) ) {
 				return;
 			}
-			$mine = $mailer;
+			$mine    = $mailer;
+			$release = Mail_Server::apply( $mailer );
 			// A mail server that is slow or silent must not hold a request, or a claim, for minutes.
 			list( $smtp, $restore ) = Smtp::install( $mailer, $timeout ? $timeout : Mailer::CRON_LIMIT, $timeout ? Mailer::REPLY_WAIT : Mailer::CRON_REPLY, $handing );
 			// Without SMTP the message leaves as soon as this hook is over.
@@ -66,7 +69,7 @@ class Mail_Delivery {
 			$mailer->AltBody = Entries::readable( $row['body_text'] ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 		};
 		// Read what happened and put everything back, before anybody else sends through the same mailer.
-		$finish = static function () use ( &$smtp, &$restore, &$sent, &$out ) {
+		$finish = static function () use ( &$smtp, &$restore, &$release, &$sent, &$out ) {
 			if ( $smtp ) {
 				$out['unsure']  = $smtp->unsure();
 				$out['refused'] = $smtp->taken() ? $smtp->refused() : array();
@@ -76,6 +79,11 @@ class Mail_Delivery {
 			if ( $restore ) {
 				$undo    = $restore;
 				$restore = null;
+				$undo();
+			}
+			if ( $release ) {
+				$undo    = $release;
+				$release = null;
 				$undo();
 			}
 		};
@@ -99,7 +107,13 @@ class Mail_Delivery {
 		$headers   = json_decode( (string) $row['headers'], true );
 		$headers   = is_array( $headers ) ? $headers : array();
 		$from      = Mailer::address( Settings::get( 'mail.from_email' ) );
-		$name      = str_replace( array( '<', '>', '"', ',' ), '', Mailer::line( Settings::get( 'mail.from_name' ) ) );
+		$name      = self::name( Settings::get( 'mail.from_name' ) );
+		$own       = preg_grep( '/^From:/i', $headers );
+		if ( $own ) {
+			// This e-mail has a sender of its own.
+			$from = '';
+			$name = preg_match( '/^From: "([^"]*)"/', reset( $own ), $m ) ? $m[1] : '';
+		}
 		$html      = '' !== (string) $row['body_html'];
 		$headers[] = 'Content-Type: ' . ( $html ? 'text/html' : 'text/plain' ) . '; charset=UTF-8';
 		$headers[] = self::HEADER . ': ' . $token;
@@ -114,9 +128,15 @@ class Mail_Delivery {
 		add_action( 'wp_mail_succeeded', $succeeded, PHP_INT_MIN );
 		add_action( 'phpmailer_init', $alt, PHP_INT_MAX );
 		add_filter( 'wp_mail_from_name', $set_name );
-		$ok = false;
+		$ok    = false;
+		$asked = false;
+		$files = array( 'made' => array() );
 		try {
-			$ok = wp_mail( $recipient, $subject, $html ? $row['body_html'] : Entries::readable( $row['body_text'] ), $headers );
+			$files          = Mail_Attachments::open( $row );
+			$out['missing'] = $files['missing'];
+			$asked          = true;
+
+			$ok = wp_mail( $recipient, $subject, $html ? $row['body_html'] : Entries::readable( $row['body_text'] ), $headers, $files['files'] );
 		} catch ( \Throwable $e ) {
 			// An error that wp_mail_failed already gave is an answer; a throw alone is none.
 			$threw = '' === $error;
@@ -126,6 +146,7 @@ class Mail_Delivery {
 			remove_action( 'wp_mail_succeeded', $succeeded, PHP_INT_MIN );
 			remove_action( 'phpmailer_init', $alt, PHP_INT_MAX );
 			remove_filter( 'wp_mail_from_name', $set_name );
+			Mail_Attachments::close( $files );
 			try {
 				$finish();
 			} catch ( \Throwable $e ) {
@@ -140,11 +161,27 @@ class Mail_Delivery {
 		} elseif ( $ok || $sent ) {
 			$out['unsure'] = false;
 		} else {
-			// No answer, or a throw before anything could tell whether it left.
-			$out['unsure'] = $out['unsure'] || null === $ok || ( $threw && ! $heard );
+			// No answer, or a throw before anything could tell whether it left. Before wp_mail() was
+			// called nothing has left: that is tried again.
+			$out['unsure'] = $out['unsure'] || null === $ok || ( $threw && $asked && ! $heard );
 			$out['error']  = $error ? $error : ( null === $ok ? 'wp_mail() gave no answer' : 'wp_mail() returned false' );
 		}
 		return $out;
+	}
+
+	/** A name that can stand before an address in a header. */
+	public static function name( $text ) {
+		return trim( str_replace( array( '<', '>', '"', ',', '\\' ), '', Mailer::line( $text ) ) );
+	}
+
+	/** The address of the site's e-mails: the one of the settings, or that of WordPress. */
+	public static function sender() {
+		$from = Mailer::address( Settings::get( 'mail.from_email' ) );
+		if ( $from ) {
+			return $from;
+		}
+		$host = strtolower( (string) wp_parse_url( network_home_url(), PHP_URL_HOST ) );
+		return Mailer::address( apply_filters( 'wp_mail_from', 'wordpress@' . preg_replace( '/^www\./', '', $host ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- the filter of WordPress.
 	}
 
 	/** Our header, or our addressee and subject where a mailer of another plugin took no headers. */

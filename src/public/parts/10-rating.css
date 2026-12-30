@@ -1,0 +1,114 @@
+/* Rating. */
+
+.opf .opf-rating {
+	--opf-mark-size: 2.1em;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4em 0.9em;
+}
+
+.opf .opf-rating-small { --opf-mark-size: 1.5em; }
+.opf .opf-rating-large { --opf-mark-size: 3em; }
+
+.opf .opf-marks {
+	display: flex;
+	flex-wrap: wrap;
+	min-inline-size: 0;
+}
+
+/* A few stay on one line, and give way where there is little room. */
+.opf .opf-marks:not(:has(> :nth-child(7))) {
+	flex-wrap: nowrap;
+}
+
+.opf .opf-mark {
+	position: relative;
+	display: block;
+	flex: 0 1 auto;
+	inline-size: calc(var(--opf-mark-size) + 0.5em);
+	min-inline-size: 1.6em;
+	aspect-ratio: 1;
+	color: color-mix(in srgb, currentColor 45%, transparent);
+	transition: color 0.12s, scale 0.12s;
+}
+
+.opf .opf-mark .opf-icon {
+	position: absolute;
+	inset: 10%;
+	inline-size: 80%;
+	block-size: 80%;
+	pointer-events: none;
+}
+
+.opf .opf-mark .opf-mark-full {
+	color: var(--opf-mark, #f5a623);
+	fill: currentColor;
+	opacity: 0;
+}
+
+.opf .opf-mark-pick {
+	position: absolute;
+	inset: 0;
+	display: block;
+	min-block-size: 0;
+	padding: 0;
+	border-radius: min(var(--opf-radius), 0.5em);
+	cursor: pointer;
+}
+
+.opf .opf-mark-half {
+	inset-inline-end: 50%;
+	z-index: 1;
+}
+
+.opf .opf-rating:not(.opf-rating-one) .opf-mark:is(:has(~ .opf-mark :checked), :has(:checked)) .opf-mark-full {
+	opacity: 1;
+}
+
+.opf .opf-rating:not(.opf-rating-one) .opf-mark:has(.opf-mark-half :checked) .opf-mark-full {
+	clip-path: inset(0 50% 0 0);
+}
+
+[dir="rtl"] .opf .opf-rating:not(.opf-rating-one) .opf-mark:has(.opf-mark-half :checked) .opf-mark-full {
+	clip-path: inset(0 0 0 50%);
+}
+
+@media (hover: hover) {
+	.opf .opf-rating:not(.opf-rating-one) .opf-marks:has(.opf-mark-pick:hover) {
+		.opf-mark .opf-mark-full {
+			opacity: 0;
+			clip-path: none;
+		}
+
+		.opf-mark:is(:has(~ .opf-mark .opf-mark-pick:hover), :has(.opf-mark-pick:hover)) .opf-mark-full {
+			opacity: 0.75;
+		}
+
+		.opf-mark:has(.opf-mark-half:hover) .opf-mark-full {
+			clip-path: inset(0 50% 0 0);
+		}
+	}
+
+	.opf .opf-mark:has(.opf-mark-pick:hover) {
+		scale: 1.12;
+	}
+}
+
+.opf .opf-rating-one .opf-mark:has(:checked) {
+	color: var(--opf-mark, var(--opf-chosen));
+	scale: 1.15;
+}
+
+.opf .opf-rating-one .opf-mark:has(:checked)::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.opf .opf-mark-name {
+	font-weight: 600;
+	min-block-size: 1.5em;
+}

@@ -1,7 +1,8 @@
 const { __, sprintf } = window.wp.i18n;
-const { SelectControl, Placeholder, Notice, ExternalLink, PanelBody, TextControl, ColorPalette, BaseControl } = window.wp.components;
+const { useState } = window.wp.element;
+const { Button, SelectControl, Placeholder, Notice, ExternalLink, PanelBody, TextControl, ColorPalette, BaseControl } = window.wp.components;
 
-import { forms, manageUrl, formById, canManage } from './data';
+import { tokens, presets, forms, manageUrl, formById, canManage } from './data';
 
 export function FormSelect( { value, onChange } ) {
 	return (
@@ -47,27 +48,49 @@ export function Problem( { children, action, onClick, status = 'warning' } ) {
 	);
 }
 
-const COLORS = [
-	[ 'accent', () => __( 'Accent', 'openforms' ) ],
-	[ 'text', () => __( 'Text', 'openforms' ) ],
-	[ 'background', () => __( 'Background', 'openforms' ) ],
-	[ 'field_background', () => __( 'Field background', 'openforms' ) ],
-	[ 'border', () => __( 'Field border', 'openforms' ) ],
+// The table of the server, in parts: a page of a hundred controls helps nobody.
+const GROUPS = [
+	[ 'form', () => __( 'Form', 'openforms' ) ],
+	[ 'label', () => __( 'Labels', 'openforms' ) ],
+	[ 'help', () => __( 'Help and tooltips', 'openforms' ) ],
+	[ 'box', () => __( 'Boxes', 'openforms' ) ],
+	[ 'focus', () => __( 'Box in use', 'openforms' ) ],
+	[ 'icon', () => __( 'Icons in boxes', 'openforms' ) ],
+	[ 'choice', () => __( 'Choices', 'openforms' ) ],
+	[ 'button', () => __( 'Buttons', 'openforms' ) ],
+	[ 'button_hover', () => __( 'Buttons under the pointer', 'openforms' ) ],
+	[ 'progress', () => __( 'Progress', 'openforms' ) ],
+	[ 'section', () => __( 'Titles of sections and pages', 'openforms' ) ],
 	[ 'error', () => __( 'Errors', 'openforms' ) ],
-	[ 'button_background', () => __( 'Button', 'openforms' ) ],
-	[ 'button_text', () => __( 'Button text', 'openforms' ) ],
+	[ 'message', () => __( 'Messages after sending', 'openforms' ) ],
 ];
 
-const LENGTHS = [
-	[ 'radius', () => __( 'Corner radius', 'openforms' ) ],
-	[ 'border_width', () => __( 'Border width', 'openforms' ) ],
-	[ 'gap', () => __( 'Space between fields', 'openforms' ) ],
-	[ 'field_padding', () => __( 'Space inside fields', 'openforms' ) ],
-	[ 'font_size', () => __( 'Text size', 'openforms' ) ],
-	[ 'button_radius', () => __( 'Button corner radius', 'openforms' ) ],
-];
+function Control( { row, value, onChange } ) {
+	if ( 'color' === row.type ) {
+		return (
+			<BaseControl __nextHasNoMarginBottom>
+				<BaseControl.VisualLabel>{ row.label }</BaseControl.VisualLabel>
+				<ColorPalette enableAlpha value={ value } onChange={ onChange } />
+			</BaseControl>
+		);
+	}
+	if ( row.choices.length ) {
+		const known = ! value || row.choices.some( ( [ id ] ) => id === value );
+		return (
+			<SelectControl
+				__nextHasNoMarginBottom
+				label={ row.label }
+				value={ value || '' }
+				options={ [ [ '', __( 'As the form says', 'openforms' ) ], ...row.choices, ...( known ? [] : [ [ value, value ] ] ) ].map( ( [ id, label ] ) => ( { value: id, label } ) ) }
+				onChange={ onChange }
+			/>
+		);
+	}
+	return <TextControl __nextHasNoMarginBottom label={ row.label } value={ value || '' } placeholder={ row.placeholder } onChange={ onChange } />;
+}
 
 export function DesignPanel( { design = {}, onChange } ) {
+	const [ group, setGroup ] = useState( 'form' );
 	const set = ( key, value ) => {
 		const next = { ...design };
 		if ( value ) {
@@ -77,46 +100,27 @@ export function DesignPanel( { design = {}, onChange } ) {
 		}
 		onChange( next );
 	};
-	const select = ( key, label, options ) => (
-		<SelectControl
-			__nextHasNoMarginBottom
-			label={ label }
-			value={ design[ key ] || '' }
-			options={ [ { value: '', label: __( 'As the form says', 'openforms' ) }, ...options.map( ( [ value, name ] ) => ( { value, label: name } ) ) ] }
-			onChange={ ( value ) => set( key, value ) }
-		/>
-	);
+	const changed = ( id ) => tokens.filter( ( row ) => row.group === id && design[ row.key ] ).length;
 	return (
 		<PanelBody title={ __( 'Look', 'openforms' ) } initialOpen={ false }>
-			{ select( 'preset', __( 'Style', 'openforms' ), [
-				[ 'theme', __( 'As the theme', 'openforms' ) ],
-				[ 'clean', __( 'Clean', 'openforms' ) ],
-				[ 'soft', __( 'Soft', 'openforms' ) ],
-				[ 'contrast', __( 'High contrast', 'openforms' ) ],
-			] ) }
-			{ select( 'scheme', __( 'Light or dark', 'openforms' ), [
-				[ 'auto', __( 'As the page', 'openforms' ) ],
-				[ 'light', __( 'Light', 'openforms' ) ],
-				[ 'dark', __( 'Dark', 'openforms' ) ],
-			] ) }
-			{ select( 'button_width', __( 'Button width', 'openforms' ), [
-				[ 'auto', __( 'As wide as its text', 'openforms' ) ],
-				[ 'full', __( 'Full width', 'openforms' ) ],
-			] ) }
-			{ select( 'label_weight', __( 'Label weight', 'openforms' ), [
-				[ '400', __( 'Normal', 'openforms' ) ],
-				[ '600', __( 'Semibold', 'openforms' ) ],
-				[ '700', __( 'Bold', 'openforms' ) ],
-			] ) }
-			{ LENGTHS.map( ( [ key, label ] ) => (
-				<TextControl __nextHasNoMarginBottom key={ key } label={ label() } value={ design[ key ] || '' } placeholder="8px" onChange={ ( value ) => set( key, value ) } />
+			<SelectControl
+				__nextHasNoMarginBottom
+				label={ __( 'Style', 'openforms' ) }
+				value={ design.preset || '' }
+				options={ [ { value: '', label: __( 'As the form says', 'openforms' ) }, ...presets.map( ( [ value, label ] ) => ( { value, label } ) ) ] }
+				onChange={ ( value ) => set( 'preset', value ) }
+			/>
+			<SelectControl
+				__nextHasNoMarginBottom
+				label={ __( 'Change the look of', 'openforms' ) }
+				value={ group }
+				options={ GROUPS.map( ( [ value, label ] ) => ( { value, label: changed( value ) ? `${ label() } (${ changed( value ) })` : label() } ) ) }
+				onChange={ setGroup }
+			/>
+			{ tokens.filter( ( row ) => row.group === group ).map( ( row ) => (
+				<Control key={ row.key } row={ row } value={ design[ row.key ] } onChange={ ( value ) => set( row.key, value ) } />
 			) ) }
-			{ COLORS.map( ( [ key, label ] ) => (
-				<BaseControl __nextHasNoMarginBottom key={ key }>
-					<BaseControl.VisualLabel>{ label() }</BaseControl.VisualLabel>
-					<ColorPalette value={ design[ key ] } onChange={ ( value ) => set( key, value ) } />
-				</BaseControl>
-			) ) }
+			{ Object.keys( design ).length > 0 && <Button variant="secondary" isDestructive onClick={ () => onChange( {} ) }>{ __( 'Back to the look of the form', 'openforms' ) }</Button> }
 		</PanelBody>
 	);
 }

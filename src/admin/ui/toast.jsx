@@ -3,7 +3,8 @@ import { Icon } from './icons';
 
 let push = () => {};
 
-export const toast = ( text, kind = 'ok' ) => push( { id: Date.now() + Math.random(), text, kind } );
+// action: { label, run }, such as Undo.
+export const toast = ( text, kind = 'ok', action = null ) => push( { id: Date.now() + Math.random(), text, kind, action } );
 
 // One message at a time: a new one takes the place of the old one.
 export function Toasts() {
@@ -13,7 +14,7 @@ export function Toasts() {
 		push = ( next ) => {
 			window.clearTimeout( timer.current );
 			setItem( next );
-			timer.current = window.setTimeout( () => setItem( null ), next.kind === 'error' ? 8000 : 2500 );
+			timer.current = window.setTimeout( () => setItem( null ), next.kind === 'error' ? 8000 : next.action ? 7000 : 2500 );
 		};
 	}, [] );
 	return (
@@ -22,6 +23,10 @@ export function Toasts() {
 				<div key={ item.id } className={ `of-toast of-toast--${ item.kind }` }>
 					<Icon name={ item.kind === 'error' ? 'warning' : 'check' } />
 					<span>{ item.text }</span>
+					{ item.action && <button type="button" className="of-toast__do" onClick={ () => {
+						item.action.run();
+						setItem( null );
+					} }>{ item.action.label }</button> }
 					{ item.kind === 'error' && <button type="button" onClick={ () => setItem( null ) } aria-label={ __( 'Close', 'openforms' ) }><Icon name="close" size={ 16 } /></button> }
 				</div>
 			) }

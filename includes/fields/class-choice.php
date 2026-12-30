@@ -7,6 +7,8 @@
 
 namespace OpenForms\Fields;
 
+use OpenForms\Fields;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -14,8 +16,14 @@ defined( 'ABSPATH' ) || exit;
  */
 abstract class Choice extends Input {
 
+	use Choice_Looks;
+	use Choice_Controls;
+
 	/** What the browser sends when "other" is picked. */
 	const OTHER = '__other__';
+
+	/** The answer "none of these". */
+	const NONE = '__none__';
 
 	/** Group in the panel. */
 	public function group(): string {
@@ -36,65 +44,46 @@ abstract class Choice extends Input {
 
 	/** Extra settings. */
 	public function settings(): array {
-		$settings = array(
-			array( 'key' => 'other', 'type' => 'toggle', 'label' => __( 'Allow another answer', 'openforms' ), 'default' => false ),
-			array( 'key' => 'other_label', 'type' => 'text', 'label' => __( 'Text of the other answer', 'openforms' ), 'default' => '', 'translate' => true ),
+		$settings = array_merge(
+			Option_Sources::settings(),
+			array(
+				array( 'key' => 'other', 'type' => 'toggle', 'label' => __( 'Allow another answer', 'openforms' ), 'default' => false, 'group' => 'choices' ),
+				array( 'key' => 'other_label', 'type' => 'text', 'label' => __( 'Text of the other answer', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'choices', 'show_if' => array( 'other' => true ) ),
+			)
 		);
 
 		if ( $this->multiple() ) {
-			$settings[] = array( 'key' => 'min_choices', 'type' => 'number', 'label' => __( 'Fewest choices', 'openforms' ), 'default' => 0 );
-			$settings[] = array( 'key' => 'max_choices', 'type' => 'number', 'label' => __( 'Most choices', 'openforms' ), 'default' => 0 );
+			$settings[] = array( 'key' => 'none', 'type' => 'toggle', 'label' => __( 'Offer “None of these”', 'openforms' ), 'help' => __( 'Choosing it clears the other choices.', 'openforms' ), 'default' => false, 'group' => 'choices' );
+			$settings[] = array( 'key' => 'none_label', 'type' => 'text', 'label' => __( 'Text of “None of these”', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'choices', 'show_if' => array( 'none' => true ) );
+			$settings[] = array( 'key' => 'min_choices', 'type' => 'number', 'label' => __( 'Fewest choices', 'openforms' ), 'default' => 0, 'group' => 'limits' );
+			$settings[] = array( 'key' => 'max_choices', 'type' => 'number', 'label' => __( 'Most choices', 'openforms' ), 'default' => 0, 'group' => 'limits' );
 		}
-
 		if ( $this->laid_out() ) {
-			$settings[] = array(
-				'key'     => 'layout',
-				'type'    => 'select',
-				'label'   => __( 'Arrange the choices', 'openforms' ),
-				'help'    => __( 'On a narrow screen they are always in one column.', 'openforms' ),
-				'choices' => array(
-					'1'   => __( 'One column', 'openforms' ),
-					'2'   => __( 'Two columns', 'openforms' ),
-					'3'   => __( 'Three columns', 'openforms' ),
-					'row' => __( 'In a row', 'openforms' ),
-				),
-				'default' => '1',
-			);
+			if ( $this->multiple() ) {
+				$settings[] = array( 'key' => 'select_all', 'type' => 'toggle', 'label' => __( 'Offer “Select all”', 'openforms' ), 'default' => false, 'group' => 'choices' );
+			}
+			$settings[] = array( 'key' => 'shuffle', 'type' => 'toggle', 'label' => __( 'Random order', 'openforms' ), 'help' => __( 'Another order at each visit, so that none is favoured.', 'openforms' ), 'default' => false, 'group' => 'choices' );
+
+			return array_merge( $settings, $this->look_settings() );
 		}
+		$settings[] = array( 'key' => 'searchable', 'type' => 'toggle', 'label' => __( 'Search in the list', 'openforms' ), 'help' => __( 'People can type to find a choice, and see its picture and description.', 'openforms' ), 'default' => $this->multiple(), 'group' => 'look' );
 
 		return $settings;
 	}
 
-	/** Whether the owner arranges the choices in columns. */
+	/** Whether the choices are all in view. */
 	private function laid_out(): bool {
 		return in_array( $this->type(), array( 'radio', 'checkboxes' ), true );
 	}
 
-	/** Type settings and their defaults. */
-	public function defaults(): array {
-		$defaults = array(
-			'other'       => false,
-			'other_label' => '',
-		);
-
-		if ( $this->multiple() ) {
-			$defaults['min_choices'] = 0;
-			$defaults['max_choices'] = 0;
-		}
-
-		if ( $this->laid_out() ) {
-			$defaults['layout'] = '1';
-		}
-
-		return $defaults;
-	}
-
-	/** Number settings. */
-	protected function numbers(): array {
-		return $this->multiple() ? array(
-			'min_choices' => 'whole',
-			'max_choices' => 'whole',
-		) : array();
+	/**
+	 * Lists saved by the first version stay the plain ones.
+	 *
+	 * @param array $field Field as given.
+	 * @param bool  $old   Saved by the first version.
+	 */
+	public function inherited( array $field, bool $old ): array {
+		return $old && ! $this->laid_out() ? array( 'searchable' => false ) : array();
 	}
 
 	/**
@@ -103,31 +92,35 @@ abstract class Choice extends Input {
 	 * @param array $field Field.
 	 */
 	public function sanitize_config( array $field ): array {
-		$field['other']       = ! empty( $field['other'] );
-		$field['other_label'] = self::clean( isset( $field['other_label'] ) ? $field['other_label'] : '' );
-
-		if ( $this->multiple() ) {
-			foreach ( array( 'min_choices', 'max_choices' ) as $limit ) {
-				$field[ $limit ] = $this->keep_number( $field, $limit, 0 );
-			}
-		}
-
-		if ( $this->laid_out() ) {
-			$layout          = isset( $field['layout'] ) && is_scalar( $field['layout'] ) ? (string) $field['layout'] : '';
-			$field['layout'] = in_array( $layout, array( '2', '3', 'row' ), true ) ? $layout : '1';
-		}
-
-		return $field;
+		return Option_Sources::sanitize( parent::sanitize_config( $field ) );
 	}
 
 	/**
-	 * Value => label of the options.
+	 * Every choice that can be answered, those of the site included.
+	 *
+	 * @param array $field Field, in the wanted language.
+	 * @return array[] value, label, and what an option may carry.
+	 */
+	public static function choices( array $field ): array {
+		$options = empty( $field['choices_from'] ) ? ( isset( $field['options'] ) ? (array) $field['options'] : array() ) : Option_Sources::options( $field );
+		if ( ! empty( $field['none'] ) ) {
+			$options[] = array(
+				'value' => self::NONE,
+				'label' => ! empty( $field['none_label'] ) ? $field['none_label'] : __( 'None of these', 'openforms' ),
+			);
+		}
+
+		return $options;
+	}
+
+	/**
+	 * Value => label of the choices.
 	 *
 	 * @param array $field Field.
 	 */
 	protected static function options( array $field ): array {
 		$options = array();
-		foreach ( isset( $field['options'] ) ? (array) $field['options'] : array() as $option ) {
+		foreach ( self::choices( $field ) as $option ) {
 			if ( isset( $option['value'] ) && '' !== (string) $option['value'] ) {
 				$options[ (string) $option['value'] ] = isset( $option['label'] ) && '' !== $option['label'] ? (string) $option['label'] : (string) $option['value'];
 			}
@@ -193,7 +186,7 @@ abstract class Choice extends Input {
 		$options = self::options( $field );
 		$allowed = array_map( 'strval', array_keys( $options ) );
 		if ( isset( $ctx['options'] ) && is_array( $ctx['options'] ) ) {
-			$allowed = array_intersect( $allowed, array_map( 'strval', $ctx['options'] ) );
+			$allowed = array_intersect( $allowed, array_merge( array( self::NONE ), array_map( 'strval', $ctx['options'] ) ) );
 		}
 
 		$free = array();
@@ -201,7 +194,7 @@ abstract class Choice extends Input {
 			if ( self::OTHER === $item && ! empty( $field['other'] ) ) {
 				return array( 'other' => $this->error( $field, 'other', __( 'Write your answer next to “Other”.', 'openforms' ) ) );
 			}
-			if ( ! in_array( $item, $allowed, true ) ) {
+			if ( ! in_array( $item, $allowed, true ) && ! ( isset( $field['stored'] ) && in_array( $item, (array) $field['stored'], true ) ) ) {
 				// Free text, but never an option that is not offered now.
 				if ( empty( $field['other'] ) || isset( $options[ $item ] ) || self::length( $item ) > 200 ) {
 					return array( 'invalid' => $this->error( $field, 'invalid', __( 'Choose one of the options in the list.', 'openforms' ) ) );
@@ -214,6 +207,9 @@ abstract class Choice extends Input {
 			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Choose one of the options in the list.', 'openforms' ) ) );
 		}
 
+		if ( in_array( self::NONE, (array) $value, true ) ) {
+			return 1 === count( (array) $value ) ? array() : array( 'none' => $this->error( $field, 'none', __( '“None of these” cannot be chosen together with other answers.', 'openforms' ) ) );
+		}
 		if ( $this->multiple() ) {
 			$count = count( (array) $value );
 			$min = $this->number_setting( $field, 'min_choices', 0 );
@@ -229,6 +225,23 @@ abstract class Choice extends Input {
 		}
 
 		return array();
+	}
+
+	/**
+	 * More choices asked than there are. Those the site makes are not counted: they change.
+	 *
+	 * @param array $field Clean field.
+	 */
+	public function problems( array $field ): array {
+		$out   = parent::problems( $field );
+		$least = $this->multiple() ? $this->number_setting( $field, 'min_choices', 0 ) : 0;
+		$offer = count( self::options( array( 'none' => false ) + $field ) ) + ( empty( $field['other'] ) ? 0 : 1 );
+		if ( ! $out && empty( $field['choices_from'] ) && $offer && $least > $offer ) {
+			/* translators: 1: field label, 2: number of choices asked, 3: number of choices offered. */
+			$out['min_choices'] = sprintf( __( 'The field "%1$s" asks for at least %2$d choices, but offers only %3$d.', 'openforms' ), Fields::called( $field ), $least, $offer );
+		}
+
+		return $out;
 	}
 
 	/** What to say when nothing is chosen. */
@@ -253,130 +266,5 @@ abstract class Choice extends Input {
 		}
 
 		return implode( ', ', $labels );
-	}
-
-	/**
-	 * Free text in the value: what is not one of the options.
-	 *
-	 * @param mixed $value Value.
-	 * @param array $field Field.
-	 */
-	protected static function free( $value, array $field ): string {
-		$options = self::options( $field );
-		foreach ( (array) $value as $item ) {
-			if ( is_string( $item ) && '' !== $item && self::OTHER !== $item && ! isset( $options[ $item ] ) ) {
-				return $item;
-			}
-		}
-
-		return '';
-	}
-
-	/**
-	 * Label of the other answer.
-	 *
-	 * @param array $field Field.
-	 */
-	protected static function other_label( array $field ): string {
-		return ! empty( $field['other_label'] ) ? $field['other_label'] : __( 'Other', 'openforms' );
-	}
-
-	/**
-	 * The text input of "other".
-	 *
-	 * @param array $field Field.
-	 * @param mixed $value Value.
-	 * @param array $ctx   Context.
-	 */
-	protected function other_input( array $field, $value, array $ctx ): string {
-		$own             = $ctx;
-		$own['id']       = $ctx['id'] . '-other';
-		$own['name']     = $ctx['name'] . '[other]';
-		$own['required'] = false;
-
-		return '<input type="text" ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $own, array( 'class' => 'opf-input', 'maxlength' => 200, 'aria-label' => self::other_label( $field ) ) ) )
-			. ' value="' . self::val( self::free( $value, $field ) ) . '">';
-	}
-
-	/**
-	 * Radio buttons or checkboxes.
-	 *
-	 * @param string $type  "radio" or "checkbox".
-	 * @param array  $field Field.
-	 * @param mixed  $value Value.
-	 * @param array  $ctx   Context.
-	 */
-	protected function ticks( $type, array $field, $value, array $ctx ): string {
-		$options = self::options( $field );
-		$chosen  = array_map( 'strval', array_filter( (array) $value, 'is_scalar' ) );
-		$other   = ! empty( $field['other'] );
-		$name    = $ctx['name'];
-		if ( 'checkbox' === $type ) {
-			$name .= '[]';
-		} elseif ( $other ) {
-			$name .= '[value]';
-		}
-
-		if ( $other ) {
-			$options[ self::OTHER ] = self::other_label( $field );
-			if ( '' !== self::free( $value, $field ) ) {
-				$chosen[] = self::OTHER;
-			}
-		}
-
-		$columns = isset( $field['layout'] ) ? (string) $field['layout'] : '1';
-		$html    = '<span class="opf-choices' . ( in_array( $columns, array( '2', '3', 'row' ), true ) ? ' opf-cols-' . $columns : '' ) . '">';
-		$i       = 0;
-		foreach ( $options as $key => $label ) {
-			$own         = $ctx;
-			$own['id']   = $i ? $ctx['id'] . '-' . $i : $ctx['id'];
-			$own['name'] = $name;
-			// "required" on every checkbox would ask to tick all of them.
-			$own['required'] = 'radio' === $type && ! empty( $ctx['required'] );
-
-			$html .= '<label class="opf-choice"><input type="' . $type . '" '
-				. trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $own ) )
-				. ' value="' . self::val( $key ) . '"' . ( in_array( (string) $key, $chosen, true ) ? ' checked' : '' ) . '> <span>'
-				. esc_html( $label ) . '</span></label>';
-			++$i;
-		}
-
-		return $html . ( $other ? $this->other_input( $field, $value, $ctx ) : '' ) . '</span>';
-	}
-
-	/**
-	 * A select element.
-	 *
-	 * @param array $field Field.
-	 * @param mixed $value Value.
-	 * @param array $ctx   Context.
-	 */
-	protected function dropdown( array $field, $value, array $ctx ): string {
-		$multiple = $this->multiple();
-		$options  = self::options( $field );
-		$chosen   = array_map( 'strval', array_filter( (array) $value, 'is_scalar' ) );
-		$own      = $ctx;
-
-		if ( ! empty( $field['other'] ) ) {
-			$own['name']            = $ctx['name'] . ( $multiple ? '' : '[value]' );
-			$options[ self::OTHER ] = self::other_label( $field );
-			if ( '' !== self::free( $value, $field ) ) {
-				$chosen[] = self::OTHER;
-			}
-		}
-		if ( $multiple ) {
-			$own['name'] .= '[]';
-		}
-
-		$html = '<select ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $own, array( 'class' => 'opf-input' ) ) ) . ( $multiple ? ' multiple' : '' ) . '>';
-		if ( ! $multiple ) {
-			$html .= '<option value="">' . esc_html( ! empty( $field['placeholder'] ) ? $field['placeholder'] : __( 'Choose…', 'openforms' ) ) . '</option>';
-		}
-		foreach ( $options as $key => $label ) {
-			$html .= '<option value="' . self::val( $key ) . '"' . ( in_array( (string) $key, $chosen, true ) ? ' selected' : '' ) . '>' . esc_html( $label ) . '</option>';
-		}
-		$html .= '</select>';
-
-		return $html . ( ! empty( $field['other'] ) ? $this->other_input( $field, $value, $ctx ) : '' );
 	}
 }

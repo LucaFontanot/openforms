@@ -32,11 +32,14 @@ $none = static function () {
 };
 add_filter( 'pre_option_wp_page_for_privacy_policy', $none );
 $said = opf_said( $consent( 'privacy' ), 'consent_no_link' );
-opf_ok( 1 === count( $said ) && false !== strpos( $said[0], 'agree' ), 'no privacy page: warned, the field named' );
+opf_ok( 1 === count( $said ) && false !== strpos( $said[0], '(agree)' ), 'no privacy page: warned, the field named' );
 opf_eq( array(), opf_said( $consent( 'privacy', array( 'privacy_url' => 'https://example.org/p' ) ), 'consent_no_link' ), 'own address: no warning' );
 opf_eq( array(), opf_said( $consent( 'privacy', array( 'label' => 'I agree.' ) ), 'consent_no_link' ), 'no link asked: no warning' );
 opf_eq( 1, count( opf_said( $consent( 'terms' ), 'consent_no_link' ) ), 'terms without an address' );
 opf_eq( array(), opf_said( $consent( 'terms', array( 'terms_url' => 'https://example.org/t' ) ), 'consent_no_link' ), 'terms with one' );
+$issues = wp_list_filter( Form_Check::issues( Schema::sanitize( $consent( 'privacy', array( 'label' => 'I read the [policy](privacy).' ) ) ) ), array( 'code' => 'consent_no_link' ) );
+opf_eq( 'advice', reset( $issues )['level'] ?? '', 'a missing privacy page is a hint' );
+opf_ok( false !== strpos( reset( $issues )['message'] ?? '', '"I read the policy."' ), 'the field by its label, without the marks of the link' );
 $issues = wp_list_filter( Form_Check::issues( Schema::sanitize( $consent( 'terms' ) ) ), array( 'code' => 'consent_no_link' ) );
 opf_eq( 'warning', reset( $issues )['level'] ?? '', 'a warning, not a block' );
 remove_filter( 'pre_option_wp_page_for_privacy_policy', $none );

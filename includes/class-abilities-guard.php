@@ -46,6 +46,13 @@ class Abilities_Guard {
 		'logic',
 		'options',
 		'prefill',
+		'icon',
+		'icon_position',
+		'tooltip',
+		'help_position',
+		'part_labels',
+		'part_placeholders',
+		'style',
 		// Of some types.
 		'other',
 		'other_label',
@@ -76,13 +83,140 @@ class Abilities_Guard {
 		'rows',
 		'step',
 		'autocomplete',
+		// Not here on purpose: choices taken from the site, answers accepted once, patterns, what is
+		// read from the account of the visitor, and which addresses or cards are refused.
+		'ask_line1',
+		'ask_line2',
+		'ask_city',
+		'ask_state',
+		'ask_postcode',
+		'sub_labels',
+		'part_layout',
+		'name_format',
+		'titles',
+		'show_suffix',
+		'name_required',
+		'name_order',
+		'none',
+		'none_label',
+		'select_all',
+		'shuffle',
+		'display',
+		'check_mark',
+		'image_ratio',
+		'searchable',
+		'thousands',
+		'stepper',
+		'step_by',
+		'before_text',
+		'after_text',
+		'currency_look',
+		'currency_side',
+		'with_time',
+		'time_min',
+		'time_max',
+		'time_step',
+		'blocked_days',
+		'blocked_dates',
+		'date_look',
+		'min_days',
+		'max_days',
+		'time_look',
+		'suggest_domain',
+		'must_have',
+		'show_button',
+		'strength',
+		'detect_country',
+		'phone_look',
+		'auto_grow',
+		'min_words',
+		'max_words',
+		'toolbar',
+		'text_kind',
+		'code_country',
+		'transform',
+		'suggestions',
+		'yes_label',
+		'no_label',
+		// Of files, prices, ratings, tables, totals and what stands between the fields. Where files go
+		// ("attach", "media") is for a person.
+		'product_field',
+		'price',
+		'image',
+		'sold',
+		'one_of',
+		'prefix',
+		'suffix',
+		'bubble',
+		'show_ends',
+		'symbol',
+		'symbol_icon',
+		'points',
+		'half',
+		'point_names',
+		'symbol_size',
+		'symbol_color',
+		'low_label',
+		'high_label',
+		'tones',
+		'on_text',
+		'off_text',
+		'amount',
+		'swatches',
+		'only_swatches',
+		'matrix_rows',
+		'row_answer',
+		'striped',
+		'formula',
+		'hide',
+		'total',
+		'format',
+		'total_look',
+		'padding',
+		'start_at',
+		'level',
+		'text_align',
+		'tone',
+		'alt',
+		'caption',
+		'link_url',
+		'image_width',
+		'rounded',
+		'video_url',
+		'ratio',
+		'map_source',
+		'map_address',
+		'map_point',
+		'zoom',
+		'map_height',
+		'line_style',
+		'line_width',
+		'line_color',
+		'space_height',
+		'wide_only',
+		'new_tab',
+		'button_look',
+		'kinds',
+		'extensions',
+		'max_size',
+		'max_files',
+		'min_files',
+		'max_side',
+		'camera',
+		'drop_text',
+		'sign_with',
+		'pen_color',
+		'pad_height',
 	);
 
 	/** What of a notification is words. */
-	const NOTIFICATION_WORDS = array( 'name', 'subject', 'message' );
+	const NOTIFICATION_WORDS = array( 'name', 'subject', 'message', 'preheader' );
+
+	/** What of a confirmation an assistant may write. "type" is judged with the redirects. */
+	const CONFIRMATION_WORDS = array( 'id', 'type', 'name', 'message', 'when' );
 
 	/** What of a field only changes how it looks, or how its errors read. */
-	const LOOKS = array( 'width', 'label_position', 'class', 'placeholder' );
+	const LOOKS = array( 'width', 'label_position', 'class', 'placeholder', 'icon', 'icon_position', 'tooltip', 'help_position', 'part_labels', 'part_placeholders', 'style', 'sub_labels', 'part_layout', 'display', 'check_mark', 'image_ratio', 'date_look', 'time_look', 'phone_look', 'searchable' );
 
 	/**
 	 * Refuses a change. Documents are sanitised ones.
@@ -116,6 +250,7 @@ class Abilities_Guard {
 			}
 		}
 		$error = self::settings( (array) $base['settings'], (array) $after['settings'] );
+		$error = $error ? $error : Media_Check::refused( $after, $base );
 		$error = $error ? $error : ( $new ? self::first_notifications( $after ) : self::notifications( $base, $after ) );
 		$error = $error ? $error : self::confirmations( $new ? array() : $base['confirmations'], $after['confirmations'] );
 		$error = $error ? $error : self::fields( $base, $after );
@@ -234,7 +369,8 @@ class Abilities_Guard {
 		}
 		foreach ( $after['notifications'] as $item ) {
 			$usual = array( self::OWN_ADDRESS ) === $item['to'] && ! $item['cc'] && ! $item['bcc'] && ! $item['routes'] && null === $item['when'] && $item['enabled']
-				&& in_array( $item['reply_to'], $emails, true ) && ! Abilities_Text::addresses( $item['subject'] . ' ' . $item['message'] );
+				&& in_array( $item['reply_to'], $emails, true ) && ! Abilities_Text::addresses( $item['subject'] . ' ' . $item['message'] . ' ' . $item['preheader'] )
+				&& ! self::differs( Mail_Design::options( array( 'preheader' => $item['preheader'] ) ), array_intersect_key( $item, Mail_Design::options( array() ) ) );
 			if ( ! $usual ) {
 				/* translators: %s: {site:email}. */
 				return self::no( 'notifications', sprintf( __( 'a new form sends its e-mail to %s, always, with no copies, rules or addresses in the text', 'openforms' ), self::OWN_ADDRESS ) );
@@ -256,8 +392,8 @@ class Abilities_Guard {
 			if ( self::differs( array_diff_key( $old[ $id ], $words ), array_diff_key( $item, $words ) ) ) {
 				return self::no( "notifications.$id", $why );
 			}
-			$before = $old[ $id ]['subject'] . ' ' . $old[ $id ]['message'];
-			$now    = $item['subject'] . ' ' . $item['message'];
+			$before = $old[ $id ]['subject'] . ' ' . $old[ $id ]['message'] . ' ' . $old[ $id ]['preheader'];
+			$now    = $item['subject'] . ' ' . $item['message'] . ' ' . $item['preheader'];
 			// Whoever runs the site reads every answer anyway.
 			$own = array( self::OWN_ADDRESS ) === $item['to'] && ! $item['cc'] && ! $item['bcc'] && ! $item['routes'];
 			if ( ( ! $own && array_diff( Abilities_Text::tags( $now ), Abilities_Text::tags( $before ) ) ) || array_diff( Abilities_Text::addresses( $now ), Abilities_Text::addresses( $before ) ) ) {
@@ -267,11 +403,18 @@ class Abilities_Guard {
 		return null;
 	}
 
-	/** Messages are free. Redirects, and what leads to them, stay. */
+	/**
+	 * Messages are free. Redirects, and what leads to them, stay. So do the keys that show or pass on
+	 * answers or lead away from the page: summary, buttons, keep, still, confetti, delay, pass. The
+	 * steps after sending (download, pdf, calendar, account, post, approval, front) are settings
+	 * that OPEN_SETTINGS does not name, so they are closed too.
+	 */
 	private static function confirmations( array $base, array $after ) {
 		$why  = __( 'where visitors are sent is set by a person', 'openforms' );
 		$old  = array_column( $base, null, 'id' );
-		$away = static function ( array $items ) {
+		// A new one starts with nothing switched on.
+		$plain = Cleaner::confirmations( array( array( 'message' => '' ) ) )[0];
+		$away  = static function ( array $items ) {
 			$out = array();
 			foreach ( $items as $item ) {
 				if ( 'message' !== $item['type'] ) {
@@ -298,17 +441,29 @@ class Abilities_Guard {
 			}
 		}
 		foreach ( $after as $item ) {
-			$had = isset( $old[ $item['id'] ] ) ? $old[ $item['id'] ] : array();
-			foreach ( array_keys( $item ) as $key ) {
-				if ( in_array( $key, array( 'id', 'type', 'name', 'message', 'when' ), true ) || ! $item[ $key ] ) {
-					continue;
-				}
-				if ( ! isset( $had[ $key ] ) || $had[ $key ] !== $item[ $key ] ) {
-					return self::no( "confirmations.$key", $why );
-				}
+			$key = self::personal( isset( $old[ $item['id'] ] ) ? $old[ $item['id'] ] : $plain, $item );
+			if ( '' !== $key ) {
+				return self::no( "confirmations.$key", $why );
+			}
+		}
+		// Taking a confirmation away, or giving it another id, would switch the same things off.
+		foreach ( array_diff_key( $old, array_column( $after, null, 'id' ) ) as $gone ) {
+			$key = 'message' === $gone['type'] ? self::personal( $plain, $gone ) : '';
+			if ( '' !== $key ) {
+				return self::no( "confirmations.$key", $why );
 			}
 		}
 		return null;
+	}
+
+	/** The first key of a confirmation that is for a person and is not the same in both; '' for none. */
+	private static function personal( array $one, array $two ) {
+		foreach ( array_keys( $one + $two ) as $key ) {
+			if ( ! in_array( $key, self::CONFIRMATION_WORDS, true ) && self::differs( self::at( $one, $key ), self::at( $two, $key ) ) ) {
+				return (string) $key;
+			}
+		}
+		return '';
 	}
 
 	/** Every setting of every field is named above, or stays as the type has it. */
@@ -316,7 +471,8 @@ class Abilities_Guard {
 		$old = array_column( $base['fields'], null, 'id' );
 		foreach ( $after['fields'] as $field ) {
 			$type = Fields::get( $field['type'] );
-			if ( isset( $old[ $field['id'] ] ) && $old[ $field['id'] ]['type'] === $field['type'] ) {
+			$same = isset( $old[ $field['id'] ] ) && $old[ $field['id'] ]['type'] === $field['type'];
+			if ( $same ) {
 				$had = $old[ $field['id'] ];
 			} else {
 				$had = $type ? $type->defaults() : array();
@@ -324,7 +480,7 @@ class Abilities_Guard {
 			// The settings of another plugin's type are its own, whatever their names.
 			$open = $type && 0 === strpos( get_class( $type ), __NAMESPACE__ . '\\Fields\\' ) ? self::OPEN_FIELD : Schema::FIELD_KEYS;
 			foreach ( array_keys( $field + $had ) as $key ) {
-				if ( ! in_array( $key, $open, true ) && isset( $field[ $key ] ) && self::differs( self::at( $had, $key ), $field[ $key ] ) ) {
+				if ( ! in_array( $key, $open, true ) && ( $same || isset( $field[ $key ] ) ) && self::differs( self::at( $had, $key ), self::at( $field, $key ) ) ) {
 					return self::no( "field.{$field['key']}.$key", __( 'it is a setting an assistant does not know', 'openforms' ) );
 				}
 			}

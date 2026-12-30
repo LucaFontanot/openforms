@@ -1,5 +1,5 @@
 // Entries, mail log and settings. Not side by side with admin.spec.js.
-const { test, expect, path, BASE, SHOTS, name, open, close, quiet, go, shot, axe, keys, wp, api, field, choice, sample, create, italian, read, button, saved, notBody, pick, more, mine } = require( './admin-helpers' );
+const { signIn, test, expect, path, BASE, SHOTS, name, open, close, quiet, go, shot, axe, keys, wp, api, field, choice, sample, create, italian, read, button, saved, notBody, pick, more, fold, mine } = require( './admin-helpers' );
 
 test.describe.configure( { mode: 'serial' } );
 
@@ -89,11 +89,7 @@ test( '20: who only reads entries sees form names and no closed doors', async ( 
 	const user = Number( wp( `$u = wp_insert_user( array( 'user_login' => '${ login }', 'user_pass' => '${ secret }', 'role' => 'subscriber' ) ); get_userdata( $u )->add_cap( 'opf_read_entries' ); echo $u;` ) );
 	const other = await browser.newPage();
 	try {
-		await other.goto( `${ BASE }/wp-login.php` );
-		await other.fill( '#user_login', login );
-		await other.fill( '#user_pass', secret );
-		await other.click( '#wp-submit' );
-		await other.waitForURL( /wp-admin/ );
+		await signIn( other, login, secret );
 		// Its own form only: others fill this list while the test runs.
 		await other.goto( `${ BASE }/wp-admin/admin.php?page=openforms-entries&form_id=${ id }` );
 		// One form chosen: its name is in the filter, not repeated in every row.
@@ -110,6 +106,13 @@ test( '32: lists are cards on a phone', async () => {
 	// A new site has no mail: the list needs one of its own.
 	const mail = Number( wp( `$GLOBALS['wpdb']->insert( $GLOBALS['wpdb']->prefix . 'opf_mail', array( 'recipient' => 'a@example.com', 'subject' => 'Cards', 'body_html' => '', 'body_text' => 'x', 'headers' => '[]', 'status' => 'sent', 'last_error' => '', 'created_at' => gmdate( 'Y-m-d H:i:s' ) ) ); echo $GLOBALS['wpdb']->insert_id;` ) );
 	await page.setViewportSize( { width: 390, height: 844 } );
+	// The forms open as pictures; the list is chosen, and remembered.
+	await go( 'openforms' );
+	await page.getByRole( 'radio', { name: 'Cards' } ).check();
+	await expect( page.locator( '.of-formcard' ).first() ).toBeVisible();
+	expect( await page.evaluate( () => document.documentElement.scrollWidth - window.innerWidth ) ).toBeLessThanOrEqual( 0 );
+	await axe( 'forms as pictures on a phone' );
+	await page.getByRole( 'radio', { name: 'List' } ).check();
 	for ( const [ where, list ] of [ [ 'openforms', 'forms' ], [ 'openforms-entries', 'entries' ], [ 'openforms-mail', 'mail' ] ] ) {
 		await go( where );
 		const cell = page.locator( `.of-cards--${ list } tbody td` ).first();
@@ -123,6 +126,7 @@ test( '32: lists are cards on a phone', async () => {
 	wp( `$GLOBALS['wpdb']->delete( $GLOBALS['wpdb']->prefix . 'opf_mail', array( 'id' => ${ mail } ) );` );
 	await page.setViewportSize( { width: 1280, height: 800 } );
 	await go( 'openforms' );
+	await page.getByRole( 'radio', { name: 'Cards' } ).check();
 	await mine();
 } );
 test( 'additions: proxy notice, a failed message without recipient, the learned event', async () => {
@@ -152,7 +156,7 @@ test( 'refused addresses show on a sent mail; an unconfirmed one may have been d
 	], total: 2, pages: 1 } } ) );
 	await go( 'openforms-mail' );
 	const partly = page.locator( 'tr', { hasText: 'Partly' } );
-	await expect( partly ).toContainText( 'Accepted by the site' );
+	await expect( partly ).toContainText( 'Sent' );
 	await expect( partly ).toContainText( 'did not get it: cc@example.com' );
 	await expect( partly ).not.toContainText( '[partly' );
 	const unsure = page.locator( 'tr', { hasText: 'Unsure' } );
@@ -253,7 +257,10 @@ test( 're-check 3, 6: settings send only what changed; More options stays open',
 	// A colour of mine is laid on the design as it is now, not as it was.
 	await page.getByRole( 'tab', { name: 'Design' } ).click();
 	now.design = { accent: '#111111', text: '#222222' };
-	await page.getByRole( 'textbox', { name: 'Button, colour code' } ).fill( '#333333' );
+	await fold( 'look-button' );
+	await page.locator( '[data-of-token="button_background"] .of-colorbtn > button' ).click();
+	await page.getByRole( 'textbox', { name: 'Background, colour code' } ).fill( '#333333' );
+	await page.keyboard.press( 'Escape' );
 	await button( 'Save changes' ).click();
 	await expect.poll( () => sent.design ).toEqual( { accent: '#111111', text: '#222222', button_background: '#333333' } );
 
@@ -294,6 +301,79 @@ test( 're-check 4: what is typed while saving stays', async () => {
 	await expect( email ).toHaveValue( 'c@example.com' );
 } );
 
+test( 'an entry is corrected with the choices and times of its form; a search meets the filter chosen meanwhile', async () => {
+	const id = await create( `${ name } choices`, [
+		{ type: 'checkboxes', key: 'many', label: 'Many', options: [ { value: 'x', label: 'Ics' }, { value: 'y', label: 'Ypsilon' } ] },
+		{ type: 'date', key: 'day', label: 'Visit', with_time: true },
+	], false, { language: 'en_US' } );
+	const n = Number( wp( `echo OpenForms\\Entries::create( array( 'form_id' => ${ id }, 'version' => 1, 'status' => 'read', 'lang' => 'en_US', 'data' => array( 'many' => array( 'x', 'gone' ), 'day' => '2027-01-04 10:00' ) ) );` ) );
+	await go( 'openforms-entries&entry=' + n );
+	await button( 'Edit answers' ).click();
+	await expect( page.getByLabel( 'Date', { exact: true } ) ).toHaveValue( '2027-01-04' );
+	await expect( page.getByLabel( 'Time', { exact: true } ) ).toHaveValue( '10:00' );
+	await expect( page.getByRole( 'checkbox', { name: 'gone' } ) ).toBeChecked();
+	await page.getByRole( 'checkbox', { name: 'Ypsilon' } ).check();
+	await page.getByLabel( 'Time', { exact: true } ).selectOption( '11:00' );
+	await button( 'Save answers' ).click();
+	await expect( page.locator( '.of-toast' ) ).toContainText( 'Answers changed' );
+	const values = Object.fromEntries( ( await api( `/entries/${ n }` ) ).fields.map( ( f ) => [ f.key, f.value ] ) );
+	expect( values ).toEqual( { many: [ 'x', 'gone', 'y' ], day: '2027-01-04 11:00' } );
+
+	await go( 'openforms-entries' );
+	await page.locator( 'input[type="search"]' ).first().fill( 'gone' );
+	await page.getByLabel( 'Form', { exact: true } ).selectOption( String( id ) );
+	await page.waitForURL( /s=gone/ );
+	expect( page.url() ).toContain( `form_id=${ id }` );
+} );
+
+test( 'the page of an entry is about the person: name, else address, else number', async () => {
+	const id = await create( `${ name } person`, [
+		{ type: 'name', key: 'who', label: 'Name' },
+		{ type: 'email', key: 'mail', label: 'E-mail' },
+		{ type: 'toggle', key: 'news', label: 'News' },
+	], false, { language: 'en_US' } );
+	const add = ( data ) => Number( wp( `echo OpenForms\\Entries::create( array( 'form_id' => ${ id }, 'version' => 1, 'status' => 'read', 'lang' => 'en_US', 'data' => ${ data } ) );` ) );
+	const title = page.getByRole( 'heading', { level: 1 } );
+	const reply = page.getByRole( 'link', { name: 'Reply', exact: true } );
+
+	const full = add( `array( 'who' => array( 'first' => 'Ada', 'last' => 'Bruni' ), 'mail' => 'ada@example.com', 'news' => '1' )` );
+	await go( 'openforms-entries&entry=' + full );
+	await expect( title ).toHaveText( 'Ada Bruni' );
+	await expect( page.locator( '.of-entry__about' ) ).toContainText( `Entry ${ full }` );
+	await expect( page.locator( '.of-state' ) ).toHaveText( 'Status: Read' );
+	await expect( reply ).toHaveAttribute( 'href', /^mailto:ada@example\.com\?subject=Re%3A%20/ );
+	await expect( page.locator( '.of-entry__actions > *' ).first() ).toHaveText( 'Reply' );
+	await expect( page.locator( '.of-answers .is-yes' ) ).toHaveText( 'Yes' );
+	await axe( 'entry of a person' );
+
+	await go( 'openforms-entries&entry=' + add( `array( 'mail' => 'ada@example.com' )` ) );
+	await expect( title ).toHaveText( 'ada@example.com' );
+
+	const bare = add( `array( 'news' => '1' )` );
+	await go( 'openforms-entries&entry=' + bare );
+	await expect( title ).toHaveText( `Entry ${ bare }` );
+	await expect( reply ).toHaveCount( 0 );
+} );
+
+test( 'an e-mail with a look of its own is named under the common look, and can join it', async () => {
+	const id = await create( `${ name } looks`, sample(), false, { notifications: [
+		{ id: 'n1', name: 'First', to: [ 'a@example.com' ], subject: 'One', message: 'x' },
+		{ id: 'n2', name: 'Second', to: [ 'b@example.com' ], subject: 'Two', message: 'x', confirmed: true, look: { theme: 'ribbon' } },
+	], settings: { optin: { enabled: true, field: 'email' } } } );
+	await go( 'openforms&form=' + id );
+	await page.getByRole( 'tab', { name: 'E-mails' } ).click();
+	await expect( page.locator( '.of-mailitem', { hasText: 'First' } ) ).toContainText( 'For every entry' );
+	const waits = page.locator( '.of-mailitem', { hasText: 'Second' } );
+	await expect( waits ).toContainText( 'Once the address is confirmed' );
+	await expect( waits ).not.toContainText( 'For every entry' );
+	await page.getByRole( 'button', { name: /^Look of the e-mails/ } ).click();
+	await expect( page.getByText( '1 e-mail has its own look' ) ).toBeVisible();
+	await button( 'Use the common look' ).click();
+	await expect( page.getByText( 'has its own look' ) ).toHaveCount( 0 );
+	await button( 'Undo' ).click();
+	await expect( page.getByText( '1 e-mail has its own look' ) ).toBeVisible();
+} );
+
 test( 're-check 7: an entry already dealt with says so', async () => {
 	const id = await create( `${ name } dealt`, sample(), false );
 	const n = entry( id, 'quarantine', 'q@example.com' );
@@ -326,7 +406,6 @@ test( 'section 15: whole numbers of a form, English panel', async () => {
 	await shot( 'retention-unreadable' );
 	await days.fill( '1,000' );
 	await expect( page.getByText( 'Read as 1000, not 1.' ) ).toBeVisible();
-	await page.getByText( 'Limit when and how often' ).click();
 	await page.getByLabel( 'Stop after this many entries' ).fill( '2,500' );
 	await page.keyboard.press( 'Control+s' );
 	await expect.poll( async () => ( await settingsOf( id ) ).privacy.retention_days ).toBe( 1000 );
@@ -336,11 +415,12 @@ test( 'section 15: whole numbers of a form, English panel', async () => {
 test( 'section 15: a number the server cannot read opens its place; days of a link', async () => {
 	await create( `${ name } unreadable`, sample(), true, { settings: { privacy: { retention_days: '1.000' }, copy: { mode: 'always', delivery: 'link', days: 7 } } } );
 	await page.locator( '.of-issues button' ).first().click();
-	await page.locator( '.of-issues li button' ).filter( { hasText: /number|1\.000/i } ).first().click();
+	await page.locator( '.of-issuelist li button' ).filter( { hasText: /number|1\.000/i } ).first().click();
 	await expect( page.getByRole( 'tab', { name: 'Settings' } ) ).toHaveAttribute( 'aria-selected', 'true' );
 	await expect( page.getByLabel( 'Delete entries after this many days' ) ).toHaveValue( '1.000' );
 	await page.getByLabel( 'Delete entries after this many days' ).fill( '0' );
-	await page.getByRole( 'tab', { name: 'Messages' } ).click();
+	await page.getByRole( 'tab', { name: 'E-mails' } ).click();
+	await page.getByRole( 'button', { name: /Copy of the answers/ } ).click();
 	await page.getByLabel( 'Days the link works' ).fill( 'a week' );
 	await page.keyboard.press( 'Control+s' );
 	await expect( page.locator( '.of-toast--error' ) ).toContainText( 'a week' );
@@ -354,8 +434,8 @@ test( 'section 15: whole numbers of a form and of the site, Italian panel', asyn
 	const { other, gone } = await italian( browser );
 	try {
 		await other.goto( `${ BASE }/wp-admin/admin.php?page=openforms&form=${ id }` );
-		await other.getByRole( 'tab' ).nth( 5 ).click();
-		const days = other.locator( 'input[inputmode="numeric"]' ).first();
+		await other.locator( '.of-editor > .of-tabs' ).getByRole( 'tab' ).last().click();
+		const days = other.locator( '#of-set-privacy input[inputmode="numeric"]' );
 		// Here the comma is the decimal sign.
 		await days.fill( '1,000' );
 		await expect( other.locator( '.of-field--error' ) ).toHaveCount( 1 );

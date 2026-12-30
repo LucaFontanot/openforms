@@ -3,11 +3,21 @@
 		const pageNodes = () => all( '.opf-page[data-opf-page]' );
 		const pageShown = ( node ) => ! node.dataset.opfOff;
 
+		// The page that is open: when a rule hides one before it, its place changes and it stays.
+		let open = '';
+		// When a rule hides the open page itself, the nearest one before it.
+		const samePage = () => {
+			const nodes = pageNodes();
+			const at = nodes.findIndex( ( node ) => node.dataset.opfPage === open );
+			showPage( nodes.slice( 0, at + 1 ).filter( pageShown ).length - 1 );
+		};
+
 		const showPage = ( wanted, focus ) => {
 			const nodes = pageNodes();
 			const list = nodes.filter( pageShown );
 			const paged = nodes.length > 1 && list.length > 0;
 			index = Math.max( 0, Math.min( wanted, list.length - 1 ) );
+			open = list[ index ]?.dataset.opfPage || open;
 			nodes.forEach( ( node ) => ( node.hidden = ! pageShown( node ) || ( paged && node !== list[ index ] ) ) );
 			const last = ! paged || index === list.length - 1;
 			all( '.opf-actions [data-opf-back]' ).forEach( ( el ) => ( el.hidden = ! paged || 0 === index ) );

@@ -14,6 +14,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class Daterange extends Date {
 
+	use Composed;
+
 	/** Type key. */
 	public function type(): string {
 		return 'daterange';
@@ -39,6 +41,27 @@ class Daterange extends Date {
 		return array(
 			'from' => __( 'From', 'openforms' ),
 			'to'   => __( 'To', 'openforms' ),
+		);
+	}
+
+	/** Extra settings. */
+	public function settings(): array {
+		return array_merge(
+			array(
+				array( 'key' => 'min_days', 'type' => 'number', 'label' => __( 'Fewest days', 'openforms' ), 'help' => __( 'First and last day included. 0 means no limit.', 'openforms' ), 'default' => 0, 'group' => 'limits' ),
+				array( 'key' => 'max_days', 'type' => 'number', 'label' => __( 'Most days', 'openforms' ), 'help' => __( 'First and last day included. 0 means no limit.', 'openforms' ), 'default' => 0, 'group' => 'limits' ),
+			),
+			$this->day_settings(),
+			$this->box_settings()
+		);
+	}
+
+	/** Errors whose text the owner may rewrite. */
+	public function error_codes(): array {
+		return array_diff_key( parent::error_codes(), array( 'time' => '' ) ) + array(
+			'order'    => __( 'Message when the last day comes before the first', 'openforms' ),
+			'min_days' => __( 'Message when the period is too short', 'openforms' ),
+			'max_days' => __( 'Message when the period is too long', 'openforms' ),
 		);
 	}
 
@@ -94,7 +117,71 @@ class Daterange extends Date {
 			$errors['to:order'] = $this->error( $field, 'order', __( 'The end date cannot be before the start date.', 'openforms' ) );
 		}
 
-		return $errors;
+		return $errors ? $errors : $this->check_period( $value['from'], $value['to'], $field );
+	}
+
+	/**
+	 * How long the period is, and what stands in it.
+	 *
+	 * @param string $from  First day.
+	 * @param string $to    Last day.
+	 * @param array  $field Field.
+	 */
+	private function check_period( $from, $to, array $field ): array {
+		$days = 1 + (int) round( ( strtotime( $to . ' UTC' ) - strtotime( $from . ' UTC' ) ) / DAY_IN_SECONDS );
+		$min  = $this->number_setting( $field, 'min_days', 0 );
+		$max  = $this->number_setting( $field, 'max_days', 0 );
+		if ( $min > 0 && $days < $min ) {
+			return array( 'to:min_days' => $this->length_error( $field, 'min_days' ) );
+		}
+		if ( $max > 0 && $days > $max ) {
+			return array( 'to:max_days' => $this->length_error( $field, 'max_days' ) );
+		}
+		// A holiday in the middle breaks a period; a day of the week does not. No longer than ten
+		// years are walked through.
+		$periods = self::blocked( $field )[0];
+		$day     = new \DateTimeImmutable( $from, new \DateTimeZone( 'UTC' ) );
+		for ( $n = 0; $periods && $n < min( $days, 3660 ); $n++ ) {
+			if ( self::is_blocked( $day->format( 'Y-m-d' ), $periods ) ) {
+				return array( 'to:blocked' => $this->error( $field, 'blocked', __( 'Some days of this period are not available.', 'openforms' ) ) );
+			}
+			$day = $day->modify( '+1 day' );
+		}
+
+		return array();
+	}
+
+	/**
+	 * What to say of a period that is too short or too long.
+	 *
+	 * @param array  $field Field.
+	 * @param string $limit min_days or max_days.
+	 */
+	private function length_error( array $field, $limit ): string {
+		$days = $this->number_setting( $field, $limit, 0 );
+		/* translators: %d: number of days. */
+		$text = 'min_days' === $limit ? _n( 'Choose at least %d day.', 'Choose at least %d days.', $days, 'openforms' ) : _n( 'Choose no more than %d day.', 'Choose no more than %d days.', $days, 'openforms' );
+
+		return $this->error( $field, $limit, sprintf( $text, $days ) );
+	}
+
+	/**
+	 * What the calendar and the checks of the script need.
+	 *
+	 * @param array  $field Field.
+	 * @param string $lang  Locale.
+	 */
+	public function client( array $field, string $lang ): array {
+		$out = parent::client( $field, $lang );
+		foreach ( array( 'min_days', 'max_days' ) as $limit ) {
+			$days = $this->number_setting( $field, $limit, 0 );
+			if ( $days > 0 ) {
+				$out['data'][ $limit ]     = $days;
+				$out['messages'][ $limit ] = $this->length_error( $field, $limit );
+			}
+		}
+
+		return $out;
 	}
 
 	/**
@@ -105,12 +192,10 @@ class Daterange extends Date {
 	 * @param array $ctx   Context.
 	 */
 	public function control( array $field, $value, array $ctx ): string {
-		$html = '<span class="opf-parts">';
+		$html = '<span class="' . self::boxes_class( $field, 'opf-range' ) . '">';
 		foreach ( $this->parts() as $part => $label ) {
-			$html .= '<span class="opf-part opf-part-' . $part . '" data-opf-part="' . $part . '"><label for="' . esc_attr( $ctx['id'] . '-' . $part ) . '">'
-				. esc_html( $label ) . '</label>'
-				. $this->input( 'date', $field, isset( $value[ $part ] ) ? $value[ $part ] : '', $ctx, self::limits( $field ), $part )
-				. '</span>';
+			$text  = is_array( $value ) && isset( $value[ $part ] ) ? $value[ $part ] : '';
+			$html .= self::box( $field, $ctx, $part, $label, $this->input( 'date', array_merge( $field, array( 'part_placeholders' => array() ) ), $text, $ctx, self::limits( $field ), $part ) );
 		}
 
 		return $html . '</span>';

@@ -52,6 +52,24 @@ class Translations {
 	}
 
 	/**
+	 * The standard words of the plugin in a form, with the translation written for this form, if any.
+	 *
+	 * @return array Path => { group, what, source, standard, hash, text, pending }.
+	 */
+	public static function standard( array $doc, $locale ): array {
+		$out = array();
+		foreach ( Standard_Texts::of( $doc, $locale ) as $path => $row ) {
+			$text         = isset( $doc['translations'][ $locale ][ $path ] ) ? (string) $doc['translations'][ $locale ][ $path ] : '';
+			$out[ $path ] = $row + array(
+				'hash'    => Schema::source_hash( '' ),
+				'text'    => $text,
+				'pending' => '' !== $text && self::stale( $doc, $locale, $path, '' ),
+			);
+		}
+		return $out;
+	}
+
+	/**
 	 * How far each language is.
 	 *
 	 * @param int      $form_id Form.
@@ -106,7 +124,7 @@ class Translations {
 	 * @return array Path => reason; empty when all are fine.
 	 */
 	public static function refusals( array $doc, $locale, array $pairs ): array {
-		$texts = Schema::texts( $doc );
+		$texts = Schema::texts( $doc ) + Standard_Texts::paths( $doc );
 		$had   = isset( $doc['translations'][ (string) $locale ] ) ? (array) $doc['translations'][ (string) $locale ] : array();
 		$out   = array();
 		foreach ( $pairs as $path => $text ) {
@@ -159,7 +177,7 @@ class Translations {
 			if ( '' === Cleaner::locale( $locale ) || $locale === $doc['language'] ) {
 				return self::error( 'opf_bad_language', __( 'This is not a language to translate into.', 'openforms' ), 400 );
 			}
-			$texts   = Schema::texts( $doc );
+			$texts   = Schema::texts( $doc ) + Standard_Texts::paths( $doc );
 			$changed = array();
 			foreach ( $pairs as $path => $text ) {
 				if ( ! isset( $texts[ $path ] ) || ! is_string( $text ) ) {
@@ -232,7 +250,7 @@ class Translations {
 				'text'  => $text,
 				'hash'  => Schema::source_hash( $text ),
 				'label' => self::label( $path, $names ),
-				'html'  => (bool) preg_match( '/^(notification\.[^.]+\.message|confirmation\.[^.]+\.message|settings\.limit\.message|field\.[a-z0-9_]+\.(content|help))$/D', $path ),
+				'html'  => (bool) preg_match( '/^(notification\.[^.]+\.(?:message|blocks\.[^.]+\.html)|confirmation\.[^.]+\.message|settings\.limit\.message|field\.[a-z0-9_]+\.(content|help))$/D', $path ),
 			);
 		}
 		return $out;

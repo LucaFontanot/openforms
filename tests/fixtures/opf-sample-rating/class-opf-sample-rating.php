@@ -8,11 +8,11 @@ defined( 'ABSPATH' ) || exit;
 class Opf_Sample_Rating extends OpenForms\Api\Field {
 
 	public function type(): string {
-		return 'rating';
+		return 'sample_rating';
 	}
 
 	public function name(): string {
-		return 'Rating';
+		return 'Sample rating';
 	}
 
 	public function settings(): array {

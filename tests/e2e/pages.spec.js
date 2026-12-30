@@ -2,6 +2,7 @@
 // firewalls, other forms around them, old tabs. It makes its own forms and pages.
 const { test, expect } = require( '@playwright/test' );
 const { php, make, unmake, entries, calm, install, uninstall, editorPreferences } = require( './site' );
+const { signIn } = require( './admin-helpers' );
 
 const THEMES = [ 'twentytwentyfive', 'twentytwentyone' ];
 let site;
@@ -32,6 +33,16 @@ $forms['pages'] = $pg = $make( array( 'title' => 'E2E pages steps', 'settings' =
 	$f( 'text', 'notes', 'Notes' ),
 ) ) );
 
+$forms['hiding'] = $hd = $make( array( 'title' => 'E2E pages hiding', 'fields' => array(
+	$f( 'text', 'hb', 'Hide B' ),
+	$f( 'page', 'pa', 'A', array( 'logic' => array( array( 'action' => 'hide', 'when' => $when( 'ha', 'x' ) ) ) ) ),
+	$f( 'text', 'a', 'In A' ),
+	$f( 'page', 'pb', 'B', array( 'logic' => array( array( 'action' => 'hide', 'when' => $when( 'hb', 'x' ) ) ) ) ),
+	$f( 'text', 'ha', 'Hide A' ),
+	$f( 'page', 'pc', 'C' ),
+	$f( 'text', 'c', 'In C' ),
+) ) );
+
 $parts = static function ( $form ) use ( $block, $ids ) {
 	$out = '';
 	foreach ( $ids( $form ) as $id ) {
@@ -51,6 +62,7 @@ $pages['mixed']       = $page( 'mixed', $block( 'form', array( 'formId' => $c ) 
 $pages['two']         = $page( 'two', $block( 'form', array( 'formId' => $c ) ) . $block( 'form', array( 'formId' => $c ) ) );
 $pages['choices']     = $page( 'choices', $block( 'form', array( 'formId' => $o ) ) );
 $pages['limits']      = $page( 'limits', $block( 'form', array( 'formId' => $l ) ) );
+$pages['hiding']      = $page( 'hiding', $block( 'form', array( 'formId' => $hd ) ) );
 $pages['steps']       = $page( 'steps', $block( 'form', array( 'formId' => $pg ) ) );
 $by   = $ids( $c );
 $rule = array( 'match' => 'all', 'rules' => array( array( 'field' => $by['who'], 'op' => 'is', 'value' => 'company' ) ) );
@@ -322,6 +334,27 @@ test( 'a script added between DOMContentLoaded and load still starts', async ( {
 	await expect( page.locator( '.opf-page:visible' ) ).toHaveCount( 1 );
 } );
 
+test( 'the open page stays when a rule hides one before it, and gives way when it goes itself', async ( { page } ) => {
+	await open( page, url( 'hiding' ) );
+	const next = page.locator( '.opf-actions [data-opf-next]:visible' );
+	await next.click();
+	await expect( control( page, 'a' ) ).toBeVisible();
+	await next.click();
+	await expect( control( page, 'ha' ) ).toBeVisible();
+	await control( page, 'ha' ).fill( 'x' );
+	await expect( control( page, 'ha' ) ).toBeVisible();
+	await expect( control( page, 'c' ) ).toBeHidden();
+	await control( page, 'ha' ).fill( '' );
+	await expect( control( page, 'ha' ) ).toBeVisible();
+	// An answer of another page, changed by a script.
+	await control( page, 'hb' ).evaluate( ( el ) => {
+		el.value = 'x';
+		el.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+	} );
+	await expect( control( page, 'a' ) ).toBeVisible();
+	await expect( page.locator( '.opf-page:visible' ) ).toHaveCount( 1 );
+} );
+
 test( 'coming back with the Back button shows what the answers ask for', async ( { page } ) => {
 	await page.addInitScript( () => addEventListener( 'unload', () => {} ) );
 	await open( page, url( 'steps' ) );
@@ -421,7 +454,8 @@ test( 'relative date limits are counted when the page is used, not when it was p
 	const plain = await noScript( browser );
 	await plain.goto( url( 'limits' ) );
 	await expect( control( plain, 'day' ) ).not.toHaveAttribute( 'min', /./ );
-	await expect( control( plain, 'day' ) ).not.toHaveAttribute( 'max', /./ );
+	// Without the script only the last day there is, so that a year has four figures.
+	await expect( control( plain, 'day' ) ).toHaveAttribute( 'max', '9999-12-31' );
 } );
 
 test( 'the day in a message looks as the server writes it, whatever the format', async ( { page } ) => {
@@ -531,11 +565,7 @@ test( 'a limit of characters counts characters, and cuts nothing', async ( { pag
 test.describe( 'in the editor', () => {
 	test.beforeEach( async ( { page } ) => {
 		editorPreferences();
-		await page.goto( '/wp-login.php' );
-		await page.fill( '#user_login', 'admin' );
-		await page.fill( '#user_pass', 'admin' );
-		await page.click( '#wp-submit' );
-		await page.waitForURL( '**/wp-admin/**' );
+		await signIn( page, 'admin', 'admin' );
 		await page.goto( '/wp-admin/post-new.php?post_type=page' );
 		await page.waitForFunction( () => window.wp?.data?.select( 'core/block-editor' )?.getBlocks );
 	} );

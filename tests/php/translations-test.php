@@ -242,9 +242,96 @@ opf_ok( is_wp_error( $r ), 'a sentence that changed meanwhile is refused' );
 wp_set_current_user( $nobody );
 opf_ok( ! $args['can']( $other ), 'others may not' );
 
+// The plugin's own words: shown in both languages, never missing, and one form may say them otherwise.
+wp_set_current_user( $trans );
+$own   = opf_form(
+	array(
+		'title'    => 'opftr Standard',
+		'language' => 'en_US',
+		'fields'   => array(
+			array( 'key' => 'name', 'type' => 'name', 'label' => 'Name', 'required' => true, 'part_labels' => array( 'first' => 'Given name' ) ),
+			array( 'key' => 'email', 'type' => 'email', 'label' => 'E-mail', 'required' => false ),
+		),
+	),
+	true
+);
+$last  = 'field.name.part_labels.last';
+$left  = Translations::status( $own, array( $locale ) )[ $locale ]['missing'];
+$words = $read( $own )[1]['standard'];
+opf_eq( array( 'Last name', '' ), array( $words[ $last ]['source'] ?? null, $words[ $last ]['text'] ?? null ), 'the name of a box is shown' );
+opf_ok( ! isset( $words['field.name.part_labels.first'] ), 'not where the owner wrote one' );
+opf_ok( ! isset( $words['field.name.part_labels.middle'] ), 'nor for a box that is not in the form' );
+opf_ok( ! empty( $words['field.name.error.required']['source'] ) && ! isset( $words['field.email.error.required'] ), 'the messages a visitor can meet' );
+opf_ok( ! empty( $words['field.email.error.invalid']['source'] ), 'those of the type too' );
+if ( in_array( $locale, Languages::built_in(), true ) ) {
+	opf_eq( 'Cognome', $words[ $last ]['standard'], 'with the translation of the plugin' );
+}
+opf_eq( true, Translations::save( $own, $locale, array( $last => 'Casato', 'field.name.error.required' => 'Come ti chiami?' ), array( $last => $words[ $last ]['hash'] ) ), 'written for this form' );
+$local = Schema::localize( Forms::published( $own ), $locale )['fields'][0];
+opf_eq( array( 'Casato', 'Come ti chiami?' ), array( $local['part_labels']['last'] ?? null, $local['errors']['required'] ?? null ), 'and visitors read it' );
+opf_eq( $left, Translations::status( $own, array( $locale ) )[ $locale ]['missing'], 'the count of what is missing stays' );
+$doc = Forms::get( $own )['doc'];
+$doc['fields'][0]['part_labels']['last'] = 'Family name';
+Forms::save( $own, $doc );
+opf_ok( Translations::get( $own, $locale )[ $last ]['pending'], 'to check once the owner writes the original' );
+opf_eq( 'Family name', Schema::localize( Forms::get( $own )['doc'], $locale )['fields'][0]['part_labels']['last'], 'which is shown meanwhile' );
+$r = Translations::save( $own, $locale, array( 'field.name.error.required' => '<a href="https://example.com">x</a>' ), array() );
+opf_eq( 'opf_refused', is_wp_error( $r ) ? $r->get_error_code() : $r, 'nothing but words' );
+
 require_once ABSPATH . 'wp-admin/includes/user.php';
 foreach ( $users as $u ) {
 	wp_delete_user( $u );
 }
 wp_set_current_user( $admin );
+// What is switched off keeps its translations and their marks, whichever module it belongs to.
+$parts  = new ReflectionProperty( OpenForms\Form_Parts::class, 'parts' );
+$parts->setAccessible( true );
+$before = $parts->getValue();
+OpenForms\Form_Parts::add(
+	'opftest',
+	static function ( array $raw ) {
+		return $raw + array( 'enabled' => false, 'mode' => 'a', 'hello' => '', 'other' => '', 'rows' => array() );
+	},
+	static function ( array $group ) {
+		return $group['enabled'] ? array( 'hello' => $group['hello'], 'row_1' => implode( '', $group['rows'] ) ) + ( 'a' === $group['mode'] ? array( 'other' => $group['other'] ) : array() ) : array();
+	}
+);
+$groups = array(
+	'opftest'  => array( 'enabled' => true, 'mode' => 'a', 'hello' => 'Hello', 'other' => 'Other', 'rows' => array( 'Row' ) ),
+	'optin'    => array( 'enabled' => true, 'subject' => 'S', 'message' => '<p>M</p>', 'button' => 'B', 'done_message' => '<p>D</p>' ),
+	'approval' => array( 'enabled' => true, 'yes_subject' => 'Y', 'yes_message' => '<p>Y</p>', 'no_subject' => 'N', 'no_message' => '<p>N</p>' ),
+	'account'  => array( 'enabled' => true, 'mode' => 'register', 'subject' => 'S', 'mail_message' => '<p>M</p>' ),
+	'download' => array( 'enabled' => true, 'title' => 'T', 'button' => 'B', 'subject' => 'S', 'files' => array( array( 'kind' => 'link', 'name' => 'Guide', 'url' => 'https://example.com/a.pdf' ) ) ),
+	'calendar' => array( 'enabled' => true, 'title' => 'T', 'place' => 'P', 'details' => 'D' ),
+	'pdf'      => array( 'enabled' => true, 'title' => 'T', 'footer' => 'F', 'blocks' => array( array( 'type' => 'text', 'html' => '<p>H</p>' ) ) ),
+	'front'    => array( 'enabled' => true, 'empty' => 'Nothing' ),
+);
+$ends   = array( array( 'type' => 'message', 'message' => 'Thanks', 'buttons' => array( array( 'label' => 'Home', 'type' => 'url', 'url' => 'https://example.com' ) ) ) );
+$on     = Schema::sanitize( array( 'language' => 'en_US', 'languages' => array( 'it_IT' ), 'settings' => $groups, 'confirmations' => $ends ) );
+$texts  = Schema::texts( $on );
+foreach ( array_keys( $groups ) as $name ) {
+	opf_ok( (bool) preg_grep( "/^settings\\.$name\\./", array_keys( $texts ) ), "$name has texts" );
+}
+$on['translations']['it_IT'] = array_fill_keys( array_keys( $texts ), 'Tradotto' );
+$on    = Schema::sanitize( $on );
+$off   = $on;
+foreach ( array_keys( $groups ) as $name ) {
+	$off['settings'][ $name ]['enabled'] = false;
+}
+$off['confirmations'][0]['type'] = 'url';
+$off['confirmations'][0]['url']  = 'https://example.com';
+$off  = Schema::sanitize( Schema::sanitize( $off ) );
+opf_eq( array(), preg_grep( '/^settings\.(' . implode( '|', array_keys( $groups ) ) . ')\./', array_keys( Schema::texts( $off ) ) ), 'nothing to translate in what is off' );
+opf_eq( array(), array_diff_key( $on['translations']['it_IT'], $off['translations']['it_IT'] ), 'switching off deletes no translation' );
+opf_eq( array(), array_diff_assoc( $on['translation_sources']['it_IT'], $off['translation_sources']['it_IT'] ), 'nor the mark of its original' );
+$mode = $on;
+$mode['settings']['opftest']['mode']  = 'b';
+$mode['settings']['account']['mode']  = 'update';
+$mode = Schema::sanitize( $mode )['translations']['it_IT'];
+opf_ok( isset( $mode['settings.opftest.other'], $mode['settings.account.subject'], $mode['settings.account.mail_message'] ), 'nor does another choice of the group' );
+$gone = $off;
+$gone['settings']['pdf']['blocks'] = array();
+opf_eq( array(), preg_grep( '/^settings\.pdf\.block_/', array_keys( Schema::sanitize( $gone )['translations']['it_IT'] ) ), 'a text that is gone takes its translation with it' );
+$parts->setValue( null, $before );
+
 opf_done();

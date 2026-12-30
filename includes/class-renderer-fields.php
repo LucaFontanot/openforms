@@ -126,7 +126,10 @@ trait Renderer_Fields {
 	}
 
 	private static function context( array $form, array $field ) {
+		$settings = $form['doc']['settings'];
 		return array(
+			// Without the name of the field, its boxes say which of them must be filled in.
+			'part_marks'    => $settings['required_mark'] && 'hidden' === ( '' !== $field['label_position'] ? $field['label_position'] : $settings['label_position'] ),
 			'name'          => 'opf[' . $field['key'] . ']',
 			'id'            => $form['dom'] . '-' . $field['key'],
 			'form'          => $form['dom'],
@@ -134,6 +137,8 @@ trait Renderer_Fields {
 			'describedby'   => '',
 			'invalid'       => false,
 			'invalid_parts' => array(),
+			// Part => message (escaped), for the boxes that show it under themselves.
+			'part_errors'   => array(),
 			'required'      => false,
 			'label'         => $field['label'],
 		);
@@ -174,6 +179,11 @@ trait Renderer_Fields {
 		return is_string( $filtered ) ? $filtered : $html;
 	}
 
+	/** Whether all there is to choose is always on the page: there is no single box for a label to stand in. */
+	private static function opened( array $field ) {
+		return ( 'date' === $field['type'] && 'inline' === $field['date_look'] ) || ( 'time' === $field['type'] && 'buttons' === $field['time_look'] );
+	}
+
 	private static function field_html( array $form, array $field, $show_label ) {
 		$type = Fields::get( $field['type'] );
 		if ( ! $type || 'page' === $field['type'] ) {
@@ -181,7 +191,7 @@ trait Renderer_Fields {
 		}
 		$ctx    = self::context( $form, $field );
 		$result = $form['result'];
-		$value  = $field['default'];
+		$value  = 'hidden' === $field['type'] ? $field['default'] : Start_Values::printed( $field['default'], array( 'title' => $form['doc']['title'] ) );
 		if ( $result && isset( $result['values'] ) && array_key_exists( $field['key'], $result['values'] ) ) {
 			$value = $result['values'][ $field['key'] ];
 		}
@@ -189,11 +199,12 @@ trait Renderer_Fields {
 			$value = '';
 		}
 		$wrap = ' data-opf-field="' . esc_attr( $field['key'] ) . '" data-opf-form="' . esc_attr( $form['dom'] ) . '"';
-		if ( 'hidden' === $field['type'] ) {
+		if ( $type->silent( $field ) ) {
 			return '<div class="opf-field opf-t-hidden"' . $wrap . ' hidden>' . $type->control( $field, $value, $ctx ) . '</div>';
 		}
 		if ( ! $type->is_input() ) {
-			return '<div class="' . esc_attr( trim( 'opf-field opf-t-' . $field['type'] . ' opf-w-' . $field['width'] . ' ' . $field['class'] ) ) . '"' . $wrap . '>' . $type->control( $field, '', $ctx ) . '</div>';
+			$own = Design::field( $field['style'] );
+			return '<div class="' . esc_attr( trim( 'opf-field opf-t-' . $field['type'] . ' opf-w-' . $field['width'] . ' ' . $field['class'] . ' ' . $own['class'] ) ) . '"' . self::style( $own ) . $wrap . '>' . $type->control( $field, '', $ctx ) . '</div>';
 		}
 
 		$consent = 'consent' === $type->group();
@@ -207,11 +218,17 @@ trait Renderer_Fields {
 		$message = '';
 		if ( $error ) {
 			$parts                = isset( $error['parts'] ) ? (array) $error['parts'] : array();
-			$ids[]                = $ctx['id'] . '-error';
-			$ctx['invalid']       = true;
-			$ctx['invalid_parts'] = array_keys( $parts );
-			$message              = implode( '<br>', array_map( array( __CLASS__, 'text' ), array_unique( array_merge( array( $error['message'] ), array_values( $parts ) ) ) ) );
+			$ctx['invalid']       = empty( $error['line'] );
+			// Of a telephone number the box to put right is the number, not its country.
+			$ctx['invalid_parts'] = 'phone' === $field['type'] && ! $parts ? array( 'number' ) : array_keys( $parts );
+			$ctx['part_errors']   = self::under_boxes( $type, $field, $parts, $ctx );
+			$rest                 = array_diff( array_merge( array( $error['message'] ), array_values( array_diff_key( $parts, $ctx['part_errors'] ) ) ), array_intersect_key( $parts, $ctx['part_errors'] ) );
+			$message              = empty( $error['line'] ) ? implode( '<br>', array_map( array( __CLASS__, 'text' ), array_unique( $rest ) ) ) : '';
+			if ( '' !== $message ) {
+				$ids[] = $ctx['id'] . '-error';
+			}
 		}
+		$line = self::line( $form, $field, $ids );
 		$ctx['describedby'] = implode( ' ', $ids );
 		// Without the script a rule cannot hide the field, so the browser must not insist on it.
 		$ctx['required'] = $field['required'] && ! self::conditional( $form, $field['key'] );
@@ -220,35 +237,85 @@ trait Renderer_Fields {
 		$control = preg_replace( '/(<(?:input|textarea)\b[^<>]*?)\smaxlength="\d+"/', '$1', $type->control( $field, $value, $ctx ) );
 
 		$position = '' !== $field['label_position'] ? $field['label_position'] : $form['doc']['settings']['label_position'];
-		if ( 'inside' === $position && ( ! in_array( $field['type'], self::INSIDE, true ) || ! empty( $field['confirm'] ) || ! empty( $field['other'] ) ) ) {
+		$float    = 'top' === $position && 'top' !== $field['label_position'] ? Design::floating( $form['design'], $field['style'] ) : '';
+		$position = '' === $float ? $position : 'inside';
+		if ( 'inside' === $position && ( ! in_array( $field['type'], self::INSIDE, true ) || ! empty( $field['confirm'] ) || ! empty( $field['other'] ) || self::opened( $field ) ) ) {
 			$position = 'top';
+			$float    = '';
 		}
 		// Beside a label, a narrow field would have no room left.
-		if ( 'side' === $position && ! in_array( $field['width'], array( 'full', 'two-thirds' ), true ) ) {
+		if ( 'side' === $position && ! in_array( $field['width'], array( 'full', 'two-thirds', 'three-quarters', 'five-sixths' ), true ) ) {
 			$position = 'top';
 		}
 		$classes  = 'opf-field opf-t-' . $field['type'] . ' opf-w-' . $field['width'];
-		$classes .= ( 'top' === $position || $group || $consent ) ? '' : ' opf-l-' . $position;
+		$classes .= ( in_array( $position, array( 'top', 'hidden' ), true ) || $group || $consent ) ? '' : ' opf-l-' . $position;
 		$classes .= '' === $field['class'] ? '' : ' ' . $field['class'];
-		$classes .= $show_label ? '' : ' opf-no-label';
+		$classes .= '' === $float ? '' : ' opf-float opf-float-' . $float;
+		$classes .= $show_label && 'hidden' !== $position ? '' : ' opf-no-label';
+		$look     = self::dressed( $field, $control, $ctx['id'], '' !== $float, Design::expand( $form['design'] ) );
+		$classes .= $look['class'];
 
-		return Templates::render(
+		return $line . Templates::render(
 			'field',
 			array(
 				'class'            => esc_attr( $classes ),
-				'attributes'       => $wrap,
+				'attributes'       => $look['style'] . $wrap,
 				'group'            => $group,
 				'id'               => esc_attr( $ctx['id'] ),
 				'label'            => self::text( '' !== $field['label'] ? $field['label'] : $type->name() ),
 				// A group cannot be marked as required: where no control of it says so, its name does.
 				'said'             => $group && $ctx['required'] && ! preg_match( '/<(?:input|select|textarea)\b[^<>]*\srequired\b/', $control ) ? ' <span class="opf-sr">' . esc_html__( '(required)', 'openforms' ) . '</span>' : '',
 				'mark'             => $ctx['required'] && $form['doc']['settings']['required_mark'] ? ' <span class="opf-required" aria-hidden="true">*</span>' : '',
-				'control'          => $control,
+				'icon'             => $look['icon'],
+				'tooltip'          => $look['tooltip'],
+				'control'          => $look['control'],
 				'help'             => $help,
+				'help_above'       => 'above' === $field['help_position'],
+				'inside'           => 'inside' === $position,
 				'error'            => $message,
 				'label_in_control' => $consent,
 			)
 		);
+	}
+
+	/**
+	 * The messages that stand under the box they mean. The control says which boxes it has; those
+	 * of a telephone number are drawn as one.
+	 */
+	private static function under_boxes( $type, array $field, array $parts, array $ctx ) {
+		if ( ! $parts || 'phone' === $field['type'] ) {
+			return array();
+		}
+		$parts = array_map( array( __CLASS__, 'text' ), $parts );
+		$html  = $type->control( $field, '', array( 'part_errors' => $parts ) + $ctx );
+		foreach ( array_keys( $parts ) as $part ) {
+			if ( false === strpos( $html, ' id="' . esc_attr( $ctx['id'] . '-' . $part ) . '-error"' ) ) {
+				unset( $parts[ $part ] );
+			}
+		}
+		return $parts;
+	}
+
+	/**
+	 * The line above the first of the products of which one at least must be chosen. When none is,
+	 * the line itself is the error. Each of them points to it.
+	 */
+	private static function line( array $form, array $field, array &$ids ) {
+		$group = Fields\Product::one_of( $form['doc']['fields'] );
+		if ( ! isset( $group[ $field['key'] ] ) ) {
+			return '';
+		}
+		$id    = $form['dom'] . '-one-of';
+		$ids[] = $id;
+		if ( key( $group ) !== $field['key'] ) {
+			return '';
+		}
+		$wrong = false;
+		foreach ( $form['result'] && isset( $form['result']['errors'] ) ? $form['result']['errors'] : array() as $error ) {
+			$wrong = $wrong || ! empty( $error['line'] );
+		}
+		return '<div class="opf-field opf-w-full opf-one-of" data-opf-form="' . esc_attr( $form['dom'] ) . '"><span class="' . ( $wrong ? 'opf-error' : 'opf-help' ) . '" id="' . esc_attr( $id ) . '">'
+			. self::text( rtrim( Fields\Product::none_chosen( $field ), '. ' ) ) . ( $form['doc']['settings']['required_mark'] ? ' <span class="opf-required" aria-hidden="true">*</span>' : '' ) . '</span></div>';
 	}
 
 	/** What a part prints that a copy holds only once: field keys, and the names of the others. */

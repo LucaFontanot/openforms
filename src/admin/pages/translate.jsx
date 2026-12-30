@@ -42,6 +42,12 @@ function Progress( { id, languages } ) {
 
 const leave = () => window.confirm( __( 'Your translations are not saved. Leave them behind?', 'openforms' ) );
 
+// The plugin's own words are written and saved like the others, but are never missing.
+const withStandard = ( out ) => ( {
+	...out,
+	texts: { ...out.texts, ...Object.fromEntries( Object.entries( out.standard || {} ).map( ( [ path, r ] ) => [ path, { ...r, label: r.group + ': ' + r.what } ] ) ) },
+} );
+
 export function TranslateForm( { id } ) {
 	const [ lang, setLang ] = useState( new URLSearchParams( window.location.search ).get( 'lang' ) || '' );
 	const [ data, setData ] = useState( null );
@@ -52,7 +58,7 @@ export function TranslateForm( { id } ) {
 	// Sentences the server would not take, each with its reason.
 	const [ refused, setRefused ] = useState( {} );
 	const [ onlyTodo, setOnlyTodo ] = useState( false );
-	const load = ( wanted ) => translations( `/forms/${ id }/translations` + ( wanted ? '?lang=' + wanted : '' ) );
+	const load = ( wanted ) => translations( `/forms/${ id }/translations` + ( wanted ? '?lang=' + wanted : '' ) ).then( withStandard );
 	useEffect( () => {
 		setError( '' );
 		load( lang ).then( ( out ) => {
@@ -88,7 +94,7 @@ export function TranslateForm( { id } ) {
 		setSaving( true );
 		const sent = edits;
 		try {
-			const out = await translations( `/forms/${ id }/translations`, 'PUT', { lang, revision: data.revision, texts: sent, sources: Object.fromEntries( Object.keys( sent ).map( ( p ) => [ p, data.texts[ p ].hash ] ) ) } );
+			const out = withStandard( await translations( `/forms/${ id }/translations`, 'PUT', { lang, revision: data.revision, texts: sent, sources: Object.fromEntries( Object.keys( sent ).map( ( p ) => [ p, data.texts[ p ].hash ] ) ) } ) );
 			setData( out );
 			// What was typed during the save waits for the next one.
 			setEdits( ( now ) => Object.fromEntries( Object.entries( now ).filter( ( [ p, v ] ) => v !== sent[ p ] ) ) );
@@ -133,7 +139,8 @@ export function TranslateForm( { id } ) {
 	const general = __( 'General', 'openforms' );
 	const targets = Object.keys( data.languages || {} );
 	const rows = Object.entries( data.texts || {} ).map( ( [ path, t ] ) => {
-		const at = t.label.indexOf( ': ' );
+		// The name of the field may hold a colon, what the text is does not.
+		const at = t.label.lastIndexOf( ': ' );
 		const text = edits[ path ] ?? t.text;
 		return {
 			path,
@@ -144,10 +151,12 @@ export function TranslateForm( { id } ) {
 			stale: ( t.pending && edits[ path ] === undefined ) || ( !! conflict && conflict.includes( path ) && !! text ),
 			proposed: !! text && proposals.marks[ path ] === text,
 			suggestion: proposals.suggestions[ path ],
+			standard: t.standard,
 			error: refused[ path ],
 		};
 	} );
-	const todo = rows.filter( ( r ) => ! r.text || r.stale );
+	const own = rows.filter( ( r ) => ! r.standard );
+	const todo = own.filter( ( r ) => ! r.text || r.stale );
 	const shown = onlyTodo ? todo : rows;
 	const set = ( row, text ) => {
 		setRefused( ( now ) => ( { ...now, [ row.path ]: undefined } ) );
@@ -185,7 +194,7 @@ export function TranslateForm( { id } ) {
 						{ data.can_propose && <Proposer store={ store } state={ proposals } count={ todo.length } onAsk={ ask } /> }
 						<div className="of-row of-spread">
 							<Check label={ __( 'Show only what is missing or to check', 'openforms' ) } checked={ onlyTodo } onChange={ setOnlyTodo } />
-							<p role="status">{ [ sprintf( __( '%1$d of %2$d texts translated', 'openforms' ), rows.filter( ( r ) => r.text && ! r.proposed ).length, rows.length ), rows.some( ( r ) => r.proposed ) && sprintf( _n( '%d proposed, to read', '%d proposed, to read', rows.filter( ( r ) => r.proposed ).length, 'openforms' ), rows.filter( ( r ) => r.proposed ).length ) ].filter( Boolean ).join( ' · ' ) }</p>
+							<p role="status">{ [ sprintf( __( '%1$d of %2$d texts translated', 'openforms' ), own.filter( ( r ) => r.text && ! r.proposed ).length, own.length ), rows.some( ( r ) => r.proposed ) && sprintf( _n( '%d proposed, to read', '%d proposed, to read', rows.filter( ( r ) => r.proposed ).length, 'openforms' ), rows.filter( ( r ) => r.proposed ).length ) ].filter( Boolean ).join( ' · ' ) }</p>
 						</div>
 						{ ! shown.length && <p className="of-muted">{ __( 'Everything is translated.', 'openforms' ) }</p> }
 						<TranslateRows rows={ shown } lang={ lang } from={ data.language || 'en_US' } onText={ set } onLook={ look } onConfirm={ ( row ) => set( row, row.text ) } onUse={ ( row ) => set( row, row.suggestion ) } />

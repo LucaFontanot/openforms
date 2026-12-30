@@ -1,24 +1,27 @@
 /**
- * OpenForms counter: characters used of the most allowed, for text with a limit. Seen always,
+ * OpenForms counter: characters or words used of the most allowed, for text with a limit. Seen always,
  * spoken only near the limit.
  */
 ( window.opfModules = window.opfModules || {} ).counter = function ( form, api ) {
 	const words = api.config.texts.ui;
 
 	// Counted as the server keeps it: runs of spaces in one line are one, tags are not text.
-	const length = ( value, type ) => {
+	const length = ( value, type, inWords ) => {
 		let kept = value;
 		if ( 'richtext' === type ) {
 			kept = value.replace( /<[^>]*>|&#?\w+;/g, ( m ) => ( '&' === m[ 0 ] ? '.' : '' ) );
 		} else if ( 'text' === type ) {
 			kept = value.replace( /[\r\n\t ]+/g, ' ' ).trim();
 		}
+		if ( inWords ) {
+			return api.count( kept );
+		}
 		return [ ...kept.replace( /\r\n/g, '\n' ) ].length;
 	};
 
 	const counters = [];
-	for ( const { key, type, maxlength } of api.config.fields ) {
-		const input = maxlength && [ 'text', 'textarea', 'richtext' ].includes( type ) && form.elements.namedItem( `opf[${ key }]` );
+	for ( const { key, type, maxlength, max_words: most } of api.config.fields ) {
+		const input = ( maxlength || most ) && [ 'text', 'textarea', 'richtext' ].includes( type ) && form.elements.namedItem( `opf[${ key }]` );
 		if ( ! input ) {
 			continue;
 		}
@@ -31,13 +34,15 @@
 		// Set from the script, so a content security policy lets it through.
 		said.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
 		input.after( shown, said );
-		counters.push( { input, type, max: maxlength, shown, said, timer: 0 } );
+		// Where both are limited, the words are what people think about.
+		counters.push( { input, type, inWords: !! most, max: most || maxlength, shown, said, timer: 0 } );
 	}
 
 	const count = ( item, speak ) => {
-		const used = length( item.input.value, item.type );
+		const used = length( item.input.value, item.type, item.inWords );
 		const left = item.max - used;
-		item.shown.textContent = `${ used } / ${ item.max }`;
+		item.shown.textContent = item.inWords ? words.wordsOf.replace( '%1$s', used ).replace( '%2$s', item.max ) : `${ used } / ${ item.max }`;
+		const [ few, many ] = item.inWords ? [ words.wordsLeft, words.wordsOver ] : [ words.left, words.over ];
 		item.shown.classList.toggle( 'opf-over', left < 0 );
 		clearTimeout( item.timer );
 		const near = left <= Math.min( 20, Math.ceil( item.max / 10 ) );
@@ -45,7 +50,7 @@
 			item.said.textContent = '';
 		} else if ( speak ) {
 			// After a pause, not at every key.
-			item.timer = setTimeout( () => ( item.said.textContent = ( left < 0 ? words.over : words.left ).replace( '%s', Math.abs( left ) ) ), 700 );
+			item.timer = setTimeout( () => ( item.said.textContent = ( left < 0 ? many : few ).replace( '%s', Math.abs( left ) ) ), 700 );
 		}
 	};
 

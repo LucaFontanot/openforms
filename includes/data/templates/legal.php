@@ -1,0 +1,202 @@
+<?php
+/**
+ * Ready forms: contracts and privacy.
+ *
+ * @package OpenForms
+ */
+
+use OpenForms\Ready_Parts as Kit;
+
+defined( 'ABSPATH' ) || exit;
+
+// phpcs:disable WordPress.Arrays.ArrayDeclarationSpacing -- one line for each field, in the order of the form.
+return array(
+	'service_contract' => array(
+		'name'        => __( 'Service contract', 'openforms' ),
+		'description' => __( 'Work, price and terms, signed on the screen. Both sides get the PDF.', 'openforms' ),
+		'words'       => __( 'contract, agreement, signature, sign, freelance, service, pdf', 'openforms' ),
+		'examples'    => true,
+		'preset'      => 'editorial',
+		'fields'      => array(
+			Kit::title( 'client_title', __( 'The client', 'openforms' ) ),
+			Kit::name( array( 'label' => __( 'Who signs', 'openforms' ) ) ),
+			Kit::field( 'company', 'text', __( 'Company', 'openforms' ), array( 'width' => 'half', 'autocomplete' => 'organization', 'icon' => 'building-2' ) ),
+			Kit::field( 'tax_number', 'text', __( 'VAT number or tax code', 'openforms' ), array( 'width' => 'half', 'icon' => 'hash' ) ),
+			Kit::field( 'address', 'address', __( 'Address', 'openforms' ), array( 'required' => true ) ),
+			Kit::email( array( 'width' => 'full' ) ),
+			Kit::title( 'work_title', __( 'The work', 'openforms' ) ),
+			Kit::words( 'work', __( 'What is agreed', 'openforms' ), array( 'required' => true, 'rows' => 5 ) ),
+			Kit::field( 'price', 'currency', __( 'Price without tax', 'openforms' ), array( 'required' => true, 'width' => 'half', 'min' => '0', 'currency' => 'EUR' ) ),
+			Kit::field( 'done_by', 'date', __( 'Finished by', 'openforms' ), array( 'required' => true, 'width' => 'half', 'min' => 'today', 'icon' => 'calendar' ) ),
+			Kit::note( 'terms', __( 'The work begins when both sides have signed. Half of the price is due at the start, half at the end, within 30 days. Each side can end the contract in writing with 30 days of notice; the work done until then is paid.', 'openforms' ) ),
+			Kit::field( 'accept', 'terms', __( 'I have read these terms and I accept them.', 'openforms' ), array( 'required' => true ) ),
+			Kit::field( 'signature', 'signature', __( 'Signature', 'openforms' ), array( 'required' => true ) ),
+		),
+		'submit'      => __( 'Sign the contract', 'openforms' ),
+		'subject'     => __( 'Contract signed by {field:name}', 'openforms' ),
+		'thanks'      => __( 'Thank you. The contract is signed and on its way to {field:email}.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( 'Your signed contract', 'openforms' ),
+			'title'   => __( 'Your signed contract', 'openforms' ),
+			'lines'   => array( __( 'the contract you signed on {entry:date} is attached. Keep it with your papers.', 'openforms' ) ),
+			'theme'   => 'ledger',
+		),
+		'settings'    => array(
+			'pdf' => array( 'enabled' => true, 'template' => 'contract', 'font' => 'serif', 'margin' => 22, 'color' => '#1f2937', 'title' => __( 'Service contract', 'openforms' ), 'attach' => array( 'n00000a', 'n00000b' ), 'on_screen' => true, 'blocks' => array(
+				array( 'id' => 'p000001', 'type' => 'heading', 'text' => __( 'The parties and the work', 'openforms' ) ),
+				array( 'id' => 'p000002', 'type' => 'text', 'html' => '<p>' . __( 'This agreement is made on {entry:day} between {site:name} and the person named below.', 'openforms' ) . '</p>' ),
+				array( 'id' => 'p000003', 'type' => 'answers', 'keys' => array( 'name', 'company', 'tax_number', 'address', 'email', 'work', 'price', 'done_by' ) ),
+				array( 'id' => 'p000004', 'type' => 'heading', 'text' => __( 'Terms of the work', 'openforms' ) ),
+				array( 'id' => 'p000005', 'type' => 'text', 'html' => '<p>' . __( 'The work begins when both sides have signed. Half of the price is due at the start, half at the end, within 30 days. Each side can end the contract in writing with 30 days of notice; the work done until then is paid.', 'openforms' ) . '</p>' ),
+				array( 'id' => 'p000006', 'type' => 'signature' ),
+			) ),
+		),
+	),
+	'nda'              => array(
+		'name'        => __( 'Promise of secrecy', 'openforms' ),
+		'description' => __( 'A short agreement for people who will see private information, with signature and PDF.', 'openforms' ),
+		'words'       => __( 'nda, non-disclosure, confidential, secret, agreement, signature', 'openforms' ),
+		'examples'    => true,
+		'preset'      => 'minimal',
+		'fields'      => array(
+			Kit::note( 'text', __( 'I will keep to myself what you show me and is not public, and use it only for the work we do together. This is true for three years, also when the work is over. When you ask, I will give back or delete what I received.', 'openforms' ) ),
+			Kit::name(),
+			Kit::field( 'company', 'text', __( 'Company', 'openforms' ), array( 'autocomplete' => 'organization', 'icon' => 'building-2' ) ),
+			Kit::field( 'project', 'text', __( 'About which project?', 'openforms' ), array( 'required' => true, 'prefill' => 'project', 'icon' => 'folder' ) ),
+			Kit::email( array( 'width' => 'full' ) ),
+			Kit::field( 'signature', 'signature', __( 'Signature', 'openforms' ), array( 'required' => true ) ),
+		),
+		'submit'      => __( 'Sign', 'openforms' ),
+		'subject'     => __( '{field:name} signed for {field:project}', 'openforms' ),
+		'thanks'      => __( 'Thank you. A signed copy is on its way to {field:email}.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( 'Your signed agreement', 'openforms' ),
+			'title'   => __( 'Your signed agreement', 'openforms' ),
+			'lines'   => array( __( 'a copy of the agreement about {field:project} is attached. Keep it with your papers.', 'openforms' ) ),
+			'theme'   => 'letter',
+		),
+		'settings'    => array(
+			'pdf' => array( 'enabled' => true, 'template' => 'contract', 'font' => 'serif', 'margin' => 22, 'color' => '#1f2937', 'title' => __( 'Promise of secrecy', 'openforms' ), 'attach' => array( 'n00000a', 'n00000b' ), 'on_screen' => true, 'blocks' => array(
+				array( 'id' => 'p000001', 'type' => 'text', 'html' => '<p>' . __( 'I will keep to myself what {site:name} shows me and is not public, and use it only for the work we do together. This is true for three years, also when the work is over. When asked, I will give back or delete what I received.', 'openforms' ) . '</p>' ),
+				array( 'id' => 'p000002', 'type' => 'answers', 'keys' => array( 'name', 'company', 'project', 'email' ) ),
+				array( 'id' => 'p000003', 'type' => 'signature' ),
+			) ),
+		),
+	),
+	'photo_release'    => array(
+		'name'        => __( 'Permission to use pictures', 'openforms' ),
+		'description' => __( 'A person in a picture or video says where it may be shown, and signs.', 'openforms' ),
+		'words'       => __( 'photo, video, release, image rights, permission, consent, model', 'openforms' ),
+		'examples'    => true,
+		'preset'      => 'pastel',
+		'fields'      => array(
+			Kit::field( 'shoot', 'text', __( 'Pictures taken at', 'openforms' ), array( 'required' => true, 'prefill' => 'shoot', 'icon' => 'camera', 'placeholder' => __( 'Summer party, 21 June', 'openforms' ) ) ),
+			Kit::field( 'person', 'name', __( 'Who is in the pictures?', 'openforms' ), array( 'required' => true, 'label_position' => '' ) ),
+			Kit::field( 'minor', 'yesno', __( 'Is that person under 18?', 'openforms' ), array( 'required' => true, 'display' => 'buttons', 'layout' => 'row' ) ),
+			Kit::field( 'parent', 'name', __( 'Name of the parent who signs', 'openforms' ), array( 'required' => true, 'label_position' => '', 'logic' => Kit::show( 'minor', '1' ) ) ),
+			Kit::pick( 'where', 'checkboxes', __( 'The pictures may be shown', 'openforms' ), array( 'site' => __( 'On our website', 'openforms' ), 'social' => __( 'On social media', 'openforms' ), 'print' => __( 'On paper: leaflets, posters', 'openforms' ), 'press' => __( 'In newspapers', 'openforms' ) ), array( 'required' => true, 'layout' => '2', 'help' => __( 'Tick only what is fine for you.', 'openforms' ) ) ),
+			Kit::note( 'free', __( 'It is free, and you can take your permission back at any time by writing to us.', 'openforms' ), 'info' ),
+			Kit::email( array( 'width' => 'full' ) ),
+			Kit::field( 'signature', 'signature', __( 'Signature', 'openforms' ), array( 'required' => true ) ),
+		),
+		'submit'      => __( 'Give permission', 'openforms' ),
+		'subject'     => __( 'Pictures of {field:person}: {field:where}', 'openforms' ),
+		'thanks'      => __( 'Thank you. A copy is on its way to {field:email}.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( 'Your permission for the pictures', 'openforms' ),
+			'title'   => __( 'Your permission for the pictures', 'openforms' ),
+			'lines'   => array( __( 'a signed copy is attached. To take your permission back, answer this e-mail: we will stop using the pictures.', 'openforms' ) ),
+			'answers' => array( 'shoot', 'person', 'where' ),
+			'theme'   => 'margin',
+		),
+		'settings'    => array(
+			'pdf' => array( 'enabled' => true, 'template' => 'summary', 'title' => __( 'Permission to use pictures', 'openforms' ), 'attach' => array( 'n00000b' ), 'on_screen' => true ),
+		),
+	),
+	'waiver'           => array(
+		'name'        => __( 'Activity at your own risk', 'openforms' ),
+		'description' => __( 'For climbing, diving, riding: rules to accept one by one, emergency contact, signature.', 'openforms' ),
+		'words'       => __( 'waiver, liability, risk, sport, activity, rules, signature', 'openforms' ),
+		'examples'    => true,
+		'preset'      => 'compact',
+		'fields'      => array(
+			Kit::name(),
+			Kit::field( 'born', 'date', __( 'Date of birth', 'openforms' ), array( 'required' => true, 'width' => 'half', 'max' => '-18 years', 'date_look' => 'native', 'help' => __( 'You must be 18 or older to sign.', 'openforms' ) ) ),
+			Kit::field( 'activity', 'text', __( 'Activity', 'openforms' ), array( 'required' => true, 'width' => 'half', 'prefill' => 'activity', 'icon' => 'mountain' ) ),
+			Kit::pick( 'rules', 'checkboxes', __( 'I confirm that', 'openforms' ), array( 'healthy' => __( 'I do not take part if a doctor advised me against it', 'openforms' ), 'risk' => __( 'I know that the activity has risks', 'openforms' ), 'guide' => __( 'I will do what the guide says and use the equipment', 'openforms' ), 'sober' => __( 'I have not drunk alcohol or taken drugs', 'openforms' ) ), array( 'required' => true, 'min_choices' => 4 ) ),
+			Kit::field( 'emergency_name', 'text', __( 'Whom do we call in an emergency?', 'openforms' ), array( 'required' => true, 'width' => 'half', 'icon' => 'user' ) ),
+			Kit::field( 'emergency_phone', 'phone', __( 'Phone of that person', 'openforms' ), array( 'required' => true, 'width' => 'half' ) ),
+			Kit::email( array( 'width' => 'full' ) ),
+			Kit::field( 'signature', 'signature', __( 'Signature', 'openforms' ), array( 'required' => true ) ),
+			Kit::note( 'rights', __( 'Your rights when somebody else is at fault stay as the law gives them.', 'openforms' ) ),
+		),
+		'submit'      => __( 'Sign', 'openforms' ),
+		'subject'     => __( '{field:activity}: {field:name} signed', 'openforms' ),
+		'thanks'      => __( 'Thank you. Enjoy it, and take care.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( '{field:activity}: what you signed', 'openforms' ),
+			'title'   => __( 'Have a great time', 'openforms' ),
+			'lines'   => array( __( 'a copy of what you signed is attached. Come ten minutes early and bring good shoes.', 'openforms' ) ),
+			'theme'   => 'banner',
+		),
+		'settings'    => array(
+			'pdf' => array( 'enabled' => true, 'template' => 'summary', 'title' => '{field:activity}', 'attach' => array( 'n00000b' ), 'on_screen' => true ),
+		),
+	),
+	'gdpr_request'     => array(
+		'name'        => __( 'Privacy rights request', 'openforms' ),
+		'description' => __( 'People ask to see, correct, move or delete their data (GDPR, articles 15 to 22).', 'openforms' ),
+		'words'       => __( 'gdpr, privacy, data, access, erasure, delete, rights, article 15', 'openforms' ),
+		'examples'    => true,
+		'preset'      => 'accessible',
+		'fields'      => array(
+			Kit::pick( 'right', 'radio', __( 'What would you like?', 'openforms' ), array( 'access' => __( 'A copy of the data you have about me', 'openforms' ), 'correct' => __( 'To correct my data', 'openforms' ), 'delete' => __( 'To have my data deleted', 'openforms' ), 'limit' => __( 'To limit what you do with my data', 'openforms' ), 'move' => __( 'My data in a file that I can take elsewhere', 'openforms' ), 'object' => __( 'To object to the use of my data', 'openforms' ) ), array( 'required' => true ) ),
+			Kit::words( 'correction', __( 'What is wrong, and what is right?', 'openforms' ), array( 'required' => true, 'rows' => 3, 'logic' => Kit::show( 'right', 'correct' ) ) ),
+			Kit::words( 'objection', __( 'Which use do you object to, and why?', 'openforms' ), array( 'rows' => 3, 'logic' => Kit::show( 'right', array( 'object', 'limit' ) ) ) ),
+			Kit::name(),
+			Kit::email( array( 'width' => 'full', 'help' => __( 'The one we know you by, if you can.', 'openforms' ) ) ),
+			Kit::pick( 'relation', 'select', __( 'How do we know you?', 'openforms' ), array( 'customer' => __( 'I bought something', 'openforms' ), 'newsletter' => __( 'I get your newsletter', 'openforms' ), 'job' => __( 'I applied for a job', 'openforms' ), 'other' => __( 'Something else', 'openforms' ) ), array( 'help' => __( 'It helps us to find your data sooner.', 'openforms' ) ) ),
+			Kit::note( 'papers', __( 'Do not send identity papers. If we have doubts about who you are, we will ask you. What you write here is used only to answer your request.', 'openforms' ), 'info' ),
+		),
+		'submit'      => __( 'Send the request', 'openforms' ),
+		// A right does not depend on a tick.
+		'consent'     => false,
+		'subject'     => __( 'Privacy request of {field:name}: answer within one month', 'openforms' ),
+		'lead'        => __( 'This request arrived on {entry:date}. The law gives you one month to answer it.', 'openforms' ),
+		'thanks'      => __( 'We received your request on {entry:date}. We will answer within one month, free of charge.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( 'We received your privacy request', 'openforms' ),
+			'title'   => __( 'We received your request', 'openforms' ),
+			'lines'   => array( __( 'your request reached us on {entry:date}. We will answer within one month, free of charge. If we need more time or have a doubt about who you are, we will tell you before then.', 'openforms' ), __( 'If our answer does not satisfy you, you can turn to the data protection authority of your country.', 'openforms' ) ),
+			'answers' => array( 'right' ),
+			'theme'   => 'letter',
+		),
+	),
+	'complaint'        => array(
+		'name'        => __( 'Complaint', 'openforms' ),
+		'description' => __( 'What happened, when, and what would put it right. With a number to quote.', 'openforms' ),
+		'words'       => __( 'complaint, claim, problem, dispute, customer, refund', 'openforms' ),
+		'preset'      => 'underline',
+		'fields'      => array(
+			Kit::field( 'number', 'serial', __( 'Complaint number', 'openforms' ), array( 'prefix' => 'C-', 'padding' => 5 ) ),
+			Kit::field( 'when', 'date', __( 'When did it happen?', 'openforms' ), array( 'required' => true, 'width' => 'half', 'max' => 'today', 'icon' => 'calendar' ) ),
+			Kit::field( 'reference', 'text', __( 'Order, contract or ticket', 'openforms' ), array( 'width' => 'half', 'icon' => 'hash' ) ),
+			Kit::words( 'facts', __( 'What happened?', 'openforms' ), array( 'required' => true, 'rows' => 5 ) ),
+			Kit::field( 'proof', 'file', __( 'Documents or pictures', 'openforms' ), array( 'kinds' => array( 'image', 'document' ), 'max_files' => 5, 'max_size' => '10' ) ),
+			Kit::words( 'solution', __( 'What would put it right?', 'openforms' ), array( 'required' => true, 'rows' => 3 ) ),
+			Kit::name(),
+			Kit::email(),
+			Kit::phone(),
+		),
+		'submit'      => __( 'Send the complaint', 'openforms' ),
+		'subject'     => __( 'Complaint {field:number} of {field:name}', 'openforms' ),
+		'thanks'      => __( 'Thank you for telling us. Your complaint has the number {field:number}. We will answer in writing.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( 'Your complaint {field:number}', 'openforms' ),
+			'title'   => __( 'We take it seriously', 'openforms' ),
+			'lines'   => array( __( 'we are sorry about what happened. We will look into it and answer you in writing. Quote the number {field:number} when you write to us.', 'openforms' ) ),
+			'answers' => array( 'when', 'facts', 'solution' ),
+			'theme'   => 'letter',
+		),
+	),
+);

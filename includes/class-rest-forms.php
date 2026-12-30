@@ -38,6 +38,7 @@ class Rest_Forms {
 			array( $one . '/status', 'POST', 'status', $forms ),
 			array( '/admin/logic', 'POST', 'logic', $forms ),
 			array( '/admin/forms/check', 'POST', 'check', 'opf_manage_forms' ),
+			array( '/admin/templates', 'GET', 'templates', $forms ),
 			array( '/admin/forms/names', 'GET', 'names', 'opf_read_entries' ),
 			array( '/admin/settings', 'GET', 'settings', 'opf_manage_settings' ),
 			array( '/admin/settings', 'PUT', 'save_settings', 'opf_manage_settings' ),
@@ -69,6 +70,11 @@ class Rest_Forms {
 		return $forms;
 	}
 
+	/** GET /admin/templates: the ready forms, asked for when their gallery opens. */
+	public static function templates() {
+		return Ready_Forms::gallery();
+	}
+
 	/**
 	 * POST /admin/forms with "template" or "doc".
 	 *
@@ -78,15 +84,19 @@ class Rest_Forms {
 	public static function create( $request ) {
 		$doc = $request['doc'];
 		if ( $request['template'] ) {
-			$templates = Forms::templates();
-			$name      = (string) $request['template'];
-			if ( ! isset( $templates[ $name ] ) ) {
+			$doc = Ready_Forms::doc( $request['template'] );
+			if ( ! $doc ) {
 				return Rest::error( 'opf_template', __( 'This template does not exist.', 'openforms' ) );
 			}
-			$doc = $templates[ $name ]['doc'];
 		}
 		if ( ! is_array( $doc ) ) {
 			return Rest::error( 'opf_doc', __( 'The form is missing.', 'openforms' ) );
+		}
+		$clean   = Schema::sanitize( $doc );
+		$refused = After\Parts::refused( $clean );
+		$refused = $refused ? $refused : Media_Check::refused( $clean );
+		if ( $refused ) {
+			return $refused;
 		}
 		$id = Forms::create( $doc );
 		return $id ? self::answer( $id ) : self::not_saved();
@@ -113,8 +123,15 @@ class Rest_Forms {
 		if ( ! is_array( $request['doc'] ) ) {
 			return Rest::error( 'opf_doc', __( 'The form is missing.', 'openforms' ) );
 		}
-		if ( ! Forms::get( $id ) ) {
+		$form = Forms::get( $id );
+		if ( ! $form ) {
 			return self::not_found();
+		}
+		$clean   = Schema::sanitize( $request['doc'] );
+		$refused = After\Parts::refused( $clean, $form['doc'] );
+		$refused = $refused ? $refused : Media_Check::refused( $clean, $form['doc'] );
+		if ( $refused ) {
+			return $refused;
 		}
 		return Forms::save( $id, $request['doc'], self::expected( $request ) ) ? self::answer( $id ) : self::refused();
 	}
@@ -149,6 +166,11 @@ class Rest_Forms {
 		$issues = Forms::check( $form['doc'], $id );
 		if ( in_array( 'error', array_column( $issues, 'level' ), true ) ) {
 			return Rest::error( 'opf_publish', __( 'The form has errors and was not published.', 'openforms' ), 422, array( 'issues' => $issues ) );
+		}
+		// The draft may hold what somebody with more rights wrote: publishing is what makes it work.
+		$refused = After\Parts::refused( $form['doc'], $form['version'] ? Forms::version( $id, $form['version'] ) : null );
+		if ( $refused ) {
+			return $refused;
 		}
 		return Forms::publish( $id, $revision ) ? self::answer( $id ) : self::refused();
 	}
@@ -221,7 +243,15 @@ class Rest_Forms {
 	 * @return array|\WP_Error
 	 */
 	public static function duplicate( $request ) {
-		$id = Forms::duplicate( (int) $request['id'] );
+		$form = Forms::get( (int) $request['id'] );
+		if ( ! $form ) {
+			return self::not_found();
+		}
+		$refused = After\Parts::refused( $form['doc'] );
+		if ( $refused ) {
+			return $refused;
+		}
+		$id = Forms::duplicate( $form['id'] );
 		return $id ? self::answer( $id ) : self::not_found();
 	}
 
@@ -315,10 +345,16 @@ class Rest_Forms {
 			if ( isset( $item['settings'] ) && array() === $item['settings'] ) {
 				$doc['integrations'][ $slug ]['settings'] = new \stdClass();
 			}
+			foreach ( isset( $item['feeds'] ) ? $item['feeds'] : array() as $i => $feed ) {
+				$doc['integrations'][ $slug ]['feeds'][ $i ]['values'] = (object) $feed['values'];
+			}
 		}
 		$doc['integrations'] = (object) $doc['integrations'];
 		foreach ( $doc['fields'] as $i => $field ) {
 			$doc['fields'][ $i ]['errors'] = (object) $field['errors'];
+			foreach ( array( 'style', 'part_labels', 'part_placeholders' ) as $map ) {
+				$doc['fields'][ $i ][ $map ] = (object) ( isset( $field[ $map ] ) ? $field[ $map ] : array() );
+			}
 		}
 		return $doc;
 	}

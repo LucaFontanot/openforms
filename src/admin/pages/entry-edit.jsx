@@ -1,38 +1,72 @@
 // Correcting the answers of an entry. What is sent is canonical: points in numbers, ISO dates.
 import { h, useState, useRef, __ } from '../wp';
-import { boot, patch } from '../api';
-import { useLoad, errorText, useLeaveWarning } from '../hooks';
+import { patch } from '../api';
+import { errorText, useLeaveWarning } from '../hooks';
 import { Button, Text, Area, Select, Check, toast } from '../ui';
 import { fieldType, plain } from '../editor/model';
 
-const SIMPLE = { text: 'text', email: 'email', phone: 'tel', url: 'url', username: 'text', mask: 'text', number: 'text', currency: 'text', date: 'date', time: 'time' };
+const SIMPLE = { text: 'text', email: 'email', phone: 'tel', url: 'url', username: 'text', mask: 'text', number: 'text', currency: 'text', date: 'date', time: 'time', slider: 'text', rating: 'text', scale: 'text', quantity: 'text', product: 'text', color: 'text' };
 const LONG = [ 'textarea', 'richtext' ];
-const PARTS = [ 'name', 'address', 'daterange' ];
+const PARTS = [ 'name', 'address', 'daterange', 'range' ];
+const DIGITS = [ 'number', 'currency', 'slider', 'rating', 'scale', 'quantity', 'product' ];
 const CHOICES = [ 'select', 'radio', 'multiselect', 'checkboxes' ];
 
-const editable = ( field, options ) => SIMPLE[ field.type ] || LONG.includes( field.type ) || PARTS.includes( field.type ) || field.type === 'yesno' || ( CHOICES.includes( field.type ) && options[ field.key ] );
+const NONE = '__none__';
 
-const canonical = ( field, value ) => ( field.type === 'number' || field.type === 'currency' ? String( value ).trim().replace( ',', '.' ) : value );
+const editable = ( field ) => SIMPLE[ field.type ] || LONG.includes( field.type ) || PARTS.includes( field.type ) || field.type === 'yesno' || field.type === 'toggle' || ( [ 'file', 'signature' ].includes( field.type ) && !! field.files ) || ( CHOICES.includes( field.type ) && !! field.options );
 
-function Input( { field, value, options, error, onChange } ) {
+const canonical = ( field, value ) => ( DIGITS.includes( field.type ) ? String( value ).trim().replace( ',', '.' ) : value );
+
+// What the form offered, and what the entry holds that it does not offer any more.
+const rows = ( options, held ) => [ ...options, ...[ held ].flat().filter( ( v ) => v && ! options.some( ( o ) => o.value === v ) ).map( ( v ) => ( { value: v, label: v } ) ) ];
+
+function Input( { field, value, error, onChange } ) {
 	const label = plain( field.label ) || field.key;
 	if ( LONG.includes( field.type ) ) {
 		return <Area label={ label } error={ error } rows={ 5 } value={ value } onChange={ onChange } />;
 	}
-	if ( field.type === 'yesno' ) {
-		return <Select label={ label } value={ value } onChange={ onChange } options={ [ { value: '', label: __( 'No answer', 'openforms' ) }, { value: '1', label: __( 'Yes', 'openforms' ) }, { value: '0', label: __( 'No', 'openforms' ) } ] } />;
-	}
-	if ( field.type === 'select' || field.type === 'radio' ) {
-		const list = options[ field.key ];
-		const extra = value && ! list.some( ( o ) => o.value === value ) ? [ { value, label: value } ] : [];
-		return <Select label={ label } value={ value } onChange={ onChange } options={ [ { value: '', label: __( 'No answer', 'openforms' ) }, ...list, ...extra ] } />;
-	}
-	if ( field.type === 'multiselect' || field.type === 'checkboxes' ) {
-		const list = Array.isArray( value ) ? value : [];
+	// Files can be taken away here, not added.
+	if ( field.files ) {
+		const list = Array.isArray( value ) ? value : [ value ].filter( Boolean );
+		const all = Array.isArray( field.value ) ? field.value : [ field.value ];
 		return (
 			<fieldset className="of-field">
 				<legend>{ label }</legend>
-				{ options[ field.key ].map( ( o ) => <Check key={ o.value } label={ o.label } checked={ list.includes( o.value ) } onChange={ ( on ) => onChange( on ? [ ...list, o.value ] : list.filter( ( v ) => v !== o.value ) ) } /> ) }
+				{ all.map( ( one ) => <Check key={ one } label={ one.slice( 33 ) } checked={ list.includes( one ) } onChange={ ( on ) => onChange( field.type === 'signature' ? ( on ? one : '' ) : on ? [ ...list, one ] : list.filter( ( v ) => v !== one ) ) } /> ) }
+				<p className="of-field__help">{ __( 'A file you leave out is deleted when you save.', 'openforms' ) }</p>
+				{ error && <p className="of-mailerror">{ error }</p> }
+			</fieldset>
+		);
+	}
+	if ( field.type === 'yesno' || field.type === 'toggle' ) {
+		return <Select label={ label } value={ value } onChange={ onChange } options={ [ { value: '', label: __( 'No answer', 'openforms' ) }, { value: '1', label: __( 'Yes', 'openforms' ) }, { value: '0', label: __( 'No', 'openforms' ) } ] } />;
+	}
+	if ( field.type === 'select' || field.type === 'radio' ) {
+		return <Select label={ label } error={ error } value={ value } onChange={ onChange } options={ [ { value: '', label: __( 'No answer', 'openforms' ) }, ...rows( field.options, field.value ) ] } />;
+	}
+	if ( field.type === 'multiselect' || field.type === 'checkboxes' ) {
+		const list = Array.isArray( value ) ? value : [];
+		// "None of these" goes with no other answer.
+		const tick = ( one ) => ( one === NONE ? [ NONE ] : [ ...list.filter( ( v ) => v !== NONE ), one ] );
+		return (
+			<fieldset className="of-field">
+				<legend>{ label }</legend>
+				{ rows( field.options, field.value ).map( ( o ) => <Check key={ o.value } label={ o.label } checked={ list.includes( o.value ) } onChange={ ( on ) => onChange( on ? tick( o.value ) : list.filter( ( v ) => v !== o.value ) ) } /> ) }
+				{ error && <p className="of-mailerror">{ error }</p> }
+			</fieldset>
+		);
+	}
+	if ( field.times ) {
+		const day = ( /\d{4}-\d\d-\d\d/.exec( value ) || [ '' ] )[ 0 ];
+		const time = ( /\d\d:\d\d$/.exec( value ) || [ '' ] )[ 0 ];
+		const held = ( /\d\d:\d\d$/.exec( field.value ) || [ '' ] )[ 0 ];
+		return (
+			<fieldset className="of-field">
+				<legend>{ label }</legend>
+				<div className="of-grid">
+					<Text label={ __( 'Date', 'openforms' ) } type="date" max="9999-12-31" value={ day } onChange={ ( v ) => onChange( `${ v } ${ time }`.trim() ) } />
+					<Select label={ __( 'Time', 'openforms' ) } value={ time } onChange={ ( v ) => onChange( `${ day } ${ v }`.trim() ) } options={ [ { value: '', label: __( 'No answer', 'openforms' ) }, ...rows( field.times, held ) ] } />
+				</div>
 				{ error && <p className="of-mailerror">{ error }</p> }
 			</fieldset>
 		);
@@ -44,26 +78,23 @@ function Input( { field, value, options, error, onChange } ) {
 			<fieldset className="of-field">
 				<legend>{ label }</legend>
 				<div className="of-grid">
-					{ parts.map( ( [ part, name ] ) => <Text key={ part } label={ name } type={ field.type === 'daterange' ? 'date' : 'text' } value={ current[ part ] } onChange={ ( v ) => onChange( { ...current, [ part ]: v } ) } /> ) }
+					{ parts.map( ( [ part, name ] ) => <Text key={ part } label={ name } type={ field.type === 'daterange' ? 'date' : 'text' } max={ field.type === 'daterange' ? '9999-12-31' : undefined } value={ current[ part ] } onChange={ ( v ) => onChange( { ...current, [ part ]: v } ) } /> ) }
 				</div>
 				{ error && <p className="of-mailerror">{ error }</p> }
 			</fieldset>
 		);
 	}
-	return <Text label={ label } error={ error } type={ SIMPLE[ field.type ] } inputMode={ field.type === 'number' || field.type === 'currency' ? 'decimal' : undefined } value={ value } onChange={ onChange } />;
+	return <Text label={ label } error={ error } type={ SIMPLE[ field.type ] } max={ field.type === 'date' ? '9999-12-31' : undefined } inputMode={ DIGITS.includes( field.type ) ? 'decimal' : undefined } value={ value } onChange={ onChange } />;
 }
 
 export function EditAnswers( { entry, onDone } ) {
-	// The choices live in the form; without the right to read it, choices stay as they are.
-	const form = boot().can.manage_forms ? useLoad( `/forms/${ entry.form_id }` ) : null;
 	const [ changed, setChanged ] = useState( {} );
 	const [ errors, setErrors ] = useState( {} );
 	const [ busy, setBusy ] = useState( false );
 	useLeaveWarning( Object.keys( changed ).length > 0 );
 	const latest = useRef( changed );
 	latest.current = changed;
-	const options = Object.fromEntries( ( ( form && form.data && form.data.doc.fields ) || [] ).filter( ( f ) => f.options && f.options.length ).map( ( f ) => [ f.key, f.options.map( ( o ) => ( { value: o.value, label: o.label } ) ) ] ) );
-	const fields = entry.fields.filter( ( f ) => editable( f, options ) );
+	const fields = entry.fields.filter( editable );
 
 	const save = async ( e ) => {
 		e.preventDefault();
@@ -92,7 +123,7 @@ export function EditAnswers( { entry, onDone } ) {
 
 	return (
 		<form className="of-stack" onSubmit={ save } noValidate>
-			{ fields.map( ( f ) => <Input key={ f.key } field={ f } options={ options } error={ errors[ f.key ] } value={ f.key in changed ? changed[ f.key ] : f.value ?? '' } onChange={ ( v ) => setChanged( ( c ) => ( { ...c, [ f.key ]: v } ) ) } /> ) }
+			{ fields.map( ( f ) => <Input key={ f.key } field={ f } error={ errors[ f.key ] } value={ f.key in changed ? changed[ f.key ] : f.value ?? '' } onChange={ ( v ) => setChanged( ( c ) => ( { ...c, [ f.key ]: v } ) ) } /> ) }
 			<div className="of-row">
 				<Button kind="primary" busy={ busy } onClick={ save }>{ __( 'Save answers', 'openforms' ) }</Button>
 				<Button onClick={ () => onDone() }>{ __( 'Cancel', 'openforms' ) }</Button>

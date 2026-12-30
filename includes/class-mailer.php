@@ -44,7 +44,7 @@ class Mailer {
 		add_filter( 'cron_schedules', array( self::class, 'schedules' ) );
 		add_action( 'opf_mail_event', array( self::class, 'cron' ) );
 		add_action( 'init', array( self::class, 'schedule' ) );
-		add_action( 'opf_daily_event', array( self::class, 'digest' ), 20 );
+		add_action( 'opf_daily_event', Hooks::safe( array( self::class, 'digest' ) ), 20 );
 		Mail_Cron::init();
 	}
 
@@ -79,7 +79,8 @@ class Mailer {
 	/**
 	 * Write a message into the queue.
 	 *
-	 * @param array $mail { entry_id, form_id, kind, recipient, subject, body_html, body_text, headers, status }.
+	 * @param array $mail { entry_id, form_id, kind, recipient, subject, body_html, body_text, headers, status,
+	 *                    source: id of the notification, next_at: when it leaves (UTC), attach: see Mail_Attachments }.
 	 * @return int Id, 0 when refused or when it is kept to be written again later.
 	 */
 	public static function queue( array $mail ) {
@@ -117,6 +118,7 @@ class Mailer {
 			return null;
 		}
 		$now    = current_time( 'mysql', true );
+		$due    = isset( $mail['next_at'] ) && preg_match( '/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/D', (string) $mail['next_at'] ) ? $mail['next_at'] : $now;
 		$hidden = $wpdb->suppress_errors( true );
 		$done   = $wpdb->insert(
 			Install::table( 'mail' ),
@@ -132,8 +134,10 @@ class Mailer {
 				'status'     => $status,
 				'attempts'   => 0,
 				'last_error' => isset( $mail['error'] ) ? self::line( $mail['error'] ) : '',
-				'next_at'    => $now,
+				'next_at'    => max( $due, $now ),
 				'created_at' => $now,
+				'source'     => isset( $mail['source'] ) ? substr( (string) $mail['source'], 0, 20 ) : '',
+				'attach'     => Mail_Attachments::stored( isset( $mail['attach'] ) ? $mail['attach'] : array() ),
 			)
 		);
 		$wpdb->suppress_errors( $hidden );
@@ -285,6 +289,7 @@ class Mailer {
 			if ( get_transient( self::DOWN ) ) {
 				delete_transient( self::DOWN );
 			}
+			Mail_Attachments::note( $row, $out['missing'] );
 			// Also when the row was taken back but not claimed again: it has left and must not leave twice.
 			self::settle(
 				$row,
@@ -352,7 +357,7 @@ class Mailer {
 	/**
 	 * The log, without the bodies.
 	 *
-	 * @param array $args entry, status, page, per_page.
+	 * @param array $args entry, form, status, kind, search, page, per_page.
 	 * @return array items, total.
 	 */
 	public static function log( array $args = array() ) {
@@ -367,16 +372,31 @@ class Mailer {
 			$where[]  = 'status = %s';
 			$params[] = $args['status'];
 		}
+		if ( ! empty( $args['form'] ) ) {
+			$where[]  = 'form_id = %d';
+			$params[] = (int) $args['form'];
+		}
+		if ( ! empty( $args['kind'] ) && is_string( $args['kind'] ) ) {
+			$where[]  = 'kind = %s';
+			$params[] = $args['kind'];
+		}
+		if ( ! empty( $args['search'] ) && is_string( $args['search'] ) ) {
+			$like     = '%' . $wpdb->esc_like( trim( $args['search'] ) ) . '%';
+			$where[]  = '( recipient LIKE %s OR subject LIKE %s )';
+			$params[] = $like;
+			$params[] = $like;
+		}
 		$where    = implode( ' AND ', $where );
 		$per_page = max( 1, min( 200, ! empty( $args['per_page'] ) ? (int) $args['per_page'] : 50 ) );
 		$offset   = ( max( 1, ! empty( $args['page'] ) ? (int) $args['page'] : 1 ) - 1 ) * $per_page;
 		// phpcs:disable WordPress.DB.PreparedSQL, WordPress.DB.PreparedSQLPlaceholders -- conditions are literals with their placeholders.
 		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE $where", $params ) );
-		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT id, entry_id, form_id, kind, recipient, subject, status, attempts, last_error, next_at, created_at, sent_at FROM %i WHERE $where ORDER BY id DESC LIMIT %d OFFSET %d", array_merge( $params, array( $per_page, $offset ) ) ), ARRAY_A );
+		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT id, entry_id, form_id, kind, source, recipient, subject, status, attempts, last_error, next_at, created_at, sent_at FROM %i WHERE $where ORDER BY id DESC LIMIT %d OFFSET %d", array_merge( $params, array( $per_page, $offset ) ) ), ARRAY_A );
 		// phpcs:enable
 		$late = gmdate( 'Y-m-d H:i:s', time() - Mail_Cron::LATE );
 		foreach ( $rows as &$row ) {
 			$row['recipient'] = Email_Address::readable( $row['recipient'] );
+			$row['explain']   = 'failed' === $row['status'] || '' !== $row['last_error'] ? Mail_Check::explain( $row['last_error'] ) : '';
 			// The log says why a message is still there.
 			if ( 'queued' === $row['status'] && '' === $row['last_error'] && $row['next_at'] <= $late ) {
 				$row['last_error'] = Mail_Cron::reason();
@@ -391,16 +411,27 @@ class Mailer {
 		);
 	}
 
-	/** The HTML mail around a content. */
-	public static function page( $title, $content, $lang, $footer = '' ) {
+	/**
+	 * The HTML mail around a content.
+	 *
+	 * @param string     $title     Subject.
+	 * @param string     $content   HTML.
+	 * @param string     $lang      Locale.
+	 * @param string     $footer    One more line under the card.
+	 * @param array|null $look      Tokens of Mail_Themes::resolve(); the brand of the site when null.
+	 * @param string     $preheader Words the inbox shows after the subject.
+	 */
+	public static function page( $title, $content, $lang, $footer = '', $look = null, $preheader = '' ) {
 		return Receipt::template(
 			'email',
 			array(
-				'title'   => $title,
-				'content' => $content,
-				'footer'  => $footer,
-				'lang'    => str_replace( '_', '-', $lang ? $lang : get_locale() ),
-				'rtl'     => (bool) Languages::is_rtl( $lang ? $lang : get_locale() ),
+				'title'     => $title,
+				'content'   => $content,
+				'footer'    => $footer,
+				'preheader' => $preheader,
+				'look'      => $look ? $look : Mail_Themes::resolve(),
+				'lang'      => str_replace( '_', '-', $lang ? $lang : get_locale() ),
+				'rtl'       => (bool) Languages::is_rtl( $lang ? $lang : get_locale() ),
 			)
 		);
 	}
@@ -418,7 +449,7 @@ class Mailer {
 		}
 		update_option( 'opf_digest_last', (int) $rows['top'], false );
 		/* translators: %d: number of messages. */
-		$text    = sprintf( _n( '%d new message is waiting in quarantine.', '%d new messages are waiting in quarantine.', (int) $rows['n'], 'openforms' ), (int) $rows['n'] );
+		$text    = sprintf( _n( '%d new entry is waiting in quarantine.', '%d new entries are waiting in quarantine.', (int) $rows['n'], 'openforms' ), (int) $rows['n'] );
 		$link    = admin_url( 'admin.php?page=openforms-entries&status=quarantine' );
 		$subject = sprintf( '%s: %s', wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES ), $text );
 		return (bool) self::queue(
@@ -436,7 +467,7 @@ class Mailer {
 	public static function test( $to ) {
 		$subject = __( 'Test message from OpenForms', 'openforms' );
 		$text    = __( 'If you can read this, the site accepts and sends e-mail.', 'openforms' );
-		$id      = self::queue(
+		return self::try_now(
 			array(
 				'kind'      => 'test',
 				'recipient' => $to,
@@ -445,6 +476,11 @@ class Mailer {
 				'body_text' => $text,
 			)
 		);
+	}
+
+	/** Send one message while a person of the panel waits. Returns the queue row, null when it was refused. */
+	public static function try_now( array $mail ) {
+		$id = self::queue( $mail );
 		if ( ! $id ) {
 			return null;
 		}

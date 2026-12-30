@@ -1,8 +1,8 @@
-import { h, Fragment, useState, __, _n, sprintf } from '../wp';
+import { h, Fragment, useState, useEffect, __, _n, _x, sprintf } from '../wp';
 import { boot, post, screen } from '../api';
 import { MailView } from './mail-view';
 import { useLoad, errorText } from '../hooks';
-import { Page, Section, Button, Badge, Empty, Table, Pager, Loaded, toast, formatDate } from '../ui';
+import { Page, Section, Button, Badge, Empty, Table, Pager, Loaded, Select, Text, toast, formatDate } from '../ui';
 
 const PER_PAGE = 20;
 
@@ -15,10 +15,15 @@ export function MailStatus( { mail } ) {
 		queued: [ 'info', __( 'Waiting to be sent', 'openforms' ) ],
 		held: [ 'warn', __( 'Held until you release the entry', 'openforms' ) ],
 		sending: [ 'info', __( 'Being sent', 'openforms' ) ],
-		sent: [ 'ok', __( 'Accepted by the site', 'openforms' ) ],
+		sent: [ 'ok', _x( 'Sent', 'status of an e-mail', 'openforms' ) ],
 		failed: [ 'fail', __( 'Failed', 'openforms' ) ],
 	};
 	const unsure = mail.status === 'failed' && String( mail.last_error || '' ).startsWith( UNSURE );
+	// One that waits for its hour is not late.
+	const later = mail.status === 'queued' && mail.next_at && ! mail.attempts && new Date( mail.next_at.replace( ' ', 'T' ) + 'Z' ) - Date.now() > 60000;
+	if ( later ) {
+		return <Badge tone="info">{ sprintf( __( 'Leaves %s', 'openforms' ), formatDate( mail.next_at, true ) ) }</Badge>;
+	}
 	const [ tone, label ] = unsure ? [ 'warn', __( 'May have been delivered', 'openforms' ) ] : map[ mail.status ] || [ 'neutral', mail.status ];
 	return <Badge tone={ tone }>{ label }</Badge>;
 }
@@ -30,16 +35,52 @@ export function MailNote( { mail } ) {
 		return null;
 	}
 	const soft = mail.status === 'sent' || text.startsWith( UNSURE );
-	return <p className={ soft ? 'of-mailerror is-warn' : 'of-mailerror' } dir="auto">{ text.replace( UNSURE, '' ).replace( PARTLY, '' ) }</p>;
+	const plain = text.replace( UNSURE, '' ).replace( PARTLY, '' );
+	const look = soft ? 'of-mailerror is-warn' : 'of-mailerror';
+	// What to do first, the words of the server after it.
+	return mail.explain ? (
+		<div className={ look }>
+			<p>{ mail.explain }</p>
+			<small dir="auto">{ plain }</small>
+		</div>
+	) : <p className={ look } dir="auto">{ plain }</p>;
 }
 
-const KINDS = () => ( { notification: __( 'Notification', 'openforms' ), copy: __( 'Copy to the sender', 'openforms' ), digest: __( 'Quarantine summary', 'openforms' ), test: __( 'Test', 'openforms' ), custom: __( 'Sent by code', 'openforms' ) } );
+const KINDS = () => ( { notification: __( 'Notification', 'openforms' ), copy: __( 'Copy to the sender', 'openforms' ), confirm: __( 'Address confirmation', 'openforms' ), digest: __( 'Quarantine summary', 'openforms' ), test: __( 'Test', 'openforms' ), custom: __( 'Sent by code', 'openforms' ), download: __( 'Download', 'openforms' ), account: __( 'Account', 'openforms' ), approved: __( 'Approved', 'openforms' ), rejected: __( 'Refused', 'openforms' ) } );
+
+const formList = ( data ) => ( Array.isArray( data ) ? data : ( data || {} ).items || [] );
 
 export function MailLog() {
 	const [ page, setPage ] = useState( 1 );
 	const [ busy, setBusy ] = useState( 0 );
 	const [ reading, setReading ] = useState( null );
-	const state = useLoad( '/mail', { page, per_page: PER_PAGE } );
+	const [ filter, setFilter ] = useState( { status: '', kind: '', form: '' } );
+	const [ typed, setTyped ] = useState( '' );
+	const [ search, setSearch ] = useState( '' );
+	const wanted = Object.fromEntries( Object.entries( { ...filter, search } ).filter( ( [ , v ] ) => v ) );
+	const filtered = Object.keys( wanted ).length > 0;
+	const state = useLoad( '/mail', { page, per_page: PER_PAGE, ...wanted } );
+	// Whoever may not read entries has no list of forms to choose from.
+	const forms = useLoad( '/forms/names' );
+	useEffect( () => {
+		const wait = window.setTimeout( () => {
+			if ( typed.trim() !== search ) {
+				setSearch( typed.trim() );
+				setPage( 1 );
+			}
+		}, 300 );
+		return () => window.clearTimeout( wait );
+	}, [ typed ] );
+	const choose = ( key ) => ( value ) => {
+		setFilter( ( f ) => ( { ...f, [ key ]: value } ) );
+		setPage( 1 );
+	};
+	const clear = () => {
+		setFilter( { status: '', kind: '', form: '' } );
+		setTyped( '' );
+		setSearch( '' );
+		setPage( 1 );
+	};
 
 	const resend = async ( id ) => {
 		setBusy( id );
@@ -74,7 +115,13 @@ export function MailLog() {
 	];
 
 	return (
-		<Page title={ __( 'Mail log', 'openforms' ) } intro={ __( 'Every e-mail OpenForms sends. “Accepted” means your site took it over for delivery; it cannot know whether it reached the inbox.', 'openforms' ) } wide>
+		<Page title={ __( 'Mail log', 'openforms' ) } intro={ __( 'Every e-mail OpenForms sends. Open one to read it and to see what happened to it.', 'openforms' ) } wide>
+			<div className="of-mailfilter" role="search" aria-label={ __( 'Find e-mails', 'openforms' ) }>
+				<Text label={ __( 'Search', 'openforms' ) } type="search" placeholder={ __( 'Address or subject', 'openforms' ) } value={ typed } onChange={ setTyped } />
+				<Select label={ __( 'Status', 'openforms' ) } value={ filter.status } onChange={ choose( 'status' ) } options={ [ { value: '', label: __( 'Every status', 'openforms' ) }, { value: 'sent', label: _x( 'Sent', 'status of an e-mail', 'openforms' ) }, { value: 'failed', label: __( 'Failed', 'openforms' ) }, { value: 'queued', label: __( 'Waiting', 'openforms' ) }, { value: 'held', label: __( 'Held', 'openforms' ) } ] } />
+				<Select label={ __( 'Kind', 'openforms' ) } value={ filter.kind } onChange={ choose( 'kind' ) } options={ [ { value: '', label: __( 'Every kind', 'openforms' ) }, ...Object.entries( KINDS() ).map( ( [ value, label ] ) => ( { value, label } ) ) ] } />
+				{ formList( forms.data ).length > 0 && <Select label={ __( 'Form', 'openforms' ) } value={ filter.form } onChange={ choose( 'form' ) } options={ [ { value: '', label: __( 'Every form', 'openforms' ) }, ...formList( forms.data ).map( ( f ) => ( { value: f.id, label: f.title || sprintf( __( 'Form %d', 'openforms' ), f.id ) } ) ) ] } /> }
+			</div>
 			<Loaded state={ state }>
 				{ ( data ) => {
 					const items = Array.isArray( data ) ? data : data.items || [];
@@ -87,7 +134,7 @@ export function MailLog() {
 									<Table className="of-cards of-cards--mail" columns={ columns } rows={ items } getKey={ ( m ) => m.id } />
 									<Pager page={ page } total={ total } perPage={ PER_PAGE } onChange={ setPage } />
 								</Fragment>
-							) : <Empty icon="mail" title={ __( 'No e-mails yet', 'openforms' ) }>{ __( 'They appear here as soon as a form sends one.', 'openforms' ) }</Empty> }
+							) : filtered ? <Empty icon="search" title={ __( 'No e-mail matches', 'openforms' ) } action={ <Button onClick={ clear }>{ __( 'Show all', 'openforms' ) }</Button> } /> : <Empty icon="mail" title={ __( 'No e-mails yet', 'openforms' ) }>{ __( 'They appear here as soon as a form sends one.', 'openforms' ) }</Empty> }
 						</Section>
 					);
 				} }

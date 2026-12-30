@@ -1,0 +1,53 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "openforms/entries",
+	"title": "Form entries",
+	"category": "openforms",
+	"icon": "list-view",
+	"description": "What people sent: to each person their own, or to everybody the approved ones.",
+	"textdomain": "openforms",
+	"attributes": {
+		"formId": {
+			"type": "number",
+			"default": 0
+		},
+		"view": {
+			"type": "string",
+			"enum": [
+				"own",
+				"public"
+			],
+			"default": "own"
+		},
+		"layout": {
+			"type": "string",
+			"enum": [
+				"",
+				"table",
+				"cards"
+			],
+			"default": ""
+		},
+		"perPage": {
+			"type": "number",
+			"default": 0
+		},
+		"search": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		]
+	},
+	"editorScript": "openforms-blocks",
+	"editorStyle": [
+		"openforms-blocks",
+		"openforms"
+	]
+}

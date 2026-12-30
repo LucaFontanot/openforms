@@ -36,7 +36,7 @@ class Roles {
 	/**
 	 * GET /admin/roles.
 	 *
-	 * @return array { roles: [ { slug, name, manage, read, translate, locked } ] }.
+	 * @return array { roles: [ { slug, name, manage, read, translate, locked } ], may: { change, manage, read, translate } }.
 	 */
 	public static function all() {
 		$out = array();
@@ -51,7 +51,15 @@ class Roles {
 			}
 			$out[] = $item;
 		}
-		return array( 'roles' => $out );
+		// What the person at work may do here: change roles, and give each of the rights.
+		$may = array( 'change' => current_user_can( 'promote_users' ) );
+		foreach ( self::RIGHTS as $name => $capability ) {
+			$may[ $name ] = current_user_can( $capability );
+		}
+		return array(
+			'roles' => $out,
+			'may'   => $may,
+		);
 	}
 
 	/**
@@ -64,6 +72,18 @@ class Roles {
 		$roles = $request['roles'];
 		if ( ! is_array( $roles ) ) {
 			return Rest::error( 'opf_roles', __( 'The roles are missing.', 'openforms' ) );
+		}
+		if ( ! current_user_can( 'promote_users' ) ) {
+			return Rest::error( 'opf_right', __( 'Changing what a role may do needs the right to change the roles of users.', 'openforms' ), 403 );
+		}
+		// Judged before anything is written: all of it is saved, or nothing.
+		foreach ( $roles as $slug => $rights ) {
+			$role = is_string( $slug ) && 'administrator' !== $slug && is_array( $rights ) ? get_role( $slug ) : null;
+			foreach ( $role ? self::RIGHTS : array() as $name => $capability ) {
+				if ( isset( $rights[ $name ] ) && rest_sanitize_boolean( $rights[ $name ] ) && ! $role->has_cap( $capability ) && ! current_user_can( $capability ) ) {
+					return Rest::error( 'opf_right', __( 'You can give only the rights you have yourself.', 'openforms' ), 403 );
+				}
+			}
 		}
 		foreach ( $roles as $slug => $rights ) {
 			// Administrators always may; a role that is gone is not made again.

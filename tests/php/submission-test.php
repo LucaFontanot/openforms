@@ -516,4 +516,87 @@ opf_eq( $a1['_entry'], $api( array( 'key' => 'order-1' ), 'from code, again' )['
 opf_ok( $api( array(), 'from code' )['_entry'] !== $a1['_entry'], 'no key, no de-duplication' );
 opf_eq( 'new', OpenForms\Entries::get( $api( array( 'skip_spam' => true ), $spam )['_entry'] )['status'], 'the spam check can be left out' );
 opf_eq( 'quarantine', OpenForms\Entries::get( $api( array(), $spam . ' y' )['_entry'] )['status'], 'and runs when it is not' );
+
+// Another site can post with the cookies of a member: nothing happens in their name.
+$member = wp_insert_user( array( 'user_login' => 'opf_origin_' . wp_rand(), 'user_pass' => wp_generate_password(), 'user_email' => 'origin' . wp_rand() . '@example.com', 'role' => 'editor' ) );
+$whose  = opf_form( sub_doc(), true );
+$server = $_SERVER;
+$cookie = $_COOKIE;
+$from   = static function ( array $headers ) use ( $server ) {
+	$_SERVER = $headers + $server;
+};
+$home   = untrailingslashit( home_url() );
+wp_set_current_user( $member );
+foreach (
+	array(
+		'another site'                 => array( array( 'HTTP_SEC_FETCH_SITE' => 'cross-site', 'HTTP_ORIGIN' => 'https://evil.example' ), false ),
+		'a neighbour of the same name' => array( array( 'HTTP_SEC_FETCH_SITE' => 'same-site' ), false ),
+		'an old browser elsewhere'     => array( array( 'HTTP_ORIGIN' => 'https://evil.example' ), false ),
+		'nobody knows where'           => array( array(), false ),
+		'this site'                    => array( array( 'HTTP_SEC_FETCH_SITE' => 'same-origin' ), true ),
+		'this site, an old browser'    => array( array( 'HTTP_ORIGIN' => $home ), true ),
+	) as $where => $case
+) {
+	$from( $case[0] );
+	opf_eq( $case[1] ? $member : 0, Submission::meta( false, array() )['user_id'], "without script, from $where" );
+}
+
+/** Posts as a browser without script, and returns who the message is of and who the other plugins see. */
+$plain = static function ( array $headers, $text ) use ( $from, $whose, $member ) {
+	sub_calm();
+	wp_set_current_user( $member );
+	$from( $headers + array( 'REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '93.7.' . wp_rand( 1, 250 ) . '.' . wp_rand( 1, 250 ) ) );
+	$_POST = wp_slash( sub_post( $whose, array( 'name' => 'Ada', 'email' => 'ada@example.com', 'message' => $text ) ) );
+	$seen  = null;
+	$look  = static function () use ( &$seen ) {
+		$seen = get_current_user_id();
+	};
+	$stop  = static function () {
+		throw new RuntimeException( 'sent' );
+	};
+	add_action( 'openforms_entry_created', $look );
+	add_action( 'openforms_before_save', $look );
+	add_filter( 'wp_redirect', $stop, 0 );
+	try {
+		Submission::handle_post();
+	} catch ( RuntimeException $e ) {
+		unset( $e );
+	}
+	remove_action( 'openforms_entry_created', $look );
+	remove_action( 'openforms_before_save', $look );
+	remove_filter( 'wp_redirect', $stop, 0 );
+	$_POST = array();
+	return array( Entries::query( array( 'form' => $whose, 'status' => 'all', 'per_page' => 1 ) )['items'][0]['user_id'], $seen );
+};
+opf_eq( array( 0, 0 ), $plain( array( 'HTTP_SEC_FETCH_SITE' => 'cross-site' ), 'sent from elsewhere' ), 'the message is stored, of nobody' );
+opf_eq( array( $member, $member ), $plain( array( 'HTTP_SEC_FETCH_SITE' => 'same-origin' ), 'sent from here' ), 'a member without script is still known on the site itself' );
+// Forms that a plugin opens to members only.
+$members = static function ( $errors ) {
+	return is_user_logged_in() ? $errors : array( 'name' => 'Log in first.' ) + $errors;
+};
+add_filter( 'openforms_validate', $members );
+$many = Entries::query( array( 'form' => $whose, 'status' => 'all' ) )['total'];
+$plain( array( 'HTTP_SEC_FETCH_SITE' => 'cross-site' ), 'members only, from elsewhere' );
+opf_eq( $many, Entries::query( array( 'form' => $whose, 'status' => 'all' ) )['total'], 'a form for members refuses the other site' );
+opf_eq( $member, get_current_user_id(), 'and the page is shown to who is there' );
+$plain( array( 'HTTP_SEC_FETCH_SITE' => 'same-origin' ), 'members only, from here' );
+opf_eq( $many + 1, Entries::query( array( 'form' => $whose, 'status' => 'all' ) )['total'], 'and takes the member of this one' );
+remove_filter( 'openforms_validate', $members );
+
+// The same with the script: the cookie counts only for a request of this site.
+wp_set_current_user( 0 );
+$_COOKIE[ LOGGED_IN_COOKIE ] = wp_generate_auth_cookie( $member, time() + HOUR_IN_SECONDS, 'logged_in' );
+foreach ( array( 'cross-site' => 0, 'same-site' => 0, 'same-origin' => $member ) as $site => $who ) {
+	sub_calm();
+	$from( array( 'HTTP_SEC_FETCH_SITE' => $site, 'HTTP_ORIGIN' => 'same-origin' === $site ? $home : 'https://evil.example', 'REMOTE_ADDR' => '93.8.' . wp_rand( 1, 250 ) . '.' . wp_rand( 1, 250 ) ) );
+	$request = new WP_REST_Request( 'POST', "/openforms/v1/submit/$whose" );
+	$request->set_body_params( sub_post( $whose, array( 'name' => 'Ada', 'email' => 'ada@example.com', 'message' => "script, $site" ) ) );
+	opf_eq( 'ok', rest_do_request( $request )->get_data()['status'], "script, $site: stored" );
+	opf_eq( $who, Entries::query( array( 'form' => $whose, 'status' => 'all', 'per_page' => 1 ) )['items'][0]['user_id'], "script, $site: whose" );
+}
+$_SERVER = $server;
+$_COOKIE = $cookie;
+wp_set_current_user( 0 );
+require_once ABSPATH . 'wp-admin/includes/user.php';
+wp_delete_user( $member );
 opf_done();

@@ -1,0 +1,317 @@
+/*
+ * What the owner chooses: one rule for each key of the design (see class-design-tokens.php), using
+ * the variable of that name. The class stands on the form or on one field; the nearest value wins.
+ */
+
+:is(.opf, .opf-field) {
+	&.opf-d-text { color: var(--opf-text); }
+	&.opf-d-font { font-family: var(--opf-font); }
+	&.opf-d-font :is(input, select, textarea, button, .opf-rich) { font-family: inherit; }
+	&.opf-d-font_size { font-size: var(--opf-font_size); }
+	&.opf-d-line_height { line-height: var(--opf-line_height); }
+	&.opf-d-accent :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--opf-accent); }
+
+	/* Labels. */
+	&.opf-d-label_color .opf-label { color: var(--opf-label_color); }
+	&.opf-d-label_font .opf-label { font-family: var(--opf-label_font); }
+	&.opf-d-label_size .opf-label { font-size: var(--opf-label_size); }
+	&.opf-d-label_weight .opf-label { font-weight: var(--opf-label_weight); }
+	&.opf-d-label_case .opf-label { text-transform: var(--opf-label_case); }
+	&.opf-d-label_spacing .opf-label { letter-spacing: var(--opf-label_spacing); }
+	&.opf-d-label_gap .opf-label { margin-block-end: var(--opf-label_gap); }
+	&.opf-d-required_color .opf-required { color: var(--opf-required_color); }
+
+	/* Help and errors. */
+	&.opf-d-help_color .opf-help { color: var(--opf-help_color); opacity: 1; }
+	&.opf-d-help_size .opf-help { font-size: var(--opf-help_size); }
+	&.opf-d-help_style .opf-help { font-style: var(--opf-help_style); }
+	&.opf-d-error_size .opf-error { font-size: var(--opf-error_size); }
+
+	/* Boxes. */
+	&:is(.opf-d-text, .opf-d-field_text) .opf-field :is(input, select, textarea, .opf-rich, .opf-box),
+	&.opf-field.opf-d-field_text :is(input, select, textarea, .opf-rich, .opf-box) { color: var(--opf-field_text, var(--opf-field_color, inherit)); }
+	&.opf-d-placeholder_color :is(input, textarea)::placeholder { color: var(--opf-placeholder_color); opacity: 1; }
+	&.opf-d-field_font :is(input, select, textarea, .opf-rich) { font-family: var(--opf-field_font); }
+	&.opf-d-field_size :is(input, select, textarea, .opf-rich) { font-size: var(--opf-field_size); }
+
+	&.opf-d-field_background :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich, .opf-box) { background-color: var(--opf-field_background); }
+	&.opf-d-border :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich, .opf-box) { border-color: var(--opf-border); }
+	&.opf-d-border_style :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich, .opf-box) { border-style: var(--opf-border_style); }
+	&:is(.opf-d-border_width, .opf-d-field_variant) :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich, .opf-box) {
+		border-style: var(--opf-border_style, solid);
+		border-width: calc(var(--opf-border_width, 1px) * var(--opf-sides, 1)) calc(var(--opf-border_width, 1px) * var(--opf-sides, 1)) var(--opf-border_width, 1px);
+	}
+	&:is(.opf-d-radius, .opf-d-field_variant) :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich, .opf-box) {
+		border-radius: var(--opf-radius) var(--opf-radius) calc(var(--opf-radius) * var(--opf-sides, 1)) calc(var(--opf-radius) * var(--opf-sides, 1));
+	}
+	&.opf-d-field_padding :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) { padding: var(--opf-field_padding); }
+	&.opf-d-field_padding_x :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) { padding-inline: var(--opf-field_padding_x); }
+	&.opf-d-field_padding_y :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) { padding-block: var(--opf-field_padding_y); }
+	&.opf-d-field_height :is(input:not([type="checkbox"], [type="radio"]), select:not([multiple])) { min-block-size: var(--opf-field_height); }
+	&.opf-d-field_shadow :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich, .opf-box) { box-shadow: var(--opf-field_shadow); }
+
+	/* Kinds of boxes: a single line under the box, with or without colour in it. */
+	&.opf-d-field_variant-outlined { --opf-sides: 1; }
+	&:is(.opf-d-field_variant-filled, .opf-d-field_variant-material) { --opf-sides: 0; --opf-field-background: var(--opf-soft); }
+	&.opf-d-field_variant-underlined { --opf-sides: 0; --opf-field-background: transparent; --opf-field-padding: 0.6em 0.1em; }
+
+	/* The box in use. The ring is the outline, which stays also where colours are forced. */
+	&:is(.opf-d-accent, .opf-d-focus_ring, .opf-d-focus_ring_width) :is(input, select, textarea, button, a, .opf-rich, .opf-box, [tabindex]):focus-visible {
+		outline: var(--opf-focus_ring_width, 2px) solid var(--opf-focus_ring, var(--opf-accent));
+	}
+	&.opf-d-focus_border :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich, .opf-box):is(:focus, :focus-within) { border-color: var(--opf-focus_border); }
+	&.opf-d-focus_background :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich, .opf-box):is(:focus, :focus-within) { background-color: var(--opf-focus_background); }
+
+	/* Icons in the boxes. */
+	&.opf-d-icon_color :is(.opf-ico-mark, .opf-label) .opf-icon { color: var(--opf-icon_color); }
+	&.opf-d-icon_separator .opf-ico-mark { border: 0 solid var(--opf-icon_separator); border-inline-end-width: 1px; }
+	&.opf-d-icon_separator .opf-ico-end > .opf-ico-mark { border-inline-width: 1px 0; }
+
+	/* Choices. */
+	&.opf-d-choice_color :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--opf-choice_color); }
+	&.opf-d-choice_size :is(.opf-field, .opf-choices, .opf-consent, .opf-actions) input:is([type="checkbox"], [type="radio"]):is([type]) {
+		inline-size: var(--opf-choice_size);
+		block-size: var(--opf-choice_size);
+		min-inline-size: var(--opf-choice_size);
+		margin-block: calc((1lh - var(--opf-choice_size)) / 2) 0;
+	}
+	&.opf-d-choice_gap .opf-choices { gap: var(--opf-choice_gap); }
+	&.opf-d-choice_text .opf-choices .opf-choice { color: var(--opf-choice_text); }
+	&.opf-d-choice_checked_text .opf-choices .opf-choice:has(:checked) { color: var(--opf-choice_checked_text); }
+}
+
+/* A mistake shows whatever the box looks like. */
+.opf .opf-field [aria-invalid="true"][aria-invalid] {
+	border-color: var(--opf-error);
+	box-shadow: 0 0 0 1px var(--opf-error);
+}
+
+:is(.opf, .opf-field).opf-d-error_background :is(input, select, textarea, .opf-rich)[aria-invalid="true"] {
+	background-color: var(--opf-error_background);
+}
+
+.opf {
+	--opf-dressed: 1;
+
+	/* The form itself. */
+	&.opf-d-max_width { max-inline-size: var(--opf-max_width); }
+	&.opf-d-align-center { margin-inline: auto; }
+	&.opf-d-align-end { margin-inline: auto 0; }
+	/* Twelve columns have eleven gaps: together they may not be wider than a telephone. */
+	&.opf-d-gap :is(.opf-form, .opf-fields) { gap: var(--opf-gap) min(var(--opf-gap), 5cqi); }
+	&.opf-d-row_gap :is(.opf-form, .opf-fields) { row-gap: var(--opf-row_gap); }
+	&.opf-d-column_gap :is(.opf-form, .opf-fields) { column-gap: min(var(--opf-column_gap), 5cqi); }
+
+	&:is(.opf-d-background, .opf-d-background_gradient, .opf-d-background_image, .opf-d-form_border, .opf-d-form_shadow, .opf-d-form_radius) {
+		padding: clamp(1rem, 4cqi, 2rem);
+		border-radius: var(--opf-form_radius, var(--opf-radius));
+	}
+	&.opf-d-padding.opf-d-padding { padding: min(var(--opf-padding), 7vi); }
+	&.opf-d-background { background-color: var(--opf-background); }
+
+	/* Without a frame the answers begin where the texts of the page do. The paper goes on beside
+	   them, as a shadow, which takes no room: it is seen only on a page of another colour. */
+	&.opf-bare.opf-bare { padding: 0; }
+	&.opf-flat.opf-flat {
+		--opf-beside: min(var(--opf-padding, 1.5rem), 7vi);
+		padding: var(--opf-beside) 0;
+		border-radius: 0;
+		box-shadow: var(--opf-beside) 0 0 var(--opf-background), calc(-1 * var(--opf-beside)) 0 0 var(--opf-background);
+	}
+
+	/* A part on its own takes the colours, not the frame around the whole. */
+	&:not(.opf-piece) {
+		&.opf-d-background_gradient { background-image: linear-gradient(calc(var(--opf-gradient_angle, 135) * 1deg), var(--opf-background, var(--opf-accent)), var(--opf-background_gradient)); }
+		&.opf-d-background_image {
+			--opf-over: color-mix(in srgb, var(--opf-overlay, transparent) calc(var(--opf-overlay_opacity, 50) * 1%), transparent);
+			background-image: linear-gradient(var(--opf-over), var(--opf-over)), var(--opf-background_image);
+			background-position: var(--opf-background_position, center);
+			background-size: var(--opf-background_size, cover);
+		}
+		&:is(.opf-d-form_border, .opf-d-form_border_width) { border: var(--opf-form_border_width, 1px) solid var(--opf-form_border, var(--opf-border)); }
+		&.opf-d-form_shadow { box-shadow: var(--opf-form_shadow); }
+		&.opf-d-backdrop_blur { backdrop-filter: blur(var(--opf-backdrop_blur)); }
+	}
+
+	/* Buttons. */
+	&[class][class][class].opf-d-button_background button:is(.opf-submit, .opf-next, .opf-send-copy) { background: var(--opf-button_background); border-color: var(--opf-button_background); }
+	&[class][class][class].opf-d-button_gradient button:is(.opf-submit, .opf-next, .opf-send-copy) { background: linear-gradient(calc(var(--opf-button_angle, 90) * 1deg), var(--opf-button_background, var(--opf-accent)), var(--opf-button_gradient)) border-box; border-color: transparent; }
+	&[class][class][class].opf-d-button_text button:is(.opf-submit, .opf-next, .opf-send-copy) { color: var(--opf-button_text); }
+	&[class][class][class].opf-d-button_border button:is(.opf-submit, .opf-next, .opf-send-copy) { border-color: var(--opf-button_border); }
+	&[class][class][class]:is(.opf-d-button_border, .opf-d-button_border_width) button:is(.opf-submit, .opf-next, .opf-send-copy, .opf-back) { border-style: solid; border-width: var(--opf-button_border_width, 1px); }
+	&.opf-d-button_font .opf-actions button { font-family: var(--opf-button_font); }
+	&.opf-d-button_size .opf-actions button { font-size: var(--opf-button_size); }
+	&.opf-d-button_weight .opf-actions button { font-weight: var(--opf-button_weight); }
+	&.opf-d-button_case .opf-actions button { text-transform: var(--opf-button_case); }
+	&.opf-d-button_spacing .opf-actions button { letter-spacing: var(--opf-button_spacing); }
+	&.opf-d-radius button { border-radius: var(--opf-radius); }
+	&[class][class][class].opf-d-button_radius button { border-radius: var(--opf-button_radius); }
+	&.opf-d-button_padding_x .opf-actions button { padding-inline: var(--opf-button_padding_x); }
+	&.opf-d-button_padding_y .opf-actions button { padding-block: var(--opf-button_padding_y); }
+	&.opf-d-button_width .opf-actions button { inline-size: var(--opf-button_width); flex-basis: var(--opf-button_width); }
+	&.opf-d-button_align .opf-actions { justify-content: var(--opf-button_align); }
+	&.opf-d-button_shadow button:is(.opf-submit, .opf-next, .opf-send-copy) { box-shadow: var(--opf-button_shadow); }
+	&.opf-d-back_text .opf-actions .opf-back { color: var(--opf-back_text); }
+
+	&:is(.opf-d-button_hover_background, .opf-d-button_hover_text, .opf-d-button_hover_lift, .opf-d-button_hover_shadow) button { transition: background-color 0.18s, color 0.18s, translate 0.18s, box-shadow 0.18s; }
+	&[class][class][class].opf-d-button_hover_background button:is(.opf-submit, .opf-next, .opf-send-copy):is(:hover, :focus-visible) { background: var(--opf-button_hover_background); border-color: var(--opf-button_hover_border, var(--opf-button_hover_background)); }
+	&[class][class][class].opf-d-button_hover_text button:is(.opf-submit, .opf-next, .opf-send-copy):is(:hover, :focus-visible) { color: var(--opf-button_hover_text); }
+	&[class][class][class].opf-d-button_hover_border button:is(.opf-submit, .opf-next, .opf-send-copy):is(:hover, :focus-visible) { border-color: var(--opf-button_hover_border); }
+	&.opf-d-button_hover_lift button:is(.opf-submit, .opf-next, .opf-send-copy):hover { translate: 0 calc(-1 * var(--opf-button_hover_lift)); }
+	&.opf-d-button_hover_shadow button:is(.opf-submit, .opf-next, .opf-send-copy):hover { box-shadow: var(--opf-button_hover_shadow); }
+
+	/* Progress. */
+	&.opf-d-progress_color .opf-progress-fill { background: var(--opf-progress_color); }
+	&.opf-d-progress_color .opf-steps li:is(.opf-done, [aria-current="step"]) { border-color: var(--opf-progress_color); }
+	&.opf-d-progress_track .opf-progress-track { background: var(--opf-progress_track); }
+	&.opf-d-progress_track .opf-steps li:not(.opf-done, [aria-current="step"]) { border-color: var(--opf-progress_track); }
+	&.opf-d-progress_height .opf-progress-track { block-size: var(--opf-progress_height); }
+	&.opf-d-progress_height .opf-steps li { border-block-start-width: var(--opf-progress_height); }
+	&.opf-d-progress_radius .opf-progress-track { border-radius: var(--opf-progress_radius); }
+
+	/* Titles. */
+	&.opf-d-section_color :is(.opf-section-title, .opf-page-title) { color: var(--opf-section_color); }
+	&.opf-d-section_font :is(.opf-section-title, .opf-page-title) { font-family: var(--opf-section_font); }
+	&.opf-d-section_size :is(.opf-section-title, .opf-page-title) { font-size: var(--opf-section_size); }
+	&.opf-d-section_weight :is(.opf-section-title, .opf-page-title) { font-weight: var(--opf-section_weight); }
+	&.opf-d-section_case :is(.opf-section-title, .opf-page-title) { text-transform: var(--opf-section_case); }
+	&.opf-d-section_line :is(.opf-section-title, .opf-page-title) { border-block-end: 1px solid var(--opf-section_line); padding-block-end: 0.4em; }
+
+	/* Messages. */
+	&.opf-d-success_background .opf-confirmation { background: var(--opf-success_background); }
+	&.opf-d-success_border .opf-confirmation { border-color: var(--opf-success_border); }
+	&.opf-d-success_text .opf-confirmation { color: var(--opf-success_text); }
+	&.opf-d-alert_background .opf-summary-errors { background: var(--opf-alert_background); }
+	&.opf-d-alert_border .opf-summary-errors { border-color: var(--opf-alert_border); }
+	&.opf-d-alert_text .opf-summary-errors { color: var(--opf-alert_text); }
+}
+
+/* Coming in. */
+@media (prefers-reduced-motion: no-preference) {
+	.opf:is(.opf-d-animation-fade, .opf-d-animation-slide) :is(.opf-form, .opf-js .opf-page + .opf-page) {
+		animation: opf-in 0.5s ease-out;
+	}
+
+	.opf.opf-d-animation-slide { --opf-from: 1.5rem; }
+}
+
+@keyframes opf-in {
+	from {
+		opacity: 0;
+		translate: 0 var(--opf-from, 0);
+	}
+}
+
+/*
+ * A complete look paints also what it does not name, so that no theme shows through. Lighter than
+ * the rules above where they speak of the same thing.
+ */
+.opf.opf-full {
+	-webkit-font-smoothing: antialiased;
+
+	.opf-field select:not([multiple], .opf-pop *) {
+		appearance: none;
+		padding-inline-end: 2.6em;
+		background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+		background-position: right 1.35em center, right 1em center;
+		background-repeat: no-repeat;
+		background-size: 0.36em 0.36em;
+	}
+
+	&:dir(rtl) .opf-field select:not([multiple]) {
+		background-position: left 1em center, left 1.35em center;
+	}
+
+	.opf-field select[class] > * {
+		background-color: Canvas;
+		color: CanvasText;
+	}
+
+	.opf-actions button {
+		padding-block: var(--opf-button_padding_y, 0.8em);
+		border: var(--opf-button_border_width, 1px) solid transparent;
+		font-size: var(--opf-button_size, 1em);
+		line-height: 1.35;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	&[class][class]:where(:not(.opf-d-button_background)) button:is(.opf-submit, .opf-next, .opf-send-copy) {
+		background-color: var(--opf-accent);
+		border-color: var(--opf-button_border, var(--opf-accent));
+	}
+
+	.opf-actions .opf-back {
+		border-color: currentColor;
+		box-shadow: none;
+	}
+
+	:is(input, select, textarea, .opf-rich, .opf-box):not([type="checkbox"], [type="radio"]):focus {
+		border-color: var(--opf-focus_border, var(--opf-accent));
+	}
+
+	:is(.opf-section-title, .opf-page-title) {
+		letter-spacing: normal;
+	}
+
+	/* A theme makes them as large as the titles of its articles. */
+	:where(.opf-section-title, .opf-page-title) {
+		margin: 0 0 0.75em;
+		font-family: inherit;
+		font-size: 1.5em;
+		line-height: 1.25;
+	}
+}
+
+/* The marks of a complete look: drawn, so that they are the same on every device. */
+@media (forced-colors: none) {
+	.opf.opf-full input:is([type="checkbox"], [type="radio"]) {
+		appearance: none;
+		display: grid;
+		place-content: center;
+		flex: none;
+		padding: 0;
+		border: 1.5px solid var(--opf-choice_border, var(--opf-border));
+		border-radius: min(var(--opf-radius, 4px), 0.3em);
+		background: var(--opf-field_background, transparent);
+
+		&[type="radio"] { border-radius: 50%; }
+
+		&:is(:checked, [type="checkbox"]:indeterminate) {
+			border-color: var(--opf-choice_color, var(--opf-accent));
+			background: var(--opf-choice_color, var(--opf-accent));
+		}
+
+		&::before {
+			content: "";
+			inline-size: 0.72em;
+			block-size: 0.72em;
+			background: var(--opf-tick, #fff);
+			clip-path: polygon(14% 44%, 0 60%, 40% 100%, 100% 18%, 85% 6%, 38% 68%);
+			scale: 0;
+			transition: scale 0.12s;
+		}
+
+		&[type="radio"]::before {
+			inline-size: 0.5em;
+			block-size: 0.5em;
+			border-radius: 50%;
+			clip-path: none;
+		}
+
+		&:checked::before { scale: 1; }
+
+		/* A theme's own mark. */
+		&::after { content: none; }
+	}
+
+	/* Outside painted choices the mark made for the paint would not be seen. */
+	.opf.opf-full.opf-d-choice_checked_background input:is([type="checkbox"], [type="radio"]):not(.opf-choices *) {
+		&:is(:checked, [type="checkbox"]:indeterminate) {
+			border-color: var(--opf-accent);
+			background: var(--opf-accent);
+		}
+
+		&::before { background: var(--opf-on-accent, var(--opf-tick, #fff)); }
+	}
+}

@@ -8,6 +8,12 @@ export function Shortcuts( { onClose } ) {
 		[ [ mod, 'S' ], __( 'Save', 'openforms' ) ],
 		[ [ mod, 'Z' ], __( 'Undo (outside a text box)', 'openforms' ) ],
 		[ [ mod, 'Shift', 'Z' ], __( 'Redo', 'openforms' ) ],
+		[ [ mod, '/' ], __( 'Find a field, a setting or an action', 'openforms' ) ],
+		[ [ '/' ], __( 'Add a field after the selected one', 'openforms' ) ],
+		[ [ 'F2' ], __( 'Rewrite the label of the selected field', 'openforms' ) ],
+		[ [ mod, 'D' ], __( 'Duplicate what is selected', 'openforms' ) ],
+		[ [ 'Del' ], __( 'Remove what is selected', 'openforms' ) ],
+		[ [ 'Shift', __( 'Click', 'openforms' ) ], __( 'Select more fields', 'openforms' ) ],
 		[ [ 'Alt', '↑ ↓' ], __( 'Move the selected field', 'openforms' ) ],
 		[ [ 'Esc' ], __( 'Close a dialog', 'openforms' ) ],
 	];

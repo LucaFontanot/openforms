@@ -14,7 +14,7 @@ function opf_sample_rating_register() {
 		return;
 	}
 	require_once __DIR__ . '/class-opf-sample-rating.php';
-	if ( is_wp_error( OpenForms\Api\Fields::get( 'rating' ) ) ) {
+	if ( is_wp_error( OpenForms\Api\Fields::get( 'sample_rating' ) ) ) {
 		OpenForms\Api\Fields::register( 'Opf_Sample_Rating' );
 	}
 }

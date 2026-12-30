@@ -235,7 +235,7 @@ foreach ( array( 0, 1 ) as $at ) {
 	foreach ( array( false, true ) as $back ) {
 		if ( $back ) {
 			$_SERVER['REQUEST_METHOD'] = 'POST';
-			$_POST                     = wp_slash( array( 'opf_form' => (string) $id, 'opf_instance' => $sent ) + $post( "round $at" ) );
+			$_POST                     = wp_slash( array( 'opf_form' => (string) $id, 'opf_instance' => $sent, 'opf_code' => OpenForms\Renderer::code() ) + $post( "round $at" ) );
 			Submission::handle_post();
 		}
 		$x    = $shown();
@@ -249,9 +249,71 @@ foreach ( array( 0, 1 ) as $at ) {
 	opf_eq( 1, $x->query( "//a[@href='#$box']" )->length, "copy $at: the summary links to it" );
 	opf_eq( 1, $x->query( '//*[@aria-invalid="true"][@name="opfx"]' )->length, "copy $at: the other copy is left alone" );
 }
+// A page made before an update names a copy that is no longer printed: the first one answers.
+$before                    = array( $_SERVER['REQUEST_METHOD'] ?? null, $_POST );
+$_SERVER['REQUEST_METHOD'] = 'POST';
+$_POST                     = wp_slash( array( 'opf_form' => (string) $id, 'opf_instance' => "opf-$id-99" ) + $post( 'round old' ) );
+Submission::handle_post();
+$x                         = $shown();
+list( $_SERVER['REQUEST_METHOD'], $_POST ) = $before;
+opf_eq( 'true', $x->query( "//input[@id='opf-$id-box']" )->item( 0 )->getAttribute( 'aria-invalid' ), 'a page of older code gets its errors back' );
+opf_eq( 1, $x->query( '//*[@aria-invalid="true"][@name="opfx"]' )->length, 'a page of older code: once' );
 // The script posts the id of the form it sends.
 foreach ( array( "opf-$id", "opf-$id-2" ) as $dom ) {
 	$r = $send( $post( 'script', array( 'opf_instance' => $dom ) ) );
 	opf_eq( array( "$dom-box" => 'Tick it.' ), $r['extra'] ?? null, "$dom with the script" );
 }
+
+// A listener that throws in any filter on the visitor's road: the form is drawn, the message is stored.
+remove_all_filters( 'openforms_extra_html' );
+remove_all_filters( 'openforms_extra_errors' );
+$want  = array();
+$give  = array();
+$break = '';
+$other = opf_form(
+	array(
+		'title'  => 'opfhooks Broken',
+		'fields' => array(
+			array( 'key' => 'email', 'type' => 'email', 'label' => 'E', 'block_free' => true ),
+			array( 'key' => 'pick', 'type' => 'select', 'label' => 'P', 'choices_from' => 'list', 'source_list' => "a | Alpha\nb | Beta" ),
+			array( 'key' => 'tel', 'type' => 'phone', 'label' => 'T' ),
+			array( 'key' => 'doc', 'type' => 'file', 'label' => 'F' ),
+			array( 'key' => 'who', 'type' => 'text', 'label' => 'W', 'default' => '{user:meta.nickname}' ),
+		),
+	),
+	true
+);
+$fired = array();
+$throw = function () use ( &$fired ) {
+	$fired[ current_filter() ] = true;
+	throw new Error( 'broken plugin' );
+};
+$hooks = array( 'template', 'country', 'field_options', 'free_mail_domains', 'user_meta_allowed', 'max_upload_bytes', 'file_link_days', 'upload_limits', 'captcha_hosts', 'mail_attachments', 'allow_private_hosts', 'texts_per_number' );
+foreach ( $hooks as $name ) {
+	add_filter( "openforms_$name", $throw );
+}
+$html = do_shortcode( '[openforms id="' . $other . '"]' );
+opf_ok( false !== strpos( $html, 'Alpha' ) && false !== strpos( $html, 'opf-' . $other ), 'drawn although every listener throws' );
+$ask = function ( $address ) use ( $other ) {
+	return Submission::process(
+		$other,
+		array(
+			'opf'         => array( 'email' => $address, 'pick' => 'a' ),
+			'opf_token'   => Submission::token( $other ),
+			'opf_signals' => '{"keys":9,"ms":9000}',
+		),
+		array( 'js' => true, 'ip' => '93.42.' . wp_rand( 1, 250 ) . '.1', 'user_agent' => 'h' )
+	);
+};
+opf_eq( 'invalid', $ask( "h$run@gmail.com" )['status'], 'the own list of free addresses still counts' );
+$ask( $mail );
+$kept = Entries::query( array( 'form' => $other, 'status' => 'all' ) );
+opf_eq( 1, $kept['total'], 'the message is stored' );
+opf_eq( array( 30 * MB_IN_BYTES, true ), array( OpenForms\Uploads::largest( array( 'type' => 'file', 'max_size' => 30 ) ), OpenForms\Services\Phone::allowed( "+39000$run" ) ), 'the usual limits hold' );
+$local = OpenForms\Submission::filtered( 'openforms_allow_private_hosts', false, 'localhost', 'http://localhost/' );
+opf_eq( false, $local, 'private addresses stay closed' );
+foreach ( $hooks as $name ) {
+	remove_filter( "openforms_$name", $throw );
+}
+opf_eq( array(), array_diff( array( 'openforms_template', 'openforms_country', 'openforms_field_options', 'openforms_free_mail_domains', 'openforms_max_upload_bytes', 'openforms_texts_per_number' ), array_keys( $fired ) ), 'the listeners were really asked' );
 opf_done();

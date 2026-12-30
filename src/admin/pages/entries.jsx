@@ -1,4 +1,4 @@
-import { h, Fragment, useState, useEffect, __, _n, sprintf } from '../wp';
+import { h, Fragment, useState, useEffect, useRef, __, _n, sprintf } from '../wp';
 import { useColumns, answerColumns, ChooseColumns } from './entry-columns';
 import { boot, get, post, screen } from '../api';
 import { useLoad, errorText } from '../hooks';
@@ -22,6 +22,8 @@ export function exportUrl( format, query ) {
 
 export function Entries() {
 	const [ filters, setFilters ] = useState( readFilters );
+	// The search waits a little before it is applied: it must meet the filters of that moment.
+	const latest = useRef( filters );
 	const [ search, setSearch ] = useState( filters.s );
 	const [ picked, setPicked ] = useState( [] );
 	const [ confirm, setConfirm ] = useState( null );
@@ -51,7 +53,8 @@ export function Entries() {
 	}, [ state.data ] );
 
 	const update = ( patch ) => {
-		const next = { ...filters, paged: '', ...patch };
+		const next = { ...latest.current, paged: '', ...patch };
+		latest.current = next;
 		setFilters( next );
 		setPicked( [] );
 		setChosen( '' );
@@ -113,7 +116,18 @@ export function Entries() {
 		...( status === 'trash' ? [ { value: 'restore', label: __( 'Put back', 'openforms' ) }, { value: 'delete', label: __( 'Delete for good', 'openforms' ) } ] : [] ),
 		...( ! quarantine && status !== 'spam' && status !== 'trash' ? [ { value: 'read', label: __( 'Mark as read', 'openforms' ) }, { value: 'unread', label: __( 'Mark as unread', 'openforms' ) }, { value: 'archive', label: __( 'Archive', 'openforms' ) }, { value: 'reject', label: __( 'Spam', 'openforms' ) } ] : [] ),
 		...( status !== 'trash' ? [ { value: 'trash', label: __( 'Move to the bin', 'openforms' ) } ] : [] ),
+		...( boot().modules?.after?.pdf ? [ { value: 'pdf', label: __( 'Download the PDFs (ZIP)', 'openforms' ) } ] : [] ),
 	];
+	// The server answers with a file: a form of its own, so that the page stays.
+	const download = ( ids ) => {
+		const { nonce, post: action } = boot().modules.after.pdf;
+		const form = document.createElement( 'form' );
+		Object.assign( form, { method: 'post', action } );
+		Object.entries( { action: 'opf_pdf_zip', _wpnonce: nonce, ids: ids.join( ',' ) } ).forEach( ( [ name, value ] ) => form.append( Object.assign( document.createElement( 'input' ), { type: 'hidden', name, value } ) ) );
+		document.body.append( form );
+		form.submit();
+		form.remove();
+	};
 
 	const remember = ( items ) => window.sessionStorage.setItem( 'openforms-list', JSON.stringify( { ids: items.map( ( i ) => Number( i.id ) ), back: window.location.href } ) );
 
@@ -167,7 +181,7 @@ export function Entries() {
 						if ( ! ( filters.status || filters.from || filters.to || filters.s ) && ! quarantine && waitingCount > 0 ) {
 							return (
 								<Section>
-									<Empty icon="shield" title={ sprintf( _n( '%d message waits in quarantine', '%d messages wait in quarantine', waitingCount, 'openforms' ), waitingCount ) } action={ <Button kind="primary" onClick={ () => update( { view: 'quarantine', status: '' } ) }>{ __( 'Open the quarantine', 'openforms' ) }</Button> }>
+									<Empty icon="shield" title={ sprintf( _n( '%d entry waits in quarantine', '%d entries wait in quarantine', waitingCount, 'openforms' ), waitingCount ) } action={ <Button kind="primary" onClick={ () => update( { view: 'quarantine', status: '' } ) }>{ __( 'Open the quarantine', 'openforms' ) }</Button> }>
 										{ __( 'It looked like spam. Check it: nothing is thrown away.', 'openforms' ) }
 									</Empty>
 								</Section>
@@ -215,6 +229,8 @@ export function Entries() {
 										if ( chosen === 'delete' || chosen === 'trash' ) {
 											setError( '' );
 											setConfirm( chosen );
+										} else if ( chosen === 'pdf' ) {
+											download( selected );
 										} else {
 											run( selected, chosen );
 										}

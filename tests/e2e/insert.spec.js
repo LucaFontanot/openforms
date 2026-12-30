@@ -1,6 +1,7 @@
 // "Add to an existing page": the block editor opened from the panel gets the form block, unsaved.
 const { test, expect: patient } = require( '@playwright/test' );
 const { php, make, unmake, install, uninstall, editorPreferences } = require( './site' );
+const { signIn } = require( './admin-helpers' );
 
 const FIXTURES = `
 $forms['form'] = $make( array( 'title' => 'E2E insert', 'fields' => array( $f( 'text', 'who', 'Your name' ) ) ) );
@@ -62,11 +63,7 @@ test.afterAll( () => {
 
 // Logs in, asks the panel's route for the address, and opens it.
 async function openFromPanel( page, post, extra = '' ) {
-	await page.goto( '/wp-login.php' );
-	await page.getByLabel( 'Username or Email Address' ).fill( 'admin' );
-	await page.locator( '#user_pass' ).fill( 'admin' );
-	await page.getByRole( 'button', { name: 'Log In' } ).click();
-	await page.waitForURL( '**/wp-admin/**' );
+	await signIn( page, 'admin', 'admin' );
 	const nonce = await ( await page.request.get( '/wp-admin/admin-ajax.php?action=rest-nonce' ) ).text();
 	const place = await ( await page.request.get( `/?rest_route=/openforms/v1/admin/forms/${ site.forms.form }/place&post=${ post }`, { headers: { 'X-WP-Nonce': nonce } } ) ).json();
 	const errors = [];

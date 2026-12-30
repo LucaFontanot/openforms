@@ -31,7 +31,7 @@ class Abilities_Copy {
 		};
 		foreach ( $doc['notifications'] as $i => $item ) {
 			$all = array_merge( $item['to'], $item['cc'], $item['bcc'], array_column( $item['routes'], 'to' ) );
-			if ( array_diff( $all, array( Abilities_Guard::OWN_ADDRESS, '' ) ) || $item['routes'] || $item['when'] || ! $item['enabled'] ) {
+			if ( array_diff( $all, array( Abilities_Guard::OWN_ADDRESS, '' ) ) || $item['routes'] || $item['when'] || ! $item['enabled'] || $item['confirmed'] || 'sent' !== $item['event'] || '' !== $item['from_email'] || 'now' !== $item['delay']['mode'] || array_filter( $item['attach'] ) ) {
 				$removed[] = 'notifications';
 				$item      = array_merge(
 					$item,
@@ -42,7 +42,8 @@ class Abilities_Copy {
 						'routes'  => array(),
 						'when'    => null,
 						'enabled' => true,
-					)
+					),
+					array_intersect_key( Mail_Design::options( array() ), array_flip( array( 'confirmed', 'event', 'from_email', 'from_name', 'delay', 'attach' ) ) )
 				);
 				$item['to'] = $item['to'] ? $item['to'] : array( Abilities_Guard::OWN_ADDRESS );
 			}
@@ -58,11 +59,25 @@ class Abilities_Copy {
 			$removed[]            = 'confirmations';
 			$doc['confirmations'] = array_values( array_diff_key( $doc['confirmations'], $redirects ) );
 		}
+		// Of the messages only the words: buttons lead elsewhere, a summary shows answers.
+		$plain = array_diff_key( Cleaner::confirmations( array( array( 'message' => '' ) ) )[0], array_flip( Abilities_Guard::CONFIRMATION_WORDS ) );
+		foreach ( $doc['confirmations'] as $i => $item ) {
+			if ( Abilities_Guard::differs( array_intersect_key( $item, $plain ), $plain ) ) {
+				$removed[]                  = 'confirmations';
+				$doc['confirmations'][ $i ] = array_merge( $item, $plain );
+			}
+		}
+		// What is not known to be words or looks starts again, also settings that do not exist yet.
 		$fresh = Schema::sanitize( array() )['settings'];
-		foreach ( array( 'copy', 'spam', 'limit', 'privacy' ) as $name ) {
-			if ( $doc['settings'][ $name ] !== $fresh[ $name ] ) {
-				$removed[]               = "settings.$name";
-				$doc['settings'][ $name ] = $fresh[ $name ];
+		foreach ( array_diff( array_keys( $doc['settings'] ), Abilities_Guard::OPEN_SETTINGS ) as $name ) {
+			$new = Abilities_Guard::at( $fresh, $name );
+			if ( Abilities_Guard::differs( $doc['settings'][ $name ], $new ) ) {
+				$removed[] = "settings.$name";
+				if ( null === $new ) {
+					unset( $doc['settings'][ $name ] );
+				} else {
+					$doc['settings'][ $name ] = $new;
+				}
 			}
 		}
 		if ( ! empty( $doc['integrations'] ) ) {

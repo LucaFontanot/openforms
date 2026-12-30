@@ -19,7 +19,7 @@ class Submission_Page {
 
 	/** Handle a form posted by the browser itself. */
 	public static function handle_post() {
-		// phpcs:disable WordPress.Security.NonceVerification -- pages are cached, so there is no nonce; nothing is done in the sender's name.
+		// phpcs:disable WordPress.Security.NonceVerification -- pages are cached, so there is no nonce; a post from another site has no user.
 		if ( isset( $_GET['opf_done'] ) ) {
 			nocache_headers();
 		}
@@ -39,10 +39,27 @@ class Submission_Page {
 		}
 		$post    = wp_unslash( $_POST );
 		$form_id = absint( $post['opf_form'] );
+		if ( ! isset( $post['opf_code'] ) || Renderer::code() !== $post['opf_code'] ) {
+			// The page was made before an update: the first copy of the form answers for the one sent,
+			// or the visitor would see neither the errors nor the thanks.
+			$post['opf_instance']  = 'opf-' . $form_id;
+			$_POST['opf_instance'] = $post['opf_instance'];
+		}
+		// Another site can post here with the cookies of a member. Nothing of it happens in their name,
+		// neither here nor in what other plugins do with the message.
+		$user = After\Origin::own() ? 0 : get_current_user_id();
+		if ( $user ) {
+			wp_set_current_user( 0 );
+		}
+		$post = Uploads::receive( $form_id, $post, $_FILES );
 		// phpcs:enable
 		nocache_headers();
 		$result = Submission::process( $form_id, $post, Submission::meta( false, $post ) );
 		if ( 'ok' !== $result['status'] ) {
+			if ( $user ) {
+				// Nothing was stored: the page is shown to who is really there.
+				wp_set_current_user( $user );
+			}
 			self::$results[ $form_id ] = $result;
 			return;
 		}

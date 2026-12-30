@@ -289,6 +289,38 @@ function opf_written_names( $root ) {
 }
 
 // Deactivation and uninstall, on copies of the tables they write to: the site is not touched.
+// The files are invented too, in a folder of their own.
+$folder = trailingslashit( get_temp_dir() ) . 'opf-uninstall-' . wp_generate_password( 8, false );
+$moved  = static function ( $dirs ) use ( $folder ) {
+	$dirs['basedir'] = $folder;
+	return $dirs;
+};
+add_filter( 'upload_dir', $moved );
+$vault = str_repeat( 'a1', 16 );
+$files = array(
+	"openforms/files/$vault/$vault.dat",
+	'openforms/fonts/lora.css',
+	'openforms/fonts/lora.woff2',
+	"openforms-private-$vault/$vault.bin",
+	"openforms-private-$vault/fonts/one.ttf",
+);
+$made  = static function () use ( $folder, $files ) {
+	foreach ( $files as $file ) {
+		wp_mkdir_p( dirname( "$folder/$file" ) );
+		file_put_contents( "$folder/$file", 'x' ); // phpcs:ignore
+	}
+	file_put_contents( "$folder/photo.jpg", 'x' ); // phpcs:ignore
+};
+$there = static function () use ( $folder, $files ) {
+	return array_values(
+		array_filter(
+			$files,
+			static function ( $file ) use ( $folder ) {
+				return file_exists( "$folder/$file" );
+			}
+		)
+	);
+};
 global $wpdb;
 $real = array( $wpdb->prefix, $wpdb->options, $wpdb->usermeta );
 $temp = 'opfun' . wp_rand( 100, 999 ) . '_';
@@ -372,18 +404,33 @@ $seed = static function () use ( $found ) {
 	}
 };
 $seed();
-update_option( 'opf_integration_crm', array( 'key' => 'secret' ), false );
+$made();
+$secrets = array( 'opf_integration_crm', 'opf_integration_@crm', 'opf_integration_@captcha', 'opf_mail_server', 'opf_secret', 'opf_words_key', 'opf_vault', '_transient_opf_google_x' );
+foreach ( $secrets as $name ) {
+	update_option( $name, 'opf_vault' === $name ? $vault : array( 'key' => 'secret' ), false );
+}
 update_option( 'opf_job_retry', array( 'a run' ), false );
 update_option( 'opf_form_log_7', array( 'a line' ), false );
 update_option( 'opf_settings', array( 'delete_data' => false ) );
 OpenForms\Install::uninstall();
 // What stays with the data, so that installing again goes on where it was.
 // Waiting runs of integrations and the history of forms stay too; their settings (API keys) never.
-opf_eq( array( 'opf_db_version', 'opf_digest_last', 'opf_mail_retry', 'opf_settings' ), array_values( preg_grep( '/^opf_(job_retry$|form_log_)/', $stored(), PREG_GREP_INVERT ) ), 'what stays without delete_data' );
+opf_eq( array( 'opf_db_version', 'opf_digest_last', 'opf_fonts', 'opf_mail_retry', 'opf_saved_designs', 'opf_settings' ), array_values( preg_grep( '/^opf_(job_retry$|form_log_)/', $stored(), PREG_GREP_INVERT ) ), 'what stays without delete_data' );
+opf_eq( array(), array_values( array_intersect( $secrets, $stored() ) ), 'keys, tokens and passwords never stay' );
+opf_eq( $files, $there(), 'files are data and stay' );
+$find = new ReflectionMethod( 'OpenForms\\Install', 'find_vault' );
+$find->setAccessible( true );
+$find->invoke( null );
+opf_eq( $vault, get_option( 'opf_vault' ), 'installing again finds the folder of private files' );
 $seed();
 update_option( 'opf_settings', array( 'delete_data' => true ) );
 OpenForms\Install::uninstall();
 opf_eq( array(), $stored(), 'every written name is gone with delete_data' );
+opf_eq( array(), $there(), 'and every file' );
+opf_ok( file_exists( "$folder/photo.jpg" ) && ! is_dir( "$folder/openforms" ) && ! is_dir( "$folder/openforms-private-$vault" ), 'and nothing else' );
+unlink( "$folder/photo.jpg" ); // phpcs:ignore
+rmdir( $folder ); // phpcs:ignore
+remove_filter( 'upload_dir', $moved );
 
 list( $wpdb->prefix, $wpdb->options, $wpdb->usermeta ) = $real;
 $wpdb->query( "DROP TABLE {$temp}options, {$temp}usermeta" );

@@ -13,6 +13,8 @@
 	--opf-error: color-mix(in srgb, #d5281b 50%, currentColor);
 	--opf-soft: color-mix(in srgb, currentColor 7%, transparent);
 	--opf-accent: var(--wp--preset--color--accent, currentColor);
+	/* 1 in design.css: tells the script which of the two is in the page. */
+	--opf-dressed: 0;
 	box-sizing: border-box;
 	container: opf / inline-size;
 	inline-size: 100%;
@@ -60,9 +62,13 @@
 :where(.opf-w-third) { grid-column: span 4; }
 :where(.opf-w-two-thirds) { grid-column: span 8; }
 :where(.opf-w-quarter) { grid-column: span 3; }
+:where(.opf-w-three-quarters) { grid-column: span 9; }
+:where(.opf-w-sixth) { grid-column: span 2; }
+:where(.opf-w-five-sixths) { grid-column: span 10; }
 
 @container opf (max-width: 40rem) {
-	:where(.opf-w-quarter) { grid-column: span 6; }
+	:where(.opf-w-quarter, .opf-w-sixth) { grid-column: span 6; }
+	:where(.opf-w-three-quarters, .opf-w-five-sixths) { grid-column: 1 / -1; }
 }
 
 @container opf (max-width: 30rem) {
@@ -111,6 +117,20 @@
 :where(.opf-error)::before {
 	content: "\26A0\FE0E";
 	margin-inline-end: 0.4em;
+}
+
+/* Icons are drawn by the plugin: a theme's rules for pictures do not reach them. */
+.opf .opf-icon {
+	inline-size: var(--opf-icon_size, 1.25em);
+	block-size: var(--opf-icon_size, 1.25em);
+	max-inline-size: none;
+	flex: none;
+	fill: none;
+}
+
+/* Arrows point along the reading direction. */
+[dir="rtl"] .opf .opf-icon-flip {
+	scale: -1 1;
 }
 
 /* Said only where the browser dropped the form element: see the renderer. */
@@ -166,6 +186,11 @@
 :where(.opf input:focus-visible, .opf select:focus-visible, .opf textarea:focus-visible, .opf .opf-rich:focus-visible, .opf button:focus-visible, .opf a:focus-visible, .opf [tabindex]:focus-visible) {
 	outline: 2px solid var(--opf-accent);
 	outline-offset: 2px;
+}
+
+/* The script takes the reader here; there is nothing to press, so no ring. */
+.opf :is(.opf-confirmation, .opf-summary-errors)[tabindex="-1"]:focus {
+	outline: none !important;
 }
 
 :where(.opf [aria-invalid="true"]) {
@@ -287,6 +312,15 @@
 .opf .opf-l-inside > textarea {
 	padding-block: 1.55em 0.35em;
 	min-block-size: 3.4em;
+}
+
+/* The parts of a date bring room of their own, and a date would stand taller than its neighbours. */
+.opf .opf-field input::-webkit-datetime-edit,
+.opf .opf-field input::-webkit-datetime-edit-fields-wrapper {
+	padding-block: 0;
+}
+.opf-inbox {
+	display: block;
 }
 
 /* Sections and pages. */
@@ -509,6 +543,7 @@
 	--opf-border-width: 2px;
 	--opf-border: currentColor;
 	--opf-label-weight: 700;
+	--opf-focus_ring_width: 4px;
 }
 
 .opf:is(.opf-p-clean, .opf-p-soft, .opf-p-contrast) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="submit"], [type="button"]), select, textarea, .opf-rich) {
@@ -540,34 +575,13 @@
 	border-color: var(--opf-error);
 }
 
-/* What the owner sets. One rule per key, using the variable of that name. */
-
-.opf.opf-d-text { color: var(--opf-text); }
-
-.opf.opf-d-background {
-	background-color: var(--opf-background);
-	padding: clamp(1rem, 4cqi, 2rem);
-	border-radius: var(--opf-radius);
-}
-
-.opf.opf-d-field_background :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) { background-color: var(--opf-field_background); }
-.opf.opf-d-border :is(input, select, textarea, .opf-rich) { border-color: var(--opf-border); }
-.opf.opf-d-border_width :is(input, select, textarea, .opf-rich) { border-width: var(--opf-border_width); border-style: solid; }
-.opf.opf-d-radius :is(input:not([type="radio"]), select, textarea, .opf-rich, button) { border-radius: var(--opf-radius); }
-.opf.opf-d-accent :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--opf-accent); }
-.opf.opf-d-accent :is(input, select, textarea, button, a):focus-visible { outline-color: var(--opf-accent); }
-.opf.opf-d-gap :is(.opf-form, .opf-fields) { gap: var(--opf-gap); }
-.opf.opf-d-field_padding :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { padding: var(--opf-field_padding); }
-.opf.opf-d-font { font-family: var(--opf-font); }
-.opf.opf-d-font_size { font-size: var(--opf-font_size); }
-.opf.opf-d-label_weight .opf-label { font-weight: var(--opf-label_weight); }
-.opf.opf-d-button_background .opf-actions :is(.opf-submit, .opf-next, .opf-send-copy) { background: var(--opf-button_background); border-color: var(--opf-button_background); }
-.opf.opf-d-button_text .opf-actions :is(.opf-submit, .opf-next, .opf-send-copy) { color: var(--opf-button_text); }
-.opf.opf-d-button_radius .opf-actions button { border-radius: var(--opf-button_radius); }
-.opf.opf-d-button_width .opf-actions button { inline-size: var(--opf-button_width); flex-basis: var(--opf-button_width); }
+/* What the owner sets: src/public/design/, a file of its own for the forms that need it. */
 
 .opf.opf-scheme-light {
 	color-scheme: light;
+}
+
+.opf.opf-scheme-light:where(:not(.opf-full)) {
 	color: var(--opf-text, #1d1f1e);
 	background-color: var(--opf-background, #fff);
 	padding: clamp(1rem, 4cqi, 2rem);
@@ -576,17 +590,20 @@
 
 .opf.opf-scheme-dark {
 	color-scheme: dark;
+}
+
+.opf.opf-scheme-dark:where(:not(.opf-full)) {
 	color: var(--opf-text, #f1f3f2);
 	background-color: var(--opf-background, #16191a);
 	padding: clamp(1rem, 4cqi, 2rem);
 	border-radius: var(--opf-radius);
 }
 
-.opf:is(.opf-scheme-light, .opf-scheme-dark) :is(input, select, textarea, .opf-label, legend, a) {
+.opf:is(.opf-scheme-light, .opf-scheme-dark):where(:not(.opf-full)) :is(input, select, textarea, .opf-label, legend, a) {
 	color: inherit;
 }
 
-.opf:is(.opf-scheme-light, .opf-scheme-dark) :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) {
+.opf:is(.opf-scheme-light, .opf-scheme-dark):where(:not(.opf-full)) :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) {
 	background-color: var(--opf-field_background, transparent);
 	border: var(--opf-border-width) solid var(--opf-border);
 }
@@ -653,7 +670,7 @@
 }
 
 /* A dark button would vanish on the dark background. Colours chosen by the owner still win. */
-.opf.opf-scheme-dark:not(.opf-d-button_background) .opf-actions button:is(.opf-submit, .opf-next, .opf-send-copy) {
+.opf.opf-scheme-dark:not(.opf-d-button_background, .opf-full) .opf-actions button:is(.opf-submit, .opf-next, .opf-send-copy) {
 	background: #f1f3f2;
 	border-color: #f1f3f2;
 	color: #16191a;
@@ -814,4 +831,92 @@
 /* Links in the form's own texts look like links, also where a page builder strips them. */
 .opf :is(.opf-consent, .opf-help, .opf-field, .opf-confirmation) a:not(.wp-element-button) {
 	text-decoration: underline;
+}
+/* Names of the parts. */
+
+.opf .opf-sub-below > .opf-part,
+.opf .opf-part.opf-sub-below {
+	display: flex;
+	flex-direction: column;
+}
+
+.opf .opf-sub-below > .opf-part > label,
+.opf .opf-part.opf-sub-below > label {
+	order: 2;
+	margin: 0.25em 0 0;
+	opacity: 0.85;
+}
+
+.opf .opf-part > .opf-error {
+	order: 3;
+}
+
+/* A message under one box does not push down the box beside it. */
+.opf .opf-parts:has(> .opf-part > .opf-error) {
+	align-items: start;
+}
+
+.opf .opf-parts.opf-parts-stack {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.opf .opf-part-mark {
+	color: var(--opf-required_color, var(--opf-error));
+}
+
+/* Without a title above, the names of the parts are the labels, and look like them. */
+.opf .opf-no-label .opf-parts:not(.opf-phone) > .opf-part > label:not(.opf-sr) {
+	color: var(--opf-label_color, inherit);
+	font-family: var(--opf-label_font, inherit);
+	font-size: var(--opf-label_size, 1em);
+	font-weight: var(--opf-label_weight, var(--opf-label-weight, 600));
+	letter-spacing: var(--opf-label_spacing, normal);
+	text-transform: var(--opf-label_case, none);
+}
+
+/* Did you mean? */
+
+.opf .opf-suggest:not(:empty) {
+	display: block;
+	margin-block-start: 0.35em;
+	font-size: 0.875em;
+}
+
+.opf.opf.opf .opf-field .opf-suggest button {
+	min-block-size: 1.7em;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	font-weight: 700;
+	letter-spacing: normal;
+	text-decoration: underline;
+	text-transform: none;
+	cursor: pointer;
+}
+
+/* Text areas that grow with the text. */
+.opf .opf-field textarea.opf-grow {
+	overflow: hidden;
+	resize: none;
+}
+
+.opf .opf-field.opf-l-inside > .opf-label {
+	z-index: 2;
+}
+
+.opf .opf-parts.opf-range {
+	display: grid;
+}
+
+/* The box of "Other" is there when "Other" is chosen. */
+.opf .opf-field:has([value="__other__"]):not(:has([value="__other__"]:checked)) input[name$="[other]"] {
+	display: none;
+}
+
+.opf .opf-field :is(select, .opf-combo, .opf-ico) + input[name$="[other]"] {
+	margin-block-start: 0.5em;
 }

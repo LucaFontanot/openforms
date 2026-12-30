@@ -57,11 +57,12 @@ class Forms {
 	 * Stores a new draft.
 	 *
 	 * @param array $doc Document.
+	 * @param array $from Stored document this one is a copy of: its CSS may stay.
 	 * @return int Id, 0 on failure.
 	 */
-	public static function create( array $doc ) {
+	public static function create( array $doc, array $from = array() ) {
 		global $wpdb;
-		$doc  = Schema::sanitize( $doc );
+		$doc  = Custom_Css::keep( Schema::sanitize( $doc ), $from );
 		$json = wp_json_encode( $doc );
 		if ( false === $json ) {
 			return 0;
@@ -111,6 +112,7 @@ class Forms {
 			static function ( $stored ) use ( $id, $given, $republish, &$doc, &$version ) {
 				$live = $republish && self::is_live( $id, $stored );
 				$doc  = Schema::restamp( $doc, self::decode( $stored ), $given );
+				$doc  = Custom_Css::keep( $doc, self::decode( $stored ) );
 				$json = wp_json_encode( $doc );
 				$ok   = self::update(
 					$id,
@@ -260,7 +262,7 @@ class Forms {
 		$doc = $form['doc'];
 		/* translators: %s: form title. */
 		$doc['title'] = sprintf( __( '%s (copy)', 'openforms' ), $doc['title'] );
-		return self::create( $doc );
+		return self::create( $doc, $form['doc'] );
 	}
 
 	/**
@@ -392,10 +394,10 @@ class Forms {
 	/**
 	 * Ready forms, translated.
 	 *
-	 * @return array Id => name, description, doc.
+	 * @return array Id => name, description, category, words, doc.
 	 */
 	public static function templates() {
-		return require __DIR__ . '/data/templates.php';
+		return Ready_Forms::all();
 	}
 
 	/**

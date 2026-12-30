@@ -1,6 +1,6 @@
 <?php
 /**
- * Runs the integrations of other plugins, as surely as mail.
+ * Runs the integrations, as surely as mail.
  *
  * @package OpenForms
  */
@@ -8,6 +8,13 @@
 namespace OpenForms;
 
 use OpenForms\Api\Integration;
+use OpenForms\Services\Connection;
+use OpenForms\Services\Feeds;
+use OpenForms\Services\Library;
+use OpenForms\Services\Places;
+use OpenForms\Services\Rest_Services;
+use OpenForms\Services\Runner;
+use OpenForms\Services\Service;
 use OpenForms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
@@ -22,7 +29,7 @@ defined( 'ABSPATH' ) || exit;
 class Integrations {
 
 	/** Runs the table did not accept. */
-	const SPILL = 'opf_job_retry';
+	const SPILL = Integration_Spill::OPTION;
 
 	/** Prefix of the site settings of one integration. */
 	const OPTION = 'opf_integration_';
@@ -33,7 +40,7 @@ class Integrations {
 	const INLINE_LIMIT  = 5;
 	const INLINE_BUDGET = 10;
 
-	/** @var Integration[]|null */
+	/** @var Integration[]|null Of other plugins. */
 	private static $types = null;
 
 	private static $pending = false;
@@ -83,16 +90,16 @@ class Integrations {
 		}
 	}
 
-	/** @return Integration[] By id. */
+	/** @return Integration[] By id: those of other plugins first, which may take the name of a service. */
 	public static function all() {
 		self::load();
-		return self::$types;
+		return self::$types + Library::all();
 	}
 
 	/** @return Integration|null */
 	public static function get( $id ) {
 		self::load();
-		return is_string( $id ) && isset( self::$types[ $id ] ) ? self::$types[ $id ] : null;
+		return is_string( $id ) && isset( self::$types[ $id ] ) ? self::$types[ $id ] : Library::get( $id );
 	}
 
 	/** Call a method of another plugin; its fault is not ours. */
@@ -114,7 +121,7 @@ class Integrations {
 			'settings'      => Integration_Settings::schema( $integration, 'settings' ),
 			'site_settings' => Integration_Settings::schema( $integration, 'site_settings' ),
 			'configured'    => (bool) self::ask( $integration, 'configured', false ),
-		);
+		) + ( $integration instanceof Connection ? Rest_Services::summary( $integration ) : array() );
 	}
 
 	/** Cleans the "integrations" key of a form document: id => { enabled, settings }. */
@@ -127,7 +134,15 @@ class Integrations {
 			$item        = (array) $item;
 			$settings    = isset( $item['settings'] ) ? (array) $item['settings'] : array();
 			$integration = self::get( $id );
-			$out[ $id ]  = array(
+			if ( $integration instanceof Service || ( ! $integration && ! empty( $item['feeds'] ) ) ) {
+				$out[ $id ] = array(
+					'enabled'  => ! isset( $item['enabled'] ) || rest_sanitize_boolean( $item['enabled'] ),
+					'settings' => array(),
+					'feeds'    => Feeds::clean( isset( $item['feeds'] ) ? $item['feeds'] : array(), $integration ),
+				);
+				continue;
+			}
+			$out[ $id ] = array(
 				'enabled'  => ! empty( $item['enabled'] ) && rest_sanitize_boolean( $item['enabled'] ),
 				// A plugin that is switched off keeps what the owner wrote.
 				'settings' => $integration ? Integration_Settings::values( Integration_Settings::schema( $integration, 'settings' ), $settings ) : (array) Schema::deep( $settings ),
@@ -138,7 +153,8 @@ class Integrations {
 
 	/** Site settings with defaults, secrets included. */
 	public static function site_values( Integration $integration ) {
-		return Integration_Settings::values( Integration_Settings::schema( $integration, 'site_settings' ), (array) get_option( self::OPTION . $integration->id(), array() ) );
+		$schema = Integration_Settings::schema( $integration, 'site_settings' );
+		return Integration_Settings::values( $schema, Integration_Settings::opened( $schema, (array) get_option( self::OPTION . $integration->id(), array() ) ) );
 	}
 
 	/** Change some site settings. */
@@ -149,100 +165,56 @@ class Integrations {
 			/* translators: %s: names of settings. */
 			return new \WP_Error( 'opf_unknown_key', sprintf( __( 'These settings do not exist: %s.', 'openforms' ), implode( ', ', $unknown ) ), array( 'status' => 400 ) );
 		}
-		foreach ( $partial as $value ) {
+		$lists = array_column( wp_list_filter( $schema, array( 'type' => 'channels' ) ), 'key' );
+		foreach ( $partial as $key => $value ) {
 			// An array would be cleaned to an empty text and wipe what is stored.
-			if ( null !== $value && ! is_scalar( $value ) ) {
+			if ( null !== $value && ! is_scalar( $value ) && ! in_array( $key, $lists, true ) ) {
 				return new \WP_Error( 'opf_invalid', __( 'A setting is a text, a number or a yes or no.', 'openforms' ), array( 'status' => 400 ) );
 			}
 		}
-		update_option( self::OPTION . $integration->id(), Integration_Settings::values( $schema, array_merge( self::site_values( $integration ), $partial ) ), false );
+		$before = self::site_values( $integration );
+		$after  = Integration_Settings::values( $schema, array_merge( $before, Integration_Settings::kept( $schema, $partial, $before ) ) );
+		$moved  = $integration instanceof Connection ? Places::moved( $integration, $schema, $partial, $before, $after ) : false;
+		if ( is_wp_error( $moved ) ) {
+			return $moved;
+		}
+		update_option( self::OPTION . $integration->id(), Integration_Settings::sealed( $schema, $after ), false );
+		if ( $integration instanceof Connection && $after !== $before ) {
+			// Another key may lead to another account.
+			$integration->remember(
+				array(
+					'account' => null,
+					'error'   => null,
+					'tested'  => null,
+					'changed' => microtime( true ),
+				) + ( $moved ? array_fill_keys( array( 'access', 'refresh', 'until' ), null ) : array() )
+			);
+		}
 		return true;
 	}
 
 	/** Write down the runs of an accepted entry. */
 	public static function queue( array $entry, array $doc ) {
-		$wanted = isset( $doc['integrations'] ) ? (array) $doc['integrations'] : array();
-		$any    = false;
+		$any = false;
 		// A check of another plugin threw: nothing leaves the site until a person says so.
 		$unchecked = ! empty( $entry['meta']['openforms']['unchecked'] );
-		foreach ( $wanted as $id => $item ) {
-			if ( empty( $item['enabled'] ) ) {
-				continue;
-			}
-			$job = array( (int) $entry['id'], (int) $entry['form_id'], (string) $id, $unchecked );
-			if ( ! self::insert( $job ) ) {
-				self::spill( array_merge( self::spilled(), array( $job ) ) );
-			}
-			$any = true;
+		foreach ( Runner::wanted( $entry, $doc ) as list( $run, $skipped ) ) {
+			Integration_Spill::keep( array( (int) $entry['id'], (int) $entry['form_id'], $run, $unchecked, $skipped ) );
+			$any = $any || '' === $skipped;
 		}
 		if ( $any && ! $unchecked ) {
 			self::later();
 		}
 	}
 
-	/** True when the run is in the table, written now or before. */
-	private static function insert( array $job ) {
-		global $wpdb;
-		$now    = current_time( 'mysql', true );
-		$held   = ! empty( $job[3] );
-		$status = $held ? 'failed' : 'queued';
-		$why    = $held ? __( 'Not sent: a check of another plugin failed for this entry. Look at it, then use "Try again".', 'openforms' ) : '';
-		$hidden = $wpdb->suppress_errors( true );
-		// The unique key makes a second request for the same run change nothing.
-		$done = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO %i (entry_id, form_id, integration, status, attempts, last_error, next_at, created_at) VALUES (%d, %d, %s, %s, 0, %s, %s, %s)", Install::table( 'jobs' ), $job[0], $job[1], $job[2], $status, $why, $now, $now ) );
-		$wpdb->suppress_errors( $hidden );
-		return false !== $done;
-	}
-
-	private static function spilled() {
-		return array_values( array_filter( (array) get_option( 'opf_job_retry', array() ), 'is_array' ) );
-	}
-
-	private static function spill( array $jobs ) {
-		if ( $jobs ) {
-			update_option( 'opf_job_retry', array_slice( array_values( $jobs ), -1000 ), false );
-		} else {
-			delete_option( 'opf_job_retry' );
-		}
-	}
-
-	private static function retry_spilled() {
-		if ( ! self::spilled() || ! Counter::lock( 'jobspill', 0 ) ) {
-			return;
-		}
-		self::spill(
-			array_filter(
-				self::spilled(),
-				static function ( $job ) {
-					return ! self::insert( $job );
-				}
-			)
-		);
-		Counter::unlock( 'jobspill' );
-	}
-
 	/** Forget what waits for a deleted entry. */
 	public static function forget_entry( $entry_id ) {
-		self::forget( 0, (int) $entry_id );
+		Integration_Spill::forget( 0, (int) $entry_id );
 	}
 
 	/** As forget_entry(), for a whole form. */
 	public static function forget_form( $form_id ) {
-		self::forget( 1, (int) $form_id );
-	}
-
-	private static function forget( $position, $id ) {
-		$jobs = self::spilled();
-		if ( $jobs ) {
-			self::spill(
-				array_filter(
-					$jobs,
-					static function ( $job ) use ( $position, $id ) {
-						return (int) $job[ $position ] !== $id;
-					}
-				)
-			);
-		}
+		Integration_Spill::forget( 1, (int) $form_id );
 	}
 
 	/** Make the runs once the visitor has the answer. */
@@ -302,7 +274,7 @@ class Integrations {
 	public static function catch_up() {
 		global $wpdb;
 		$late = gmdate( 'Y-m-d H:i:s', time() - MINUTE_IN_SECONDS );
-		if ( self::spilled() || $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE status IN ('queued','running') AND next_at <= %s LIMIT 1", Install::table( 'jobs' ), $late ) ) ) {
+		if ( Integration_Spill::waiting() || $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE status IN ('queued','running') AND next_at <= %s LIMIT 1", Install::table( 'jobs' ), $late ) ) ) {
 			self::later();
 		}
 	}
@@ -321,7 +293,7 @@ class Integrations {
 	 */
 	public static function run( $limit = 20, $budget = 0 ) {
 		global $wpdb;
-		self::retry_spilled();
+		Integration_Spill::retry();
 		$table = Install::table( 'jobs' );
 		$now   = current_time( 'mysql', true );
 		self::unpark();
@@ -387,12 +359,12 @@ class Integrations {
 			$wpdb->delete( $table, array( 'id' => $id ) );
 			return false;
 		}
-		$integration = self::get( $job['integration'] );
+		$integration = self::get( Runner::parts( $job['integration'] )[0] );
 		if ( ! $integration || ! self::ask( $integration, 'configured', false ) ) {
 			// Its plugin is switched off or not set up: wait for it.
 			return self::postpone( $job, gmdate( 'Y-m-d H:i:s', time() + HOUR_IN_SECONDS ) );
 		}
-		if ( in_array( $entry['status'], array( 'spam', 'quarantine', 'trash' ), true ) ) {
+		if ( in_array( $entry['status'], array( 'spam', 'quarantine', 'trash' ), true ) || Mail_Optin::holds( $entry ) ) {
 			return self::postpone( $job, self::PARKED );
 		}
 		$doc  = Entries::doc( $entry );
@@ -408,7 +380,10 @@ class Integrations {
 		try {
 			$result = Languages::in(
 				empty( $doc['language'] ) ? get_locale() : $doc['language'],
-				static function () use ( $integration, $entry, $doc, $site, $form ) {
+				static function () use ( $integration, $entry, $doc, $site, $form, $job ) {
+					if ( $integration instanceof Service ) {
+						return Runner::make( $integration, $job['integration'], $entry, array( 'id' => $entry['form_id'] ) + $doc );
+					}
 					$settings = array_merge( $site, Integration_Settings::values( Integration_Settings::schema( $integration, 'settings' ), $form ) );
 					return $integration->run( Api\Entries::shape( $entry ), array( 'id' => $entry['form_id'] ) + $doc, $settings );
 				}
@@ -425,11 +400,14 @@ class Integrations {
 		if ( $thrown && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 			error_log( 'OpenForms: ' . Redactor::redact( $thrown->getMessage(), $secrets ) . ' in ' . $thrown->getFile() . ':' . $thrown->getLine() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}
-		return self::finish( $job, $integration, $result, $secrets );
+		return self::finish( $job, $integration, $result, $secrets, $doc );
 	}
 
 	/** Values that must not be written anywhere else. */
 	private static function secrets( Integration $integration, array $site ) {
+		if ( $integration instanceof Connection ) {
+			return $integration->hidden();
+		}
 		$out = array();
 		foreach ( Integration_Settings::schema( $integration, 'site_settings' ) as $item ) {
 			if ( 'secret' === $item['type'] && ! empty( $site[ $item['key'] ] ) ) {
@@ -439,7 +417,7 @@ class Integrations {
 		return $out;
 	}
 
-	private static function finish( array $job, Integration $integration, $result, array $secrets ) {
+	private static function finish( array $job, Integration $integration, $result, array $secrets, array $doc = array() ) {
 		global $wpdb;
 		$ok    = true === $result || null === $result || is_string( $result );
 		$retry = false;
@@ -452,7 +430,7 @@ class Integrations {
 		// A service may repeat the key it was given.
 		$text = Redactor::redact( wp_strip_all_tags( Redactor::redact( $text, $secrets ) ), $secrets );
 		$text = Entries::cut( trim( $text ), 500 );
-		$name = (string) self::ask( $integration, 'name', $job['integration'] );
+		$name = Runner::label( $job['integration'], $doc );
 		$wpdb->update(
 			Install::table( 'jobs' ),
 			array(
@@ -505,9 +483,8 @@ class Integrations {
 			if ( 'done' !== $run['status'] ) {
 				continue;
 			}
-			$integration = self::get( $run['integration'] );
-			$name        = $integration ? (string) self::ask( $integration, 'name', $run['integration'] ) : $run['integration'];
-			$out[]       = array(
+			$name  = Runner::label( $run['integration'] );
+			$out[] = array(
 				/* translators: %s: name of an integration. */
 				'name'  => sprintf( __( 'Sent to %s (UTC)', 'openforms' ), $name ),
 				'value' => (string) $run['done_at'],

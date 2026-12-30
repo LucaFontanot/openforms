@@ -20,7 +20,8 @@ export function Proposer( { store, state, count, onAsk } ) {
 	);
 }
 
-// rows: { path, source, group, what, text, stale, proposed, suggestion }.
+// rows: { path, source, group, what, text, stale, proposed, suggestion, standard }.
+// standard: the plugin's own words in the other language, used while text is empty.
 export function TranslateRows( { rows, lang, from, onText, onLook, onConfirm, onUse } ) {
 	const groups = [ ...new Set( rows.map( ( r ) => r.group ) ) ];
 	return groups.map( ( g ) => (
@@ -31,13 +32,14 @@ export function TranslateRows( { rows, lang, from, onText, onLook, onConfirm, on
 				const Input = long ? 'textarea' : 'input';
 				const id = 'of-tr-' + r.path.replace( /[^a-z0-9]/gi, '-' );
 				return (
-					<div key={ r.path } data-of-row={ r.path } className={ 'of-translate__row' + ( r.text ? '' : ' is-missing' ) + ( r.stale ? ' is-stale' : '' ) + ( r.error ? ' is-refused' : '' ) }>
+					<div key={ r.path } data-of-row={ r.path } className={ 'of-translate__row' + ( r.text || r.standard ? '' : ' is-missing' ) + ( r.stale ? ' is-stale' : '' ) + ( r.error ? ' is-refused' : '' ) }>
 						<div>
 							<small>{ r.what }</small>
 							<p dir={ direction( from ) } id={ id + '-s' }>{ r.source }</p>
 						</div>
 						<div>
-							<Input className="of-input" id={ id } data-of-path={ r.path } rows={ long ? 3 : undefined } dir={ direction( lang ) } lang={ lang.replace( '_', '-' ) } aria-label={ sprintf( __( 'Translation of “%1$s” (%2$s)', 'openforms' ), r.source.slice( 0, 60 ), r.what ) } aria-invalid={ r.error ? true : undefined } aria-describedby={ [ ( r.stale || r.proposed ) && id + '-n', r.error && id + '-e' ].filter( Boolean ).join( ' ' ) || undefined } placeholder={ __( 'Not translated', 'openforms' ) } value={ r.text } onChange={ ( e ) => onText( r, e.target.value ) } onFocus={ () => r.proposed && onLook( r ) } />
+							<Input className="of-input" id={ id } data-of-path={ r.path } rows={ long ? 3 : undefined } dir={ direction( lang ) } lang={ lang.replace( '_', '-' ) } aria-label={ sprintf( __( 'Translation of “%1$s” (%2$s)', 'openforms' ), r.source.slice( 0, 60 ), r.what ) } aria-invalid={ r.error ? true : undefined } aria-describedby={ [ ( r.stale || r.proposed ) && id + '-n', r.standard && id + '-d', r.error && id + '-e' ].filter( Boolean ).join( ' ' ) || undefined } placeholder={ r.standard || __( 'Not translated', 'openforms' ) } value={ r.text } onChange={ ( e ) => onText( r, e.target.value ) } onFocus={ () => r.proposed && onLook( r ) } />
+							{ r.standard && <small id={ id + '-d' }>{ r.text ? sprintf( __( 'Instead of the standard text: %s', 'openforms' ), r.standard ) : __( 'Standard text, already translated. Write here to change it.', 'openforms' ) }</small> }
 							{ ( r.stale || r.proposed ) && (
 								<div className="of-translate__state" id={ id + '-n' }>
 									{ r.proposed && <Badge tone="info">{ __( 'Proposed, not checked yet', 'openforms' ) }</Badge> }

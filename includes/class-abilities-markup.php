@@ -50,6 +50,10 @@ class Abilities_Markup {
 			}
 		}
 		unset( $doc['translation_sources'] );
+		// A formula writes "<" for "less than", and is never printed.
+		foreach ( isset( $doc['fields'] ) ? $doc['fields'] : array() as $key => $field ) {
+			unset( $doc['fields'][ $key ]['formula'] );
+		}
 		$out  = array();
 		$walk = static function ( $value, $path ) use ( &$walk, &$out ) {
 			if ( is_array( $value ) || is_object( $value ) ) {

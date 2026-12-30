@@ -1,0 +1,157 @@
+<?php
+/**
+ * Ready forms: restaurants and hotels.
+ *
+ * @package OpenForms
+ */
+
+use OpenForms\Ready_Parts as Kit;
+
+defined( 'ABSPATH' ) || exit;
+
+// phpcs:disable WordPress.Arrays.ArrayDeclarationSpacing -- one line for each field, in the order of the form.
+return array(
+	'table'          => array(
+		'name'        => __( 'Restaurant table', 'openforms' ),
+		'description' => __( 'Guests, day, time and where they like to sit.', 'openforms' ),
+		'words'       => __( 'restaurant, table, reservation, booking, dinner, lunch', 'openforms' ),
+		'preset'      => 'luxury',
+		'fields'      => array(
+			Kit::field( 'guests', 'number', __( 'Guests', 'openforms' ), array( 'required' => true, 'min' => '1', 'max' => '12', 'default' => '2', 'stepper' => true ) ),
+			Kit::field( 'day', 'date', __( 'Day', 'openforms' ), array( 'required' => true, 'width' => 'half', 'min' => 'today', 'max' => '+60 days', 'blocked_days' => array( 'd1' ), 'icon' => 'calendar' ) ),
+			Kit::field( 'time', 'time', __( 'Time', 'openforms' ), array( 'required' => true, 'width' => 'half', 'min' => '12:00', 'max' => '22:00', 'step' => 30, 'time_look' => 'menu', 'icon' => 'clock' ) ),
+			Kit::note( 'large_party', __( 'For more than eight people we will call you to talk about the menu.', 'openforms' ), 'info' ) + array( 'logic' => array( Kit::action( 'show', Kit::rule( 'guests', '8', 'gt' ) ) ) ),
+			Kit::pick( 'seat', 'radio', __( 'Where would you like to sit?', 'openforms' ), array( 'any' => __( 'Anywhere', 'openforms' ), 'inside' => __( 'Inside', 'openforms' ), 'terrace' => __( 'Terrace', 'openforms' ), 'quiet' => __( 'A quiet corner', 'openforms' ) ), array( 'display' => 'pills', 'layout' => 'row', 'default' => 'any' ) ),
+			Kit::name(),
+			Kit::email(),
+			Kit::phone( array( 'required' => true ) ),
+			Kit::field( 'food_call', 'toggle', __( 'Talk to me about allergies when you confirm', 'openforms' ) ),
+			Kit::words( 'notes', __( 'A high chair, a birthday?', 'openforms' ), array( 'rows' => 2 ) ),
+		),
+		'submit'      => __( 'Book a table', 'openforms' ),
+		'subject'     => __( 'Table for {field:guests} on {field:day} at {field:time}: {field:name}', 'openforms' ),
+		'thanks'      => __( 'Thank you. We will confirm your table for {field:day} at {field:time}.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( 'Your table on {field:day} at {field:time}', 'openforms' ),
+			'title'   => __( 'We are looking forward to seeing you', 'openforms' ),
+			'lines'   => array( __( 'you asked for a table for {field:guests} on {field:day} at {field:time}. We will confirm it soon. If your plans change, answer this e-mail.', 'openforms' ) ),
+			'theme'   => 'lobby',
+		),
+		'settings'    => array(
+			'calendar' => array( 'enabled' => true, 'source' => 'field', 'date_field' => 'day', 'time_field' => 'time', 'minutes' => 120, 'title' => __( 'To be confirmed: table at {site:name}', 'openforms' ) ),
+		),
+	),
+	'takeaway'       => array(
+		'name'        => __( 'Food to take away', 'openforms' ),
+		'description' => __( 'Dishes with quantities, delivery or pickup, and the bill.', 'openforms' ),
+		'words'       => __( 'takeaway, delivery, pizza, food order, menu, dishes', 'openforms' ),
+		'preset'      => 'retro',
+		'fields'      => array(
+			Kit::title( 'pizza_title', __( 'Pizza', 'openforms' ) ),
+			Kit::field( 'margherita', 'product', __( 'Margherita', 'openforms' ), array( 'price' => '7.00', 'currency' => 'EUR', 'max' => '20', 'help' => __( 'Tomato, mozzarella, basil', 'openforms' ) ) + Kit::ONE_OF ),
+			Kit::field( 'vegetables', 'product', __( 'Garden vegetables', 'openforms' ), array( 'price' => '9.50', 'currency' => 'EUR', 'max' => '20', 'help' => __( 'Courgette, aubergine, peppers', 'openforms' ) ) + Kit::ONE_OF ),
+			Kit::title( 'sides_title', __( 'Sides and drinks', 'openforms' ) ),
+			Kit::field( 'salad', 'product', __( 'Mixed salad', 'openforms' ), array( 'price' => '4.50', 'currency' => 'EUR', 'max' => '20' ) + Kit::ONE_OF ),
+			Kit::field( 'lemonade', 'product', __( 'Homemade lemonade', 'openforms' ), array( 'price' => '3.00', 'currency' => 'EUR', 'max' => '20' ) + Kit::ONE_OF ),
+			Kit::pick( 'way', 'radio', __( 'How do you want it?', 'openforms' ), array( 'pickup' => Kit::choice( __( 'I collect it', 'openforms' ), 'store', '0' ), 'home' => Kit::choice( __( 'Bring it to me, 2.50 euros', 'openforms' ), 'bike', '2.5' ) ), array( 'required' => true, 'display' => 'cards', 'layout' => '2', 'check_mark' => 'corner', 'default' => 'pickup' ) ),
+			Kit::field( 'address', 'address', __( 'Where do we bring it?', 'openforms' ), array( 'required' => true, 'country_mode' => 'none', 'ask_state' => 'optional', 'logic' => Kit::show( 'way', 'home' ) ) ),
+			Kit::field( 'time', 'time', __( 'At what time?', 'openforms' ), array( 'required' => true, 'min' => '18:00', 'max' => '22:00', 'step' => 15, 'time_look' => 'menu', 'icon' => 'clock' ) ),
+			Kit::field( 'total', 'calculation', __( 'Total', 'openforms' ), array( 'formula' => '{margherita} + {vegetables} + {salad} + {lemonade} + {way}', 'format' => 'currency', 'currency' => 'EUR', 'total' => true, 'total_look' => 'bar' ) ),
+			Kit::name(),
+			Kit::email(),
+			Kit::phone( array( 'required' => true ) ),
+			Kit::field( 'notes', 'text', __( 'Notes for the kitchen', 'openforms' ) ),
+		),
+		'submit'      => __( 'Order now', 'openforms' ),
+		'subject'     => __( 'Order for {field:time}: {field:name}, {field:total}', 'openforms' ),
+		'thanks'      => __( 'Thank you! Your order will be ready at {field:time}. You pay when you get it.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( 'Your order for {field:time}', 'openforms' ),
+			'title'   => __( 'We are on it', 'openforms' ),
+			'lines'   => array( __( 'your order will be ready at {field:time}. You pay when you get it.', 'openforms' ) ),
+			'answers' => array( 'margherita', 'vegetables', 'salad', 'lemonade', 'way', 'total' ),
+			'theme'   => 'ticket',
+		),
+	),
+	'catering'       => array(
+		'name'        => __( 'Catering', 'openforms' ),
+		'description' => __( 'Occasion, number of guests, kind of menu and an estimate.', 'openforms' ),
+		'words'       => __( 'catering, buffet, party, wedding, company, food, menu', 'openforms' ),
+		'preset'      => 'nature',
+		'fields'      => array(
+			Kit::pick( 'occasion', 'select', __( 'Occasion', 'openforms' ), array( 'private' => __( 'Private party', 'openforms' ), 'wedding' => __( 'Wedding', 'openforms' ), 'company' => __( 'Company event', 'openforms' ), 'other' => __( 'Something else', 'openforms' ) ), array( 'required' => true, 'width' => 'half', 'icon' => 'party-popper' ) ),
+			Kit::field( 'day', 'date', __( 'Day', 'openforms' ), array( 'required' => true, 'width' => 'half', 'min' => '+7 days', 'icon' => 'calendar' ) ),
+			Kit::field( 'guests', 'slider', __( 'Guests', 'openforms' ), array( 'min' => '10', 'max' => '300', 'step' => '5', 'default' => '40', 'bubble' => 'bubble' ) ),
+			Kit::pick( 'menu', 'radio', __( 'Menu', 'openforms' ), array( 'aperitif' => Kit::choice( __( 'Aperitif', 'openforms' ), 'wine', '15', __( 'About 15 euros each', 'openforms' ) ), 'buffet' => Kit::choice( __( 'Buffet', 'openforms' ), 'utensils', '28', __( 'About 28 euros each', 'openforms' ) ), 'dinner' => Kit::choice( __( 'Dinner at the table', 'openforms' ), 'soup', '45', __( 'About 45 euros each', 'openforms' ) ) ), array( 'required' => true, 'display' => 'cards', 'layout' => '3', 'check_mark' => 'corner' ) ),
+			Kit::pick( 'extras', 'checkboxes', __( 'You also need', 'openforms' ), array( 'drinks' => __( 'Drinks', 'openforms' ), 'staff' => __( 'Waiters', 'openforms' ), 'tables' => __( 'Tables and chairs', 'openforms' ), 'cake' => __( 'A cake', 'openforms' ) ), array( 'display' => 'pills', 'layout' => 'row' ) ),
+			Kit::field( 'estimate', 'calculation', __( 'Food, about', 'openforms' ), array( 'formula' => '{guests} * {menu}', 'format' => 'currency', 'currency' => 'EUR', 'decimals' => 0, 'total_look' => 'bar' ) ),
+			Kit::field( 'place', 'text', __( 'Place', 'openforms' ), array( 'required' => true, 'icon' => 'map-pin' ) ),
+			Kit::name(),
+			Kit::email(),
+			Kit::phone(),
+			Kit::words( 'notes', __( 'Wishes for the menu', 'openforms' ), array( 'rows' => 3, 'help' => __( 'How many guests eat other food? Numbers are enough, without names.', 'openforms' ) ) ),
+		),
+		'submit'      => __( 'Ask for a menu', 'openforms' ),
+		'subject'     => __( 'Catering for {field:guests} on {field:day}: {field:name}', 'openforms' ),
+		'thanks'      => __( 'Thank you. We will write a menu for you and send it with a price.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( 'Your event on {field:day}', 'openforms' ),
+			'title'   => __( 'We are thinking about your menu', 'openforms' ),
+			'lines'   => array( __( 'thank you for your request. We will write a menu for {field:guests} guests and send it with a price.', 'openforms' ) ),
+			'answers' => array( 'occasion', 'day', 'menu', 'extras', 'estimate' ),
+			'theme'   => 'garden',
+		),
+	),
+	'hotel'          => array(
+		'name'        => __( 'Hotel room', 'openforms' ),
+		'description' => __( 'Arrival and departure, guests, room and the price of the stay.', 'openforms' ),
+		'words'       => __( 'hotel, room, bed and breakfast, stay, nights, holiday, reservation', 'openforms' ),
+		'preset'      => 'estate',
+		'fields'      => array(
+			Kit::field( 'stay', 'daterange', __( 'Arrival and departure', 'openforms' ), array( 'required' => true, 'min' => 'today', 'min_days' => 2 ) ),
+			Kit::field( 'adults', 'number', __( 'Adults', 'openforms' ), array( 'required' => true, 'width' => 'half', 'min' => '1', 'max' => '4', 'default' => '2', 'stepper' => true ) ),
+			Kit::field( 'children', 'number', __( 'Children', 'openforms' ), array( 'width' => 'half', 'min' => '0', 'max' => '4', 'default' => '0', 'stepper' => true ) ),
+			Kit::pick( 'room', 'radio', __( 'Room', 'openforms' ), array( 'classic' => Kit::choice( __( 'Classic room', 'openforms' ), 'bed-double', '95', __( '95 euros a night', 'openforms' ) ), 'balcony' => Kit::choice( __( 'With a balcony', 'openforms' ), 'sun', '125', __( '125 euros a night', 'openforms' ) ), 'suite' => Kit::choice( __( 'Suite', 'openforms' ), 'sofa', '190', __( '190 euros a night', 'openforms' ) ) ), array( 'required' => true, 'display' => 'cards', 'layout' => '3', 'check_mark' => 'corner' ) ),
+			Kit::field( 'breakfast', 'toggle', __( 'Breakfast, 12 euros for each adult', 'openforms' ), array( 'amount' => '12' ) ),
+			Kit::field( 'total', 'calculation', __( 'Your stay', 'openforms' ), array( 'formula' => '( {room} + {breakfast} * {adults} ) * if( {stay.to} != "", days_between( {stay.from}, {stay.to} ), 0 )', 'format' => 'currency', 'currency' => 'EUR', 'total' => true, 'total_look' => 'bar' ) ),
+			Kit::name(),
+			Kit::email(),
+			Kit::phone(),
+			Kit::field( 'arrival', 'time', __( 'When will you arrive?', 'openforms' ), array( 'min' => '14:00', 'max' => '23:00', 'step' => 60, 'time_look' => 'menu' ) ),
+			Kit::words( 'wishes', __( 'Wishes', 'openforms' ), array( 'rows' => 2 ) ),
+		),
+		'submit'      => __( 'Ask for this room', 'openforms' ),
+		'subject'     => __( '{field:stay}: {field:room} for {field:name}', 'openforms' ),
+		'thanks'      => __( 'Thank you. We are checking the room and will confirm by e-mail. Nothing to pay now.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( 'Your stay, {field:stay}', 'openforms' ),
+			'title'   => __( 'We would love to have you', 'openforms' ),
+			'lines'   => array( __( 'thank you for your request. We are checking the room and will confirm soon. There is nothing to pay now.', 'openforms' ) ),
+			'answers' => array( 'stay', 'adults', 'children', 'room', 'breakfast', 'total' ),
+			'theme'   => 'lobby',
+		),
+	),
+	'guest_feedback' => array(
+		'name'        => __( 'Guest opinion', 'openforms' ),
+		'description' => __( 'Stars for food, service and place, and what to do better.', 'openforms' ),
+		'words'       => __( 'restaurant, hotel, guest, review, rating, stars, opinion', 'openforms' ),
+		'preset'      => 'pastel',
+		'fields'      => array(
+			Kit::table( 'opinion', __( 'How was it?', 'openforms' ), array( 'food' => __( 'Food', 'openforms' ), 'service' => __( 'Service', 'openforms' ), 'place' => __( 'Atmosphere', 'openforms' ), 'value' => __( 'Value for money', 'openforms' ) ), array(), array( 'required' => true, 'row_answer' => 'rating', 'points' => 5 ) ),
+			Kit::field( 'again', 'yesno', __( 'Will you come back?', 'openforms' ), array( 'required' => true, 'display' => 'buttons', 'layout' => 'row' ) ),
+			Kit::words( 'why', __( 'What went wrong?', 'openforms' ), array( 'required' => true, 'rows' => 3, 'logic' => Kit::show( 'again', '0' ) ) ),
+			Kit::words( 'liked', __( 'What did you like most?', 'openforms' ), array( 'rows' => 3 ) ),
+			Kit::field( 'visit', 'date', __( 'Day of your visit', 'openforms' ), array( 'width' => 'half', 'max' => 'today', 'icon' => 'calendar' ) ),
+			Kit::email( array( 'required' => false, 'help' => __( 'Only if you want an answer.', 'openforms' ) ) ),
+		),
+		'submit'      => __( 'Send my opinion', 'openforms' ),
+		'subject'     => __( 'Opinion of a guest', 'openforms' ),
+		'thanks'      => __( 'Thank you. Your words help us to get better.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( 'Thank you for your opinion', 'openforms' ),
+			'title'   => __( 'Thank you for your opinion', 'openforms' ),
+			'lines'   => array( __( 'we read every word. If something went wrong, we will write to you to put it right.', 'openforms' ) ),
+			'theme'   => 'plain',
+		),
+	),
+);

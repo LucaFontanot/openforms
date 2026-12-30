@@ -52,6 +52,23 @@ export function Tabs( { tabs, value, onChange, label } ) {
 		show();
 		document.fonts.ready.then( show );
 	}, [ value, counts ] );
+	// A row that goes on fades on that side.
+	useEffect( () => {
+		const row = refs.current[ tabs[ 0 ].id ].parentNode;
+		const hint = () => {
+			const at = Math.abs( row.scrollLeft );
+			row.classList.toggle( 'is-before', at > 2 );
+			row.classList.toggle( 'is-after', row.scrollWidth - row.clientWidth - at > 2 );
+		};
+		hint();
+		row.addEventListener( 'scroll', hint, { passive: true } );
+		const sized = window.ResizeObserver && new window.ResizeObserver( hint );
+		sized && [ row, ...row.children ].forEach( ( el ) => sized.observe( el ) );
+		return () => {
+			row.removeEventListener( 'scroll', hint );
+			sized && sized.disconnect();
+		};
+	}, [ tabs.length ] );
 	const onKeyDown = ( e ) => {
 		const rtl = document.documentElement.dir === 'rtl' ? -1 : 1;
 		const step = { ArrowRight: rtl, ArrowLeft: -rtl }[ e.key ];

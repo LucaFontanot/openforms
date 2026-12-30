@@ -70,10 +70,12 @@ class Rest_Entries {
 			'spam_score' => $entry['spam_score'],
 			'created_at' => $entry['created_at'],
 			'updated_at' => $entry['updated_at'],
-			'fields'     => $doc ? Merge_Tags::rows( $doc, $entry, array( 'mask' => false ) ) : array(),
+			'fields'     => $doc ? Merge_Tags::rows( $doc, $entry, array( 'mask' => false, 'link_ttl' => HOUR_IN_SECONDS ) ) : array(),
 			'reasons'    => $entry['spam_reasons'],
 		);
 		if ( $full ) {
+			$item['fields'] = $doc ? self::offered( $doc, $entry, $item['fields'] ) : array();
+
 			$notes = array();
 			foreach ( Entries::notes( $entry['id'] ) as $note ) {
 				$author  = $note['user_id'] ? get_userdata( $note['user_id'] ) : null;
@@ -86,9 +88,42 @@ class Rest_Entries {
 				);
 			}
 			$item['notes'] = $notes;
+			$item['after'] = After\Rest_After::about( $entry );
 			$item['mail']  = Mailer::log( array( 'entry' => $entry['id'], 'per_page' => 100 ) )['items'];
 		}
 		return $item;
+	}
+
+	/** The answers with what their fields offer, so that they can be corrected: in the language of the entry, as the form was. */
+	private static function offered( array $doc, array $entry, array $rows ) {
+		return Languages::in(
+			$entry['lang'],
+			static function () use ( $doc, $entry, $rows ) {
+				$fields = array_column( Schema::localize( $doc, $entry['lang'] )['fields'], null, 'key' );
+				foreach ( $rows as $i => $row ) {
+					$field = $fields[ $row['key'] ];
+					$type  = Fields::get( $field['type'] );
+					if ( $type instanceof Fields\Choice ) {
+						$rows[ $i ]['options'] = array();
+						foreach ( Fields\Choice::choices( $field ) as $option ) {
+							$rows[ $i ]['options'][] = array(
+								'value' => (string) $option['value'],
+								'label' => isset( $option['label'] ) && '' !== $option['label'] ? (string) $option['label'] : (string) $option['value'],
+							);
+						}
+					} elseif ( $type instanceof Fields\Date && ! empty( $field['with_time'] ) ) {
+						$rows[ $i ]['times'] = array();
+						foreach ( $type->times( $field ) as $time ) {
+							$rows[ $i ]['times'][] = array(
+								'value' => $time,
+								'label' => Fields\Time::show( $time ),
+							);
+						}
+					}
+				}
+				return $rows;
+			}
+		);
 	}
 
 	/** GET entries. */
@@ -210,13 +245,14 @@ class Rest_Entries {
 			return self::missing();
 		}
 		$out = array();
-		foreach ( array( 'id', 'entry_id', 'form_id', 'kind', 'recipient', 'subject', 'status', 'attempts', 'last_error', 'next_at', 'created_at', 'sent_at', 'body_html', 'body_text' ) as $key ) {
+		foreach ( array( 'id', 'entry_id', 'form_id', 'kind', 'recipient', 'subject', 'status', 'attempts', 'last_error', 'next_at', 'created_at', 'sent_at', 'source', 'body_html', 'body_text' ) as $key ) {
 			$out[ $key ] = in_array( $key, array( 'id', 'entry_id', 'form_id', 'attempts' ), true ) ? (int) $row[ $key ] : $row[ $key ];
 		}
 		$out['recipient'] = Email_Address::readable( $out['recipient'] );
-		// Sensitive values are already dots in the stored mail. A private link would show them, so it is cut.
+		$out['explain']   = Mail_Check::explain( $out['last_error'] );
+		// Sensitive values are already dots in the stored mail. A private link would show them, or confirm for the person, so it is cut.
 		foreach ( array( 'body_html', 'body_text' ) as $key ) {
-			$out[ $key ] = (string) preg_replace( '/(opf_receipt=)[A-Za-z0-9._\-]+/', '$1••••', (string) $out[ $key ] );
+			$out[ $key ] = (string) preg_replace( '/(opf_(?:receipt|confirm|file|download|pdf|ics)=)[A-Za-z0-9._\-]+/', '$1••••', (string) $out[ $key ] );
 		}
 		return $out;
 	}
@@ -238,6 +274,7 @@ class Rest_Entries {
 			'status'    => $row['status'],
 			'recipient' => $row['recipient'],
 			'error'     => $row['last_error'],
+			'explain'   => Mail_Check::explain( $row['last_error'] ),
 		);
 	}
 }

@@ -101,6 +101,10 @@ class Abilities_Flow {
 			if ( $reads( array(), $other ) || isset( $tainted[ $from ] ) ) {
 				$out[] = "{$field['key']} " . wp_json_encode( array( $other, $from ) );
 			}
+			// The result of a formula tells what it was made of.
+			if ( 'calculation' === $field['type'] && array_intersect_key( array_flip( Calculations::reads( $field ) ), $tainted ) ) {
+				$out[] = "{$field['key']} " . wp_json_encode( $field['formula'] );
+			}
 		}
 		foreach ( isset( $doc['confirmations'] ) ? $doc['confirmations'] : array() as $item ) {
 			if ( $reads( array( $item['when'] ) ) ) {

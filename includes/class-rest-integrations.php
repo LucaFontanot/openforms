@@ -7,6 +7,10 @@
 
 namespace OpenForms;
 
+use OpenForms\Captcha\Captcha;
+use OpenForms\Services\Library;
+use OpenForms\Services\Runner;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -29,13 +33,19 @@ class Rest_Integrations {
 		Rest::route( $one, 'PUT', array( self::class, 'save' ), 'opf_manage_settings' );
 		$runs = '/admin/entries/(?P<id>\d+)/integrations';
 		Rest::route( $runs, 'GET', array( self::class, 'runs' ), 'opf_read_entries' );
-		Rest::route( $runs . '/(?P<integration>[a-z][a-z0-9_-]{0,63})/retry', 'POST', array( self::class, 'retry' ), 'opf_read_entries' );
+		Rest::route( $runs . '/(?P<integration>[a-z][a-z0-9_-]{0,63}(?::[a-z0-9]{1,20})?)/retry', 'POST', array( self::class, 'retry' ), 'opf_read_entries' );
 		Rest::route( '/admin/forms/(?P<id>\d+)/history', 'GET', array( self::class, 'history' ), 'opf_manage_forms' );
 	}
 
 	/** GET admin/integrations. */
 	public static function index() {
-		return array_values( array_map( array( Integrations::class, 'describe' ), Integrations::all() ) );
+		Library::prime();
+		$failed = Runner::failures();
+		$out    = array();
+		foreach ( Integrations::all() + Captcha::all() as $id => $integration ) {
+			$out[] = Integrations::describe( $integration ) + array( 'failed' => isset( $failed[ $id ] ) ? $failed[ $id ] : 0 );
+		}
+		return $out;
 	}
 
 	private static function missing() {
@@ -44,7 +54,7 @@ class Rest_Integrations {
 
 	/** GET admin/integrations/{id}/settings. */
 	public static function show( \WP_REST_Request $request ) {
-		$integration = Integrations::get( $request['id'] );
+		$integration = Library::find( $request['id'] );
 		if ( ! $integration ) {
 			return self::missing();
 		}
@@ -54,6 +64,12 @@ class Rest_Integrations {
 			if ( 'secret' === $item['type'] ) {
 				$set[ $item['key'] ]    = '' !== (string) $values[ $item['key'] ];
 				$values[ $item['key'] ] = '';
+			} elseif ( 'channels' === $item['type'] ) {
+				foreach ( $values[ $item['key'] ] as $i => $channel ) {
+					// Whoever knows such an address can use it: only its host is shown.
+					$values[ $item['key'] ][ $i ]['host'] = (string) wp_parse_url( $channel['url'], PHP_URL_HOST );
+					$values[ $item['key'] ][ $i ]['url']  = '';
+				}
 			}
 		}
 		return array(
@@ -64,7 +80,7 @@ class Rest_Integrations {
 
 	/** PUT admin/integrations/{id}/settings: { values }. */
 	public static function save( \WP_REST_Request $request ) {
-		$integration = Integrations::get( $request['id'] );
+		$integration = Library::find( $request['id'] );
 		if ( ! $integration ) {
 			return self::missing();
 		}
@@ -83,14 +99,14 @@ class Rest_Integrations {
 	/** GET admin/entries/{id}/integrations: { runs: [ { integration, name, status, attempts, last_error, next_at, done_at } ] }. */
 	public static function runs( \WP_REST_Request $request ) {
 		$id = (int) $request['id'];
-		if ( ! Entries::get( $id ) ) {
+		$entry = Entries::get( $id );
+		if ( ! $entry ) {
 			return self::missing();
 		}
+		$doc  = (array) Entries::doc( $entry );
 		$runs = array();
 		foreach ( Integrations::runs( $id ) as $run ) {
-			$integration = Integrations::get( $run['integration'] );
-			$name        = $integration ? Integrations::describe( $integration )['name'] : $run['integration'];
-			$runs[]      = array( 'integration' => $run['integration'], 'name' => $name ) + $run;
+			$runs[] = array( 'integration' => $run['integration'], 'name' => Runner::label( $run['integration'], $doc ) ) + $run;
 		}
 		return array( 'runs' => $runs );
 	}

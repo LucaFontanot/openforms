@@ -39,6 +39,7 @@ class Admin {
 			// Someone who may only translate gets this screen too, as a list of forms to translate.
 			'openforms'          => array( __( 'Forms', 'openforms' ), current_user_can( 'opf_manage_forms' ) ? 'opf_manage_forms' : 'opf_translate_forms' ),
 			'openforms-entries'  => array( __( 'Entries', 'openforms' ), 'opf_read_entries' ),
+			'openforms-integrations' => array( __( 'Integrations', 'openforms' ), 'opf_manage_settings' ),
 			'openforms-mail'     => array( __( 'Mail log', 'openforms' ), 'opf_manage_settings' ),
 			'openforms-settings' => array( __( 'Settings', 'openforms' ), 'opf_manage_settings' ),
 		);
@@ -107,6 +108,10 @@ class Admin {
 		$ver  = static function ( $file ) use ( $dir ) {
 			return file_exists( $dir . $file ) ? (string) filemtime( $dir . $file ) : '1';
 		};
+		// Pictures of choices, backgrounds and e-mails come from the media library.
+		if ( current_user_can( 'upload_files' ) ) {
+			wp_enqueue_media();
+		}
 		wp_enqueue_style( 'openforms-admin', $base . 'style.css', array(), $ver( 'style.css' ) );
 		wp_enqueue_script( 'openforms-admin', $base . 'app.js', array( 'wp-element', 'wp-i18n', 'wp-api-fetch', 'wp-a11y' ), $ver( 'app.js' ), true );
 		wp_set_script_translations( 'openforms-admin', 'openforms', OPENFORMS_PATH . 'languages' );
@@ -122,6 +127,8 @@ class Admin {
 		}
 		// For the button that makes a draft page with a form in it.
 		$caps['edit_pages'] = current_user_can( 'edit_pages' );
+		// CSS written by hand.
+		$caps['unfiltered_html'] = Custom_Css::allowed();
 		$pages = array();
 		foreach ( get_pages( array( 'number' => 300 ) ) as $page ) {
 			$pages[] = array(
@@ -142,12 +149,13 @@ class Admin {
 			'can'           => $caps,
 			// The design of the whole site, under the live preview of a form's own.
 			'design'        => (object) ( class_exists( __NAMESPACE__ . '\\Settings' ) ? Settings::get()['design'] : array() ),
+			'design_tokens'  => Design::tokens(),
+			'design_presets' => Design::presets(),
 			'languages'     => (object) ( class_exists( __NAMESPACE__ . '\\Languages' ) ? Languages::site() : array() ),
 			'site_language' => get_locale(),
 			// Where the plugin's own texts are not in English.
 			'built_in'      => class_exists( __NAMESPACE__ . '\\Languages' ) ? Languages::built_in() : array(),
 			'field_types'   => self::field_types(),
-			'templates'     => self::templates(),
 			'pages'         => $pages,
 			'preview'       => add_query_arg( '_wpnonce', wp_create_nonce( 'opf_preview' ), home_url( '/' ) ),
 			'export'        => add_query_arg(
@@ -162,8 +170,23 @@ class Admin {
 				'home'  => home_url( '/' ),
 			),
 			'locale'        => get_user_locale(),
+			'zone'          => wp_timezone_string(),
 			'first_day'     => (int) get_option( 'start_of_week' ),
+			'modules'       => (object) self::modules(),
 		);
+	}
+
+	/** What each module gives the interface: module => its panel_data(). */
+	private static function modules() {
+		$out = array();
+		foreach ( Plugin::MODULES as $module ) {
+			$class = __NAMESPACE__ . '\\' . $module;
+			if ( class_exists( $class ) && method_exists( $class, 'panel_data' ) ) {
+				$parts                                             = explode( '\\', $module );
+				$out[ strtolower( end( $parts ) ) ] = call_user_func( array( $class, 'panel_data' ) );
+			}
+		}
+		return $out;
 	}
 
 	private static function field_types() {
@@ -181,23 +204,11 @@ class Admin {
 				'is_group'    => $field->is_group(),
 				'has_options' => $field->has_options(),
 				'parts'       => (object) $field->parts(),
+				'boxes'       => (object) $field->boxes(),
 				'settings'    => array_values( $field->settings() ),
 				'defaults'    => (object) $field->defaults(),
 				'prefill'     => $field->prefillable(),
 				'errors'      => (object) $field->error_codes(),
-			);
-		}
-		return $out;
-	}
-
-	/** Ready forms: only what the chooser shows, the server builds the document. */
-	private static function templates() {
-		$out = array();
-		foreach ( class_exists( __NAMESPACE__ . '\\Forms' ) ? Forms::templates() : array() as $id => $template ) {
-			$out[] = array(
-				'id'          => (string) $id,
-				'name'        => $template['name'],
-				'description' => isset( $template['description'] ) ? $template['description'] : '',
 			);
 		}
 		return $out;

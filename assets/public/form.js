@@ -27,7 +27,10 @@
 	const SHAPES = [ /^\d{4}-\d{2}-\d{2}$/, /^\d{2}:\d{2}(:\d{2})?$/, /^\d{4}-\d{2}-\d{2}[t ]\d{2}:\d{2}(:\d{2})?$/ ];
 
 	// Types whose stored answer is a plain number, padded to the decimals of the field.
-	const numericKeys = ( fields ) => new Set( fields.filter( ( field ) => 'number' === field.type || 'currency' === field.type ).map( ( field ) => field.key ) );
+	const NUMERIC = /^(number|currency|slider|rating|scale|quantity|product|calculation)$/;
+	// Types that hold no answer: NO_ANSWER of class-logic.php.
+	const NO_ANSWER = /^(page|section|html|heading|paragraph|alert|image|video|map|divider|spacer|button)$/;
+	const numericKeys = ( fields ) => new Set( fields.filter( ( field ) => NUMERIC.test( field.type ) ).map( ( field ) => field.key ) );
 
 	const DECIMAL = /^-?[0-9]+(\.[0-9]+)?$/;
 
@@ -84,7 +87,8 @@
 
 	const compare = ( op, actual, wanted, numeric ) => {
 		const list = isList( actual );
-		let items = ( list ? Object.values( actual ) : [ actual ] ).map( text );
+		// A row of a table may hold several answers.
+		let items = ( list ? Object.values( actual ).flatMap( ( item ) => ( isList( item ) ? Object.values( item ) : [ item ] ) ) : [ actual ] ).map( text );
 		if ( numeric ) {
 			items = items.map( plain );
 		}
@@ -171,7 +175,7 @@
 		for ( let round = 0, changed = true; round < 10 && changed; round++ ) {
 			changed = false;
 			fields.forEach( ( field, i ) => {
-				const input = ! [ 'page', 'section', 'html' ].includes( field.type );
+				const input = ! NO_ANSWER.test( field.type );
 				let visible = parents[ i ].every( ( key ) => out[ key ].visible );
 				let disabled = parents[ i ].some( ( key ) => out[ key ].disabled );
 				let required = !! field.required;
@@ -242,7 +246,9 @@
 	// These checks are never stricter than the server's. A domain in other letters is left to it.
 	const EMAIL = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@([A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+|(?=[^@]*[^\x00-\x7f])[^\s@]+)$/;
 	const URL_SHAPE = /^https?:\/\/([^\s/?#@]+@)?[^\s/?#@:.]+(\.[^\s/?#@:.]+)+\.?(:\d+)?([/?#][^\s<>"]*)?$/i;
-	const CONSENT = /^(privacy|terms)$/;
+	const CONSENT = /^(privacy|terms|toggle)$/;
+	// Written as a number of the language.
+	const WRITTEN = /^(number|currency|quantity|product)$/;
 	const COMPOSED = /^(name|address|daterange)$/;
 	// As the server cleans: control characters go, and only PHP's spaces are trimmed, so that a
 	// no-break space stays part of what was written.
@@ -363,7 +369,8 @@
 		};
 		const wrapper = ( key ) => all( `.opf-field[data-opf-field="${ key }"]` )[ 0 ];
 		// "opf[key][city]" has the part "city"; "opf[key]" and "opf[key][]" have none.
-		const partName = ( el, key ) => el.name.slice( key.length + 5 ).replace( /^\[|\]$/g, '' );
+		// What stands for a field without named controls (an order, files) has no name at all.
+		const partName = ( el, key ) => ( el.name || '' ).slice( key.length + 5 ).replace( /^\[|(\]\[)?\]$/g, '' );
 
 		const number = ( raw ) => {
 			const [ point, group ] = data.number;
@@ -392,7 +399,14 @@
 		};
 
 		// The value of a field as the server would read it.
-		const read = ( { key, type } ) => {
+		// A type with controls of its own brings what is particular to it: { read, write, check, shown }.
+		const own = ( { type }, name ) => window.opfTypes?.[ type ]?.[ name ];
+
+		const read = ( field ) => {
+			const { key, type } = field;
+			if ( own( field, 'read' ) ) {
+				return own( field, 'read' )( field, api );
+			}
 			const list = controls( key );
 			const sub = ( part ) => list.find( ( el ) => partName( el, key ) === part );
 			if ( COMPOSED.test( type ) ) {
@@ -402,10 +416,8 @@
 				}
 				return value;
 			}
-			if ( 'phone' === type ) {
-				const digits = figures( sub( 'number' )?.value || '' ).replace( /[\s().\-/]/g, '' ).replace( /^00/, '+' );
-				const code = sub( 'country' )?.selectedOptions[ 0 ]?.dataset.code;
-				return digits && '+' !== digits[ 0 ] && code ? '+' + code + digits.replace( /^0/, '' ) : digits;
+			if ( 'date' === type && sub( 'time' ) ) {
+				return trim( `${ sub( 'date' ).value } ${ sub( 'time' ).value }` );
 			}
 			if ( 'password' === type ) {
 				// Spaces are part of a password.
@@ -438,18 +450,27 @@
 			if ( 'mask' === type ) {
 				return figures( value );
 			}
-			return 'number' === type || 'currency' === type ? number( value ) : value;
+			return WRITTEN.test( type ) ? number( value ) : value;
 		};
 
 		const write = ( field, value ) => {
+			if ( own( field, 'write' ) ) {
+				own( field, 'write' )( field, api, value );
+				return;
+			}
 			const wanted = ( Array.isArray( value ) ? value : [ value ] ).map( String );
+			const composed = value && 'object' === typeof value && ! Array.isArray( value );
+			const moment = 'date' === field.type && String( value ).split( ' ' );
 			for ( const el of controls( field.key ) ) {
-				if ( 'checkbox' === el.type || 'radio' === el.type ) {
+				const part = partName( el, field.key );
+				if ( composed ) {
+					el.value = value[ part ] || '';
+				} else if ( moment && part ) {
+					el.value = moment[ 'time' === part ? 1 : 0 ] || '';
+				} else if ( 'checkbox' === el.type || 'radio' === el.type ) {
 					el.checked = wanted.includes( el.value );
 				} else if ( 'SELECT' === el.tagName ) {
 					[ ...el.options ].forEach( ( option ) => ( option.selected = wanted.includes( option.value ) ) );
-				} else if ( value && 'object' === typeof value && ! Array.isArray( value ) ) {
-					el.value = value[ partName( el, field.key ) ] || '';
 				} else {
 					el.value = wanted[ 0 ];
 				}
@@ -467,7 +488,7 @@
 		// Puts back on the controls what a rule requires: the page prints conditional fields without it.
 		const require = ( field, on ) => {
 			const wrap = wrapper( field.key );
-			const mark = wrap?.querySelector( '.opf-required' );
+			const mark = wrap?.querySelector( '.opf-required:not(.opf-part-mark)' );
 			const label = wrap?.querySelector( 'legend.opf-label, label.opf-label, .opf-consent span' );
 			if ( on && ! mark && data.mark && label ) {
 				label.append( ' ', make( 'span', { class: 'opf-required', 'aria-hidden': 'true' }, '*' ) );
@@ -482,6 +503,12 @@
 				}
 			}
 			const parts = data.texts.fields[ field.key ].parts || {};
+			// A name of which one word is enough carries its mark on the first box.
+			const some = 'name' === field.type && field.any;
+			wrap?.querySelectorAll( '.opf-part-mark' ).forEach( ( one ) => {
+				const part = one.closest( '[data-opf-part]' )?.dataset.opfPart;
+				one.hidden = ! on || ( 'address' === field.type ? 'country' !== part && ! ( wrap.querySelector( '[data-opf-needs]' )?.dataset.opfNeeds.split( ' ' ) || field.needs || [ 'line1' ] ).includes( part ) : some ? 'first' !== part : 'name' === field.type && ! has( parts, part ) );
+			} );
 			for ( const el of controls( field.key ) ) {
 				const part = partName( el, field.key );
 				if ( 'hidden' === el.type || 'other' === part || ( 'checkbox' === el.type && ! CONSENT.test( field.type ) ) ) {
@@ -490,11 +517,11 @@
 				if ( 'address' === field.type ) {
 					if ( ! on ) {
 						el.required = false;
-					} else if ( 'country' === part || 'line1' === part ) {
-						el.required = true;
+					} else if ( ! wrap.querySelector( '[data-opf-needs]' ) ) {
+						el.required = 'country' === part || ( field.needs || [ 'line1' ] ).includes( part );
 					}
 				} else {
-					el.required = on && ( ! part || 'value' === part || 'confirm' === part || has( parts, part ) || 'number' === part );
+					el.required = on && ( ! part || 'value' === part || 'confirm' === part || ( has( parts, part ) && ! some ) || field.needs?.includes( part ) || [ 'number', 'date', 'time' ].includes( part ) );
 				}
 			}
 		};
@@ -504,11 +531,21 @@
 		const pageNodes = () => all( '.opf-page[data-opf-page]' );
 		const pageShown = ( node ) => ! node.dataset.opfOff;
 
+		// The page that is open: when a rule hides one before it, its place changes and it stays.
+		let open = '';
+		// When a rule hides the open page itself, the nearest one before it.
+		const samePage = () => {
+			const nodes = pageNodes();
+			const at = nodes.findIndex( ( node ) => node.dataset.opfPage === open );
+			showPage( nodes.slice( 0, at + 1 ).filter( pageShown ).length - 1 );
+		};
+
 		const showPage = ( wanted, focus ) => {
 			const nodes = pageNodes();
 			const list = nodes.filter( pageShown );
 			const paged = nodes.length > 1 && list.length > 0;
 			index = Math.max( 0, Math.min( wanted, list.length - 1 ) );
+			open = list[ index ]?.dataset.opfPage || open;
 			nodes.forEach( ( node ) => ( node.hidden = ! pageShown( node ) || ( paged && node !== list[ index ] ) ) );
 			const last = ! paged || index === list.length - 1;
 			all( '.opf-actions [data-opf-back]' ).forEach( ( el ) => ( el.hidden = ! paged || 0 === index ) );
@@ -606,7 +643,18 @@
 			limits();
 			// A value put there by a rule is not what the person wrote.
 			const raw = { ...values(), ...typed };
-			const next = state( doc, raw );
+			let next = state( doc, raw );
+			// A total may show a field that changes the total: as class-calculations.php goes round.
+			for ( let round = 0, before = ''; data.calc && window.opfCalc && round < 10; round++ ) {
+				const seen = Object.fromEntries( data.fields.map( ( { key } ) => [ key, next[ key ].visible && ! next[ key ].disabled ? next[ key ].value : '' ] ) );
+				const totals = window.opfCalc.all( data.calc, seen, today() );
+				if ( before === JSON.stringify( totals ) ) {
+					break;
+				}
+				before = JSON.stringify( totals );
+				Object.assign( raw, totals );
+				next = state( doc, raw );
+			}
 			current = { state: next, values: {} };
 			for ( const field of data.fields ) {
 				const { key, type } = field;
@@ -621,7 +669,7 @@
 					all( `[data-opf-section="${ key }"]` ).forEach( ( node ) => ( node.hidden = ! s.visible ) );
 				} else {
 					const wrap = wrapper( key );
-					if ( wrap && 'hidden' !== type ) {
+					if ( wrap && 'hidden' !== type && ! field.silent ) {
 						wrap.hidden = ! s.visible;
 						// A field placed alone takes its box with it, so no gap is left.
 						if ( wrap.parentElement.classList.contains( 'opf-piece' ) ) {
@@ -655,7 +703,7 @@
 					}
 					const choices = 'SELECT' === el.tagName ? [ ...el.options ] : 'checkbox' === el.type || 'radio' === el.type ? [ el ] : [];
 					for ( const choice of choices ) {
-						const off = !! choice.value && '__other__' !== choice.value && ! s.options.includes( choice.value );
+						const off = !! choice.value && ! /^__(other|none)__$/.test( choice.value ) && ! s.options.includes( choice.value );
 						choice.disabled = off || s.disabled;
 						( 'OPTION' === choice.tagName ? choice : choice.closest( 'label' ) || choice ).hidden = off;
 						if ( off ) {
@@ -669,28 +717,38 @@
 				}
 				require( field, s.required );
 			}
+			if ( line() ) {
+				line().hidden = ! group().length;
+			}
 			for ( const block of all( '[data-opf-when]' ) ) {
 				// One that was opened to show a mistake stays open.
 				block.hidden = ! block.dataset.opfForced && ! test( JSON.parse( block.dataset.opfWhen ), current.values, numericKeys( data.fields ) );
 			}
 			answers();
-			showPage( index );
+			samePage();
 			emit( 'change', { values: current.values } );
 		};
 
 		/* The live summary. */
 
 		const shown = ( field ) => {
+			if ( own( field, 'shown' ) ) {
+				return own( field, 'shown' )( field, api );
+			}
 			const words = [];
 			for ( const el of controls( field.key ) ) {
 				if ( 'password' === el.type || 'hidden' === el.type || 'confirm' === partName( el, field.key ) || el.disabled ) {
 					continue;
 				}
 				if ( 'SELECT' === el.tagName ) {
+					// A telephone number written in full says its country already.
+					if ( 'phone' === field.type && controls( field.key ).some( ( one ) => /^\s*(\+|00)/.test( one.value ) ) ) {
+						continue;
+					}
 					words.push( ...[ ...el.selectedOptions ].filter( ( o ) => o.value && '__other__' !== o.value ).map( ( o ) => o.text ) );
 				} else if ( 'checkbox' === el.type || 'radio' === el.type ) {
 					if ( el.checked && '__other__' !== el.value ) {
-						words.push( CONSENT.test( field.type ) ? ui.yes : el.closest( 'label' )?.textContent.trim() || el.value );
+						words.push( CONSENT.test( field.type ) ? el.parentElement.querySelector( '.opf-switch-on' )?.textContent || ui.yes : ( el.closest( 'label' )?.querySelector( '.opf-choice-label' ) || el.closest( 'label' ) )?.textContent.trim() || el.value );
 					}
 				} else if ( el.value.trim() ) {
 					words.push( el.value.trim() );
@@ -703,7 +761,7 @@
 			for ( const box of all( '[data-opf-summary]' ) ) {
 				const rows = [];
 				for ( const field of inputs ) {
-					const value = current.state[ field.key ].visible && ! /^(password|hidden)$/.test( field.type ) ? shown( field ) : '';
+					const value = current.state[ field.key ].visible && ! field.silent && ! /^(password|hidden)$/.test( field.type ) ? shown( field ) : '';
 					if ( value ) {
 						rows.push( make( 'dt', {}, data.texts.fields[ field.key ].label ), make( 'dd', {}, value ) );
 					}
@@ -715,16 +773,53 @@
 
 		/* Checks before sending. The server repeats them all. */
 
+		// Whether a day (Y-m-d) cannot be chosen, by the rule of class-date.php.
+		const dayOff = ( field, day, week = true ) =>
+			( week && !! field.offDays?.includes( new Date( day + 'T00:00:00Z' ).getUTCDay() ) ) ||
+			!! field.offDates?.some( ( [ from, to ] ) => {
+				const d = 5 === from.length ? day.slice( 5 ) : day;
+				return from <= to ? d >= from && d <= to : d >= from || d <= to;
+			} );
+
+		const lengthError = ( field, from, to, fail ) => {
+			const at = new Date( from + 'T00:00:00Z' );
+			const days = 1 + Math.round( ( new Date( to + 'T00:00:00Z' ) - at ) / 864e5 );
+			if ( field.min_days && days < field.min_days ) {
+				return fail( 'min_days', 'to' );
+			}
+			if ( field.max_days && days > field.max_days ) {
+				return fail( 'max_days', 'to' );
+			}
+			for ( let n = 0; field.offDates && n < Math.min( days, 3660 ); n++ ) {
+				if ( dayOff( field, at.toISOString().slice( 0, 10 ), false ) ) {
+					return fail( 'blocked', 'to' );
+				}
+				at.setUTCDate( at.getUTCDate() + 1 );
+			}
+			return null;
+		};
+
+		// Counted as class-textarea.php does.
+		const wordCount = ( text ) => {
+			const eastern = '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}';
+			const word = `(?:(?![${ eastern }])[\\p{L}\\p{M}\\p{N}])+`;
+			return ( text.match( new RegExp( `[${ eastern }]|${ word }(?:['’.,\\-]${ word })*`, 'gu' ) ) || [] ).length;
+		};
+
 		const check = ( field ) => {
 			const { key, type } = field;
 			const s = current.state[ key ];
-			if ( ! s.visible || s.disabled || 'hidden' === type ) {
+			if ( ! s.visible || s.disabled || 'hidden' === type || field.silent ) {
 				return null;
 			}
 			const says = data.texts.fields[ key ];
 			const value = read( field );
 			const list = controls( key );
 			const fail = ( code, part ) => ( { message: part && 'required' === code && COMPOSED.test( type ) ? says.parts?.[ part ] || ui.fill : says[ code ] || says.invalid || says.required || ui.check, part } );
+			if ( own( field, 'check' ) ) {
+				const found = own( field, 'check' )( field, api, s );
+				return Array.isArray( found ) ? fail( ...found ) : found;
+			}
 			const bad = list.find( ( el ) => el.validity.badInput );
 			if ( bad ) {
 				return fail( 'invalid', partName( bad, key ) );
@@ -739,31 +834,35 @@
 				// The parts the server asks for, in its order: those of the country for an address.
 				let needed = 'daterange' === type ? [ 'from', 'to' ] : [];
 				if ( 'name' === type ) {
-					needed = s.required && says.parts ? [ 'first', 'last' ] : [];
+					// With one of the two names enough, the first is asked for when both are missing.
+					needed = s.required && ! ( field.any && ( trim( value.first || '' ) || trim( value.last || '' ) ) ) ? Object.keys( says.parts || {} ) : [];
 				} else if ( 'address' === type ) {
 					const box = wrapper( key )?.querySelector( '[data-opf-address]' );
-					needed = value.country ? box?.dataset.opfNeeds?.split( ' ' ) || field.needs || [ 'line1' ] : [ 'country' ];
+					needed = value.country || ! has( value, 'country' ) ? box?.dataset.opfNeeds?.split( ' ' ) || field.needs || [ 'line1' ] : [ 'country' ];
 				}
 				const missing = needed.filter( ( part ) => list.some( ( el ) => part === partName( el, key ) && ! el.disabled && ! trim( el.value ) ) );
 				if ( missing.length ) {
 					const parts = Object.fromEntries( missing.map( ( part ) => [ part, fail( 'required', part ).message ] ) );
 					return { message: parts[ missing[ 0 ] ], parts };
 				}
-				// A name asked for as a whole: a title or a middle name alone is none.
-				if ( 'name' === type && s.required && ! says.parts && ! trim( value.first || '' ) && ! trim( value.last || '' ) ) {
-					return fail( 'required' );
-				}
 				for ( const el of list ) {
 					if ( 'date' === el.type && el.value && ( ( el.min && el.value < el.min ) || ( el.max && el.value > el.max ) ) ) {
 						return fail( el.min && el.value < el.min ? 'min' : 'max', partName( el, key ) );
 					}
 				}
-				return 'daterange' === type && value.from && value.to && value.from > value.to ? fail( 'order', 'to' ) : null;
+				if ( 'daterange' !== type || ! value.from || ! value.to ) {
+					return null;
+				}
+				const off = [ 'from', 'to' ].find( ( part ) => dayOff( field, value[ part ] ) );
+				return value.from > value.to ? fail( 'order', 'to' ) : off ? fail( 'blocked', off ) : lengthError( field, value.from, value.to, fail );
 			}
 			if ( empty || ( Array.isArray( value ) && ! value.length ) ) {
 				return fail( 'required', 'phone' === type ? 'number' : undefined );
 			}
 			if ( Array.isArray( value ) ) {
+				if ( value.includes( '__none__' ) ) {
+					return null;
+				}
 				if ( field.min_choices && value.length < field.min_choices ) {
 					return fail( 'min_choices' );
 				}
@@ -792,6 +891,18 @@
 			if ( field.maxlength && 'password' !== type && length > field.maxlength ) {
 				return fail( 'maxlength' );
 			}
+			const words = ( field.min_words || field.max_words ) && wordCount( kept );
+			if ( field.min_words && words < field.min_words ) {
+				return fail( 'min_words' );
+			}
+			if ( field.max_words && words > field.max_words ) {
+				return fail( 'max_words' );
+			}
+			for ( const [ code, source ] of field.patterns || [] ) {
+				if ( ! new RegExp( source, 'u' ).test( 'text' === type ? figures( kept ) : value ) ) {
+					return fail( code );
+				}
+			}
 			const signs = { 9: '[0-9]', a: '\\p{L}', '*': '[\\p{L}0-9]' };
 			if (
 				( 'email' === type && ! EMAIL.test( value ) ) ||
@@ -816,7 +927,20 @@
 			if ( 'date' === type || 'time' === type ) {
 				const min = field.min || main.min;
 				const max = field.max || main.max;
-				return min && value < min ? fail( 'min' ) : max && value > max ? fail( 'max' ) : null;
+				const [ day, time ] = value.split( ' ' );
+				if ( field.timed && ! day.includes( '-' ) ) {
+					return fail( 'time', 'date' );
+				}
+				if ( min && day < min ) {
+					return fail( 'min' );
+				}
+				if ( max && day > max ) {
+					return fail( 'max' );
+				}
+				if ( field.timed && ! time ) {
+					return fail( 'time', 'time' );
+				}
+				return 'date' === type && dayOff( field, day ) ? fail( 'blocked' ) : null;
 			}
 			return s.options && ! s.options.includes( value ) ? fail( 'option' ) : null;
 		};
@@ -835,13 +959,36 @@
 			}
 		};
 
+		// What carries the mark of a mistake: a type of its own may have no control with a name.
+		const marked = ( key ) => {
+			const list = controls( key ).filter( ( el ) => 'hidden' !== el.type );
+			return list.length ? list : [ document.getElementById( `${ dom }-${ key }` ) ].filter( Boolean );
+		};
+
+		// The messages of a field: one at its end, or one under each box it means.
+		const errorsOf = ( key ) => [ document.getElementById( `${ dom }-${ key }-error` ), ...( wrapper( key )?.querySelectorAll( '[data-opf-part] > .opf-error' ) || [] ) ].filter( Boolean );
+
 		const clearError = ( key ) => {
-			const id = `${ dom }-${ key }-error`;
-			document.getElementById( id )?.remove();
-			for ( const el of controls( key ) ) {
-				el.removeAttribute( 'aria-invalid' );
-				describe( el, id, false );
+			const list = marked( key );
+			list.forEach( ( el ) => el.removeAttribute( 'aria-invalid' ) );
+			for ( const said of errorsOf( key ) ) {
+				list.forEach( ( el ) => describe( el, said.id, false ) );
+				said.remove();
 			}
+		};
+
+		// The products of which one at least must be chosen, and the line above them that says so.
+		// When none is chosen the line itself is the error.
+		const group = () => inputs.filter( ( field ) => field.one_of && current.state[ field.key ].visible && ! current.state[ field.key ].disabled );
+		const noneChosen = () => {
+			const list = group();
+			return list.every( ( field ) => 0 === Number( read( field ) || 0 ) ) ? list[ 0 ] : undefined;
+		};
+		const line = () => all( '.opf-one-of' )[ 0 ];
+		const markLine = ( on ) => {
+			const said = line()?.firstElementChild;
+			said?.classList.toggle( 'opf-error', on );
+			said?.classList.toggle( 'opf-help', ! on );
 		};
 
 		// Returns the id of the control to go to.
@@ -856,16 +1003,35 @@
 				node.dataset.opfForced = 1;
 				node.hidden = false;
 			}
+			const list = marked( key );
+			if ( error.line && line() ) {
+				markLine( true );
+				return list[ 0 ]?.id;
+			}
 			const id = `${ dom }-${ key }-error`;
-			const messages = [ ...new Set( [ error.message, ...Object.values( error.parts || {} ) ] ) ].filter( Boolean );
-			( wrap.querySelector( 'fieldset' ) || wrap ).append( make( 'span', { class: 'opf-error', id }, messages.join( ' ' ) ) );
-			const list = controls( key ).filter( ( el ) => 'hidden' !== el.type );
-			const parts = error.part ? [ error.part ] : Object.keys( error.parts || {} );
-			const named = list.filter( ( el ) => parts.includes( partName( el, key ) ) );
+			const parts = error.part ? { [ error.part ]: error.message } : error.parts || {};
+			// Under the box it means; the boxes of a telephone number are drawn as one.
+			const boxes = [ ...wrap.querySelectorAll( '.opf-parts:not(.opf-phone) > [data-opf-part]' ) ].filter( ( box ) => ! box.hidden && has( parts, box.dataset.opfPart ) );
+			const placed = boxes.map( ( box ) => box.dataset.opfPart );
+			for ( const box of boxes ) {
+				box.append( make( 'span', { class: 'opf-error', id: `${ dom }-${ key }-${ box.dataset.opfPart }-error` }, parts[ box.dataset.opfPart ] ) );
+			}
+			const elsewhere = placed.map( ( part ) => parts[ part ] );
+			const messages = [ ...new Set( [ error.message, ...Object.keys( parts ).filter( ( part ) => ! placed.includes( part ) ).map( ( part ) => parts[ part ] ) ] ) ].filter( ( text ) => text && ! elsewhere.includes( text ) );
+			if ( messages.length ) {
+				( wrap.querySelector( 'fieldset' ) || wrap ).append( make( 'span', { class: 'opf-error', id }, messages.join( ' ' ) ) );
+			}
+			const named = list.filter( ( el ) => has( parts, partName( el, key ) ) );
 			const wrong = named.length ? named : list;
 			for ( const el of wrong ) {
+				const part = partName( el, key );
 				el.setAttribute( 'aria-invalid', 'true' );
-				describe( el, id, true );
+				if ( messages.length ) {
+					describe( el, id, true );
+				}
+				if ( placed.includes( part ) ) {
+					describe( el, `${ dom }-${ key }-${ part }-error`, true );
+				}
 			}
 			return wrong[ 0 ]?.id;
 		};
@@ -886,7 +1052,7 @@
 			const items = [];
 			for ( const [ key, error ] of Object.entries( errors || {} ) ) {
 				const id = showError( key, error );
-				const link = make( 'a', { href: '#' + ( id || dom ) }, titled( data.texts.fields[ key ]?.label || key, error.message ) );
+				const link = make( 'a', { href: '#' + ( id || dom ) }, error.line ? error.message : titled( data.texts.fields[ key ]?.label || key, error.message ) );
 				link.addEventListener( 'click', ( event ) => {
 					event.preventDefault();
 					goTo( id );
@@ -909,12 +1075,16 @@
 
 		const validate = ( keys ) => {
 			const errors = {};
+			// On a form of several pages, once the last product of the group is left behind.
+			const last = group().pop();
+			const none = last && ( ! keys || keys.includes( last.key ) ) && noneChosen();
+			markLine( false );
 			for ( const field of inputs ) {
-				if ( keys && ! keys.includes( field.key ) ) {
+				if ( keys && ! keys.includes( field.key ) && field !== none ) {
 					continue;
 				}
 				clearError( field.key );
-				const error = check( field );
+				const error = check( field ) || ( field === none ? { message: data.texts.fields[ field.key ].one_of, line: true } : null );
 				if ( error ) {
 					errors[ field.key ] = error;
 				}
@@ -971,13 +1141,36 @@
 			form.setAttribute( 'aria-busy', on );
 			for ( const button of all( '.opf-actions .opf-submit' ) ) {
 				if ( on ) {
-					button.dataset.label = button.textContent;
-					button.textContent = ui.sending;
+					// Beside an icon only the text changes.
+					const text = button.querySelector( '.opf-button-text' ) || button;
+					button.dataset.label = text.textContent;
+					text.textContent = ui.sending;
 					button.setAttribute( 'aria-disabled', 'true' );
 				} else if ( button.dataset.label ) {
-					button.textContent = button.dataset.label;
+					( button.querySelector( '.opf-button-text' ) || button ).textContent = button.dataset.label;
 					button.removeAttribute( 'aria-disabled' );
 				}
+			}
+		};
+
+		const restart = () => {
+			setBusy( false );
+			// What a reset of the browser does not empty.
+			for ( const field of data.fields ) {
+				if ( 'file' === field.type || 'signature' === field.type ) {
+					window.opfTypes?.[ field.type ]?.write?.( field, api, '' );
+				}
+			}
+			form.reset();
+			for ( const key of Object.keys( typed ) ) {
+				delete typed[ key ];
+			}
+			attempt = '';
+			pending = token = null;
+			update();
+			showPage( 0 );
+			if ( ! data.preview ) {
+				fetchToken();
 			}
 		};
 
@@ -999,16 +1192,32 @@
 			const box = messageBox();
 			box.replaceChildren( confirmation );
 			box.closest( '.opf-piece' )?.removeAttribute( 'hidden' );
-			for ( const node of [ ...form.children, ...all( ':not(form):not(.opf-when)' ) ] ) {
-				if ( ! node.contains( box ) && ! box.contains( node ) ) {
-					node.hidden = true;
+			// The owner may leave the form under the message, empty and ready for another answer.
+			if ( confirmation.querySelector( '[data-opf-keep]' ) ) {
+				restart();
+			} else {
+				for ( const node of [ ...form.children, ...all( ':not(form):not(.opf-when)' ) ] ) {
+					if ( ! node.contains( box ) && ! box.contains( node ) ) {
+						node.hidden = true;
+					}
 				}
 			}
 			wireCopy();
-			confirmation.focus();
+			confirmation.focus( { preventScroll: !! confirmation.querySelector( '[data-opf-still]' ) } );
+			emit( 'thanks', { answer } );
 		};
 
+		// Modules that need a moment before the message leaves, such as a captcha.
+		const befores = [];
+
 		const send = async () => {
+			for ( const before of befores ) {
+				try {
+					await before();
+				} catch ( error ) {
+					window.console?.error( error );
+				}
+			}
 			if ( null === pending && ( ! token || Date.now() - token.at > 86400000 ) ) {
 				await fetchToken();
 			}
@@ -1057,6 +1266,8 @@
 			if ( 'ok' === answer.status ) {
 				stored = true;
 				attempt = '';
+				// Good for one message: who comes back with the Back button sends with another.
+				token = null;
 				emit( 'success', { answer } );
 				if ( 'redirect' === answer.confirmation?.type ) {
 					window.location.assign( answer.confirmation.url );
@@ -1139,22 +1350,34 @@
 			if ( el.form !== form ) {
 				return;
 			}
+			const key = /^opf\[([a-z0-9_]+)\]/.exec( el.name )?.[ 1 ];
+			// Out of sight once "Other" is no longer chosen: its words would be sent all the same.
+			const own = key && 'change' === event.type && /^(checkbox|radio|select)/.test( el.type ) && controls( key );
+			const other = own && own.find( ( one ) => 'other' === partName( one, key ) );
+			if ( other?.value && ! own.some( ( one ) => ( one.checked && '__other__' === one.value ) || [ ...( one.selectedOptions || [] ) ].some( ( o ) => '__other__' === o.value ) ) ) {
+				other.value = '';
+			}
+			touched( key );
+		};
+		const touched = ( key ) => {
 			// Other answers are another message, also those in the boxes of other plugins: what a
 			// failed sending used is not used for them, or the server would think it a replay.
 			attempt = '';
 			if ( null !== pending ) {
 				pending = token = null;
 			}
-			const key = /^opf\[([a-z0-9_]+)\]/.exec( el.name )?.[ 1 ];
 			if ( key ) {
 				delete typed[ key ];
 			}
 			update();
+			if ( ! noneChosen() ) {
+				markLine( false );
+			}
 			// An error goes away as soon as it is put right, and no new one appears while typing,
 			// except too many characters: nothing cuts the text, so it is said at once.
 			const field = key && data.fields.find( ( item ) => item.key === key );
 			const over = field?.maxlength && 'password' !== field.type && [ ...String( read( field ) ) ].length > field.maxlength;
-			if ( field && ( over || document.getElementById( `${ dom }-${ key }-error` ) ) ) {
+			if ( field && ( over || errorsOf( key ).length ) ) {
 				const error = check( field );
 				if ( error ) {
 					showError( key, error );
@@ -1178,6 +1401,10 @@
 		window.addEventListener( 'pageshow', ( event ) => {
 			if ( event.persisted ) {
 				setBusy( false );
+				// Asked for now, not when it is sent: a token as old as the message looks like a program.
+				if ( ! data.preview && ! token && null === pending ) {
+					fetchToken();
+				}
 			}
 			update();
 		} );
@@ -1194,6 +1421,18 @@
 				}
 			},
 			field: wrapper,
+			// For types with controls of their own.
+			controls,
+			part: partName,
+			changed: touched,
+			state: ( key ) => current.state?.[ key ],
+			token: async () => ( token || ( await fetchToken() ) )?.value || '',
+			// What modules share with the form: words, digits, and days as the server counts them.
+			count: wordCount,
+			figures,
+			number,
+			day: { today, resolve, written, off: dayOff },
+			before: ( fn ) => befores.push( fn ),
 			on: ( name, fn ) => form.addEventListener( 'opf:' + name.replace( /^opf:/, '' ), fn ),
 			request: ( path ) => fetch( data.rest + path ).then( ( response ) => response.json() ),
 		};
@@ -1241,6 +1480,16 @@
 		wrap.prepend( form );
 	};
 
+	// A page cached by 0.1.0 has the colours of the owner in its HTML and asks for form.css only,
+	// which held their rules then. Both sheets set the property, so their addresses do not matter.
+	const dress = ( { challenge } ) => {
+		const old = document.querySelector( '.opf[class*="opf-d-"]:not([class*="opf-f-"])' );
+		const id = 'openforms-design-css';
+		if ( old && challenge && ! document.getElementById( id ) && '0' === window.getComputedStyle( old ).getPropertyValue( '--opf-dressed' ).trim() ) {
+			document.head.append( make( 'link', { id, rel: 'stylesheet', href: challenge.replace( /challenge(\.min)?\.js/, 'design.min.css' ) } ) );
+		}
+	};
+
 	const boot = () => {
 		for ( const script of document.querySelectorAll( 'script[data-opf-data]' ) ) {
 			const dom = script.dataset.opfData;
@@ -1250,7 +1499,9 @@
 			started.add( dom );
 			try {
 				adopt( script, dom );
-				start( JSON.parse( script.textContent ), dom );
+				const data = JSON.parse( script.textContent );
+				dress( data );
+				start( data, dom );
 			} catch ( error ) {
 				// Nothing may stay hidden in a form the script could not take over.
 				document.querySelectorAll( `[data-opf-form="${ dom }"]` ).forEach( ( root ) => {

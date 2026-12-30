@@ -7,6 +7,8 @@
 
 namespace OpenForms\Spam;
 
+use OpenForms\Letters;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -31,7 +33,7 @@ class Repetition extends Signal {
 
 	/** Few words, and the same runs of four over and over: an order list has the first, not the second. */
 	private static function repeats( $text ) {
-		$words = preg_split( '/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower( $text ), -1, PREG_SPLIT_NO_EMPTY );
+		$words = preg_split( '/[^\p{L}\p{M}\p{N}]+/u', Letters::lower( $text ), -1, PREG_SPLIT_NO_EMPTY );
 		if ( ! is_array( $words ) || count( $words ) < 20 || count( array_unique( $words ) ) >= 0.3 * count( $words ) ) {
 			return false;
 		}

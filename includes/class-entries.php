@@ -125,11 +125,18 @@ class Entries {
 			}
 			$list = array_keys( $value ) === range( 0, count( $value ) - 1 );
 			if ( ! $list ) {
-				$rows[] = array( $key, trim( implode( ' ', array_filter( $value, 'is_scalar' ) ) ) );
+				$whole = array();
+				foreach ( $value as $item ) {
+					$whole = array_merge( $whole, array_filter( (array) $item, 'is_scalar' ) );
+				}
+				$rows[] = array( $key, trim( implode( ' ', $whole ) ) );
 			}
 			foreach ( $value as $part => $item ) {
-				if ( is_scalar( $item ) && '' !== (string) $item ) {
-					$rows[] = array( $list ? $key : $key . '.' . $part, (string) $item );
+				// A row of a table may hold several answers.
+				foreach ( (array) $item as $one ) {
+					if ( is_scalar( $one ) && '' !== (string) $one ) {
+						$rows[] = array( $list ? $key : $key . '.' . $part, (string) $one );
+					}
 				}
 			}
 		}
@@ -266,6 +273,9 @@ class Entries {
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders only.
 		$done = 1 === $wpdb->query( $wpdb->prepare( "UPDATE %i SET status = %s, updated_at = %s WHERE id = %d AND status IN ($in)", array_merge( array( Install::table( 'entries' ), $to, current_time( 'mysql', true ), $id ), $from ) ) );
 		if ( $done && $before !== $to ) {
+			if ( in_array( $before, array( 'spam', 'trash' ), true ) && ! in_array( $to, array( 'spam', 'trash' ), true ) ) {
+				Unique::returned( (int) $id );
+			}
 			Hooks::action( 'openforms_entry_status_changed', (int) $id, $to, $before );
 		}
 		return $done;
@@ -424,8 +434,9 @@ class Entries {
 		if ( ! $entry ) {
 			return false;
 		}
-		$data = array_merge( $entry['data'], $values );
-		$doc  = self::doc( $entry );
+		$doc    = self::doc( $entry );
+		$values = Calculations::kept( $doc, $entry['data'], $values );
+		$data   = array_merge( $entry['data'], $values );
 		$mail = self::emails( array( 'data' => $data ), $doc );
 		$wpdb->query( 'START TRANSACTION' );
 		$ok = false !== $wpdb->update(
@@ -492,6 +503,6 @@ class Entries {
 	/** Notes of an entry, oldest first. */
 	public static function notes( $id ) {
 		global $wpdb;
-		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE entry_id = %d AND kind NOT IN ( \'vote\', \'meta\' ) ORDER BY id', Install::table( 'notes' ), $id ), ARRAY_A );
+		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE entry_id = %d AND kind NOT IN ( \'vote\', \'meta\', \'optin\', \'after\', \'approval\' ) ORDER BY id', Install::table( 'notes' ), $id ), ARRAY_A );
 	}
 }

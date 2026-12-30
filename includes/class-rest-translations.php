@@ -73,6 +73,7 @@ class Rest_Translations {
 			'languages'   => (object) Translations::count( $form['doc'], $targets ),
 			'can_propose' => self::proposes(),
 			'texts'       => (object) $texts,
+			'standard'    => (object) ( '' !== Cleaner::locale( $locale ) && $locale !== $form['doc']['language'] ? Translations::standard( $form['doc'], $locale ) : array() ),
 		);
 	}
 

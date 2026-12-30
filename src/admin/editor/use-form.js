@@ -5,7 +5,7 @@ import { errorText, useLeaveWarning } from '../hooks';
 import { toast } from '../ui';
 import { useHistory } from './model';
 import { firstProblem } from './validate';
-import { applyPending } from './pending';
+import { applyPending, hasPending } from './pending';
 
 // PHP sends an empty map as an empty list; the editor needs an object to write into.
 const asObject = ( v ) => ( ! v || Array.isArray( v ) ? {} : v );
@@ -61,7 +61,13 @@ export function useForm( form, onProblem ) {
 	const live = useRef( {} );
 	live.current = { ...live.current, doc, saved };
 	const revision = useRef( form.revision );
-	const running = useRef( false );
+	// One request at a time: a button pressed while something is being sent waits for it.
+	const line = useRef( Promise.resolve() );
+	const asked = useRef( [] );
+	const storing = useRef( false );
+	// '' or 'saving', 'saved', 'stopped' (somebody else changed the form), 'failed'.
+	const [ auto, setAuto ] = useState( '' );
+	const missed = useRef( 0 );
 	useLeaveWarning( dirty );
 
 	// Advice and problems follow the draft, not only the saved copy.
@@ -99,18 +105,19 @@ export function useForm( form, onProblem ) {
 		}
 	};
 
-	const store = async ( force ) => {
+	// quiet: what is on the screen stays as typed, spaces at the end included.
+	const store = async ( force, quiet ) => {
 		const sent = live.current.doc;
 		const result = await write( sent, force );
 		unanswered.current = [];
 		const clean = normalize( result.doc || sent );
 		revision.current = result.revision;
 		// The answer replaces the draft only when nothing was typed meanwhile.
-		if ( live.current.doc === sent ) {
+		if ( live.current.doc === sent && ! quiet ) {
 			history.replace( clean );
 			checked.current = clean;
 		}
-		setSaved( clean );
+		setSaved( quiet ? sent : clean );
 		setIssues( result.issues || [] );
 		setMeta( metaOf( result ) );
 		return result;
@@ -128,12 +135,7 @@ export function useForm( form, onProblem ) {
 		} );
 	};
 
-	// One request at a time, however fast the buttons are pressed.
-	const run = async ( kind, force ) => {
-		if ( running.current ) {
-			return false;
-		}
-		running.current = true;
+	const act = async ( kind, force ) => {
 		try {
 			await flush();
 			if ( ! applyPending() ) {
@@ -147,6 +149,7 @@ export function useForm( form, onProblem ) {
 				return false;
 			}
 			setBusy( kind );
+			setAuto( '' );
 			const changed = JSON.stringify( live.current.doc ) !== JSON.stringify( live.current.saved );
 			let result = { issues };
 			if ( changed || force ) {
@@ -178,10 +181,57 @@ export function useForm( form, onProblem ) {
 			}
 			return false;
 		} finally {
-			running.current = false;
-			setBusy( '' );
+			asked.current = asked.current.filter( ( k ) => k !== kind );
+			setBusy( asked.current[ 0 ] || '' );
 		}
 	};
+	// The same button pressed twice does its work once.
+	const run = ( kind, force ) => {
+		if ( asked.current.includes( kind ) ) {
+			return Promise.resolve( false );
+		}
+		asked.current = [ ...asked.current, kind ];
+		if ( asked.current.length === 1 ) {
+			setBusy( kind );
+		}
+		const turn = line.current.then( () => latest.current( kind, force ) );
+		line.current = turn;
+		return turn;
+	};
+	const latest = useRef();
+	latest.current = act;
+
+	// The working copy is stored by itself after a pause. It never asks and never moves the focus:
+	// what needs an answer waits for Save.
+	const saveQuietly = async () => {
+		storing.current = true;
+		setAuto( 'saving' );
+		try {
+			await store( false, true );
+			missed.current = 0;
+			setAuto( 'saved' );
+		} catch ( e ) {
+			missed.current++;
+			setAuto( e && e.code === 'opf_conflict' ? 'stopped' : 'failed' );
+		} finally {
+			storing.current = false;
+		}
+	};
+	const autosave = () => {
+		if ( ! storing.current && ! asked.current.length && ! conflict && ! hasPending() && ! firstProblem( live.current.doc ) ) {
+			line.current = saveQuietly();
+		}
+	};
+	const later = useRef();
+	later.current = autosave;
+	useEffect( () => {
+		if ( ! dirty || auto === 'stopped' ) {
+			return undefined;
+		}
+		// A site that does not answer is asked less and less often.
+		const timer = window.setTimeout( () => later.current(), Math.min( 60000, 4000 * 2 ** missed.current ) );
+		return () => window.clearTimeout( timer );
+	}, [ doc, dirty, busy, auto === 'failed' && missed.current ] );
 
 	// The other person's version goes on top of the history, so Undo brings mine back.
 	const loadTheirs = async () => {
@@ -205,7 +255,7 @@ export function useForm( form, onProblem ) {
 	};
 
 	return {
-		history, doc, change, dirty, meta, issues, busy, conflict, published,
+		history, doc, change, dirty, meta, issues, busy, conflict, published, auto,
 		closeConflict: () => setConflict( null ),
 		closePublished: () => setPublished( false ),
 		loadTheirs, keepMine,

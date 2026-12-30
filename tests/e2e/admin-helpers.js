@@ -70,7 +70,25 @@ const create = async ( title, fields, open = true, extra = {} ) => {
 };
 const read = ( id ) => api( `/forms/${ id }` );
 const button = ( label ) => page.getByRole( 'button', { name: label, exact: true } );
-const saved = () => expect( button( 'Save' ) ).toBeDisabled();
+// The button is off while the form is being sent too: the words beside the title say when it is done.
+const saved = async () => {
+	await expect( button( 'Save' ) ).toBeDisabled();
+	await expect( page.locator( '.of-editor__state', { hasText: /Saving|Not saved/ } ) ).toHaveCount( 0 );
+};
+// The panel may have saved by itself a moment before: then there is nothing left to press.
+const store = async () => {
+	await page.keyboard.press( 'Control+s' );
+	await saved();
+};
+// A tab of the settings of a field: Content, Style, Rules, Advanced.
+const side = ( label ) => page.locator( '.of-inspector' ).getByRole( 'tab', { name: label } ).click();
+// A closed group of settings, opened.
+const fold = async ( id, on = page ) => {
+	const head = on.locator( `[data-of-fold="${ id }"] > h3 button` );
+	if ( ( await head.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+		await head.click();
+	}
+};
 const notBody = () => expect.poll( () => page.evaluate( () => document.activeElement !== document.body ) ).toBe( true );
 const pick = ( label ) => page.locator( '.of-card__pick' ).filter( { has: page.locator( '.of-card__label > span:nth-child(2)' ).getByText( label, { exact: true } ) } ).click();
 const more = async () => {
@@ -85,16 +103,22 @@ const mine = async () => {
 	}
 };
 
+// The sign-in page moves the focus to the name after a moment: typed too early, the password lands there.
+const signIn = async ( on, login, secret ) => {
+	await on.goto( `${ BASE }/wp-login.php` );
+	await on.waitForFunction( () => document.activeElement && document.activeElement.id === 'user_login' );
+	await on.fill( '#user_login', login );
+	await on.fill( '#user_pass', secret );
+	await on.click( '#wp-submit' );
+	await on.waitForURL( /wp-admin/ );
+};
+
 const open = async ( browser ) => {
 	page = await browser.newPage( { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' } );
 	page.on( 'pageerror', ( e ) => problems.push( e.message ) );
 	// A draft has no public token; the script of the preview frame asks for one anyway.
 	page.on( 'console', ( m ) => m.type() === 'error' && ! /favicon/.test( m.text() ) && ! /openforms\/v1\/token\//.test( m.location().url ) && problems.push( m.text() ) );
-	await page.goto( `${ BASE }/wp-login.php` );
-	await page.fill( '#user_login', 'admin' );
-	await page.fill( '#user_pass', 'admin' );
-	await page.click( '#wp-submit' );
-	await page.waitForURL( /wp-admin/ );
+	await signIn( page, 'admin', 'admin' );
 	return page;
 };
 
@@ -116,11 +140,7 @@ const italian = async ( browser ) => {
 	const secret = 'local-test-' + Math.random().toString( 36 ).slice( 2 );
 	const user = Number( wp( `$u = wp_insert_user( array( 'user_login' => '${ login }', 'user_pass' => '${ secret }', 'role' => 'administrator', 'locale' => 'it_IT' ) ); echo $u;` ) );
 	const other = await browser.newPage( { reducedMotion: 'reduce' } );
-	await other.goto( `${ BASE }/wp-login.php` );
-	await other.fill( '#user_login', login );
-	await other.fill( '#user_pass', secret );
-	await other.click( '#wp-submit' );
-	await other.waitForURL( /wp-admin/ );
+	await signIn( other, login, secret );
 	const gone = async () => {
 		await other.close();
 		wp( `require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user( ${ user } );` );
@@ -128,4 +148,4 @@ const italian = async ( browser ) => {
 	return { other, gone };
 };
 
-module.exports = { italian, test, expect, path, BASE, SHOTS, name, made, open, close, quiet, go, shot, axe, keys, wp, api, field, choice, sample, create, read, button, saved, notBody, pick, more, mine };
+module.exports = { signIn, italian, test, expect, path, BASE, SHOTS, name, made, open, close, quiet, go, shot, axe, keys, wp, api, field, choice, sample, create, read, button, saved, store, side, fold, notBody, pick, more, mine };

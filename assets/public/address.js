@@ -77,7 +77,9 @@
 	const apply = ( box, config, data ) => {
 		let after = box.querySelector( '[data-opf-part="country"]' );
 		// For the check before sending.
-		box.dataset.opfNeeds = data.required.join( ' ' );
+		const ask = config.ask || {};
+		const needs = data.format.filter( ( name ) => 'required' === ask[ name ] || ( ! ask[ name ] && data.required.includes( name ) ) );
+		box.dataset.opfNeeds = needs.join( ' ' );
 
 		for ( const part of box.querySelectorAll( '[data-opf-part]' ) ) {
 			const name = part.dataset.opfPart;
@@ -92,9 +94,23 @@
 			part.hidden = ! used;
 			// Disabled parts are not sent, and keep their value for later.
 			control.disabled = ! used;
-			control.required = used && config.ctx && data.required.includes( name );
-			if ( data.labels[ name ] ) {
-				part.querySelector( 'label' ).textContent = data.labels[ name ];
+			control.required = used && config.ctx && needs.includes( name );
+			const label = part.querySelector( 'label' );
+			// The mark of a required box stands inside its label.
+			const mark = label.querySelector( '.opf-part-mark' );
+			if ( mark ) {
+				mark.hidden = ! control.required;
+			}
+			// Boxes the owner named keep their name.
+			if ( data.labels[ name ] && ! config.named?.includes( name ) ) {
+				label.replaceChildren( data.labels[ name ], ...( mark ? [ mark ] : [] ) );
+				if ( box.classList.contains( 'opf-sub-placeholder' ) && ! config.hints?.includes( name ) ) {
+					if ( 'SELECT' === control.tagName ) {
+						control.options[ 0 ].text = data.labels[ name ];
+					} else {
+						control.placeholder = data.labels[ name ];
+					}
+				}
 			}
 		}
 

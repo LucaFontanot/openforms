@@ -14,6 +14,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class Username extends Input {
 
+	use Affixed;
+
 	/** Type key. */
 	public function type(): string {
 		return 'username';
@@ -32,6 +34,16 @@ class Username extends Input {
 	/** Icon name. */
 	public function icon(): string {
 		return 'username';
+	}
+
+	/** Extra settings. */
+	public function settings(): array {
+		return array( self::unique_setting() );
+	}
+
+	/** Errors the owner may rewrite. */
+	public function error_codes(): array {
+		return parent::error_codes() + self::unique_error();
 	}
 
 	/**

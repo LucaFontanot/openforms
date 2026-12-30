@@ -8,6 +8,7 @@ import { Entries } from './pages/entries';
 import { Entry } from './pages/entry';
 import { MailLog } from './pages/mail';
 import { SiteSettings } from './pages/settings';
+import { IntegrationsPage } from './pages/integrations';
 import { Editor } from './editor';
 import { TranslateList, TranslateForm } from './pages/translate';
 
@@ -18,6 +19,8 @@ function App() {
 			return params.get( 'entry' ) ? <Entry id={ Number( params.get( 'entry' ) ) } /> : <Entries />;
 		case 'openforms-mail':
 			return <MailLog />;
+		case 'openforms-integrations':
+			return <IntegrationsPage />;
 		case 'openforms-settings':
 			return <SiteSettings />;
 		default: {

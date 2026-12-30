@@ -24,7 +24,7 @@ class Templates {
 	public static function render( string $name, array $data ): string {
 		$file = self::locate( $name );
 		/** Filters the file used for a template. */
-		$file = (string) apply_filters( 'openforms_template', $file, $name, $data );
+		$file = (string) Submission::filtered( 'openforms_template', $file, $name, $data );
 		if ( ! is_readable( $file ) ) {
 			return '';
 		}

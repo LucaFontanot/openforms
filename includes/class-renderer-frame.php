@@ -61,7 +61,8 @@ trait Renderer_Frame {
 	private static function attributes( array $form ) {
 		// A fragment alone posts to the address the page was read at, and is the same for everyone.
 		// The fragment names the messages box, which can take the focus: without JavaScript the browser goes there.
-		return ' class="opf-form" method="post" action="#' . esc_attr( $form['dom'] ) . '-opf-messages" data-opf-form="' . esc_attr( $form['dom'] ) . '"';
+		return ' class="opf-form" method="post" action="#' . esc_attr( $form['dom'] ) . '-opf-messages" data-opf-form="' . esc_attr( $form['dom'] ) . '"'
+			. ( in_array( 'file', array_column( $form['doc']['fields'], 'type' ), true ) ? ' enctype="multipart/form-data"' : '' );
 	}
 
 	private static function form_tag( array $form ) {
@@ -83,6 +84,7 @@ trait Renderer_Frame {
 			'opf_lang'     => $form['lang'],
 			'opf_source'   => is_singular() ? (int) get_queried_object_id() : 0,
 			'opf_instance' => $form['instance'],
+			'opf_code'     => self::code(),
 		);
 		$html   = '';
 		foreach ( $values as $name => $value ) {
@@ -128,7 +130,7 @@ trait Renderer_Frame {
 				$errors[] = array(
 					'href' => esc_attr( $form['dom'] . '-' . $key . $part ),
 					// A label that ends a sentence takes no second mark, a question takes no colon.
-					'text' => self::text( preg_match( '/\?\s*$/', $label ) ? trim( $label ) . ' ' . $error['message'] : preg_replace( '/[\s.:]+$/', '', $label ) . ': ' . $error['message'] ),
+					'text' => self::text( ! empty( $error['line'] ) ? $error['message'] : ( preg_match( '/\?\s*$/', $label ) ? trim( $label ) . ' ' . $error['message'] : preg_replace( '/[\s.:]+$/', '', $label ) . ': ' . $error['message'] ) ),
 				);
 			}
 		}
@@ -192,6 +194,8 @@ trait Renderer_Frame {
 				'back'       => self::text( $settings['back'] ),
 				'next'       => self::text( $settings['next'] ),
 				'submit'     => self::text( $settings['submit'] ),
+				'icon'       => isset( $form['design']['button_icon'] ) ? Icons::svg( $form['design']['button_icon'] ) : '',
+				'icon_first' => isset( $form['design']['button_icon_position'] ) && 'start' === $form['design']['button_icon_position'],
 				'pages'      => count( $form['pages'] ) > 1,
 			)
 		);

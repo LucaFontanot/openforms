@@ -30,7 +30,7 @@
 }
 
 /* A dark button would vanish on the dark background. Colours chosen by the owner still win. */
-.opf.opf-scheme-dark:not(.opf-d-button_background) .opf-actions button:is(.opf-submit, .opf-next, .opf-send-copy) {
+.opf.opf-scheme-dark:not(.opf-d-button_background, .opf-full) .opf-actions button:is(.opf-submit, .opf-next, .opf-send-copy) {
 	background: #f1f3f2;
 	border-color: #f1f3f2;
 	color: #16191a;

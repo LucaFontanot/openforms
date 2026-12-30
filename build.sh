@@ -27,7 +27,7 @@ for item in openforms.php uninstall.php readme.txt LICENSE includes templates bl
 	fi
 	cp -R "$item" "$STAGE/$SLUG/"
 done
-cp tools/build.mjs "$STAGE/$SLUG/tools/"
+cp tools/build.mjs tools/pdf-lib.mjs tools/pdf-fonts.mjs "$STAGE/$SLUG/tools/"
 
 find "$STAGE/$SLUG" \( -name '.*' -o -name '*.map' -o -name '*~' \) -prune -exec rm -rf {} +
 chmod -R u=rwX,go=rX "$STAGE/$SLUG"

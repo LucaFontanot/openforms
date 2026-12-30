@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       OpenForms
  * Description:       Free and open multilingual forms that work with and without JavaScript, with stored entries, e-mail, a local anti-bot and privacy tools.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Luca Fontanot
@@ -16,8 +16,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'OPENFORMS_VERSION', '0.1.0' );
-define( 'OPENFORMS_DB_VERSION', '4' );
+define( 'OPENFORMS_VERSION', '0.2.0' );
+define( 'OPENFORMS_DB_VERSION', '7' );
 define( 'OPENFORMS_API_VERSION', '1.0' );
 define( 'OPENFORMS_FILE', __FILE__ );
 define( 'OPENFORMS_PATH', plugin_dir_path( __FILE__ ) );

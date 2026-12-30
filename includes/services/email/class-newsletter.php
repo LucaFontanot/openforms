@@ -1,0 +1,98 @@
+<?php
+/**
+ * The Newsletter Plugin.
+ *
+ * @package OpenForms
+ */
+
+namespace OpenForms\Services\Email;
+
+use OpenForms\Services\Delivery;
+use OpenForms\Services\Service;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * The Newsletter Plugin.
+ *
+ * @internal
+ */
+class Newsletter extends Service {
+
+	const ID = 'newsletter';
+
+	public function about(): array {
+		return array(
+			'name'     => 'The Newsletter Plugin',
+			'category' => 'email',
+			'text'     => __( 'Adds subscribers to the lists of The Newsletter Plugin on this site.', 'openforms' ),
+			'link'     => '',
+			'steps'    => array(
+				__( 'Install and activate the plugin on this site: there is no key to enter.', 'openforms' ),
+			),
+		);
+	}
+
+	public function keys(): array {
+		return array(
+		);
+	}
+
+	public function configured(): bool {
+		return class_exists( '\\TNP' ) && class_exists( '\\Newsletter' );
+	}
+
+	public function outside(): bool {
+		return false;
+	}
+
+	public function test() {
+		return $this->configured() ? __( 'Installed on this site', 'openforms' ) : self::no( __( 'The plugin is not active on this site.', 'openforms' ) );
+	}
+
+	public function actions(): array {
+		return array(
+			'subscribe' => array(
+				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'fields' => array(
+					self::value( 'lists', __( 'Lists', 'openforms' ), 'many', array( 'source' => 'lists' ) ),
+					self::email(),
+					self::first(),
+					self::last(),
+					self::flag( 'mails', __( 'Send the e-mails of the plugin (confirmation or welcome)', 'openforms' ), array( 'default' => true ) ),
+				),
+			),
+		);
+	}
+
+	public function choices( $source, array $values ) {
+		if ( ! $this->configured() ) {
+			return array();
+		}
+		$out = array();
+		foreach ( \Newsletter::instance()->get_lists_public() as $list ) {
+			$out[] = array(
+				'value' => (string) $list->id,
+				'label' => (string) $list->name,
+			);
+		}
+		return $out;
+	}
+
+	public function send( Delivery $d ) {
+		list( $first, $last ) = $d->names();
+		$user = \TNP::subscribe(
+			array(
+				'email'       => $d->get( 'email' ),
+				'name'        => $first,
+				'surname'     => $last,
+				'lists'       => array_map( 'intval', $d->many( 'lists' ) ),
+				'send_emails' => $d->on( 'mails' ),
+			)
+		);
+		if ( is_wp_error( $user ) ) {
+			return self::no( $user->get_error_message() );
+		}
+		return $user ? true : self::no( __( 'The Newsletter Plugin did not accept this address.', 'openforms' ) );
+	}
+}

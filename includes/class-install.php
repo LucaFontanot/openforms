@@ -14,11 +14,11 @@ defined( 'ABSPATH' ) || exit;
  */
 class Install {
 
-	const TABLES = array( 'forms', 'versions', 'entries', 'values', 'notes', 'mail', 'words', 'jobs' );
+	const TABLES = array( 'forms', 'versions', 'entries', 'values', 'notes', 'mail', 'words', 'jobs', 'files' );
 
 	const CAPABILITIES = array( 'opf_manage_forms', 'opf_read_entries', 'opf_manage_settings', 'opf_translate_forms' );
 
-	const EVENTS = array( 'opf_mail_event', 'opf_daily_event', 'opf_domain_event' );
+	const EVENTS = array( 'opf_mail_event', 'opf_daily_event', 'opf_domain_event', 'opf_fonts_event', 'opf_vault_sweep', 'opf_confirm_event' );
 
 	/**
 	 * Full table name.
@@ -201,9 +201,12 @@ class Install {
   next_at datetime default NULL,
   created_at datetime NOT NULL,
   sent_at datetime default NULL,
+  source varchar(20) NOT NULL default '',
+  attach text NOT NULL,
   PRIMARY KEY  (id),
   KEY status_next (status,next_at),
-  KEY entry_id (entry_id)
+  KEY entry_id (entry_id),
+  KEY form_source (form_id,source)
 ) $collate;",
 				"CREATE TABLE {$t['words']} (
   word char(16) NOT NULL,
@@ -226,6 +229,24 @@ class Install {
   UNIQUE KEY entry_integration (entry_id,integration),
   KEY status_next (status,next_at)
 ) $collate;",
+				"CREATE TABLE {$t['files']} (
+  uid char(32) NOT NULL,
+  form_id bigint(20) unsigned NOT NULL default 0,
+  entry_id bigint(20) unsigned NOT NULL default 0,
+  field_key varchar(40) NOT NULL,
+  name varchar(190) NOT NULL,
+  path varchar(80) NOT NULL,
+  mime varchar(100) NOT NULL default '',
+  network varchar(32) NOT NULL default '',
+  size bigint(20) unsigned NOT NULL default 0,
+  status varchar(10) NOT NULL default 'part',
+  media_id bigint(20) unsigned NOT NULL default 0,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (uid),
+  KEY entry_id (entry_id),
+  KEY form_id (form_id),
+  KEY status_created (status,created_at)
+) $collate;",
 			)
 		);
 
@@ -237,8 +258,62 @@ class Install {
 		}
 
 		add_option( 'opf_settings', array() );
+		self::find_vault();
 		Settings::secret();
 		update_option( 'opf_db_version', OPENFORMS_DB_VERSION );
+	}
+
+	/** The files of visitors, their folders and what protected them: only names this plugin makes. */
+	private static function remove_files( $folder ) {
+		// phpcs:disable WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions -- The plugin is not loaded; a folder with something else in it stays.
+		foreach ( is_dir( $folder ) ? (array) scandir( $folder ) : array() as $place ) {
+			if ( ! preg_match( '/^[0-9a-f]{32}$/D', $place ) ) {
+				continue;
+			}
+			foreach ( (array) scandir( $folder . '/' . $place ) as $name ) {
+				if ( preg_match( '/^[0-9a-f]{32}\.(dat|jpg|png|webp)$/D', $name ) ) {
+					wp_delete_file( $folder . '/' . $place . '/' . $name );
+				}
+			}
+			@rmdir( $folder . '/' . $place );
+		}
+		foreach ( array( '.htaccess', 'index.php', 'web.config' ) as $name ) {
+			if ( is_file( $folder . '/' . $name ) ) {
+				wp_delete_file( $folder . '/' . $name );
+			}
+		}
+		@rmdir( $folder );
+		@rmdir( dirname( $folder ) );
+		// phpcs:enable
+	}
+
+	/** The closed folders of the tab "After sending": one, unless a copy of another site was put here. */
+	private static function vaults() {
+		$uploads = wp_upload_dir( null, false );
+		return array_values( array_filter( preg_grep( '~/openforms-private-[0-9a-f]{32}$~D', (array) glob( $uploads['basedir'] . '/openforms-private-*' ) ), 'is_dir' ) );
+	}
+
+	/** Its secret name always goes with the plugin, its files only with the data: installing again finds them. */
+	private static function find_vault() {
+		$found = get_option( 'opf_vault' ) ? array() : self::vaults();
+		if ( $found ) {
+			add_option( 'opf_vault', substr( $found[0], -32 ), '', false );
+		}
+	}
+
+	/** One of them and all that is in it: its name is ours alone. */
+	private static function remove_vault( $folder ) {
+		// phpcs:disable WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions -- The plugin is not loaded.
+		foreach ( is_dir( $folder ) && ! is_link( $folder ) ? array_diff( (array) scandir( $folder ), array( '.', '..' ) ) : array() as $name ) {
+			$path = $folder . '/' . $name;
+			if ( is_dir( $path ) && ! is_link( $path ) ) {
+				self::remove_vault( $path );
+			} else {
+				wp_delete_file( $path );
+			}
+		}
+		@rmdir( $folder );
+		// phpcs:enable
 	}
 
 	/**
@@ -293,8 +368,12 @@ class Install {
 		// Keys and scheduled jobs are never left behind.
 		delete_option( 'opf_secret' );
 		delete_option( 'opf_words_key' );
+		// The secret name of the folder for private files; the files themselves are data.
+		delete_option( 'opf_vault' );
 		// State of the running plugin: a count of lost messages, when cron was seen, entry ids to check.
 		delete_option( 'opf_mail_lost' );
+		// It holds the password of a mail server.
+		delete_option( 'opf_mail_server' );
 		delete_option( 'opf_unchecked' );
 		delete_option( 'opf_cron_seen' );
 		delete_option( 'opf_domain_queue' );
@@ -328,6 +407,16 @@ class Install {
 		}
 		if ( $keep ) {
 			return;
+		}
+		// Fonts fetched for the forms.
+		$uploads = wp_upload_dir( null, false );
+		foreach ( array_merge( (array) glob( $uploads['basedir'] . '/openforms/fonts/*.css' ), (array) glob( $uploads['basedir'] . '/openforms/fonts/*.woff2' ) ) as $file ) {
+			wp_delete_file( $file );
+		}
+		@rmdir( $uploads['basedir'] . '/openforms/fonts' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions -- Fails when it is not there or not empty.
+		self::remove_files( $uploads['basedir'] . '/openforms/files' );
+		foreach ( self::vaults() as $folder ) {
+			self::remove_vault( $folder );
 		}
 		foreach ( self::TABLES as $name ) {
 			$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', self::table( $name ) ) ); // phpcs:ignore WordPress.DB

@@ -58,7 +58,13 @@ class Abilities_Forms {
 					static function ( $item ) {
 						return array_intersect_key( $item, array_flip( array( 'id', 'name', 'description', 'settings', 'configured' ) ) );
 					},
-					Api\Integrations::all()
+					// Services without a key would only fill the list.
+					array_filter(
+						Api\Integrations::all(),
+						static function ( $item ) {
+							return empty( $item['kind'] ) || $item['configured'];
+						}
+					)
 				)
 			),
 		);

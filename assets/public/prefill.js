@@ -48,6 +48,7 @@
 			return;
 		}
 		const query = new URLSearchParams( window.location.search );
+		starts( query );
 		for ( const { key, prefill } of api.config.fields ) {
 			if ( ! prefill ) {
 				continue;
@@ -76,6 +77,59 @@
 			}
 			list.forEach( ( el ) => write( el, wanted ) );
 		}
+	};
+
+	/* Starting values with placeholders: who is logged in, the day, the address of the page. */
+
+	const PLACE = /\{(user|page|date|query|utm|referrer)(?::([^{}]{1,80}))?\}/g;
+	const starting = api.config.fields.filter( ( field ) => field.start );
+	const who = () => {
+		if ( ! starting.some( ( field ) => Object.values( field.start ).some( ( text ) => text.includes( '{user:' ) ) ) ) {
+			return Promise.resolve( {} );
+		}
+		if ( api.config.me ) {
+			return Promise.resolve( api.config.me );
+		}
+		// Asked apart from the page, which may be the same copy for everybody.
+		return window
+			.fetch( `${ api.config.rest }me/${ api.config.id }`, { headers: { 'X-Opf-Me': '1' }, credentials: 'same-origin', cache: 'no-store' } )
+			.then( ( answer ) => answer.json() )
+			.then( ( answer ) => answer.user || {} )
+			.catch( () => ( {} ) );
+	};
+	const meaning = ( user, query, type ) => ( all, group, name = '' ) => {
+		switch ( group ) {
+			case 'user':
+				return user[ name ] || '';
+			case 'query':
+				return query.get( name ) || '';
+			case 'utm':
+				return query.get( 'utm_' + name ) || '';
+			case 'referrer':
+				return document.referrer;
+			case 'page':
+				return { url: window.location.href.split( '#' )[ 0 ], title: document.title }[ name ] ?? '';
+		}
+		const day = api.day.resolve( name, api.day.today() );
+		return 'date' === type ? day : api.day.written( day );
+	};
+	const starts = ( query ) => {
+		if ( ! starting.length || back ) {
+			return;
+		}
+		who().then( ( user ) => {
+			for ( const { key, type, start } of starting ) {
+				for ( const [ part, text ] of Object.entries( start ) ) {
+					const value = text.replace( PLACE, meaning( user, query, type ) ).trim().slice( 0, LIMIT );
+					const list = part ? [ ...form.elements ].filter( ( el ) => el.name === `opf[${ key }][${ part }]` && ! changed( el ) ) : untouched( key );
+					const offers = ( el ) => ( el.options ? [ ...el.options ].some( ( option ) => option.value === value ) : ! /^(checkbox|radio)$/.test( el.type ) || el.value === value );
+					const first = value && list.find( offers );
+					if ( first ) {
+						write( first, [ value ] );
+					}
+				}
+			}
+		} );
 	};
 
 	// After the browser has put back what it remembers.

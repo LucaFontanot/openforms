@@ -31,7 +31,9 @@
 	// These checks are never stricter than the server's. A domain in other letters is left to it.
 	const EMAIL = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@([A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+|(?=[^@]*[^\x00-\x7f])[^\s@]+)$/;
 	const URL_SHAPE = /^https?:\/\/([^\s/?#@]+@)?[^\s/?#@:.]+(\.[^\s/?#@:.]+)+\.?(:\d+)?([/?#][^\s<>"]*)?$/i;
-	const CONSENT = /^(privacy|terms)$/;
+	const CONSENT = /^(privacy|terms|toggle)$/;
+	// Written as a number of the language.
+	const WRITTEN = /^(number|currency|quantity|product)$/;
 	const COMPOSED = /^(name|address|daterange)$/;
 	// As the server cleans: control characters go, and only PHP's spaces are trimmed, so that a
 	// no-break space stays part of what was written.

@@ -17,6 +17,33 @@ class Preview {
 	/** Add hooks. */
 	public static function init() {
 		add_action( 'template_redirect', array( __CLASS__, 'show' ), 20 );
+		Preview_Render::init();
+	}
+
+	/**
+	 * What the pickers of the panel offer.
+	 *
+	 * @return array palette of the theme: value (stored, follows the theme), color (as it is now), name;
+	 *               saved: designs of the owner.
+	 */
+	public static function panel_data(): array {
+		$out     = array();
+		$palette = function_exists( 'wp_get_global_settings' ) ? wp_get_global_settings( array( 'color', 'palette' ) ) : array();
+		foreach ( array( 'custom', 'theme' ) as $from ) {
+			foreach ( isset( $palette[ $from ] ) ? (array) $palette[ $from ] : array() as $row ) {
+				if ( isset( $row['slug'], $row['color'] ) && ! isset( $out[ $row['slug'] ] ) ) {
+					$out[ $row['slug'] ] = array(
+						'value' => 'var(--wp--preset--color--' . sanitize_key( $row['slug'] ) . ')',
+						'color' => (string) $row['color'],
+						'name'  => isset( $row['name'] ) ? (string) $row['name'] : (string) $row['slug'],
+					);
+				}
+			}
+		}
+		return array(
+			'palette' => array_slice( array_values( $out ), 0, 20 ),
+			'saved'   => Design_Library::all(),
+		);
 	}
 
 	/**
@@ -58,15 +85,30 @@ class Preview {
 			wp_die( esc_html__( 'This form does not exist.', 'openforms' ), '', array( 'response' => 404 ) );
 		}
 
+		$doc = $form['doc'];
+		// The editor posts the draft on the screen: it is cleaned and shown, never stored.
+		if ( isset( $_POST['opf_doc'] ) ) {
+			$sent = json_decode( wp_unslash( $_POST['opf_doc'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Schema::sanitize() cleans it.
+			$doc  = is_array( $sent ) ? Media_Check::without( Schema::sanitize( $sent ), $form['doc'] ) : $doc;
+		}
+
 		nocache_headers();
 		status_header( 200 );
 		add_filter( 'wp_robots', 'wp_robots_no_robots' );
 		add_filter( 'show_admin_bar', '__return_false' );
-		$title = $form['title'];
+		$title = $doc['title'];
 		add_filter( 'pre_get_document_title', self::document_title( $title ) );
 		// A submission must never be saved from here, script or not: the renderer says so to both.
-		$html = '<h1 class="wp-block-post-title entry-title">' . esc_html( $title ) . '</h1>'
-			. Renderer::form( $id, array( 'preview' => $form['doc'] ) );
+		$html = Renderer::form( $id, array( 'preview' => $doc ) );
+		// The panel tries other designs on this page without loading it again.
+		if ( Settings::get( 'css' ) ) {
+			Style_Parts::enqueue( array( 'choices', 'design' ) );
+		}
+		if ( isset( $_GET['opf_alone'] ) ) {
+			self::alone( $html );
+			exit;
+		}
+		$html = '<h1 class="wp-block-post-title entry-title">' . esc_html( $title ) . '</h1>' . $html;
 
 		if ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) {
 			// Built before the head, so that the styles of the blocks are queued in time.
@@ -97,5 +139,34 @@ class Preview {
 			get_footer();
 		}
 		exit;
+	}
+
+	/**
+	 * The form on an empty page: nothing of the theme, so that its own look stands out.
+	 *
+	 * @param string $html Form.
+	 */
+	private static function alone( $html ) {
+		$own = static function ( $handles ) {
+			return array_values( preg_grep( '/^openforms/', (array) $handles ) );
+		};
+		?>
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+<meta charset="<?php bloginfo( 'charset' ); ?>">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?php echo esc_html__( 'Preview', 'openforms' ); ?></title>
+<style>body{margin:0;padding:clamp(16px,5vw,48px);font:16px/1.5 system-ui,sans-serif;color:#1e1e1e;background:#fff}body>.opf{max-width:680px;margin:0 auto}</style>
+		<?php wp_print_styles( $own( wp_styles()->queue ) ); ?>
+</head>
+<body class="opf-preview opf-preview-alone">
+		<?php
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The renderer.
+		wp_print_scripts( $own( wp_scripts()->queue ) );
+		?>
+</body>
+</html>
+		<?php
 	}
 }

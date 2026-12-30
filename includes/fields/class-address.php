@@ -19,6 +19,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class Address extends Place {
 
+	use Composed;
+
 	const PARTS = array( 'country', 'line1', 'line2', 'city', 'state', 'postcode' );
 
 	/** Type key. */
@@ -55,7 +57,14 @@ class Address extends Place {
 
 	/** Extra settings. */
 	public function settings(): array {
-		return array(
+		$ask  = array(
+			'auto'     => __( 'As the country requires', 'openforms' ),
+			'required' => __( 'Always required', 'openforms' ),
+			'optional' => __( 'Optional', 'openforms' ),
+			'off'      => __( 'Do not ask', 'openforms' ),
+		);
+		$two  = array_diff_key( $ask, array( 'auto' => 1 ) );
+		$rows = array(
 			array(
 				'key'     => 'country_mode',
 				'type'    => 'select',
@@ -64,25 +73,37 @@ class Address extends Place {
 					'choose' => __( 'Chosen by the person', 'openforms' ),
 					'fixed'  => __( 'Always the same', 'openforms' ),
 					'field'  => __( 'Taken from another field', 'openforms' ),
+					'none'   => __( 'Do not ask', 'openforms' ),
 				),
 				'default' => 'choose',
+				'group'   => 'content',
 			),
-			array( 'key' => 'country', 'type' => 'select', 'label' => __( 'Fixed or first selected country', 'openforms' ), 'choices' => array( '' => __( 'None', 'openforms' ) ) + Countries::all( get_locale() ), 'default' => '' ),
-			array( 'key' => 'country_field', 'type' => 'text', 'label' => __( 'Key of the field with the country', 'openforms' ), 'default' => '' ),
-			array( 'key' => 'countries', 'type' => 'countries', 'label' => __( 'Allowed countries', 'openforms' ), 'help' => __( 'Leave empty to allow all.', 'openforms' ), 'default' => array() ),
-			array( 'key' => 'show_line2', 'type' => 'toggle', 'label' => __( 'Offer a second address line', 'openforms' ), 'default' => true ),
+			array( 'key' => 'country', 'type' => 'select', 'label' => __( 'Fixed or first selected country', 'openforms' ), 'choices' => array( '' => __( 'None', 'openforms' ) ) + Countries::all( get_locale() ), 'default' => '', 'group' => 'content', 'show_if' => array( 'country_mode' => array( 'choose', 'fixed' ) ) ),
+			array( 'key' => 'country_field', 'type' => 'text', 'label' => __( 'Key of the field with the country', 'openforms' ), 'default' => '', 'group' => 'content', 'show_if' => array( 'country_mode' => 'field' ) ),
+			array( 'key' => 'countries', 'type' => 'countries', 'label' => __( 'Allowed countries', 'openforms' ), 'help' => __( 'Leave empty to allow all.', 'openforms' ), 'default' => array(), 'group' => 'limits', 'show_if' => array( 'country_mode' => 'choose' ) ),
 		);
+		foreach ( array_diff_key( $this->parts(), array( 'country' => 1 ) ) as $part => $name ) {
+			$rows[] = array(
+				'key'     => 'ask_' . $part,
+				'type'    => 'select',
+				'label'   => $name,
+				'choices' => 'line2' === $part ? $two : $ask,
+				'default' => 'line2' === $part ? 'optional' : 'auto',
+				'group'   => 'content',
+			);
+		}
+
+		return array_merge( $rows, $this->box_settings() );
 	}
 
-	/** Type settings and their defaults. */
-	public function defaults(): array {
-		return array(
-			'country_mode'  => 'choose',
-			'country'       => '',
-			'country_field' => '',
-			'countries'     => array(),
-			'show_line2'    => true,
-		);
+	/**
+	 * The setting of the second line under its first name.
+	 *
+	 * @param array $field Field as given.
+	 * @param bool  $old   Saved by the first version.
+	 */
+	public function inherited( array $field, bool $old ): array {
+		return isset( $field['show_line2'] ) && ! rest_sanitize_boolean( $field['show_line2'] ) ? array( 'ask_line2' => 'off' ) : array();
 	}
 
 	/**
@@ -91,21 +112,69 @@ class Address extends Place {
 	 * @param array $field Field.
 	 */
 	public function sanitize_config( array $field ): array {
-		$mode                   = isset( $field['country_mode'] ) ? $field['country_mode'] : 'choose';
-		$country                = isset( $field['country'] ) ? $field['country'] : '';
-		$key                    = self::clean( isset( $field['country_field'] ) ? $field['country_field'] : '' );
-		$field['country']       = Countries::exists( $country ) ? $country : '';
-		$field['country_field'] = preg_match( '/^[a-z][a-z0-9_]{0,39}$/', $key ) ? $key : '';
-		$field['countries']     = self::codes( isset( $field['countries'] ) ? $field['countries'] : array() );
-		$field['show_line2']    = ! isset( $field['show_line2'] ) || ! empty( $field['show_line2'] );
-
-		// A mode without what it needs would leave the address without a country.
-		if ( ( 'fixed' === $mode && '' === $field['country'] ) || ( 'field' === $mode && '' === $field['country_field'] ) || ! in_array( $mode, array( 'choose', 'fixed', 'field' ), true ) ) {
-			$mode = 'choose';
+		$field              = parent::sanitize_config( $field );
+		$field['countries'] = self::codes( $field['countries'] );
+		if ( ! preg_match( '/^[a-z][a-z0-9_]{0,39}$/D', $field['country_field'] ) ) {
+			$field['country_field'] = '';
 		}
-		$field['country_mode'] = $mode;
+		// A mode without what it needs would leave the address without a country.
+		if ( ( 'fixed' === $field['country_mode'] && '' === $field['country'] ) || ( 'field' === $field['country_mode'] && '' === $field['country_field'] ) ) {
+			$field['country_mode'] = 'choose';
+		}
 
 		return $field;
+	}
+
+	/**
+	 * How a part is asked.
+	 *
+	 * @param array  $field Field.
+	 * @param string $part  Part.
+	 * @return string auto, required, optional or off.
+	 */
+	private static function ask( array $field, $part ): string {
+		return isset( $field[ 'ask_' . $part ] ) ? (string) $field[ 'ask_' . $part ] : ( 'line2' === $part ? 'optional' : 'auto' );
+	}
+
+	/**
+	 * The parts that must be written, those the country requires as the owner changed them.
+	 *
+	 * @param array $field    Field.
+	 * @param array $required Parts the country requires.
+	 * @param array $used     Parts the country has.
+	 * @return string[]
+	 */
+	private static function needed( array $field, array $required, array $used ): array {
+		return array_values(
+			array_filter(
+				$used,
+				static function ( $part ) use ( $field, $required ) {
+					$ask = self::ask( $field, $part );
+					return 'country' !== $part && ( 'required' === $ask || ( 'auto' === $ask && in_array( $part, $required, true ) ) );
+				}
+			)
+		);
+	}
+
+	/** Whether nobody is asked for a country, so that none can be missing. */
+	private static function no_country( array $field ): bool {
+		return isset( $field['country_mode'] ) && 'none' === $field['country_mode'];
+	}
+
+	/**
+	 * What the script checks.
+	 *
+	 * @param array  $field Field.
+	 * @param string $lang  Locale.
+	 */
+	public function client( array $field, string $lang ): array {
+		$fixed = self::fixed( $field );
+		if ( '' !== $fixed ) {
+			$data = Countries::get( $fixed );
+			return array( 'data' => array( 'needs' => self::needed( $field, $data['required'], $data['format'] ) ) );
+		}
+
+		return array( 'data' => array( 'needs' => self::needed( $field, array( 'line1' ), self::PARTS ) ) );
 	}
 
 	/**
@@ -117,7 +186,10 @@ class Address extends Place {
 		if ( isset( $field['country_mode'] ) && 'fixed' === $field['country_mode'] ) {
 			return Countries::exists( $field['country'] ) ? $field['country'] : '';
 		}
-		$allowed = self::codes( isset( $field['countries'] ) ? $field['countries'] : array() );
+		if ( self::no_country( $field ) ) {
+			return '';
+		}
+		$allowed = self::listed( $field );
 
 		return 1 === count( $allowed ) ? $allowed[0] : '';
 	}
@@ -141,6 +213,8 @@ class Address extends Place {
 		$value['country'] = strtoupper( $value['country'] );
 		if ( '' !== self::fixed( $field ) ) {
 			$value['country'] = self::fixed( $field );
+		} elseif ( self::no_country( $field ) ) {
+			$value['country'] = '';
 		}
 
 		if ( Countries::exists( $value['country'] ) ) {
@@ -191,13 +265,16 @@ class Address extends Place {
 			}
 		}
 
+		if ( self::no_country( $field ) ) {
+			return $errors + ( empty( $ctx['required'] ) && $this->is_empty( $value ) ? array() : $this->unwritten( $value, $field, self::needed( $field, array( 'line1' ), self::PARTS ) ) );
+		}
 		if ( '' === $code ) {
 			$errors['country:required'] = $this->error( $field, 'required', __( 'Choose a country from the list.', 'openforms' ) );
 
 			return $errors;
 		}
 
-		$allowed = self::codes( isset( $field['countries'] ) ? $field['countries'] : array() );
+		$allowed = self::listed( $field );
 		if ( ! Countries::exists( $code ) || ( $allowed && '' === self::fixed( $field ) && ! in_array( $code, $allowed, true ) ) ) {
 			$errors['country:invalid'] = $this->error( $field, 'invalid', __( 'Choose a country from the list.', 'openforms' ) );
 
@@ -211,17 +288,7 @@ class Address extends Place {
 		}
 
 		$data    = Countries::get( $code );
-		$missing = array(
-			'line1'    => __( 'Write the street and number.', 'openforms' ),
-			'city'     => __( 'Write the city.', 'openforms' ),
-			'state'    => __( 'Fill in the state, province or region.', 'openforms' ),
-			'postcode' => __( 'Write the postal code.', 'openforms' ),
-		);
-		foreach ( $data['required'] as $part ) {
-			if ( '' === $value[ $part ] && isset( $missing[ $part ] ) ) {
-				$errors[ $part . ':required' ] = $this->error( $field, 'required', $missing[ $part ] );
-			}
-		}
+		$errors += $this->unwritten( $value, $field, self::needed( $field, $data['required'], $data['format'] ) );
 
 		if ( '' !== $value['state'] && ! empty( $data['states'] ) && in_array( $code, Countries::STRICT, true ) && '' === Countries::find_state( $code, $value['state'] ) ) {
 			$errors['state:invalid'] = $this->error( $field, 'invalid', __( 'Choose one from the list, or write its full name.', 'openforms' ) );
@@ -229,6 +296,31 @@ class Address extends Place {
 		if ( '' !== $value['postcode'] && '' === Countries::postcode( $code, $value['postcode'] ) ) {
 			/* translators: %s: example of a postal code. */
 			$errors['postcode:invalid'] = $this->error( $field, 'invalid', sprintf( __( 'Check the postal code. Example: %s.', 'openforms' ), $data['postcode']['example'] ) );
+		}
+
+		return $errors;
+	}
+
+	/**
+	 * What to say of the parts that are missing.
+	 *
+	 * @param array    $value  Value.
+	 * @param array    $field  Field.
+	 * @param string[] $needed Parts that must be written.
+	 */
+	private function unwritten( array $value, array $field, array $needed ): array {
+		$errors  = array();
+		$missing = array(
+			'line1'    => __( 'Write the street and number.', 'openforms' ),
+			'line2'    => __( 'Fill in the second line.', 'openforms' ),
+			'city'     => __( 'Write the city.', 'openforms' ),
+			'state'    => __( 'Fill in the state, province or region.', 'openforms' ),
+			'postcode' => __( 'Write the postal code.', 'openforms' ),
+		);
+		foreach ( $needed as $part ) {
+			if ( '' === $value[ $part ] ) {
+				$errors[ $part . ':required' ] = $this->error( $field, 'required', $missing[ $part ] );
+			}
 		}
 
 		return $errors;
@@ -248,35 +340,43 @@ class Address extends Place {
 		$labels = $this->parts();
 		$order  = self::PARTS;
 		// Without a known country only what every country has can be required by the browser.
-		$required = array( 'country', 'line1' );
+		$required = self::needed( $field, array( 'line1' ), self::PARTS );
 		$states   = array();
 
 		if ( '' !== $fixed ) {
-			$data              = Countries::get( $fixed );
-			$order             = $data['format'];
-			$required          = $data['required'];
-			$states            = Countries::states( $fixed, $ctx['lang'] );
-			$labels['state']   = Countries::label( $data['labels']['state'] );
-			$labels['city']    = Countries::label( $data['labels']['city'] );
+			$data               = Countries::get( $fixed );
+			$order              = $data['format'];
+			$required           = self::needed( $field, $data['required'], $data['format'] );
+			$states             = Countries::states( $fixed, $ctx['lang'] );
+			$labels['state']    = Countries::label( $data['labels']['state'] );
+			$labels['city']     = Countries::label( $data['labels']['city'] );
 			$labels['postcode'] = Countries::label( $data['labels']['postcode'] );
 		} elseif ( '' === $value['country'] && ! empty( $field['country'] ) ) {
 			$value['country'] = $field['country'];
 		}
 
-		$auto = array(
+		$auto  = array(
 			'line1'    => 'address-line1',
 			'line2'    => 'address-line2',
 			'city'     => 'address-level2',
 			'state'    => 'address-level1',
 			'postcode' => 'postal-code',
 		);
+		$asked = array();
+		foreach ( array_diff( self::PARTS, array( 'country' ) ) as $part ) {
+			$asked[ $part ] = self::ask( $field, $part );
+		}
 		$config = array(
 			'mode'  => '' !== $fixed ? 'fixed' : $mode,
 			'from'  => 'field' === $mode ? $field['country_field'] : '',
 			'lang'  => $ctx['lang'],
 			'ctx'   => ! empty( $ctx['required'] ),
+			'ask'   => array_diff( $asked, array( 'auto' ) ),
+			// Boxes the owner named keep their name when the country changes.
+			'named' => array_keys( isset( $field['part_labels'] ) ? $field['part_labels'] : array() ),
+			'hints' => array_keys( isset( $field['part_placeholders'] ) ? $field['part_placeholders'] : array() ),
 		);
-		$html   = '<span class="opf-parts opf-address" data-opf-address="' . esc_attr( wp_json_encode( $config ) ) . '">';
+		$html   = '<span class="' . self::boxes_class( $field, 'opf-address' ) . '" data-opf-address="' . esc_attr( wp_json_encode( $config ) ) . '">';
 
 		if ( '' !== $fixed ) {
 			$html .= '<input type="hidden" name="' . esc_attr( $ctx['name'] . '[country]' ) . '" form="' . esc_attr( $ctx['form'] )
@@ -284,31 +384,30 @@ class Address extends Place {
 		}
 
 		foreach ( $order as $part ) {
-			if ( ( 'country' === $part && '' !== $fixed ) || ( 'line2' === $part && isset( $field['show_line2'] ) && ! $field['show_line2'] ) ) {
+			if ( 'country' === $part ? '' !== $fixed || self::no_country( $field ) : 'off' === $asked[ $part ] ) {
 				continue;
 			}
 
 			$own             = $ctx;
-			$own['required'] = ! empty( $ctx['required'] ) && in_array( $part, $required, true );
-			$bare            = array_merge( $field, array( 'placeholder' => '' ) );
-
-			$html .= '<span class="opf-part opf-part-' . $part . '" data-opf-part="' . $part . '"><label for="' . esc_attr( $ctx['id'] . '-' . $part ) . '">'
-				. esc_html( $labels[ $part ] ) . '</label>';
+			$own['required'] = ! empty( $ctx['required'] ) && ( 'country' === $part || in_array( $part, $required, true ) );
+			$hint            = self::box_hint( $field, $part, $labels[ $part ] );
+			$bare            = array_merge( $field, array( 'placeholder' => '', 'part_placeholders' => array( $part => $hint ) ) );
 
 			if ( 'country' === $part ) {
-				$html .= $this->select_country( $field, $value['country'], $own, $part );
+				$control = $this->select_country( array_merge( $field, array( 'part_placeholders' => array() ) ), $value['country'], $own, $part, $hint );
 			} elseif ( 'state' === $part && $states ) {
-				$html .= $this->select_state(
-					trim( $this->attrs( $bare, $own, array( 'class' => 'opf-input', 'autocomplete' => $auto[ $part ] ), $part ) ),
+				$control = $this->select_state(
+					trim( $this->attrs( array_merge( $bare, array( 'part_placeholders' => array() ) ), $own, array( 'class' => 'opf-input', 'autocomplete' => $auto[ $part ] ), $part ) ),
 					$fixed,
 					$states,
-					$value['state']
+					$value['state'],
+					$hint
 				);
 			} else {
-				$html .= $this->input( 'text', $bare, $value[ $part ], $own, array( 'autocomplete' => $auto[ $part ], 'maxlength' => 'postcode' === $part ? 20 : 200 ), $part );
+				$control = $this->input( 'text', $bare, $value[ $part ], $own, array( 'autocomplete' => $auto[ $part ], 'maxlength' => 'postcode' === $part ? 20 : 200 ), $part );
 			}
 
-			$html .= '</span>';
+			$html .= self::box( $field, $own, $part, $labels[ $part ], $control );
 		}
 
 		return $html . '</span>';
@@ -322,6 +421,9 @@ class Address extends Place {
 	public function scripts( array $field ): array {
 		$fixed = self::fixed( $field );
 
+		if ( self::no_country( $field ) ) {
+			return array();
+		}
 		return '' === $fixed || ( ! in_array( $fixed, Countries::STRICT, true ) && Countries::states( $fixed, 'en_US' ) ) ? array( 'address' ) : array();
 	}
 

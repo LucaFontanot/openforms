@@ -1,82 +1,31 @@
 import { h, useState, useEffect, useRef, __, sprintf, speak } from '../wp';
-import { Button, Area, Confirm, Switch } from '../ui';
+import { Button, Icon, Area, Confirm, Text, cx } from '../ui';
+import { Drop } from '../ui/popover';
+import { IconPicker } from '../ui/icon-picker';
+import { chooseImage, useImage } from '../ui/media';
 import { useLeaveWarning } from '../hooks';
 import { setPending } from './pending';
-import { moveItem } from './model';
+import { moveItem, fieldLabel } from './model';
 import { renameOption, usesOfOptions } from './rename';
-import { fieldLabel } from './model';
 import { Group } from './conditions';
+import { Draft, Grip, useSort } from './option-rows';
+import { fromList, relabel, unique, value as valueOf } from './options-edit';
+import { readyLists } from './ready-lists';
 
-const value = ( text ) => String( text ).normalize( 'NFKD' ).replace( /[\u0300-\u036f]/g, '' ).toLowerCase().replace( /[^\p{L}\p{N}]+/gu, '_' ).replace( /^_+|_+$/g, '' ).slice( 0, 60 );
+// Only what is there is kept.
+const clean = ( option ) => Object.fromEntries( Object.entries( option ).filter( ( [ k, v ] ) => ! ( [ 'icon', 'image', 'description', 'amount' ].includes( k ) && ! v ) ) );
 
-function unique( list, wanted, own ) {
-	const base = wanted || 'option';
-	let v = base;
-	for ( let n = 2; list.some( ( o, i ) => i !== own && o.value === v ); n++ ) {
-		v = base + '_' + n;
-	}
-	return v;
-}
-
-// A pasted list as choices. A line keeps the saved value of the choice it was:
-// same words, or its value written, or the same place when only the words changed.
-function fromList( options, text ) {
-	const lines = text.split( '\n' ).map( ( l ) => l.trim() ).filter( Boolean );
-	const taken = new Set();
-	const match = lines.map( () => null );
-	const claim = ( test ) => lines.forEach( ( line, i ) => {
-		if ( ! match[ i ] ) {
-			const old = options.find( ( o, n ) => ! taken.has( o ) && test( o, line, n === i ) );
-			if ( old ) {
-				taken.add( old );
-				match[ i ] = old;
-			}
-		}
-	} );
-	claim( ( o, line ) => o.label === line );
-	claim( ( o, line ) => o.value === line );
-	claim( ( o, line, samePlace ) => samePlace );
-	const next = [];
-	lines.forEach( ( label, i ) => {
-		const old = match[ i ];
-		next.push( old ? { ...old, label } : { value: unique( [ ...next, ...taken ], value( label ) ), label, when: null } );
-	} );
-	return next;
-}
-
-// Typed text that reaches the document only when the box is left.
-function Draft( { saved, onCommit, onEnter, check, ...rest } ) {
-	const [ typed, setTyped ] = useState( saved );
-	useEffect( () => setTyped( saved ), [ saved ] );
-	const error = typed !== saved && check ? check( typed ) : '';
-	useLeaveWarning( typed !== saved );
-	// A refused text stays in the box, with the reason beside it.
-	const commit = () => {
-		if ( error ) {
-			speak( error, 'assertive' );
-		} else if ( typed !== saved ) {
-			onCommit( typed );
-		}
-	};
+function Picture( { value, label, onChange } ) {
+	const image = useImage( value );
 	return (
-		<span className="of-draft">
-			<input
-				className="of-input"
-				value={ typed }
-				aria-invalid={ error ? true : undefined }
-				onChange={ ( e ) => setTyped( e.target.value ) }
-				onBlur={ commit }
-				onKeyDown={ ( e ) => {
-					if ( e.key === 'Enter' ) {
-						e.preventDefault();
-						commit();
-						onEnter && onEnter();
-					}
-				} }
-				{ ...rest }
-			/>
-			{ error && <span className="of-mailerror" role="alert">{ error }</span> }
-		</span>
+		<div className="of-line">
+			<span className="of-line__name">{ __( 'Picture', 'openforms' ) }</span>
+			<span className="of-row">
+				{ image && image.url && <img className="of-option__image" src={ image.url } alt="" /> }
+				<Button small icon="image" onClick={ () => chooseImage( onChange, label ) }>{ value ? __( 'Change', 'openforms' ) : __( 'Choose', 'openforms' ) }</Button>
+				{ value ? <Button small kind="ghost" icon="close" onClick={ () => onChange( 0 ) } aria-label={ __( 'Remove the picture', 'openforms' ) } /> : null }
+			</span>
+		</div>
 	);
 }
 
@@ -105,17 +54,12 @@ export function Options( { doc, change, field, published } ) {
 	};
 	const move = ( i, to ) => {
 		set( moveItem( options, i, to ) );
+		window.requestAnimationFrame( () => list.current && list.current.querySelectorAll( '.of-grip' )[ to ].focus() );
 		speak( sprintf( __( '%1$s is now in position %2$d of %3$d', 'openforms' ), options[ i ].label, to + 1, options.length ) );
 	};
-	const rename = ( i, label ) => apply( ( d, now ) => {
-		const old = now[ i ];
-		let next = inDoc( d, now.map( ( o, n ) => ( n === i ? { ...o, label } : o ) ) );
-		// A value the panel made up follows the label, but only while the form was never published.
-		if ( ! published && /^option(_\d+)?$/.test( old.value ) && value( label ) && ! /^option_\d+$/.test( value( label ) ) ) {
-			next = renameOption( next, field.key, old.value, unique( now, value( label ), i ) );
-		}
-		return next;
-	} );
+	const sort = useSort( list, move );
+	const rename = ( i, label ) => apply( ( d ) => relabel( d, field.id, i, label, published ) );
+	const patch = ( i, extra, tag ) => set( options.map( ( o, n ) => ( n === i ? clean( { ...o, ...extra } ) : o ) ), tag );
 	const checkValue = ( i ) => ( typed ) => {
 		if ( ! typed.trim() ) {
 			return __( 'The saved value cannot be empty.', 'openforms' );
@@ -161,9 +105,19 @@ export function Options( { doc, change, field, published } ) {
 		</Confirm>
 	);
 
-	// Folded away until somebody wants them; a condition is never hidden.
-	const [ wanted, setWanted ] = useState( false );
-	const details = wanted || options.some( ( o ) => o.when );
+	const [ opened, setOpened ] = useState( null );
+	// A list nobody has touched is replaced; one somebody wrote is added to.
+	const fill = ( items ) => {
+		const fresh = options.every( ( o ) => /^option_\d+$/.test( o.value ) && ! o.when );
+		const next = fresh ? [] : options.slice();
+		items.forEach( ( it ) => {
+			const label = it.label || it;
+			if ( ! next.some( ( o ) => o.label === label ) ) {
+				next.push( { value: unique( next, it.value || valueOf( label ) ), label, when: null } );
+			}
+		} );
+		replace( next );
+	};
 
 	if ( bulk !== null ) {
 		return (
@@ -186,36 +140,45 @@ export function Options( { doc, change, field, published } ) {
 			<legend>{ __( 'Choices', 'openforms' ) }</legend>
 			<ul ref={ list }>
 				{ options.map( ( o, i ) => (
-					<li key={ i }>
+					<li key={ i } className={ cx( opened === i && 'is-open', sort.mark( i ) ) }>
 						<div className="of-option">
-							<Draft className="of-input of-option__label" saved={ o.label } aria-label={ sprintf( __( 'Choice %d', 'openforms' ), i + 1 ) } onCommit={ ( label ) => rename( i, label ) } onEnter={ () => add( i + 1 ) } />
-							<Button small kind="ghost" icon="up" aria-disabled={ i === 0 } onClick={ () => i > 0 && move( i, i - 1 ) } aria-label={ sprintf( __( 'Move choice %d up', 'openforms' ), i + 1 ) } />
-							<Button small kind="ghost" icon="down" aria-disabled={ i === options.length - 1 } onClick={ () => i < options.length - 1 && move( i, i + 1 ) } aria-label={ sprintf( __( 'Move choice %d down', 'openforms' ), i + 1 ) } />
-							<Button small kind="ghost" icon="close" disabled={ options.length < 2 } onClick={ () => replace( options.filter( ( x, n ) => n !== i ) ) } aria-label={ sprintf( __( 'Remove choice %d', 'openforms' ), i + 1 ) } />
+							<Grip index={ i } total={ options.length } sort={ sort } onMove={ move } name={ sprintf( __( 'Move choice %d', 'openforms' ), i + 1 ) } />
+							<Draft className="of-option__label" saved={ o.label } aria-label={ sprintf( __( 'Choice %d', 'openforms' ), i + 1 ) } onCommit={ ( label ) => rename( i, label ) } onEnter={ () => add( i + 1 ) } />
+							<IconPicker small value={ o.icon || '' } label={ sprintf( __( 'Icon of choice %d', 'openforms' ), i + 1 ) } onChange={ ( icon ) => patch( i, { icon } ) } />
+							<button type="button" className={ cx( 'of-icobtn of-option__open', ( o.when || o.description || o.amount || o.image ) && 'has-more' ) } aria-expanded={ opened === i } aria-label={ sprintf( __( 'Details of choice %d', 'openforms' ), i + 1 ) } title={ o.when ? __( 'Details. Offered only in some cases.', 'openforms' ) : __( 'Details', 'openforms' ) } onClick={ () => setOpened( opened === i ? null : i ) }><Icon name={ o.when ? 'logic' : 'chevron' } size={ 14 } /></button>
+							<button type="button" className="of-icobtn" disabled={ options.length < 2 } onClick={ () => replace( options.filter( ( x, n ) => n !== i ), () => setOpened( null ) ) } aria-label={ sprintf( __( 'Remove choice %d', 'openforms' ), i + 1 ) } title={ __( 'Remove', 'openforms' ) }><Icon name="close" size={ 14 } /></button>
 						</div>
-						{ details && <div className="of-option__more" role="group" aria-label={ sprintf( __( 'Saved value and condition of “%s”', 'openforms' ), o.label ) }>
-							<div className="of-stack">
-								<label className="of-field">
-									<span>{ __( 'Saved value', 'openforms' ) }</span>
-									<Draft saved={ o.value } check={ checkValue( i ) } onCommit={ ( typed ) => apply( ( d, now ) => renameOption( d, field.key, now[ i ].value, typed.trim() ) ) } />
-								</label>
-								<div>
-									<p className="of-field__help">{ o.when ? __( 'Offer this choice only when', 'openforms' ) : __( 'This choice is always offered.', 'openforms' ) }</p>
-									{ o.when ? (
-										<Group group={ o.when } fields={ doc.fields } exclude={ field.key } onChange={ ( when ) => set( options.map( ( x, n ) => ( n === i ? { ...x, when } : x ) ), field.id + 'when' + i ) } onRemove={ () => set( options.map( ( x, n ) => ( n === i ? { ...x, when: null } : x ) ) ) } />
-									) : (
-										<Button small icon="plus" onClick={ () => set( options.map( ( x, n ) => ( n === i ? { ...x, when: { match: 'all', rules: [ { field: '', part: '', op: 'is', value: '' } ] } } : x ) ) ) }>{ __( 'Add a condition', 'openforms' ) }</Button>
-									) }
-								</div>
+						{ opened === i && <div className="of-option__more" role="group" aria-label={ sprintf( __( 'Details of “%s”', 'openforms' ), o.label ) }>
+							<Text label={ __( 'Description', 'openforms' ) } value={ o.description || '' } onChange={ ( description ) => patch( i, { description }, field.id + 'optd' + i ) } />
+							<Picture value={ o.image } label={ o.label } onChange={ ( image ) => patch( i, { image } ) } />
+							<Text label={ __( 'Amount for calculations and prices', 'openforms' ) } inputMode="decimal" dir="ltr" placeholder="0" error={ o.amount && ! /^-?\d{1,12}(\.\d{1,6})?$/.test( o.amount ) ? __( 'Write a number with a point, such as 12.50.', 'openforms' ) : '' } value={ o.amount || '' } onChange={ ( amount ) => patch( i, { amount: amount.trim() }, field.id + 'opta' + i ) } />
+							<label className="of-field">
+								<span>{ __( 'Saved value', 'openforms' ) }</span>
+								<Draft saved={ o.value } check={ checkValue( i ) } onCommit={ ( typed ) => apply( ( d, now ) => renameOption( d, field.key, now[ i ].value, typed.trim() ) ) } />
+							</label>
+							<div>
+								<p className="of-field__help">{ o.when ? __( 'Offer this choice only when', 'openforms' ) : __( 'This choice is always offered.', 'openforms' ) }</p>
+								{ o.when ? (
+									<Group group={ o.when } fields={ doc.fields } exclude={ field.key } onChange={ ( when ) => patch( i, { when }, field.id + 'when' + i ) } onRemove={ () => patch( i, { when: null } ) } />
+								) : (
+									<Button small icon="logic" onClick={ () => patch( i, { when: { match: 'all', rules: [ { field: '', part: '', op: 'is', value: '' } ] } } ) }>{ __( 'Add a condition', 'openforms' ) }</Button>
+								) }
 							</div>
 						</div> }
 					</li>
 				) ) }
 			</ul>
-			<Switch label={ __( 'Saved values and conditions', 'openforms' ) } checked={ details } disabled={ options.some( ( o ) => o.when ) } onChange={ setWanted } />
-			<div className="of-row">
+			<div className="of-options__do">
 				<Button small icon="plus" onClick={ () => add( options.length ) }>{ __( 'Add a choice', 'openforms' ) }</Button>
-				<Button small kind="ghost" onClick={ () => setBulk( options.map( ( o ) => o.label ).join( '\n' ) ) }>{ __( 'Paste a list', 'openforms' ) }</Button>
+				<Button small kind="ghost" icon="paste" onClick={ () => setBulk( listed() ) }>{ __( 'Paste a list', 'openforms' ) }</Button>
+				<Drop label={ __( 'Ready lists', 'openforms' ) } width={ 300 } button={ ( p ) => <Button small kind="ghost" icon="wand" { ...p }>{ __( 'Ready lists', 'openforms' ) }</Button> }>
+					{ ( close ) => (
+						<ul className="of-ready">{ readyLists().filter( ( l ) => l.items.length ).map( ( l ) => <li key={ l.id }><button type="button" onClick={ () => {
+							close();
+							fill( l.items );
+						} }><b>{ l.name }</b><small>{ l.items.slice( 0, 4 ).map( ( x ) => x.label || x ).join( ', ' ) }{ l.items.length > 4 ? '…' : '' }</small></button></li> ) }</ul>
+					) }
+				</Drop>
 			</div>
 			{ question }
 		</fieldset>

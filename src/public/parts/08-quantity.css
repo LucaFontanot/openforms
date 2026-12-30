@@ -1,0 +1,110 @@
+/* Quantity: a box between two buttons. */
+
+.opf .opf-stepper {
+	display: inline-flex;
+	align-items: stretch;
+	gap: 0.4em;
+	max-inline-size: 100%;
+}
+
+.opf.opf.opf .opf-stepper > input.opf-input {
+	flex: 0 1 5.5em;
+	inline-size: 5.5em;
+	min-inline-size: 3em;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+
+.opf .opf-step {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2.75em;
+	min-block-size: 2.75em;
+	padding: 0;
+	font: inherit;
+	font-size: 1em;
+	line-height: 1;
+	cursor: pointer;
+	transition: border-color 0.15s, background-color 0.15s;
+}
+
+.opf .opf-step > span {
+	font-size: 1.3em;
+}
+
+.opf .opf-step:hover:not(:disabled) {
+	border-color: var(--opf-accent);
+	background-color: var(--opf-chosen-soft);
+}
+
+.opf .opf-step:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+/* Product. */
+
+/* A box in a box has no frame of its own; the quantity of a product needs one to be seen. */
+.opf.opf.opf.opf .opf-product.opf-product.opf-product.opf-product .opf-stepper.opf-stepper > :is(input.opf-input, .opf-step) {
+	border: max(1px, var(--opf-border_width, var(--opf-border-width))) solid var(--opf-border);
+	border-radius: var(--opf-radius);
+}
+
+.opf .opf-product {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75em 1em;
+	padding: 0.9em 1em;
+}
+
+/* Beside the price where there is room, else on a line of its own, never wider than the card. */
+.opf .opf-product .opf-stepper {
+	flex: 0 1 12em;
+	min-inline-size: 0;
+}
+
+.opf.opf.opf .opf-product .opf-stepper > input.opf-input {
+	flex: 1 1 5.5em;
+	inline-size: 0;
+	min-inline-size: 2.25em;
+	padding-inline: 0.3em;
+}
+
+.opf.opf.opf .opf-field .opf-product .opf-step {
+	flex: 0 1 2.75em;
+	min-inline-size: 1.75em;
+	padding-inline: 0;
+}
+
+.opf .opf-product-image {
+	display: block;
+	flex: none;
+	inline-size: 5.5em;
+	block-size: 5.5em;
+	max-inline-size: none;
+	object-fit: cover;
+	border-radius: min(var(--opf-radius), 1em);
+}
+
+.opf .opf-product-price {
+	flex: 1 1 auto;
+	font-size: 1.2em;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.opf .opf-product-pick {
+	align-items: center;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+@container opf (max-width: 26rem) {
+	.opf .opf-product-pictured .opf-product-image {
+		inline-size: 4em;
+		block-size: 4em;
+	}
+}

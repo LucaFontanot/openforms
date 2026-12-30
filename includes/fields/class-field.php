@@ -16,6 +16,8 @@ defined( 'ABSPATH' ) || exit;
  */
 abstract class Field {
 
+	use Field_Settings;
+
 	/** A number setting in plain form: what the panel stores. */
 	const PLAIN = '/^-?\d{1,15}(\.\d{1,10})?$/D';
 
@@ -88,10 +90,84 @@ abstract class Field {
 	}
 
 	/**
-	 * Extra settings, from which the panel builds its controls. A text or textarea setting with
-	 * "translate" => true is also translatable.
+	 * Boxes the owner may rename with "part_labels" and "part_placeholders": the parts, and those
+	 * that are not part of the value, such as the one to type an address again.
 	 *
-	 * @return array[] Each with key, type, label, help, choices, default, advanced.
+	 * @return array Box => translated name.
+	 */
+	public function boxes(): array {
+		return $this->parts();
+	}
+
+	/**
+	 * Settings a document does not have, when the default of a new field is not what it means.
+	 *
+	 * @param array $field Field as given, not clean.
+	 * @param bool  $old   Whether it was saved by a version without these settings: it keeps its look.
+	 * @return array Setting => value.
+	 */
+	public function inherited( array $field, bool $old ): array {
+		return array();
+	}
+
+	/**
+	 * What the script of the page needs besides the usual limits.
+	 *
+	 * @param array  $field Field, in the language of the page.
+	 * @param string $lang  Locale.
+	 * @return array data (added to the field), messages (error code => text), words (for all fields).
+	 */
+	public function client( array $field, string $lang ): array {
+		return array();
+	}
+
+	/**
+	 * Whether the visitor never sees the field, as with a number the site gives by itself.
+	 *
+	 * @param array $field Field.
+	 * @return bool
+	 */
+	public function silent( array $field ): bool {
+		return 'hidden' === $this->type();
+	}
+
+	/**
+	 * Longest answer in bytes that is read at all.
+	 *
+	 * @return int
+	 */
+	public function longest(): int {
+		return \OpenForms\Answers::MAX_BYTES;
+	}
+
+	/**
+	 * What the panel may make of a stored answer. Files can go but not come, a result cannot be written.
+	 *
+	 * @param mixed $value New value, canonical.
+	 * @param mixed $old   Stored value.
+	 * @return mixed
+	 */
+	public function revised( $value, $old ) {
+		return $value;
+	}
+
+	/**
+	 * Whether a value is something the visitor did. A form where nobody did anything is not sent.
+	 *
+	 * @param mixed $value Canonical value, not empty.
+	 * @param array $field Field.
+	 * @return bool
+	 */
+	public function answered( $value, array $field ): bool {
+		return ! $this->silent( $field );
+	}
+
+	/**
+	 * Extra settings, from which the panel builds its controls. A text or textarea setting with
+	 * "translate" => true is also translatable. "group" says where the panel puts it: content,
+	 * choices, format, limits, look or advanced. "show_if" is setting => value, or a list of values.
+	 *
+	 * @return array[] Each with key, type, label, help, choices, default, advanced, group, show_if.
 	 */
 	public function settings(): array {
 		return array();
@@ -152,169 +228,6 @@ abstract class Field {
 		$codes = isset( $types[ $this->type() ] ) ? explode( ' ', $types[ $this->type() ] ) : array();
 
 		return array_intersect_key( array_merge( array_flip( $codes ), $names ), array_flip( $codes ) );
-	}
-
-	/**
-	 * Settings of the type with their defaults. A key missing here is dropped from documents.
-	 *
-	 * @return array
-	 */
-	public function defaults(): array {
-		$defaults = array();
-		foreach ( $this->settings() as $setting ) {
-			$defaults[ $setting['key'] ] = isset( $setting['default'] ) ? $setting['default'] : '';
-		}
-		return $defaults;
-	}
-
-	/**
-	 * Cleans the settings of the type.
-	 *
-	 * @param array $field Field, common keys already clean.
-	 * @return array The field.
-	 */
-	public function sanitize_config( array $field ): array {
-		$settings = array();
-		foreach ( $this->settings() as $setting ) {
-			$settings[ $setting['key'] ] = $setting;
-		}
-		foreach ( $this->defaults() as $key => $default ) {
-			// Common keys that a type only gives a default to are clean already.
-			if ( in_array( $key, Schema::FIELD_KEYS, true ) ) {
-				continue;
-			}
-			$value   = array_key_exists( $key, $field ) ? $field[ $key ] : $default;
-			$setting = isset( $settings[ $key ] ) ? $settings[ $key ] : array();
-			$type    = isset( $setting['type'] ) ? $setting['type'] : '';
-			if ( 'toggle' === $type || ( '' === $type && is_bool( $default ) ) ) {
-				$value = rest_sanitize_boolean( $value );
-			} elseif ( 'number' === $type ) {
-				$value = $this->keep_number( $field, $key, $default );
-			} elseif ( '' === $type && ( is_int( $default ) || is_float( $default ) ) ) {
-				$whole = \OpenForms\Cleaner::whole( $value );
-				$value = is_int( $value ) || is_float( $value ) ? $value : ( null === $whole ? $default : $whole );
-			} elseif ( 'page' === $type ) {
-				$value = absint( is_scalar( $value ) ? $value : 0 );
-			} elseif ( 'textarea' === $type ) {
-				// Only "content" is HTML by contract.
-				$value = 'content' === $key ? Schema::rich( $value ) : Schema::text( $value );
-			} elseif ( 'select' === $type && ! empty( $setting['choices'] ) ) {
-				$value = Schema::line( $value );
-				$value = array_key_exists( $value, $setting['choices'] ) ? $value : $default;
-			} elseif ( 'countries' === $type ) {
-				$value = array_values( array_unique( preg_grep( '/^[A-Z]{2}$/', array_map( 'strtoupper', array_map( array( Schema::class, 'line' ), (array) $value ) ) ) ) );
-			} elseif ( is_array( $default ) ) {
-				$value = (array) Schema::deep( $value );
-			} else {
-				$value = Schema::line( $value );
-			}
-			$field[ $key ] = $value;
-		}
-		return $field;
-	}
-
-	/**
-	 * The number settings of the type: key => "whole" or "decimal". A type with limits held in
-	 * other kinds of settings, or a numeric default, says so here.
-	 */
-	protected function numbers(): array {
-		$numbers = array();
-		foreach ( $this->settings() as $setting ) {
-			if ( isset( $setting['type'] ) && 'number' === $setting['type'] ) {
-				$numbers[ $setting['key'] ] = isset( $setting['default'] ) && is_int( $setting['default'] ) ? 'whole' : 'decimal';
-			}
-		}
-
-		return $numbers;
-	}
-
-	/**
-	 * A number setting, or the default when it is empty or cannot be read. Every reader of such a
-	 * setting goes through this: (int) would take "1.000" for one.
-	 *
-	 * @param array  $field   Field.
-	 * @param string $key     Setting.
-	 * @param mixed  $default Given back when there is no usable number.
-	 * @return int|float|mixed
-	 */
-	public function number_setting( array $field, $key, $default = null ) {
-		$kinds = $this->numbers();
-		$value = isset( $field[ $key ] ) ? $field[ $key ] : '';
-		if ( '' === $value || ! isset( $kinds[ $key ] ) || ! $this->readable( $value, $kinds[ $key ], $field ) ) {
-			return $default;
-		}
-
-		return 'whole' === $kinds[ $key ] ? (int) $value : (float) $value;
-	}
-
-	/**
-	 * Settings that hold something that is not a plain number.
-	 *
-	 * @param array $field Clean field.
-	 * @return array Setting => message.
-	 */
-	public function problems( array $field ): array {
-		$labels = array( 'default' => __( 'Default value', 'openforms' ) ) + array_column( $this->settings(), 'label', 'key' );
-		$out    = array();
-
-		foreach ( $this->numbers() as $key => $kind ) {
-			$value = isset( $field[ $key ] ) ? $field[ $key ] : '';
-			// A default may be a placeholder, filled in when the page is shown.
-			if ( '' === $value || ( 'default' === $key && is_string( $value ) && false !== strpos( $value, '{' ) ) || $this->readable( $value, $kind, $field ) ) {
-				continue;
-			}
-			$label = isset( $labels[ $key ] ) ? $labels[ $key ] : $key;
-			/* translators: 1: field key, 2: name of the setting, 3: what it holds. */
-			$out[ $key ] = sprintf( __( 'The field "%1$s": "%3$s" in "%2$s" cannot be read as a number. Write it like 1000 or 2000.5, without thousands separators.', 'openforms' ), $field['key'], $label, is_scalar( $value ) ? $value : '' );
-		}
-
-		return $out;
-	}
-
-	/**
-	 * Whether a value is a plain number of a kind.
-	 *
-	 * @param mixed  $value Value.
-	 * @param string $kind  "whole" or "decimal".
-	 * @param array  $field Field.
-	 */
-	private function readable( $value, $kind, array $field ): bool {
-		if ( is_int( $value ) || is_float( $value ) ) {
-			$value = (string) $value;
-		}
-		if ( ! is_string( $value ) ) {
-			return false;
-		}
-		if ( 'whole' === $kind ) {
-			return null !== \OpenForms\Cleaner::whole( $value );
-		}
-		if ( ! preg_match( self::PLAIN, $value ) ) {
-			return false;
-		}
-
-		// "1.000" is how many write a thousand. It counts as one and a bit only where the field has
-		// three decimals, and never with three zeros.
-		$decimals = isset( $field['decimals'] ) ? (string) $field['decimals'] : '0';
-
-		return ! preg_match( '/^-?[1-9]\d{0,2}\.\d{3}$/D', $value ) || ( '000' !== substr( $value, -3 ) && (int) $decimals >= 3 );
-	}
-
-	/**
-	 * A number setting as it is stored: a readable one typed, anything else as written.
-	 *
-	 * @param array  $field   Field.
-	 * @param string $key     Setting.
-	 * @param mixed  $default Value of an empty one.
-	 * @return mixed
-	 */
-	protected function keep_number( array $field, $key, $default ) {
-		$raw = isset( $field[ $key ] ) && is_scalar( $field[ $key ] ) && ! is_bool( $field[ $key ] ) ? Schema::line( $field[ $key ] ) : '';
-		if ( '' === $raw ) {
-			return $default;
-		}
-		$kinds = $this->numbers();
-
-		return 'whole' === $kinds[ $key ] && $this->readable( $raw, 'whole', $field ) ? (int) $raw : substr( $raw, 0, 50 );
 	}
 
 	/**
@@ -462,15 +375,19 @@ abstract class Field {
 		if ( '' !== $part && ! empty( $ctx['invalid_parts'] ) ) {
 			$invalid = in_array( $part, $ctx['invalid_parts'], true );
 		}
+		$said = isset( $ctx['describedby'] ) ? $ctx['describedby'] : '';
+		if ( '' !== $part && ! empty( $ctx['part_errors'][ $part ] ) ) {
+			$said = trim( $said . ' ' . $ctx['id'] . '-' . $part . '-error' );
+		}
 		$attrs = array(
 			'name'             => $ctx['name'] . ( '' === $part ? '' : '[' . $part . ']' ),
 			'id'               => $ctx['id'] . ( '' === $part ? '' : '-' . $part ),
 			'form'             => $ctx['form'],
-			'aria-describedby' => empty( $ctx['describedby'] ) ? null : $ctx['describedby'],
+			'aria-describedby' => '' === $said ? null : $said,
 			'aria-invalid'     => $invalid ? 'true' : null,
 			'required'         => ! empty( $ctx['required'] ),
 			'autocomplete'     => empty( $field['autocomplete'] ) || '' !== $part ? null : $field['autocomplete'],
-			'placeholder'      => '' === $part && isset( $field['placeholder'] ) && '' !== $field['placeholder'] ? $field['placeholder'] : null,
+			'placeholder'      => self::hint( $field, $part ),
 		);
 		$html  = '';
 		foreach ( array_merge( $attrs, $extra ) as $name => $value ) {
@@ -481,6 +398,18 @@ abstract class Field {
 			$html .= ' ' . esc_attr( $name ) . ( true === $value ? '' : '="' . ( 'value' === $name ? htmlspecialchars( (string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' ) : esc_attr( $value ) ) . '"' );
 		}
 		return $html;
+	}
+
+	/**
+	 * The grey example of a box, or nothing.
+	 *
+	 * @param array  $field Field.
+	 * @param string $part  Part of a composed value.
+	 * @return string|null
+	 */
+	private static function hint( array $field, $part ) {
+		$text = '' === $part ? ( isset( $field['placeholder'] ) ? $field['placeholder'] : '' ) : ( isset( $field['part_placeholders'][ $part ] ) ? $field['part_placeholders'][ $part ] : '' );
+		return '' === $text ? null : $text;
 	}
 
 	/**

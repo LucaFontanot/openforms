@@ -1,179 +1,147 @@
-import { h, Fragment, useState, __, sprintf, speak } from '../wp';
-import { boot } from '../api';
-import { Section, Button, Text, Select, Switch, Check, Choice, Notice, Area } from '../ui';
-import { fieldType, fieldLabel, uid } from './model';
-import { When } from './conditions';
-import { TagText, messagePage } from './tags';
+// The e-mails of a form: the list, the one being written, and how it arrives.
+import { h, Fragment, useState, useEffect, __, _n, sprintf, speak } from '../wp';
+import { useLoad } from '../hooks';
+import { Button, Choice, Empty, Icon, Notice, Switch, cx, formatDate } from '../ui';
+import { uid } from './model';
 import { sentence } from './rules';
 import { CopySettings } from './copy';
+import { MailEditor, FormLook } from './mail/editor';
+import { OptIn, optinOf } from './mail/optin';
+import { Preview } from './mail/preview';
+import { Starters } from './mail/starters';
+import { audience, hasLook, copyBlock, emailFields, fromStarter, kit, opening, whole } from './mail/helpers';
 
-const list = ( text ) => text.split( /[,;\n]/ ).map( ( v ) => v.trim() ).filter( Boolean );
+const STATES = () => ( {
+	sent: __( 'Sent %s', 'openforms' ),
+	failed: __( 'Failed %s', 'openforms' ),
+	queued: __( 'Leaves %s', 'openforms' ),
+	sending: __( 'Being sent', 'openforms' ),
+	held: __( 'Held since %s', 'openforms' ),
+} );
 
-// Addresses separated by commas; the text is kept as typed until the field is left.
-function Addresses( { label, help, value, onChange, extra } ) {
-	const [ typed, setTyped ] = useState( null );
+// "Sent 3 May": what the mail log knows of the last one.
+function Last( { last } ) {
+	if ( ! last ) {
+		return null;
+	}
+	const text = STATES()[ last.status ];
+	return <span className={ cx( 'of-mailitem__last', last.status === 'failed' && 'is-failed' ) }>{ text ? sprintf( text, formatDate( last.at ) ) : last.status }</span>;
+}
+
+function Item( { id, name, about, last, off, on, warn, onOpen, toggle } ) {
 	return (
-		<div>
-			<Text label={ label } help={ help } value={ typed === null ? ( value || [] ).join( ', ' ) : typed } onChange={ ( v ) => {
-				setTyped( v );
-				onChange( list( v ) );
-			} } onBlur={ () => setTyped( null ) } />
-			{ extra }
-		</div>
+		<li className={ cx( 'of-mailitem', on && 'is-on', off && 'is-off' ) }>
+			<button type="button" className="of-mailitem__open" aria-current={ on ? 'true' : undefined } onClick={ () => onOpen( id ) }>
+				<strong dir="auto">{ name }</strong>
+				<span className={ warn ? 'is-warn' : '' }>{ about }</span>
+				<Last last={ last } />
+			</button>
+			{ toggle && <Switch label={ <span className="screen-reader-text">{ sprintf( __( 'Send “%s”', 'openforms' ), name ) }</span> } checked={ ! off } onChange={ toggle } /> }
+		</li>
 	);
 }
 
-function Notification( { item, doc, update, remove, open, index } ) {
-	const [ preview, setPreview ] = useState( false );
-	const fields = doc.fields;
-	const emails = fields.filter( ( f ) => f.type === 'email' );
-	const routes = item.routes || [];
-	const [ unfolded, setUnfolded ] = useState( open );
-	const to = item.to || [];
-	const setRoute = ( i, patch ) => update( { routes: routes.map( ( r, n ) => ( n === i ? { ...r, ...patch } : r ) ) }, 'route' + i );
-	const addTo = ( v ) => v && ! to.includes( v ) && update( { to: [ ...to, v ] } );
-	const nobody = item.enabled && ! to.length && ! routes.some( ( r ) => r.to );
+const about = ( n, fields, optin ) => {
+	if ( ! n.enabled ) {
+		return __( 'Off', 'openforms' );
+	}
+	if ( ! n.to.length && ! n.routes.some( ( r ) => r.to ) ) {
+		return __( 'No recipient yet', 'openforms' );
+	}
+	const every = { sent: __( 'For every entry', 'openforms' ), approved: __( 'When you accept', 'openforms' ), rejected: __( 'When you refuse', 'openforms' ) }[ n.event ];
+	const only = n.when ? sprintf( __( 'Only when %s', 'openforms' ), sentence( n.when, fields ) ) : '';
+	const when = only && n.event !== 'sent' ? sprintf( __( '%1$s, %2$s', 'openforms' ), every, only ) : only || ( n.event === 'sent' && n.confirmed && optin ? '' : every );
+	const confirmed = n.confirmed && optin ? __( 'Once the address is confirmed', 'openforms' ) : '';
+	const units = { minutes: _n( '%d minute later', '%d minutes later', n.delay.amount, 'openforms' ), hours: _n( '%d hour later', '%d hours later', n.delay.amount, 'openforms' ), days: _n( '%d day later', '%d days later', n.delay.amount, 'openforms' ) };
+	const later = n.delay.mode === 'after' ? sprintf( units[ n.delay.unit ], n.delay.amount ) : n.delay.mode === 'date' ? __( 'around a date', 'openforms' ) : '';
+	return [ when, confirmed, later ].filter( Boolean ).reduce( ( a, b ) => sprintf( __( '%1$s, %2$s', 'openforms' ), a, b.charAt( 0 ).toLowerCase() + b.slice( 1 ) ) );
+};
 
-	return (
-		<details className="of-section of-message" open={ unfolded } onToggle={ ( e ) => setUnfolded( e.target.open ) }>
-			<summary>
-				<span className="of-message__name">{ item.name || sprintf( __( 'E-mail %d', 'openforms' ), index + 1 ) }</span>
-				<span className="of-message__sum">{ ! item.enabled ? __( 'Off', 'openforms' ) : nobody ? __( 'No recipient yet', 'openforms' ) : sprintf( __( 'To %s', 'openforms' ), [ ...to, ...routes.map( ( r ) => r.to ) ].filter( Boolean ).join( ', ' ) ) }</span>
-			</summary>
-			<div className="of-stack">
-				<Switch label={ __( 'Send this e-mail', 'openforms' ) } checked={ item.enabled } onChange={ ( v ) => update( { enabled: v } ) } />
-				<Text label={ __( 'Name for you', 'openforms' ) } value={ item.name } onChange={ ( v ) => update( { name: v }, 'name' ) } />
-				{ nobody && <Notice tone="warn">{ __( 'Add at least one recipient, or this e-mail is never sent.', 'openforms' ) }</Notice> }
-				<Addresses
-					label={ __( 'Send to', 'openforms' ) }
-					help={ __( 'One or more addresses, separated by commas. {site:email} is the address of the site.', 'openforms' ) }
-					value={ to }
-					onChange={ ( v ) => update( { to: v }, 'to' ) }
-					extra={ emails.length > 0 && (
-						<div className="of-row of-chips">
-							{ emails.map( ( f ) => <button key={ f.id } type="button" onClick={ () => addTo( `{field:${ f.key }}` ) }>{ sprintf( __( 'Add the person who fills in “%s”', 'openforms' ), fieldLabel( f ) ) }</button> ) }
-						</div>
-					) }
-				/>
-				<fieldset className="of-routes">
-					<legend>{ __( 'Also send to, depending on the answers', 'openforms' ) }</legend>
-					{ routes.map( ( r, i ) => (
-						<div key={ i } className="of-routes__one">
-							<div className="of-row">
-								<Text label={ __( 'Address', 'openforms' ) } type="email" value={ r.to } onChange={ ( v ) => setRoute( i, { to: v } ) } />
-								<Button small kind="ghost" icon="trash" onClick={ () => update( { routes: routes.filter( ( x, n ) => n !== i ) } ) } aria-label={ sprintf( __( 'Remove extra address %d', 'openforms' ), i + 1 ) } />
-							</div>
-							<When value={ r.when } fields={ fields } label={ __( 'Also send here when', 'openforms' ) } always={ __( 'Always sent to this address too.', 'openforms' ) } onChange={ ( when ) => setRoute( i, { when } ) } />
-						</div>
-					) ) }
-					<Button small icon="plus" onClick={ () => update( { routes: [ ...routes, { to: '', when: null } ] } ) }>{ __( 'Add an address', 'openforms' ) }</Button>
-				</fieldset>
-				<Select label={ __( 'Replies go to', 'openforms' ) } help={ __( 'When you press Reply, the message goes to this address.', 'openforms' ) } value={ item.reply_to } onChange={ ( v ) => update( { reply_to: v } ) } options={ [ { value: '', label: __( 'The site', 'openforms' ) }, ...emails.map( ( f ) => ( { value: f.key, label: sprintf( __( 'The person who fills in “%s”', 'openforms' ), fieldLabel( f ) ) } ) ) ] } />
-				<TagText label={ __( 'Subject', 'openforms' ) } value={ item.subject } fields={ fields } onChange={ ( v ) => update( { subject: v }, 'subject' ) } />
-				<TagText label={ __( 'Message', 'openforms' ) } multiline value={ item.message } fields={ fields } onChange={ ( v ) => update( { message: v }, 'message' ) } />
-				<div>
-					<Button small icon="preview" aria-expanded={ preview } onClick={ () => setPreview( ! preview ) }>{ preview ? __( 'Hide the example', 'openforms' ) : __( 'See an example', 'openforms' ) }</Button>
-					{ preview && <iframe className="of-mailframe" sandbox="" title={ __( 'Example of the e-mail', 'openforms' ) } srcDoc={ messagePage( item.subject, item.message, fields, doc.title ) } /> }
-				</div>
-				<When value={ item.when } fields={ fields } label={ __( 'Send this e-mail only when', 'openforms' ) } always={ __( 'Sent for every entry.', 'openforms' ) } onChange={ ( when ) => update( { when } ) } />
-				<details className="of-more">
-					<summary>{ __( 'Copies', 'openforms' ) }</summary>
-					<div className="of-stack">
-						<Addresses label={ __( 'Copy to (CC)', 'openforms' ) } value={ item.cc } onChange={ ( v ) => update( { cc: v }, 'cc' ) } />
-						<Addresses label={ __( 'Hidden copy to (BCC)', 'openforms' ) } value={ item.bcc } onChange={ ( v ) => update( { bcc: v }, 'bcc' ) } />
-					</div>
-				</details>
-				<div><Button small kind="ghost" icon="trash" onClick={ remove }>{ __( 'Delete this e-mail', 'openforms' ) }</Button></div>
-			</div>
-		</details>
-	);
-}
+export function Messages( { doc, change, formId } ) {
+	const notes = doc.notifications.map( whole );
+	const optin = optinOf( doc );
+	const copy = ( doc.settings.copy || {} ).mode || 'off';
+	const [ at, setAt ] = useState( () => opening.at || ( notes[ 0 ] ? notes[ 0 ].id : '' ) );
+	useEffect( () => {
+		opening.at = '';
+	}, [] );
+	const [ adding, setAdding ] = useState( false );
+	const [ side, setSide ] = useState( 'write' );
+	const state = useLoad( `/mail/last/${ formId }` );
+	const { last = {}, entries = [] } = state.data || {};
+	const open = [ 'optin', 'copy', 'look' ].includes( at ) || notes.some( ( n ) => n.id === at ) ? at : ( notes[ 0 ] ? notes[ 0 ].id : '' );
+	const item = notes.find( ( n ) => n.id === open );
 
-function Confirmation( { item, index, last, total, doc, update, remove, move } ) {
-	const types = [
-		{ value: 'message', label: __( 'Show a message', 'openforms' ) },
-		{ value: 'page', label: __( 'Go to a page', 'openforms' ) },
-		{ value: 'url', label: __( 'Go to an address', 'openforms' ) },
-	];
-	return (
-		<div className="of-confirm" role="group" aria-label={ sprintf( __( 'Confirmation %d', 'openforms' ), index + 1 ) }>
-			{ total > 1 && (
-				<p className="of-confirm__title">
-					<strong>{ last ? __( 'In every other case', 'openforms' ) : sprintf( __( 'Case %d', 'openforms' ), index + 1 ) }</strong>
-					{ ! last && item.when && <span> { sentence( item.when, doc.fields ) }</span> }
-				</p>
-			) }
-			<Choice label={ __( 'After sending', 'openforms' ) } value={ item.type } onChange={ ( v ) => update( { type: v } ) } options={ types } />
-			{ item.type === 'message' && <TagText label={ __( 'Thank-you message', 'openforms' ) } multiline rows={ 3 } value={ item.message } fields={ doc.fields } onChange={ ( v ) => update( { message: v }, 'msg' ) } /> }
-			{ item.type === 'page' && <Select label={ __( 'Page', 'openforms' ) } value={ item.page_id } onChange={ ( v ) => update( { page_id: Number( v ) } ) } options={ [ { value: 0, label: __( 'Choose a page', 'openforms' ) }, ...( boot().pages || [] ).map( ( p ) => ( { value: p.id, label: p.title } ) ) ] } /> }
-			{ item.type === 'url' && <Text label={ __( 'Address', 'openforms' ) } type="url" placeholder="https://" value={ item.url } onChange={ ( v ) => update( { url: v }, 'url' ) } /> }
-			{ ! last && (
-				<Fragment>
-					<When value={ item.when } fields={ doc.fields } label={ __( 'Use this one when', 'openforms' ) } always={ __( 'Without a condition, this one always wins.', 'openforms' ) } onChange={ ( when ) => update( { when } ) } />
-					<div className="of-row">
-						<Button small kind="ghost" icon="up" aria-disabled={ index === 0 } onClick={ () => move( index - 1 ) } aria-label={ __( 'Move this case up', 'openforms' ) } />
-						<Button small kind="ghost" icon="down" aria-disabled={ index >= total - 2 } onClick={ () => move( index + 1 ) } aria-label={ __( 'Move this case down', 'openforms' ) } />
-						<Button small kind="ghost" icon="trash" onClick={ remove }>{ __( 'Remove', 'openforms' ) }</Button>
-					</div>
-				</Fragment>
-			) }
-		</div>
-	);
-}
-
-export function Messages( { doc, change } ) {
-	const notes = doc.notifications;
-	const confirms = doc.confirmations;
-	const [ added, setAdded ] = useState( '' );
-	const setList = ( key, next, tag ) => change( { ...doc, [ key ]: next }, tag );
-	const patch = ( key, id ) => ( data, tag ) => setList( key, doc[ key ].map( ( x ) => ( x.id === id ? { ...x, ...data } : x ) ), tag && id + tag );
-
-	const addNotification = () => {
-		const id = uid( 'n' );
-		setList( 'notifications', [ ...notes, { id, name: __( 'New e-mail', 'openforms' ), enabled: true, to: [ '{site:email}' ], routes: [], cc: [], bcc: [], reply_to: '', subject: __( 'New entry: {form:title}', 'openforms' ), message: '{all_fields}', when: null } ] );
-		setAdded( id );
+	const setNotes = ( next, tag ) => change( { ...doc, notifications: next }, tag );
+	const update = ( id ) => ( patch, tag ) => setNotes( doc.notifications.map( ( n ) => ( n.id === id ? { ...whole( n ), ...patch } : n ) ), tag && id + tag );
+	const add = ( note, wantsOptin ) => {
+		const settings = wantsOptin && ! optin.enabled ? { ...doc.settings, optin: { ...optin, ...Object.fromEntries( Object.entries( kit().optin ).map( ( [ k, v ] ) => [ k, optin[ k ] || v ] ) ), enabled: true } } : doc.settings;
+		change( { ...doc, settings, notifications: [ ...doc.notifications, note ] } );
+		setAdding( false );
+		setAt( note.id );
 		speak( __( 'E-mail added', 'openforms' ) );
 	};
+	const duplicate = ( n ) => {
+		const twin = { ...n, id: uid( 'n' ), name: sprintf( __( '%s, copy', 'openforms' ), n.name ), enabled: false, blocks: n.blocks.map( copyBlock ) };
+		add( twin );
+	};
+	const show = ( id ) => {
+		setAt( id );
+		setSide( 'write' );
+	};
+
+	const groups = [
+		{ id: 'owner', title: __( 'To you', 'openforms' ) },
+		{ id: 'person', title: __( 'To the person who fills in', 'openforms' ) },
+		{ id: 'others', title: __( 'To others', 'openforms' ) },
+	].map( ( g ) => ( { ...g, items: notes.filter( ( n ) => audience( n ) === g.id ) } ) );
+	const thanks = kit().starters.find( ( s ) => s.id === 'thanks' );
+	const canAnswer = thanks && emailFields( doc.fields ).length > 0 && ! groups[ 1 ].items.length;
+	const seen = open === 'optin' ? ( optin.enabled ? 'optin' : '' ) : open === 'look' ? ( notes.find( ( n ) => ! hasLook( n ) ) || notes[ 0 ] || {} ).id : item && item.id;
 
 	return (
-		<div className="of-page of-messages">
-			<div className="of-section__head of-messages__head">
-				<div>
+		<div className={ cx( 'of-mails', 'is-' + side ) }>
+			<nav className="of-mails__list" aria-label={ __( 'E-mails', 'openforms' ) }>
+				<div className="of-mails__top">
 					<h2>{ __( 'E-mails', 'openforms' ) }</h2>
-					<p>{ __( 'Who gets an e-mail when the form is sent. Entries are saved even if an e-mail fails.', 'openforms' ) }</p>
+					<Button small icon="plus" onClick={ () => setAdding( true ) } aria-label={ __( 'Add an e-mail', 'openforms' ) }>{ __( 'Add', 'openforms' ) }</Button>
 				</div>
-				<Button icon="plus" onClick={ addNotification }>{ __( 'Add an e-mail', 'openforms' ) }</Button>
+				{ groups.map( ( g ) => ( g.items.length || ( g.id === 'person' ) ) && (
+					<section key={ g.id }>
+						<h3>{ g.title }</h3>
+						<ul>
+							{ g.items.map( ( n ) => <Item key={ n.id } id={ n.id } name={ n.name || __( 'E-mail without a name', 'openforms' ) } about={ about( n, doc.fields, optin.enabled ) } warn={ n.enabled && ! n.to.length && ! n.routes.some( ( r ) => r.to ) } last={ last[ n.id ] } off={ ! n.enabled } on={ open === n.id } onOpen={ show } toggle={ ( enabled ) => update( n.id )( { enabled } ) } /> ) }
+							{ g.id === 'person' && <Item id="optin" name={ __( 'Confirm the address', 'openforms' ) } about={ optin.enabled ? __( 'Asked before the rest', 'openforms' ) : __( 'Off', 'openforms' ) } last={ last.optin } off={ ! optin.enabled } on={ open === 'optin' } onOpen={ show } /> }
+							{ g.id === 'person' && <Item id="copy" name={ __( 'Copy of the answers', 'openforms' ) } about={ { off: __( 'Off', 'openforms' ), ask: __( 'If they ask', 'openforms' ), always: __( 'Always', 'openforms' ) }[ copy ] } off={ copy === 'off' } on={ open === 'copy' } onOpen={ show } /> }
+						</ul>
+						{ g.id === 'person' && canAnswer && (
+							<button type="button" className="of-mailoffer" onClick={ () => add( fromStarter( thanks, doc.fields ) ) }>
+								<Icon name="plus" size={ 16 } />
+								<span><strong>{ __( 'Answer them at once', 'openforms' ) }</strong>{ __( 'Adds a ready thank-you e-mail.', 'openforms' ) }</span>
+							</button>
+						) }
+					</section>
+				) ) }
+				<section>
+					<h3>{ __( 'All of them', 'openforms' ) }</h3>
+					<ul><Item id="look" name={ __( 'Look of the e-mails', 'openforms' ) } about={ __( 'Design, colours, logo, footer', 'openforms' ) } on={ open === 'look' } onOpen={ show } /></ul>
+				</section>
+			</nav>
+			<div className="of-mails__switch">
+				<Choice label={ __( 'Show', 'openforms' ) } value={ side } onChange={ setSide } options={ [ { value: 'write', label: __( 'Write', 'openforms' ) }, { value: 'preview', label: __( 'Preview', 'openforms' ) } ] } />
 			</div>
-			{ ! notes.length && <Notice tone="warn">{ __( 'No e-mail is sent for this form. Entries are still saved in the list.', 'openforms' ) }</Notice> }
-			{ notes.map( ( n, i ) => <Notification key={ n.id } index={ i } item={ n } doc={ doc } open={ n.id === added || notes.length === 1 } update={ patch( 'notifications', n.id ) } remove={ () => setList( 'notifications', notes.filter( ( x ) => x.id !== n.id ) ) } /> ) }
-
-			<Section title={ __( 'What the visitor sees after sending', 'openforms' ) }>
-				<div className="of-stack">
-					{ confirms.map( ( c, i ) => (
-						<Confirmation
-							key={ c.id }
-							item={ c }
-							index={ i }
-							total={ confirms.length }
-							last={ i === confirms.length - 1 }
-							doc={ doc }
-							update={ patch( 'confirmations', c.id ) }
-							remove={ () => setList( 'confirmations', confirms.filter( ( x ) => x.id !== c.id ) ) }
-							move={ ( to ) => {
-								if ( to < 0 || to >= confirms.length - 1 ) {
-									return;
-								}
-								const next = confirms.slice();
-								next.splice( to, 0, next.splice( i, 1 )[ 0 ] );
-								setList( 'confirmations', next );
-							} }
-						/>
-					) ) }
-					<div><Button small icon="plus" onClick={ () => setList( 'confirmations', [ { id: uid( 'c' ), type: 'message', message: __( 'Thank you.', 'openforms' ), page_id: 0, url: '', when: { match: 'all', rules: [ { field: '', part: '', op: 'is', value: '' } ] } }, ...confirms ] ) }>{ __( 'A different one for some answers', 'openforms' ) }</Button></div>
-				</div>
-			</Section>
-
-			<CopySettings doc={ doc } change={ change } />
+			<div className="of-mails__edit">
+				{ ! notes.length && <Notice tone="warn">{ __( 'No e-mail is sent for this form. Entries are still saved in the list.', 'openforms' ) }</Notice> }
+				{ item && <MailEditor key={ item.id } item={ item } doc={ doc } update={ update( item.id ) } remove={ () => setNotes( doc.notifications.filter( ( n ) => n.id !== item.id ) ) } duplicate={ () => duplicate( item ) } openOptin={ () => setAt( 'optin' ) } /> }
+				{ open === 'optin' && <Fragment><h2>{ __( 'Confirm the address', 'openforms' ) }</h2><OptIn doc={ doc } change={ change } /></Fragment> }
+				{ open === 'copy' && <CopySettings doc={ doc } change={ change } /> }
+				{ open === 'look' && <Fragment><h2>{ __( 'Look of the e-mails', 'openforms' ) }</h2><FormLook doc={ doc } change={ change } /></Fragment> }
+				{ ! open && <Empty icon="mail" title={ __( 'Write the first e-mail', 'openforms' ) } action={ <Button kind="primary" icon="plus" onClick={ () => setAdding( true ) }>{ __( 'Choose a ready one', 'openforms' ) }</Button> }>{ __( 'Tell yourself about new entries, or answer the person at once.', 'openforms' ) }</Empty> }
+			</div>
+			<div className="of-mails__see">
+				{ seen ? <Preview doc={ doc } formId={ formId } mail={ seen } entries={ entries } /> : <p className="of-muted">{ open === 'copy' ? __( 'The copy lists the answers in the look of your e-mails.', 'openforms' ) : __( 'The preview appears here.', 'openforms' ) }</p> }
+			</div>
+			{ adding && <Starters doc={ doc } onPick={ add } onClose={ () => setAdding( false ) } /> }
 		</div>
 	);
 }

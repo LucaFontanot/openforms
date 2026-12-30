@@ -68,7 +68,7 @@ $doc = Schema::sanitize(
 	array(
 		'language'     => 'en_US',
 		'fields'       => array(
-			array( 'key' => 'stars', 'type' => 'addon_stars', 'label' => 'Stars', 'max' => 5, 'half' => true, 'names' => array( 'a<script>x</script>', 'b' ), 'icon' => '<b onclick="x()">s</b>' ),
+			array( 'key' => 'stars', 'type' => 'addon_stars', 'label' => 'Stars', 'max' => 5, 'half' => true, 'names' => array( 'a<script>x</script>', 'b' ), 'emblem' => '<b onclick="x()">s</b>' ),
 		),
 		'translations' => array(
 			'it_IT' => array(
@@ -83,7 +83,7 @@ opf_eq( 'addon_stars', $doc['fields'][0]['type'], 'kept' );
 opf_eq( 5, $doc['fields'][0]['max'], 'number' );
 opf_eq( true, $doc['fields'][0]['half'], 'bool' );
 opf_eq( array( 'a<script>x</script>', 'b' ), $doc['fields'][0]['names'], 'list kept' );
-opf_eq( '<b onclick="x()">s</b>', $doc['fields'][0]['icon'], 'an unknown setting is plain text' );
+opf_eq( '<b onclick="x()">s</b>', $doc['fields'][0]['emblem'], 'an unknown setting is plain text' );
 opf_eq( array( 'field.stars.label' => 'Stelle', 'field.stars.own' => 'x' ), $doc['translations']['it_IT'], 'translations of an unknown type kept, of a gone field dropped' );
 
 // Text cleaning.
@@ -148,6 +148,22 @@ foreach ( array( 'Sales <sales@example.test> now', 'under <3 days', '<a year' ) 
 	opf_eq( $clean, Schema::rich( $clean ), 'and stays so' );
 }
 opf_ok( false === strpos( Schema::rich( '<b>x</b> <script>alert(1)</script>' ), 'script' ), 'scripts still go' );
+
+// Styles change how a text looks, never where it stands.
+foreach ( array(
+	'color:#c00;font-weight:700',
+	'text-align:center;font-size:18px;text-decoration:underline',
+	'margin:0 0 16px;padding:12px 1.5em;background-color:#eef;border:1px solid #ccc;border-radius:6px',
+	'width:600px;max-width:100%;border-collapse:collapse',
+	'line-height:1.6;font-family:Georgia, serif',
+) as $style ) {
+	$html = '<p style="' . $style . '">x</p>';
+	opf_eq( $html, Schema::rich( $html ), "style kept: $style" );
+}
+foreach ( array( 'position:fixed', 'z-index:99999', 'transform:scale(9)', 'top:0', 'inset:0', 'margin-top:-500px', 'margin:9999px', 'font-size:100vw', 'font-size:900px', 'width:calc(100% * 90)', 'background:url(https://example.test/a.png)', 'background:red url(https://example.test/a.png)', 'background-image:url(https://example.test/a.png)', 'filter:blur(9px)' ) as $style ) {
+	opf_eq( '<p style="color:#c00">x</p>', str_replace( ';"', '"', Schema::rich( '<p style="color:#c00;' . $style . '">x</p>' ) ), "style refused: $style" );
+}
+opf_eq( '<p style="color:#c00">x</p>', \OpenForms\Mail_Blocks::rich( '<p style="color:#c00;font-size:40px;position:fixed">x</p>' ), 'an e-mail text keeps its shorter list' );
 
 // Conditions.
 $deep = array( 'rules' => array( array( 'field' => 'a', 'op' => 'weird', 'value' => 3 ) ) );
@@ -265,20 +281,12 @@ opf_ok( ! in_array( 'confirmation.c000001.message', Schema::missing( $types, 'it
 opf_eq( 'Vecchio', $types['translations']['it_IT']['confirmation.c000001.message'], 'translation kept for when the type goes back' );
 
 // Tags in an address survive cleaning.
-foreach ( array( 'https://example.test/?e={field:email}&n={entry:id}', 'https://example.test/?a={field:a.b}', 'https://example.test/thanks?x={site:url}' ) as $url ) {
+foreach ( array( 'https://example.test/?e={field:email}&n={entry:id}', 'https://example.test/?a={field:a.b}', 'https://example.test/thanks?x={site:url}', '{entry:link}', '{site:url}/thanks' ) as $url ) {
 	$clean = Schema::sanitize( array( 'confirmations' => array( array( 'type' => 'url', 'url' => $url ) ) ) );
 	opf_eq( $url, $clean['confirmations'][0]['url'], "address $url" );
 }
 
-// Ready forms. Until every type exists, a form may have no known input.
-$templates = Forms::templates();
-opf_eq( array( 'contact', 'quote', 'event', 'feedback', 'application', 'newsletter' ), array_keys( $templates ), 'templates' );
-foreach ( $templates as $id => $template ) {
-	$doc = Schema::sanitize( $template['doc'] );
-	opf_eq( array_column( $template['doc']['fields'], 'key' ), array_column( $doc['fields'], 'key' ), "$id keys kept" );
-	opf_ok( in_array( 'privacy', array_column( $doc['fields'], 'type' ), true ), "$id privacy" );
-	opf_ok( ! empty( $doc['notifications'][0]['to'] ) && '' !== $doc['confirmations'][0]['message'], "$id mail and thanks" );
-	opf_ok( ! in_array( 'error', array_column( Forms::check( $doc ), 'level' ), true ), "$id has no errors" );
-}
+// Ready forms: templates-test.php reads each of them. The first six keep their names.
+opf_eq( array(), array_diff( array( 'contact', 'quote', 'event', 'feedback', 'application', 'newsletter' ), array_keys( Forms::templates() ) ), 'templates' );
 
 opf_done();

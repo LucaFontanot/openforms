@@ -1,0 +1,178 @@
+<?php
+/**
+ * Ready forms: support.
+ *
+ * @package OpenForms
+ */
+
+use OpenForms\Ready_Parts as Kit;
+
+defined( 'ABSPATH' ) || exit;
+
+// phpcs:disable WordPress.Arrays.ArrayDeclarationSpacing -- one line for each field, in the order of the form.
+return array(
+	'ticket'       => array(
+		'name'        => __( 'Support ticket', 'openforms' ),
+		'description' => __( 'A numbered request with urgency, details and pictures of the screen.', 'openforms' ),
+		'words'       => __( 'support, ticket, help desk, problem, assistance, customer care', 'openforms' ),
+		'preset'      => 'floating',
+		'fields'      => array(
+			Kit::field( 'number', 'serial', __( 'Ticket number', 'openforms' ), array( 'prefix' => 'T-', 'padding' => 5 ) ),
+			Kit::pick( 'kind', 'radio', __( 'How can we help?', 'openforms' ), array( 'problem' => Kit::choice( __( 'Something does not work', 'openforms' ), 'triangle-alert' ), 'question' => Kit::choice( __( 'I have a question', 'openforms' ), 'message-circle' ), 'account' => Kit::choice( __( 'My account', 'openforms' ), 'user' ), 'invoice' => Kit::choice( __( 'An invoice', 'openforms' ), 'receipt' ) ), array( 'required' => true, 'display' => 'cards', 'layout' => '2', 'check_mark' => 'corner' ) ),
+			Kit::pick( 'urgency', 'radio', __( 'How urgent is it?', 'openforms' ), array( 'low' => __( 'When you can', 'openforms' ), 'normal' => __( 'In a day or two', 'openforms' ), 'high' => __( 'I cannot work', 'openforms' ) ), array( 'required' => true, 'display' => 'pills', 'layout' => 'row', 'default' => 'normal' ) ),
+			Kit::field( 'subject', 'text', __( 'In a few words', 'openforms' ), array( 'required' => true, 'maxlength' => 120 ) ),
+			Kit::words( 'details', __( 'Tell us more', 'openforms' ), array( 'required' => true, 'rows' => 5, 'help' => __( 'Never write passwords here. We do not need them.', 'openforms' ) ) ),
+			Kit::field( 'screens', 'file', __( 'Pictures of the screen', 'openforms' ), array( 'kinds' => array( 'image', 'document', 'video' ), 'max_files' => 5, 'max_size' => '20' ) ),
+			Kit::name(),
+			Kit::email( array( 'width' => 'full' ) ),
+		),
+		'submit'      => __( 'Open the ticket', 'openforms' ),
+		'subject'     => __( '[{field:number}] {field:subject}', 'openforms' ),
+		'thanks'      => __( 'Thank you. Your ticket is {field:number}. We answer by e-mail.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( '[{field:number}] We are on it', 'openforms' ),
+			'title'   => __( 'Your ticket {field:number}', 'openforms' ),
+			'lines'   => array( __( 'we received your request and will answer as soon as we can. To add something, answer this e-mail.', 'openforms' ) ),
+			'answers' => array( 'subject', 'details' ),
+			'theme'   => 'ticket',
+		),
+	),
+	'bug'          => array(
+		'name'        => __( 'Bug report', 'openforms' ),
+		'description' => __( 'What happened, how to make it happen again, and where.', 'openforms' ),
+		'words'       => __( 'bug, error, software, app, website, developer, issue', 'openforms' ),
+		'preset'      => 'terminal',
+		'fields'      => array(
+			Kit::field( 'title', 'text', __( 'What is wrong?', 'openforms' ), array( 'required' => true, 'icon' => 'bug', 'maxlength' => 120 ) ),
+			Kit::field( 'page_address', 'url', __( 'Page where it happens', 'openforms' ), array( 'icon' => 'link', 'placeholder' => 'https://example.com/page' ) ),
+			Kit::words( 'steps', __( 'Steps to see it', 'openforms' ), array( 'required' => true, 'placeholder' => __( 'First I open…, then I press…', 'openforms' ) ) ),
+			Kit::words( 'expected', __( 'What should happen', 'openforms' ), array( 'width' => 'half', 'rows' => 3 ) ),
+			Kit::words( 'happened', __( 'What happens instead', 'openforms' ), array( 'width' => 'half', 'rows' => 3, 'required' => true ) ),
+			Kit::pick( 'impact', 'radio', __( 'How bad is it?', 'openforms' ), array( 'blocks' => __( 'I cannot go on', 'openforms' ), 'slows' => __( 'It slows me down', 'openforms' ), 'small' => __( 'A small thing', 'openforms' ) ), array( 'required' => true, 'display' => 'pills', 'layout' => 'row' ) ),
+			Kit::pick( 'device', 'select', __( 'Device', 'openforms' ), array( 'computer' => __( 'Computer', 'openforms' ), 'phone' => __( 'Phone', 'openforms' ), 'tablet' => __( 'Tablet', 'openforms' ) ), array( 'width' => 'half' ) ),
+			Kit::field( 'browser', 'text', __( 'Browser or version of the app', 'openforms' ), array( 'width' => 'half' ) ),
+			Kit::field( 'files', 'file', __( 'Picture or video', 'openforms' ), array( 'kinds' => array( 'image', 'video' ), 'max_files' => 3, 'max_size' => '50' ) ),
+			Kit::email( array( 'width' => 'full', 'required' => false, 'label' => __( 'E-mail, if we may ask you more', 'openforms' ) ) ),
+		),
+		'submit'      => __( 'Report the bug', 'openforms' ),
+		'subject'     => __( 'Bug: {field:title}', 'openforms' ),
+		'thanks'      => __( 'Thank you. A clear report is half of the repair.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( 'Your report: {field:title}', 'openforms' ),
+			'title'   => __( 'Thank you for the report', 'openforms' ),
+			'lines'   => array( __( 'we will try to see it happen, and write to you when it is fixed.', 'openforms' ) ),
+			'theme'   => 'plain',
+		),
+	),
+	'repair'       => array(
+		'name'        => __( 'Repair or maintenance', 'openforms' ),
+		'description' => __( 'Device, fault, warranty and a day for the visit.', 'openforms' ),
+		'words'       => __( 'repair, maintenance, technician, boiler, appliance, visit, warranty', 'openforms' ),
+		'preset'      => 'cloud',
+		'fields'      => array(
+			Kit::pick( 'device', 'radio', __( 'What needs a repair?', 'openforms' ), array( 'heating' => Kit::choice( __( 'Heating', 'openforms' ), 'flame' ), 'cooling' => Kit::choice( __( 'Air conditioning', 'openforms' ), 'snowflake' ), 'washing' => Kit::choice( __( 'Washing machine', 'openforms' ), 'washing-machine' ), 'other' => Kit::choice( __( 'Something else', 'openforms' ), 'wrench' ) ), array( 'required' => true, 'display' => 'cards', 'layout' => '2', 'check_mark' => 'corner' ) ),
+			Kit::field( 'model', 'text', __( 'Brand and model', 'openforms' ), array( 'width' => 'half' ) ),
+			Kit::field( 'warranty', 'yesno', __( 'Still under warranty?', 'openforms' ), array( 'width' => 'half', 'display' => 'buttons', 'layout' => 'row' ) ),
+			Kit::field( 'proof', 'file', __( 'Receipt', 'openforms' ), array( 'kinds' => array( 'image', 'document' ), 'max_size' => '10', 'logic' => Kit::show( 'warranty', '1' ) ) ),
+			Kit::words( 'fault', __( 'What happens?', 'openforms' ), array( 'required' => true ) ),
+			Kit::field( 'danger', 'toggle', __( 'I smell gas or see water near electricity', 'openforms' ) ),
+			Kit::note( 'danger_note', __( 'Close the gas and the electricity, leave the room and call the emergency number now. Do not wait for our answer.', 'openforms' ), 'danger' ) + array( 'logic' => Kit::show( 'danger', '1' ) ),
+			Kit::field( 'day', 'date', __( 'Best day for a visit', 'openforms' ), array( 'required' => true, 'width' => 'half', 'min' => 'today', 'max' => '+30 days', 'blocked_days' => array( 'd0' ), 'icon' => 'calendar' ) ),
+			Kit::pick( 'moment', 'select', __( 'When?', 'openforms' ), array( 'any' => __( 'Any time', 'openforms' ), 'morning' => __( 'Morning', 'openforms' ), 'afternoon' => __( 'Afternoon', 'openforms' ) ), array( 'width' => 'half', 'default' => 'any', 'icon' => 'clock' ) ),
+			Kit::field( 'address', 'address', __( 'Address', 'openforms' ), array( 'required' => true, 'country_mode' => 'none', 'ask_state' => 'optional' ) ),
+			Kit::name(),
+			Kit::email(),
+			Kit::phone( array( 'required' => true ) ),
+		),
+		'submit'      => __( 'Ask for a visit', 'openforms' ),
+		'subject'     => __( '{field:device}: visit for {field:name} on {field:day}', 'openforms' ),
+		'thanks'      => __( 'Thank you. We will call you to confirm the visit.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( 'Your request for a repair', 'openforms' ),
+			'title'   => __( 'Help is on the way', 'openforms' ),
+			'lines'   => array( __( 'we received your request and will call you to confirm the visit. This is what you told us:', 'openforms' ) ),
+			'answers' => array( 'device', 'model', 'fault', 'day', 'moment' ),
+			'theme'   => 'ribbon',
+		),
+	),
+	'returns'      => array(
+		'name'        => __( 'Return a product', 'openforms' ),
+		'description' => __( 'Reason, state of the product, and refund or exchange. With a slip for the parcel.', 'openforms' ),
+		'words'       => __( 'return, refund, exchange, rma, parcel, shop, withdrawal', 'openforms' ),
+		'preset'      => 'shop',
+		'fields'      => array(
+			Kit::field( 'number', 'serial', __( 'Return number', 'openforms' ), array( 'prefix' => 'R-', 'padding' => 5 ) ),
+			Kit::field( 'order_number', 'text', __( 'Order number', 'openforms' ), array( 'required' => true, 'width' => 'half', 'icon' => 'package' ) ),
+			Kit::field( 'received', 'date', __( 'Day you got it', 'openforms' ), array( 'required' => true, 'width' => 'half', 'max' => 'today', 'icon' => 'calendar' ) ),
+			Kit::field( 'product', 'text', __( 'Product', 'openforms' ), array( 'required' => true ) ),
+			Kit::pick( 'reason', 'select', __( 'Reason', 'openforms' ), array( 'broken' => __( 'It is broken', 'openforms' ), 'wrong' => __( 'You sent something else', 'openforms' ), 'size' => __( 'The size is wrong', 'openforms' ), 'mind' => __( 'I changed my mind', 'openforms' ) ), array( 'required' => true ) ),
+			Kit::field( 'pictures', 'file', __( 'Pictures of the damage', 'openforms' ), array( 'kinds' => array( 'image' ), 'max_files' => 5, 'max_size' => '10', 'camera' => 'environment', 'logic' => Kit::show( 'reason', array( 'broken', 'wrong' ) ) ) ),
+			Kit::pick( 'state', 'radio', __( 'The product is', 'openforms' ), array( 'closed' => __( 'Still closed', 'openforms' ), 'open' => __( 'Opened, not used', 'openforms' ), 'used' => __( 'Used', 'openforms' ) ), array( 'required' => true, 'display' => 'pills', 'layout' => 'row' ) ),
+			Kit::pick( 'solution', 'radio', __( 'You would like', 'openforms' ), array( 'refund' => Kit::choice( __( 'My money back', 'openforms' ), 'banknote' ), 'exchange' => Kit::choice( __( 'Another one', 'openforms' ), 'refresh-cw' ), 'voucher' => Kit::choice( __( 'A voucher', 'openforms' ), 'gift' ) ), array( 'required' => true, 'display' => 'cards', 'layout' => '3', 'check_mark' => 'corner' ) ),
+			Kit::name(),
+			Kit::email( array( 'width' => 'full', 'help' => __( 'The one of the order.', 'openforms' ) ) ),
+		),
+		'submit'      => __( 'Ask for the return', 'openforms' ),
+		'subject'     => __( 'Return {field:number}, order {field:order_number}', 'openforms' ),
+		'thanks'      => __( 'Thank you. Your return number is {field:number}. Print the slip and put it in the parcel.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( 'Your return {field:number}', 'openforms' ),
+			'title'   => __( 'Your return {field:number}', 'openforms' ),
+			'lines'   => array( __( 'we received your request. Print the slip attached and put it in the parcel. We will write to you with the address and the next steps.', 'openforms' ) ),
+			'answers' => array( 'product', 'reason', 'solution' ),
+			'theme'   => 'ticket',
+		),
+		'settings'    => array(
+			'pdf' => array( 'enabled' => true, 'template' => 'ticket', 'title' => __( 'Return {field:number}', 'openforms' ), 'attach' => array( 'n00000b' ), 'on_screen' => true, 'blocks' => array(
+				array( 'id' => 'p000001', 'type' => 'answers', 'keys' => array( 'number', 'order_number', 'product', 'reason', 'solution', 'name' ) ),
+				array( 'id' => 'p000002', 'type' => 'qr', 'text' => '{field:number}', 'align' => 'center' ),
+			) ),
+		),
+	),
+	'cancellation' => array(
+		'name'        => __( 'Cancel a subscription', 'openforms' ),
+		'description' => __( 'As easy as signing up: contract, last day and a written confirmation.', 'openforms' ),
+		'words'       => __( 'cancel, subscription, contract, termination, membership, end', 'openforms' ),
+		'preset'      => 'accessible',
+		'fields'      => array(
+			Kit::name(),
+			Kit::email( array( 'width' => 'full', 'help' => __( 'The one of your account.', 'openforms' ) ) ),
+			Kit::field( 'contract', 'text', __( 'Customer or contract number', 'openforms' ), array( 'icon' => 'hash' ) ),
+			Kit::pick( 'when', 'radio', __( 'When should it end?', 'openforms' ), array( 'soon' => __( 'As soon as possible', 'openforms' ), 'date' => __( 'On a day I choose', 'openforms' ) ), array( 'required' => true, 'default' => 'soon' ) ),
+			Kit::field( 'last_day', 'date', __( 'Last day', 'openforms' ), array( 'required' => true, 'min' => 'today', 'icon' => 'calendar', 'logic' => Kit::show( 'when', 'date' ) ) ),
+			Kit::pick( 'reason', 'select', __( 'May we ask why?', 'openforms' ), array( 'price' => __( 'The price', 'openforms' ), 'use' => __( 'I use it too little', 'openforms' ), 'other' => __( 'I found another one', 'openforms' ), 'problems' => __( 'Too many problems', 'openforms' ) ), array( 'help' => __( 'You do not have to answer.', 'openforms' ) ) ),
+		),
+		'submit'      => __( 'Cancel now', 'openforms' ),
+		'subject'     => __( 'Cancellation of {field:name}', 'openforms' ),
+		'thanks'      => __( 'Your cancellation has been received on {entry:date}. You will get a confirmation by e-mail.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( 'We received your cancellation', 'openforms' ),
+			'title'   => __( 'We received your cancellation', 'openforms' ),
+			'lines'   => array( __( 'your cancellation reached us on {entry:date}. Keep this e-mail as a proof. We will tell you the last day of your contract.', 'openforms' ) ),
+			'answers' => array( 'contract', 'when', 'last_day' ),
+			'theme'   => 'letter',
+		),
+	),
+	'access_help'  => array(
+		'name'        => __( 'Help to log in', 'openforms' ),
+		'description' => __( 'For people who cannot get into their account. Never asks for a password.', 'openforms' ),
+		'words'       => __( 'login, log in, password, account, access, locked, member', 'openforms' ),
+		'preset'      => 'dark',
+		'fields'      => array(
+			Kit::note( 'safe', __( 'We will never ask for your password: not here, not by e-mail, not by phone.', 'openforms' ), 'warning' ),
+			Kit::email( array( 'width' => 'full', 'label' => __( 'E-mail of your account', 'openforms' ) ) ),
+			Kit::pick( 'problem', 'radio', __( 'What happens?', 'openforms' ), array( 'mail' => __( 'The e-mail for a new password does not arrive', 'openforms' ), 'address' => __( 'I do not have that address any more', 'openforms' ), 'locked' => __( 'It says that my account is locked', 'openforms' ), 'other' => __( 'Something else', 'openforms' ) ), array( 'required' => true ) ),
+			Kit::field( 'new_email', 'email', __( 'An address that works', 'openforms' ), array( 'required' => true, 'icon' => 'mail', 'logic' => Kit::show( 'problem', 'address' ) ) ),
+			Kit::words( 'details', __( 'What do you see on the screen?', 'openforms' ), array( 'rows' => 3 ) ),
+		),
+		'submit'      => __( 'Ask for help', 'openforms' ),
+		'subject'     => __( 'Cannot log in: {field:email}', 'openforms' ),
+		'thanks'      => __( 'Thank you. We will check that the account is yours and then help you in.', 'openforms' ),
+		'letter'      => array(
+			'subject' => __( 'Help with your account', 'openforms' ),
+			'title'   => __( 'We are looking into it', 'openforms' ),
+			'lines'   => array( __( 'somebody asked us for help with this account. We will check that it is you before we change anything. If it was not you, answer this e-mail.', 'openforms' ) ),
+			'theme'   => 'night',
+		),
+	),
+);

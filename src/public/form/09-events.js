@@ -63,22 +63,34 @@
 			if ( el.form !== form ) {
 				return;
 			}
+			const key = /^opf\[([a-z0-9_]+)\]/.exec( el.name )?.[ 1 ];
+			// Out of sight once "Other" is no longer chosen: its words would be sent all the same.
+			const own = key && 'change' === event.type && /^(checkbox|radio|select)/.test( el.type ) && controls( key );
+			const other = own && own.find( ( one ) => 'other' === partName( one, key ) );
+			if ( other?.value && ! own.some( ( one ) => ( one.checked && '__other__' === one.value ) || [ ...( one.selectedOptions || [] ) ].some( ( o ) => '__other__' === o.value ) ) ) {
+				other.value = '';
+			}
+			touched( key );
+		};
+		const touched = ( key ) => {
 			// Other answers are another message, also those in the boxes of other plugins: what a
 			// failed sending used is not used for them, or the server would think it a replay.
 			attempt = '';
 			if ( null !== pending ) {
 				pending = token = null;
 			}
-			const key = /^opf\[([a-z0-9_]+)\]/.exec( el.name )?.[ 1 ];
 			if ( key ) {
 				delete typed[ key ];
 			}
 			update();
+			if ( ! noneChosen() ) {
+				markLine( false );
+			}
 			// An error goes away as soon as it is put right, and no new one appears while typing,
 			// except too many characters: nothing cuts the text, so it is said at once.
 			const field = key && data.fields.find( ( item ) => item.key === key );
 			const over = field?.maxlength && 'password' !== field.type && [ ...String( read( field ) ) ].length > field.maxlength;
-			if ( field && ( over || document.getElementById( `${ dom }-${ key }-error` ) ) ) {
+			if ( field && ( over || errorsOf( key ).length ) ) {
 				const error = check( field );
 				if ( error ) {
 					showError( key, error );
@@ -102,6 +114,10 @@
 		window.addEventListener( 'pageshow', ( event ) => {
 			if ( event.persisted ) {
 				setBusy( false );
+				// Asked for now, not when it is sent: a token as old as the message looks like a program.
+				if ( ! data.preview && ! token && null === pending ) {
+					fetchToken();
+				}
 			}
 			update();
 		} );
@@ -118,6 +134,18 @@
 				}
 			},
 			field: wrapper,
+			// For types with controls of their own.
+			controls,
+			part: partName,
+			changed: touched,
+			state: ( key ) => current.state?.[ key ],
+			token: async () => ( token || ( await fetchToken() ) )?.value || '',
+			// What modules share with the form: words, digits, and days as the server counts them.
+			count: wordCount,
+			figures,
+			number,
+			day: { today, resolve, written, off: dayOff },
+			before: ( fn ) => befores.push( fn ),
 			on: ( name, fn ) => form.addEventListener( 'opf:' + name.replace( /^opf:/, '' ), fn ),
 			request: ( path ) => fetch( data.rest + path ).then( ( response ) => response.json() ),
 		};
@@ -165,6 +193,16 @@
 		wrap.prepend( form );
 	};
 
+	// A page cached by 0.1.0 has the colours of the owner in its HTML and asks for form.css only,
+	// which held their rules then. Both sheets set the property, so their addresses do not matter.
+	const dress = ( { challenge } ) => {
+		const old = document.querySelector( '.opf[class*="opf-d-"]:not([class*="opf-f-"])' );
+		const id = 'openforms-design-css';
+		if ( old && challenge && ! document.getElementById( id ) && '0' === window.getComputedStyle( old ).getPropertyValue( '--opf-dressed' ).trim() ) {
+			document.head.append( make( 'link', { id, rel: 'stylesheet', href: challenge.replace( /challenge(\.min)?\.js/, 'design.min.css' ) } ) );
+		}
+	};
+
 	const boot = () => {
 		for ( const script of document.querySelectorAll( 'script[data-opf-data]' ) ) {
 			const dom = script.dataset.opfData;
@@ -174,7 +212,9 @@
 			started.add( dom );
 			try {
 				adopt( script, dom );
-				start( JSON.parse( script.textContent ), dom );
+				const data = JSON.parse( script.textContent );
+				dress( data );
+				start( data, dom );
 			} catch ( error ) {
 				// Nothing may stay hidden in a form the script could not take over.
 				document.querySelectorAll( `[data-opf-form="${ dom }"]` ).forEach( ( root ) => {

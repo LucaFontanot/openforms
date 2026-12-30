@@ -51,15 +51,15 @@ export function InsertDialog( { formId, title, next, onClose } ) {
 				{ next && <NextSteps formId={ formId } /> }
 				{ boot().can.edit_pages && (
 					<div>
-						<h3>{ __( 'On a page you already have', 'openforms' ) }</h3>
-						<AddToPage formId={ formId } />
+						<h3>{ __( 'On a new page', 'openforms' ) }</h3>
+						<p>{ __( 'A draft: nobody sees it until you publish the page.', 'openforms' ) }</p>
+						{ page ? <p role="status"><a className="of-btn of-btn--primary" href={ edit }>{ __( 'Open the draft page', 'openforms' ) }</a></p> : <Button kind={ next ? 'primary' : undefined } icon="plus" busy={ busy } onClick={ create }>{ __( 'Create a draft page with this form', 'openforms' ) }</Button> }
 					</div>
 				) }
 				{ boot().can.edit_pages && (
 					<div>
-						<h3>{ __( 'On a new page', 'openforms' ) }</h3>
-						<p>{ __( 'A draft: nobody sees it until you publish the page.', 'openforms' ) }</p>
-						{ page ? <p role="status"><a href={ edit }>{ __( 'Open the draft page', 'openforms' ) }</a></p> : <Button icon="plus" busy={ busy } onClick={ create }>{ __( 'Create a draft page with this form', 'openforms' ) }</Button> }
+						<h3>{ __( 'On a page you already have', 'openforms' ) }</h3>
+						<AddToPage formId={ formId } />
 					</div>
 				) }
 				<div>

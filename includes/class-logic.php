@@ -22,7 +22,10 @@ class Logic {
 	const DECIMAL = '/^-?[0-9]+(\.[0-9]+)?$/D';
 
 	/** Types whose stored answer is a plain number, padded to the decimals of the field: "1000.00" is 1000. */
-	const NUMERIC = array( 'number', 'currency' );
+	const NUMERIC = array( 'number', 'currency', 'slider', 'rating', 'scale', 'quantity', 'product', 'calculation' );
+
+	/** Types that hold no answer. The script has the same list. */
+	const NO_ANSWER = array( 'page', 'section', 'html', 'heading', 'paragraph', 'alert', 'image', 'video', 'map', 'divider', 'spacer', 'button' );
 
 	/**
 	 * What every field is like with these answers.
@@ -145,7 +148,7 @@ class Logic {
 	 */
 	private static function field( array $field, array $parents, array $state, array $current, $sent, array $numeric ) {
 		$type     = isset( $field['type'] ) ? $field['type'] : '';
-		$input    = ! in_array( $type, array( 'page', 'section', 'html' ), true );
+		$input    = ! in_array( $type, self::NO_ANSWER, true );
 		$visible  = true;
 		$disabled = false;
 		$required = ! empty( $field['required'] );
@@ -253,7 +256,12 @@ class Logic {
 	 */
 	private static function compare( $op, $actual, $wanted, $numeric ) {
 		$list  = is_array( $actual );
-		$items = array_map( array( __CLASS__, 'text' ), $list ? array_values( $actual ) : array( $actual ) );
+		$items = array();
+		foreach ( $list ? $actual : array( $actual ) as $item ) {
+			// A row of a table may hold several answers.
+			$items = array_merge( $items, is_array( $item ) ? array_values( $item ) : array( $item ) );
+		}
+		$items = array_map( array( __CLASS__, 'text' ), $items );
 		if ( $numeric ) {
 			// Parts of the text are looked for in "1000", not in "1000.00": the script has no padding.
 			$items = array_map( array( __CLASS__, 'plain' ), $items );
@@ -398,6 +406,6 @@ class Logic {
 		$value = is_scalar( $value ) ? (string) $value : '';
 		// The same characters that String.trim() removes in the browser.
 		$value = (string) preg_replace( '/^[\s\x{FEFF}\x{A0}]+|[\s\x{FEFF}\x{A0}]+$/u', '', $value );
-		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $value, 'UTF-8' ) : strtolower( $value );
+		return Letters::lower( $value );
 	}
 }

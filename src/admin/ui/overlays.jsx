@@ -1,4 +1,5 @@
 import { h, Fragment, useEffect, useRef, createPortal, __, sprintf } from '../wp';
+import { boot } from '../api';
 import { Button, cx } from './index';
 
 /* Overlays */
@@ -103,5 +104,13 @@ export const formatDate = ( value, time ) => {
 		return '';
 	}
 	const d = new Date( /[TZ]/.test( value ) ? value : value.replace( ' ', 'T' ) + ( value.length > 10 ? 'Z' : '' ) );
-	return d.toLocaleString( document.documentElement.lang || undefined, time ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' } );
+	const style = time ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' };
+	const lang = document.documentElement.lang || undefined;
+	try {
+		// The clock of the site, as in the e-mails.
+		return d.toLocaleString( lang, { ...style, timeZone: boot().zone } );
+	} catch ( e ) {
+		// Old browsers do not know zones written as an offset.
+		return d.toLocaleString( lang, style );
+	}
 };

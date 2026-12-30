@@ -8,7 +8,7 @@ import { IntegrationSetting } from './integration-setting';
 export function Connections( { doc, change } ) {
 	const [ list, setList ] = useState( [] );
 	useEffect( () => {
-		get( '/integrations' ).then( setList, () => {} );
+		get( '/integrations' ).then( ( all ) => setList( all.filter( ( i ) => ! i.kind ) ), () => {} );
 	}, [] );
 	if ( ! list.length ) {
 		return null;
@@ -16,7 +16,7 @@ export function Connections( { doc, change } ) {
 	const all = doc.integrations || {};
 	const set = ( id, patch, tag ) => change( { ...doc, integrations: { ...all, [ id ]: { enabled: false, settings: {}, ...all[ id ], ...patch } } }, tag );
 	return (
-		<Section title={ __( 'Connected services', 'openforms' ) } intro={ __( 'Other plugins can do something with each entry of this form. They run after the visitor has the answer.', 'openforms' ) }>
+		<Section title={ __( 'Other plugins', 'openforms' ) } intro={ __( 'Other plugins can do something with each entry of this form. They run after the visitor has the answer.', 'openforms' ) }>
 			<div className="of-stack">
 				{ list.map( ( i ) => {
 					const own = all[ i.id ] || {};
@@ -29,7 +29,7 @@ export function Connections( { doc, change } ) {
 									{ ! i.configured && (
 										<Notice tone="warn">
 											{ __( 'This service is not set up yet: it cannot run.', 'openforms' ) }{ ' ' }
-											{ boot().can.manage_settings ? <a href={ screen( 'openforms-settings', {}, 'integrations' ) }>{ __( 'Set it up in Settings', 'openforms' ) }</a> : __( 'Ask an administrator of the site.', 'openforms' ) }
+											{ boot().can.manage_settings ? <a href={ screen( 'openforms-integrations', { service: i.id } ) }>{ __( 'Set it up', 'openforms' ) }</a> : __( 'Ask an administrator of the site.', 'openforms' ) }
 										</Notice>
 									) }
 									{ i.settings.map( ( item ) => <IntegrationSetting key={ item.key } item={ item } value={ values[ item.key ] } onChange={ ( v ) => set( i.id, { settings: { ...values, [ item.key ]: v } }, 'int' + i.id + item.key ) } /> ) }

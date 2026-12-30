@@ -12,11 +12,15 @@ const RIGHTS = () => [
 
 export function Roles() {
 	const [ roles, setRoles ] = useState( null );
+	const [ may, setMay ] = useState( {} );
 	const [ edits, setEdits ] = useState( {} );
 	const [ busy, setBusy ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	useEffect( () => {
-		get( '/roles' ).then( ( out ) => setRoles( out.roles ), ( e ) => setError( errorText( e ) ) );
+		get( '/roles' ).then( ( out ) => {
+			setMay( out.may );
+			setRoles( out.roles );
+		}, ( e ) => setError( errorText( e ) ) );
 	}, [] );
 	const save = async () => {
 		setBusy( true );
@@ -47,6 +51,7 @@ export function Roles() {
 			<div className="of-stack">
 				{ error && <Notice tone="fail">{ error }</Notice> }
 				<Notice tone="warn">{ __( 'Whoever manages forms chooses where their e-mails go, so can have the answers sent to any address.', 'openforms' ) }</Notice>
+				{ roles && ! may.change && <Notice>{ __( 'You can read this, but changing it needs the right to change the roles of users.', 'openforms' ) }</Notice> }
 				{ ! roles && ! error && <Loading /> }
 				{ roles && (
 					<div className="of-roles">
@@ -55,7 +60,7 @@ export function Roles() {
 								<legend>{ r.name }</legend>
 								{ RIGHTS().map( ( right ) => (
 									<label key={ right.key } className="of-check">
-										<input type="checkbox" disabled={ r.locked } checked={ r.locked || !! ( edits[ r.slug ]?.[ right.key ] ?? r[ right.key ] ) } onChange={ ( e ) => toggle( r, right.key, e.target.checked ) } />
+										<input type="checkbox" disabled={ r.locked || ! may.change || ( ! may[ right.key ] && ! r[ right.key ] ) } checked={ r.locked || !! ( edits[ r.slug ]?.[ right.key ] ?? r[ right.key ] ) } onChange={ ( e ) => toggle( r, right.key, e.target.checked ) } />
 										<span>{ right.label }</span>
 									</label>
 								) ) }

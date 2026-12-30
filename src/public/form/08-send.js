@@ -27,13 +27,36 @@
 			form.setAttribute( 'aria-busy', on );
 			for ( const button of all( '.opf-actions .opf-submit' ) ) {
 				if ( on ) {
-					button.dataset.label = button.textContent;
-					button.textContent = ui.sending;
+					// Beside an icon only the text changes.
+					const text = button.querySelector( '.opf-button-text' ) || button;
+					button.dataset.label = text.textContent;
+					text.textContent = ui.sending;
 					button.setAttribute( 'aria-disabled', 'true' );
 				} else if ( button.dataset.label ) {
-					button.textContent = button.dataset.label;
+					( button.querySelector( '.opf-button-text' ) || button ).textContent = button.dataset.label;
 					button.removeAttribute( 'aria-disabled' );
 				}
+			}
+		};
+
+		const restart = () => {
+			setBusy( false );
+			// What a reset of the browser does not empty.
+			for ( const field of data.fields ) {
+				if ( 'file' === field.type || 'signature' === field.type ) {
+					window.opfTypes?.[ field.type ]?.write?.( field, api, '' );
+				}
+			}
+			form.reset();
+			for ( const key of Object.keys( typed ) ) {
+				delete typed[ key ];
+			}
+			attempt = '';
+			pending = token = null;
+			update();
+			showPage( 0 );
+			if ( ! data.preview ) {
+				fetchToken();
 			}
 		};
 
@@ -55,16 +78,32 @@
 			const box = messageBox();
 			box.replaceChildren( confirmation );
 			box.closest( '.opf-piece' )?.removeAttribute( 'hidden' );
-			for ( const node of [ ...form.children, ...all( ':not(form):not(.opf-when)' ) ] ) {
-				if ( ! node.contains( box ) && ! box.contains( node ) ) {
-					node.hidden = true;
+			// The owner may leave the form under the message, empty and ready for another answer.
+			if ( confirmation.querySelector( '[data-opf-keep]' ) ) {
+				restart();
+			} else {
+				for ( const node of [ ...form.children, ...all( ':not(form):not(.opf-when)' ) ] ) {
+					if ( ! node.contains( box ) && ! box.contains( node ) ) {
+						node.hidden = true;
+					}
 				}
 			}
 			wireCopy();
-			confirmation.focus();
+			confirmation.focus( { preventScroll: !! confirmation.querySelector( '[data-opf-still]' ) } );
+			emit( 'thanks', { answer } );
 		};
 
+		// Modules that need a moment before the message leaves, such as a captcha.
+		const befores = [];
+
 		const send = async () => {
+			for ( const before of befores ) {
+				try {
+					await before();
+				} catch ( error ) {
+					window.console?.error( error );
+				}
+			}
 			if ( null === pending && ( ! token || Date.now() - token.at > 86400000 ) ) {
 				await fetchToken();
 			}
@@ -113,6 +152,8 @@
 			if ( 'ok' === answer.status ) {
 				stored = true;
 				attempt = '';
+				// Good for one message: who comes back with the Back button sends with another.
+				token = null;
 				emit( 'success', { answer } );
 				if ( 'redirect' === answer.confirmation?.type ) {
 					window.location.assign( answer.confirmation.url );

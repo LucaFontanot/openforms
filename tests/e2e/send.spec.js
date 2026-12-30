@@ -145,3 +145,26 @@ for ( const type of [ 'message', 'redirect' ] ) {
 		await expect.poll( () => queued ).toEqual( [ 'POST' ] );
 	} );
 }
+
+test( 'coming back after a redirect, the next message has a token of its own', async ( { page } ) => {
+	const sent = [];
+	let asked = 0;
+	page.on( 'request', ( request ) => /openforms(\/|%2F)v1(\/|%2F)token/.test( request.url() ) && asked++ );
+	// An address on the same page: it stays alive, as in the back/forward cache of the browser.
+	await page.route( SUBMIT, ( route ) => {
+		sent.push( sentBy( route.request() ) );
+		return route.fulfill( { json: { status: 'ok', confirmation: { type: 'redirect', url: URL + '#thanks' } } } );
+	} );
+	await page.goto( URL );
+	await send( page );
+	await page.waitForURL( /#thanks/ );
+	const before = asked;
+	await page.evaluate( () => window.dispatchEvent( new PageTransitionEvent( 'pageshow', { persisted: true } ) ) );
+	await expect.poll( () => asked ).toBe( before + 1 );
+	await send( page, 'Bruno' );
+	await expect.poll( () => sent.length ).toBe( 2 );
+	expect( sent[ 1 ].opf_token ).toBeTruthy();
+	expect( sent[ 1 ].opf_token ).not.toBe( sent[ 0 ].opf_token );
+	expect( sent[ 1 ].opf_try ).not.toBe( sent[ 0 ].opf_try );
+	expect( asked ).toBe( before + 1 );
+} );

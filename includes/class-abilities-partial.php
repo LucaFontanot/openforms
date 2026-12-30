@@ -37,6 +37,23 @@ class Abilities_Partial {
 				}
 			}
 		}
+		return self::with_screen( $changes, $doc );
+	}
+
+	/** What a person chose for the screen after sending is not lost when a message comes back without it. */
+	private static function with_screen( array $changes, array $doc ) {
+		if ( ! isset( $changes['confirmations'] ) || ! is_array( $changes['confirmations'] ) ) {
+			return $changes;
+		}
+		$old  = array_column( $doc['confirmations'], null, 'id' );
+		$mine = After\Screen::clean( array() );
+		foreach ( $changes['confirmations'] as $i => $item ) {
+			$item = (array) $item;
+			$had  = isset( $item['id'] ) && is_string( $item['id'] ) && isset( $old[ $item['id'] ] ) ? $old[ $item['id'] ] : null;
+			if ( $had && isset( $item['type'] ) && $item['type'] === $had['type'] ) {
+				$changes['confirmations'][ $i ] = $item + array_intersect_key( $had, $mine );
+			}
+		}
 		return $changes;
 	}
 

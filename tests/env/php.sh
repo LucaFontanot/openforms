@@ -13,7 +13,7 @@ if [ "$#" -eq 0 ]; then
 	set -- $(ls ../php | sed -n 's/-test\.php$//p')
 fi
 # A new suite takes turns until somebody has read it and added it here.
-side=' address countries i18n logic schema '
+side=' address countries i18n letters logic schema '
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 

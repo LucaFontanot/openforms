@@ -16,13 +16,18 @@
 
 | | |
 |---|---|
-| **Fields** | Text, long text, rich text, name, e-mail, telephone, address, country, state, postcode, URL, username, password, input mask, number, currency, select, multiple select, radio, checkboxes, yes or no, date, time, date range, section, page break, HTML, hidden, privacy, terms |
-| **Forms** | Several pages, conditions on fields, options, e-mails and confirmations, a limit of answers, opening and closing dates, ready-made forms |
+| **Fields** | 53 kinds, 41 of them take an answer: text, long text, formatted text, name, e-mail, telephone, address, country, state, postal code, website, user name, password, fixed format, number, amount of money, date, time, date range, menu, multiple choice menu, single choice, checkboxes, yes or no, switch, colour, slider, range, rating, scale from 0 to 10, table of answers, order of preference, file upload, signature, product, quantity, calculation, progressive number, hidden value, privacy and terms. The others are titles, texts, pictures, videos, maps, notices, buttons, lines, spaces, sections, pages and free content |
+| **Editor** | You edit the form as visitors see it, with the settings of each field beside it. 88 ready forms in 17 categories |
+| **Logic** | Conditions on fields, choices, pages, e-mails and messages. Totals and formulas, worked out in the browser and again on the server. A limit of answers, opening and closing dates |
+| **Files** | Uploads arrive in pieces and rest in a private folder, given out by signed links. Signatures are drawn or typed |
+| **Design** | 31 ready looks, then colours, fonts, spacing and more for the whole form or for one field, 638 icons, your own CSS. 135 families of Google Fonts, kept on your site when you choose one |
+| **E-mail** | A designer with blocks and 12 themes, attachments, confirmation of the address, your own mail server, a copy for the person who wrote. A queue with retries and a log |
+| **After sending** | Give a file, make a PDF, add to the calendar, make an account, write a post, ask for your approval, show the entries on a page |
+| **Integrations** | 63, for e-mail marketing, CRM, chat, SMS and WhatsApp, automation, sheets and storage, projects and calendar, customer support, analytics and ads. A webhook for the rest |
 | **Languages** | One form holds all its languages, right to left included. The languages of OpenTranslate or Polylang are offered when one of them is active |
-| **In your pages** | A block, also split into its parts, a shortcode, PHP functions, block bindings and Elementor widgets |
-| **Answers** | A list with search and notes, export as CSV or JSON |
-| **E-mail** | Notifications through `wp_mail()` with a queue, retries and a log, and a copy for the person who wrote |
-| **Spam** | A local anti-bot with quarantine. Nothing it stops is thrown away |
+| **In your pages** | A block, also split into its parts, shortcodes, PHP functions, block bindings and Elementor widgets |
+| **Answers** | A list with search, notes and corrections, export as CSV or JSON |
+| **Spam** | A local anti-bot with quarantine. Nothing it stops is thrown away. If you want more: reCAPTCHA, hCaptcha, Cloudflare Turnstile, Friendly Captcha, Akismet |
 | **Privacy** | Automatic deletion, the export and erasure tools of WordPress, IP addresses not stored unless you ask |
 
 ## Get started
@@ -36,36 +41,48 @@ You need WordPress 6.5 and PHP 7.4 or later.
 
 ## Limits
 
-- **Without JavaScript the anti-bot is stricter.** It cannot ask the browser for a calculation, so a doubtful message goes to quarantine. With the default settings, a message with 2 or more links does.
-- **"Sent" in the mail log does not mean delivered.** It means that `wp_mail()` accepted the message. Use a mail service or an SMTP plugin, and look at its log.
+- **Without JavaScript the anti-bot is stricter.** It cannot ask the browser for a calculation, so a doubtful message goes to quarantine. With the default settings, a message with 2 or more links does. A captcha cannot be solved without JavaScript, so on a form that has one every such message goes there.
+- **"Sent" in the mail log does not mean delivered.** It means that `wp_mail()` or your mail server accepted the message. **OpenForms > Settings > E-mail** can check the SPF, DKIM and DMARC records of your sender.
 - **Telephone rules do not come from an official source.** Number lengths are kept wide, so that a real number is not refused. Some wrong numbers are accepted. See [the sources of the data](includes/data/SOURCES.md).
 - **Behind a proxy or a CDN, tell the plugin where the visitor's address is** with the filter `openforms_client_ip` (example below). Without it, limits per network do not work, and a stored IP address is the one of the proxy.
 - **A whole form inside another `<form>` cannot be sent without JavaScript.** HTML allows no form in a form, so the browser drops the inner one. If a theme or a builder wraps the page in a form, place the fields and the button as separate blocks or shortcodes.
 - **A `<script>` in a template you override gets a space after every `[`**, so that WordPress finds no shortcode in it. Put code that needs `[` in a script file.
 - **WP-Cron should run.** It retries e-mails, deletes old entries and checks e-mail domains. Where it has not been seen to run, e-mails are sent at the end of the visitor's request, which can make the visitor wait a few seconds.
 - **No anti-bot stops everything.** A program that drives a real browser like a person can get through.
-- This version has no file upload field and no payments, and its own texts are translated into Italian only.
+- **On nginx the folder of uploaded files is protected only by names that cannot be guessed**, until you close it as the panel says. Apache and IIS close it by themselves. The constant `OPENFORMS_PRIVATE_DIR` moves the PDFs and the files you give out to a folder outside the web root, not the files visitors send.
+- **Products and calculations give a total, they take no money.** This version has no payments.
+- Its own texts are in English and Italian. The texts of your forms can be in any language.
 
 ## Privacy
 
-Everything is stored in the database of your site.
+Answers are stored in the database of your site, files in its uploads folder. They go to an outside service only if you connect one.
 
-**For each message:** the answers (of a password field only that one was given), date and time, language, the address of the page, the user account if the sender was logged in, a keyed hash of the first e-mail address, the spam score with its reasons, notes, and the e-mails prepared for it with their full text. The IP address is stored only if you switch it on, for the site or for one form. The name of the browser is not stored.
+**For each message:** the answers (of a password field only that one was given), date and time, language, the address of the page, the user account if the sender was logged in, a keyed hash of the first e-mail address, the spam score with its reasons, notes, the files sent, and the e-mails prepared for it with their full text. The IP address is stored only if you switch it on, for the site or for one form. The name of the browser is not stored, except in a form connected to Meta. A form connected to Meta or Google Analytics also keeps the numbers in the cookies that service has already set on your site.
 
-**For the anti-bot:** for one hour, times of messages under keyed hashes of the network and of the e-mail address (the key of the hash changes every day); for one week, a keyed hash of each long text; for ten minutes, the used calculations; for one day, whether an e-mail domain can receive mail. The word filter keeps hashes of words and two counts, until the plugin is deleted with its data.
+**For the anti-bot:** for one hour, times of messages under keyed hashes of the network and of the e-mail address (the key of the hash changes every day); for one week, a keyed hash of each long text; for ten minutes, the used calculations; for one day, whether an e-mail domain can receive mail, and the network of a file that waits for its form to be sent, as a keyed hash. The word filter keeps hashes of words and two counts, until the plugin is deleted with its data.
 
-**No cookies** are set for visitors.
+**No cookies** are set for visitors, except the login cookie of WordPress when a form makes an account and you chose to log the person in. A captcha, a video or a map can set its own once it is loaded.
+
+**Files** whose form is never sent are deleted after a day. The others are deleted with their message.
 
 **How long:** for ever, unless you set a number of days for the site or for a form. The deletion covers every status, quarantine, spam and trash included. E-mails that belong to no message (digest, test) are deleted after 90 days.
 
 **Export and erasure:** **Tools > Export Personal Data** and **Erase Personal Data** find messages by e-mail address. The export holds the form, date, page, language, IP address if stored, the answers, and the e-mails of the site addressed to that person; it does not hold spam score or internal notes. Erasing removes the message with its values, notes and e-mails, and e-mails in the log addressed to that person. It does not remove word hashes, e-mails already delivered, or records in the register of OpenGDPR.
 
-**Outside services:** the plugin makes no HTTP request to other servers and loads nothing from them on your pages. Two things do leave the server:
+**Outside services:** a new installation contacts none, and visitor pages load nothing from other servers. These do so when you choose them:
+
+- a connected integration, a captcha or Akismet;
+- a video or a map, only after a click of the visitor;
+- Google Fonts: your server downloads the font once, and visitors load it from your site.
+
+[readme.txt](readme.txt) lists every service with what it receives, when, its terms and its privacy policy. Keys are stored encrypted.
+
+Two things always leave the server:
 
 - To see whether an e-mail domain can receive mail, the server asks its DNS resolver about the domain (the part after `@`), and about `wordpress.org` to see that the resolver works. To stop this: `add_filter( 'openforms_dns_check', '__return_false' );`
-- E-mails go through the mail service of your site, whatever it is.
+- E-mails go through the mail service of your site, or the mail server you enter in the settings.
 
-**Deleting the plugin** keeps forms and messages, unless you turn on "delete data" in the settings.
+**Deleting the plugin** keeps forms and messages, unless you turn on "Delete all forms and entries" in the settings.
 
 ## For developers
 
@@ -171,6 +188,38 @@ add_filter(
 );
 ```
 
+### Services on your own network
+
+OpenForms sends messages only to public addresses and to the ports 80, 443, 5678, 8080 and 8443, so nobody can use a form to reach what is inside your network. If a program of yours, such as n8n, runs on the same server or in a private network, name its host in a small plugin or in the `functions.php` of your theme:
+
+```php
+add_filter(
+	'openforms_allow_private_hosts',
+	function ( $allowed, $host ) {
+		return $allowed || in_array( $host, array( 'localhost', '192.168.1.20' ), true );
+	},
+	10,
+	2
+);
+```
+
+Then enter the address in OpenForms > Integrations, for example `http://192.168.1.20:5678/webhook/contact`. Any port of these hosts may be used. In Docker, `localhost` is the container of WordPress itself: use the name of the other container.
+
+Some services accept only addresses with known endings, such as `.atlassian.net`. If yours is another one, add it:
+
+```php
+add_filter(
+	'openforms_service_hosts',
+	function ( $hosts, $service ) {
+		return 'jira' === $service ? array_merge( $hosts, array( 'jira.example.com' ) ) : $hosts;
+	},
+	10,
+	2
+);
+```
+
+Name only hosts that you trust: the key of the service is sent to them.
+
 ### Add a field type
 
 Register it on `openforms_register_fields`.
@@ -215,4 +264,4 @@ See [AGENTS.md](AGENTS.md).
 
 ## License
 
-[GPL-2.0-or-later](LICENSE). The licences of the address data, country names and fonts are in [`includes/data/SOURCES.md`](includes/data/SOURCES.md) and [`assets/admin/fonts/OFL.txt`](assets/admin/fonts/OFL.txt).
+[GPL-2.0-or-later](LICENSE). The PDF library included, mPDF, is GPL-2.0-only. All third-party code, fonts, icons, flags, marks and data are listed with their licences in [`includes/data/SOURCES.md`](includes/data/SOURCES.md). Names and marks of services belong to their owners.

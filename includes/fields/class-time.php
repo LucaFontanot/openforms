@@ -34,27 +34,31 @@ class Time extends Input {
 		return 'time';
 	}
 
+	/** Errors whose text the owner may rewrite. */
+	public function error_codes(): array {
+		return parent::error_codes() + array( 'step' => __( 'Message when the time is between two steps', 'openforms' ) );
+	}
+
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'min', 'type' => 'text', 'label' => __( 'Earliest time', 'openforms' ), 'help' => '09:00', 'default' => '' ),
-			array( 'key' => 'max', 'type' => 'text', 'label' => __( 'Latest time', 'openforms' ), 'help' => '18:00', 'default' => '' ),
-			array( 'key' => 'step', 'type' => 'number', 'label' => __( 'Steps of minutes', 'openforms' ), 'default' => 0 ),
+			array( 'key' => 'min', 'type' => 'text', 'label' => __( 'Earliest time', 'openforms' ), 'help' => '09:00', 'default' => '', 'group' => 'limits' ),
+			array( 'key' => 'max', 'type' => 'text', 'label' => __( 'Latest time', 'openforms' ), 'help' => '18:00', 'default' => '', 'group' => 'limits' ),
+			array( 'key' => 'step', 'type' => 'number', 'label' => __( 'Steps of minutes', 'openforms' ), 'default' => 0, 'group' => 'limits' ),
+			array(
+				'key'     => 'time_look',
+				'type'    => 'select',
+				'label'   => __( 'How the time is chosen', 'openforms' ),
+				'help'    => __( 'A menu and buttons offer a time every 30 minutes unless you write other steps.', 'openforms' ),
+				'choices' => array(
+					'box'     => __( 'Written in a box', 'openforms' ),
+					'menu'    => __( 'From a menu', 'openforms' ),
+					'buttons' => __( 'With buttons', 'openforms' ),
+				),
+				'default' => 'box',
+				'group'   => 'look',
+			),
 		);
-	}
-
-	/** Type settings and their defaults. */
-	public function defaults(): array {
-		return array(
-			'min'  => '',
-			'max'  => '',
-			'step' => 0,
-		);
-	}
-
-	/** Number settings. */
-	protected function numbers(): array {
-		return array( 'step' => 'whole' );
 	}
 
 	/**
@@ -63,14 +67,73 @@ class Time extends Input {
 	 * @param array $field Field.
 	 */
 	public function sanitize_config( array $field ): array {
+		$field = parent::sanitize_config( $field );
 		foreach ( array( 'min', 'max' ) as $limit ) {
-			$text            = self::clean( isset( $field[ $limit ] ) ? $field[ $limit ] : '' );
-			$field[ $limit ] = self::is_time( $text ) ? $text : '';
+			$field[ $limit ] = self::is_time( $field[ $limit ] ) ? $field[ $limit ] : '';
 		}
-		$step          = $this->keep_number( $field, 'step', 0 );
-		$field['step'] = is_int( $step ) ? min( 720, $step ) : $step;
+		if ( is_int( $field['step'] ) ) {
+			$field['step'] = min( 720, $field['step'] );
+		}
 
 		return $field;
+	}
+
+	/**
+	 * A day that ends before it starts.
+	 *
+	 * @param array $field Clean field.
+	 */
+	public function problems( array $field ): array {
+		$out = parent::problems( $field );
+		if ( '' !== $field['min'] && '' !== $field['max'] && $field['min'] > $field['max'] ) {
+			$out['max'] = $this->crossed( $field, 'min', 'max' );
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Times from one to another.
+	 *
+	 * @param string $from H:i, or empty for midnight.
+	 * @param string $to   H:i, or empty for the end of the day.
+	 * @param int    $step Minutes, at least five.
+	 * @return string[] H:i.
+	 */
+	public static function slots( $from, $to, $step ): array {
+		$step = max( 5, (int) $step );
+		$last = self::minutes( self::is_time( $to ) ? $to : '23:59' );
+		$out  = array();
+		for ( $at = self::minutes( self::is_time( $from ) ? $from : '00:00' ); $at <= $last; $at += $step ) {
+			$out[] = sprintf( '%02d:%02d', intdiv( $at, 60 ), $at % 60 );
+		}
+
+		return $out;
+	}
+
+	/**
+	 * A time as the site writes times.
+	 *
+	 * @param string $time H:i.
+	 */
+	public static function show( $time ): string {
+		return self::is_time( $time ) ? (string) wp_date( (string) get_option( 'time_format', 'H:i' ), 60 * self::minutes( $time ), new \DateTimeZone( 'UTC' ) ) : (string) $time;
+	}
+
+	/**
+	 * The step in minutes: a list needs one.
+	 *
+	 * @param array $field Field.
+	 */
+	private function step( array $field ): int {
+		$step = (int) $this->number_setting( $field, 'step', 0 );
+
+		return $this->listed( $field ) ? ( $step ? max( 5, $step ) : 30 ) : $step;
+	}
+
+	/** Whether the times are offered, not written. */
+	private function listed( array $field ): bool {
+		return isset( $field['time_look'] ) && 'box' !== $field['time_look'];
 	}
 
 	/**
@@ -78,7 +141,7 @@ class Time extends Input {
 	 *
 	 * @param mixed $time Text.
 	 */
-	private static function is_time( $time ): bool {
+	public static function is_time( $time ): bool {
 		return is_string( $time ) && 1 === preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/D', $time );
 	}
 
@@ -118,7 +181,7 @@ class Time extends Input {
 			return array( 'max' => $this->error( $field, 'max', sprintf( __( 'Choose %s or earlier.', 'openforms' ), $field['max'] ) ) );
 		}
 
-		$step = $this->number_setting( $field, 'step', 0 );
+		$step = $this->step( $field );
 		// Steps count from the earliest time, as browsers do.
 		$from = ! empty( $field['min'] ) ? $field['min'] : '00:00';
 		if ( $step > 0 && 0 !== ( self::minutes( $value ) - self::minutes( $from ) ) % $step ) {
@@ -139,13 +202,17 @@ class Time extends Input {
 	}
 
 	/**
-	 * A time input.
+	 * A time input, a menu or buttons.
 	 *
 	 * @param array $field Field.
 	 * @param mixed $value Value.
 	 * @param array $ctx   Context.
 	 */
 	public function control( array $field, $value, array $ctx ): string {
+		if ( $this->listed( $field ) ) {
+			return $this->slot_list( $field, is_string( $value ) ? $value : '', $ctx );
+		}
+
 		return $this->input(
 			'time',
 			$field,
@@ -157,5 +224,32 @@ class Time extends Input {
 				'step' => $this->number_setting( $field, 'step', 0 ) ? 60 * $this->number_setting( $field, 'step' ) : '',
 			)
 		);
+	}
+
+	/**
+	 * The times as a menu or as buttons.
+	 *
+	 * @param array  $field Field.
+	 * @param string $value Value.
+	 * @param array  $ctx   Context.
+	 */
+	private function slot_list( array $field, $value, array $ctx ): string {
+		$slots = self::slots( $field['min'], $field['max'], $this->step( $field ) );
+		$bare  = array_merge( $field, array( 'placeholder' => '' ) );
+		if ( 'menu' === $field['time_look'] ) {
+			$html = '<select ' . trim( $this->attrs( $bare, $ctx, array( 'class' => 'opf-input' ) ) ) . '><option value="">' . esc_html( ! empty( $field['placeholder'] ) ? $field['placeholder'] : __( 'Choose…', 'openforms' ) ) . '</option>';
+			foreach ( $slots as $slot ) {
+				$html .= '<option value="' . $slot . '"' . ( $slot === $value ? ' selected' : '' ) . '>' . esc_html( self::show( $slot ) ) . '</option>';
+			}
+			return $html . '</select>';
+		}
+		$html = '<span class="opf-choices opf-as-pills opf-slots" role="radiogroup" aria-label="' . esc_attr( ! empty( $ctx['label'] ) ? $ctx['label'] : $this->name() ) . '">';
+		foreach ( $slots as $i => $slot ) {
+			$own       = $ctx;
+			$own['id'] = $i ? $ctx['id'] . '-' . $i : $ctx['id'];
+			$html     .= '<label class="opf-choice"><input type="radio" ' . trim( $this->attrs( $bare, $own ) ) . ' value="' . $slot . '"' . ( $slot === $value ? ' checked' : '' ) . '> <span>' . esc_html( self::show( $slot ) ) . '</span></label>';
+		}
+
+		return $html . '</span>';
 	}
 }

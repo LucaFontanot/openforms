@@ -128,7 +128,7 @@ class Abilities_Kept {
 	/** The copy without a chosen field goes to the first e-mail field that is filled in. */
 	private static function takes_first( array $doc ) {
 		$copy = $doc['settings']['copy'];
-		return 'off' !== $copy['mode'] && '' === $copy['email_field'];
+		return ( 'off' !== $copy['mode'] && '' === $copy['email_field'] ) || After\Parts::takes_first( $doc );
 	}
 
 	/** Ids of the e-mail fields, in order. */
@@ -160,14 +160,31 @@ class Abilities_Kept {
 		$texts  = array();
 		$groups = array();
 		$keys   = array();
-		foreach ( $doc['notifications'] as $item ) {
+		foreach ( (array) Abilities_Guard::at( $doc, 'notifications' ) as $item ) {
 			$texts  = array_merge( $texts, $item['to'], $item['cc'], $item['bcc'], array_column( $item['routes'], 'to' ), array( $item['reply_to'] ) );
 			$groups = array_merge( $groups, array_column( $item['routes'], 'when' ), array( $item['when'] ) );
 			$keys[] = $item['reply_to'];
+			if ( 'date' === $item['delay']['mode'] ) {
+				$keys[] = $item['delay']['field'];
+			}
 		}
 		$keys[]    = $doc['settings']['copy']['email_field'];
+		if ( $doc['settings']['optin']['enabled'] ) {
+			$keys[] = $doc['settings']['optin']['field'];
+			// Without a choice the first address is asked.
+			if ( '' === $doc['settings']['optin']['field'] ) {
+				$keys = array_merge( $keys, self::emails( $doc ) );
+			}
+		}
+		// Files, accounts, posts and public tables.
+		$keys   = array_merge( $keys, ...array_values( After\Parts::keys( $doc ) ) );
+		$texts  = array_merge( $texts, ...array_values( After\Parts::words( $doc ) ) );
+		$groups = array_merge( $groups, After\Parts::groups( $doc ) );
+		if ( After\Parts::takes_first( $doc ) ) {
+			$keys = array_merge( $keys, array_column( array_filter( $doc['fields'], array( self::class, 'is_email_field' ) ), 'key' ) );
+		}
 		$redirects = false;
-		foreach ( $doc['confirmations'] as $item ) {
+		foreach ( (array) Abilities_Guard::at( $doc, 'confirmations' ) as $item ) {
 			if ( 'message' !== $item['type'] ) {
 				$redirects = true;
 				$texts[]   = $item['url'];
@@ -188,6 +205,11 @@ class Abilities_Kept {
 						$keys[] = $value;
 					}
 				}
+			}
+			foreach ( isset( $item['feeds'] ) ? (array) $item['feeds'] : array() as $feed ) {
+				$keys[]   = $feed['consent'];
+				$groups[] = $feed['when'];
+				$texts    = array_merge( $texts, array_filter( $feed['values'], 'is_string' ), array_column( $feed['custom'], 'value' ) );
 			}
 		}
 		return array_values( array_unique( array_filter( array_merge( $keys, self::named( $texts ), self::ruled( $groups ) ), 'strlen' ) ) );
@@ -211,6 +233,9 @@ class Abilities_Kept {
 		$keys = array_merge( self::named( $texts ), self::ruled( $groups ) );
 		if ( ! empty( $fields[ $key ]['country_field'] ) ) {
 			$keys[] = $fields[ $key ]['country_field'];
+		}
+		if ( 'calculation' === $fields[ $key ]['type'] ) {
+			$keys = array_merge( $keys, Calculations::reads( $fields[ $key ] ) );
 		}
 		return $keys;
 	}

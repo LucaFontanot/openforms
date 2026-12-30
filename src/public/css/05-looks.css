@@ -18,6 +18,7 @@
 	--opf-border-width: 2px;
 	--opf-border: currentColor;
 	--opf-label-weight: 700;
+	--opf-focus_ring_width: 4px;
 }
 
 .opf:is(.opf-p-clean, .opf-p-soft, .opf-p-contrast) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="submit"], [type="button"]), select, textarea, .opf-rich) {
@@ -49,34 +50,13 @@
 	border-color: var(--opf-error);
 }
 
-/* What the owner sets. One rule per key, using the variable of that name. */
-
-.opf.opf-d-text { color: var(--opf-text); }
-
-.opf.opf-d-background {
-	background-color: var(--opf-background);
-	padding: clamp(1rem, 4cqi, 2rem);
-	border-radius: var(--opf-radius);
-}
-
-.opf.opf-d-field_background :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) { background-color: var(--opf-field_background); }
-.opf.opf-d-border :is(input, select, textarea, .opf-rich) { border-color: var(--opf-border); }
-.opf.opf-d-border_width :is(input, select, textarea, .opf-rich) { border-width: var(--opf-border_width); border-style: solid; }
-.opf.opf-d-radius :is(input:not([type="radio"]), select, textarea, .opf-rich, button) { border-radius: var(--opf-radius); }
-.opf.opf-d-accent :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--opf-accent); }
-.opf.opf-d-accent :is(input, select, textarea, button, a):focus-visible { outline-color: var(--opf-accent); }
-.opf.opf-d-gap :is(.opf-form, .opf-fields) { gap: var(--opf-gap); }
-.opf.opf-d-field_padding :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { padding: var(--opf-field_padding); }
-.opf.opf-d-font { font-family: var(--opf-font); }
-.opf.opf-d-font_size { font-size: var(--opf-font_size); }
-.opf.opf-d-label_weight .opf-label { font-weight: var(--opf-label_weight); }
-.opf.opf-d-button_background .opf-actions :is(.opf-submit, .opf-next, .opf-send-copy) { background: var(--opf-button_background); border-color: var(--opf-button_background); }
-.opf.opf-d-button_text .opf-actions :is(.opf-submit, .opf-next, .opf-send-copy) { color: var(--opf-button_text); }
-.opf.opf-d-button_radius .opf-actions button { border-radius: var(--opf-button_radius); }
-.opf.opf-d-button_width .opf-actions button { inline-size: var(--opf-button_width); flex-basis: var(--opf-button_width); }
+/* What the owner sets: src/public/design/, a file of its own for the forms that need it. */
 
 .opf.opf-scheme-light {
 	color-scheme: light;
+}
+
+.opf.opf-scheme-light:where(:not(.opf-full)) {
 	color: var(--opf-text, #1d1f1e);
 	background-color: var(--opf-background, #fff);
 	padding: clamp(1rem, 4cqi, 2rem);
@@ -85,17 +65,20 @@
 
 .opf.opf-scheme-dark {
 	color-scheme: dark;
+}
+
+.opf.opf-scheme-dark:where(:not(.opf-full)) {
 	color: var(--opf-text, #f1f3f2);
 	background-color: var(--opf-background, #16191a);
 	padding: clamp(1rem, 4cqi, 2rem);
 	border-radius: var(--opf-radius);
 }
 
-.opf:is(.opf-scheme-light, .opf-scheme-dark) :is(input, select, textarea, .opf-label, legend, a) {
+.opf:is(.opf-scheme-light, .opf-scheme-dark):where(:not(.opf-full)) :is(input, select, textarea, .opf-label, legend, a) {
 	color: inherit;
 }
 
-.opf:is(.opf-scheme-light, .opf-scheme-dark) :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) {
+.opf:is(.opf-scheme-light, .opf-scheme-dark):where(:not(.opf-full)) :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) {
 	background-color: var(--opf-field_background, transparent);
 	border: var(--opf-border-width) solid var(--opf-border);
 }

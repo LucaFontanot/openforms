@@ -19,6 +19,8 @@ export function usePending() {
 	return waiting;
 }
 
+export const hasPending = () => !! holder;
+
 // False when it could not be applied without a question.
 export const applyPending = () => ( holder ? holder.apply() : true );
 

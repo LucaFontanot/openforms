@@ -1,6 +1,7 @@
 // The form document in the browser: identifiers, fields, translatable texts, rules.
 import { __, sprintf, useState, useRef, useCallback, useMemo } from '../wp';
 import { boot } from '../api';
+import { stepTexts } from './after/keys';
 
 export const uid = ( prefix ) => prefix + Array.from( window.crypto.getRandomValues( new Uint8Array( 3 ) ), ( b ) => b.toString( 16 ).padStart( 2, '0' ) ).join( '' );
 
@@ -42,8 +43,10 @@ export function newField( fields, type ) {
 		// Consent is asked for unless the owner says otherwise.
 		required: type === 'privacy' || type === 'terms' || !! ( t.defaults || {} ).required,
 		width: 'full',
-		label_position: '',
+		label_position: ( t.defaults || {} ).label_position || '',
 		class: '',
+		tooltip: '',
+		icon: '',
 		sensitive: type === 'password',
 		errors: { required: '' },
 		logic: [],
@@ -60,8 +63,6 @@ export const moveItem = ( list, from, to ) => {
 	return next;
 };
 
-export const WIDTHS = [ 'quarter', 'third', 'half', 'two-thirds', 'full' ];
-
 // Consent labels carry links written as [text](target); only the text names the field.
 export const plain = ( text ) => String( text || '' ).replace( /\[([^\]]*)\]\([^)]*\)/g, '$1' );
 
@@ -75,6 +76,12 @@ const consent = ( type ) => ( { privacy: __( 'I have read the [privacy policy](p
 export const fieldLabel = ( f ) => ( f && ( plain( linkWords( f.label ) ) || fieldType( f.type ).name + ' (' + f.key + ')' ) ) || '';
 
 /* Translatable texts, as path => text, with what each one is. */
+
+// Texts of the blocks of an e-mail, those in columns included. As Mail_Blocks::texts() names them.
+function mailTexts( blocks ) {
+	const names = { text: __( 'Heading', 'openforms' ), html: __( 'Text', 'openforms' ), label: __( 'Button', 'openforms' ), alt: __( 'What the picture shows', 'openforms' ), name: __( 'Name', 'openforms' ), role: __( 'Role', 'openforms' ), details: __( 'Details', 'openforms' ) };
+	return blocks.flatMap( ( b ) => ( b.columns ? mailTexts( b.columns.flat() ) : Object.keys( names ).map( ( k ) => ( { path: `${ b.id }.${ k }`, text: b[ k ], what: names[ k ] } ) ) ) );
+}
 
 export function texts( doc ) {
 	const out = [];
@@ -91,7 +98,7 @@ export function texts( doc ) {
 	add( 'settings.next', s.next, general, __( 'Next button', 'openforms' ) );
 	add( 'settings.back', s.back, general, __( 'Back button', 'openforms' ) );
 	add( 'settings.limit.message', s.limit && s.limit.message, general, __( 'Message when the form is closed', 'openforms' ) );
-	const names = { label: __( 'Label', 'openforms' ), help: __( 'Help text', 'openforms' ), placeholder: __( 'Placeholder', 'openforms' ), content: __( 'Content', 'openforms' ) };
+	const names = { label: __( 'Label', 'openforms' ), help: __( 'Help text', 'openforms' ), placeholder: __( 'Placeholder', 'openforms' ), content: __( 'Content', 'openforms' ), tooltip: __( 'Tooltip', 'openforms' ) };
 	( doc.fields || [] ).forEach( ( f ) => {
 		const group = fieldLabel( f );
 		Object.keys( names ).forEach( ( k ) => add( `field.${ f.key }.${ k }`, f[ k ], group, names[ k ] ) );
@@ -101,15 +108,41 @@ export function texts( doc ) {
 				add( `field.${ f.key }.${ set.key }`, f[ set.key ], group, set.label );
 			}
 		} );
-		( f.options || [] ).forEach( ( o ) => add( `field.${ f.key }.option.${ o.value }`, o.label, group, __( 'Choice', 'openforms' ) ) );
+		( f.options || [] ).forEach( ( o ) => {
+			add( `field.${ f.key }.option.${ o.value }`, o.label, group, __( 'Choice', 'openforms' ) );
+			add( `field.${ f.key }.option_description.${ o.value }`, o.description, group, __( 'Description of a choice', 'openforms' ) );
+		} );
+		( f.matrix_rows || [] ).forEach( ( r ) => add( `field.${ f.key }.matrix_rows.${ r.value }`, r.label, group, __( 'Row', 'openforms' ) ) );
+		Object.entries( f.part_labels || {} ).forEach( ( [ part, text ] ) => add( `field.${ f.key }.part_labels.${ part }`, text, group, __( 'Name of a box', 'openforms' ) ) );
+		Object.entries( f.part_placeholders || {} ).forEach( ( [ part, text ] ) => add( `field.${ f.key }.part_placeholders.${ part }`, text, group, __( 'Placeholder', 'openforms' ) ) );
 		Object.entries( f.errors || {} ).forEach( ( [ code, text ] ) => add( `field.${ f.key }.error.${ code }`, text, group, __( 'Error message', 'openforms' ) ) );
 	} );
 	( doc.notifications || [] ).forEach( ( n ) => {
 		const group = sprintf( __( 'E-mail: %s', 'openforms' ), n.name || n.id );
 		add( `notification.${ n.id }.subject`, n.subject, group, __( 'Subject', 'openforms' ) );
-		add( `notification.${ n.id }.message`, n.message, group, __( 'Message', 'openforms' ) );
+		add( `notification.${ n.id }.preheader`, n.preheader, group, __( 'Preview text', 'openforms' ) );
+		if ( n.format === 'blocks' ) {
+			mailTexts( n.blocks || [] ).forEach( ( t ) => add( `notification.${ n.id }.blocks.${ t.path }`, t.text, group, t.what ) );
+		} else {
+			add( `notification.${ n.id }.message`, n.message, group, __( 'Message', 'openforms' ) );
+		}
 	} );
-	( doc.confirmations || [] ).forEach( ( c, i ) => c.type === 'message' && add( `confirmation.${ c.id }.message`, c.message, sprintf( __( 'Confirmation %d', 'openforms' ), i + 1 ), __( 'Message', 'openforms' ) ) );
+	const mails = __( 'All e-mails', 'openforms' );
+	add( 'settings.mail.footer', s.mail && s.mail.footer, mails, __( 'Text at the bottom', 'openforms' ) );
+	add( 'settings.mail.address', s.mail && s.mail.address, mails, __( 'Address', 'openforms' ) );
+	add( 'settings.captcha.consent', s.captcha && s.captcha.consent, general, __( 'Text that asks for consent', 'openforms' ) );
+	if ( s.optin && s.optin.enabled ) {
+		const group = __( 'E-mail: confirm the address', 'openforms' );
+		Object.entries( { subject: __( 'Subject', 'openforms' ), message: __( 'Message', 'openforms' ), button: __( 'Button', 'openforms' ), done_message: __( 'Page after confirming', 'openforms' ) } ).forEach( ( [ key, what ] ) => add( `settings.optin.${ key }`, s.optin[ key ], group, what ) );
+	}
+	( doc.confirmations || [] ).forEach( ( c, i ) => {
+		const group = sprintf( __( 'Confirmation %d', 'openforms' ), i + 1 );
+		if ( c.type === 'message' || Number( c.delay ) ) {
+			add( `confirmation.${ c.id }.message`, c.message, group, __( 'Message', 'openforms' ) );
+			( c.buttons || [] ).forEach( ( b ) => add( `confirmation.${ c.id }.button_${ b.id }`, b.label, group, __( 'Button', 'openforms' ) ) );
+		}
+	} );
+	stepTexts( doc, add );
 	return out;
 }
 

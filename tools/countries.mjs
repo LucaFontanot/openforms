@@ -1,5 +1,5 @@
 /**
- * Builds includes/data/countries/. Run by hand, commit the output.
+ * Builds includes/data/countries/ and the table in assets/public/phone.js. Run by hand, commit the output.
  *
  *   node tools/countries.mjs [cache directory]
  *
@@ -443,6 +443,14 @@ for ( const cc of list ) {
 	index[ cc ] = [ phone[ cc ].phone, phone[ cc ].phone_min, phone[ cc ].phone_max, phone[ cc ].phone_trunk ];
 }
 save( 'index.php', index );
+
+// The script of the telephone field reads numbers by the same rules.
+const script = join( root, 'assets/public/phone.js' );
+const table = list.map( ( cc ) => {
+	const p = phone[ cc ];
+	return cc + [ p.phone, p.phone_min, p.phone_max, p.phone_usual, p.phone_trunk, p.phone_example.length ].join( ',' );
+} ).join( ' ' );
+writeFileSync( script, readFileSync( script, 'utf8' ).replace( /(const COUNTRIES = ')[^']*/, `$1${ table }` ) );
 
 function names( lang ) {
 	const tag = lang.replace( '_', '-' );

@@ -80,7 +80,7 @@ foreach ( array( 'radio', 'checkboxes' ) as $type ) {
 	$options = array( 'options' => array( array( 'value' => 'x', 'label' => 'X' ) ), 'other' => true );
 	opf_eq( '1', opf_one( $type )['layout'], "$type: one column at first" );
 	opf_eq( '1', opf_one( $type, array( 'layout' => '7" onclick="' ) )['layout'], "$type: unknown layout" );
-	foreach ( array( '1' => 'opf-choices"', '2' => 'opf-choices opf-cols-2"', '3' => 'opf-choices opf-cols-3"', 'row' => 'opf-choices opf-cols-row"' ) as $layout => $class ) {
+	foreach ( array( '1' => 'opf-choices"', '2' => 'opf-choices opf-cols-2"', '3' => 'opf-choices opf-cols-3"', '6' => 'opf-choices opf-cols-6"', 'row' => 'opf-choices opf-cols-row"' ) as $layout => $class ) {
 		$html = Fields::get( $type )->control( opf_one( $type, array( 'layout' => (string) $layout ) + $options ), '', $ctx );
 		opf_ok( false !== strpos( $html, 'class="' . $class ), "$type layout $layout" );
 	}
@@ -89,15 +89,16 @@ opf_ok( ! isset( opf_one( 'multiselect' )['layout'] ), 'a list has no columns' )
 
 /* Own texts of the other errors. */
 $codes = array(
-	'text'        => array( 'minlength', 'maxlength' ),
-	'textarea'    => array( 'minlength', 'maxlength' ),
-	'richtext'    => array( 'minlength', 'maxlength' ),
-	'password'    => array( 'minlength' ),
-	'email'       => array( 'invalid' ),
-	'number'      => array( 'invalid', 'min', 'max' ),
-	'currency'    => array( 'invalid', 'min', 'max' ),
-	'date'        => array( 'invalid', 'min', 'max' ),
-	'time'        => array( 'invalid', 'min', 'max' ),
+	'text'        => array( 'minlength', 'maxlength', 'format', 'card', 'unique' ),
+	'textarea'    => array( 'minlength', 'maxlength', 'min_words', 'max_words' ),
+	'richtext'    => array( 'minlength', 'maxlength', 'min_words', 'max_words' ),
+	'password'    => array( 'minlength', 'rules' ),
+	'email'       => array( 'invalid', 'domain', 'unique' ),
+	'number'      => array( 'invalid', 'min', 'max', 'unique' ),
+	'currency'    => array( 'invalid', 'min', 'max', 'unique' ),
+	'date'        => array( 'invalid', 'min', 'max', 'blocked', 'time' ),
+	'time'        => array( 'invalid', 'min', 'max', 'step' ),
+	'daterange'   => array( 'invalid', 'min', 'max', 'blocked', 'order', 'min_days', 'max_days' ),
 	'checkboxes'  => array( 'invalid', 'min_choices', 'max_choices' ),
 	'multiselect' => array( 'invalid', 'min_choices', 'max_choices' ),
 	'radio'       => array( 'invalid' ),
@@ -137,6 +138,7 @@ opf_ok( ! isset( $item['secret']['prefill'] ) && ! isset( $item['day']['prefill'
 opf_eq( 'Too long "<b>', $data['texts']['fields']['who']['maxlength'] ?? null, 'own text on the page' );
 opf_eq( 'Not a day', $data['texts']['fields']['day']['invalid'] ?? null, 'own text of a date that is none' );
 opf_ok( ! empty( $data['texts']['ui']['left'] ) && ! empty( $data['texts']['ui']['over'] ), 'words of the counter' );
+opf_eq( 'popup', $item['day']['calendar'] ?? null, 'a new date has a calendar' );
 opf_ok( wp_script_is( 'openforms-prefill' ) && wp_script_is( 'openforms-counter' ), 'scripts asked for' );
 $doc = Forms::published( $id );
 $key = 'field.who.error.maxlength';

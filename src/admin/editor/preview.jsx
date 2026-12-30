@@ -2,9 +2,10 @@ import { h, useState, __ } from '../wp';
 import { boot } from '../api';
 import { Modal, Choice, Button } from '../ui';
 
-export function previewUrl( formId ) {
+export function previewUrl( formId, alone ) {
 	const url = new URL( boot().preview, window.location.href );
 	url.searchParams.set( 'opf_preview', formId );
+	alone && url.searchParams.set( 'opf_alone', 1 );
 	// The nonce of the API is kept fresh, also after logging in again.
 	const nonce = window.wp.apiFetch.nonceMiddleware && window.wp.apiFetch.nonceMiddleware.nonce;
 	if ( nonce ) {
@@ -17,16 +18,15 @@ export function Preview( { formId, title, onClose } ) {
 	const [ size, setSize ] = useState( window.innerWidth < 800 ? 'phone' : 'desktop' );
 	const url = previewUrl( formId );
 	const sizes = [
-		{ value: 'phone', label: __( 'Phone', 'openforms' ), icon: 'phone-size' },
-		{ value: 'tablet', label: __( 'Tablet', 'openforms' ), icon: 'tablet-size' },
 		{ value: 'desktop', label: __( 'Computer', 'openforms' ), icon: 'desktop-size' },
+		{ value: 'tablet', label: __( 'Tablet', 'openforms' ), icon: 'tablet-size' },
+		{ value: 'phone', label: __( 'Phone', 'openforms' ), icon: 'phone-size' },
 	];
 	return (
 		<Modal title={ __( 'Preview', 'openforms' ) } size="full" onClose={ onClose }>
 			<div className="of-preview">
 				<div className="of-preview__bar">
 					<Choice label={ __( 'Screen size', 'openforms' ) } value={ size } onChange={ setSize } options={ sizes } />
-					<p>{ __( 'This is a test. Nothing you send from here is saved.', 'openforms' ) }</p>
 					<Button small href={ url } target="_blank" rel="noopener">{ __( 'Open in a new tab', 'openforms' ) }</Button>
 				</div>
 				<div className={ `of-preview__stage of-preview__stage--${ size }` }>

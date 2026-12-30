@@ -144,7 +144,7 @@ opf_eq( "- one\n- two", Fields::get( 'richtext' )->format( '<ul><li>one</li><li>
 $field = opf_field( 'name' );
 opf_eq( array(), opf_codes( $field, array( 'first' => 'Ada' ), array( 'required' => true ) ), 'first name alone' );
 opf_eq( array(), opf_codes( $field, array( 'last' => 'Sukarno' ), array( 'required' => true ) ), 'last name alone' );
-opf_eq( array( 'required' ), opf_codes( $field, array(), array( 'required' => true ) ), 'no name at all' );
+opf_eq( array( 'first:required' ), opf_codes( $field, array(), array( 'required' => true ) ), 'no name at all: the first is asked for' );
 opf_ok( false === strpos( Fields::get( 'name' )->control( $field, null, opf_ctx( array( 'required' => true ) ) ), ' required' ), 'browser does not ask for both' );
 $both = opf_field( 'name', array( 'require_both' => true ) );
 opf_eq( array( 'last:required' ), opf_codes( $both, array( 'first' => 'Ada' ), array( 'required' => true ) ), 'owner asks both' );

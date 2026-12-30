@@ -52,13 +52,13 @@ class Transfer {
 	}
 
 	/**
-	 * POST /admin/forms/import with "content" (the text of the file) and "addresses".
+	 * POST /admin/forms/import with "content" (the text of the file), "addresses" and "css".
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return array|\WP_Error { id, left_out: [ { code, message } ] }.
 	 */
 	public static function upload( $request ) {
-		return self::import( $request['content'], rest_sanitize_boolean( $request['addresses'] ) );
+		return self::import( $request['content'], rest_sanitize_boolean( $request['addresses'] ), rest_sanitize_boolean( $request['css'] ) );
 	}
 
 	/**
@@ -80,6 +80,8 @@ class Transfer {
 			// A page number of this site means another page elsewhere.
 			$doc['confirmations'][ $i ]['page_id'] = 0;
 		}
+		$left = array();
+		$doc  = After\Parts::portable( $doc, $left );
 		if ( ! $addresses ) {
 			$dropped = array();
 			$doc     = self::without_addresses( $doc, $dropped );
@@ -96,9 +98,10 @@ class Transfer {
 	 *
 	 * @param mixed $content   Text of the file.
 	 * @param bool  $addresses Whether the e-mail addresses in it are kept.
+	 * @param bool  $css       Whether the CSS in it is kept, when this person may write CSS.
 	 * @return array|\WP_Error { id, left_out }.
 	 */
-	public static function import( $content, $addresses = false ) {
+	public static function import( $content, $addresses = false, $css = false ) {
 		$doc = self::read( $content );
 		if ( is_wp_error( $doc ) ) {
 			return $doc;
@@ -172,6 +175,28 @@ class Transfer {
 			$say( 'spam_off', __( 'The anti-bot protection of this form is off. Check it before publishing.', 'openforms' ) );
 		}
 
+		// CSS can hide what a visitor agrees to, or put other words over it.
+		if ( ! empty( $doc['settings']['css']['code'] ) ) {
+			if ( $css && Custom_Css::allowed() ) {
+				$say( 'css_kept', __( 'The CSS in the file was kept. It can hide or cover parts of the form: read it before publishing.', 'openforms' ) );
+			} else {
+				$doc['settings']['css'] = Custom_Css::clean( array() );
+				$say( 'css', __( 'The CSS in the file was left out, because it can hide or cover parts of the form. Whoever may write CSS can keep it while importing.', 'openforms' ) );
+			}
+		}
+
+		$off = array();
+		$doc = After\Parts::portable( $doc, $off );
+		if ( $off ) {
+			/* translators: %s: names of the parts. */
+			$say( 'after', sprintf( __( 'These parts of the tab "After sending" were turned off or lost their files. Look at them again: %s.', 'openforms' ), implode( ', ', array_intersect_key( After\Parts::names(), array_flip( $off ) ) ) ) );
+		}
+		$media = array();
+		$doc   = Media_Check::portable( $doc, $media );
+		if ( $media ) {
+			/* translators: %s: names of parts of the form. */
+			$say( 'media', sprintf( __( 'Pictures and files of the media library were left out, because their numbers mean other files on another site. Choose them again: %s.', 'openforms' ), implode( ', ', $media ) ) );
+		}
 		$id = Forms::create( $doc );
 		if ( ! $id ) {
 			return Rest::error( 'opf_save', __( 'The form could not be saved.', 'openforms' ), 500 );
@@ -236,6 +261,9 @@ class Transfer {
 				$item[ $key ] = array_values( array_filter( $item[ $key ], $keep ) );
 			}
 			$item['reply_to'] = $keep( $item['reply_to'] ) ? $item['reply_to'] : '';
+			if ( isset( $item['from_email'] ) ) {
+				$item['from_email'] = $keep( $item['from_email'] ) ? $item['from_email'] : '';
+			}
 			$item['routes']   = array_values(
 				array_filter(
 					$item['routes'],

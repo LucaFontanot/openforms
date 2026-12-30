@@ -1,139 +1,104 @@
-// What points at a field or at one of its choices, and how it follows a change.
+// How the rest of a form follows a new key or a new choice, and what a removal would leave behind.
 import { __, sprintf } from '../wp';
-import { fieldLabel } from './model';
+import { fieldLabel, fieldType, texts } from './model';
+import { NAMES, stepName } from './after/keys';
+import { withKey, withChoice, inText, placesOf, placesOfChoices } from './references';
+import { sourceHash } from './md5';
 
-const mapRules = ( group, edit ) => ( group && group.rules ? { ...group, rules: group.rules.map( ( r ) => ( r.rules ? mapRules( r, edit ) : edit( r ) ) ) } : group );
+// Settings that a kind of field declares as "one of the other fields".
+const picks = ( field ) => ( fieldType( field.type ).settings || [] ).filter( ( s ) => s.type === 'field' ).map( ( s ) => s.key );
 
-// Every condition of the document, edited by the same function.
-function mapConditions( doc, edit ) {
-	const when = ( item ) => ( item && item.when ? { ...item, when: mapRules( item.when, edit ) } : item );
-	return {
-		...doc,
-		fields: doc.fields.map( ( f ) => ( { ...f, logic: ( f.logic || [] ).map( when ), ...( f.options ? { options: f.options.map( when ) } : {} ) } ) ),
-		notifications: ( doc.notifications || [] ).map( ( n ) => ( { ...when( n ), routes: ( n.routes || [] ).map( when ) } ) ),
-		confirmations: ( doc.confirmations || [] ).map( when ),
-	};
-}
+// Translations are kept by the path of their text, and so are the marks of their originals.
+const paths = ( maps, move, edit = ( v ) => v ) => Object.fromEntries( Object.entries( maps || {} ).map( ( [ lang, map ] ) => [ lang, Object.fromEntries( Object.entries( map ).map( ( [ path, v ] ) => [ move( path ), edit( v, path ) ] ) ) ] ) );
 
 export function renameKey( doc, id, to ) {
-	const field = doc.fields.find( ( f ) => f.id === id );
-	const from = field.key;
+	const from = doc.fields.find( ( f ) => f.id === id ).key;
 	if ( from === to ) {
 		return doc;
 	}
-	const tag = ( text ) => ( typeof text === 'string' ? text.replace( new RegExp( `\\{field:${ from }(?=[.}])`, 'g' ), '{field:' + to ) : text );
-	const next = mapConditions( doc, ( r ) => ( r.field === from ? { ...r, field: to } : r ) );
-	const copy = ( next.settings || {} ).copy || {};
+	const start = `field.${ from }.`;
+	const move = ( path ) => ( path.startsWith( start ) ? `field.${ to }.` + path.slice( start.length ) : path );
+	const next = withKey( doc, from, to, picks );
+	const was = Object.fromEntries( texts( doc ).map( ( t ) => [ t.path, t.text ] ) );
 	return {
 		...next,
-		fields: next.fields.map( ( f ) => ( {
-			...f,
-			key: f.id === id ? to : f.key,
-			...Object.fromEntries( Object.entries( f ).filter( ( [ k, v ] ) => v === from && f.id !== id && k.endsWith( '_field' ) ).map( ( [ k ] ) => [ k, to ] ) ),
-		} ) ),
-		settings: { ...next.settings, copy: { ...copy, email_field: copy.email_field === from ? to : copy.email_field, fields: ( copy.fields || [] ).map( ( k ) => ( k === from ? to : k ) ) } },
-		notifications: next.notifications.map( ( n ) => ( {
-			...n,
-			reply_to: n.reply_to === from ? to : n.reply_to,
-			to: ( n.to || [] ).map( tag ),
-			cc: ( n.cc || [] ).map( tag ),
-			bcc: ( n.bcc || [] ).map( tag ),
-			routes: n.routes.map( ( r ) => ( { ...r, to: tag( r.to ) } ) ),
-			subject: tag( n.subject ),
-			message: tag( n.message ),
-		} ) ),
-		confirmations: next.confirmations.map( ( c ) => ( { ...c, message: tag( c.message ), url: tag( c.url ) } ) ),
-		translations: Object.fromEntries( Object.entries( doc.translations || {} ).map( ( [ lang, map ] ) => [ lang, Object.fromEntries( Object.entries( map ).map( ( [ path, text ] ) => [ path.startsWith( `field.${ from }.` ) ? `field.${ to }.` + path.slice( from.length + 7 ) : path, tag( text ) ] ) ) ] ) ),
+		fields: next.fields.map( ( f ) => ( f.id === id ? { ...f, key: to } : f ) ),
+		translations: paths( doc.translations, move, ( text ) => inText( text, from, to ) ),
+		// The original has another tag in it now, but says the same: its translation stays good.
+		translation_sources: paths( doc.translation_sources, move, ( mark, path ) => ( was[ path ] !== undefined && inText( was[ path ], from, to ) !== was[ path ] && sourceHash( was[ path ] ) === mark ? sourceHash( inText( was[ path ], from, to ) ) : mark ) ),
 	};
 }
 
-// The stored value of a choice changes: rules, routes, defaults and translations follow.
+// The stored value of a choice changes: rules, routes, feeds, defaults and translations follow.
 export function renameOption( doc, key, from, to ) {
 	if ( from === to ) {
 		return doc;
 	}
-	const one = ( v ) => ( v === from ? to : v );
-	const any = ( v ) => ( Array.isArray( v ) ? v.map( one ) : one( v ) );
-	const next = mapConditions( doc, ( r ) => ( r.field === key ? { ...r, value: any( r.value ) } : r ) );
-	const path = `field.${ key }.option.`;
+	const any = ( v ) => ( Array.isArray( v ) ? v.map( any ) : v === from ? to : v );
+	const moved = Object.fromEntries( [ 'option', 'option_description' ].map( ( k ) => [ `field.${ key }.${ k }.${ from }`, `field.${ key }.${ k }.${ to }` ] ) );
+	const move = ( path ) => moved[ path ] || path;
+	const next = withChoice( doc, key, from, to );
 	return {
 		...next,
 		fields: next.fields.map( ( f ) => ( f.key !== key ? f : {
 			...f,
 			default: any( f.default ),
 			options: f.options.map( ( o ) => ( o.value === from ? { ...o, value: to } : o ) ),
-			logic: f.logic.map( ( r ) => ( r.action === 'set' ? { ...r, value: any( r.value ) } : r ) ),
+			logic: ( f.logic || [] ).map( ( r ) => ( r.action === 'set' ? { ...r, value: any( r.value ) } : r ) ),
 		} ) ),
-		translations: Object.fromEntries( Object.entries( doc.translations || {} ).map( ( [ lang, map ] ) => [ lang, Object.fromEntries( Object.entries( map ).map( ( [ p, text ] ) => [ p === path + from ? path + to : p, text ] ) ) ] ) ),
+		translations: paths( doc.translations, move ),
+		translation_sources: paths( doc.translation_sources, move ),
 	};
 }
 
-const reads = ( group, key ) => ( ( group && group.rules ) || [] ).some( ( r ) => ( r.rules ? reads( r, key ) : r.field === key ) );
-
-// The places that would be left pointing at nothing if this field were removed.
-export function usesOf( doc, field ) {
-	const key = field.key;
-	const tag = new RegExp( `\\{field:${ key }[.}]` );
-	const tagged = ( ...texts ) => texts.flat().some( ( t ) => typeof t === 'string' && tag.test( t ) );
-	const out = [];
-	doc.fields.filter( ( f ) => f.id !== field.id ).forEach( ( f ) => {
-		if ( ( f.logic || [] ).some( ( r ) => reads( r.when, key ) ) || ( f.options || [] ).some( ( o ) => reads( o.when, key ) ) ) {
-			out.push( sprintf( __( 'A rule of “%s”', 'openforms' ), fieldLabel( f ) ) );
-		}
-		if ( Object.entries( f ).some( ( [ k, v ] ) => k.endsWith( '_field' ) && v === key ) ) {
-			out.push( sprintf( __( 'A setting of “%s”', 'openforms' ), fieldLabel( f ) ) );
-		}
-	} );
-	( doc.notifications || [] ).forEach( ( n ) => {
-		const name = n.name || n.id;
-		if ( n.reply_to === key ) {
-			out.push( sprintf( __( 'Reply address of the e-mail “%s”', 'openforms' ), name ) );
-		}
-		if ( tagged( n.to || [], n.cc || [], n.bcc || [], ( n.routes || [] ).map( ( r ) => r.to ) ) ) {
-			out.push( sprintf( __( 'A recipient of the e-mail “%s”', 'openforms' ), name ) );
-		}
-		if ( tagged( n.subject, n.message ) ) {
-			out.push( sprintf( __( 'The text of the e-mail “%s”', 'openforms' ), name ) );
-		}
-		if ( reads( n.when, key ) || ( n.routes || [] ).some( ( r ) => reads( r.when, key ) ) ) {
-			out.push( sprintf( __( 'A condition of the e-mail “%s”', 'openforms' ), name ) );
-		}
-	} );
-	( doc.confirmations || [] ).forEach( ( c ) => {
-		if ( reads( c.when, key ) || tagged( c.message, c.url ) ) {
-			out.push( __( 'What the visitor sees after sending', 'openforms' ) );
-		}
-	} );
-	const copy = ( doc.settings || {} ).copy || {};
-	if ( copy.mode && copy.mode !== 'off' && ( copy.email_field === key || ( copy.fields || [] ).includes( key ) ) ) {
-		out.push( __( 'The copy for the person who fills in the form', 'openforms' ) );
+// What is not in use would not miss the field.
+function idle( { part, id, item, path } ) {
+	if ( part === 'settings' ) {
+		return id === 'copy' ? ! item.mode || item.mode === 'off' : ( id === 'optin' || NAMES.includes( id ) ) && ! item.enabled;
 	}
-	return [ ...new Set( out ) ];
+	if ( part === 'notifications' ) {
+		return path[ 0 ] === 'delay' ? item.delay.mode !== 'date' : path[ 0 ] === 'blocks' ? item.format !== 'blocks' : path[ 0 ] === 'message' && item.format === 'blocks';
+	}
+	return false;
 }
 
-const holds = ( v, values ) => ( Array.isArray( v ) ? v : [ v ] ).some( ( x ) => values.includes( x ) );
-const compares = ( group, key, values ) => ( ( group && group.rules ) || [] ).some( ( r ) => ( r.rules ? compares( r, key, values ) : r.field === key && holds( r.value, values ) ) );
-
-// The places that compare this field with one of these values.
-export function usesOfOptions( doc, field, values ) {
-	const key = field.key;
-	const out = [];
-	doc.fields.forEach( ( f ) => {
-		if ( ( f.logic || [] ).some( ( r ) => compares( r.when, key, values ) || ( f.id === field.id && r.action === 'set' && holds( r.value, values ) ) ) || ( f.options || [] ).some( ( o ) => compares( o.when, key, values ) ) ) {
-			out.push( sprintf( __( 'A rule of “%s”', 'openforms' ), fieldLabel( f ) ) );
-		}
-	} );
-	( doc.notifications || [] ).forEach( ( n ) => {
-		const name = n.name || n.id;
-		if ( ( n.routes || [] ).some( ( r ) => compares( r.when, key, values ) ) ) {
-			out.push( sprintf( __( 'A recipient of the e-mail “%s”', 'openforms' ), name ) );
-		}
-		if ( compares( n.when, key, values ) ) {
-			out.push( sprintf( __( 'A condition of the e-mail “%s”', 'openforms' ), name ) );
-		}
-	} );
-	if ( ( doc.confirmations || [] ).some( ( c ) => compares( c.when, key, values ) ) ) {
-		out.push( __( 'What the visitor sees after sending', 'openforms' ) );
+function describe( { kind, part, id, item, path } ) {
+	if ( part === 'fields' ) {
+		return sprintf( {
+			rule: __( 'A rule of “%s”', 'openforms' ),
+			formula: __( 'The formula of “%s”', 'openforms' ),
+			text: __( 'The text of “%s”', 'openforms' ),
+		}[ kind ] || __( 'A setting of “%s”', 'openforms' ), fieldLabel( item ) );
 	}
-	return [ ...new Set( out ) ];
+	if ( part === 'notifications' ) {
+		return sprintf( {
+			reply_to: __( 'Reply address of the e-mail “%s”', 'openforms' ),
+			to: __( 'A recipient of the e-mail “%s”', 'openforms' ),
+			cc: __( 'A recipient of the e-mail “%s”', 'openforms' ),
+			bcc: __( 'A recipient of the e-mail “%s”', 'openforms' ),
+			routes: __( 'A recipient of the e-mail “%s”', 'openforms' ),
+			when: __( 'A condition of the e-mail “%s”', 'openforms' ),
+			delay: __( 'The day the e-mail “%s” leaves', 'openforms' ),
+		}[ path[ 0 ] ] || __( 'The text of the e-mail “%s”', 'openforms' ), item.name || item.id );
+	}
+	if ( part === 'confirmations' ) {
+		return __( 'What the visitor sees after sending', 'openforms' );
+	}
+	if ( part === 'integrations' ) {
+		return sprintf( __( 'What is sent to the integration “%s”', 'openforms' ), item.name || id );
+	}
+	if ( NAMES.includes( id ) ) {
+		return sprintf( __( 'After sending: “%s”', 'openforms' ), stepName( id ) );
+	}
+	return { copy: __( 'The copy for the person who fills in the form', 'openforms' ), optin: __( 'The e-mail that asks to confirm the address', 'openforms' ) }[ id ] || __( 'The settings of the form', 'openforms' );
+}
+const listed = ( places ) => [ ...new Set( places.filter( ( p ) => ! idle( p ) ).map( describe ) ) ];
+
+// The places that would be left pointing at nothing if this field were removed.
+export const usesOf = ( doc, field ) => listed( placesOf( doc, field.key, picks ).filter( ( p ) => p.part !== 'fields' || p.id !== field.id ) );
+
+// The places that compare this field with one of these values, or set it to one.
+export function usesOfOptions( doc, field, values ) {
+	const own = ( field.logic || [] ).some( ( r ) => r.action === 'set' && [].concat( r.value ).some( ( v ) => values.includes( v ) ) );
+	return listed( [ ...( own ? [ { kind: 'rule', part: 'fields', item: field, path: [] } ] : [] ), ...placesOfChoices( doc, field.key, values ) ] );
 }

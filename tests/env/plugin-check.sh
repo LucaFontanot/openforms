@@ -9,7 +9,7 @@ docker compose exec -T cli sh -c 'cat > /tmp/check/openforms.zip' < ../../dist/o
 site sh -c 'cd /tmp/check && unzip -q openforms.zip'
 site wp plugin install plugin-check --activate
 trap 'site wp plugin uninstall plugin-check --deactivate; site rm -rf /tmp/check' EXIT
-report="$(site wp plugin check /tmp/check/openforms --slug=openforms --format=csv)"
+report="$(site wp plugin check /tmp/check/openforms --slug=openforms --exclude-directories=includes/lib --format=csv)"
 echo "$report"
 if grep -q ',ERROR,' <<< "$report"; then
 	exit 1

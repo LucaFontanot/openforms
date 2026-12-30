@@ -62,6 +62,8 @@ body.openforms-screen { background: #fff6e3; }
 .of-app p { margin: 0; font-size: inherit; line-height: inherit; }
 .of-app a { color: var(--green); text-underline-offset: 3px; }
 .of-app :focus-visible { outline: 2.5px solid var(--green); outline-offset: 2px; box-shadow: none; }
+/* WordPress draws a blue ring around a link that was reached with the mouse too. */
+.of-app a:focus:not(:focus-visible) { box-shadow: none; }
 .of-app small { font-size: 13px; }
 .of-app code { padding: 2px 5px; border-radius: 4px; background: var(--tint); font-size: 13px; }
 .of-icon { flex: none; display: block; }
@@ -88,6 +90,17 @@ body.openforms-screen { background: #fff6e3; }
 .of-tabs button:hover { color: var(--ink); }
 .of-tabs button[aria-selected="true"] { border-color: var(--green); color: var(--ink); }
 .of-tabs button:focus-visible { outline-offset: -3px; }
+.of-tabs { --from: 0px; --to: 0px; }
+.of-tabs:is(.is-before, .is-after) { mask-image: linear-gradient(to right, transparent, #000 var(--from), #000 calc(100% - var(--to)), transparent); }
+.of-tabs.is-before { --from: 44px; }
+.of-tabs.is-after { --to: 44px; }
+[dir="rtl"] .of-tabs.is-before { --from: 0px; --to: 44px; }
+[dir="rtl"] .of-tabs.is-after { --to: 0px; --from: 44px; }
+[dir="rtl"] .of-tabs.is-before.is-after { --to: 44px; }
+/* Tabs inside a part of a page: a rank below those of the page. */
+.of-inspector .of-tabs, .of-maileditor > .of-tabs { gap: 2px; padding: 3px; border: 0; border-radius: 10px; background: var(--tint); }
+.of-inspector .of-tabs button, .of-maileditor > .of-tabs button { flex: 1 1 auto; justify-content: center; min-height: 34px; margin: 0; padding: 4px 8px; border: 0; border-radius: 8px; font-size: 14px; }
+.of-inspector .of-tabs button[aria-selected="true"], .of-maileditor > .of-tabs button[aria-selected="true"] { background: var(--paper); box-shadow: 0 1px 3px rgb(9 52 42 / .18); }
 .of-count { min-width: 21px; padding: 1px 6px; border-radius: 20px; background: var(--tint); color: var(--ink); font-size: 12.5px; font-weight: 650; text-align: center; }
 
 /* Buttons */
@@ -130,6 +143,8 @@ body.openforms-screen { background: #fff6e3; }
 .of-app .of-input:hover { border-color: #6f877e; }
 .of-app .of-input:focus { border-color: var(--green); outline: 2.5px solid rgb(15 74 60 / .25); outline-offset: 0; }
 .of-app textarea.of-input { resize: vertical; }
+/* The browser makes these taller than the others. */
+.of-app input.of-input:is([type="date"], [type="time"], [type="datetime-local"]) { height: 42px; padding-block: 0; }
 .of-app .of-select { padding-inline: 12px 32px; background-position: right 8px top 55%; }
 [dir="rtl"] .of-app .of-select { background-position: left 8px top 55%; }
 
@@ -145,6 +160,8 @@ body.openforms-screen { background: #fff6e3; }
 .of-app .of-check input, .of-app .of-choice--tiles input { accent-color: var(--green); }
 .of-app .of-check input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; }
 .of-check { min-height: 24px; }
+/* A phone writes the name of the file beside its button: wider than a small window. */
+.of-app input[type="file"] { width: 0; min-width: 100%; }
 .of-app .of-check input[type="checkbox"]:checked { border-color: var(--green); background-color: var(--green); }
 .of-app .of-check input[type="checkbox"]:focus { border-color: var(--green); box-shadow: none; }
 .of-choice > .of-field__help { display: block; margin-top: 7px; }
@@ -183,6 +200,10 @@ body.openforms-screen { background: #fff6e3; }
 .of-modal { width: min(760px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 48px); margin: auto; padding: 0; overflow: visible; border: 0; border-radius: 14px; background: var(--paper); box-shadow: var(--lift); }
 .of-modal--small { width: min(460px, calc(100vw - 32px)); }
 .of-modal--large { width: min(1120px, calc(100vw - 32px)); }
+.of-modal--gallery { width: min(1120px, calc(100vw - 32px)); }
+/* As tall with one form found as with all of them. */
+.of-modal--gallery .of-modal__in { height: calc(100dvh - 48px); }
+.of-modal--gallery .of-modal__body { flex: 1; }
 .of-modal::backdrop { background: rgb(8 34 29 / .5); }
 .of-modal[open] { animation: of-up .2s cubic-bezier(.2, .8, .3, 1); }
 .of-modal__in { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); }
@@ -218,6 +239,7 @@ body.openforms-screen { background: #fff6e3; }
 .of-table table { width: 100%; border-collapse: collapse; }
 .of-table th { padding-block: 8px; padding-inline: 0 14px; border-bottom: 1.5px solid var(--ink); font-size: 13.5px; font-weight: 600; text-align: start; white-space: nowrap; }
 .of-table td { padding-block: 12px; padding-inline: 0 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.of-table tr:has(td .of-btn) > td { vertical-align: middle; }
 .of-table tr.is-link { cursor: pointer; }
 .of-table tr.is-link:hover td { background: #fffaef; }
 .of-pager { display: flex; gap: 12px; align-items: center; justify-content: center; padding-top: 18px; }

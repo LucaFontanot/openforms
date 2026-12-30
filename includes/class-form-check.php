@@ -24,7 +24,7 @@ class Form_Check {
 	 * Every problem of a document.
 	 *
 	 * @param array $doc Clean document.
-	 * @return array[] level (error or warning), code, message, field; missing_tag also has where,
+	 * @return array[] level (error, warning or advice), code, message, field; missing_tag also has where,
 	 *                 missing_option where and value.
 	 */
 	public static function issues( array $doc ) {
@@ -35,27 +35,36 @@ class Form_Check {
 		$fields = array_values( $doc['fields'] );
 		$keys   = array_column( $fields, 'key' );
 		$inputs = 0;
+		$named  = array_map( array( Fields::class, 'called' ), array_column( $fields, null, 'key' ) );
 		foreach ( $fields as $field ) {
 			$type    = Fields::get( $field['type'] );
 			$inputs += $type && $type->is_input() ? 1 : 0;
 			if ( ! $type ) {
-				$name = isset( $field['label'] ) && '' !== $field['label'] ? $field['label'] : $field['key'];
 				/* translators: %s: field label. */
-				$add( 'warning', 'unknown_type', sprintf( __( 'The field "%s" needs a plugin that is not active. Visitors do not see it.', 'openforms' ), $name ), $field['key'] );
+				$add( 'warning', 'unknown_type', sprintf( __( 'The field "%s" needs a plugin that is not active. Visitors do not see it.', 'openforms' ), Fields::called( $field ) ), $field['key'] );
+			} elseif ( ! empty( $field['left_over'] ) ) {
+				/* translators: 1: field label, 2: name of a kind of field. */
+				$add( 'warning', 'type_taken', sprintf( __( 'The field "%1$s" was made by another plugin. OpenForms now has a kind of field with the same name, "%2$s", and uses its own: look at its settings and try the form. What the other plugin had set is kept. When all is well, put a new field in its place and this note goes away.', 'openforms' ), Fields::called( $field ), $type->name() ), $field['key'] );
 			}
 		}
 		$decides = array_flip( Abilities_Kept::decides( $doc ) );
 		foreach ( $fields as $field ) {
 			$preset = in_array( 'set', array_column( $field['logic'], 'action' ), true ) || ( '' !== $field['default'] && array() !== $field['default'] );
 			if ( $preset && isset( $decides[ $field['key'] ] ) ) {
-				/* translators: %s: field key. */
-				$add( 'warning', 'preset_recipient', sprintf( __( 'The field "%s" chooses who gets an e-mail or where the visitor goes, and has a value set in advance or by a rule. Check that it is what you want.', 'openforms' ), $field['key'] ), $field['key'] );
+				/* translators: %s: field label. */
+				$add( 'warning', 'preset_recipient', sprintf( __( 'The field "%s" chooses who gets an e-mail or where the visitor goes, and has a value set in advance or by a rule. Check that it is what you want.', 'openforms' ), Fields::called( $field ) ), $field['key'] );
 			}
 		}
 		foreach ( $fields as $field ) {
-			foreach ( self::unlinked( $field ) as $message ) {
-				$add( 'warning', 'consent_no_link', $message, $field['key'] );
+			foreach ( self::unlinked( $field ) as $issue ) {
+				$issues[ 'consent_no_link' . $field['key'] . $issue['message'] ] = $issue + array(
+					'code'  => 'consent_no_link',
+					'field' => $field['key'],
+				);
 			}
+		}
+		foreach ( Calculations::issues( $doc ) as $issue ) {
+			$issues[ $issue['code'] . $issue['field'] . $issue['message'] ] = $issue;
 		}
 		$sensitive = Abilities_Guard::sensitive_keys( array( $doc ) );
 		$read      = Abilities_Kept::ruled( array_column( $doc['confirmations'], 'when' ) );
@@ -65,21 +74,23 @@ class Form_Check {
 			}
 		}
 		foreach ( array_intersect( $sensitive, $read ) as $key ) {
-			/* translators: %s: field key. */
-			$add( 'warning', 'reads_sensitive', sprintf( __( 'Rules read the field "%s", which is sensitive: what they show or fill tells something about the answer.', 'openforms' ), $key ), $key );
+			/* translators: %s: field label. */
+			$add( 'warning', 'reads_sensitive', sprintf( __( 'Rules read the field "%s", which is sensitive: what they show or fill tells something about the answer.', 'openforms' ), $named[ $key ] ), $key );
 		}
 		$copy  = $doc['settings']['copy'];
 		$first = array_search( 'email', array_column( $fields, 'type' ), true );
 		if ( 'off' !== $copy['mode'] && '' === $copy['email_field'] && false !== $first ) {
 			$key = $fields[ $first ]['key'];
-			/* translators: %s: field key. */
-			$add( 'warning', 'copy_field', sprintf( __( 'The copy to the sender goes to the first e-mail field that is filled in, now "%s". Choose the field in the settings of the copy.', 'openforms' ), $key ), $key );
+			/* translators: %s: field label. */
+			$add( 'warning', 'copy_field', sprintf( __( 'The copy to the sender goes to the first e-mail field that is filled in, now "%s". Choose the field in the settings of the copy.', 'openforms' ), $named[ $key ] ), $key );
 		}
+		After\Forms_Note::issues( $doc, $add );
+		Services\Feeds::issues( $doc, $add );
 		if ( ! $inputs ) {
 			$add( 'error', 'no_input', __( 'Add at least one field that people can fill in.', 'openforms' ) );
 		}
 
-		$missing = static function ( $group, $field ) use ( &$missing, $keys, $add ) {
+		$missing = static function ( $group, $field ) use ( &$missing, $keys, $named, $add ) {
 			foreach ( empty( $group['rules'] ) ? array() : $group['rules'] as $rule ) {
 				if ( isset( $rule['rules'] ) ) {
 					$missing( $rule, $field );
@@ -87,8 +98,8 @@ class Form_Check {
 					/* translators: %d: number of levels. */
 					$add( 'error', 'too_deep', sprintf( __( 'A condition has more than %d levels of groups.', 'openforms' ), Schema::MAX_DEPTH ), $field );
 				} elseif ( '' === (string) $rule['field'] ) {
-					/* translators: %s: field key. */
-					$message = '' !== (string) $field ? sprintf( __( 'A rule of the field "%s" is not finished: choose the field it looks at.', 'openforms' ), $field ) : __( 'A condition of an e-mail or a message is not finished: choose the field it looks at.', 'openforms' );
+					/* translators: %s: field label. */
+					$message = '' !== (string) $field ? sprintf( __( 'A rule of the field "%s" is not finished: choose the field it looks at.', 'openforms' ), isset( $named[ $field ] ) ? $named[ $field ] : $field ) : __( 'A condition of an e-mail or a message is not finished: choose the field it looks at.', 'openforms' );
 					$add( 'error', 'missing_field', $message, $field );
 				} elseif ( ! in_array( $rule['field'], $keys, true ) ) {
 					/* translators: %s: field key. */
@@ -102,8 +113,8 @@ class Form_Check {
 			$missing( $group, $field );
 			foreach ( self::unknown( $group, $offered ) as $pair ) {
 				list( $choice, $value ) = $pair;
-				/* translators: 1: a value, 2: field key. */
-				$message = sprintf( __( 'A condition compares with "%1$s", which is not a choice of "%2$s".', 'openforms' ), $value, $choice );
+				/* translators: 1: a value, 2: field label. */
+				$message = sprintf( __( 'A condition compares with "%1$s", which is not a choice of "%2$s".', 'openforms' ), $value, isset( $named[ $choice ] ) ? $named[ $choice ] : $choice );
 
 				$issues[ 'missing_option' . $where . $choice . ' ' . $value ] = array(
 					'level'   => 'warning',
@@ -131,8 +142,8 @@ class Form_Check {
 			}
 			$values = array_column( $field['options'], 'value' );
 			if ( count( array_unique( $values ) ) < count( $values ) ) {
-				/* translators: %s: field key. */
-				$add( 'error', 'duplicate_option', sprintf( __( 'The field "%s" has two options with the same value.', 'openforms' ), $field['key'] ), $field['key'] );
+				/* translators: %s: field label. */
+				$add( 'error', 'duplicate_option', sprintf( __( 'The field "%s" has two options with the same value.', 'openforms' ), Fields::called( $field ) ), $field['key'] );
 			}
 		}
 		$numbers = array(
@@ -156,8 +167,8 @@ class Form_Check {
 			}
 		}
 		foreach ( self::circular( $fields ) as $key ) {
-			/* translators: %s: field key. */
-			$add( 'error', 'circular', sprintf( __( 'Whether "%s" is visible depends on itself.', 'openforms' ), $key ), $key );
+			/* translators: %s: field label. */
+			$add( 'error', 'circular', sprintf( __( 'Whether "%s" is visible depends on itself.', 'openforms' ), $named[ $key ] ), $key );
 		}
 
 		foreach ( $doc['languages'] as $lang ) {
@@ -196,7 +207,7 @@ class Form_Check {
 	 * Links of a consent that lead nowhere: visitors would read plain words.
 	 *
 	 * @param array $field Field.
-	 * @return string[] Messages.
+	 * @return array[] level, message, and url where the page is chosen.
 	 */
 	private static function unlinked( array $field ) {
 		$type = $field['type'];
@@ -209,12 +220,19 @@ class Form_Check {
 		};
 		$out  = array();
 		if ( $asks( 'privacy' ) && empty( $field['privacy_url'] ) && '' === get_privacy_policy_url() ) {
-			/* translators: %s: field key. */
-			$out[] = sprintf( __( 'The field "%s" links to the privacy policy, but the site has no published privacy page, so visitors get no link. Publish the page (Settings, Privacy) or write its address in the field.', 'openforms' ), $field['key'] );
+			// The form works: what is missing is a page of the site.
+			$out[] = array(
+				'level'   => 'advice',
+				/* translators: %s: field label. */
+				'message' => sprintf( __( '"%s" can link to your privacy policy: choose the page of the site that holds it, or make one. Until then visitors read the words without a link.', 'openforms' ), Fields::called( $field ) ),
+			) + ( current_user_can( 'manage_privacy_options' ) ? array( 'url' => admin_url( 'options-privacy.php' ) ) : array() );
 		}
 		if ( $asks( 'terms' ) && empty( $field['terms_url'] ) ) {
-			/* translators: %s: field key. */
-			$out[] = sprintf( __( 'The field "%s" links to the terms, but has no address for them, so visitors get no link.', 'openforms' ), $field['key'] );
+			$out[] = array(
+				'level'   => 'warning',
+				/* translators: %s: field label. */
+				'message' => sprintf( __( 'The field "%s" links to the terms, but has no address for them, so visitors get no link.', 'openforms' ), Fields::called( $field ) ),
+			);
 		}
 		return $out;
 	}
@@ -240,8 +258,8 @@ class Form_Check {
 			$out[] = array(
 				'level'   => 'error',
 				'code'    => 'reserved_parameter',
-				/* translators: 1: field key, 2: name of a parameter of the address, 3: another name. */
-				'message' => sprintf( __( 'The field "%1$s": WordPress reads "%2$s" in the address itself, so the page would not open. Choose another name, such as "%3$s".', 'openforms' ), $field['key'], $name, 'your_' . $name ),
+				/* translators: 1: field label, 2: name of a parameter of the address, 3: another name. */
+				'message' => sprintf( __( 'The field "%1$s": WordPress reads "%2$s" in the address itself, so the page would not open. Choose another name, such as "%3$s".', 'openforms' ), Fields::called( $field ), $name, 'your_' . $name ),
 				'field'   => $field['key'],
 				'setting' => 'hidden' === $field['type'] ? 'param' : 'prefill',
 			);
@@ -271,6 +289,11 @@ class Form_Check {
 		foreach ( $doc['confirmations'] as $item ) {
 			$out[] = array( 'confirmation.' . $item['id'], '', $item['when'] );
 		}
+		foreach ( $doc['integrations'] as $id => $item ) {
+			foreach ( isset( $item['feeds'] ) ? $item['feeds'] : array() as $feed ) {
+				$out[] = array( 'integration.' . $id, '', $feed['when'] );
+			}
+		}
 		return $out;
 	}
 
@@ -289,7 +312,7 @@ class Form_Check {
 			} elseif ( 'country' === $field['type'] ) {
 				$values = ! empty( $field['countries'] ) ? (array) $field['countries'] : array_keys( Countries::all( get_locale() ) );
 			} elseif ( $type && $type->has_options() && empty( $field['other'] ) ) {
-				$values = array_column( $field['options'], 'value' );
+				$values = array_column( $type instanceof Fields\Choice ? Fields\Choice::choices( $field ) : $field['options'], 'value' );
 			} else {
 				continue;
 			}
@@ -333,7 +356,7 @@ class Form_Check {
 	 * @return string
 	 */
 	private static function compared( $value ) {
-		return mb_strtolower( trim( (string) $value ), 'UTF-8' );
+		return Letters::lower( trim( (string) $value ) );
 	}
 
 	/**
@@ -348,7 +371,7 @@ class Form_Check {
 		foreach ( $doc['notifications'] as $item ) {
 			$where           = 'notification.' . $item['id'];
 			$texts[ $where ] = array_merge(
-				array( $item['subject'], $item['message'] ),
+				Mail_Design::words( $item ),
 				$item['to'],
 				$item['cc'],
 				$item['bcc'],
@@ -357,11 +380,32 @@ class Form_Check {
 			if ( '' !== $item['reply_to'] ) {
 				$named[ $where ][] = $item['reply_to'];
 			}
+			$named[ $where ] = array_merge( isset( $named[ $where ] ) ? $named[ $where ] : array(), Mail_Design::keys( $item ) );
 		}
 		foreach ( $doc['confirmations'] as $item ) {
 			$shown = array( 'message' => 'message', 'url' => 'url' );
 			if ( isset( $shown[ $item['type'] ] ) ) {
 				$texts[ 'confirmation.' . $item['id'] ] = array( $item[ $shown[ $item['type'] ] ] );
+			}
+			$named[ 'confirmation.' . $item['id'] ] = $item['pass'];
+		}
+		foreach ( After\Parts::words( $doc ) as $name => $list ) {
+			$texts[ 'settings.' . $name ] = $list;
+		}
+		foreach ( $doc['integrations'] as $id => $item ) {
+			foreach ( ! empty( $item['enabled'] ) && isset( $item['feeds'] ) ? $item['feeds'] : array() as $feed ) {
+				if ( $feed['enabled'] ) {
+					$sent  = array( $feed['values'], array_column( $feed['custom'], 'value' ) );
+					$where = 'integration.' . $id;
+					array_walk_recursive(
+						$sent,
+						static function ( $value ) use ( &$texts, $where ) {
+							if ( is_string( $value ) ) {
+								$texts[ $where ][] = $value;
+							}
+						}
+					);
+				}
 			}
 		}
 		// A translation may hold other placeholders than its original.
@@ -376,6 +420,9 @@ class Form_Check {
 		}
 		if ( ! empty( $doc['settings']['copy']['email_field'] ) ) {
 			$named['settings.copy'][] = $doc['settings']['copy']['email_field'];
+		}
+		if ( ! empty( $doc['settings']['optin']['enabled'] ) && '' !== $doc['settings']['optin']['field'] ) {
+			$named['settings.optin'][] = $doc['settings']['optin']['field'];
 		}
 		foreach ( $texts as $where => $list ) {
 			preg_match_all( '/\{field:([a-z0-9_]+)(?:\.[a-z0-9_]+)?\}/', implode( "\n", $list ), $found );

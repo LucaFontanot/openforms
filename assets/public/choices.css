@@ -1,0 +1,217 @@
+/*
+ * Choices that are more than a list: buttons, boxes, pills, cards, pictures. The radio button or
+ * checkbox stays in the page: where it is not shown, the box around it shows the choice and the focus.
+ */
+
+.opf .opf-cols-4 { --opf-least: max(7rem, calc(25% - 1.2em)); }
+.opf .opf-cols-5 { --opf-least: max(6rem, calc(20% - 1.3em)); }
+.opf .opf-cols-6 { --opf-least: max(5rem, calc(16.666% - 1.3em)); }
+
+.opf :is(.opf-cols-4, .opf-cols-5, .opf-cols-6) {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--opf-least)), 1fr));
+	column-gap: 1em;
+}
+
+.opf :is(.opf-cols-4, .opf-cols-5, .opf-cols-6, .opf-auto) > input {
+	grid-column: 1 / -1;
+}
+
+.opf .opf-choices[class*="opf-as-"] {
+	gap: var(--opf-choice_gap, 0.65em);
+
+	.opf-choice {
+		position: relative;
+		align-items: flex-start;
+		padding: 0.7em 1em;
+		border: max(1px, var(--opf-border_width, var(--opf-border-width, 1px))) solid var(--opf-choice_border, var(--opf-border));
+		border-radius: var(--opf-radius);
+		background: var(--opf-choice_background, var(--opf-field_background, transparent));
+		cursor: pointer;
+		transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+	}
+
+	.opf-choice:hover {
+		border-color: var(--opf-accent);
+	}
+
+	.opf-choice:has(:checked) {
+		border-color: var(--opf-accent);
+		background: var(--opf-choice_checked_background, color-mix(in srgb, var(--opf-accent) 12%, transparent));
+		box-shadow: 0 0 0 1px var(--opf-accent);
+	}
+
+	.opf-choice:has(:focus-visible) {
+		outline: var(--opf-focus_ring_width, 2px) solid var(--opf-focus_ring, var(--opf-accent));
+		outline-offset: 3px;
+	}
+
+	.opf-choice input:focus-visible {
+		outline: 0;
+	}
+
+	.opf-choice:has(:disabled) {
+		opacity: 0.55;
+		cursor: not-allowed;
+	}
+}
+
+.opf :is(.opf-as-buttons, .opf-as-pills):not(.opf-cols-2, .opf-cols-3, .opf-cols-4, .opf-cols-5, .opf-cols-6) {
+	flex-flow: row wrap;
+}
+
+.opf :is(.opf-as-buttons, .opf-as-pills) .opf-choice {
+	justify-content: center;
+	align-items: center;
+	padding: 0.55em 1.2em;
+	text-align: center;
+}
+
+.opf .opf-as-pills .opf-choice {
+	border-radius: 3em;
+}
+
+.opf .opf-auto {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
+.opf .opf-choices:is(.opf-as-cards, .opf-as-images) .opf-choice {
+	padding: 1.1em;
+}
+
+/* Not drawn, still there for the keyboard and for screen readers. */
+.opf .opf-choices:is(.opf-as-buttons, .opf-as-pills, .opf-mark-none) .opf-choice > input {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: inherit;
+}
+
+.opf .opf-mark-end .opf-choice > input {
+	order: 2;
+	margin-inline-start: auto;
+}
+
+.opf .opf-mark-corner .opf-choice > input {
+	position: absolute;
+	inset-block-start: 0.7em;
+	inset-inline-end: 0.7em;
+	z-index: 1;
+	margin: 0;
+}
+
+/* What a choice can hold beside its label. */
+
+.opf .opf-choice-text {
+	display: block;
+	min-inline-size: 0;
+}
+
+.opf .opf-choice-about {
+	display: block;
+	margin-block-start: 0.15em;
+	font-size: 0.875em;
+	font-weight: 400;
+	opacity: 0.85;
+}
+
+.opf .opf-choice-rich:has(.opf-choice-about) .opf-choice-label {
+	font-weight: 600;
+}
+
+.opf .opf-choice-icon {
+	flex: none;
+	line-height: 1;
+}
+
+.opf .opf-choice-icon .opf-icon {
+	inline-size: 1.5em;
+	block-size: 1.5em;
+}
+
+.opf .opf-choice-image {
+	flex: none;
+	inline-size: 3em;
+	overflow: hidden;
+	border-radius: min(var(--opf-radius), 0.6em);
+}
+
+.opf .opf-choice-img {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	max-inline-size: none;
+	aspect-ratio: 1;
+	object-fit: cover;
+}
+
+.opf .opf-as-cards .opf-choice-icon .opf-icon {
+	inline-size: 2em;
+	block-size: 2em;
+	color: var(--opf-icon_color, var(--opf-accent));
+}
+
+/* On the owner's colour for what is chosen, the icon is as readable as the words. */
+:is(.opf, .opf-field):is(.opf-d-choice_checked_background, .opf-d-choice_checked_text) .opf-choices[class*="opf-as-"] .opf-choice:has(:checked) .opf-choice-icon .opf-icon {
+	color: inherit;
+}
+
+.opf .opf-as-images .opf-choice {
+	flex-wrap: wrap;
+	padding: 0.6em;
+}
+
+.opf .opf-as-images .opf-choice-image {
+	order: -1;
+	flex: 1 0 100%;
+}
+
+.opf .opf-as-images .opf-choice-img {
+	aspect-ratio: var(--opf-image-ratio, 4/3);
+}
+
+.opf .opf-as-images .opf-choice-text {
+	flex: 1;
+	padding: 0.1em 0.3em;
+}
+
+@media (forced-colors: active) {
+	.opf .opf-choices[class*="opf-as-"] .opf-choice:has(:checked) {
+		outline: 3px solid Highlight;
+	}
+}
+
+/* The shape of these is what makes them different. */
+.opf .opf-choices.opf-as-pills[class] > .opf-choice {
+	border-radius: 3em;
+}
+
+.opf .opf-choices:is(.opf-as-buttons, .opf-as-pills)[class] > .opf-choice {
+	padding: 0.55em 1.2em;
+}
+
+/* Room for the mark in the corner. */
+.opf .opf-choices.opf-mark-corner[class]:not(.opf-as-images) > .opf-choice {
+	padding-inline-end: 2.4em;
+}
+
+/* The icon stands beside the mark, the words have the whole line below. */
+.opf .opf-choices.opf-as-cards.opf-mark-corner[class] > .opf-choice:has(> .opf-choice-icon) {
+	flex-direction: column;
+	padding-inline-end: 1.1em;
+}
+
+.opf .opf-choices.opf-as-images[class] > .opf-choice {
+	align-content: flex-start;
+	padding: 0.6em;
+}
+
+/* "Select all" stands apart from the choices. */
+.opf .opf-choice-all {
+	margin-block-end: 0.35em;
+	font-weight: 600;
+}

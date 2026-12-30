@@ -1,0 +1,145 @@
+/* Slider. The track is drawn by the line behind it, so that two handles can share it. */
+
+.opf .opf-slide {
+	--opf-knob: 1.4em;
+	--opf-from: 0%;
+	--opf-to: 50%;
+	display: block;
+}
+
+.opf .opf-slide-line {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 0.9em;
+	min-block-size: 2.75em;
+}
+
+.opf .opf-slide-bubble .opf-slide-line {
+	margin-block-start: 1.9em;
+}
+
+.opf .opf-slide-line::before {
+	content: "";
+	position: absolute;
+	inset-inline: 0 var(--opf-aside, 0);
+	inset-block-start: calc(50% - var(--opf-progress_height, 0.4em) / 2);
+	block-size: var(--opf-progress_height, 0.4em);
+	border-radius: var(--opf-progress_radius, 1em);
+	background: linear-gradient(to right, var(--opf-track) var(--opf-from), var(--opf-chosen) var(--opf-from) var(--opf-to), var(--opf-track) var(--opf-to));
+	--opf-track: var(--opf-progress_track, color-mix(in srgb, currentColor 22%, transparent));
+}
+
+[dir="rtl"] .opf .opf-slide-line::before {
+	scale: -1 1;
+}
+
+.opf.opf.opf .opf-field .opf-slide input.opf-range[type="range"] {
+	appearance: none;
+	position: relative;
+	flex: 1;
+	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 2.75em;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 1em;
+	background: transparent;
+	box-shadow: none;
+	cursor: pointer;
+
+	&::-webkit-slider-runnable-track {
+		appearance: none;
+		block-size: var(--opf-knob);
+		border: 0;
+		background: transparent;
+	}
+
+	&::-moz-range-track {
+		block-size: var(--opf-knob);
+		border: 0;
+		background: transparent;
+	}
+
+	&::-webkit-slider-thumb {
+		appearance: none;
+		inline-size: var(--opf-knob);
+		block-size: var(--opf-knob);
+		border: 3px solid Canvas;
+		border-radius: 50%;
+		background: var(--opf-chosen);
+		box-shadow: 0 0 0 1px var(--opf-chosen), 0 2px 6px rgb(0 0 0 / 25%);
+		cursor: grab;
+		pointer-events: auto;
+	}
+
+	&::-moz-range-thumb {
+		box-sizing: border-box;
+		inline-size: var(--opf-knob);
+		block-size: var(--opf-knob);
+		border: 3px solid Canvas;
+		border-radius: 50%;
+		background: var(--opf-chosen);
+		box-shadow: 0 0 0 1px var(--opf-chosen), 0 2px 6px rgb(0 0 0 / 25%);
+		cursor: grab;
+		pointer-events: auto;
+	}
+
+	&:active::-webkit-slider-thumb { cursor: grabbing; }
+	&:active::-moz-range-thumb { cursor: grabbing; }
+}
+
+.opf.opf.opf .opf-field .opf-slide-two input.opf-range[type="range"] + input.opf-range {
+	position: absolute;
+	inset-inline: 0 var(--opf-aside, 0);
+	inline-size: auto;
+}
+
+/* Two on one line: only the handles take the pointer. */
+.opf.opf.opf .opf-field .opf-slide-two input.opf-range[type="range"] {
+	pointer-events: none;
+}
+
+.opf .opf-bubble {
+	font-size: 0.875em;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.opf .opf-slide-bubble .opf-bubble {
+	position: absolute;
+	inset-block-end: calc(100% - 0.4em);
+	/* Over the handle, and never beyond the ends of the line. */
+	inset-inline-start: var(--opf-at, 50%);
+	translate: calc(-100% * var(--opf-at-n, 0.5)) 0;
+	padding: 0.2em 0.6em;
+	border-radius: min(var(--opf-radius), 0.6em);
+	background: var(--opf-tooltip_background, CanvasText);
+	color: var(--opf-tooltip_text, Canvas);
+}
+
+[dir="rtl"] .opf .opf-slide-bubble .opf-bubble {
+	translate: calc(100% * var(--opf-at-n, 0.5)) 0;
+}
+
+.opf .opf-slide-side .opf-bubble {
+	flex: none;
+	min-inline-size: 3.5em;
+	text-align: end;
+}
+
+.opf .opf-slide-side.opf-slide-two .opf-bubble:last-child::before {
+	content: "\2013";
+	margin-inline-end: 0.5em;
+}
+
+.opf .opf-slide-ends {
+	display: flex;
+	justify-content: space-between;
+	gap: 1em;
+	font-size: 0.85em;
+	opacity: 0.8;
+}

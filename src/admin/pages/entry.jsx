@@ -2,41 +2,17 @@ import { h, Fragment, useState, useEffect, useRef, __, sprintf, _x } from '../wp
 import { Runs } from './entry-runs';
 import { boot, post, patch, screen } from '../api';
 import { useLoad, errorText, useLeaveWarning } from '../hooks';
-import { Page, Section, Button, Badge, Loaded, Confirm, Notice, Area, Empty, toast, formatDate } from '../ui';
-import { ENTRY_STATUS, asText, reasonsOf } from './entry-bits';
+import { Section, Button, Loaded, Confirm, Notice, Area, Empty, toast, formatDate } from '../ui';
+import { ENTRY_STATUS, person, reasonsOf } from './entry-bits';
 import { MailStatus, MailNote } from './mail';
 import { languageName } from '../editor/languages';
 import { EditAnswers } from './entry-edit';
+import { Answers } from './entry-answers';
 import { MailView } from './mail-view';
-
-function Value( { field } ) {
-	const [ shown, setShown ] = useState( false );
-	const text = field.text || asText( field.value );
-	if ( ! text ) {
-		return <span className="of-muted">{ __( 'No answer', 'openforms' ) }</span>;
-	}
-	// A password is stored as bullets: there is nothing to show.
-	if ( field.type === 'password' ) {
-		return <span aria-label={ __( 'Hidden', 'openforms' ) }>••••••</span>;
-	}
-	if ( field.sensitive && ! shown ) {
-		return (
-			<span className="of-row">
-				<span aria-label={ __( 'Hidden', 'openforms' ) }>••••••</span>
-				<Button small onClick={ () => setShown( true ) }>{ __( 'Show', 'openforms' ) }<span className="screen-reader-text"> { field.label }</span></Button>
-			</span>
-		);
-	}
-	return (
-		<span className="of-answer" dir="auto">
-			{ field.type === 'email' ? <a href={ 'mailto:' + text }>{ text }</a> : text }
-			{ field.sensitive && <Button small kind="ghost" onClick={ () => setShown( false ) }>{ __( 'Hide', 'openforms' ) }<span className="screen-reader-text"> { field.label }</span></Button> }
-		</span>
-	);
-}
+import { EntryAfter } from './entry-after';
 
 // What the plugin itself writes in the history, in words.
-const eventText = ( note ) => ( note.kind === 'event' && { quarantined: __( 'Put in quarantine', 'openforms' ), released: __( 'Marked as not spam', 'openforms' ), edited: __( 'Answers changed', 'openforms' ), learned: __( 'The spam filter learned from this entry', 'openforms' ) }[ note.text ] ) || note.text;
+const eventText = ( note ) => ( note.kind === 'event' && { quarantined: __( 'Put in quarantine', 'openforms' ), released: __( 'Marked as not spam', 'openforms' ), edited: __( 'Answers changed', 'openforms' ), learned: __( 'The spam filter learned from this entry', 'openforms' ), approved: __( 'Approved', 'openforms' ), rejected: __( 'Refused', 'openforms' ) }[ note.text ] ) || note.text;
 
 const list = () => {
 	try {
@@ -139,18 +115,47 @@ export function Entry( { id } ) {
 				const notes = entry.notes || [];
 				const mail = entry.mail || [];
 				const waiting = entry.status === 'quarantine';
+				const who = person( entry );
+				const number = sprintf( __( 'Entry %d', 'openforms' ), entry.id );
 				return (
-					<Page
-						title={ sprintf( __( 'Entry %d', 'openforms' ), entry.id ) }
-						intro={ [ entry.form_title, formatDate( entry.created_at, true ) ].filter( Boolean ).join( ' · ' ) }
-						actions={ (
-							<Fragment>
-								<Button small icon="back" className="of-flip-icon" href={ back }>{ __( 'All entries', 'openforms' ) }</Button>
-								{ at !== -1 && step( around.ids[ at - 1 ], __( 'Previous entry', 'openforms' ), 'chevron', 'of-prev' ) }
-								{ at !== -1 && step( around.ids[ at + 1 ], __( 'Next entry', 'openforms' ), 'chevron', 'of-next' ) }
-							</Fragment>
-						) }
-					>
+					<div className="of-page">
+						<nav className="of-entry__top" aria-label={ __( 'Entries', 'openforms' ) }>
+							<Button small kind="ghost" icon="back" className="of-flip-icon" href={ back }>{ __( 'All entries', 'openforms' ) }</Button>
+							{ at !== -1 && (
+								<span className="of-row">
+									{ step( around.ids[ at - 1 ], __( 'Previous entry', 'openforms' ), 'chevron', 'of-prev' ) }
+									{ step( around.ids[ at + 1 ], __( 'Next entry', 'openforms' ), 'chevron', 'of-next' ) }
+								</span>
+							) }
+						</nav>
+						<div className="of-entry__head">
+							{ who.initials && <span className="of-entry__face" aria-hidden="true">{ who.initials }</span> }
+							<div>
+								<h1 dir="auto">{ who.name || number }</h1>
+								<p className="of-entry__about">
+									<span className={ `of-state of-state--${ status.tone || 'neutral' }` }><span className="screen-reader-text">{ __( 'Status:', 'openforms' ) } </span>{ status.label }</span>
+									{ entry.form_title && <a href={ screen( 'openforms-entries', { form_id: entry.form_id } ) }>{ entry.form_title }</a> }
+									<span>{ formatDate( entry.created_at, true ) }</span>
+									{ who.name && <span>{ number }</span> }
+								</p>
+							</div>
+							<div className="of-entry__actions">
+								{ who.email && <Button kind={ [ 'quarantine', 'spam', 'trash' ].includes( entry.status ) ? 'secondary' : 'primary' } icon="mail" href={ `mailto:${ encodeURIComponent( who.email ).replace( '%40', '@' ) }?subject=${ encodeURIComponent( sprintf( __( 'Re: %s', 'openforms' ), entry.form_title || '' ) ) }` }>{ __( 'Reply', 'openforms' ) }</Button> }
+								{ entry.status === 'read' && <Button small disabled={ busy } onClick={ () => run( 'unread', __( 'Marked as unread', 'openforms' ) ) }>{ __( 'Mark as unread', 'openforms' ) }</Button> }
+								{ ( entry.status === 'read' || entry.status === 'new' ) && <Button small disabled={ busy } onClick={ () => run( 'archive', __( 'Archived', 'openforms' ) ) }>{ __( 'Archive', 'openforms' ) }</Button> }
+								{ entry.status === 'spam' && <Button small kind="primary" disabled={ busy } onClick={ () => run( 'release', __( 'Marked as not spam', 'openforms' ) ) }>{ __( 'Not spam', 'openforms' ) }</Button> }
+								{ ( entry.status === 'read' || entry.status === 'archived' ) && <Button small disabled={ busy } onClick={ () => run( 'reject', __( 'Marked as spam', 'openforms' ) ) }>{ __( 'Spam', 'openforms' ) }</Button> }
+								{ entry.status === 'trash' ? (
+									<Fragment>
+										<Button small onClick={ () => run( 'restore', __( 'Put back', 'openforms' ) ) }>{ __( 'Put back', 'openforms' ) }</Button>
+										<Button small kind="danger" onClick={ () => {
+											setError( '' );
+											setConfirm( true );
+										} }>{ __( 'Delete for good', 'openforms' ) }</Button>
+									</Fragment>
+								) : <Button small kind="ghost" icon="trash" disabled={ busy } onClick={ () => run( 'trash', __( 'Moved to the bin', 'openforms' ) ) }>{ __( 'Move to the bin', 'openforms' ) }</Button> }
+							</div>
+						</div>
 						{ waiting && (
 							<Notice tone="warn" action={ (
 								<div className="of-row">
@@ -168,43 +173,39 @@ export function Entry( { id } ) {
 						) }
 						<div className="of-entry">
 							<div>
-								<Section title={ __( 'Answers', 'openforms' ) } actions={ (
-									<Fragment>
-										<Badge tone={ status.tone }>{ status.label }</Badge>
-										{ ! editing && <Button small onClick={ () => setEditing( true ) }>{ __( 'Edit answers', 'openforms' ) }</Button> }
-									</Fragment>
-								) }>
+								<Section title={ __( 'Answers', 'openforms' ) } actions={ ! editing && <Button small onClick={ () => setEditing( true ) }>{ __( 'Edit answers', 'openforms' ) }</Button> }>
 									{ editing ? <EditAnswers entry={ entry } onDone={ ( saved ) => {
 										setEditing( false );
 										if ( saved ) {
 											state.reload();
 										}
-									} } /> : ! ( entry.fields || [] ).length ? <p className="of-muted">{ __( 'No field was filled in.', 'openforms' ) }</p> : <dl className="of-answers">
-										{ ( entry.fields || [] ).map( ( f ) => (
-											<div key={ f.key }>
-												<dt>{ f.label || f.key }</dt>
-												<dd><Value field={ f } /></dd>
-											</div>
-										) ) }
-									</dl> }
+									} } /> : ! ( entry.fields || [] ).length ? <p className="of-muted">{ __( 'No field was filled in.', 'openforms' ) }</p> : <Answers fields={ entry.fields } /> }
 								</Section>
-								<div className="of-row of-entry__actions">
-									{ entry.status === 'read' && <Button small disabled={ busy } onClick={ () => run( 'unread', __( 'Marked as unread', 'openforms' ) ) }>{ __( 'Mark as unread', 'openforms' ) }</Button> }
-									{ ( entry.status === 'read' || entry.status === 'new' ) && <Button small disabled={ busy } onClick={ () => run( 'archive', __( 'Archived', 'openforms' ) ) }>{ __( 'Archive', 'openforms' ) }</Button> }
-									{ entry.status === 'spam' && <Button small kind="primary" disabled={ busy } onClick={ () => run( 'release', __( 'Marked as not spam', 'openforms' ) ) }>{ __( 'Not spam', 'openforms' ) }</Button> }
-									{ ( entry.status === 'read' || entry.status === 'archived' ) && <Button small disabled={ busy } onClick={ () => run( 'reject', __( 'Marked as spam', 'openforms' ) ) }>{ __( 'Spam', 'openforms' ) }</Button> }
-									{ entry.status === 'trash' ? (
-										<Fragment>
-											<Button small onClick={ () => run( 'restore', __( 'Put back', 'openforms' ) ) }>{ __( 'Put back', 'openforms' ) }</Button>
-											<Button small kind="danger" onClick={ () => {
-												setError( '' );
-												setConfirm( true );
-											} }>{ __( 'Delete for good', 'openforms' ) }</Button>
-										</Fragment>
-									) : <Button small kind="ghost" icon="trash" disabled={ busy } onClick={ () => run( 'trash', __( 'Moved to the bin', 'openforms' ) ) }>{ __( 'Move to the bin', 'openforms' ) }</Button> }
-								</div>
+								<Section title={ __( 'E-mails about this entry', 'openforms' ) }>
+									{ mail.length ? (
+										<ul className="of-entrymails">
+											{ mail.map( ( m ) => (
+												<li key={ m.id }>
+													<div>
+														<p dir="auto">{ m.subject || __( '(no subject)', 'openforms' ) }</p>
+														<small>{ [ m.recipient, formatDate( m.sent_at || m.created_at, true ) ].filter( Boolean ).join( ' · ' ) }</small>
+														<MailNote mail={ m } />
+													</div>
+													<MailStatus mail={ m } />
+													{ boot().can.manage_settings && (
+														<span className="of-entrymails__do">
+															<button type="button" className="of-link" onClick={ () => setReading( m ) }>{ _x( 'Read', 'button that opens an e-mail', 'openforms' ) }<span className="screen-reader-text">: { m.subject }, { m.recipient }</span></button>
+															{ ( m.status === 'sent' || m.status === 'failed' ) && !! m.recipient && <button type="button" className="of-link" onClick={ () => resend( m.id ) }>{ __( 'Send again', 'openforms' ) }<span className="screen-reader-text">: { m.subject }, { m.recipient }</span></button> }
+														</span>
+													) }
+												</li>
+											) ) }
+										</ul>
+									) : <p className="of-muted">{ waiting ? __( 'None yet: e-mails wait until you say it is not spam.', 'openforms' ) : __( 'No e-mail for this entry.', 'openforms' ) }</p> }
+								</Section>
 							</div>
 							<div>
+								<EntryAfter entry={ entry } reload={ state.reload } />
 								<Section title={ __( 'Notes and history', 'openforms' ) }>
 									<form onSubmit={ addNote } className="of-stack">
 										<Area label={ __( 'Add a note', 'openforms' ) } help={ __( 'Only people who can see entries read it.', 'openforms' ) } value={ note } onChange={ setNote } />
@@ -223,24 +224,8 @@ export function Entry( { id } ) {
 										</li>
 									</ol>
 								</Section>
-								<Section title={ __( 'E-mails about this entry', 'openforms' ) }>
-									{ mail.length ? (
-										<ul className="of-maillist">
-											{ mail.map( ( m ) => (
-												<li key={ m.id }>
-													<p dir="auto">{ m.subject }</p>
-													<small>{ m.recipient }</small>
-													<MailStatus mail={ m } />
-													<MailNote mail={ m } />
-													{ boot().can.manage_settings && ( m.status === 'sent' || m.status === 'failed' ) && !! m.recipient && <Button small onClick={ () => resend( m.id ) }>{ __( 'Send again', 'openforms' ) }<span className="screen-reader-text">: { m.subject }, { m.recipient }</span></Button> }
-													{ boot().can.manage_settings && <Button small onClick={ () => setReading( m ) }>{ _x( 'Read', 'button that opens an e-mail', 'openforms' ) }<span className="screen-reader-text">: { m.subject }, { m.recipient }</span></Button> }
-												</li>
-											) ) }
-										</ul>
-									) : <p className="of-muted">{ waiting ? __( 'None yet: e-mails wait until you say it is not spam.', 'openforms' ) : __( 'No e-mail for this entry.', 'openforms' ) }</p> }
-								</Section>
 								<Runs id={ entry.id } />
-								<Section title={ __( 'Details', 'openforms' ) }>
+								<Section className="of-entry__details" title={ __( 'Details', 'openforms' ) }>
 									<dl className="of-details">
 										{ entry.source_url && <Fragment><dt>{ __( 'Sent from', 'openforms' ) }</dt><dd dir="ltr">{ /^https?:\/\//.test( entry.source_url ) ? <a href={ entry.source_url } rel="noreferrer">{ entry.source_url }</a> : entry.source_url }</dd></Fragment> }
 										{ entry.lang && <Fragment><dt>{ __( 'Language', 'openforms' ) }</dt><dd>{ languageName( entry.lang ) }</dd></Fragment> }
@@ -257,7 +242,7 @@ export function Entry( { id } ) {
 								<p>{ __( 'This entry, its notes and its e-mails will be deleted. This cannot be undone.', 'openforms' ) }</p>
 							</Confirm>
 						) }
-					</Page>
+					</div>
 				);
 			} }
 		</Loaded>

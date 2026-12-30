@@ -1,13 +1,6 @@
 /* Forms, entries, mail log. */
 .of-section--table { padding-block: 10px; }
-.of-first { max-width: 860px; }
 .of-first > p { max-width: 62ch; margin: 8px 0 20px; color: var(--soft); }
-.of-templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 12px; margin: 0; }
-.of-templates li { display: flex; margin: 0; }
-.of-app .of-templates button { display: grid; gap: 6px; align-content: start; width: 100%; padding: 18px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
-.of-app .of-templates button:hover { border-color: var(--green); background: #fffaef; }
-.of-templates .of-icon { color: var(--green); }
-.of-templates span { color: var(--soft); font-size: 14px; }
 .of-app .of-shortcode code { padding: 0; background: none; }
 .of-section--table .of-table { overflow: visible; }
 .of-menu { position: relative; }
@@ -44,13 +37,52 @@
 .of-total { padding-top: 8px; font-size: 13px !important; text-align: center; }
 
 .of-entry { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.of-entry__actions { margin-bottom: 20px; }
-.of-answers { margin: 0; }
-.of-answers > div { display: grid; grid-template-columns: minmax(110px, .35fr) minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--line); }
-.of-answers > div:first-child { border-top: 0; }
-.of-answers dt { color: var(--soft); }
-.of-answers dd { margin: 0; overflow-wrap: anywhere; }
+/* One entry: who wrote and what can be done, then the answers. */
+.of-entry > div { display: grid; gap: 20px; }
+.of-entry .of-section { margin: 0; }
+.of-entry__top { display: flex; gap: 8px; align-items: center; justify-content: space-between; min-height: 34px; margin: -12px 0 18px; }
+.of-app .of-entry__top > .of-btn { margin-inline-start: -12px; }
+.of-entry__head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 18px; align-items: center; margin-bottom: 26px; }
+.of-entry__head > div:not(.of-entry__actions):first-child { grid-column: 1 / -1; }
+.of-entry__head h1 { overflow-wrap: anywhere; }
+.of-entry__face { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--green); color: var(--mark); font-size: 23px; font-weight: 650; }
+.of-app .of-entry__about { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 7px; color: var(--soft); }
+.of-app .of-entry__about a { color: inherit; }
+.of-entry__actions { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: 8px; align-items: center; margin-top: 14px; }
+.of-entry__actions > .of-btn--small { min-height: 42px; }
+.of-entry__actions > .of-btn--primary { padding-inline: 22px; }
+.of-state { display: inline-flex; gap: 8px; align-items: center; color: var(--ink); font-weight: 600; }
+.of-state::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--sage); }
+.of-state--info::before { background: var(--info); }
+.of-state--warn::before { background: var(--mark); box-shadow: 0 0 0 1px var(--warn); }
+.of-state--fail::before { background: var(--fail); }
+
+.of-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 28px; margin: 0; }
+.of-answers > .is-wide { grid-column: 1 / -1; }
+.of-app .of-answers dt { margin: 0 0 3px; color: var(--soft); font-size: 13.5px; font-weight: 400; line-height: 1.4; }
+.of-app .of-answers dd { max-width: 68ch; margin: 0; font-size: 17px; line-height: 1.5; overflow-wrap: anywhere; }
 .of-answer { white-space: pre-wrap; }
+.of-answers .is-tick { display: flex; flex-direction: row-reverse; gap: 12px; align-items: flex-start; justify-content: flex-end; }
+.of-app .of-answers .is-tick dt { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.5; }
+.of-app .of-answers .is-tick dd { display: inline-flex; flex: none; gap: 6px; align-items: center; min-width: 52px; font-size: 15px; font-weight: 600; }
+.of-answers .is-tick dd.is-yes { color: var(--ok); }
+.of-answers .is-tick dd.is-no { color: var(--soft); }
+.of-swatch { display: inline-block; width: 20px; height: 20px; margin-inline-end: 8px; border: 1px solid rgb(0 0 0 / .2); border-radius: 5px; vertical-align: -4px; }
+
+.of-entrymails { display: grid; margin: -8px 0; }
+.of-entrymails li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: start; margin: 0; padding: 13px 0; border-top: 1px solid var(--line); }
+.of-entrymails li:first-child { border-top: 0; }
+.of-app .of-entrymails p { overflow-wrap: anywhere; font-weight: 600; }
+.of-app .of-entrymails .of-mailerror, .of-entrymails .of-mailerror p { font-weight: 400; }
+.of-entrymails small { color: var(--soft); overflow-wrap: anywhere; }
+.of-entrymails__do { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: 4px 20px; }
+.of-entrymails__do .of-link { min-height: 24px; font-size: 14px; }
+
+/* Seldom needed: outside the cards, and quiet. */
+.of-entry .of-entry__details { padding: 6px 26px; background: none; }
+.of-entry__details h2 { font-size: 15px; }
+.of-entry__details .of-section__head { margin-bottom: 10px; }
+.of-app .of-entry__details :is(dt, dd) { margin: 0; font-size: 14px; line-height: 1.45; }
 .of-history { margin: 18px 0 0; padding-inline-start: 0; list-style: none; }
 .of-history li { margin: 0; padding: 8px 0; padding-inline-start: 14px; border-inline-start: 3px solid var(--line); }
 .of-history li.is-note { border-color: var(--mark); }
@@ -65,9 +97,24 @@
 
 @media (max-width: 960px) {
 	.of-entry { grid-template-columns: minmax(0, 1fr); }
+	/* The answers, then what waits for a decision, then the rest. */
+	.of-entry > div { display: contents; }
+	.of-entry .of-section { order: 3; }
+	.of-entry > div:first-child > .of-section:first-child { order: 1; }
+	.of-entry .of-entry__after { order: 2; }
+	.of-entry .of-entry__details { order: 4; }
+}
+@media (max-width: 480px) {
+	.of-answers { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 782px) {
-	.of-answers > div { grid-template-columns: minmax(0, 1fr); }
+	.of-answers { gap: 16px; }
+	.of-entry__head { gap: 4px 14px; }
+	.of-entry__face { width: 48px; height: 48px; font-size: 18px; }
+	.of-app .of-entry__head h1 { font-size: 25px; }
+	.of-app .of-entry__about { gap: 2px 14px; font-size: 15px; }
+	.of-entry__actions > .of-btn--primary { flex: 1 0 100%; }
+	.of-entry .of-entry__details { padding-inline: 18px; }
 	.of-table td > * { min-width: 0; text-align: end; }
 	.of-verdict { flex-wrap: wrap; justify-content: flex-end; }
 	.of-table .of-reasons { padding: 0; list-style: none; }

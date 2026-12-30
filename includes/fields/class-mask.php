@@ -14,6 +14,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class Mask extends Input {
 
+	use Affixed;
+
 	/** Type key. */
 	public function type(): string {
 		return 'mask';
@@ -37,13 +39,14 @@ class Mask extends Input {
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'mask', 'type' => 'text', 'label' => __( 'Format', 'openforms' ), 'help' => __( '9 is a digit, a is a letter, * is either. Anything else is written as it is.', 'openforms' ), 'default' => '' ),
+			array( 'key' => 'mask', 'type' => 'text', 'label' => __( 'Format', 'openforms' ), 'help' => __( '9 is a digit, a is a letter, * is either. Anything else is written as it is.', 'openforms' ), 'default' => '', 'group' => 'format' ),
+			self::unique_setting(),
 		);
 	}
 
-	/** Type settings and their defaults. */
-	public function defaults(): array {
-		return array( 'mask' => '' );
+	/** Errors the owner may rewrite. */
+	public function error_codes(): array {
+		return parent::error_codes() + self::unique_error();
 	}
 
 	/**
@@ -52,6 +55,7 @@ class Mask extends Input {
 	 * @param array $field Field.
 	 */
 	public function sanitize_config( array $field ): array {
+		$field         = parent::sanitize_config( $field );
 		$field['mask'] = substr( self::clean( isset( $field['mask'] ) ? $field['mask'] : '' ), 0, 100 );
 
 		return $field;

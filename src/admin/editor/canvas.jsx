@@ -1,44 +1,167 @@
-import { h, Fragment, __, sprintf } from '../wp';
-import { Button, Icon, cx } from '../ui';
-import { fieldType, fieldLabel, htmlText, linkWords, isUnknown } from './model';
-import { sentence, ACTIONS } from './rules';
+// The form as visitors see it, with handles on top. The drawing itself is hidden from assistive
+// technology: the list of cards over it says the same things and works from the keyboard.
+import { h, useState, useRef, useEffect, useCallback, __, sprintf } from '../wp';
+import { Button, Icon, Notice, cx } from '../ui';
+import { Stage } from './stage';
+import { useDrawn } from './draw';
+import { findMarks, freshen, addStubs, measure, markAt, markRect } from './marks';
+import { Card } from './card';
+import { Inline } from './inline';
+import { QuickAdd } from './quick-add';
+import { fieldLabel, fieldType } from './model';
 
-// A drawing of the control, only to recognise the field at a glance.
-function Sketch( { field } ) {
-	const t = field.type;
-	if ( ( field.options && field.options.length ) || t === 'yesno' ) {
-		const options = field.options && field.options.length ? field.options : [ { label: __( 'Yes', 'openforms' ) }, { label: __( 'No', 'openforms' ) } ];
-		if ( t === 'select' || t === 'multiselect' ) {
-			return <div className="of-sketch of-sketch--select">{ options[ 0 ] && options[ 0 ].label }<Icon name="chevron" size={ 14 } /></div>;
-		}
-		return (
-			<div className={ cx( 'of-sketch--choices', t === 'checkboxes' && 'is-check' ) }>
-				{ options.slice( 0, 4 ).map( ( o, i ) => <span key={ i }><i />{ o.label }</span> ) }
-				{ options.length > 4 && <span>+{ options.length - 4 }</span> }
-			</div>
-		);
-	}
-	if ( t === 'privacy' || t === 'terms' ) {
-		return <div className="of-sketch--choices is-check"><span><i />{ linkWords( field.label ) || fieldLabel( field ) }</span></div>;
-	}
-	if ( t === 'html' ) {
-		return <div className="of-sketch--html">{ htmlText( field.content ).slice( 0, 160 ) || __( 'Your own text', 'openforms' ) }</div>;
-	}
-	if ( t === 'hidden' ) {
-		return <div className="of-sketch--note">{ __( 'Not visible to visitors', 'openforms' ) }</div>;
-	}
-	if ( t === 'name' || t === 'address' || t === 'daterange' ) {
-		return <div className="of-sketch--row"><div className="of-sketch" /><div className="of-sketch" /></div>;
-	}
-	return <div className={ cx( 'of-sketch', ( t === 'textarea' || t === 'richtext' ) && 'of-sketch--tall' ) }>{ field.placeholder }</div>;
-}
+export const DEVICES = () => [
+	{ value: 'desktop', title: __( 'Computer', 'openforms' ), icon: 'desktop-size' },
+	{ value: 'tablet', title: __( 'Tablet', 'openforms' ), icon: 'tablet-size' },
+	{ value: 'phone', title: __( 'Phone', 'openforms' ), icon: 'phone-size' },
+];
 
-export function Canvas( { innerRef, doc, selected, actions, drag, onAdd, onOpen } ) {
+// The least width a form is drawn at: where the panel has less room the drawing is made smaller,
+// so that fields side by side on a page stay side by side here.
+// The style sheet of the forms widens quarters and thirds in less than 40rem.
+const DRAWN = { desktop: 700, tablet: 600, phone: 0 };
+
+export function Canvas( { innerRef, doc, formId, device = 'desktop', selected, group = [], actions, drag, onAdd, onOpen } ) {
 	const fields = doc.fields;
-	let page = 1;
+	const { drawn, failed, retry } = useDrawn( doc, formId );
+	const sheet = useRef();
+	const stage = useRef();
+	const marks = useRef( new Map() );
+	const last = useRef( {} );
+	// The word being typed over, as long as it is: a new drawing may not have it.
+	const kept = useRef( {} );
+	const [ , redraw ] = useState( 0 );
+	const [ boxes, setBoxes ] = useState( {} );
+	const [ buttons, setButtons ] = useState( [] );
+	const [ editing, setEditing ] = useState( null );
+	const [ adding, setAdding ] = useState( null );
+	const [ room, setRoom ] = useState( 0 );
+	// On a small screen words must stay readable: the drawing takes the width there is.
+	const zoom = room > 400 && room < DRAWN[ device ] ? Math.max( 0.6, Math.floor( ( room / DRAWN[ device ] ) * 100 ) / 100 ) : 1;
+	const manyPages = fields.filter( ( f ) => f.type === 'page' ).length > 1 || fields.some( ( f, i ) => i > 0 && f.type === 'page' );
+
+	const place = useCallback( () => {
+		const { doc: now } = last.current;
+		if ( ! now || ! stage.current || ! sheet.current ) {
+			return;
+		}
+		const next = measure( stage.current, now, sheet.current );
+		setBoxes( ( old ) => ( JSON.stringify( old ) === JSON.stringify( next ) ? old : next ) );
+		const base = sheet.current.getBoundingClientRect();
+		const found = [ 'back', 'next', 'submit' ].flatMap( ( key ) => {
+			const mark = marks.current.get( 'form|' + key );
+			const r = mark && mark.button.getBoundingClientRect();
+			return r && r.width ? [ { key, x: Math.round( r.left - base.left ), y: Math.round( r.top - base.top ), w: Math.round( r.width ), h: Math.round( r.height ) } ] : [];
+		} );
+		setButtons( ( old ) => ( JSON.stringify( old ) === JSON.stringify( found ) ? old : found ) );
+	}, [] );
+
+	const onDraw = ( el ) => {
+		const was = last.current;
+		if ( ! drawn || ( was.drawn === drawn && was.doc === doc && was.device === device && was.editing === editing && was.pages === manyPages && was.zoom === zoom ) ) {
+			return;
+		}
+		if ( was.drawn !== drawn ) {
+			marks.current = findMarks( el, drawn.doc );
+			editing && redraw( ( n ) => n + 1 );
+		}
+		last.current = { drawn, doc, device, editing, pages: manyPages, zoom };
+		freshen( el, marks.current, doc );
+		addStubs( el, doc );
+		el.querySelectorAll( '.of-editing' ).forEach( ( n ) => n.classList.remove( 'of-editing' ) );
+		const mark = editing && marks.current.get( editing );
+		if ( mark ) {
+			( mark.input || mark.node.parentElement ).classList.add( 'of-editing' );
+		} else if ( editing ) {
+			const stub = el.querySelector( `[data-of-stub="${ editing.split( '|' )[ 0 ] }"]` );
+			stub && stub.classList.add( 'of-editing' );
+		}
+		place();
+	};
+
+	// Fonts, pictures and the width of the window move things after they are drawn.
+	useEffect( () => {
+		const watch = new window.ResizeObserver( () => {
+			setRoom( sheet.current.offsetWidth );
+			place();
+		} );
+		watch.observe( stage.current );
+		watch.observe( sheet.current );
+		document.fonts.ready.then( place );
+		return () => watch.disconnect();
+	}, [] );
+
+	// A field just added has its true height only once it is drawn: show all of it then.
+	const known = useRef( {} );
+	useEffect( () => {
+		const was = known.current;
+		known.current = boxes;
+		if ( selected && boxes[ selected ] && ! was[ selected ] && Object.keys( was ).length ) {
+			const card = sheet.current.querySelector( `[data-of-id="${ selected }"]` );
+			card && card.scrollIntoView( { block: 'nearest' } );
+		}
+	}, [ boxes ] );
+
+	const editAt = ( field, e ) => {
+		const id = markAt( marks.current, e.clientX, e.clientY, field.id );
+		if ( id ) {
+			setEditing( id );
+		}
+		return !! id;
+	};
+	// A field just added is not drawn yet, a label may be hidden or empty: the box then opens on the
+	// card, so that nothing typed after the key is lost.
+	const editLabel = ( field ) => {
+		const { is_input: input, is_group: many } = fieldType( field.type );
+		if ( marks.current.has( field.id + '|label' ) || input || many || field.type === 'page' || field.type === 'section' ) {
+			setEditing( field.id + '|label' );
+		}
+	};
+	const cardRect = ( id ) => {
+		const { left, top, right, width } = sheet.current.querySelector( `[data-of-id="${ id }"]` ).getBoundingClientRect();
+		return { left: left + 8, top: top + 8, right, width: Math.min( width - 80, 240 ), height: 24 };
+	};
+	const overWord = ( field, e ) => !! markAt( marks.current, e.clientX, e.clientY, field.id );
+	const finish = ( back ) => {
+		const owner = editing && editing.split( '|' )[ 0 ];
+		setEditing( null );
+		if ( back ) {
+			window.requestAnimationFrame( () => {
+				const el = sheet.current.querySelector( owner === 'form' ? `[data-of-button="${ editing.split( '|' )[ 1 ] }"]` : `[data-of-id="${ owner }"] .of-card__pick` );
+				el && el.focus( { preventScroll: true } );
+			} );
+		}
+	};
+	// Tab goes to the next word of the same field.
+	const nextWord = ( step ) => {
+		const owner = editing.split( '|' )[ 0 ];
+		const list = [ ...marks.current.keys() ].filter( ( id ) => id.startsWith( owner + '|' ) );
+		const to = list[ list.indexOf( editing ) + step ];
+		if ( to ) {
+			setEditing( to );
+		} else {
+			finish( true );
+		}
+	};
+	const columns = ( id ) => {
+		const el = stage.current.querySelector( `[data-opf-field="${ window.CSS.escape( ( fields.find( ( f ) => f.id === id ) || {} ).key || '' ) }"]` );
+		return el ? el.parentElement.getBoundingClientRect() : null;
+	};
+	const bottom = Object.values( boxes ).reduce( ( y, b ) => Math.max( y, b.y + b.h ), 40 );
+	let word = null;
+	if ( editing ) {
+		const [ owner ] = editing.split( '|' );
+		if ( owner === 'form' || fields.some( ( f ) => f.id === owner ) ) {
+			word = marks.current.get( editing ) || ( kept.current.id === editing && kept.current.word ) || { card: owner };
+		}
+		kept.current = { id: editing, word };
+	}
+
 	return (
-		<div className="of-canvas" ref={ innerRef } tabIndex={ -1 } role="region" aria-label={ __( 'Your form', 'openforms' ) }>
-			<div className="of-canvas__sheet">
+		<div className={ cx( 'of-canvas', drag.ghost && 'is-dragging' ) } ref={ innerRef } tabIndex={ -1 } role="region" aria-label={ __( 'Your form', 'openforms' ) } onPointerDown={ ( e ) => ( e.target === e.currentTarget || e.target === sheet.current ) && actions.select( null ) }>
+			{ failed && <Notice tone="warn" action={ <Button small onClick={ retry }>{ __( 'Try again', 'openforms' ) }</Button> }>{ __( 'The drawing is not up to date: the site did not answer. Your changes are kept.', 'openforms' ) }</Notice> }
+			<div className={ `of-canvas__sheet of-canvas__sheet--${ device }` } style={ { '--of-zoom': zoom, ...( zoom < 1 ? { '--of-air': '26px' } : {} ) } } ref={ sheet }>
+				<Stage html={ fields.length && drawn ? drawn.html : '' } innerRef={ stage } onDraw={ onDraw } pages={ manyPages } />
 				{ ! fields.length && (
 					<div className={ cx( 'of-canvas__empty', drag.target !== null && 'is-target' ) }>
 						<h2>{ __( 'Your form is empty', 'openforms' ) }</h2>
@@ -47,74 +170,42 @@ export function Canvas( { innerRef, doc, selected, actions, drag, onAdd, onOpen 
 					</div>
 				) }
 				<ul className="of-canvas__grid" aria-label={ __( 'Fields in order', 'openforms' ) }>
-					{ fields.map( ( f, i ) => {
-						const t = fieldType( f.type );
-						const on = f.id === selected;
-						const isPage = f.type === 'page';
-						const isSection = f.type === 'section';
-						if ( isPage && i > 0 ) {
-							page++;
-						}
-						const rules = ( f.logic || [] ).map( ( r ) => `${ ( ACTIONS().find( ( a ) => a.value === r.action ) || {} ).short } ${ sentence( r.when, fields ) }` );
-						return (
-							<li
-								key={ f.id }
-								data-of-index={ i }
-								data-of-id={ f.id }
-								className={ cx(
-									'of-card',
-									`of-w-${ isPage || isSection ? 'full' : f.width || 'full' }`,
-									isPage && 'of-card--page',
-									isSection && 'of-card--section',
-									on && 'is-on',
-									drag.ghost && drag.ghost.source.id === f.id && 'is-dragging',
-									drag.target === i && 'is-before',
-									drag.target === fields.length && i === fields.length - 1 && 'is-after'
-								) }
-							>
-								<button type="button" className="of-card__grip" tabIndex={ -1 } aria-hidden="true" onPointerDown={ ( e ) => drag.start( e, { id: f.id } ) }>
-									<Icon name="drag" size={ 16 } />
-								</button>
-								<button
-									type="button"
-									className="of-card__pick"
-									aria-pressed={ on }
-									onPointerDown={ ( e ) => e.pointerType === 'mouse' && drag.start( e, { id: f.id } ) }
-									onClick={ () => drag.clicked() && actions.select( f.id ) }
-									onKeyDown={ ( e ) => {
-										const step = { ArrowUp: -1, ArrowDown: 1 }[ e.key ];
-										if ( step && e.altKey ) {
-											e.preventDefault();
-											actions.select( f.id );
-											actions.move( i, i + step );
-										}
-									} }
-								>
-									<span className="of-card__label">
-										<Icon name={ t.icon } size={ 16 } />
-										<span>{ isPage && <b>{ sprintf( __( 'Page break: page %d starts here', 'openforms' ), i > 0 ? page : 1 ) } </b> }{ f.type === 'privacy' || f.type === 'terms' ? t.name : ( isPage || isSection ) && ! f.label ? <i className="of-muted">{ isPage ? __( 'New page', 'openforms' ) : t.name }</i> : fieldLabel( f ) }</span>
-										{ f.required && <span className="of-card__req" title={ __( 'Required', 'openforms' ) }>*<span className="screen-reader-text"> { __( 'Required', 'openforms' ) }</span></span> }
-										{ rules.length > 0 && <span className="of-card__flag" title={ rules.join( '. ' ) }><Icon name="logic" size={ 14 } /><span className="screen-reader-text">{ rules.join( '. ' ) }</span></span> }
-									</span>
-								</button>
-								{ isUnknown( f ) && <p className="of-card__unknown">{ __( 'This field needs a plugin that is not active. Visitors do not see it; it is kept as it is.', 'openforms' ) }</p> }
-								{ ! isPage && ! isSection && ! isUnknown( f ) && <div className="of-card__sketch" aria-hidden="true" onClick={ () => actions.select( f.id ) }><Sketch field={ f } /></div> }
-								{ f.help && <p className="of-card__help">{ htmlText( f.help ) }</p> }
-								{ on && (
-									<div className="of-card__tools" role="group" aria-label={ sprintf( __( 'Actions for %s', 'openforms' ), fieldLabel( f ) ) }>
-										<Button small kind="ghost" icon="up" aria-disabled={ i === 0 } onClick={ () => actions.move( i, i - 1 ) } aria-label={ __( 'Move up', 'openforms' ) } title={ __( 'Move up (Alt + arrow up)', 'openforms' ) } />
-										<Button small kind="ghost" icon="down" aria-disabled={ i === fields.length - 1 } onClick={ () => actions.move( i, i + 1 ) } aria-label={ __( 'Move down', 'openforms' ) } title={ __( 'Move down (Alt + arrow down)', 'openforms' ) } />
-										<Button small kind="ghost" icon="copy" onClick={ () => actions.duplicate( i ) } aria-label={ __( 'Duplicate', 'openforms' ) } />
-										<Button small kind="ghost" icon="trash" onClick={ () => actions.remove( i ) } aria-label={ __( 'Remove', 'openforms' ) } />
-										<Button small icon="settings" className="of-card__edit" onClick={ onOpen }>{ __( 'Settings', 'openforms' ) }</Button>
-									</div>
-								) }
-							</li>
-						);
-					} ) }
+					{ fields.map( ( f, i ) => (
+						<Card
+							key={ f.id }
+							field={ f }
+							index={ i }
+							fields={ fields }
+							box={ boxes[ f.id ] || { x: 40, y: bottom, w: 300, h: 40 } }
+							on={ f.id === selected }
+							grouped={ group.length > 1 && group.includes( f.id ) }
+							alone={ group.length < 2 }
+							editing={ !! editing && editing.startsWith( f.id + '|' ) }
+							drag={ drag }
+							actions={ actions }
+							columns={ columns }
+							onOpen={ onOpen }
+							onEdit={ editAt }
+							onLabel={ editLabel }
+							overWord={ overWord }
+							onPlus={ ( anchor ) => setAdding( { anchor, at: i + 1 } ) }
+						/>
+					) ) }
 				</ul>
-				{ fields.length > 0 && <div className="of-canvas__submit" aria-hidden="true">{ doc.settings.submit || __( 'Send', 'openforms' ) }</div> }
+				{ fields.length > 0 && buttons.map( ( b ) => (
+					<button key={ b.key } type="button" className="of-canvas__button" data-of-button={ b.key } style={ { left: b.x, top: b.y, width: b.w, height: b.h } } aria-label={ sprintf( __( 'Change the text of the button “%s”', 'openforms' ), doc.settings[ b.key ] || { submit: __( 'Send', 'openforms' ), next: __( 'Next', 'openforms' ), back: __( 'Back', 'openforms' ) }[ b.key ] ) } onClick={ () => setEditing( 'form|' + b.key ) } />
+				) ) }
+				{ word && <Inline key={ editing } zoom={ zoom } id={ editing } mark={ word } rect={ () => ( word.card ? cardRect( word.card ) : markRect( word ) ) } sheet={ sheet } doc={ doc } onWrite={ actions.write } onDone={ finish } onTab={ nextWord } /> }
 			</div>
+			{ fields.length > 0 && (
+				<button type="button" className="of-canvas__more" onClick={ ( e ) => setAdding( { anchor: e.currentTarget, at: fields.length } ) }>
+					<Icon name="plus" size={ 18 } />{ __( 'Add a field at the end', 'openforms' ) }<kbd aria-hidden="true">/</kbd>
+				</button>
+			) }
+			{ adding && <QuickAdd anchor={ adding.anchor } label={ adding.at < fields.length ? sprintf( __( 'Add a field after “%s”', 'openforms' ), fieldLabel( fields[ adding.at - 1 ] ) ) : __( 'Add a field at the end', 'openforms' ) } onClose={ () => setAdding( null ) } onPick={ ( type ) => {
+				setAdding( null );
+				onAdd( type, adding.at );
+			} } /> }
 		</div>
 	);
 }

@@ -13,6 +13,8 @@
 	--opf-error: color-mix(in srgb, #d5281b 50%, currentColor);
 	--opf-soft: color-mix(in srgb, currentColor 7%, transparent);
 	--opf-accent: var(--wp--preset--color--accent, currentColor);
+	/* 1 in design.css: tells the script which of the two is in the page. */
+	--opf-dressed: 0;
 	box-sizing: border-box;
 	container: opf / inline-size;
 	inline-size: 100%;
@@ -60,9 +62,13 @@
 :where(.opf-w-third) { grid-column: span 4; }
 :where(.opf-w-two-thirds) { grid-column: span 8; }
 :where(.opf-w-quarter) { grid-column: span 3; }
+:where(.opf-w-three-quarters) { grid-column: span 9; }
+:where(.opf-w-sixth) { grid-column: span 2; }
+:where(.opf-w-five-sixths) { grid-column: span 10; }
 
 @container opf (max-width: 40rem) {
-	:where(.opf-w-quarter) { grid-column: span 6; }
+	:where(.opf-w-quarter, .opf-w-sixth) { grid-column: span 6; }
+	:where(.opf-w-three-quarters, .opf-w-five-sixths) { grid-column: 1 / -1; }
 }
 
 @container opf (max-width: 30rem) {
@@ -111,6 +117,20 @@
 :where(.opf-error)::before {
 	content: "\26A0\FE0E";
 	margin-inline-end: 0.4em;
+}
+
+/* Icons are drawn by the plugin: a theme's rules for pictures do not reach them. */
+.opf .opf-icon {
+	inline-size: var(--opf-icon_size, 1.25em);
+	block-size: var(--opf-icon_size, 1.25em);
+	max-inline-size: none;
+	flex: none;
+	fill: none;
+}
+
+/* Arrows point along the reading direction. */
+[dir="rtl"] .opf .opf-icon-flip {
+	scale: -1 1;
 }
 
 /* Said only where the browser dropped the form element: see the renderer. */

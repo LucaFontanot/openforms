@@ -14,6 +14,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class Yesno extends Input {
 
+	use Choice_Looks;
+
 	/** Type key. */
 	public function type(): string {
 		return 'yesno';
@@ -37,6 +39,29 @@ class Yesno extends Input {
 	/** Several controls. */
 	public function is_group(): bool {
 		return true;
+	}
+
+	/** Extra settings. */
+	public function settings(): array {
+		return array_merge(
+			array(
+				array( 'key' => 'yes_label', 'type' => 'text', 'label' => __( 'Text of “Yes”', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'choices' ),
+				array( 'key' => 'no_label', 'type' => 'text', 'label' => __( 'Text of “No”', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'choices' ),
+			),
+			$this->look_settings( false )
+		);
+	}
+
+	/**
+	 * The words of the two answers.
+	 *
+	 * @param array $field Field.
+	 */
+	private static function words( array $field ): array {
+		return array(
+			'1' => ! empty( $field['yes_label'] ) ? $field['yes_label'] : __( 'Yes', 'openforms' ),
+			'0' => ! empty( $field['no_label'] ) ? $field['no_label'] : __( 'No', 'openforms' ),
+		);
 	}
 
 	/**
@@ -73,12 +98,16 @@ class Yesno extends Input {
 	 * @param array $ctx   Context.
 	 */
 	public function control( array $field, $value, array $ctx ): string {
-		$html = '<span class="opf-choices">';
-		foreach ( array( '1' => __( 'Yes', 'openforms' ), '0' => __( 'No', 'openforms' ) ) as $key => $label ) {
+		$html = '<span class="' . esc_attr( self::list_class( $field ) ) . '">';
+		foreach ( self::words( $field ) as $key => $label ) {
 			$own       = $ctx;
 			$own['id'] = 1 === $key ? $ctx['id'] : $ctx['id'] . '-1';
-			$html     .= '<label class="opf-choice"><input type="radio" ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $own ) )
-				. ' value="' . $key . '"' . ( (string) $key === $value ? ' checked' : '' ) . '> <span>' . esc_html( $label ) . '</span></label>';
+			$html     .= self::choice(
+				array( 'value' => $key, 'label' => $label ),
+				'<input type="radio" ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $own ) )
+					. ' value="' . $key . '"' . ( (string) $key === $value ? ' checked' : '' ) . '>',
+				$field
+			);
 		}
 
 		return $html . '</span>';
@@ -92,10 +121,8 @@ class Yesno extends Input {
 	 * @param string $lang  Locale.
 	 */
 	public function format( $value, array $field, string $lang ): string {
-		if ( '1' === $value ) {
-			return __( 'Yes', 'openforms' );
-		}
+		$words = self::words( $field );
 
-		return '0' === $value ? __( 'No', 'openforms' ) : '';
+		return '1' === $value || '0' === $value ? $words[ $value ] : '';
 	}
 }

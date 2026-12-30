@@ -14,6 +14,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class Url extends Input {
 
+	use Affixed;
+
 	/** Type key. */
 	public function type(): string {
 		return 'url';
@@ -32,6 +34,16 @@ class Url extends Input {
 	/** Icon name. */
 	public function icon(): string {
 		return 'url';
+	}
+
+	/** Extra settings. */
+	public function settings(): array {
+		return array_merge( array( self::unique_setting() ), self::affix_settings() );
+	}
+
+	/** Errors the owner may rewrite. */
+	public function error_codes(): array {
+		return parent::error_codes() + self::unique_error();
 	}
 
 	/**
@@ -73,6 +85,12 @@ class Url extends Input {
 	 * @param array $ctx   Context.
 	 */
 	public function control( array $field, $value, array $ctx ): string {
-		return $this->input( 'url', $field, $value, $ctx, array( 'autocomplete' => 'url', 'inputmode' => 'url', 'maxlength' => 2000 ) );
+		return self::affixed(
+			$field,
+			$ctx,
+			function ( array $ctx ) use ( $field, $value ) {
+				return $this->input( 'url', $field, $value, $ctx, array( 'autocomplete' => 'url', 'inputmode' => 'url', 'maxlength' => 2000 ) );
+			}
+		);
 	}
 }

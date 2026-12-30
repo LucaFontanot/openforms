@@ -37,7 +37,7 @@ export function shownFields( form, parts ) {
 
 export const fieldBlock = ( formId, field ) => createBlock( 'openforms/field', { formId, fieldId: field.id } );
 
-const WIDTHS = { half: 6, third: 4, 'two-thirds': 8, quarter: 3 };
+const WIDTHS = { half: 6, third: 4, 'two-thirds': 8, quarter: 3, 'three-quarters': 9, sixth: 2, 'five-sixths': 10 };
 
 // Fields that share a line in the form share it here too, in the editor's own columns.
 function rows( formId, fields ) {

@@ -100,6 +100,8 @@ Extend `Field` and write `type()` (`[a-z][a-z0-9_-]{0,39}`) and `name()`. Overri
 
 Rules of the editor use the stored value, so conditions work on your field as on any other. A method that throws is replaced by the behaviour of a text field, and the error goes to the debug log. When your plugin is off, forms and answers keep the field: the editor shows it with a warning and saves it unchanged, visitors do not see its input.
 
+Begin the name of a type with that of your plugin, as `acme_stars`: a plain name such as `rating` belongs to OpenForms, now or in a later version. `register()` answers `opf_registered` for a name that is taken. Forms made with your type before OpenForms had the name still open, with the field of OpenForms; the settings of yours are kept in `left_over`, and the editor tells the owner.
+
 Put the class and its registration inside `openforms_loaded`, as below. A plugin that WordPress loads before OpenForms (the order is alphabetical) would otherwise stop the whole site with "class not found".
 
 <!-- example: field -->
@@ -147,8 +149,25 @@ Secrets stay in the settings of the site: never in a form, an export, a page or 
 | `register( $class )` | true |
 | `all()` | by id: `id, name, description, settings, site_settings, configured` |
 | `settings( $id )`, `save_settings( $id, $partial )` | settings of the site, secrets included; true |
-| `status( $entry_id )` | list of `integration, status (queued, running, done, failed), attempts, last_error, next_at, done_at` |
+| `status( $entry_id )` | list of `integration, status (queued, running, done, failed, skipped), attempts, last_error, next_at, done_at` |
 | `retry( $entry_id, $id )` | true, for a failed run |
+
+The services of OpenForms itself are in the same list, and have `kind`, `category`, `health (off, connected, attention)`, `trouble`, `account`, `tested` too. A form can use one several times: `doc.integrations.{id} = { enabled, settings, feeds }`, where a feed is `id, name, enabled, action, when (condition or null), consent (key of the box that must be ticked), sensitive, order, values (by name, with merge tags), custom ([ { name, value } ])`. The run of a feed is named `{id}:{feed id}`, also in `status()` and `retry()`; `skipped` is a feed whose condition or consent was not met.
+
+### What a webhook receives
+
+Content "Everything": `{ event: "entry.created", test, form: { id, title }, entry: { id, created_at, page, language, link }, data: { key: value }, fields: { key: { label, type, text } } }`. Content "One level": `form_id, form_title, entry_id, entry_date, page_url` and each answer as text under its key (`field_{key}` if the name is taken). Answers marked as sensitive are missing unless the owner sends them.
+
+With a signing secret, `X-OpenForms-Signature: t={time},v1={signature}`: HMAC SHA-256, in hexadecimal, of the time, a full stop and the raw body. Refuse a request whose time is more than five minutes away.
+
+```php
+list( $time, $given ) = sscanf( $_SERVER['HTTP_X_OPENFORMS_SIGNATURE'], 't=%d,v1=%64s' );
+$valid = abs( time() - $time ) < 300 && hash_equals( hash_hmac( 'sha256', $time . '.' . file_get_contents( 'php://input' ), $secret ), $given );
+```
+
+### Captcha
+
+`doc.settings.captcha` is `provider (site, none or an id), theme, size, position, align, language, load (site, page, interaction, consent), score, consent, akismet (site, on, off)`. The built-in anti-bot always works. A token that is missing or old is asked again; a low score, a check solved on another site or made up, a blocked script or no script at all put the message in quarantine; if the service cannot be reached the calculation of OpenForms takes its place, or quarantine if the owner prefers. A consent tool can load a captcha that waits for consent with `document.dispatchEvent( new Event( 'openforms_captcha_allowed' ) )`; the WP Consent API (category `functional`) works by itself.
 
 <!-- example: integration -->
 ```php
@@ -202,6 +221,8 @@ Saving needs the capability `opf_manage_forms` or `opf_translate_forms` (this cl
 | `can()` | whether the current user may save |
 | `save( $form_id, $locale, $pairs, $source_hash = array(), $revision = '' )` | true. An empty text removes a translation |
 
+Names of boxes and error messages the owner did not write are standard words, translated by the plugin and never counted as missing. `standard( $doc, $locale )` lists them, `path => group, what, source, standard, hash, text, pending`, and `save()` takes their paths too: that form then says them in its own way.
+
 `$source_hash` is `path => hash` of the originals that were translated. While a translation is pending, visitors see the original. A save reaches visitors at once only when the published form had no other unpublished change.
 
 OpenTranslate shows the forms as the source `opf_form`. OpenForms adds its section `openforms` to the privacy policy of OpenGDPR.
@@ -218,9 +239,17 @@ The capabilities `opf_manage_forms`, `opf_read_entries` and `opf_translate_forms
 
 Filter `openforms_form_notices( $notices, $doc, $form_id )`: each notice is `array( 'plugin' => ..., 'message' => ..., 'url' => ... )`. `plugin` and `message` are required, plain text (60 and 500 characters); `url` is optional and only an address inside wp-admin. At most 5 for each plugin and 20 in all; a listener that throws is ignored; `$form_id` is 0 when it is not known. They come among the issues of a form check (also of `Api\Forms::check()`) as `{ level: "advice", code: "plugin", message, field: "", plugin, url? }` and never stop a publication.
 
+## After sending
+
+What the tab "After sending" of a form keeps is in `doc.settings`: `download, pdf, calendar, account, post, approval, front`. Each has `enabled` and `when` (a condition or null) and is off by default. Hooks: `openforms_entry_approved`, `openforms_entry_rejected`, `openforms_account_created`, `openforms_post_created`. In the panel, `account` needs the right `create_users`, `post` the right `edit_others_posts` and `front` the right `opf_read_entries`; the PHP API does not check them.
+
+Shortcodes: `[openforms_entries form="12" view="own"]` shows entries on a page (also `layout`, `per_page`, `search`), as far as the form allows; `[openforms_login]` is a login form (`redirect`, `register`).
+
+The constant `OPENFORMS_PRIVATE_DIR`, a folder outside the web root, holds the PDFs, the files a form gives and the fonts of PDFs. Files sent by visitors stay in `uploads/openforms/files`.
+
 ## Functions
 
-`openforms_form( $id, $args )` prints a form; `openforms_part( $id, $part, $args )` one part: `form, field, step, section, condition, summary, progress, messages, submit`.
+`openforms_form( $id, $args )` prints a form; `openforms_part( $id, $part, $args )` one part: `form, field, step, section, condition, summary, progress, messages, submit, extras`.
 
 ## Integrations and the visitor
 
@@ -234,6 +263,7 @@ A run never makes the visitor wait. It goes to WP-Cron when WP-Cron is known to 
 | `opf_unknown_key`, `opf_unknown_setting`, `opf_unknown_field` | 400/404 | a name that does not exist; the message lists what does |
 | `opf_field_type`, `opf_field_class` | 400 | unknown or unusable field type |
 | `opf_integration_class`, `opf_integration_id` | 400 | unusable integration |
+| `opf_not_connected`, `opf_no_app` | 409 | the service has no keys yet |
 | `opf_registered` | 409 | the name is taken |
 | `opf_duplicate_key` | 409 | two fields with one key |
 | `opf_conflict` | 409 | changed in the meantime; data `revision`: read again |
@@ -248,7 +278,7 @@ Only for AI assistants: `opf_rule` and `opf_translation` (400, a condition or tr
 
 ## Hooks
 
-A listener that throws is logged and skipped, so that a message is not lost (`openforms_template` and `openforms_country` excepted).
+A listener that throws is logged and skipped, so that a message is not lost and a page is not broken. This does not hold for the filters marked with *, which run only in the panel or in the background: a listener of theirs must not throw. When one of `openforms_service_files` does, that delivery fails and the message stays.
 
 | Hook | Kind | Arguments |
 |---|---|---|
@@ -272,13 +302,29 @@ A listener that throws is logged and skipped, so that a message is not lost (`op
 | `openforms_entry_deleted` | action | `$id, $entry` |
 | `openforms_mail_queued`, `openforms_mail_sent` | action | `$id, $mail` (`entry_id, form_id, kind, recipient, subject`) |
 | `openforms_mail_failed` | action | `$id, $mail, $error, $final` |
+| `openforms_mail_attachments` | filter | `$files` (name => path), `$entry, $doc, $mail` (`id, kind, notification`). Runs when the e-mail leaves. Paths in the uploads folder, or temporary files named `opf-mail-…`, which are deleted afterwards |
+| `openforms_entry_confirmed` | action | `$id, $entry, $doc`: the person confirmed the e-mail address. Runs again if the process was stopped before the end |
+| `openforms_entry_approved`, `openforms_entry_rejected` | action | `$entry, $doc`: an administrator accepted or refused the entry |
+| `openforms_account_created` | action | `$user_id, $entry, $doc`: a form made an account |
+| `openforms_post_created` | action | `$post_id, $entry, $doc`: a form wrote a post |
+| `openforms_field_files` | filter | `$files, $entry, $key`: files an answer holds, for documents and posts |
+| `openforms_dns_records` * | filter | null, or the text records of the name in `$name`, for the check of the sender |
 | `openforms_integration_finished` | action | `$entry_id, $integration, $status, $text` |
 | `openforms_field_html` | filter | `$html, $field, $form_id` |
 | `openforms_form_html` | filter | `$html, $form_id, $args` |
 | `openforms_export_row` | filter | `$row, $entry, $format`; changes values, not columns |
 | `openforms_csv_separator` | filter | `$separator`: one byte, `,` or `;` by the decimal mark of the site |
-| `openforms_translate_texts` | filter | `null, $locale, $texts, $from`: translate for the editor |
+| `openforms_translate_texts` * | filter | `null, $locale, $texts, $from`: translate for the editor |
 | `openforms_client_ip` | filter | `$ip` |
+| `openforms_spam_verdict` | filter | `$spam, $doc, $data, $ctx`: `score`, `reasons`, `action` (accept, challenge, quarantine) after the anti-bot; `error` stops the message with a text beside the captcha. `$ctx` is `post` (untrusted) and `meta` |
+| `openforms_max_upload_bytes` | filter | `$bytes`: largest file any visitor may send, whatever a form says |
+| `openforms_file_link_days` | filter | `30`: days the links to uploaded files in e-mails work |
+| `openforms_upload_limits` | filter | `$limits`: `hour` (files from one network in an hour), and bytes that arrived and wait for their form to be sent: `waiting` (whole site), `form`, `network` |
+| `openforms_captcha_hosts` | filter | `$hosts`: names of this site a captcha may have been solved on |
+| `openforms_allow_private_hosts` | filter | `false, $host, $url`: let services and webhooks reach a private address, such as one of the local network. Without it a host is looked up, refused when any of its addresses (IPv4 or IPv6) is not on the public internet, and the connection goes to the addresses that were checked |
+| `openforms_service_files` * | filter | `$files, $entry, $doc`: uploaded files handed to storage services |
+| `openforms_service_hosts` * | filter | `$hosts, $service`: how an address typed for a service may end, asked when its settings are saved |
+| `openforms_texts_per_number` | filter | `50, $number`: most SMS and WhatsApp messages a day to one number, tests included |
 | `openforms_disposable_domains` | filter | `$domains` |
 | `openforms_network_flood` | filter | `300`: messages an hour from one network after which all go to quarantine |
 | `openforms_cron_disabled` | filter | whether WP-Cron must not be trusted with mail |
@@ -287,6 +333,9 @@ A listener that throws is logged and skipped, so that a message is not lost (`op
 | `openforms_dns_answer`, `openforms_dns_check` | filter | `null, $domain` and `true, $domain` |
 | `openforms_template` | filter | `$file, $name, $data` |
 | `openforms_country` | filter | `$rules, $code` |
+| `openforms_field_options` | filter | `$options, $field`: the choices a field takes from the site, each `value`, `label` and perhaps `description`, `icon`, `image` |
+| `openforms_free_mail_domains` | filter | `$domains` refused by an e-mail field that asks for a company address |
+| `openforms_user_meta_allowed` | filter | `$safe, $key`: whether `{user:meta.key}` may show that detail of the logged-in person |
 
 `$request` of the two filters above is the posted body, unslashed and untrusted; `$context` is `lang, js, source ('rest', 'post' or 'api'), instance, user_id`.
 

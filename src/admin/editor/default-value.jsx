@@ -5,6 +5,7 @@ import { choicesOf } from './rules';
 import { settingError } from './validate';
 import { NUMBERS } from './number';
 import { NumberInput } from './number-input';
+import { catalogue } from './tags';
 
 export function DefaultValue( { field, label, help, onChange } ) {
 	const choices = field.type === 'address' ? null : choicesOf( field, '' );
@@ -27,5 +28,16 @@ export function DefaultValue( { field, label, help, onChange } ) {
 		return <NumberInput field={ field } name="default" label={ label } help={ help } value={ value } onChange={ onChange } />;
 	}
 	const text = Array.isArray( value ) ? value.join( ', ' ) : typeof value === 'object' && value ? '' : value;
-	return <Text label={ label } help={ help } error={ settingError( field, 'default', text ) } value={ text } onChange={ onChange } />;
+	const automatic = catalogue( 'start' );
+	return (
+		<div className="of-tagtext">
+			<Text label={ label } help={ help } error={ /\{[a-z]+(:[^{}]+)?\}/.test( text || '' ) ? '' : settingError( field, 'default', text ) } value={ text } onChange={ onChange } />
+			{ field.type !== 'address' && (
+				<select className="of-input of-select" value="" aria-label={ __( 'Automatic value to insert', 'openforms' ) } onChange={ ( e ) => onChange( `${ field.type === 'date' ? '' : text || '' }${ e.target.value }` ) }>
+					<option value="">{ __( 'Insert an automatic value…', 'openforms' ) }</option>
+					{ automatic.map( ( g ) => <optgroup key={ g.group } label={ g.group }>{ g.items.map( ( i ) => <option key={ i.tag } value={ i.tag }>{ i.label }</option> ) }</optgroup> ) }
+				</select>
+			) }
+		</div>
+	);
 }

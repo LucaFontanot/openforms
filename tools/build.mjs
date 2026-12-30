@@ -32,6 +32,7 @@ function bundle( source, outdir, entries ) {
 const JOINED = [
 	[ 'src/public/form', '.js', 'assets/public/form.js' ],
 	[ 'src/public/css', '.css', 'assets/public/form.css' ],
+	[ 'src/public/design', '.css', 'assets/public/design.css' ],
 ];
 for ( const [ pieces, kind, target ] of JOINED.filter( ( [ pieces ] ) => existsSync( pieces ) ) ) {
 	const joinPieces = () => {
@@ -46,6 +47,22 @@ for ( const [ pieces, kind, target ] of JOINED.filter( ( [ pieces ] ) => existsS
 	if ( watch ) {
 		watchFiles( pieces, joinPieces );
 	}
+}
+
+// Styles that only some forms need: each piece is a file of its own (class-style-parts.php).
+const PARTS = 'src/public/parts';
+const copyParts = () => {
+	for ( const name of existsSync( PARTS ) ? readdirSync( PARTS ).filter( ( one ) => one.endsWith( '.css' ) ) : [] ) {
+		const target = join( 'assets/public', name.replace( /^\d+-/, '' ) );
+		const css = readFileSync( join( PARTS, name ), 'utf8' );
+		if ( ! existsSync( target ) || readFileSync( target, 'utf8' ) !== css ) {
+			writeFileSync( target, css );
+		}
+	}
+};
+copyParts();
+if ( watch && existsSync( PARTS ) ) {
+	watchFiles( PARTS, copyParts );
 }
 
 // What visitors download: plain scripts and styles, only made smaller.

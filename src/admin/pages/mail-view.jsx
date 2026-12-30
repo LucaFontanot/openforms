@@ -1,16 +1,15 @@
 // One stored message: as it was composed, and as plain text beside it.
 import { h, __, sprintf } from '../wp';
 import { useLoad } from '../hooks';
-import { Modal, Loaded } from '../ui';
-
-// The frame runs no script and loads nothing but what is written in the message.
-const framed = ( html ) => `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">` + String( html );
+import { Modal, Loaded, formatDate } from '../ui';
+import { framed } from '../editor/mail/preview';
 
 export function MailView( { mail, onClose } ) {
 	const state = useLoad( `/mail/${ mail.id }` );
 	return (
 		<Modal title={ mail.subject || __( '(no subject)', 'openforms' ) } size="large" onClose={ onClose }>
 			<p className="of-muted">{ mail.recipient ? sprintf( __( 'To %s', 'openforms' ), mail.recipient ) : mail.last_error }</p>
+			{ mail.status === 'sent' && <p className="of-muted">{ sprintf( __( 'Sent %s: your mail server took it over for delivery. Whether it reached the inbox, no site can know.', 'openforms' ), formatDate( mail.sent_at || mail.created_at, true ) ) }</p> }
 			<Loaded state={ state }>
 				{ ( full ) => (
 					<div className="of-mailview">
