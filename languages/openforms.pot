@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T21:22:48+00:00\n"
+"POT-Creation-Date: 2027-01-01T21:47:28+00:00\n"
 "Project-Id-Version: OpenForms 0.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/openforms\n"
 "X-Domain: openforms\n"
@@ -1687,7 +1687,7 @@ msgstr ""
 #: includes/drafts/class-personal.php:96
 #: includes/payments/class-export.php:76
 #: includes/services/email/class-kit.php:60
-#: src/admin/editor/build.jsx:254
+#: src/admin/editor/build.jsx:257
 #: src/admin/editor/insert.jsx:38
 #: src/admin/look/tokens.js:11
 #: src/admin/pages/entries.jsx:192
@@ -5468,7 +5468,7 @@ msgid "This file is no longer there, or the link has expired. Open the entry in 
 msgstr ""
 
 #: includes/compat/class-elementor-form.php:61
-#: src/admin/editor/build.jsx:252
+#: src/admin/editor/build.jsx:255
 #: src/admin/editor/messages.jsx:131
 #: src/admin/pages/entry-answers.jsx:37
 #: src/admin/pages/entry-columns.jsx:34
@@ -15512,7 +15512,7 @@ msgstr ""
 
 #: includes/fields/class-repeater.php:277
 #: includes/fields/class-signature.php:155
-#: src/admin/editor/build.jsx:142
+#: src/admin/editor/build.jsx:145
 #: src/admin/editor/commands.jsx:42
 #: src/admin/editor/dress.js:47
 #: src/admin/editor/index.jsx:167
@@ -21501,56 +21501,56 @@ msgstr ""
 msgid "Each entry gets the buttons “Approve” and “Refuse”."
 msgstr ""
 
-#: src/admin/editor/build.jsx:35
+#: src/admin/editor/build.jsx:38
 #: src/admin/editor/options.jsx:60
 #, js-format
 msgid "%1$s is now in position %2$d of %3$d"
 msgstr ""
 
-#: src/admin/editor/build.jsx:55
+#: src/admin/editor/build.jsx:58
 #, js-format
 msgid "%1$s added in position %2$d of %3$d"
 msgstr ""
 
-#: src/admin/editor/build.jsx:87
+#: src/admin/editor/build.jsx:90
 #, js-format
 msgid "%1$s is now in “%2$s”"
 msgstr ""
 
-#: src/admin/editor/build.jsx:87
+#: src/admin/editor/build.jsx:90
 #, js-format
 msgid "%1$s is no longer in “%2$s”"
 msgstr ""
 
-#: src/admin/editor/build.jsx:117
+#: src/admin/editor/build.jsx:120
 #, js-format
 msgid "%d field duplicated"
 msgid_plural "%d fields duplicated"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/editor/build.jsx:117
+#: src/admin/editor/build.jsx:120
 #, js-format
 msgid "%s duplicated"
 msgstr ""
 
-#: src/admin/editor/build.jsx:140
+#: src/admin/editor/build.jsx:143
 #, js-format
 msgid "%d field removed"
 msgid_plural "%d fields removed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/editor/build.jsx:140
+#: src/admin/editor/build.jsx:143
 #, js-format
 msgid "“%s” removed"
 msgstr ""
 
-#: src/admin/editor/build.jsx:253
+#: src/admin/editor/build.jsx:256
 msgid "Add fields"
 msgstr ""
 
-#: src/admin/editor/build.jsx:255
+#: src/admin/editor/build.jsx:258
 #: src/admin/editor/inspector.jsx:61
 #: src/admin/editor/inspector.jsx:74
 #: src/admin/editor/inspector.jsx:111
@@ -21558,31 +21558,31 @@ msgstr ""
 msgid "Field settings"
 msgstr ""
 
-#: src/admin/editor/build.jsx:261
+#: src/admin/editor/build.jsx:264
 #: src/admin/editor/display/sample.jsx:30
 #: src/admin/editor/preview.jsx:29
 #: src/admin/look/live.jsx:134
 msgid "Screen size"
 msgstr ""
 
-#: src/admin/editor/build.jsx:271
+#: src/admin/editor/build.jsx:274
 #, js-format
 msgid "Remove %d field?"
 msgid_plural "Remove %d fields?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/editor/build.jsx:271
+#: src/admin/editor/build.jsx:274
 #, js-format
 msgid "Remove “%s”?"
 msgstr ""
 
-#: src/admin/editor/build.jsx:271
+#: src/admin/editor/build.jsx:274
 #: src/admin/editor/options.jsx:100
 msgid "Remove anyway"
 msgstr ""
 
-#: src/admin/editor/build.jsx:272
+#: src/admin/editor/build.jsx:275
 msgid "Other parts of the form use its answer and will stop working:"
 msgstr ""
 
