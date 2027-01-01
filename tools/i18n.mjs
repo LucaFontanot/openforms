@@ -44,6 +44,13 @@ function output( path, content ) {
 	}
 }
 
+// What counts in a template or a .po file. A new date or year alone is not a change, nor are the
+// places where a long text is broken into lines: every version of gettext has its own.
+const matter = ( text ) => text
+	.replace( /^"POT-Creation-Date.*\n/m, '' )
+	.replace( /^# Copyright \(C\) \d{4} /m, '# Copyright (C) ' )
+	.replace( /"\n"/g, '' );
+
 /** Entries of a .po file: { key, id, plural, text: [], refs: [], notes, fuzzy }. */
 function entries( path ) {
 	return run( 'msgattrib', '--no-wrap', '--no-obsolete', path ).split( '\n\n' ).slice( 1 ).filter( Boolean ).map( ( block ) => {
@@ -108,9 +115,7 @@ async function template() {
 	// stderr: it is shown when the command fails, and stdout holds the template alone.
 	const pot = run( 'docker', 'compose', '-f', 'tests/env/docker-compose.yml', 'exec', '-T', 'cli', 'sh', '-c',
 		`rm -f /tmp/${ DOMAIN }.pot; php -d memory_limit=1G "$(command -v wp)" i18n make-pot ${ PLUGIN } /tmp/${ DOMAIN }.pot --domain=${ DOMAIN } --slug=${ DOMAIN } --exclude=node_modules,tests,research,dist,docs,assets,tools >&2 && cat /tmp/${ DOMAIN }.pot` );
-	// A new date alone is not a change.
-	const undated = ( text ) => text.replace( /^"POT-Creation-Date.*$/m, '' );
-	const same = existsSync( POT ) && undated( pot ) === undated( readFileSync( POT, 'utf8' ) );
+	const same = existsSync( POT ) && matter( pot ) === matter( readFileSync( POT, 'utf8' ) );
 	if ( ! same ) {
 		output( POT, pot );
 	}
@@ -133,8 +138,7 @@ function language( po, pot, inputs ) {
 	const base = path.slice( 0, -3 );
 	const merged = file( 'merged.po', run( 'msgmerge', '--quiet', '--no-fuzzy-matching', '--add-location=file', path, pot ) );
 	const clean = file( 'clean.po', run( 'msgattrib', '--no-obsolete', merged ) );
-	const undated = ( text ) => text.replace( /^"POT-Creation-Date.*$/m, '' );
-	if ( undated( readFileSync( clean, 'utf8' ) ) !== undated( readFileSync( path, 'utf8' ) ) ) {
+	if ( matter( readFileSync( clean, 'utf8' ) ) !== matter( readFileSync( path, 'utf8' ) ) ) {
 		output( path, readFileSync( clean ) );
 	}
 	const plurals = readFileSync( clean, 'utf8' ).match( /^"Plural-Forms: (.*)\\n"$/m )[ 1 ];
