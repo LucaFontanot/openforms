@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 class Entry_Search {
 
 	/** What a list or an export may be asked. */
-	const ARGS = array( 'form', 'status', 'search', 'from', 'to', 'field', 'value', 'only', 'page', 'per_page', 'order' );
+	const ARGS = array( 'form', 'status', 'search', 'from', 'to', 'field', 'value', 'only', 'waiting', 'payment', 'page', 'per_page', 'order' );
 
 	/**
 	 * A filter that is not understood is an error, never "everything": whoever deletes what a
@@ -61,6 +61,9 @@ class Entry_Search {
 		}
 		if ( $given( 'field' ) !== $given( 'value' ) ) {
 			return self::refuse( $given( 'field' ) ? 'value' : 'field' );
+		}
+		if ( $given( 'payment' ) && ! in_array( $args['payment'], array_merge( Payments\Store::STATES, array( 'arrived', 'open' ) ), true ) ) {
+			return self::refuse( 'payment' );
 		}
 		if ( $given( 'order' ) && ( ! is_string( $args['order'] ) || ! in_array( strtolower( $args['order'] ), array( 'asc', 'desc' ), true ) ) ) {
 			return self::refuse( 'order' );
@@ -114,6 +117,20 @@ class Entry_Search {
 				$where[]  = 'e.created_at ' . $edge[0] . ' %s';
 				$params[] = get_gmt_from_date( $args[ $key ] . $edge[1] );
 			}
+		}
+		if ( ! empty( $args['waiting'] ) ) {
+			$where[]  = "EXISTS (SELECT 1 FROM %i w WHERE w.entry_id = e.id AND w.kind = 'waiting')";
+			$params[] = Install::table( 'marks' );
+		}
+		if ( ! empty( $args['payment'] ) ) {
+			$groups   = array(
+				'arrived' => Payments\Store::DONE,
+				'open'    => array( 'waiting', 'failed', 'processing' ),
+			);
+			$states   = isset( $groups[ $args['payment'] ] ) ? $groups[ $args['payment'] ] : array( $args['payment'] );
+			$where[]  = 'EXISTS (SELECT 1 FROM %i y WHERE y.entry_id = e.id AND y.parent_id = 0 AND y.state IN (' . implode( ',', array_fill( 0, count( $states ), '%s' ) ) . '))';
+			$params[] = Payments\Store::table();
+			$params   = array_merge( $params, $states );
 		}
 		$values = Install::table( 'values' );
 		if ( isset( $args['field'], $args['value'] ) && '' !== $args['field'] && '' !== $args['value'] ) {

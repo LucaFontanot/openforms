@@ -199,6 +199,7 @@ class Abilities_Schema {
 						),
 						'Choices of select, radio, checkboxes and multiselect.'
 					),
+					'fields'         => self::items( array( 'type' => 'object' ), 'Only of a "repeater": the fields of one row, written as these. Their keys differ from every other key of the form.' ),
 				),
 			)
 		);
@@ -274,7 +275,7 @@ class Abilities_Schema {
 				'submit'         => self::text( 'Text of the send button.' ),
 				'next'           => self::text(),
 				'back'           => self::text(),
-				'progress'       => self::choice( array( 'none', 'bar', 'steps' ) ),
+				'progress'       => self::choice( array( 'none', 'bar', 'percent', 'steps', 'dots', 'tabs' ) ),
 				'label_position' => self::choice( array( 'top', 'side', 'inside', 'hidden' ) ),
 				'required_mark'  => self::flag(),
 				'limit'          => self::object(

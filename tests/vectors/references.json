@@ -342,6 +342,107 @@
 				"style": [],
 				"country_field": "zz_target",
 				"country": ""
+			},
+			{
+				"id": "f0000a0",
+				"key": "people",
+				"type": "repeater",
+				"label": "People",
+				"help": "",
+				"placeholder": "",
+				"default": "",
+				"required": false,
+				"width": "full",
+				"label_position": "",
+				"class": "",
+				"sensitive": false,
+				"errors": [],
+				"logic": [],
+				"options": [],
+				"prefill": "",
+				"icon": "",
+				"icon_position": "start",
+				"tooltip": "",
+				"help_position": "below",
+				"part_labels": [],
+				"part_placeholders": [],
+				"style": [],
+				"row_title": "Person {n}",
+				"add_text": "",
+				"start_rows": 1,
+				"min_rows": 0,
+				"max_rows": 10,
+				"rows_from": "zz_target",
+				"layout": "cards",
+				"fields": [
+					{
+						"id": "f0000a1",
+						"key": "person",
+						"type": "text",
+						"label": "Person",
+						"help": "",
+						"placeholder": "",
+						"default": "",
+						"required": false,
+						"width": "full",
+						"label_position": "",
+						"class": "",
+						"sensitive": false,
+						"errors": [],
+						"logic": [
+							{
+								"action": "show",
+								"when": {
+									"match": "all",
+									"rules": [
+										{
+											"field": "zz_target",
+											"part": "",
+											"op": "is",
+											"value": "zz_choice"
+										}
+									]
+								},
+								"value": ""
+							}
+						],
+						"options": [],
+						"prefill": "",
+						"icon": "",
+						"icon_position": "start",
+						"tooltip": "",
+						"help_position": "below",
+						"part_labels": [],
+						"part_placeholders": [],
+						"style": []
+					},
+					{
+						"id": "f0000a2",
+						"key": "fee",
+						"type": "calculation",
+						"label": "Fee",
+						"help": "",
+						"placeholder": "",
+						"default": "",
+						"required": false,
+						"width": "full",
+						"label_position": "",
+						"class": "",
+						"sensitive": false,
+						"errors": [],
+						"logic": [],
+						"options": [],
+						"prefill": "",
+						"icon": "",
+						"icon_position": "start",
+						"tooltip": "",
+						"help_position": "below",
+						"part_labels": [],
+						"part_placeholders": [],
+						"style": [],
+						"formula": "{zz_target} * 2"
+					}
+				]
 			}
 		],
 		"settings": {
@@ -356,6 +457,184 @@
 				"from": "",
 				"until": "",
 				"message": "Closed"
+			},
+			"limits": {
+				"hours": {
+					"enabled": true,
+					"days": {
+						"mon": [
+							{
+								"from": "09:00",
+								"to": "18:00"
+							}
+						],
+						"tue": [
+							{
+								"from": "09:00",
+								"to": "18:00"
+							}
+						],
+						"wed": [
+							{
+								"from": "09:00",
+								"to": "18:00"
+							}
+						],
+						"thu": [
+							{
+								"from": "09:00",
+								"to": "18:00"
+							}
+						],
+						"fri": [
+							{
+								"from": "09:00",
+								"to": "18:00"
+							}
+						],
+						"sat": [
+							{
+								"from": "09:00",
+								"to": "18:00"
+							}
+						],
+						"sun": [
+							{
+								"from": "09:00",
+								"to": "18:00"
+							}
+						]
+					},
+					"closed": [
+						"12-25"
+					]
+				},
+				"counts": {
+					"day": 0,
+					"week": 0,
+					"month": 0
+				},
+				"person": {
+					"by": "field",
+					"field": "zz_target",
+					"times": 1,
+					"every": "ever"
+				},
+				"age": {
+					"field": "zz_target",
+					"min": 18,
+					"max": 0
+				},
+				"access": {
+					"who": "all",
+					"roles": [
+						"editor"
+					]
+				},
+				"password": {
+					"enabled": false,
+					"hash": ""
+				},
+				"emails": {
+					"mode": "not",
+					"field": "zz_target",
+					"list": [
+						"example.com"
+					]
+				},
+				"countries": {
+					"mode": "none",
+					"list": [
+						"IT"
+					]
+				},
+				"places": [
+					{
+						"field": "zz_target",
+						"waiting": "auto",
+						"show": true,
+						"options": [
+							{
+								"value": "a",
+								"places": 3
+							}
+						]
+					}
+				],
+				"countdown": {
+					"opens": false,
+					"closes": false
+				},
+				"links": {
+					"early": {
+						"to": "none",
+						"url": "",
+						"form": 0
+					},
+					"late": {
+						"to": "none",
+						"url": "",
+						"form": 0
+					},
+					"full": {
+						"to": "none",
+						"url": "",
+						"form": 0
+					},
+					"hours": {
+						"to": "none",
+						"url": "",
+						"form": 0
+					},
+					"period": {
+						"to": "none",
+						"url": "",
+						"form": 0
+					},
+					"login": {
+						"to": "none",
+						"url": "",
+						"form": 0
+					},
+					"role": {
+						"to": "none",
+						"url": "",
+						"form": 0
+					},
+					"person": {
+						"to": "none",
+						"url": "",
+						"form": 0
+					},
+					"country": {
+						"to": "none",
+						"url": "",
+						"form": 0
+					}
+				},
+				"early_message": "<p>early</p>",
+				"late_message": "<p>late</p>",
+				"full_message": "<p>full</p>",
+				"hours_message": "<p>hours</p>",
+				"period_message": "<p>period</p>",
+				"login_message": "<p>login</p>",
+				"role_message": "<p>role</p>",
+				"person_message": "<p>person</p>",
+				"country_message": "<p>country</p>",
+				"password_message": "<p>password</p>",
+				"age_message": "<p>age</p>",
+				"email_message": "<p>email</p>",
+				"places_message": "<p>places</p>",
+				"waiting_message": "<p>waiting</p>",
+				"early_button": "Go",
+				"late_button": "Go",
+				"full_button": "Go",
+				"hours_button": "Go",
+				"period_button": "Go",
+				"login_button": "Go",
+				"role_button": "Go",
+				"person_button": "Go",
+				"country_button": "Go"
 			},
 			"copy": {
 				"mode": "always",
@@ -747,6 +1026,61 @@
 				"address": "",
 				"form_colors": false
 			},
+			"payment": {
+				"enabled": true,
+				"when": {
+					"match": "all",
+					"rules": [
+						{
+							"field": "zz_target",
+							"part": "",
+							"op": "is",
+							"value": "zz_choice"
+						}
+					]
+				},
+				"source": "choice",
+				"label": "Gift",
+				"amount": "49.00",
+				"currency": "EUR",
+				"choices": [
+					"10",
+					"25"
+				],
+				"other": true,
+				"min": "5",
+				"max": "500",
+				"providers": [
+					"stripe"
+				],
+				"codes": [
+					{
+						"id": "k000001",
+						"code": "SPRING10",
+						"kind": "percent",
+						"value": "10",
+						"limit": 5,
+						"minimum": "20",
+						"from": "2027-01-01",
+						"until": "2027-12-31"
+					}
+				],
+				"tax": true,
+				"tax_rate": "22",
+				"tax_label": "VAT",
+				"tax_included": true,
+				"repeat": "choice",
+				"every": 1,
+				"unit": "month",
+				"times": 0,
+				"hold": true,
+				"days": 3,
+				"bank_days": 14,
+				"remind": 24,
+				"email_field": "zz_target",
+				"unpaid": "keep",
+				"note_message": "<p>Thanks {field:zz_target}</p>"
+			},
 			"optin": {
 				"enabled": true,
 				"field": "zz_target",
@@ -756,6 +1090,118 @@
 				"message": "<p>Confirm</p>",
 				"button": "Yes",
 				"done_message": "<p>Done {field:zz_target}</p>"
+			},
+			"drafts": {
+				"browser": true,
+				"browser_days": 7,
+				"later": true,
+				"later_days": 30,
+				"later_mail": true,
+				"button": "Later",
+				"later_subject": "Your link",
+				"later_message": "<p>Your link</p>",
+				"unfinished": true,
+				"unfinished_days": 30,
+				"consent_field": "zz_target",
+				"email_field": "zz_target",
+				"note": "We keep what you write",
+				"remind": true,
+				"remind_hours": 24,
+				"remind_subject": "Still there",
+				"remind_message": "<p>Still there</p>"
+			},
+			"display": {
+				"mode": "one",
+				"one": {
+					"fill": "box",
+					"welcome": false,
+					"time": true,
+					"numbers": true,
+					"letters": true,
+					"onward": true,
+					"side": "none",
+					"picture": 0,
+					"color": "",
+					"shade": 40
+				},
+				"move": "slide",
+				"review": true,
+				"page": false,
+				"layer": {
+					"way": "popup",
+					"place": "center",
+					"size": "m",
+					"enter": "rise",
+					"veil": true,
+					"outside": true,
+					"picture": 0,
+					"side": "start",
+					"button": true,
+					"button_at": "corner-end",
+					"button_icon": ""
+				},
+				"opens": {
+					"click": false,
+					"click_what": ".open",
+					"after": true,
+					"seconds": 8,
+					"scroll": false,
+					"percent": 50,
+					"leave": false,
+					"idle": false,
+					"idle_for": 30,
+					"seen": false,
+					"seen_what": ".here",
+					"phone": "gentle"
+				},
+				"where": {
+					"pages": "some",
+					"only": [
+						{
+							"kind": "address",
+							"value": "/shop/*"
+						}
+					],
+					"not": [
+						{
+							"kind": "front",
+							"value": ""
+						}
+					]
+				},
+				"who": {
+					"devices": [
+						"desktop",
+						"tablet",
+						"phone"
+					],
+					"people": "all",
+					"from": [
+						{
+							"kind": "site",
+							"value": "example.com"
+						}
+					]
+				},
+				"stops": {
+					"sent": true,
+					"closed": 3,
+					"again": "days",
+					"days": 7,
+					"from": "",
+					"until": ""
+				},
+				"welcome_title": "Welcome",
+				"welcome_message": "<p>Welcome</p>",
+				"welcome_button": "Start",
+				"review_title": "Check",
+				"review_message": "<p>Check</p>",
+				"layer_title": "Write to us",
+				"layer_message": "<p>Write</p>",
+				"button_text": "Open"
+			},
+			"stats": {
+				"enabled": true
 			}
 		},
 		"notifications": [
@@ -1161,6 +1607,7 @@
 		}
 	},
 	"field_settings": [
+		"add_text",
 		"after_text",
 		"allowed_domains",
 		"alt",
@@ -1203,6 +1650,7 @@
 		"drop_text",
 		"errors",
 		"extensions",
+		"fields",
 		"format",
 		"formula",
 		"from_user",
@@ -1239,6 +1687,7 @@
 		"max_choices",
 		"max_days",
 		"max_files",
+		"max_rows",
 		"max_side",
 		"max_size",
 		"max_words",
@@ -1248,6 +1697,7 @@
 		"min_choices",
 		"min_days",
 		"min_files",
+		"min_rows",
 		"min_words",
 		"minlength",
 		"must_have",
@@ -1287,7 +1737,9 @@
 		"required",
 		"rounded",
 		"row_answer",
+		"row_title",
 		"rows",
+		"rows_from",
 		"searchable",
 		"select_all",
 		"sensitive",
@@ -1308,6 +1760,7 @@
 		"source_value",
 		"space_height",
 		"start_at",
+		"start_rows",
 		"step",
 		"step_by",
 		"stepper",

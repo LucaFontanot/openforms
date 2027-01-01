@@ -4,7 +4,7 @@ Tags: forms, contact form, multilingual, anti-spam, privacy
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,11 +16,16 @@ OpenForms makes the forms of your site and keeps the answers in your own databas
 
 = What it does =
 
-* 53 kinds of field. 41 take an answer: text, name, e-mail, telephone, address, choices, dates, ratings, tables of answers, ranking, sliders, consents, file upload, signature, products, quantities and calculations. The others are titles, texts, pictures, videos, maps, sections and pages.
+* 55 kinds of field. 43 take an answer: text, name, e-mail, telephone, address, choices, dates, ratings, tables of answers, ranking, sliders, consents, file upload, signature, products, quantities, calculations, payments and groups of fields that repeat, such as one for each participant. The others are titles, texts, pictures, videos, maps, sections and pages.
 * 88 ready forms to start from, such as contacts, quotes, bookings, orders, surveys, sign-ups and contracts.
 * File uploads that arrive in pieces, in a private folder, and signatures drawn or typed.
-* Totals and formulas, worked out in the browser and again on the server. No money is taken: this version has no payments.
-* Conditions on fields, choices, pages, e-mails and messages; opening dates and a limit of answers.
+* Totals and formulas, worked out in the browser and again on the server.
+* Payments with Stripe, PayPal, Mollie, Satispay, Nexi, SumUp, Square, Authorize.net, Razorpay, PagBank, PayFast, bank transfer or in person: fixed amounts, totals, donations, subscriptions, discount codes and refunds. People pay on the page of the provider.
+* Conditions on fields, choices, pages, e-mails and messages.
+* One question at a time, with a welcome and a last look at the answers, or all together. In the page, or as a pop-up, a corner box, a side panel, full screen or a bar, opened by a button, after some seconds, while scrolling or when somebody is about to leave.
+* Save and continue later: the answers stay in the browser of the visitor, or on your site behind a private link. If you want, you also see entries that were not finished.
+* Limits: opening hours, number of entries, once per person, password, age, roles, e-mail addresses, countries, and places for each choice with a waiting list.
+* Statistics without cookies: how many people see, start and send each form and where they stop, and a summary of the answers with charts.
 * Design: 31 ready looks, and colours, fonts, spacing and icons for the whole form or for one field. Google Fonts are kept on your site.
 * An e-mail designer with blocks and 12 themes, attachments, confirmation of the address, your own mail server, a queue with retries and a log.
 * After sending: give a file, make a PDF, add to the calendar, make an account, write a post, ask for your approval, show the entries on a page.
@@ -52,9 +57,11 @@ OpenForms makes the forms of your site and keeps the answers in your own databas
 
 The answers with the files sent, date, language, page address, user account if logged in, a keyed hash of the e-mail address, the spam score with its reasons and the e-mails prepared for the message. The IP address only if you switch it on. For the anti-bot and the limits of uploads, short-lived keyed hashes of network, e-mail address and long texts. A form connected to Google Analytics or Meta also keeps the numbers in the cookies those services have already set, and for Meta the name of the browser.
 
+For the statistics, numbers for each day that say nothing about a single person. Answers that were not sent are kept on your site only if you switch on "Save and continue later" or the unfinished entries, and for the days you choose. A payment keeps its amount, state and reference, never a card number. A form with a limit for each person keeps a hash that tells whether somebody sent it already.
+
 = Are cookies set? =
 
-OpenForms sets none, except the usual login cookie of WordPress when a form makes an account and you chose to log the person in. A captcha, a video or a map can set cookies of its own once it is loaded.
+OpenForms sets none, except the usual login cookie of WordPress when a form makes an account and you chose to log the person in. The browser of the visitor remembers some things in its own storage: that a pop-up was closed, answers not sent yet if you switch that on, a random number for the limit by browser. A captcha, a video or a map can set cookies of its own once it is loaded.
 
 = Where are uploaded files? =
 
@@ -201,6 +208,22 @@ Each receives the name and e-mail address of the visitor and the message.
 * Google Analytics 4: an event with the title and number of the form, the page, the values you add and the visitor and session numbers in the cookies Google Analytics has already set on your site. [Terms](https://marketingplatform.google.com/about/analytics/terms/us/), [privacy](https://policies.google.com/privacy).
 * Meta Conversions API: an event with the page, e-mail address, phone and name as SHA-256 hashes, the browser, and the numbers in the cookies Meta has already set on your site. [Terms](https://www.facebook.com/legal/technology_terms), [privacy](https://www.facebook.com/privacy/policy/).
 
+= Payments =
+
+Only for a form that asks for a payment, with a provider you connected. When a person starts to pay, your server sends the provider what is named here and the addresses of your site to come back to and to send notices to. The person then pays on the page of the provider, which sees their IP address and what they enter there: nothing of a card passes through your site. Afterwards your server asks the provider how the payment stands, and sends refunds and the end of a subscription when you order them. Testing the keys asks the provider about your account. Bank transfer and payment on the spot contact nobody.
+
+* Authorize.net (Visa): amount, title, reference and e-mail address of the person. The page opens with a token that the browser of the person brings there. [Terms](https://www.authorize.net/about-us/terms.html), [privacy](https://www.visa.com/en-us/legal/privacy-policy).
+* Mollie: amount, title, reference and language; for a subscription also the e-mail address. [Terms](https://www.mollie.com/legal/user-agreement), [privacy](https://www.mollie.com/legal/privacy).
+* Nexi XPay: amount, title, reference, language and e-mail address of the person. [Terms](https://www.nexi.it/it/trasparenza), [privacy](https://www.nexi.it/it/privacy).
+* PagBank (PagSeguro): amount, title and reference. [Terms](https://pagbank.com.br/sobre/regras-de-uso), [privacy](https://sobreuol.noticias.uol.com.br/normas-de-seguranca-e-privacidade/pagbank/).
+* PayPal: amount, title, reference and language. For subscriptions a product and a plan with title and amount are added to your account. [Terms](https://www.paypal.com/legalhub/useragreement-full), [privacy](https://www.paypal.com/legalhub/privacy-full).
+* PayFast: amount, title, reference, e-mail address of the person, your merchant ID and merchant key. The browser of the person brings them there in a signed form, as PayFast asks. Its notices are sent back to it by your server, to have them confirmed. Its terms are on [its site](https://payfast.io/), [privacy](https://payfast.io/privacy-policy/).
+* Razorpay: amount, title, reference and e-mail address of the person; for a subscription no address. [Terms](https://razorpay.com/terms/), [privacy](https://razorpay.com/privacy-policy/).
+* Satispay: amount and reference. When you enter an activation code, your server sends it with the public key it made. [Terms](https://www.satispay.com/en-it/legal-hub/terms-and-conditions/business/), [privacy](https://www.satispay.com/en-it/legal-hub/privacy-policy/).
+* Square: amount, title, reference and e-mail address of the person. For subscriptions a plan with title and amount is added to your catalogue. [Terms](https://squareup.com/us/en/legal/general/ua), [privacy](https://squareup.com/us/en/legal/general/privacy).
+* Stripe: amount, title, reference, language and e-mail address of the person. [Terms](https://stripe.com/legal/ssa), [privacy](https://stripe.com/privacy).
+* SumUp: amount, title and reference. [Terms](https://www.sumup.com/en-gb/terms/), [privacy](https://www.sumup.com/en-gb/privacy/).
+
 == Source code ==
 
 The minified scripts and styles are built with esbuild. Their readable sources are in the plugin: `src/`, and the `.js` and `.css` files beside the `.min` ones in `assets/public/`. To build: `npm ci` and `npm run build`. The PDF library is mPDF, unchanged except for its namespace and the parts left out: `tools/pdf-lib.mjs` says how, and its source is at https://github.com/mpdf/mpdf.
@@ -220,6 +243,15 @@ Names and marks of services and social networks belong to their owners. They onl
 
 == Changelog ==
 
+= 0.3.0 =
+* Payments with Stripe, PayPal, Mollie, Satispay, Nexi, SumUp, Square, Authorize.net, Razorpay, PagBank, PayFast, bank transfer or in person: fixed amounts, totals, donations, subscriptions, discount codes, taxes and refunds. A page lists what was paid.
+* New tab Display: one question at a time, pop-up, corner box, side panel, full screen or bar, with rules for when, where and to whom it opens. A page that shows only the form.
+* Save and continue later, answers kept in the browser, unfinished entries and one reminder.
+* Limits: opening hours, entries for each day or person, password, age, roles, e-mail addresses, countries, places for each choice with a waiting list.
+* Statistics without cookies, and a summary of the answers with charts.
+* Groups of fields that repeat, also in totals, e-mails, PDFs and exports.
+* For developers: new hooks and routes, listed in the API document. "payment" and "repeater" are now field types of OpenForms: a type of another plugin with one of these names must be renamed.
+
 = 0.2.0 =
 * New fields: file upload, signature, rating, scale, table of answers, ranking, slider, switch, colour, product, quantity, calculation, progressive number, and titles, texts, pictures, videos, maps, notices, buttons, lines and spaces.
 * New editor: the form is edited as visitors see it, with the settings of each field beside it.
@@ -236,6 +268,9 @@ Names and marks of services and social networks belong to their owners. They onl
 * First version: form editor, form blocks, entries, e-mail, copy for the sender, local anti-bot with quarantine and privacy tools.
 
 == Upgrade Notice ==
+
+= 0.3.0 =
+The tables of the database are updated by themselves. Make a backup first. If the site keeps its pages in a cache, empty it after the update. Payments are new: try them in the test mode of your provider before you ask for money.
 
 = 0.2.0 =
 The tables of the database are updated by themselves. Make a backup first. If the site keeps its pages in a cache, empty it after the update. If another plugin adds field types, check them.

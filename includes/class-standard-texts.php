@@ -28,12 +28,11 @@ class Standard_Texts {
 	 */
 	public static function paths( array $doc ): array {
 		$out = array();
-		foreach ( $doc['fields'] as $field ) {
+		foreach ( Repeater\Rows::placed( $doc['fields'] ) as $prefix => $field ) {
 			$type = Fields::get( $field['type'] );
 			if ( ! $type || ! $type->is_input() || $type->silent( $field ) ) {
 				continue;
 			}
-			$prefix = 'field.' . $field['key'] . '.';
 			foreach ( array_keys( $type->boxes() ) as $box ) {
 				if ( empty( $field['part_labels'][ $box ] ) ) {
 					$out[ $prefix . 'part_labels.' . $box ] = '';
@@ -59,7 +58,7 @@ class Standard_Texts {
 		$from  = self::words( $doc, $doc['language'] );
 		$to    = self::words( $doc, $locale );
 		$names = array();
-		foreach ( $doc['fields'] as $field ) {
+		foreach ( Repeater\Rows::flat( $doc['fields'] ) as $field ) {
 			$type = Fields::get( $field['type'] );
 			if ( $type ) {
 				$names[ $field['key'] ] = array( '' !== $field['label'] ? wp_strip_all_tags( $field['label'] ) : $type->name(), $type->error_codes() );
@@ -67,7 +66,8 @@ class Standard_Texts {
 		}
 		$out = array();
 		foreach ( array_intersect_key( $from, self::paths( $doc ) ) as $path => $source ) {
-			list( , $key, $kind, $code ) = explode( '.', $path, 4 );
+			// Of a field in the rows of a group the path names the group first.
+			list( , $key, $kind, $code ) = explode( '.', preg_replace( '/^field\.[a-z0-9_]+\.fields\./', 'field.', $path ), 4 );
 			if ( 'part_labels' === $kind ) {
 				$what = __( 'Name of a box', 'openforms' );
 			} else {
@@ -90,12 +90,11 @@ class Standard_Texts {
 			$locale,
 			static function () use ( $doc, $locale ) {
 				$out = array();
-				foreach ( $doc['fields'] as $field ) {
+				foreach ( Repeater\Rows::placed( $doc['fields'] ) as $prefix => $field ) {
 					$type = Fields::get( $field['type'] );
 					if ( ! $type || ! $type->is_input() || $type->silent( $field ) ) {
 						continue;
 					}
-					$prefix = 'field.' . $field['key'] . '.';
 					foreach ( self::boxes( $type, $field, $locale ) as $box => $name ) {
 						$out[ $prefix . 'part_labels.' . $box ] = $name;
 					}

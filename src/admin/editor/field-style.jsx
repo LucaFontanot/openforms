@@ -11,6 +11,7 @@ import { Settings } from './field-content';
 import { traits } from './field-traits';
 import { WIDTH_NAMES } from './card';
 import { fieldLabel } from './model';
+import { flat, mapFields, editField } from './inside';
 
 // The style that was copied, for as long as the panel is open.
 let copied = null;
@@ -23,15 +24,15 @@ export function Style( { doc, change, field, set } ) {
 	const count = Object.keys( style ).length;
 	const under = layered( boot().design, doc.design );
 	const layout = t.settings.filter( ( s ) => s.group === 'look' && ! ( t.named && s.key === 'sub_labels' ) && applies( s, field, t.all ) );
-	const others = doc.fields.filter( ( f ) => f.id !== field.id && traits( f ).looks.length );
+	const others = flat( doc.fields ).filter( ( f ) => f.id !== field.id && traits( f ).looks.length );
 	const give = ( targets ) => {
-		change( { ...doc, fields: doc.fields.map( ( f ) => ( targets.includes( f ) ? { ...f, style: { ...style } } : f ) ) } );
+		change( { ...doc, fields: mapFields( doc.fields, ( f ) => ( targets.some( ( x ) => x.id === f.id ) ? { ...f, style: { ...style } } : f ) ) } );
 		toast( sprintf( __( 'Style given to %d fields', 'openforms' ), targets.length ) );
 	};
 	const same = others.filter( ( f ) => f.type === field.type );
 	// Choices of this field become those of the form, which every field follows.
 	const toForm = () => {
-		change( { ...doc, design: { ...map( doc.design ), ...style }, fields: doc.fields.map( ( f ) => ( f.id === field.id ? { ...f, style: {} } : f ) ) } );
+		change( { ...doc, design: { ...map( doc.design ), ...style }, fields: editField( doc.fields, field.id, ( f ) => ( { ...f, style: {} } ) ) } );
 		toast( __( 'This is now the style of the whole form', 'openforms' ) );
 	};
 	return (

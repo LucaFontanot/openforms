@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 class Media_Check {
 
 	/** Settings that hold the number of a file, in every part of a form. */
-	const KEYS = array( 'image', 'logo', 'background_image' );
+	const KEYS = array( 'image', 'logo', 'background_image', 'picture' );
 
 	/** Parts of a document that can hold files. */
 	const PARTS = array( 'fields', 'settings', 'notifications', 'confirmations', 'design' );
@@ -84,7 +84,11 @@ class Media_Check {
 				$left[] = sprintf( __( 'pictures of the e-mail "%s"', 'openforms' ), $name );
 			}
 		}
-		if ( self::ids( array( 'settings' => $doc['settings'] ) ) ) {
+		$show = isset( $doc['settings']['display'] ) ? $doc['settings']['display'] : array();
+		if ( self::ids( array( 'settings' => array( 'display' => $show ) ) ) ) {
+			$left[] = __( 'pictures of the way the form shows', 'openforms' );
+		}
+		if ( self::ids( array( 'settings' => array_diff_key( $doc['settings'], array( 'display' => 1 ) ) ) ) ) {
 			$left[] = __( 'logo of the e-mails', 'openforms' );
 		}
 		foreach ( $doc['fields'] as $field ) {

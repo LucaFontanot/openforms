@@ -80,7 +80,7 @@ class Copy {
 				$done = (bool) Mailer::queue(
 					array_merge(
 						self::message( $entry, $doc ),
-						array( 'status' => 'quarantine' === $entry['status'] ? 'held' : 'queued' )
+						array( 'status' => 'quarantine' === $entry['status'] || Restrictions::waiting( $entry['id'] ) ? 'held' : 'queued' )
 					)
 				);
 				// A copy kept for later is a copy on its way.

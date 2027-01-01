@@ -16,10 +16,15 @@ defined( 'ABSPATH' ) || exit;
  */
 trait Renderer_Frame {
 
+	/** Whether the page shows what comes after sending this copy. */
+	private static function was_sent( array $form ) {
+		return $form['result'] && 'ok' === $form['result']['status'] && isset( $form['result']['confirmation']['html'] );
+	}
+
 	/** What takes the place of the form: the confirmation, or why it is closed. Null when the form shows. */
 	private static function replacement( array $form ) {
 		$result = $form['result'];
-		if ( $result && 'ok' === $result['status'] && isset( $result['confirmation']['html'] ) ) {
+		if ( self::was_sent( $form ) ) {
 			$copy = empty( $result['copy'] ) ? '' : '<p><button type="button" class="opf-send-copy wp-element-button wp-block-button__link" data-opf-copy="' . esc_attr( $result['copy'] ) . '" hidden>' . esc_html__( 'Send me a copy', 'openforms' ) . '</button></p>';
 			return Templates::render(
 				'messages',
@@ -35,23 +40,7 @@ trait Renderer_Frame {
 				)
 			) . self::json( $form, true );
 		}
-		if ( $form['preview'] ) {
-			return null;
-		}
-		$open = Forms::availability( $form['id'], $form['doc'] );
-		if ( $open['open'] ) {
-			return null;
-		}
-		$own = isset( $form['doc']['settings']['limit']['message'] ) ? (string) $form['doc']['settings']['limit']['message'] : '';
-		if ( '' === $own ) {
-			$reasons = array(
-				'early' => __( 'This form is not open yet.', 'openforms' ),
-				'late'  => __( 'The time to send this form has passed.', 'openforms' ),
-				'full'  => __( 'All places are taken.', 'openforms' ),
-			);
-			$own     = isset( $reasons[ $open['reason'] ] ) ? $reasons[ $open['reason'] ] : __( 'This form is closed.', 'openforms' );
-		}
-		return '<div class="opf-notice">' . wp_kses_post( wpautop( $own ) ) . '</div>';
+		return $form['preview'] ? null : Restrictions::replace( $form );
 	}
 
 	private static function piece( array $form, $inner ) {
@@ -85,7 +74,7 @@ trait Renderer_Frame {
 			'opf_source'   => is_singular() ? (int) get_queried_object_id() : 0,
 			'opf_instance' => $form['instance'],
 			'opf_code'     => self::code(),
-		);
+		) + Restrictions::inputs( $form );
 		$html   = '';
 		foreach ( $values as $name => $value ) {
 			$html .= '<input type="hidden" name="' . $name . '" value="' . esc_attr( $value ) . '" form="' . $dom . '">';
@@ -112,10 +101,11 @@ trait Renderer_Frame {
 		if ( $result && in_array( $result['status'], array( 'invalid', 'error' ), true ) ) {
 			$title = isset( $result['message'] ) ? $result['message'] : __( 'Please check the fields marked below.', 'openforms' );
 			foreach ( isset( $result['errors'] ) ? $result['errors'] : array() as $key => $error ) {
-				if ( ! isset( $form['fields'][ $key ] ) ) {
+				$found = self::wrong_field( $form, $key );
+				if ( ! $found ) {
 					continue;
 				}
-				$field = $form['fields'][ $key ];
+				list( $field, $end ) = $found;
 				// Composed fields have one id for each part.
 				$first = array(
 					'name'      => 'first',
@@ -128,7 +118,7 @@ trait Renderer_Frame {
 				// Consent labels carry link syntax, which means nothing in a list.
 				$label    = preg_replace( '/\[([^\[\]]+)\]\([^()\s]+\)/', '$1', '' !== $field['label'] ? $field['label'] : $key );
 				$errors[] = array(
-					'href' => esc_attr( $form['dom'] . '-' . $key . $part ),
+					'href' => esc_attr( $form['dom'] . '-' . $end . $part ),
 					// A label that ends a sentence takes no second mark, a question takes no colon.
 					'text' => self::text( ! empty( $error['line'] ) ? $error['message'] : ( preg_match( '/\?\s*$/', $label ) ? trim( $label ) . ' ' . $error['message'] : preg_replace( '/[\s.:]+$/', '', $label ) . ': ' . $error['message'] ) ),
 				);
@@ -143,10 +133,11 @@ trait Renderer_Frame {
 				);
 			}
 		}
+		$above = Restrictions::above( $form );
 		if ( $only_posted && '' === $title ) {
-			return '';
+			return $above;
 		}
-		return Templates::render(
+		return $above . Templates::render(
 			'messages',
 			array(
 				'id'           => esc_attr( $form['dom'] ),
@@ -154,7 +145,7 @@ trait Renderer_Frame {
 				'title'        => self::text( $title ),
 				'errors'       => $errors,
 				'confirmation' => '',
-				'note'         => $form['preview'] ? '<p class="opf-preview-note">' . esc_html__( 'This is a preview. Nothing you send is saved.', 'openforms' ) . '</p>' : '',
+				'note'         => $form['preview'] ? '<p class="opf-preview-note">' . esc_html__( 'This is a preview. Nothing you send is saved.', 'openforms' ) . '</p>' : Drafts::note( $form ),
 			)
 		);
 	}
@@ -198,7 +189,7 @@ trait Renderer_Frame {
 				'icon_first' => isset( $form['design']['button_icon_position'] ) && 'start' === $form['design']['button_icon_position'],
 				'pages'      => count( $form['pages'] ) > 1,
 			)
-		);
+		) . Drafts::after_buttons( $form );
 	}
 
 	private static function json( array $form, $done = false ) {

@@ -72,6 +72,8 @@ class Rest_Entries {
 			'updated_at' => $entry['updated_at'],
 			'fields'     => $doc ? Merge_Tags::rows( $doc, $entry, array( 'mask' => false, 'link_ttl' => HOUR_IN_SECONDS ) ) : array(),
 			'reasons'    => $entry['spam_reasons'],
+			'waiting'    => Restrictions::waiting( $entry['id'] ),
+			'payment'    => Payments\Tags::short( $entry['id'] ),
 		);
 		if ( $full ) {
 			$item['fields'] = $doc ? self::offered( $doc, $entry, $item['fields'] ) : array();
@@ -89,6 +91,7 @@ class Rest_Entries {
 			}
 			$item['notes'] = $notes;
 			$item['after'] = After\Rest_After::about( $entry );
+			$item['place'] = Restrictions\Waiting::about( $entry );
 			$item['mail']  = Mailer::log( array( 'entry' => $entry['id'], 'per_page' => 100 ) )['items'];
 		}
 		return $item;
@@ -101,24 +104,24 @@ class Rest_Entries {
 			static function () use ( $doc, $entry, $rows ) {
 				$fields = array_column( Schema::localize( $doc, $entry['lang'] )['fields'], null, 'key' );
 				foreach ( $rows as $i => $row ) {
-					$field = $fields[ $row['key'] ];
-					$type  = Fields::get( $field['type'] );
-					if ( $type instanceof Fields\Choice ) {
-						$rows[ $i ]['options'] = array();
-						foreach ( Fields\Choice::choices( $field ) as $option ) {
-							$rows[ $i ]['options'][] = array(
-								'value' => (string) $option['value'],
-								'label' => isset( $option['label'] ) && '' !== $option['label'] ? (string) $option['label'] : (string) $option['value'],
-							);
-						}
-					} elseif ( $type instanceof Fields\Date && ! empty( $field['with_time'] ) ) {
-						$rows[ $i ]['times'] = array();
-						foreach ( $type->times( $field ) as $time ) {
-							$rows[ $i ]['times'][] = array(
-								'value' => $time,
-								'label' => Fields\Time::show( $time ),
-							);
-						}
+					$field      = $fields[ $row['key'] ];
+					$rows[ $i ] = self::choices( $row, $field );
+					if ( 'repeater' !== $field['type'] ) {
+						continue;
+					}
+					// What can be written in each row.
+					$rows[ $i ]['inner']     = array();
+					$rows[ $i ]['row_title'] = Repeater\View::title_pattern( $field );
+					foreach ( Repeater\View::inputs( $field ) as $inner ) {
+						$rows[ $i ]['inner'][] = self::choices(
+							array(
+								'key'       => $inner['key'],
+								'label'     => Repeater\View::label( $inner ),
+								'type'      => $inner['type'],
+								'sensitive' => ! empty( $inner['sensitive'] ),
+							),
+							$inner
+						);
 					}
 				}
 				return $rows;
@@ -126,9 +129,32 @@ class Rest_Entries {
 		);
 	}
 
+	/** An answer with the choices its field offers. */
+	private static function choices( array $row, array $field ) {
+		$type = Fields::get( $field['type'] );
+		if ( $type instanceof Fields\Choice ) {
+			$row['options'] = array();
+			foreach ( Fields\Choice::choices( $field ) as $option ) {
+				$row['options'][] = array(
+					'value' => (string) $option['value'],
+					'label' => isset( $option['label'] ) && '' !== $option['label'] ? (string) $option['label'] : (string) $option['value'],
+				);
+			}
+		} elseif ( $type instanceof Fields\Date && ! empty( $field['with_time'] ) ) {
+			$row['times'] = array();
+			foreach ( $type->times( $field ) as $time ) {
+				$row['times'][] = array(
+					'value' => $time,
+					'label' => Fields\Time::show( $time ),
+				);
+			}
+		}
+		return $row;
+	}
+
 	/** GET entries. */
 	public static function index( \WP_REST_Request $request ) {
-		$args = array_intersect_key( $request->get_query_params(), array_flip( array( 'form', 'status', 'search', 'from', 'to', 'field', 'value', 'page', 'per_page', 'order' ) ) );
+		$args = array_intersect_key( $request->get_query_params(), array_flip( array( 'form', 'status', 'search', 'from', 'to', 'field', 'value', 'waiting', 'payment', 'page', 'per_page', 'order' ) ) );
 		$list = Entries::query( $args );
 		if ( is_wp_error( $list ) ) {
 			return $list;
@@ -252,7 +278,7 @@ class Rest_Entries {
 		$out['explain']   = Mail_Check::explain( $out['last_error'] );
 		// Sensitive values are already dots in the stored mail. A private link would show them, or confirm for the person, so it is cut.
 		foreach ( array( 'body_html', 'body_text' ) as $key ) {
-			$out[ $key ] = (string) preg_replace( '/(opf_(?:receipt|confirm|file|download|pdf|ics)=)[A-Za-z0-9._\-]+/', '$1••••', (string) $out[ $key ] );
+			$out[ $key ] = (string) preg_replace( '/(opf_(?:receipt|confirm|file|download|pdf|ics|pay)=|opf-draft=)[A-Za-z0-9._\-]+/', '$1••••', (string) $out[ $key ] );
 		}
 		return $out;
 	}

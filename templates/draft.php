@@ -1,0 +1,72 @@
+<?php
+/**
+ * The page after "Save and continue later" in a browser without JavaScript.
+ *
+ * $data, not escaped: form, title, site, text, said, link, token, until, back (address of the form),
+ * mail (bool), never (names of fields that are not kept), code (locale), lang, rtl.
+ *
+ * @package OpenForms
+ * @version 1.0.0
+ */
+
+defined( 'ABSPATH' ) || exit;
+?><!DOCTYPE html>
+<html lang="<?php echo esc_attr( $data['lang'] ); ?>" dir="<?php echo $data['rtl'] ? 'rtl' : 'ltr'; ?>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title><?php echo esc_html( $data['title'] . ' - ' . $data['site'] ); ?></title>
+<style>
+	body { margin: 0; padding: 1.5rem; font-family: system-ui, sans-serif; line-height: 1.5; }
+	main { max-width: 40rem; margin-inline: auto; overflow-wrap: anywhere; }
+	label { display: block; }
+	input { box-sizing: border-box; inline-size: 100%; }
+	input, button { min-block-size: 2.75rem; padding-inline: .75rem; font: inherit; }
+	button { margin-block-start: .5rem; }
+</style>
+</head>
+<body>
+<main>
+	<p><?php echo esc_html( $data['site'] ); ?></p>
+	<h1><?php echo esc_html( $data['title'] ); ?></h1>
+	<?php if ( '' !== $data['said'] ) : ?>
+		<p role="status"><strong><?php echo esc_html( $data['said'] ); ?></strong></p>
+	<?php endif; ?>
+	<?php if ( '' !== $data['text'] ) : ?>
+		<p><?php echo esc_html( $data['text'] ); ?></p>
+		<p><?php esc_html_e( 'Go back with your browser: what you wrote is still there.', 'openforms' ); ?></p>
+	<?php endif; ?>
+	<?php if ( '' !== $data['link'] ) : ?>
+		<p><?php
+			/* translators: %s: date. */
+			echo esc_html( sprintf( __( 'Use this link to continue on any device, until %s. Whoever has it can read your answers.', 'openforms' ), $data['until'] ) );
+		?></p>
+		<p><label><?php esc_html_e( 'Your link', 'openforms' ); ?> <input type="text" readonly value="<?php echo esc_attr( $data['link'] ); ?>"></label></p>
+		<p><?php esc_html_e( 'In a browser without JavaScript, open the page of the form and paste the link under it.', 'openforms' ); ?></p>
+		<?php if ( $data['never'] ) : ?>
+			<p><?php
+				/* translators: %s: names of fields. */
+				echo esc_html( sprintf( __( 'These are never kept, please fill them in again: %s.', 'openforms' ), implode( ', ', $data['never'] ) ) );
+			?></p>
+		<?php endif; ?>
+		<?php if ( $data['mail'] ) : ?>
+			<form method="post" action="<?php echo esc_url( $data['back'] ); ?>">
+				<input type="hidden" name="opf_form" value="<?php echo (int) $data['form']; ?>">
+				<input type="hidden" name="opf_lang" value="<?php echo esc_attr( $data['code'] ); ?>">
+				<input type="hidden" name="opf_draft_token" value="<?php echo esc_attr( $data['token'] ); ?>">
+				<label><?php esc_html_e( 'Or send it to this e-mail address', 'openforms' ); ?> <input type="email" name="opf_draft_email" autocomplete="email" required></label>
+				<button type="submit" name="opf_draft" value="mail"><?php esc_html_e( 'Send', 'openforms' ); ?></button>
+			</form>
+		<?php endif; ?>
+		<form method="post" action="<?php echo esc_url( $data['back'] ); ?>">
+			<input type="hidden" name="opf_form" value="<?php echo (int) $data['form']; ?>">
+			<input type="hidden" name="opf_lang" value="<?php echo esc_attr( $data['code'] ); ?>">
+			<input type="hidden" name="opf_draft_token" value="<?php echo esc_attr( $data['token'] ); ?>">
+			<button type="submit" name="opf_draft" value="open"><?php esc_html_e( 'Continue now', 'openforms' ); ?></button>
+		</form>
+	<?php endif; ?>
+</main>
+</body>
+</html>

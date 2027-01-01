@@ -11,6 +11,8 @@ import { Group } from './conditions';
 import { Draft, Grip, useSort } from './option-rows';
 import { fromList, relabel, unique, value as valueOf } from './options-edit';
 import { readyLists } from './ready-lists';
+import { flat, editField, scope, groupOf } from './inside';
+import { OptionPlaces, placeOf, withoutGone } from './limits/places';
 
 // Only what is there is kept.
 const clean = ( option ) => Object.fromEntries( Object.entries( option ).filter( ( [ k, v ] ) => ! ( [ 'icon', 'image', 'description', 'amount' ].includes( k ) && ! v ) ) );
@@ -35,9 +37,9 @@ export function Options( { doc, change, field, published } ) {
 	const list = useRef();
 	const latest = useRef( doc );
 	latest.current = doc;
-	const inDoc = ( d, next ) => ( { ...d, fields: d.fields.map( ( f ) => ( f.id === field.id ? { ...f, options: next } : f ) ) } );
+	const inDoc = ( d, next ) => withoutGone( { ...d, fields: editField( d.fields, field.id, ( f ) => ( { ...f, options: next } ) ) }, field.key, next );
 	const set = ( next, tag ) => change( inDoc( latest.current, next ), tag );
-	const mine = ( d ) => d.fields.find( ( f ) => f.id === field.id ).options;
+	const mine = ( d ) => flat( d.fields ).find( ( f ) => f.id === field.id ).options;
 	const apply = ( edit ) => change( ( d ) => edit( d, mine( d ) ) );
 	const focus = ( i ) => window.requestAnimationFrame( () => {
 		const inputs = list.current.querySelectorAll( '.of-option__label' );
@@ -145,13 +147,14 @@ export function Options( { doc, change, field, published } ) {
 							<Grip index={ i } total={ options.length } sort={ sort } onMove={ move } name={ sprintf( __( 'Move choice %d', 'openforms' ), i + 1 ) } />
 							<Draft className="of-option__label" saved={ o.label } aria-label={ sprintf( __( 'Choice %d', 'openforms' ), i + 1 ) } onCommit={ ( label ) => rename( i, label ) } onEnter={ () => add( i + 1 ) } />
 							<IconPicker small value={ o.icon || '' } label={ sprintf( __( 'Icon of choice %d', 'openforms' ), i + 1 ) } onChange={ ( icon ) => patch( i, { icon } ) } />
-							<button type="button" className={ cx( 'of-icobtn of-option__open', ( o.when || o.description || o.amount || o.image ) && 'has-more' ) } aria-expanded={ opened === i } aria-label={ sprintf( __( 'Details of choice %d', 'openforms' ), i + 1 ) } title={ o.when ? __( 'Details. Offered only in some cases.', 'openforms' ) : __( 'Details', 'openforms' ) } onClick={ () => setOpened( opened === i ? null : i ) }><Icon name={ o.when ? 'logic' : 'chevron' } size={ 14 } /></button>
+							<button type="button" className={ cx( 'of-icobtn of-option__open', ( o.when || o.description || o.amount || o.image || placeOf( doc, field.key, o.value ) !== '' ) && 'has-more' ) } aria-expanded={ opened === i } aria-label={ sprintf( __( 'Details of choice %d', 'openforms' ), i + 1 ) } title={ o.when ? __( 'Details. Offered only in some cases.', 'openforms' ) : __( 'Details', 'openforms' ) } onClick={ () => setOpened( opened === i ? null : i ) }><Icon name={ o.when ? 'logic' : 'chevron' } size={ 14 } /></button>
 							<button type="button" className="of-icobtn" disabled={ options.length < 2 } onClick={ () => replace( options.filter( ( x, n ) => n !== i ), () => setOpened( null ) ) } aria-label={ sprintf( __( 'Remove choice %d', 'openforms' ), i + 1 ) } title={ __( 'Remove', 'openforms' ) }><Icon name="close" size={ 14 } /></button>
 						</div>
 						{ opened === i && <div className="of-option__more" role="group" aria-label={ sprintf( __( 'Details of “%s”', 'openforms' ), o.label ) }>
 							<Text label={ __( 'Description', 'openforms' ) } value={ o.description || '' } onChange={ ( description ) => patch( i, { description }, field.id + 'optd' + i ) } />
 							<Picture value={ o.image } label={ o.label } onChange={ ( image ) => patch( i, { image } ) } />
 							<Text label={ __( 'Amount for calculations and prices', 'openforms' ) } inputMode="decimal" dir="ltr" placeholder="0" error={ o.amount && ! /^-?\d{1,12}(\.\d{1,6})?$/.test( o.amount ) ? __( 'Write a number with a point, such as 12.50.', 'openforms' ) : '' } value={ o.amount || '' } onChange={ ( amount ) => patch( i, { amount: amount.trim() }, field.id + 'opta' + i ) } />
+							{ ! groupOf( doc.fields, field.id ) && <OptionPlaces doc={ doc } change={ change } field={ field } value={ o.value } /> }
 							<label className="of-field">
 								<span>{ __( 'Saved value', 'openforms' ) }</span>
 								<Draft saved={ o.value } check={ checkValue( i ) } onCommit={ ( typed ) => apply( ( d, now ) => renameOption( d, field.key, now[ i ].value, typed.trim() ) ) } />
@@ -159,7 +162,7 @@ export function Options( { doc, change, field, published } ) {
 							<div>
 								<p className="of-field__help">{ o.when ? __( 'Offer this choice only when', 'openforms' ) : __( 'This choice is always offered.', 'openforms' ) }</p>
 								{ o.when ? (
-									<Group group={ o.when } fields={ doc.fields } exclude={ field.key } onChange={ ( when ) => patch( i, { when }, field.id + 'when' + i ) } onRemove={ () => patch( i, { when: null } ) } />
+									<Group group={ o.when } fields={ scope( doc.fields, field ) } exclude={ field.key } onChange={ ( when ) => patch( i, { when }, field.id + 'when' + i ) } onRemove={ () => patch( i, { when: null } ) } />
 								) : (
 									<Button small icon="logic" onClick={ () => patch( i, { when: { match: 'all', rules: [ { field: '', part: '', op: 'is', value: '' } ] } } ) }>{ __( 'Add a condition', 'openforms' ) }</Button>
 								) }

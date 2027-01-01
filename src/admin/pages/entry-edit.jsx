@@ -4,6 +4,7 @@ import { patch } from '../api';
 import { errorText, useLeaveWarning } from '../hooks';
 import { Button, Text, Area, Select, Check, toast } from '../ui';
 import { fieldType, plain } from '../editor/model';
+import { RowInputs } from './entry-rows';
 
 const SIMPLE = { text: 'text', email: 'email', phone: 'tel', url: 'url', username: 'text', mask: 'text', number: 'text', currency: 'text', date: 'date', time: 'time', slider: 'text', rating: 'text', scale: 'text', quantity: 'text', product: 'text', color: 'text' };
 const LONG = [ 'textarea', 'richtext' ];
@@ -13,15 +14,24 @@ const CHOICES = [ 'select', 'radio', 'multiselect', 'checkboxes' ];
 
 const NONE = '__none__';
 
-const editable = ( field ) => SIMPLE[ field.type ] || LONG.includes( field.type ) || PARTS.includes( field.type ) || field.type === 'yesno' || field.type === 'toggle' || ( [ 'file', 'signature' ].includes( field.type ) && !! field.files ) || ( CHOICES.includes( field.type ) && !! field.options );
+const editable = ( field ) => SIMPLE[ field.type ] || LONG.includes( field.type ) || PARTS.includes( field.type ) || field.type === 'yesno' || field.type === 'toggle' || ( [ 'file', 'signature' ].includes( field.type ) && !! field.files ) || ( CHOICES.includes( field.type ) && !! field.options ) || ( field.type === 'repeater' && !! field.inner );
 
-const canonical = ( field, value ) => ( DIGITS.includes( field.type ) ? String( value ).trim().replace( ',', '.' ) : value );
+const canonical = ( field, value ) => {
+	if ( field.type === 'repeater' ) {
+		const kind = ( key ) => field.inner.find( ( f ) => f.key === key ) || {};
+		return ( Array.isArray( value ) ? value : [] ).map( ( row ) => Object.fromEntries( Object.entries( row ).map( ( [ key, v ] ) => [ key, canonical( kind( key ), v ) ] ) ) );
+	}
+	return DIGITS.includes( field.type ) ? String( value ).trim().replace( ',', '.' ) : value;
+};
 
 // What the form offered, and what the entry holds that it does not offer any more.
 const rows = ( options, held ) => [ ...options, ...[ held ].flat().filter( ( v ) => v && ! options.some( ( o ) => o.value === v ) ).map( ( v ) => ( { value: v, label: v } ) ) ];
 
 function Input( { field, value, error, onChange } ) {
 	const label = plain( field.label ) || field.key;
+	if ( field.type === 'repeater' ) {
+		return <RowInputs field={ field } label={ label } value={ value } error={ error } input={ Input } canEdit={ editable } onChange={ onChange } />;
+	}
 	if ( LONG.includes( field.type ) ) {
 		return <Area label={ label } error={ error } rows={ 5 } value={ value } onChange={ onChange } />;
 	}

@@ -87,7 +87,13 @@ class Abilities_Copy {
 		// The copy has no history: what was sensitive is marked in it.
 		$sensitive = Abilities_Guard::sensitive_keys( $versions );
 		foreach ( $doc['fields'] as $i => $field ) {
-			if ( in_array( $field['key'], $sensitive, true ) ) {
+			foreach ( Repeater\Rows::fields( $field ) as $n => $inner ) {
+				if ( in_array( $inner['key'], $sensitive, true ) ) {
+					$doc['fields'][ $i ]['fields'][ $n ]['sensitive'] = true;
+				}
+			}
+			// A group is on the list for what is in it, too.
+			if ( in_array( $field['key'], $sensitive, true ) && ! Repeater\View::is_sensitive( $doc['fields'][ $i ] ) ) {
 				$doc['fields'][ $i ]['sensitive'] = true;
 			}
 		}

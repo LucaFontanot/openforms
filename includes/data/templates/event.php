@@ -13,16 +13,19 @@ defined( 'ABSPATH' ) || exit;
 return array(
 	'event'      => array(
 		'name'        => __( 'Event registration', 'openforms' ),
-		'description' => __( 'Sign-up with the number of people and food needs.', 'openforms' ),
+		'description' => __( 'Sign-up with the names of everybody who comes and food needs.', 'openforms' ),
 		'words'       => __( 'event, registration, sign up, tickets, party, participants', 'openforms' ),
 		'preset'      => 'sunset',
 		'fields'      => array(
 			Kit::name(),
 			Kit::email(),
 			Kit::phone(),
-			Kit::field( 'people', 'number', __( 'Number of people', 'openforms' ), array( 'required' => true, 'min' => '1', 'max' => '10', 'stepper' => true, 'help' => __( 'You included.', 'openforms' ) ) ),
-			Kit::field( 'names', 'textarea', __( 'Names of the others', 'openforms' ), array( 'rows' => 3, 'help' => __( 'One on each line.', 'openforms' ), 'logic' => array( Kit::action( 'show', Kit::rule( 'people', '1', 'gt' ) ) ) ) ),
-			Kit::pick( 'food', 'checkboxes', __( 'Food needs', 'openforms' ), array( 'vegetarian' => __( 'Vegetarian', 'openforms' ), 'vegan' => __( 'Vegan', 'openforms' ), 'gluten' => __( 'No gluten', 'openforms' ) ), array( 'display' => 'pills', 'layout' => 'row' ) ),
+			Kit::group( 'guests', __( 'Who comes with you', 'openforms' ), array(
+				Kit::field( 'guest_name', 'name', __( 'Name', 'openforms' ), array( 'required' => true ) ),
+				Kit::pick( 'guest_food', 'select', __( 'Food needs', 'openforms' ), array( 'vegetarian' => __( 'Vegetarian', 'openforms' ), 'vegan' => __( 'Vegan', 'openforms' ), 'gluten' => __( 'No gluten', 'openforms' ) ) ),
+			), array( 'start_rows' => 0, 'max_rows' => 9, 'row_title' => __( 'Guest {n}', 'openforms' ), 'add_text' => __( 'Add a guest', 'openforms' ) ) ),
+			Kit::field( 'people', 'calculation', __( 'Number of people', 'openforms' ), array( 'formula' => '{guests} + 1', 'decimals' => 0, 'help' => __( 'You included.', 'openforms' ) ) ),
+			Kit::pick( 'food', 'checkboxes', __( 'Your food needs', 'openforms' ), array( 'vegetarian' => __( 'Vegetarian', 'openforms' ), 'vegan' => __( 'Vegan', 'openforms' ), 'gluten' => __( 'No gluten', 'openforms' ) ), array( 'display' => 'pills', 'layout' => 'row' ) ),
 			Kit::words( 'notes', __( 'Notes', 'openforms' ), array( 'rows' => 2 ) ),
 		),
 		'submit'      => __( 'Register', 'openforms' ),
@@ -33,7 +36,7 @@ return array(
 			'subject' => __( 'You are registered', 'openforms' ),
 			'title'   => __( 'See you there', 'openforms' ),
 			'lines'   => array( __( 'your registration has been received. The ticket is attached: show it at the entrance, on paper or on your phone.', 'openforms' ) ),
-			'answers' => array( 'people', 'food' ),
+			'answers' => array( 'people', 'guests', 'food' ),
 			'theme'   => 'banner',
 		),
 		'settings'    => array(
@@ -101,7 +104,10 @@ return array(
 			Kit::name(),
 			Kit::field( 'coming', 'yesno', __( 'Will you be there?', 'openforms' ), array( 'required' => true, 'display' => 'buttons', 'layout' => 'row', 'yes_label' => __( 'With joy', 'openforms' ), 'no_label' => __( 'Sadly not', 'openforms' ) ) ),
 			Kit::field( 'guests', 'number', __( 'How many of you?', 'openforms' ), array( 'required' => true, 'min' => '1', 'max' => '8', 'default' => '2', 'stepper' => true, 'logic' => Kit::show( 'coming', '1' ) ) ),
-			Kit::pick( 'menu', 'checkboxes', __( 'Dishes at your table', 'openforms' ), array( 'fish' => Kit::choice( __( 'Fish', 'openforms' ), 'fish' ), 'meat' => Kit::choice( __( 'Meat', 'openforms' ), 'beef' ), 'green' => Kit::choice( __( 'Vegetarian', 'openforms' ), 'leaf' ) ), array( 'required' => true, 'display' => 'pills', 'layout' => 'row', 'logic' => Kit::show( 'coming', '1' ) ) ),
+			Kit::group( 'party', __( 'Who comes and what they eat', 'openforms' ), array(
+				Kit::field( 'guest', 'text', __( 'Name', 'openforms' ), array( 'required' => true ) ),
+				Kit::pick( 'menu', 'radio', __( 'Dish', 'openforms' ), array( 'fish' => Kit::choice( __( 'Fish', 'openforms' ), 'fish' ), 'meat' => Kit::choice( __( 'Meat', 'openforms' ), 'beef' ), 'green' => Kit::choice( __( 'Vegetarian', 'openforms' ), 'leaf' ) ), array( 'required' => true, 'display' => 'pills', 'layout' => 'row' ) ),
+			), array( 'rows_from' => 'guests', 'max_rows' => 8, 'row_title' => __( 'Guest {n}', 'openforms' ), 'logic' => Kit::show( 'coming', '1' ) ) ),
 			Kit::field( 'food_notes', 'text', __( 'Something you cannot eat?', 'openforms' ), array( 'sensitive' => true, 'logic' => Kit::show( 'coming', '1' ) ) ),
 			Kit::field( 'song', 'text', __( 'A song that makes you dance', 'openforms' ), array( 'icon' => 'music', 'logic' => Kit::show( 'coming', '1' ) ) ),
 			Kit::words( 'wish', __( 'A few words for the couple', 'openforms' ), array( 'rows' => 3 ) ),
@@ -118,7 +124,7 @@ return array(
 			'subject' => __( 'Thank you for your answer', 'openforms' ),
 			'title'   => __( 'Thank you for your answer', 'openforms' ),
 			'lines'   => array( __( 'this is what you told us. If something changes, answer this e-mail.', 'openforms' ) ),
-			'answers' => array( 'coming', 'guests', 'menu', 'song' ),
+			'answers' => array( 'coming', 'guests', 'party', 'song' ),
 			'theme'   => 'garden',
 		),
 	),

@@ -127,11 +127,12 @@ trait Renderer_Fields {
 
 	private static function context( array $form, array $field ) {
 		$settings = $form['doc']['settings'];
+		$row      = isset( $form['row'] ) ? $form['row'] : null;
 		return array(
 			// Without the name of the field, its boxes say which of them must be filled in.
 			'part_marks'    => $settings['required_mark'] && 'hidden' === ( '' !== $field['label_position'] ? $field['label_position'] : $settings['label_position'] ),
-			'name'          => 'opf[' . $field['key'] . ']',
-			'id'            => $form['dom'] . '-' . $field['key'],
+			'name'          => 'opf[' . ( $row ? $row['key'] . '][' . $row['id'] . '][' : '' ) . $field['key'] . ']',
+			'id'            => $form['dom'] . '-' . ( $row ? $row['key'] . '-' . $row['id'] . '-' : '' ) . $field['key'],
 			'form'          => $form['dom'],
 			'lang'          => $form['lang'],
 			'describedby'   => '',
@@ -141,11 +142,18 @@ trait Renderer_Fields {
 			'part_errors'   => array(),
 			'required'      => false,
 			'label'         => $field['label'],
+			// For a field that shows a part of the form itself: the bill.
+			'doc'           => $form['doc'],
 		);
 	}
 
 	/** Whether the field, or the page or section around it, can be hidden or switched off. */
 	private static function conditional( array $form, $key ) {
+		$changes = array( 'show', 'hide', 'disable' );
+		if ( isset( $form['row'] ) ) {
+			$row = $form['row'];
+			return array_intersect( array_column( $row['fields'][ $key ]['logic'], 'action' ), $changes ) || self::conditional( array_diff_key( $form, array( 'row' => 1 ) ), $row['key'] );
+		}
 		$fields  = $form['doc']['fields'];
 		$parents = Logic::parents( $fields );
 		$check   = array();
@@ -155,7 +163,7 @@ trait Renderer_Fields {
 			}
 		}
 		foreach ( $check as $name ) {
-			if ( array_intersect( array_column( $form['fields'][ $name ]['logic'], 'action' ), array( 'show', 'hide', 'disable' ) ) ) {
+			if ( array_intersect( array_column( $form['fields'][ $name ]['logic'], 'action' ), $changes ) ) {
 				return true;
 			}
 		}
@@ -189,6 +197,10 @@ trait Renderer_Fields {
 		if ( ! $type || 'page' === $field['type'] ) {
 			return '';
 		}
+		// Nobody has to pay here: the place of the bill is only for who builds the form.
+		if ( 'payment' === $field['type'] && ! $form['preview'] && ! Payments\Form_Settings::on( $form['doc'] ) ) {
+			return '';
+		}
 		$ctx    = self::context( $form, $field );
 		$result = $form['result'];
 		$value  = 'hidden' === $field['type'] ? $field['default'] : Start_Values::printed( $field['default'], array( 'title' => $form['doc']['title'] ) );
@@ -198,7 +210,8 @@ trait Renderer_Fields {
 		if ( 'password' === $field['type'] ) {
 			$value = '';
 		}
-		$wrap = ' data-opf-field="' . esc_attr( $field['key'] ) . '" data-opf-form="' . esc_attr( $form['dom'] ) . '"';
+		// The name of a control without "opf[" and "]".
+		$wrap = ' data-opf-field="' . esc_attr( substr( $ctx['name'], 4, -1 ) ) . '" data-opf-form="' . esc_attr( $form['dom'] ) . '"';
 		if ( $type->silent( $field ) ) {
 			return '<div class="opf-field opf-t-hidden"' . $wrap . ' hidden>' . $type->control( $field, $value, $ctx ) . '</div>';
 		}
@@ -231,7 +244,12 @@ trait Renderer_Fields {
 		$line = self::line( $form, $field, $ids );
 		$ctx['describedby'] = implode( ' ', $ids );
 		// Without the script a rule cannot hide the field, so the browser must not insist on it.
-		$ctx['required'] = $field['required'] && ! self::conditional( $form, $field['key'] );
+		$marked = $field['required'] && ! self::conditional( $form, $field['key'] );
+		// Nor on a row that nobody may need.
+		$ctx['required'] = $marked && ( ! isset( $form['row'] ) || $form['row']['needed'] );
+		if ( 'repeater' === $field['type'] ) {
+			$ctx['rows'] = self::rows( $form, $field, $value, $ctx );
+		}
 		// The browser counts an emoji as two characters and would cut before the server's limit: the
 		// server, and the script, count characters.
 		$control = preg_replace( '/(<(?:input|textarea)\b[^<>]*?)\smaxlength="\d+"/', '$1', $type->control( $field, $value, $ctx ) );
@@ -264,8 +282,8 @@ trait Renderer_Fields {
 				'id'               => esc_attr( $ctx['id'] ),
 				'label'            => self::text( '' !== $field['label'] ? $field['label'] : $type->name() ),
 				// A group cannot be marked as required: where no control of it says so, its name does.
-				'said'             => $group && $ctx['required'] && ! preg_match( '/<(?:input|select|textarea)\b[^<>]*\srequired\b/', $control ) ? ' <span class="opf-sr">' . esc_html__( '(required)', 'openforms' ) . '</span>' : '',
-				'mark'             => $ctx['required'] && $form['doc']['settings']['required_mark'] ? ' <span class="opf-required" aria-hidden="true">*</span>' : '',
+				'said'             => $group && $marked && ! preg_match( '/<(?:input|select|textarea)\b[^<>]*\srequired\b/', $control ) ? ' <span class="opf-sr">' . esc_html__( '(required)', 'openforms' ) . '</span>' : '',
+				'mark'             => $marked && $form['doc']['settings']['required_mark'] ? ' <span class="opf-required" aria-hidden="true">*</span>' : '',
 				'icon'             => $look['icon'],
 				'tooltip'          => $look['tooltip'],
 				'control'          => $look['control'],

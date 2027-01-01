@@ -12,7 +12,7 @@ import { isWhole } from '../editor/number';
 const asObject = ( v ) => ( ! v || Array.isArray( v ) ? {} : v );
 const normalize = ( data ) => {
 	const s = data.settings || data;
-	return { ...s, design: asObject( s.design ), mail: asObject( s.mail ), spam: asObject( s.spam ), privacy: asObject( s.privacy ) };
+	return { ...s, design: asObject( s.design ), mail: asObject( s.mail ), spam: asObject( s.spam ), privacy: asObject( s.privacy ), stats: asObject( s.stats ) };
 };
 
 const LEVELS = () => [
@@ -52,6 +52,10 @@ function Form( { saved } ) {
 			window.location.hash = 'privacy';
 			throw new Error( __( 'Write the number of days as a whole number.', 'openforms' ) );
 		}
+		if ( ! isWhole( value.stats.keep_days ?? 0 ) ) {
+			window.location.hash = 'privacy';
+			throw new Error( __( 'Write the number of days as a whole number.', 'openforms' ) );
+		}
 		// Only the keys the person changed: another tab may have changed the others.
 		const mine = changes( base, value );
 		if ( mine.design ) {
@@ -61,7 +65,7 @@ function Form( { saved } ) {
 		return normalize( await put( '/settings', mine ) );
 	} );
 	const set = ( path, value ) => setDraft( ( d ) => setIn( d, path, value ) );
-	const { mail, spam, privacy, ai } = draft;
+	const { mail, spam, privacy, stats, ai } = draft;
 	const errors = spamErrors( spam );
 	const wrong = Object.keys( errors ).length > 0;
 	useEffect( () => {
@@ -115,6 +119,12 @@ function Form( { saved } ) {
 							<Num label={ __( 'Delete entries after this many days', 'openforms' ) } help={ __( '0 keeps them until you delete them.', 'openforms' ) } min="0" value={ privacy.retention_days } onChange={ ( v ) => set( 'privacy.retention_days', v ) } />
 							<RetentionWarning days={ privacy.retention_days } />
 							<Switch label={ __( 'Keep the IP address with each entry', 'openforms' ) } help={ __( 'An IP address is personal data. Keep it only if you have a reason, and say so in your privacy policy.', 'openforms' ) } checked={ privacy.store_ip } onChange={ ( v ) => set( 'privacy.store_ip', v ) } />
+						</div>
+					</Section>
+					<Section title={ __( 'Statistics', 'openforms' ) } intro={ __( 'How many people see, start and send your forms. No cookies, no addresses, nothing about a single person: only numbers for each day.', 'openforms' ) }>
+						<div className="of-stack">
+							<Switch label={ __( 'Count views, starts and sent forms', 'openforms' ) } help={ __( 'Each form can be left out in its own settings.', 'openforms' ) } checked={ stats.enabled ?? true } onChange={ ( v ) => set( 'stats.enabled', v ) } />
+							<Num label={ __( 'Delete the numbers after this many days', 'openforms' ) } help={ __( '0 keeps them as long as the form.', 'openforms' ) } min="0" value={ stats.keep_days } onChange={ ( v ) => set( 'stats.keep_days', v ) } />
 						</div>
 					</Section>
 					<Section title={ __( 'When the plugin is removed', 'openforms' ) }>

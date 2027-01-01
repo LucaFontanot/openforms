@@ -8,6 +8,7 @@
 namespace OpenForms\Compat;
 
 use OpenForms\Blocks;
+use OpenForms\Display;
 use OpenForms\Renderer;
 
 defined( 'ABSPATH' ) || exit;
@@ -54,6 +55,24 @@ class Elementor_Form extends \Elementor\Widget_Base {
 	protected function register_controls() {
 		$this->start_controls_section( 'opf', array( 'label' => esc_html__( 'Form', 'openforms' ) ) );
 		$this->form_control();
+		$this->add_control(
+			'display',
+			array(
+				'label'   => esc_html__( 'Show', 'openforms' ),
+				'type'    => \Elementor\Controls_Manager::SELECT,
+				'options' => array_map( 'esc_html', array( '' => __( 'The form, here', 'openforms' ) ) + Display::ways() ),
+				'default' => '',
+			)
+		);
+		$this->add_control(
+			'button',
+			array(
+				'label'       => esc_html__( 'Text of the button', 'openforms' ),
+				'type'        => \Elementor\Controls_Manager::TEXT,
+				'placeholder' => esc_html__( 'Open the form', 'openforms' ),
+				'condition'   => array( 'display!' => '' ),
+			)
+		);
 		$this->end_controls_section();
 	}
 
@@ -78,6 +97,11 @@ class Elementor_Form extends \Elementor\Widget_Base {
 	/** Prints the widget. */
 	protected function render() {
 		$id = absint( $this->get_settings_for_display( 'form_id' ) );
+		$way = sanitize_key( (string) $this->get_settings_for_display( 'display' ) );
+		if ( $id && '' !== $way ) {
+			$this->show( Display::button( $id, $way, sanitize_text_field( (string) $this->get_settings_for_display( 'button' ) ) ) );
+			return;
+		}
 		$this->show( $id ? Renderer::form( $id ) : '' );
 	}
 

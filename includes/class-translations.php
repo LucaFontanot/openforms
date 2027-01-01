@@ -222,14 +222,14 @@ class Translations {
 	private static function replaced_consents( array $form, $locale, array $pairs ) {
 		$live = $form['version'] ? Forms::version( $form['id'], $form['version'] ) : null;
 		$out  = array();
-		foreach ( $live ? $live['fields'] : array() as $field ) {
+		foreach ( $live ? Repeater\Rows::placed( $live['fields'] ) : array() as $prefix => $field ) {
 			$type = Fields::get( $field['type'] );
 			if ( ! $type || 'consent' !== $type->group() ) {
 				continue;
 			}
 			foreach ( $pairs as $path => $text ) {
 				$old = isset( $live['translations'][ $locale ][ $path ] ) ? $live['translations'][ $locale ][ $path ] : '';
-				if ( 0 === strpos( $path, "field.{$field['key']}." ) && '' !== $old && $old !== $text ) {
+				if ( 0 === strpos( $path, $prefix ) && '' !== $old && $old !== $text ) {
 					$out[ $path ] = $old;
 				}
 			}
@@ -240,7 +240,7 @@ class Translations {
 	/** Each sentence with its mark and a name a person understands. */
 	public static function describe( array $doc ): array {
 		$names = array();
-		foreach ( (array) $doc['fields'] as $field ) {
+		foreach ( Repeater\Rows::flat( (array) $doc['fields'] ) as $field ) {
 			$label                  = isset( $field['label'] ) ? trim( wp_strip_all_tags( (string) $field['label'] ) ) : '';
 			$names[ $field['key'] ] = '' !== $label ? $label : $field['key'];
 		}
@@ -250,7 +250,7 @@ class Translations {
 				'text'  => $text,
 				'hash'  => Schema::source_hash( $text ),
 				'label' => self::label( $path, $names ),
-				'html'  => (bool) preg_match( '/^(notification\.[^.]+\.(?:message|blocks\.[^.]+\.html)|confirmation\.[^.]+\.message|settings\.limit\.message|field\.[a-z0-9_]+\.(content|help))$/D', $path ),
+				'html'  => (bool) preg_match( '/^(notification\.[^.]+\.(?:message|blocks\.[^.]+\.html)|confirmation\.[^.]+\.message|settings\.limit\.message|settings\.limits\.[a-z]+_message|field\.[a-z0-9_]+\.(?:fields\.[a-z0-9_]+\.)?(content|help))$/D', $path ),
 			);
 		}
 		return $out;
@@ -267,7 +267,10 @@ class Translations {
 		if ( isset( $settings[ $path ] ) ) {
 			return $settings[ $path ];
 		}
-		$parts = explode( '.', $path, 4 );
+		if ( 0 === strpos( $path, 'settings.limits.' ) ) {
+			return '_button' === substr( $path, -7 ) ? __( 'Button when the form is closed', 'openforms' ) : __( 'Message when the form cannot be sent', 'openforms' );
+		}
+		$parts = explode( '.', preg_replace( '/^field\.[a-z0-9_]+\.fields\./', 'field.', $path ), 4 );
 		if ( 'notification' === $parts[0] ) {
 			return 'subject' === end( $parts ) ? __( 'E-mail subject', 'openforms' ) : __( 'E-mail text', 'openforms' );
 		}
@@ -282,6 +285,8 @@ class Translations {
 			'content'     => __( 'Content', 'openforms' ),
 			'option'      => __( 'Choice', 'openforms' ),
 			'error'       => __( 'Error message', 'openforms' ),
+			'row_title'   => __( 'Title of each one', 'openforms' ),
+			'add_text'    => __( 'Text of the add button', 'openforms' ),
 		);
 		$kind  = isset( $parts[2] ) ? $parts[2] : '';
 		return $name . ': ' . ( isset( $kinds[ $kind ] ) ? $kinds[ $kind ] : $kind );

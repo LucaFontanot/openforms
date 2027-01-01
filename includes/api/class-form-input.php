@@ -10,6 +10,7 @@ namespace OpenForms\Api;
 use OpenForms\Cleaner;
 use OpenForms\Fields as Registry;
 use OpenForms\Integrations as Runner;
+use OpenForms\Repeater\Rows;
 use OpenForms\Schema;
 
 defined( 'ABSPATH' ) || exit;
@@ -37,6 +38,12 @@ class Form_Input {
 			if ( ! $error && isset( $field['key'] ) ) {
 				$error                 = isset( $keys[ $field['key'] ] ) ? self::duplicate_key( $field['key'] ) : null;
 				$keys[ $field['key'] ] = true;
+			}
+			foreach ( $error ? array() : self::inside( $field ) as $inner ) {
+				if ( isset( $inner['key'] ) ) {
+					$error                 = isset( $keys[ $inner['key'] ] ) ? self::duplicate_key( $inner['key'] ) : $error;
+					$keys[ $inner['key'] ] = true;
+				}
 			}
 		}
 		foreach ( ! $error && isset( $doc['integrations'] ) ? (array) $doc['integrations'] : array() as $name => $item ) {
@@ -91,6 +98,26 @@ class Form_Input {
 		return array_filter( $settings, 'is_array' ) || array_filter( $settings, 'is_object' ) ? Args::bad() : null;
 	}
 
+	/** The fields written in a group. */
+	private static function inside( $field ): array {
+		return is_array( $field ) && isset( $field['type'], $field['fields'] ) && 'repeater' === $field['type'] ? array_filter( (array) $field['fields'], 'is_array' ) : array();
+	}
+
+	/** What is wrong with the fields of a group, or null. */
+	private static function check_group( array $field ) {
+		foreach ( self::inside( $field ) as $inner ) {
+			if ( isset( $inner['type'] ) && is_string( $inner['type'] ) && ! Rows::allows( $inner['type'] ) ) {
+				/* translators: %s: id of a field type. */
+				return self::error( 'opf_field_type', sprintf( __( 'A field of type "%s" cannot stand in a group that repeats.', 'openforms' ), $inner['type'] ), 400 );
+			}
+			$error = self::check_field( $inner );
+			if ( $error ) {
+				return $error;
+			}
+		}
+		return null;
+	}
+
 	/** Sanitising would drop what it does not know without a word: say it instead. */
 	public static function check_field( $field ) {
 		if ( ! is_array( $field ) ) {
@@ -114,7 +141,7 @@ class Form_Input {
 		$known   = array_merge( Forms::FIELD_KEYS, array_keys( $type->defaults() ) );
 		$unknown = array_diff( array_keys( $field ), $known, array( 'id' ) );
 		/* translators: 1: a type, 2: names, 3: names. */
-		return $unknown ? self::error( 'opf_unknown_setting', sprintf( __( 'A field of type "%1$s" has no setting "%2$s". It has: %3$s.', 'openforms' ), $field['type'], implode( '", "', $unknown ), implode( ', ', array_unique( $known ) ) ), 400 ) : null;
+		return $unknown ? self::error( 'opf_unknown_setting', sprintf( __( 'A field of type "%1$s" has no setting "%2$s". It has: %3$s.', 'openforms' ), $field['type'], implode( '", "', $unknown ), implode( ', ', array_unique( $known ) ) ), 400 ) : self::check_group( $field );
 	}
 
 	public static function duplicate_key( $key ) {

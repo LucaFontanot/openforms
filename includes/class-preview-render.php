@@ -70,7 +70,14 @@ class Preview_Render {
 		$doc['languages']    = array( $doc['language'] );
 		$doc['translations'] = array();
 
-		$html = Renderer::form( $id, array( 'preview' => $doc ) );
+		$html = Renderer::form(
+			$id,
+			array(
+				'preview' => $doc,
+				// The editor shows every field at once, in whatever way the form opens.
+				'whole'   => false,
+			)
+		);
 		// Data and scripts of the page have no use in a drawing, which holds all our styles already.
 		$html = preg_replace( '#<(script|noscript)\b[^>]*>.*?</\1>|<link\b[^>]*>#is', '', $html );
 		return array( 'html' => $html ) + self::look( $doc['design'] );

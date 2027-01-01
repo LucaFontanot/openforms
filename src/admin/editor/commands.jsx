@@ -4,6 +4,7 @@ import { boot } from '../api';
 import { Icon, Modal, cx } from '../ui';
 import { fieldLabel, fieldType, newField } from './model';
 import { countUse } from './catalogue';
+import { flat, groupOf, allowed, withList } from './inside';
 import { rows, GROUPS } from '../look/tokens';
 
 const plain = ( text ) => String( text ).normalize( 'NFKD' ).replace( /[\u0300-\u036f]/g, '' ).toLowerCase();
@@ -22,10 +23,13 @@ export function Commands( { doc, tabs, go, selected, onClose } ) {
 	const all = useMemo( () => {
 		const add = ( type ) => () => {
 			const field = newField( doc.fields, type );
-			const i = doc.fields.findIndex( ( f ) => f.id === selected );
-			const next = doc.fields.slice();
+			// Beside the picked field: in its group too, when this kind may stand there.
+			const group = groupOf( doc.fields, selected );
+			const into = group && allowed( type ) ? group : null;
+			const next = ( into || doc ).fields.slice();
+			const i = next.findIndex( ( f ) => f.id === ( group && ! into ? group.id : selected ) );
 			next.splice( i < 0 ? next.length : i + 1, 0, field );
-			go.change( { ...doc, fields: next } );
+			go.change( { ...doc, fields: withList( doc.fields, into && into.id, next ) } );
 			countUse( type );
 			go.setTab( 'build' );
 			go.setSelected( field.id );
@@ -39,7 +43,7 @@ export function Commands( { doc, tabs, go, selected, onClose } ) {
 			{ name: __( 'Redo', 'openforms' ), icon: 'redo', run: go.redo },
 			{ name: __( 'Keyboard shortcuts', 'openforms' ), icon: 'info', run: go.shortcuts },
 			...tabs.map( ( t ) => ( { name: sprintf( __( 'Open: %s', 'openforms' ), t.label ), icon: t.icon, run: () => go.setTab( t.id ) } ) ),
-			...doc.fields.map( ( f ) => ( { name: fieldLabel( f ), kind: sprintf( __( 'Field: %s', 'openforms' ), fieldType( f.type ).name ), icon: fieldType( f.type ).icon, run: () => {
+			...flat( doc.fields ).map( ( f ) => ( { name: fieldLabel( f ), kind: sprintf( __( 'Field: %s', 'openforms' ), fieldType( f.type ).name ), icon: fieldType( f.type ).icon, run: () => {
 				go.setTab( 'build' );
 				go.setSelected( f.id );
 			} } ) ),

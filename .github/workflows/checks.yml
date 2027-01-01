@@ -128,7 +128,7 @@ jobs:
       fail-fast: false
       matrix:
         # Each group has a site of its own, because the tests of a site take turns.
-        files: [pages places, after, new-fields, form send extras errors options looks, fields-upgrade, insert, admin admin-build admin-data admin-editor admin-more admin-services integrations admin-translate emails]
+        files: [pages places, after restrictions, display, new-fields, form send extras errors options looks, fields-upgrade, repeater, insert, admin admin-build admin-data admin-editor admin-more admin-services integrations admin-translate emails, stats, drafts, payments]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -24,6 +24,7 @@ array_push(
 	$f( 'product', 'once', array( 'price' => '9.90', 'sold' => 'once' ) ),
 	$f( 'file', 'file', array( 'kinds' => array( 'image' ), 'max_files' => 2 ) ),
 	$f( 'signature', 'signature' ),
+	$f( 'repeater', 'rows', array( 'min_rows' => 1, 'max_rows' => 3, 'fields' => array( $f( 'text', 'a', array( 'maxlength' => 10 ) ), $f( 'number', 'n', array( 'required' => false, 'min' => '1', 'max' => '200' ) ) ) ) ),
 	$f( 'calculation', 'calculation', array( 'formula' => '{quantity} * 2', 'required' => false ) ),
 	$f( 'serial', 'serial', array( 'required' => false ) )
 );
@@ -72,6 +73,14 @@ function newCases( tricky ) {
 	cases.push( [ 'ranking', [] ], [ 'ranking', [ 'a', 'b' ] ], [ 'ranking', [ 'b', 'a' ] ], [ 'ranking', [ 'a' ] ], [ 'ranking', [ 'a', 'a' ] ] );
 	cases.push( [ 'file', [] ], [ 'file', [ 'one.png' ] ], [ 'file', [ 'one.png', 'two.PNG' ] ], [ 'file', [ 'Fòto di casa.png' ] ], [ 'file', [ 'one.php' ] ], [ 'file', [ 'one.png', 'one.svg' ] ], [ 'file', [ '1.png', '2.png', '3.png' ] ] );
 	cases.push( [ 'signature', {} ], [ 'signature', { image: 'data:image/png;base64,' + PNG, mark: 'x' } ], [ 'signature', { typed: 'Ada Lovelace' } ], [ 'signature', { typed: '山田太郎' } ], [ 'signature', { typed: '   ' } ] );
+	// The rows as they are posted; "_" says that a row was there.
+	const rows = ( ...list ) => Object.fromEntries( list.map( ( row, n ) => [ String( n + 1 ), { _: '1', ...row } ] ) );
+	for ( const v of written ) {
+		cases.push( [ 'rows', rows( { a: 'x', n: v } ) ], [ 'rows', rows( { a: v, n: '' } ) ], [ 'rows', rows( { a: 'x', n: '5' }, { a: v, n: v } ) ] );
+	}
+	for ( const many of [ 1, 2, 3, 4 ] ) {
+		cases.push( [ 'rows', rows( ...Array( many ).fill( { a: 'x', n: '7' } ) ) ] );
+	}
 	GIVEN.forEach( ( key ) => cases.push( [ key, '' ], [ key, '5' ], [ key, 'abc' ] ) );
 	return cases;
 }
@@ -88,6 +97,19 @@ async function opfFill( key, value ) {
 			await new Promise( ( next ) => setTimeout( next, 50 ) );
 		}
 	};
+	if ( 'rows' === key ) {
+		const wanted = Object.values( value );
+		const rows = () => [ ...field.querySelectorAll( '[data-opf-rows] > [data-opf-row]' ) ];
+		for ( let n = 0; n < 9 && rows().length !== wanted.length; n++ ) {
+			( rows().length < wanted.length ? field.querySelector( '[data-opf-row-add]' ) : rows().pop().querySelector( '.opf-row-remove' ) ).click();
+		}
+		rows().forEach( ( row, n ) => [ 'a', 'n' ].forEach( ( part ) => {
+			const input = row.querySelector( `[name$="[${ part }]"]` );
+			input.value = wanted[ n ]?.[ part ] ?? '';
+			input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		} ) );
+		return rows().length === wanted.length;
+	}
 	if ( 'matrixmany' === key ) {
 		field.querySelectorAll( 'input' ).forEach( ( el ) => ( el.checked = Object.entries( value ).some( ( [ row, picked ] ) => el.name.includes( `[${ row }]` ) && picked.includes( el.value ) ) ) );
 		return true;

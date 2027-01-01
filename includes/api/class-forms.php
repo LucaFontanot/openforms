@@ -11,6 +11,7 @@ use OpenForms\Fields as Registry;
 use OpenForms\Form_Gate;
 use OpenForms\Forms as Store;
 use OpenForms\Renderer;
+use OpenForms\Repeater\Rows;
 use OpenForms\Schema;
 
 defined( 'ABSPATH' ) || exit;
@@ -250,8 +251,11 @@ class Forms {
 			$id,
 			$revision,
 			static function ( array $doc ) use ( $field, $position, &$saved ) {
-				if ( isset( $field['key'] ) && in_array( $field['key'], array_column( $doc['fields'], 'key' ), true ) ) {
-					return Form_Input::duplicate_key( $field['key'] );
+				$known = array_column( Rows::flat( $doc['fields'] ), 'key' );
+				foreach ( Rows::flat( array( $field ) ) as $one ) {
+					if ( isset( $one['key'] ) && in_array( $one['key'], $known, true ) ) {
+						return Form_Input::duplicate_key( $one['key'] );
+					}
 				}
 				$count = count( $doc['fields'] );
 				$index = null === $position ? $count : min( $count, max( 0, (int) $position ) );
@@ -297,6 +301,12 @@ class Forms {
 				// The settings of a type whose plugin is off cannot be checked, only changed.
 				if ( $error && ( $type !== $old['type'] || Registry::get( $type ) ) ) {
 					return $error;
+				}
+				$others = array_diff( array_column( Rows::flat( $doc['fields'] ), 'key' ), array_column( Rows::flat( array( $old ) ), 'key' ) );
+				foreach ( Rows::fields( array( 'type' => $type ) + $changes ) as $inner ) {
+					if ( isset( $inner['key'] ) && ( $inner['key'] === $key || in_array( $inner['key'], $others, true ) ) ) {
+						return Form_Input::duplicate_key( $inner['key'] );
+					}
 				}
 				$doc['fields'][ $index ] = array_merge( $old, $changes );
 				$doc                     = Schema::sanitize( $doc );

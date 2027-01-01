@@ -1,0 +1,8 @@
+/* Save and continue later: the settings, and the list of unfinished entries. */
+.of-drafts__part { display: grid; gap: 16px; padding-block-end: 20px; border-block-end: 1px solid var(--line); }
+.of-drafts__part:last-of-type { padding-block-end: 0; border: 0; }
+.of-unfinished:focus { outline: none; }
+.of-far { display: grid; gap: 4px; max-width: 240px; }
+.of-far small { color: var(--soft); font-size: 13.5px; }
+.of-far__bar { display: block; height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.of-far__bar i { display: block; height: 100%; border-radius: 6px; background: var(--green); }

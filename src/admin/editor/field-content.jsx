@@ -10,20 +10,26 @@ import { Parts, partSettings } from './field-parts';
 import { traits } from './field-traits';
 import { boot } from '../api';
 import { Closed } from './after/download';
+import { groupOf, isGroup, scope } from './inside';
+import { GroupFields } from './group-fields';
+
+// What makes sense once in a form only, as Repeater\Rows::inner().
+const ONCE = [ 'total', 'one_of', 'from_user' ];
 
 const Group = ( { id, title, icon, open, items } ) => items.length > 0 && <Fold id={ 'field-' + id } title={ title } icon={ icon } open={ open }>{ items }</Fold>;
 
 export function Settings( { list, field, doc, set, issues = [] } ) {
 	// A parameter of the address that the site reads itself.
 	const reserved = issues.find( ( i ) => i.code === 'reserved_parameter' && i.field === field.key );
-	return list.map( ( s ) => (
+	const group = groupOf( doc.fields, field.id );
+	return list.filter( ( s ) => ! group || ! ONCE.includes( s.key ) ).map( ( s ) => (
 		<Item key={ field.id + s.key } words={ s.label + ' ' + ( s.help || '' ) }>
-			<Setting item={ s } doc={ doc } error={ s.key === 'param' && reserved ? reserved.message : '' } value={ field[ s.key ] } field={ field } fields={ doc.fields } onChange={ ( v ) => set( { [ s.key ]: v }, s.key ) } />
+			<Setting item={ s } doc={ doc } error={ s.key === 'param' && reserved ? reserved.message : '' } value={ field[ s.key ] } field={ field } fields={ scope( doc.fields, field ) } onChange={ ( v ) => set( { [ s.key ]: v }, s.key ) } />
 		</Item>
 	) );
 }
 
-export function Content( { doc, change, field, published, issues, set } ) {
+export function Content( { doc, change, field, actions, published, issues, set } ) {
 	const t = traits( field );
 	const taken = partSettings( field );
 	const of = ( ...groups ) => t.settings.filter( ( s ) => groups.includes( s.group || 'content' ) && ! taken.includes( s.key ) && applies( s, field, t.all ) );
@@ -38,7 +44,7 @@ export function Content( { doc, change, field, published, issues, set } ) {
 			<Text label={ t.page ? __( 'Page title', 'openforms' ) : t.section ? __( 'Section title', 'openforms' ) : __( 'Label', 'openforms' ) } value={ field.label } placeholder={ t.page ? __( 'New page', 'openforms' ) : t.section ? t.name : undefined } onChange={ ( v ) => set( { label: v }, 'label' ) } />
 		) ),
 		t.asks && ! t.consent && row( 'hide', __( 'Hide the label', 'openforms' ), <Switch label={ __( 'Hide the label', 'openforms' ) } help={ hidden ? __( 'Screen readers still say it.', 'openforms' ) : undefined } checked={ hidden } onChange={ ( v ) => set( { label_position: v ? 'hidden' : '' } ) } /> ),
-		t.asks && ! [ 'calculation', 'serial' ].includes( field.type ) && row( 'required', __( 'Required', 'openforms' ), <Switch label={ __( 'Required', 'openforms' ) } checked={ field.required } onChange={ ( v ) => set( { required: v } ) } /> ),
+		t.asks && ! [ 'calculation', 'serial', 'payment' ].includes( field.type ) && row( 'required', __( 'Required', 'openforms' ), <Switch label={ __( 'Required', 'openforms' ) } checked={ field.required } onChange={ ( v ) => set( { required: v } ) } /> ),
 		...show( of( 'content' ) ),
 		t.hidden && ( source === 'default' || source === 'param' ) && row( 'default', __( 'Value', 'openforms' ), <DefaultValue field={ field } label={ source === 'param' ? __( 'Value when the address has none', 'openforms' ) : __( 'Value', 'openforms' ) } onChange={ ( v ) => set( { default: v }, 'def' ) } /> ),
 		t.typed && row( 'placeholder', __( 'Placeholder example', 'openforms' ), <Text label={ __( 'Placeholder', 'openforms' ) } help={ __( 'Grey example text inside the box.', 'openforms' ) } value={ field.placeholder } onChange={ ( v ) => set( { placeholder: v }, 'ph' ) } /> ),
@@ -61,6 +67,7 @@ export function Content( { doc, change, field, published, issues, set } ) {
 	return (
 		<Fragment>
 			{ [ 'file', 'signature' ].includes( field.type ) && boot().can.manage_settings && <Closed answers /> }
+			{ isGroup( field ) && <Fold id="field-inside" title={ __( 'Fields of each one', 'openforms' ) } icon="repeat" open><Item words={ __( 'Fields of each one inside group rows', 'openforms' ) }><GroupFields doc={ doc } field={ field } actions={ actions } /></Item></Fold> }
 			<Group id="words" title={ t.asks ? __( 'Question', 'openforms' ) : __( 'Content', 'openforms' ) } icon="text" open items={ words } />
 			{ ( t.boxed || names.length > 0 ) && <Fold id="field-boxes" title={ __( 'Boxes', 'openforms' ) } icon="split">{ [ ...names, row( 'parts', __( 'Boxes names label placeholder', 'openforms' ), <Parts field={ field } set={ set } /> ) ] }</Fold> }
 			<Group id="choices" title={ t.options ? __( 'Choices', 'openforms' ) : t.name } icon="checkboxes" open items={ [ t.options && row( 'options', __( 'Choices options list', 'openforms' ), <Options key={ field.id } doc={ doc } change={ change } field={ field } published={ published } /> ), ...show( of( 'choices' ) ) ].filter( Boolean ) } />

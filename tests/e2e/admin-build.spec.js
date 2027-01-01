@@ -17,14 +17,14 @@ test( 'the canvas draws the real form and follows what is typed', async () => {
 	await pick( 'E-mail' );
 	await page.getByRole( 'textbox', { name: 'Label', exact: true } ).fill( 'Your address' );
 	await expect.poll( async () => ( await drawn( '.opf-label' ) ).join( '|' ) ).toContain( 'Your address' );
-	// Handles lie over their fields: same width as what is drawn.
-	const gap = await page.evaluate( () => {
+	// Handles lie over their fields, a moment after the form was drawn again.
+	const gap = () => page.evaluate( () => {
 		const root = document.querySelector( '.of-canvas .of-stagehost' ).shadowRoot;
 		const a = root.querySelector( '.opf-field' ).getBoundingClientRect();
 		const b = document.querySelector( '.of-card' ).getBoundingClientRect();
 		return Math.abs( a.left - b.left ) + Math.abs( a.top - b.top );
 	} );
-	expect( gap ).toBeLessThan( 24 );
+	await expect.poll( gap ).toBeLessThan( 24 );
 	await axe( 'canvas' );
 	await shot( 'canvas' );
 } );

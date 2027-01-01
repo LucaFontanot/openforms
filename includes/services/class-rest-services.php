@@ -100,6 +100,9 @@ class Rest_Services {
 				);
 			}
 		}
+		if ( $service instanceof \OpenForms\Payments\Gateway ) {
+			$out['copies'] = $service->copies();
+		}
 		if ( $service instanceof OAuth ) {
 			$out['oauth'] = array(
 				'callback' => OAuth::callback(),

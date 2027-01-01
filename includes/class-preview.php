@@ -98,6 +98,10 @@ class Preview {
 		add_filter( 'show_admin_bar', '__return_false' );
 		$title = $doc['title'];
 		add_filter( 'pre_get_document_title', self::document_title( $title ) );
+		if ( isset( $_GET['opf_layer'] ) && class_exists( Display::class ) ) {
+			Display::preview( $id, $doc );
+			exit;
+		}
 		// A submission must never be saved from here, script or not: the renderer says so to both.
 		$html = Renderer::form( $id, array( 'preview' => $doc ) );
 		// The panel tries other designs on this page without loading it again.

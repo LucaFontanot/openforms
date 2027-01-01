@@ -30,7 +30,10 @@
 	const NUMERIC = /^(number|currency|slider|rating|scale|quantity|product|calculation)$/;
 	// Types that hold no answer: NO_ANSWER of class-logic.php.
 	const NO_ANSWER = /^(page|section|html|heading|paragraph|alert|image|video|map|divider|spacer|button)$/;
-	const numericKeys = ( fields ) => new Set( fields.filter( ( field ) => NUMERIC.test( field.type ) ).map( ( field ) => field.key ) );
+	// A repeating group is compared by the number of its rows: { key: 'rows' }, the others true.
+	const numericKeys = ( fields ) => new Map( fields.filter( ( field ) => NUMERIC.test( field.type ) || 'repeater' === field.type ).map( ( field ) => [ field.key, 'repeater' === field.type ? 'rows' : true ] ) );
+	// A row nobody filled in is marked "_blank" and does not count.
+	const filledRows = ( rows ) => ( Array.isArray( rows ) ? rows.filter( ( row ) => isList( row ) && ! row._blank ) : [] );
 
 	const DECIMAL = /^-?[0-9]+(\.[0-9]+)?$/;
 
@@ -119,7 +122,7 @@
 		return 'gt' === op ? found > 0 : 'gte' === op ? found >= 0 : 'lt' === op ? found < 0 : 'lte' === op && found <= 0;
 	};
 
-	const test = ( group, values = {}, numeric = new Set() ) => {
+	const test = ( group, values = {}, numeric = new Map() ) => {
 		if ( ! group || ! group.rules || ! group.rules.length ) {
 			return true;
 		}
@@ -130,6 +133,11 @@
 			const key = String( rule.field || '' );
 			const exists = has( values, key );
 			let actual = exists ? values[ key ] : '';
+			if ( ! rule.part && 'rows' === numeric.get?.( key ) && isList( actual ) ) {
+				const count = filledRows( actual ).length;
+				// No rows is an empty answer, and the number 0.
+				actual = ! count && /^(empty|filled)$/.test( rule.op ) ? '' : String( count );
+			}
 			if ( rule.part ) {
 				actual = isList( actual ) && has( actual, rule.part ) ? actual[ rule.part ] : '';
 			}
@@ -161,13 +169,12 @@
 
 	const same = ( a, b ) => a === b || JSON.stringify( a ) === JSON.stringify( b );
 
-	function state( doc, values ) {
-		const fields = doc.fields || [];
-		const parents = parentsOf( fields );
-		const numeric = numericKeys( fields );
+	// Settles fields against each other. outer: other values that rules see; above: the states of
+	// what is around the fields and settled already.
+	function settle( fields, parents, values, outer, above, numeric ) {
 		const sent = ( key ) => ( has( values, key ) && null !== values[ key ] ? values[ key ] : '' );
-		const out = {};
-		const current = {};
+		const out = { ...above };
+		const current = { ...outer };
 		for ( const { key } of fields ) {
 			current[ key ] = sent( key );
 			out[ key ] = { visible: true, required: false, disabled: false, value: current[ key ], options: null };
@@ -213,3 +220,21 @@
 		return out;
 	}
 
+	function state( doc, values ) {
+		const fields = doc.fields || [];
+		const numeric = numericKeys( fields );
+		const out = settle( fields, parentsOf( fields ), values, {}, {}, numeric );
+		for ( const { key, type, fields: inside } of fields ) {
+			if ( 'repeater' !== type || ! inside?.length ) {
+				continue;
+			}
+			// The fields of a row see the answers of the form and those of their own row.
+			const seen = Object.fromEntries( fields.map( ( field ) => [ field.key, out[ field.key ].value ] ) );
+			const numbers = new Map( [ ...numeric, ...numericKeys( inside ) ] );
+			out[ key ].rows = ( isList( values[ key ] ) ? Object.values( values[ key ] ) : [] ).map( ( row ) => {
+				const { _group, ...own } = settle( inside, inside.map( () => [ '_group' ] ), row || {}, seen, { _group: out[ key ] }, numbers );
+				return own;
+			} );
+		}
+		return out;
+	}

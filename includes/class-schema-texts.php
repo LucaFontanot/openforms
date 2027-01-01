@@ -134,35 +134,50 @@ class Schema_Texts {
 			$doc['confirmations'][ $i ] = After\Screen::localize( $item, $paths );
 		}
 		foreach ( $doc['fields'] as $i => $field ) {
-			$prefix = 'field.' . $field['key'] . '.';
-			foreach ( $paths as $path => $text ) {
-				if ( 0 !== strpos( $path, $prefix ) ) {
-					continue;
-				}
-				$suffix = substr( $path, strlen( $prefix ) );
-				// Option values may contain dots, so only the first one separates.
-				$pair = explode( '.', $suffix, 2 );
-				if ( 1 === count( $pair ) ) {
-					$field[ $suffix ] = $text;
-				} elseif ( 'option' === $pair[0] || 'option_description' === $pair[0] ) {
-					foreach ( $field['options'] as $j => $option ) {
-						if ( (string) $option['value'] === $pair[1] ) {
-							$field['options'][ $j ][ 'option' === $pair[0] ? 'label' : 'description' ] = $text;
-						}
-					}
-				} elseif ( 'matrix_rows' === $pair[0] ) {
-					foreach ( $field['matrix_rows'] as $j => $row ) {
-						if ( (string) $row['value'] === $pair[1] ) {
-							$field['matrix_rows'][ $j ]['label'] = $text;
-						}
-					}
-				} else {
-					$field[ 'error' === $pair[0] ? 'errors' : $pair[0] ][ $pair[1] ] = $text;
-				}
-			}
-			$doc['fields'][ $i ] = $field;
+			$doc['fields'][ $i ] = self::field( $field, 'field.' . $field['key'] . '.', $paths );
 		}
 		return $doc;
+	}
+
+	/**
+	 * A field with its translated texts. Those of the fields in a group begin with "fields.{key}.".
+	 *
+	 * @param array  $field  Field.
+	 * @param string $prefix Start of its paths.
+	 * @param array  $paths  Path => text.
+	 */
+	private static function field( array $field, $prefix, array $paths ): array {
+		foreach ( Repeater\Rows::fields( $field ) as $i => $inner ) {
+			$field['fields'][ $i ] = self::field( $inner, $prefix . 'fields.' . $inner['key'] . '.', $paths );
+		}
+		foreach ( $paths as $path => $text ) {
+			if ( 0 !== strpos( $path, $prefix ) ) {
+				continue;
+			}
+			$suffix = substr( $path, strlen( $prefix ) );
+			// Option values may contain dots, so only the first one separates.
+			$pair = explode( '.', $suffix, 2 );
+			if ( 1 === count( $pair ) ) {
+				$field[ $suffix ] = $text;
+			} elseif ( 'fields' === $pair[0] && isset( $field['fields'] ) ) {
+				continue;
+			} elseif ( 'option' === $pair[0] || 'option_description' === $pair[0] ) {
+				foreach ( $field['options'] as $j => $option ) {
+					if ( (string) $option['value'] === $pair[1] ) {
+						$field['options'][ $j ][ 'option' === $pair[0] ? 'label' : 'description' ] = $text;
+					}
+				}
+			} elseif ( 'matrix_rows' === $pair[0] ) {
+				foreach ( $field['matrix_rows'] as $j => $row ) {
+					if ( (string) $row['value'] === $pair[1] ) {
+						$field['matrix_rows'][ $j ]['label'] = $text;
+					}
+				}
+			} else {
+				$field[ 'error' === $pair[0] ? 'errors' : $pair[0] ][ $pair[1] ] = $text;
+			}
+		}
+		return $field;
 	}
 
 	/**
@@ -277,9 +292,9 @@ class Schema_Texts {
 		$texts = self::originals( $doc );
 		// The texts of a type that is switched off are unknown: keep all of its field.
 		$unknown = array();
-		foreach ( $doc['fields'] as $field ) {
+		foreach ( Repeater\Rows::placed( $doc['fields'] ) as $prefix => $field ) {
 			if ( ! Fields::get( $field['type'] ) ) {
-				$unknown[] = 'field.' . $field['key'] . '.';
+				$unknown[] = $prefix;
 			}
 		}
 		$clean = array();
@@ -309,10 +324,10 @@ class Schema_Texts {
 	 * @return string
 	 */
 	private static function translation( $path, $text ) {
-		if ( preg_match( '/^(notification\.[^.]+\.(?:message|blocks\.[^.]+\.html)|confirmation\.[^.]+\.message|settings\.limit\.message|settings\.[a-z0-9_]+\.(?:[a-z0-9_]+_)?(?:message|html)|field\.[a-z0-9_]+\.(content|help))$/D', $path ) ) {
+		if ( preg_match( '/^(notification\.[^.]+\.(?:message|blocks\.[^.]+\.html)|confirmation\.[^.]+\.message|settings\.limit\.message|settings\.[a-z0-9_]+\.(?:[a-z0-9_]+_)?(?:message|html)|field\.[a-z0-9_]+\.(?:fields\.[a-z0-9_]+\.)?(content|help))$/D', $path ) ) {
 			return Cleaner::rich( $text );
 		}
 		// A translation of a plain setting may hold several lines; labels and the like do not.
-		return preg_match( '/^(title$|settings\.|notification\.|confirmation\.[^.]+\.button_|field\.[a-z0-9_]+\.(label$|placeholder$|tooltip$|option\.|option_description\.|part_labels\.|part_placeholders\.|error\.))/D', $path ) ? Cleaner::line( $text ) : Cleaner::text( $text );
+		return preg_match( '/^(title$|settings\.|notification\.|confirmation\.[^.]+\.button_|field\.[a-z0-9_]+\.(?:fields\.[a-z0-9_]+\.)?(label$|placeholder$|tooltip$|row_title$|add_text$|option\.|option_description\.|part_labels\.|part_placeholders\.|error\.))/D', $path ) ? Cleaner::line( $text ) : Cleaner::text( $text );
 	}
 }

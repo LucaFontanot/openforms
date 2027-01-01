@@ -39,6 +39,8 @@ class Admin {
 			// Someone who may only translate gets this screen too, as a list of forms to translate.
 			'openforms'          => array( __( 'Forms', 'openforms' ), current_user_can( 'opf_manage_forms' ) ? 'opf_manage_forms' : 'opf_translate_forms' ),
 			'openforms-entries'  => array( __( 'Entries', 'openforms' ), 'opf_read_entries' ),
+			'openforms-statistics' => array( __( 'Statistics', 'openforms' ), 'opf_read_entries' ),
+			'openforms-payments' => array( __( 'Payments', 'openforms' ), 'opf_read_entries' ),
 			'openforms-integrations' => array( __( 'Integrations', 'openforms' ), 'opf_manage_settings' ),
 			'openforms-mail'     => array( __( 'Mail log', 'openforms' ), 'opf_manage_settings' ),
 			'openforms-settings' => array( __( 'Settings', 'openforms' ), 'opf_manage_settings' ),
@@ -122,7 +124,7 @@ class Admin {
 	public static function data() {
 		$user = wp_get_current_user();
 		$caps = array();
-		foreach ( array( 'manage_forms' => 'opf_manage_forms', 'read_entries' => 'opf_read_entries', 'manage_settings' => 'opf_manage_settings', 'translate_forms' => 'opf_translate_forms' ) as $name => $cap ) {
+		foreach ( array( 'manage_forms' => 'opf_manage_forms', 'read_entries' => 'opf_read_entries', 'manage_settings' => 'opf_manage_settings', 'translate_forms' => 'opf_translate_forms', 'refund_payments' => 'opf_refund_payments' ) as $name => $cap ) {
 			$caps[ $name ] = current_user_can( $cap );
 		}
 		// For the button that makes a draft page with a form in it.

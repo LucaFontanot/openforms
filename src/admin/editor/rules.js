@@ -5,6 +5,9 @@ import { fieldType, fieldLabel } from './model';
 import { countryList } from './countries';
 import { isNumeric, written, doubt } from './number';
 
+// Of a repeating group, rules see how many there are.
+export const ruleLabel = ( field ) => ( field.type === 'repeater' ? sprintf( __( '%s (how many)', 'openforms' ), fieldLabel( field ) ) : fieldLabel( field ) );
+
 // States of the countries in use, fetched once; values are the codes the server stores.
 const states = {};
 
@@ -89,7 +92,7 @@ export function sentence( group, fields, nested ) {
 			return sentence( r, fields, true );
 		}
 		const field = fields.find( ( f ) => f.key === r.field );
-		const name = field ? fieldLabel( field ) : sprintf( __( 'missing field “%s”', 'openforms' ), r.field );
+		const name = field ? ruleLabel( field ) : sprintf( __( 'missing field “%s”', 'openforms' ), r.field );
 		const part = r.part && field ? ' (' + ( fieldType( field.type ).parts[ r.part ] || r.part ) + ')' : '';
 		const op = ( OPERATORS().find( ( o ) => o.value === r.op ) || { label: r.op } ).label;
 		if ( noValue( r.op ) ) {

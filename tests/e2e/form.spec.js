@@ -588,7 +588,8 @@ ${ parity.FIELDS }
 ${ parity.ARRIVED }
 $missing = array();
 foreach ( Fields::all() as $name => $type ) {
-	if ( $type->is_input() && 'hidden' !== $name && ! in_array( $name, array_column( $fields, 'type' ), true ) ) {
+	// What has to be paid is worked out again by the server, whatever the page says: payments.spec.js.
+	if ( $type->is_input() && ! in_array( $name, array( 'hidden', 'payment' ), true ) && ! in_array( $name, array_column( $fields, 'type' ), true ) ) {
 		$missing[] = $name;
 	}
 }
@@ -617,7 +618,8 @@ ${ JSON.stringify( cases ) }
 JSON
 , true ) as $case ) {
 	list( , $errors ) = OpenForms\\Answers::read( $doc, array( 'opf' => array( $case[0] => $arrived( $id, $doc, $case ) ) ), '${ language }' );
-	$server[] = ! isset( $errors[ $case[0] ] );
+	// Errors in a repeating group name the row too: "rows.1.a".
+	$server[] = ! preg_grep( '/^' . $case[0] . '(\\.|$)/', array_keys( $errors ) );
 }
 $page = wp_insert_post( array( 'post_title' => 'opf-e2e-parity', 'post_name' => 'opf-e2e-parity', 'post_status' => 'publish', 'post_type' => 'page', 'post_content' => '[openforms id="' . $id . '"]' ) );
 echo wp_json_encode( array( 'form' => $id, 'page' => $page, 'server' => $server, 'missing' => $missing ) );

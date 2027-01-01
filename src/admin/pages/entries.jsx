@@ -2,11 +2,14 @@ import { h, Fragment, useState, useEffect, useRef, __, _n, sprintf } from '../wp
 import { useColumns, answerColumns, ChooseColumns } from './entry-columns';
 import { boot, get, post, screen } from '../api';
 import { useLoad, errorText } from '../hooks';
+import { Drop } from '../ui/popover';
 import { Page, Section, Button, Badge, Empty, Confirm, Table, Pager, Loaded, Select, Field, toast, formatDate } from '../ui';
 import { ENTRY_STATUS, summary, reasonsOf } from './entry-bits';
+import { Unfinished } from './unfinished';
+import { PayState, PAY_STATES } from './payment-detail';
 
 const PER_PAGE = 20;
-const KEEP = [ 'form_id', 'view', 'status', 'from', 'to', 's', 'paged' ];
+const KEEP = [ 'form_id', 'view', 'status', 'from', 'to', 's', 'payment', 'paged' ];
 
 const readFilters = () => {
 	const params = new URLSearchParams( window.location.search );
@@ -35,8 +38,10 @@ export function Entries() {
 	const forms = useLoad( '/forms/names' );
 	const page = Number( filters.paged ) || 1;
 	const quarantine = filters.view === 'quarantine';
+	const unfinished = filters.view === 'unfinished';
 	const status = quarantine ? 'quarantine' : filters.status;
-	const query = { form: filters.form_id, status, from: filters.from, to: filters.to, search: filters.s };
+	const waiting = filters.view === 'waiting';
+	const query = { form: filters.form_id, status, waiting: waiting ? 1 : '', from: filters.from, to: filters.to, search: filters.s, payment: filters.payment };
 	const state = useLoad( '/entries', { ...query, page, per_page: PER_PAGE } );
 	const [ answers, setAnswers ] = useColumns( filters.form_id );
 	const [ choosing, setChoosing ] = useState( false );
@@ -131,27 +136,51 @@ export function Entries() {
 
 	const remember = ( items ) => window.sessionStorage.setItem( 'openforms-list', JSON.stringify( { ids: items.map( ( i ) => Number( i.id ) ), back: window.location.href } ) );
 
-	const active = [ filters.form_id, quarantine ? '' : filters.status, filters.from, filters.to ].filter( Boolean ).length;
+	const active = [ filters.form_id, quarantine ? '' : filters.status, filters.from, filters.to, filters.payment ].filter( Boolean ).length;
+	const views = (
+		<div className="of-views" role="group" aria-label={ __( 'Which entries', 'openforms' ) }>
+			<button type="button" aria-pressed={ ! quarantine && ! waiting && ! unfinished } onClick={ () => update( { view: '', status: '' } ) }>{ __( 'Inbox', 'openforms' ) }</button>
+			<button type="button" aria-pressed={ quarantine } onClick={ () => update( { view: 'quarantine', status: '' } ) }>
+				{ __( 'Quarantine', 'openforms' ) }
+				{ waitingCount > 0 && <span className="of-count of-count--coral">{ waitingCount }</span> }
+			</button>
+			<button type="button" aria-pressed={ waiting } onClick={ () => update( { view: 'waiting', status: '' } ) }>{ __( 'Waiting list', 'openforms' ) }</button>
+			<button type="button" aria-pressed={ unfinished } onClick={ () => update( { view: 'unfinished', status: '' } ) }>{ __( 'Unfinished', 'openforms' ) }</button>
+		</div>
+	);
+	if ( unfinished ) {
+		return (
+			<Page title={ __( 'Entries', 'openforms' ) } intro={ __( 'What people began to write and did not send.', 'openforms' ) } wide>
+				{ views }
+				<Unfinished formId={ filters.form_id } forms={ formList } page={ page } onForm={ ( v ) => update( { form_id: v } ) } onPage={ ( p ) => update( { paged: String( p ) } ) } />
+			</Page>
+		);
+	}
 	return (
 		<Page
 			title={ __( 'Entries', 'openforms' ) }
 			intro={ __( 'Everything people have sent, saved on this site.', 'openforms' ) }
 			actions={ (
 				<Fragment>
-					<Button icon="inbox" href={ exportUrl( 'csv', query ) }>{ __( 'Export CSV', 'openforms' ) }</Button>
+					{ answers && ( answers.available || [] ).some( ( a ) => a.type === 'repeater' ) ? (
+						<Drop label={ __( 'Export CSV', 'openforms' ) } width={ 300 } button={ ( p ) => <Button icon="inbox" { ...p }>{ __( 'Export CSV', 'openforms' ) }</Button> }>
+							{ () => (
+								<ul className="of-ready">
+									<li><a href={ exportUrl( 'csv', query ) }><b>{ __( 'One line for each entry', 'openforms' ) }</b><small>{ __( 'The rows of a group are together in one cell.', 'openforms' ) }</small></a></li>
+									<li><a href={ exportUrl( 'csv', { ...query, rows: 'lines' } ) }><b>{ __( 'One line for each row of a group', 'openforms' ) }</b><small>{ __( 'For example one line for each participant, with the other answers repeated.', 'openforms' ) }</small></a></li>
+								</ul>
+							) }
+						</Drop>
+					) : <Button icon="inbox" href={ exportUrl( 'csv', query ) }>{ __( 'Export CSV', 'openforms' ) }</Button> }
 					<Button href={ exportUrl( 'json', query ) }>{ __( 'Export JSON', 'openforms' ) }</Button>
 				</Fragment>
 			) }
 			wide
 		>
-			<div className="of-views" role="group" aria-label={ __( 'Which entries', 'openforms' ) }>
-				<button type="button" aria-pressed={ ! quarantine } onClick={ () => update( { view: '', status: '' } ) }>{ __( 'Inbox', 'openforms' ) }</button>
-				<button type="button" aria-pressed={ quarantine } onClick={ () => update( { view: 'quarantine', status: '' } ) }>
-					{ __( 'Quarantine', 'openforms' ) }
-					{ waitingCount > 0 && <span className="of-count of-count--coral">{ waitingCount }</span> }
-				</button>
-			</div>
+			{ views }
 			{ quarantine && <p className="of-lead">{ __( 'These looked like spam, so no e-mail was sent for them. Nothing is thrown away: check them and say which is which. The filter learns from your answer.', 'openforms' ) }</p> }
+
+			{ waiting && <p className="of-lead">{ __( 'People who wait for a place in one of your forms. Open an entry to give it one.', 'openforms' ) }</p> }
 
 			<Section className="of-filters">
 				<div className="of-filters__toggle">
@@ -162,6 +191,7 @@ export function Entries() {
 				<div className={ 'of-filters__more' + ( unfolded ? ' is-open' : '' ) }>
 					<Select label={ __( 'Form', 'openforms' ) } value={ filters.form_id } onChange={ ( v ) => update( { form_id: v } ) } options={ [ { value: '', label: __( 'All forms', 'openforms' ) }, ...formList.map( ( f ) => ( { value: String( f.id ), label: f.title } ) ) ] } />
 					{ ! quarantine && <Select label={ __( 'Status', 'openforms' ) } value={ filters.status } onChange={ ( v ) => update( { status: v } ) } options={ [ { value: '', label: __( 'All in the inbox', 'openforms' ) }, ...Object.entries( ENTRY_STATUS() ).filter( ( [ k ] ) => k !== 'quarantine' ).map( ( [ k, v ] ) => ( { value: k, label: v.label } ) ) ] } /> }
+					{ ( filters.payment || Object.values( boot().modules?.payments?.providers || {} ).some( ( w ) => w.ready ) ) && <Select label={ __( 'Payment', 'openforms' ) } value={ filters.payment } onChange={ ( v ) => update( { payment: v } ) } options={ [ { value: '', label: __( 'All', 'openforms' ) }, ...PAY_STATES() ] } /> }
 					<Field label={ __( 'From', 'openforms' ) }>{ ( p ) => <input { ...p } type="date" className="of-input" value={ filters.from } onChange={ ( e ) => update( { from: e.target.value } ) } /> }</Field>
 					<Field label={ __( 'To', 'openforms' ) }>{ ( p ) => <input { ...p } type="date" className="of-input" value={ filters.to } onChange={ ( e ) => update( { to: e.target.value } ) } /> }</Field>
 				</div>
@@ -176,9 +206,9 @@ export function Entries() {
 					const held = { disabled: state.stale, 'aria-busy': state.stale || undefined };
 					const toggle = ( id, on ) => setPicked( on ? [ ...selected, id ] : selected.filter( ( x ) => x !== id ) );
 					if ( ! items.length ) {
-						const filtered = filters.form_id || filters.status || filters.from || filters.to || filters.s;
+						const filtered = filters.form_id || filters.status || filters.from || filters.to || filters.s || filters.payment;
 						// Nothing in the inbox, but something was held back: say that, not "none yet".
-						if ( ! ( filters.status || filters.from || filters.to || filters.s ) && ! quarantine && waitingCount > 0 ) {
+						if ( ! ( filters.status || filters.from || filters.to || filters.s || filters.payment ) && ! quarantine && ! waiting && waitingCount > 0 ) {
 							return (
 								<Section>
 									<Empty icon="shield" title={ sprintf( _n( '%d entry waits in quarantine', '%d entries wait in quarantine', waitingCount, 'openforms' ), waitingCount ) } action={ <Button kind="primary" onClick={ () => update( { view: 'quarantine', status: '' } ) }>{ __( 'Open the quarantine', 'openforms' ) }</Button> }>
@@ -189,11 +219,11 @@ export function Entries() {
 						}
 						return (
 							<Section>
-								<Empty icon={ quarantine ? 'shield' : 'inbox' } title={ filtered ? __( 'Nothing matches these filters', 'openforms' ) : quarantine ? __( 'Nothing is waiting', 'openforms' ) : __( 'No entries yet', 'openforms' ) } action={ filtered ? <Button onClick={ () => {
+								<Empty icon={ quarantine ? 'shield' : 'inbox' } title={ filtered ? __( 'Nothing matches these filters', 'openforms' ) : quarantine || waiting ? __( 'Nothing is waiting', 'openforms' ) : __( 'No entries yet', 'openforms' ) } action={ filtered ? <Button onClick={ () => {
 									setSearch( '' );
-									update( { form_id: '', status: '', from: '', to: '', s: '' } );
+									update( { form_id: '', status: '', from: '', to: '', s: '', payment: '' } );
 								} }>{ __( 'Clear the filters', 'openforms' ) }</Button> : null }>
-									{ ! filtered && ! quarantine ? __( 'When someone sends one of your forms, it appears here.', 'openforms' ) : null }
+									{ ! filtered && ! quarantine && ! waiting ? __( 'When someone sends one of your forms, it appears here.', 'openforms' ) : null }
 								</Empty>
 							</Section>
 						);
@@ -208,7 +238,8 @@ export function Entries() {
 						) },
 						...answerColumns( answers ),
 						...( filters.form_id ? [] : [ { key: 'form', label: __( 'Form', 'openforms' ), render: ( i ) => i.form_title || formName( i.form_id ) } ] ),
-						...( quarantine ? [] : [ { key: 'status', label: __( 'Status', 'openforms' ), render: ( i ) => <Badge tone={ ( ENTRY_STATUS()[ i.status ] || {} ).tone }>{ ( ENTRY_STATUS()[ i.status ] || { label: i.status } ).label }</Badge> } ] ),
+						...( quarantine ? [] : [ { key: 'status', label: __( 'Status', 'openforms' ), render: ( i ) => <span className="of-row"><Badge tone={ ( ENTRY_STATUS()[ i.status ] || {} ).tone }>{ ( ENTRY_STATUS()[ i.status ] || { label: i.status } ).label }</Badge>{ i.waiting && <Badge tone="warn">{ __( 'On the waiting list', 'openforms' ) }</Badge> }</span> } ] ),
+						...( items.some( ( i ) => i.payment ) ? [ { key: 'payment', label: __( 'Payment', 'openforms' ), render: ( i ) => i.payment && <span className="of-row"><span>{ i.payment.amount }</span><PayState payment={ i.payment } /></span> } ] : [] ),
 						{ key: 'date', label: __( 'Sent', 'openforms' ), render: ( i ) => formatDate( i.created_at, true ) },
 						...( quarantine ? [ { key: 'verdict', label: __( 'Verdict', 'openforms' ), render: ( i ) => (
 							<div className="of-row of-verdict">

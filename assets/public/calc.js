@@ -164,8 +164,12 @@
 			case 'avg':
 			case 'count': {
 				const all = values.flatMap( ( item ) => item.v );
-				if ( 'count' === name || ! all.length ) {
-					return number( all.length );
+				if ( 'count' === name ) {
+					// A group of rows says how many they are.
+					return number( values.reduce( ( sum, item ) => sum + ( item.c ?? item.v.length ), 0 ) );
+				}
+				if ( ! all.length ) {
+					return number( 0 );
 				}
 				return number( 'avg' === name ? all.reduce( ( a, b ) => a + b, 0 ) / all.length : Math[ name ]( ...all ) );
 			}
@@ -205,6 +209,15 @@
 	// What an answer is in a formula. shape: { type, amounts, price } as the server tells it.
 	const operand = ( shape, given, part ) => {
 		const own = shape || {};
+		if ( 'repeater' === own.type ) {
+			// Rows nobody filled in are marked and do not count.
+			const rows = ( given && 'object' === typeof given ? Object.values( given ) : [] ).filter( ( row ) => row && 'object' === typeof row && ! row._blank );
+			if ( ! part ) {
+				return { ...answer( rows.length ? [ String( rows.length ) ] : [], rows.length ? [ rows.length ] : [] ), c: rows.length };
+			}
+			const all = own.fields && Object.prototype.hasOwnProperty.call( own.fields, part ) ? rows.map( ( row ) => operand( own.fields[ part ], row[ part ] ?? '', '' ) ) : [];
+			return answer( all.flatMap( ( one ) => one.s ), all.flatMap( ( one ) => one.v ) );
+		}
 		if ( 'product' === own.type ) {
 			const count = DECIMAL.test( String( given ?? '' ) ) ? Number( given ) : 0;
 			const price = Number( own.price || 0 );
@@ -229,8 +242,17 @@
 	const all = ( calc, values, today ) => {
 		const seen = { ...values };
 		const out = {};
+		const work = ( item, row ) => ( item.tree ? result( item.tree, ( key, part ) => operand( calc.fields[ key ], row && key in row ? row[ key ] : seen[ key ], part ), today, item.decimals ) : '' );
 		for ( const item of calc.list ) {
-			out[ item.key ] = item.tree ? result( item.tree, ( key, part ) => operand( calc.fields[ key ], seen[ key ], part ), today, item.decimals ) : '';
+			if ( item.row ) {
+				// One for each row of a group: { group: [ { key: result } ] }.
+				const rows = Array.isArray( seen[ item.row ] ) ? seen[ item.row ] : [];
+				const found = rows.map( ( row ) => ( { [ item.key ]: work( item, row || {} ) } ) );
+				out[ item.row ] = found.map( ( one, n ) => ( { ...out[ item.row ]?.[ n ], ...one } ) );
+				seen[ item.row ] = Array.isArray( seen[ item.row ] ) ? rows.map( ( row, n ) => ( { ...row, ...found[ n ] } ) ) : seen[ item.row ];
+				continue;
+			}
+			out[ item.key ] = work( item );
 			seen[ item.key ] = out[ item.key ];
 		}
 		return out;
@@ -251,8 +273,8 @@
 	( window.opfTypes = window.opfTypes || {} ).calculation = {
 		read: () => '',
 		check: () => null,
-		shown: ( { key }, api ) => {
-			const item = api.config.calc?.list.find( ( one ) => one.key === key );
+		shown: ( { key, sub }, api ) => {
+			const item = api.config.calc?.list.find( ( one ) => one.key === ( sub || key ) );
 			return item && ! item.silent ? written( api.get( key ) || '', api.config.number, item.pattern ) : '';
 		},
 	};

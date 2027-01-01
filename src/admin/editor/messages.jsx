@@ -48,7 +48,7 @@ const about = ( n, fields, optin ) => {
 	if ( ! n.to.length && ! n.routes.some( ( r ) => r.to ) ) {
 		return __( 'No recipient yet', 'openforms' );
 	}
-	const every = { sent: __( 'For every entry', 'openforms' ), approved: __( 'When you accept', 'openforms' ), rejected: __( 'When you refuse', 'openforms' ) }[ n.event ];
+	const every = { sent: __( 'For every entry', 'openforms' ), approved: __( 'When you accept', 'openforms' ), rejected: __( 'When you refuse', 'openforms' ), waiting: __( 'When somebody goes on the waiting list', 'openforms' ), placed: __( 'When somebody gets a place', 'openforms' ), unpaid: __( 'When a payment is awaited', 'openforms' ), paid: __( 'When the money arrives', 'openforms' ), failed: __( 'When a payment does not succeed', 'openforms' ), refunded: __( 'When money is given back', 'openforms' ) }[ n.event ];
 	const only = n.when ? sprintf( __( 'Only when %s', 'openforms' ), sentence( n.when, fields ) ) : '';
 	const when = only && n.event !== 'sent' ? sprintf( __( '%1$s, %2$s', 'openforms' ), every, only ) : only || ( n.event === 'sent' && n.confirmed && optin ? '' : every );
 	const confirmed = n.confirmed && optin ? __( 'Once the address is confirmed', 'openforms' ) : '';

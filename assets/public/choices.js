@@ -7,7 +7,7 @@
 	const boxes = ( list ) => [ ...list.querySelectorAll( 'input[type="checkbox"][name], input[type="radio"][name]' ) ];
 	const syncs = [];
 
-	for ( const list of document.querySelectorAll( '.opf-choices' ) ) {
+	for ( const list of api.all( '.opf-choices' ) ) {
 		if ( boxes( list )[ 0 ]?.form !== form ) {
 			continue;
 		}

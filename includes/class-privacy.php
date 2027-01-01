@@ -87,6 +87,14 @@ class Privacy {
 				if ( 'email' === $field['type'] ) {
 					$out[ (int) $row['form_id'] ][ $field['key'] ] = $field['key'];
 				}
+				// Under this name the answers in the rows of a group are searched.
+				foreach ( Repeater\Rows::fields( $field ) as $inner ) {
+					if ( 'email' === $inner['type'] ) {
+						$name = $field['key'] . '.' . $inner['key'];
+
+						$out[ (int) $row['form_id'] ][ $name ] = $name;
+					}
+				}
 			}
 		}
 		return $out;
@@ -220,9 +228,10 @@ class Privacy {
 				);
 			}
 			foreach ( Merge_Tags::rows( $doc, $entry, array( 'mask' => false, 'skip' => array( 'password' ) ) ) as $row ) {
+				$text    = empty( $row['table'] ) ? $row['text'] : nl2br( Merge_Tags::safe( $row['text'] ) );
 				$items[] = array(
 					'name'  => $row['label'],
-					'value' => empty( $row['files'] ) ? $row['text'] : Merge_Tags::linked( $row['files'], 'html' ),
+					'value' => empty( $row['files'] ) ? $text : Merge_Tags::linked( $row['files'], 'html' ),
 				);
 			}
 			foreach ( Extras::readable( Extras::read( $id ) ) as $name => $value ) {
@@ -231,7 +240,13 @@ class Privacy {
 					'value' => $value,
 				);
 			}
-			$items  = array_merge( $items, Integrations::personal_data( $id ) );
+			$items  = array_merge( $items, Integrations::personal_data( $id ), Payments\Tags::personal( $id ) );
+			if ( Restrictions::waiting( $id ) ) {
+				$items[] = array(
+					'name'  => __( 'Waiting list', 'openforms' ),
+					'value' => __( 'Waiting for a place', 'openforms' ),
+				);
+			}
 			$data[] = array(
 				'group_id'    => 'openforms-entries',
 				'group_label' => __( 'Messages sent through forms', 'openforms' ),
@@ -317,10 +332,14 @@ class Privacy {
 			__( 'When you send a form on this site, we store what you wrote, the date, the language and the page you sent it from. If you are logged in, the message is linked to your account.', 'openforms' ),
 			__( 'To stop unwanted messages, the site scores each one on the server itself. It counts messages per network with a hash that changes every day.', 'openforms' ),
 			self::ip_sentence(),
+			__( 'A form that may be sent a limited number of times from a browser keeps a random number in that browser, and the site keeps a hash of it with the message. It is of no use on another form or another site.', 'openforms' ),
 			__( 'Messages are sent by e-mail to the people who answer them. If you ask for a copy, it goes to the address you wrote in the form.', 'openforms' ),
 			self::retention_sentence(),
 			__( 'You can ask to see or delete your messages. What you receive holds your answers and the e-mails sent to you; it does not hold the score given against unwanted messages or the internal notes of the staff.', 'openforms' ),
 		);
+		if ( Settings::get( 'stats.enabled' ) ) {
+			$texts[] = __( 'We count how many people see, start and send our forms, by day, kind of device, page, language and the site they came from. These numbers say nothing about a single person, and no cookie is used.', 'openforms' );
+		}
 		$texts = array_merge( $texts, Services\Policy::texts() );
 		wp_add_privacy_policy_content( 'OpenForms', wp_kses_post( '<p>' . implode( '</p><p>', $texts ) . '</p>' ) );
 	}

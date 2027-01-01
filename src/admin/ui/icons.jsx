@@ -18,6 +18,11 @@ const extra = {
 	download: 'M12 4v11 M7.5 11 12 15.5 16.5 11 M5 20h14',
 	upload: 'M12 15.5V4.5 M7.5 9 12 4.5 16.5 9 M5 20h14',
 	back: 'M19 12H5 M11 6l-6 6 6 6',
+	payment: 'M3 6h18v12H3z M3 10h18 M7 14.5h4',
+	display: 'M3 5h18v14H3z M3 9h18 M8 12.5h8v3.5H8z',
+	save: 'M6 4h12v16l-6-4-6 4z',
+	chart: 'M4 4v16h16 M8 16v-4 M12 16V8 M16 16v-6',
+	repeat: 'M4 5h16v5H4z M4 14h9v5H4z M18 14v5 M15.5 16.5h5',
 };
 
 export function Icon( { name, size = 20, className } ) {

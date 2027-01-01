@@ -130,7 +130,7 @@ class Screen {
 	private static function summary( array $item, array $ctx ) {
 		$list = '';
 		foreach ( empty( $item['summary'] ) ? array() : Merge_Tags::rows( $ctx['doc'], $ctx['entry'], array( 'skip' => array( 'password', 'hidden' ) ) ) as $row ) {
-			$list .= '<dt>' . Merge_Tags::safe( $row['label'] ) . '</dt><dd>' . nl2br( Merge_Tags::safe( $row['text'] ) ) . '</dd>';
+			$list .= '<dt>' . Merge_Tags::safe( $row['label'] ) . '</dt><dd>' . ( empty( $row['table'] ) ? nl2br( Merge_Tags::safe( $row['text'] ) ) : \OpenForms\Repeater\View::html( $row['table'] ) ) . '</dd>';
 		}
 		return $list ? '<div class="opf-after-summary"><h3 class="opf-after-title">' . esc_html__( 'Your answers', 'openforms' ) . '</h3><dl>' . $list . '</dl></div>' : '';
 	}

@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 class Assets {
 
 	/** Scripts a field type can ask for. */
-	const MODULES = array( 'address', 'phone', 'mask', 'extras', 'prefill', 'counter', 'tooltip', 'upload', 'signature', 'rating', 'slider', 'matrix', 'ranking', 'calc', 'color', 'embed', 'combobox', 'calendar', 'choices', 'typing', 'suggest', 'grow', 'richtext', 'captcha' );
+	const MODULES = array( 'address', 'phone', 'mask', 'extras', 'prefill', 'counter', 'tooltip', 'upload', 'signature', 'rating', 'slider', 'matrix', 'ranking', 'calc', 'color', 'embed', 'combobox', 'calendar', 'choices', 'typing', 'suggest', 'grow', 'richtext', 'captcha', 'steps', 'one', 'layer', 'payment', 'drafts', 'limits', 'repeater', 'stats' );
 
 	/** Add hooks. */
 	public static function init() {
@@ -92,7 +92,7 @@ class Assets {
 	public static function need( array $fields ) {
 		self::style();
 		wp_enqueue_script( 'openforms-form' );
-		foreach ( $fields as $field ) {
+		foreach ( Repeater\Rows::flat( $fields ) as $field ) {
 			$type = Fields::get( $field['type'] );
 			foreach ( $type ? $type->scripts( $field ) : array() as $name ) {
 				self::enqueue( $name );

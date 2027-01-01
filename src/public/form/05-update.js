@@ -35,7 +35,7 @@
 			return format.replace( /\\(.)|[a-z]/gi, ( letter, literal ) => literal ?? parts[ letter ] ?? letter );
 		};
 		const limits = () => {
-			for ( const field of later ) {
+			for ( const field of [ ...later, ...everyCell().filter( ( one ) => one.relative ) ] ) {
 				for ( const [ limit, rule ] of Object.entries( field.relative ) ) {
 					const day = resolve( rule, today() );
 					// One day is left to the server: the clock of this device may be wrong. The
@@ -43,7 +43,7 @@
 					const loose = resolve( 'min' === limit ? '-1 day' : '+1 day', day );
 					field[ limit ] = loose;
 					controls( field.key ).forEach( ( el ) => 'date' === el.type && el.setAttribute( limit, loose ) );
-					const template = templates.get( field )[ limit ];
+					const template = ( templates.get( field ) || data.texts.fields[ field.sub ] )[ limit ];
 					if ( template ) {
 						data.texts.fields[ field.key ][ limit ] = template.replace( '{date}', () => written( day ) );
 					}
@@ -53,26 +53,33 @@
 
 		const update = () => {
 			limits();
-			// A value put there by a rule is not what the person wrote.
-			const raw = { ...values(), ...typed };
+			const raw = values();
 			let next = state( doc, raw );
 			// A total may show a field that changes the total: as class-calculations.php goes round.
 			for ( let round = 0, before = ''; data.calc && window.opfCalc && round < 10; round++ ) {
-				const seen = Object.fromEntries( data.fields.map( ( { key } ) => [ key, next[ key ].visible && ! next[ key ].disabled ? next[ key ].value : '' ] ) );
+				const counts = ( one, value ) => ( one && ( ! one.visible || one.disabled ) ? '' : one ? one.value : value );
+				const seen = Object.fromEntries(
+					data.fields.map( ( { key } ) => {
+						const value = counts( next[ key ] );
+						const { rows } = next[ key ];
+						return [ key, rows && isList( value ) ? value.map( ( row, n ) => Object.fromEntries( Object.entries( row ).map( ( [ sub, one ] ) => [ sub, counts( rows[ n ]?.[ sub ], one ) ] ) ) ) : value ];
+					} )
+				);
 				const totals = window.opfCalc.all( data.calc, seen, today() );
 				if ( before === JSON.stringify( totals ) ) {
 					break;
 				}
 				before = JSON.stringify( totals );
-				Object.assign( raw, totals );
+				for ( const [ key, total ] of Object.entries( totals ) ) {
+					// Those in the rows of a group come as a list.
+					raw[ key ] = Array.isArray( total ) ? raw[ key ].map( ( row, n ) => ( { ...row, ...total[ n ] } ) ) : total;
+				}
 				next = state( doc, raw );
 			}
-			current = { state: next, values: {} };
-			for ( const field of data.fields ) {
+			current = { state: next, values: {}, cells: {}, raw };
+			const reflect = ( field, s, given ) => {
 				const { key, type } = field;
-				const s = next[ key ];
 				const input = !! data.texts.fields[ key ];
-				current.values[ key ] = s.value;
 				if ( 'page' === type ) {
 					pageNodes()
 						.filter( ( node ) => node.dataset.opfPage === key )
@@ -90,11 +97,11 @@
 					}
 				}
 				if ( ! input ) {
-					continue;
+					return;
 				}
-				if ( s.visible && ( data.logic[ key ] || [] ).some( ( item ) => 'set' === item.action ) ) {
-					if ( ! same( s.value, raw[ key ] ) ) {
-						typed[ key ] = raw[ key ];
+				if ( s.visible && ( data.logic[ field.sub || key ] || [] ).some( ( item ) => 'set' === item.action ) ) {
+					if ( ! same( s.value, given ) ) {
+						typed[ key ] = given;
 						write( field, s.value );
 					} else if ( has( typed, key ) ) {
 						write( field, typed[ key ] );
@@ -128,6 +135,30 @@
 					}
 				}
 				require( field, s.required );
+			};
+			for ( const field of data.fields ) {
+				const s = next[ field.key ];
+				current.values[ field.key ] = s.value;
+				reflect( field, s, raw[ field.key ] );
+				if ( ! s.rows ) {
+					continue;
+				}
+				// Rules see every row; others are told of the filled ones, without what is hidden.
+				const told = [];
+				rowsOf( field.key ).forEach( ( row, n ) => {
+					const state = s.rows[ n ] || {};
+					const values = {};
+					for ( const one of row.fields ) {
+						next[ one.key ] = state[ one.sub ];
+						reflect( one, state[ one.sub ], raw[ field.key ][ n ][ one.sub ] );
+						values[ one.sub ] = current.cells[ one.key ] = state[ one.sub ].value;
+					}
+					if ( ! raw[ field.key ][ n ]._blank ) {
+						told.push( values );
+					}
+				} );
+				current.values[ field.key ] = s.visible ? told : '';
+				next[ field.key ] = { ...s, value: current.values[ field.key ] };
 			}
 			if ( line() ) {
 				line().hidden = ! group().length;

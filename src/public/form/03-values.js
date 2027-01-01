@@ -2,6 +2,10 @@
 
 		const controls = ( key ) => {
 			const name = `opf[${ key }]`;
+			// A group has none of its own.
+			if ( groups.has( key ) ) {
+				return [];
+			}
 			return [ ...form.elements ].filter( ( el ) => el.name === name || el.name.startsWith( name + '[' ) );
 		};
 		const wrapper = ( key ) => all( `.opf-field[data-opf-field="${ key }"]` )[ 0 ];
@@ -116,8 +120,15 @@
 
 		const values = () => {
 			const out = {};
+			// A value put there by a rule is not what the person wrote.
+			const written = ( field ) => ( has( typed, field.key ) ? typed[ field.key ] : data.texts.fields[ field.key ] ? read( field ) : '' );
 			for ( const field of data.fields ) {
-				out[ field.key ] = data.texts.fields[ field.key ] ? read( field ) : '';
+				out[ field.key ] = groups.has( field.key )
+					? rowsOf( field.key ).map( ( row ) => {
+							const values = Object.fromEntries( row.fields.map( ( one ) => [ one.sub, written( one ) ] ) );
+							return isBlank( field.key, row, values ) ? { ...values, _blank: true } : values;
+					  } )
+					: written( field );
 			}
 			return out;
 		};
@@ -125,12 +136,15 @@
 		// Puts back on the controls what a rule requires: the page prints conditional fields without it.
 		const require = ( field, on ) => {
 			const wrap = wrapper( field.key );
-			const mark = wrap?.querySelector( '.opf-required:not(.opf-part-mark)' );
+			const mark = [ ...( wrap?.querySelectorAll( '.opf-required:not(.opf-part-mark)' ) || [] ) ].find( ( one ) => one.closest( '.opf-field' ) === wrap );
 			const label = wrap?.querySelector( 'legend.opf-label, label.opf-label, .opf-consent span' );
 			if ( on && ! mark && data.mark && label ) {
 				label.append( ' ', make( 'span', { class: 'opf-required', 'aria-hidden': 'true' }, '*' ) );
 			} else if ( ! on && mark ) {
 				mark.remove();
+			}
+			if ( groups.has( field.key ) ) {
+				return;
 			}
 			if ( 'address' === field.type ) {
 				// address.js decides part by part; it only needs to know whether the field is required.

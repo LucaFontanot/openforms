@@ -134,6 +134,37 @@ The names above and `attrs()` and `error()` are the whole public surface of `Fie
 - `parts()` makes the value an array of parts (part => name), as `name` (`prefix, first, middle, last`) and `address` (`line1, line2, city, state, postcode, country`) do; a part is written `key.part` in filters and rules. Which parts a field shows is one of its settings.
 - `scripts( $field )`: names of scripts of OpenForms, handles you registered with `wp_register_script()`, or full addresses.
 
+### Repeating groups
+
+The type `repeater` holds other fields in `fields`, and the visitor fills them in as often as needed.
+
+| Key | Holds |
+|---|---|
+| `fields` | up to 30 fields, as at the top of the document. Their keys are unique in the whole form. Not `file, signature, password, serial, repeater, page, section, payment`: those are moved after the group |
+| `row_title`, `add_text` | title of a row (`Person {n}`) and text of the add button |
+| `start_rows`, `min_rows`, `max_rows` | rows at the start, fewest and most (at most 100) |
+| `rows_from` | key of a number, quantity, slider, scale or choice that says how many rows there are; then nobody adds or removes |
+| `layout` | `cards`, `table` or `compact` |
+
+The value is a list of rows, each `key => value` with the stored form of its type: `array( array( 'name' => 'Ada', 'price' => '10' ), … )`. `submit()` and `update()` take the same. Empty rows are dropped. Errors, also those given to `openforms_validate`, are named `people.{n}.{key}`, with the number the row was posted with; `people` alone is the error of the group.
+
+- Conditions: a rule on the group compares the number of its rows. The rules of a field inside see the other answers and its own row.
+- Formulas: `{people}` is the number of rows, `{people.price}` the answers of all rows, for `sum, avg, min, max, count`. A calculation inside a row reads its own row: `{price} * {pieces}`.
+- Placeholders: `{field:people}` all rows, `{field:people.count}`, `{field:people.2}`, `{field:people.2.name}`, `{field:people.name}` that answer of every row.
+- Translations: `field.people.fields.name.label`.
+- CSV: one cell with all rows, or with `rows=lines` in the address of the export a line for each row and a column for each field.
+
+In the page, a module of `window.opfModules` gets `api` with:
+
+| Member | Does |
+|---|---|
+| `api.rows( key, count )` | makes the group have that many rows, and gives how many there are. Call it before you write answers back. `api.rows( key )` only counts |
+| `api.rowsOf( key )` | the rows: `{ node, id, title, fields, blank }`. A field in them is named `people][3][name` in the calls of `api`, and has `sub` (`name`) and `group` |
+| `api.rowLimits( key )` | `[ fewest, most ]` now |
+| `api.all( selector )`, `api.holds( element )` | the controls a module starts on, and whether one is its own |
+
+A module runs once for the page, and a second time for each new row when it has the property `rows = true`: then `api.row` is the row, and `api.all()`, `api.holds()` and `api.config.fields` see only what is in it. `opf:rows` bubbles from the `<form>` after each change, with `detail` `{ key, count, action }`; `action` is `add`, `remove`, `move` or `fit` (by `api.rows()` or another answer).
+
 ## Integrations: `OpenForms\Api\Integrations` and `OpenForms\Api\Integration`
 
 An integration does something with every accepted entry of a form where the owner switched it on: `doc.integrations.{id} = { enabled, settings }`. Register it on `openforms_register_integrations`.
@@ -247,6 +278,101 @@ Shortcodes: `[openforms_entries form="12" view="own"]` shows entries on a page (
 
 The constant `OPENFORMS_PRIVATE_DIR`, a folder outside the web root, holds the PDFs, the files a form gives and the fonts of PDFs. Files sent by visitors stay in `uploads/openforms/files`.
 
+## Statistics
+
+Each form has anonymous numbers for each day: views, starts, messages, the last field before leaving, and views and messages by device, page, referring host and language. There is no PHP class for them; these routes need the capability `opf_read_entries`, and their dates are days of the site, `Y-m-d`.
+
+- `GET openforms/v1/admin/statistics` with `form` (0 or nothing: all), `from`, `to` (30 days when missing, three years at most): `totals` and `past` (`views, starts, sent, rate, time`; `time` is the median in seconds), `days`, `device, source, ref, lang`, `hours` (by day of the week, 0 is Sunday, and hour); for one form also `steps`, `left` and `left_pages`.
+- `GET openforms/v1/admin/statistics/answers` with `form`, and `from, to, status, field, value` as for entries: `total`, `read` (the newest 20,000 at most), `hidden` (sensitive questions left out), `cards`, one for each question, and `filters`.
+
+`doc.settings.stats.enabled` switches one form off, the site setting `stats.enabled` all of them; `stats.keep_days` says how long the numbers are kept. The public route `seen` is for the script of the form: it needs the token of the form, and its answer does not say whether the visit was counted. Messages sent through the PHP API are not counted.
+
+## Limits
+
+`doc.settings.limit` closes a form for everybody (`from`, `until` as `Y-m-d` or `Y-m-d H:i`, `entries`, `message`). `doc.settings.limits` holds the rest. All times are in the time zone of the site. AI assistants cannot change either.
+
+| Key | Holds |
+|---|---|
+| `hours` | `enabled`; `days`: `mon` to `sun`, each a list of `{ from, to }` (`to` at or before `from` is on the day after); `closed`: `Y-m-d`, or `m-d` for every year |
+| `counts` | most entries in a `day`, `week`, `month`; 0 is no limit |
+| `person` | `by` (`none, account, field, browser`), `field`, `times`, `every` (`ever, day, week, month, year`) |
+| `age` | `field` (a date), `min`, `max` |
+| `access` | `who` (`all, in, out, roles`), `roles` |
+| `password` | `enabled`, `hash`: made by `POST openforms/v1/admin/limits/password` with `password` |
+| `emails` | `mode` (`none, only, not`), `field` ("" is every e-mail field), `list` of addresses and domains |
+| `countries` | `mode`, `list` of two-letter codes; works only with the filter `openforms_visitor_country` |
+| `places` | list of `{ field, waiting (off, hand, auto), show, options: [ { value, places } ] }` |
+| `countdown` | `opens`, `closes` |
+| `links` | for each reason `{ to (none, url, form), url, form }` |
+| texts | `{reason}_message`, `{reason}_button`; reasons: `early, late, full, hours, period, login, role, person, country`, and with a message only `password, age, email, places, waiting` |
+
+Only entries in the inbox (new, read, archived) count and take places. Messages sent through the PHP API meet the limits of time, number, age, address and place, not those of password, login, country and browser.
+
+An entry on the waiting list is stored, but its e-mails, services and `openforms_entry_created` wait for a place. `POST openforms/v1/admin/entries/{id}/place` gives one (capability `opf_read_entries`); `GET openforms/v1/admin/entries?waiting=1` lists who waits. An e-mail with `event` `waiting` leaves when a person goes on the list, one with `placed` when they get a place. The public route `limits/{form}` tells the script whether the form is open and what is left.
+
+## Payments
+
+`doc.settings.payment` says what a form charges. AI assistants cannot change it. Keys of the providers are only in the site settings. People pay on the page of the provider, or as the owner says for a bank transfer or in person. The bill is worked out on the server from the stored answers.
+
+| Key | Holds |
+|---|---|
+| `enabled`, `when` | on or off; a condition on the answers, or null |
+| `source` | `fixed` (`amount`), `total` (the total of the form) or `choice` (`choices`, `other`, `min`, `max`) |
+| `currency`, `label` | three letters (with `total`, the currency of the products); the line on the bill |
+| `providers` | `stripe, paypal, mollie, satispay, nexi, sumup, square, authorizenet, razorpay, pagbank, payfast, bank, cash`, in the order people see |
+| `codes` | list of `{ id, code, kind (percent, fixed), value, limit, minimum, from, until }` |
+| `tax`, `tax_rate`, `tax_label`, `tax_included` | a tax on the bill, inside the prices or on top |
+| `repeat`, `every`, `unit`, `times` | `off`, `always` or `choice`; how often (`day, week, month, year`); 0 times goes on |
+| `hold` | e-mails, services and `openforms_entry_created` wait for the money (default true) |
+| `days`, `bank_days`, `remind`, `email_field`, `unpaid` | time to pay; hours until a reminder; whom to remind; `keep` or `trash` the entry when the time is over |
+| `note_message` | HTML under the bill |
+
+The field type `payment` shows the bill; its value is `{ amount, code, repeat, provider }`. E-mails with `event` `unpaid`, `paid`, `failed` or `refunded` leave at that moment, and the tags `{payment:amount}`, `{payment:status}`, `{payment:method}`, `{payment:reference}` and `{payment:link}` work in every text.
+
+Hooks get a payment as `id, uid, entry_id, form_id, parent_id, kind (once, subscription, renewal, double), provider, mode (test, live), state (waiting, processing, paid, partly, refunded, failed, expired, review), currency, amount, refunded, reference, charge, subscription, code, paid_at`. Amounts are decimals as text. Whoever knows the `uid` can open the page of the payment, which shows the title and the bill: do not publish it.
+
+Panel routes, with `opf_read_entries`: `GET openforms/v1/admin/payments` (`form, entry, state, provider, mode, kind, search, from, to, page, per_page`; only real payments unless `mode` is `test` or `all`), `GET …/payments/{id}`, `POST …/payments/{id}/check`. With `opf_refund_payments` as well, which administrators have and the settings do not offer to other roles: `POST …/refund` (`amount`, `before`: what had been given back, in the smallest unit, `manual`), `…/paid`, `…/cancel`. Public routes: `pay/hook/{provider}` for the notices of the providers, `pay/code` for one discount code.
+
+## How a form shows
+
+The tab "Display" keeps `doc.settings.display`. AI assistants cannot change it.
+
+| Key | Holds |
+|---|---|
+| `mode` | `form` or `one` (one question at a time); `one`: `fill, welcome, time, numbers, letters, onward, side, picture, color, shade` |
+| `move`, `review` | movement between pages or questions; a last look at the answers |
+| `page` | whether `/?openform=ID` shows the form alone |
+| `layer` | `way` (`none, popup, slide, bar, panel, screen`), `place, size, enter, veil, outside, picture, side, button, button_at, button_icon` |
+| `opens` | `click, click_what, after, seconds, scroll, percent, leave, idle, idle_for, seen, seen_what, phone` |
+| `where`, `who`, `stops` | on which pages, to whom, how often and between which moments |
+| texts | `welcome_title, welcome_message, welcome_button, review_title, review_message, layer_title, layer_message, button_text` |
+
+A button that opens a form, whatever its settings say: `[openforms id="12" display="popup" button="Write to us"]`, the attributes `display` and `button` of the block `openforms/form`, or `OpenForms\Display::button( $id, $way, $text, $class )`. A link to `#openforms-12` and an element with the class `openforms-12` in the content, a widget or a menu open it too. Code that prints such a link elsewhere passes its HTML through `OpenForms\Display\Layers::look( $html )` before `wp_footer`.
+
+Without JavaScript the form stands at the end of the page, where the links lead. Its scripts and styles load when it opens. Templates that a theme can replace: `layer.php`, `welcome.php`, `progress.php`.
+
+Events in the page: `opf:open` and `opf:close` bubble from the layer with `detail.form`. `opf:goto` comes from the form when somebody presses "Change" in the last look, with `detail.key`; `preventDefault()` stops the usual move. The browser keeps `opf-layer-ID` (`localStorage`: last time, times closed, sent; `sessionStorage`: seen in this visit) and `opf-came` (`sessionStorage`: where the visit began, asked only by forms that open by origin). No cookies, and nothing of it is sent.
+
+Where a page asks for Trusted Types, the scripts use the policies `openforms`, `openforms-layer` and `openforms-captcha-…`.
+
+## Answers that are not sent yet
+
+`doc.settings.drafts`, all off by default. AI assistants cannot change it.
+
+| Key | Holds |
+|---|---|
+| `browser`, `browser_days` | the browser of the visitor keeps the answers (no files), 1 to 90 days |
+| `later`, `later_days`, `later_mail`, `button` | "Save and continue later": days the link works (1 to 365), whether it can be sent by e-mail, words on the button |
+| `unfinished`, `unfinished_days`, `consent_field`, `note` | the owner reads answers that were not sent: days (1 to 180), the box that must be ticked first, or what the form says when there is none |
+| `remind`, `remind_hours`, `email_field` | one reminder, to who asked for the link by e-mail or ticked the box; `email_field` empty is the first address filled in |
+| `later_subject, later_message, remind_subject, remind_message` | the e-mails; empty uses the words of the plugin in the language of the visitor. Placeholders of answers stay empty |
+
+Passwords, signatures, payments, calculations and sensitive fields are never kept. The link is the address of the page with `#opf-draft=FORM.TOKEN`; the site holds only a keyed hash of the token, so nobody can find a link again. A draft goes when the form is sent, when its days are over, when the visitor starts again and with its form.
+
+Public routes, without a user, all `POST` with the token in the body: `openforms/v1/draft/{form}`, and `/mail`, `/open`, `/drop` under it. In the panel, with `opf_read_entries`: `GET admin/drafts` (`form`, `page`), `GET` and `DELETE admin/drafts/{id}`, `POST admin/drafts/{id}/entry` (keeps it as an entry; no e-mail and no integration runs). Drafts saved only for their writer are counted there as `private` and never shown.
+
+Without JavaScript the button answers with a page (`templates/draft.php`, which a theme can replace), and a saved link can be pasted under the form.
+
 ## Functions
 
 `openforms_form( $id, $args )` prints a form; `openforms_part( $id, $part, $args )` one part: `form, field, step, section, condition, summary, progress, messages, submit, extras`.
@@ -296,6 +422,7 @@ A listener that throws is logged and skipped, so that a message is not lost and 
 | `openforms_before_save` | action | `$values, $doc` |
 | `openforms_entry_data` | filter | `$entry` |
 | `openforms_entry_created` | action | `$entry, $doc`; accepted entries only |
+| `openforms_entry_waits` | action | `$entry, $doc`; an accepted entry waits for a place or a payment. May fire more than once for an entry |
 | `openforms_entry_released` | action | `$entry, $doc`; left quarantine |
 | `openforms_entry_status_changed` | action | `$id, $status, $previous` |
 | `openforms_entry_updated` | action | `$id, $entry, $keys` |
@@ -305,12 +432,26 @@ A listener that throws is logged and skipped, so that a message is not lost and 
 | `openforms_mail_attachments` | filter | `$files` (name => path), `$entry, $doc, $mail` (`id, kind, notification`). Runs when the e-mail leaves. Paths in the uploads folder, or temporary files named `opf-mail-…`, which are deleted afterwards |
 | `openforms_entry_confirmed` | action | `$id, $entry, $doc`: the person confirmed the e-mail address. Runs again if the process was stopped before the end |
 | `openforms_entry_approved`, `openforms_entry_rejected` | action | `$entry, $doc`: an administrator accepted or refused the entry |
+| `openforms_payment_paid` | action | `$payment`: the money arrived; once for each payment |
+| `openforms_payment_failed`, `openforms_payment_expired` | action | `$payment`: a try failed (the person can try again); nobody paid in time |
+| `openforms_payment_review` | action | `$payment, $why`: money arrived that is not what was asked for; nothing is delivered until the owner looked |
+| `openforms_payment_double` | action | `$double, $payment`: the same thing was paid again |
+| `openforms_payment_refunded` | action | `$payment, $amount`: money went back, `$amount` this time |
+| `openforms_payment_renewed` | action | `$renewal, $payment`: another payment of a subscription |
+| `openforms_payment_subscription_ended` | action | `$payment` |
 | `openforms_account_created` | action | `$user_id, $entry, $doc`: a form made an account |
 | `openforms_post_created` | action | `$post_id, $entry, $doc`: a form wrote a post |
 | `openforms_field_files` | filter | `$files, $entry, $key`: files an answer holds, for documents and posts |
 | `openforms_dns_records` * | filter | null, or the text records of the name in `$name`, for the check of the sender |
 | `openforms_integration_finished` | action | `$entry_id, $integration, $status, $text` |
 | `openforms_field_html` | filter | `$html, $field, $form_id` |
+| `openforms_draft_saved` | action | `$id, $form_id, $shown`: answers were kept on the site; `$shown`: the owner may read them |
+| `openforms_draft_opened` | action | `$id, $form_id` |
+| `openforms_draft_to_entry` | action | `$entry_id, $form_id`: an unfinished entry was kept as an entry |
+| `openforms_draft_reminder` | filter | `$send, $id, $form_id`: false sends no reminder |
+| `openforms_visitor_country` | filter | `$country, $ip`: two letters, or '' when not known. It must answer from this site, since it runs for every page with a form limited by country |
+| `openforms_now` | filter | `$time`: the moment the hours, periods and ages of a form are counted at |
+| `openforms_stats_skip` | filter | `$skip, $form_id, $user_agent`: whether a visit is left out of the statistics |
 | `openforms_form_html` | filter | `$html, $form_id, $args` |
 | `openforms_export_row` | filter | `$row, $entry, $format`; changes values, not columns |
 | `openforms_csv_separator` | filter | `$separator`: one byte, `,` or `;` by the decimal mark of the site |

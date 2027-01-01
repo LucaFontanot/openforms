@@ -21,7 +21,7 @@
 .of-inspector--empty > p { color: var(--ink); font-size: 17px; font-weight: 600; line-height: 1.35; }
 .of-inspector--empty ul { display: grid; gap: 10px; margin: 0; padding: 0; }
 .of-inspector--empty li { margin: 0; padding-inline-start: 14px; border-inline-start: 3px solid var(--sage); font-size: 14px; }
-.of-details dt { margin-top: 10px; color: var(--soft); font-size: 13px; }
+.of-details dt { color: var(--soft); font-size: 13px; }
 .of-details dd { margin: 0; }
 
 .of-fold { border-bottom: 1px solid var(--line); scroll-margin-top: 0; }

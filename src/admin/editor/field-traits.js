@@ -31,7 +31,7 @@ export function traits( field ) {
 		wordless: [ 'html', 'paragraph', 'spacer', 'divider', 'image', 'video', 'map' ].includes( field.type ),
 		typed: asks && ! consent && ! boxed && ( inside || declares( 'placeholder' ) ) && ! [ 'date', 'time' ].includes( field.type ),
 		iconic: ( asks && ! consent ) || [ 'heading', 'alert', 'button' ].includes( field.type ),
-		starts: asks && ! consent && ! [ 'password', 'address', 'name', 'daterange', 'matrix', 'calculation', 'serial' ].includes( field.type ),
+		starts: asks && ! consent && ! [ 'password', 'address', 'name', 'daterange', 'matrix', 'calculation', 'serial', 'payment', 'repeater' ].includes( field.type ),
 		prefill: t.prefill && ! consent && ! field.sensitive && ! hidden,
 		sized: ! page && ! section && ! hidden,
 		// Groups of the design that reach something of this field.

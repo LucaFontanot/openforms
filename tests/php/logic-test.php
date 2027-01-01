@@ -21,6 +21,25 @@ foreach ( (array) $vectors as $vector ) {
 			'value'    => $item['value'],
 		);
 	}
+	foreach ( $vector['state'] as $key => $expected ) {
+		if ( isset( $expected['rows'] ) ) {
+			// The fields of each row of a group.
+			$got[ $key ]['rows'] = array();
+			foreach ( Logic::state( $vector['doc'], $vector['values'] )[ $key ]['rows'] as $row ) {
+				$got[ $key ]['rows'][] = array_map(
+					static function ( $item ) {
+						return array(
+							'visible'  => $item['visible'],
+							'required' => $item['required'],
+							'disabled' => $item['disabled'],
+							'value'    => $item['value'],
+						);
+					},
+					$row
+				);
+			}
+		}
+	}
 	opf_eq( $vector['state'], $got, $vector['name'] );
 }
 

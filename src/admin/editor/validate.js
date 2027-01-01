@@ -1,6 +1,7 @@
 // Settings the server would silently empty: said beside the control instead.
 import { __, sprintf } from '../wp';
 import { PLAIN, NUMBERS, isNumeric, doubt, isWhole } from './number';
+import { flat } from './inside';
 
 const DATE = /^(\d{4}-\d{2}-\d{2}|today|[+-]\d{1,4} (day|week|month|year)s?)$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -47,7 +48,7 @@ export function settingError( field, key, value ) {
 }
 
 export function firstProblem( doc ) {
-	for ( const field of doc.fields ) {
+	for ( const field of flat( doc.fields ) ) {
 		for ( const key of [ 'default', 'min', 'max', 'step', 'decimals', 'minlength', 'maxlength', 'rows', 'min_choices', 'max_choices' ] ) {
 			const message = settingError( field, key, field[ key ] );
 			if ( message ) {
@@ -72,7 +73,7 @@ function formProblem( doc ) {
 
 // The first value of a rule, or filled in by one, that is not a number where it must be.
 function ruleProblem( doc ) {
-	const byKey = Object.fromEntries( doc.fields.map( ( f ) => [ f.key, f ] ) );
+	const byKey = Object.fromEntries( flat( doc.fields ).map( ( f ) => [ f.key, f ] ) );
 	const wrongIn = ( group ) => {
 		for ( const rule of ( group && group.rules ) || [] ) {
 			const target = byKey[ rule.field ];
@@ -84,7 +85,7 @@ function ruleProblem( doc ) {
 		return '';
 	};
 	const say = ( value, field, key = 'rule' ) => ( { field, key, message: sprintf( __( 'A rule has “%s” where a number is needed.', 'openforms' ), value ) } );
-	for ( const field of doc.fields ) {
+	for ( const field of flat( doc.fields ) ) {
 		for ( const rule of field.logic || [] ) {
 			const value = wrongIn( rule.when ) || ( rule.action === 'set' && isNumeric( field ) && doubt( rule.value ) );
 			if ( value ) {

@@ -4,6 +4,8 @@ import { fieldLabel, fieldType, texts } from './model';
 import { NAMES, stepName } from './after/keys';
 import { withKey, withChoice, inText, placesOf, placesOfChoices } from './references';
 import { sourceHash } from './md5';
+import { withPlaceRenamed } from './limits/places';
+import { flat, groupOf, mapFields, inside } from './inside';
 
 // Settings that a kind of field declares as "one of the other fields".
 const picks = ( field ) => ( fieldType( field.type ).settings || [] ).filter( ( s ) => s.type === 'field' ).map( ( s ) => s.key );
@@ -12,20 +14,23 @@ const picks = ( field ) => ( fieldType( field.type ).settings || [] ).filter( ( 
 const paths = ( maps, move, edit = ( v ) => v ) => Object.fromEntries( Object.entries( maps || {} ).map( ( [ lang, map ] ) => [ lang, Object.fromEntries( Object.entries( map ).map( ( [ path, v ] ) => [ move( path ), edit( v, path ) ] ) ) ] ) );
 
 export function renameKey( doc, id, to ) {
-	const from = doc.fields.find( ( f ) => f.id === id ).key;
+	const from = flat( doc.fields ).find( ( f ) => f.id === id ).key;
+	const group = groupOf( doc.fields, id );
+	const home = group ? `field.${ group.key }.fields.` : 'field.';
+	const within = group ? group.key : '';
 	if ( from === to ) {
 		return doc;
 	}
-	const start = `field.${ from }.`;
-	const move = ( path ) => ( path.startsWith( start ) ? `field.${ to }.` + path.slice( start.length ) : path );
-	const next = withKey( doc, from, to, picks );
+	const start = `${ home }${ from }.`;
+	const move = ( path ) => ( path.startsWith( start ) ? `${ home }${ to }.` + path.slice( start.length ) : path );
+	const next = withKey( doc, from, to, picks, within );
 	const was = Object.fromEntries( texts( doc ).map( ( t ) => [ t.path, t.text ] ) );
 	return {
 		...next,
-		fields: next.fields.map( ( f ) => ( f.id === id ? { ...f, key: to } : f ) ),
-		translations: paths( doc.translations, move, ( text ) => inText( text, from, to ) ),
+		fields: mapFields( next.fields, ( f ) => ( f.id === id ? { ...f, key: to } : f ) ),
+		translations: paths( doc.translations, move, ( text ) => inText( text, from, to, within ) ),
 		// The original has another tag in it now, but says the same: its translation stays good.
-		translation_sources: paths( doc.translation_sources, move, ( mark, path ) => ( was[ path ] !== undefined && inText( was[ path ], from, to ) !== was[ path ] && sourceHash( was[ path ] ) === mark ? sourceHash( inText( was[ path ], from, to ) ) : mark ) ),
+		translation_sources: paths( doc.translation_sources, move, ( mark, path ) => ( was[ path ] !== undefined && inText( was[ path ], from, to, within ) !== was[ path ] && sourceHash( was[ path ] ) === mark ? sourceHash( inText( was[ path ], from, to, within ) ) : mark ) ),
 	};
 }
 
@@ -35,12 +40,14 @@ export function renameOption( doc, key, from, to ) {
 		return doc;
 	}
 	const any = ( v ) => ( Array.isArray( v ) ? v.map( any ) : v === from ? to : v );
-	const moved = Object.fromEntries( [ 'option', 'option_description' ].map( ( k ) => [ `field.${ key }.${ k }.${ from }`, `field.${ key }.${ k }.${ to }` ] ) );
+	const group = doc.fields.find( ( f ) => inside( f ).some( ( x ) => x.key === key ) );
+	const home = group ? `field.${ group.key }.fields.${ key }` : `field.${ key }`;
+	const moved = Object.fromEntries( [ 'option', 'option_description' ].map( ( k ) => [ `${ home }.${ k }.${ from }`, `${ home }.${ k }.${ to }` ] ) );
 	const move = ( path ) => moved[ path ] || path;
-	const next = withChoice( doc, key, from, to );
+	const next = withPlaceRenamed( withChoice( doc, key, from, to ), key, from, to );
 	return {
 		...next,
-		fields: next.fields.map( ( f ) => ( f.key !== key ? f : {
+		fields: mapFields( next.fields, ( f ) => ( f.key !== key ? f : {
 			...f,
 			default: any( f.default ),
 			options: f.options.map( ( o ) => ( o.value === from ? { ...o, value: to } : o ) ),
@@ -90,15 +97,36 @@ function describe( { kind, part, id, item, path } ) {
 	if ( NAMES.includes( id ) ) {
 		return sprintf( __( 'After sending: “%s”', 'openforms' ), stepName( id ) );
 	}
-	return { copy: __( 'The copy for the person who fills in the form', 'openforms' ), optin: __( 'The e-mail that asks to confirm the address', 'openforms' ) }[ id ] || __( 'The settings of the form', 'openforms' );
+	return { copy: __( 'The copy for the person who fills in the form', 'openforms' ), optin: __( 'The e-mail that asks to confirm the address', 'openforms' ), limits: __( 'The limits of the form', 'openforms' ), payment: __( 'The payment of the form', 'openforms' ), drafts: __( 'Save and continue later', 'openforms' ) }[ id ] || __( 'The settings of the form', 'openforms' );
 }
 const listed = ( places ) => [ ...new Set( places.filter( ( p ) => ! idle( p ) ).map( describe ) ) ];
 
-// The places that would be left pointing at nothing if this field were removed.
-export const usesOf = ( doc, field ) => listed( placesOf( doc, field.key, picks ).filter( ( p ) => p.part !== 'fields' || p.id !== field.id ) );
+// The places that would be left pointing at nothing if this field were removed. group: the key of
+// the repeating group it was in.
+export const usesOf = ( doc, field, group ) => listed( placesOf( doc, field.key, picks, group ).filter( ( p ) => p.part !== 'fields' || p.id !== field.id ) );
 
 // The places that compare this field with one of these values, or set it to one.
 export function usesOfOptions( doc, field, values ) {
 	const own = ( field.logic || [] ).some( ( r ) => r.action === 'set' && [].concat( r.value ).some( ( v ) => values.includes( v ) ) );
 	return listed( [ ...( own ? [ { kind: 'rule', part: 'fields', item: field, path: [] } ] : [] ), ...placesOfChoices( doc, field.key, values ) ] );
+}
+
+// A copy of a field with names of its own. The fields of a copied group look at each other, not at
+// those of the first one. newId() and newKey( wanted ) give names nobody has.
+export function copyOf( field, newId, newKey ) {
+	let copy = { ...JSON.parse( JSON.stringify( field ) ), id: newId(), key: newKey( field.key ) };
+	inside( copy ).forEach( ( { id, key } ) => {
+		const to = newKey( key );
+		copy = withKey( { fields: [ copy ] }, key, to, picks, copy.key ).fields[ 0 ];
+		copy = { ...copy, fields: copy.fields.map( ( f ) => ( f.id === id ? { ...f, id: newId(), key: to } : f ) ) };
+	} );
+	return copy;
+}
+
+// The translations of a field that went into a group, out of one, or from one to another.
+export function movedTexts( doc, key, from, to ) {
+	const start = from ? `field.${ from }.fields.${ key }.` : `field.${ key }.`;
+	const end = to ? `field.${ to }.fields.${ key }.` : `field.${ key }.`;
+	const move = ( path ) => ( path.startsWith( start ) ? end + path.slice( start.length ) : path );
+	return from === to ? doc : { ...doc, translations: paths( doc.translations, move ), translation_sources: paths( doc.translation_sources, move ) };
 }

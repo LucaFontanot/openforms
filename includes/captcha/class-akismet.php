@@ -89,8 +89,8 @@ class Akismet extends Connection {
 		$texts = array();
 		$name  = '';
 		$email = '';
-		foreach ( $doc['fields'] as $field ) {
-			$value = isset( $data[ $field['key'] ] ) ? $data[ $field['key'] ] : '';
+		foreach ( \OpenForms\Repeater\Rows::answers( $doc, $data ) as $answer ) {
+			list( $field, $value ) = $answer;
 			if ( ! empty( $field['sensitive'] ) || ! in_array( $field['type'], array( 'text', 'textarea', 'richtext', 'name', 'email', 'url' ), true ) ) {
 				continue;
 			}

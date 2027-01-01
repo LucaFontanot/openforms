@@ -1,0 +1,244 @@
+/* Repeating groups: rows as cards, as lines of a table, or without boxes. */
+
+.opf .opf-rows {
+	container: opf-rows / inline-size;
+	display: grid;
+	gap: min(var(--opf-gap), 1.25rem);
+	margin-block-start: 0.35em;
+}
+
+.opf .opf-rows:focus {
+	outline: none;
+}
+
+.opf .opf-rows:focus-visible {
+	outline: 2px solid var(--opf-accent);
+	outline-offset: 4px;
+}
+
+/* Nobody has said yet how many there are. */
+.opf .opf-rows-none {
+	display: none;
+}
+
+.opf .opf-row {
+	min-inline-size: 0;
+}
+
+.opf .opf-rows-cards > .opf-row,
+.opf .opf-rows-cards > noscript > .opf-row {
+	padding: 1em 1.1em 1.2em;
+	border: 1px solid color-mix(in srgb, var(--opf-border) 45%, transparent);
+	border-radius: var(--opf-radius);
+}
+
+.opf .opf-rows-compact > .opf-row + .opf-row {
+	padding-block-start: min(var(--opf-gap), 1.25rem);
+	border-block-start: 1px solid color-mix(in srgb, var(--opf-border) 30%, transparent);
+}
+
+.opf .opf-row-head {
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+	min-block-size: 2em;
+	margin-block-end: 0.6em;
+}
+
+.opf .opf-row-title {
+	flex: 1 1 5em;
+	min-inline-size: 0;
+	font-weight: 650;
+	overflow-wrap: anywhere;
+}
+
+.opf .opf-rows-compact .opf-row-title {
+	font-size: 0.9em;
+	opacity: 0.8;
+}
+
+.opf .opf-row-tools {
+	display: flex;
+	flex: none;
+	gap: 0.15em;
+}
+
+.opf.opf.opf .opf-field :is(.opf-row-tool, .opf-row-add, .opf-row-undo) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: auto;
+	margin: 0;
+	border: 0;
+	border-radius: var(--opf-radius);
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+.opf.opf.opf .opf-field .opf-row-tool {
+	min-inline-size: 2.25em;
+	min-block-size: 2.25em;
+	padding: 0;
+}
+
+.opf.opf.opf .opf-field .opf-row-add {
+	gap: 0.5em;
+	min-block-size: 2.75em;
+	padding: 0.5em 1.1em;
+	border: 1px dashed var(--opf-border);
+	font-weight: 600;
+}
+
+.opf .opf-row-add::before {
+	content: "+";
+	font-size: 1.25em;
+	line-height: 1;
+}
+
+.opf.opf.opf .opf-field .opf-row-undo {
+	min-block-size: 2em;
+	padding: 0 0.4em;
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+.opf.opf.opf .opf-field :is(.opf-row-tool, .opf-row-add, .opf-row-undo):hover:not(:disabled) {
+	background: var(--opf-soft);
+}
+
+.opf.opf.opf .opf-field :is(.opf-row-tool, .opf-row-add, .opf-row-undo):focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 1px;
+}
+
+.opf.opf.opf .opf-field :is(.opf-row-tool, .opf-row-add, .opf-row-undo):disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.opf .opf-row-actions {
+	margin: min(var(--opf-gap), 1rem) 0 0;
+}
+
+.opf .opf-row-back {
+	margin: 0.75em 0 0;
+	padding: 0.5em 0.9em;
+	border-radius: var(--opf-radius);
+	background: var(--opf-soft);
+}
+
+.opf .opf-row-grip {
+	display: grid;
+	flex: none;
+	grid-template-columns: repeat(2, 3px);
+	gap: 3px;
+	padding: 0.6em 0.5em;
+	opacity: 0.5;
+	cursor: grab;
+	touch-action: none;
+}
+
+.opf .opf-row-grip i {
+	inline-size: 3px;
+	block-size: 3px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.opf .opf-row-held {
+	position: relative;
+	z-index: 3;
+	background-color: Canvas;
+	color: CanvasText;
+	box-shadow: 0 10px 24px rgb(0 0 0 / 18%);
+}
+
+.opf .opf-row-held .opf-row-grip {
+	cursor: grabbing;
+}
+
+.opf .opf-rows noscript > .opf-row {
+	margin-block-start: min(var(--opf-gap), 1.25rem);
+}
+
+/* One line for each row where there is room; on a phone they read as cards without a box. */
+.opf .opf-rows-table > .opf-row + .opf-row {
+	padding-block-start: 0.75em;
+	border-block-start: 1px solid color-mix(in srgb, var(--opf-border) 30%, transparent);
+}
+
+@container opf-rows (min-width: 36rem) {
+	.opf .opf-rows-table {
+		gap: 0.6em;
+	}
+
+	.opf .opf-rows-table > .opf-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0.25em 0.75em;
+		align-items: end;
+		padding-block-start: 0;
+		border-block-start: 0;
+	}
+
+	.opf .opf-rows-table > .opf-row > .opf-row-fields {
+		display: flex;
+		gap: 0.75em;
+		align-items: start;
+		grid-area: 1 / 1;
+	}
+
+	.opf .opf-rows-table > .opf-row > .opf-row-fields > .opf-field:not(.opf-t-hidden) {
+		flex: 1 1 0;
+		min-inline-size: 0;
+	}
+
+	.opf .opf-rows-table > .opf-row > .opf-row-fields > :is(.opf-w-half, .opf-w-two-thirds, .opf-w-three-quarters) {
+		flex-grow: 2;
+	}
+
+	.opf .opf-rows-table > .opf-row > .opf-row-head {
+		grid-area: 1 / 2;
+		align-self: start;
+		margin: 0;
+	}
+
+	.opf .opf-rows-table > .opf-row:first-of-type > .opf-row-head {
+		padding-block-start: 1.6em;
+	}
+
+	/* The name of the row is told to those who do not see its place. */
+	.opf .opf-rows-table .opf-row-title,
+	.opf .opf-rows-table > .opf-row ~ .opf-row > .opf-row-fields > .opf-field > :is(.opf-label, fieldset > legend) {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		margin: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
+/* On a phone the arrows move a row: the handle would leave no room for its name. */
+@media (max-width: 26rem) {
+	.opf .opf-row-grip {
+		display: none;
+	}
+}
+
+/* One line for each row in the list of the answers. */
+.opf [data-opf-summary] dd,
+.opf .opf-review dd {
+	white-space: pre-line;
+}
+
+@media (forced-colors: active) {
+	.opf .opf-row-held {
+		outline: 2px solid Highlight;
+	}
+}

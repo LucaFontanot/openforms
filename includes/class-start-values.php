@@ -131,7 +131,7 @@ class Start_Values {
 	 */
 	public static function of_user( array $doc, $user_id ): array {
 		$out = array();
-		foreach ( $doc['fields'] as $field ) {
+		foreach ( Repeater\Rows::flat( $doc['fields'] ) as $field ) {
 			foreach ( self::templates( $field ) as $text ) {
 				preg_match_all( self::PATTERN, $text, $found, PREG_SET_ORDER );
 				foreach ( $found as $m ) {

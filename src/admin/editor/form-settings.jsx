@@ -1,8 +1,12 @@
 // What belongs to the form as a whole and to no other tab.
 import { h, useState, __ } from '../wp';
+import { boot } from '../api';
 import { History } from './connections';
 import { Section, Text, Area, Switch, Choice, Num, Badge, Icon, cx } from '../ui';
 import { RetentionWarning } from '../retention';
+import { LimitSettings, Moment, limitsOn } from './limits';
+import { DraftSettings, draftsOn } from './drafts';
+import { ProgressSketch } from './display/kit';
 
 export function FormSettings( { doc, change, formId } ) {
 	const s = doc.settings;
@@ -16,7 +20,8 @@ export function FormSettings( { doc, change, formId } ) {
 	const parts = [
 		{ id: 'words', icon: 'forms', label: __( 'Buttons and pages', 'openforms' ) },
 		{ id: 'labels', icon: 'text', label: __( 'Labels', 'openforms' ) },
-		{ id: 'limits', icon: 'time', label: __( 'Opening and limits', 'openforms' ), on: limited },
+		{ id: 'limits', icon: 'time', label: __( 'Opening and limits', 'openforms' ), on: limited || limitsOn( s ) },
+		{ id: 'drafts', icon: 'save', label: __( 'Save and continue later', 'openforms' ), on: draftsOn( s ) },
 		{ id: 'privacy', icon: 'privacy', label: __( 'Privacy', 'openforms' ), on: privacy.store_ip || Number( privacy.retention_days ) > 0 },
 		{ id: 'spam', icon: 'shield', label: __( 'Spam', 'openforms' ) },
 		{ id: 'data', icon: 'split', label: __( 'History', 'openforms' ) },
@@ -42,7 +47,14 @@ export function FormSettings( { doc, change, formId } ) {
 							<Text label={ __( 'Back button', 'openforms' ) } value={ s.back } onChange={ ( v ) => set( { back: v }, 'back' ) } />
 						</div>
 						<div className="of-stack of-mt">
-							<Choice label={ __( 'Progress between pages', 'openforms' ) } value={ s.progress } onChange={ ( v ) => set( { progress: v } ) } options={ [ { value: 'none', label: __( 'None', 'openforms' ) }, { value: 'bar', label: __( 'Bar', 'openforms' ) }, { value: 'steps', label: __( 'Numbered steps', 'openforms' ) } ] } />
+							<Choice tiles label={ __( 'Progress between pages', 'openforms' ) } value={ s.progress } onChange={ ( v ) => set( { progress: v } ) } options={ [
+								[ 'none', __( 'None', 'openforms' ) ],
+								[ 'bar', __( 'Bar', 'openforms' ) ],
+								[ 'percent', __( 'Percent', 'openforms' ) ],
+								[ 'steps', __( 'Numbered steps', 'openforms' ) ],
+								[ 'dots', __( 'Dots', 'openforms' ) ],
+								[ 'tabs', __( 'Tabs', 'openforms' ) ],
+							].map( ( [ value, label ] ) => ( { value, label, art: <ProgressSketch name={ value } /> } ) ) } />
 						</div>
 					</Section>
 				) ) }
@@ -58,20 +70,23 @@ export function FormSettings( { doc, change, formId } ) {
 					<Section title={ __( 'Opening and limits', 'openforms' ) } actions={ limited ? <Badge tone="warn">{ __( 'In use', 'openforms' ) }</Badge> : null } intro={ __( 'Close the form by itself after a date or a number of entries.', 'openforms' ) }>
 						<div className="of-stack">
 							<div className="of-grid">
-								<Text label={ __( 'Open from', 'openforms' ) } type="date" value={ limit.from.slice( 0, 10 ) } onChange={ ( v ) => set( { limit: { ...limit, from: v } } ) } />
-								<Text label={ __( 'Open until', 'openforms' ) } type="date" value={ limit.until.slice( 0, 10 ) } onChange={ ( v ) => set( { limit: { ...limit, until: v } } ) } />
+								<Moment label={ __( 'Open from', 'openforms' ) } timeLabel={ __( 'Opening time', 'openforms' ) } value={ limit.from } onChange={ ( v ) => set( { limit: { ...limit, from: v } } ) } />
+								<Moment label={ __( 'Open until', 'openforms' ) } timeLabel={ __( 'Closing time', 'openforms' ) } value={ limit.until } onChange={ ( v ) => set( { limit: { ...limit, until: v } } ) } />
 							</div>
 							<Num label={ __( 'Stop after this many entries', 'openforms' ) } help={ __( '0 means no limit.', 'openforms' ) } min="0" value={ limit.entries } onChange={ ( v ) => set( { limit: { ...limit, entries: v } }, 'lim' ) } />
 							<Area label={ __( 'Message when the form is closed', 'openforms' ) } value={ limit.message } onChange={ ( v ) => set( { limit: { ...limit, message: v } }, 'limmsg' ) } />
 						</div>
 					</Section>
 				) ) }
+				<LimitSettings doc={ doc } change={ change } formId={ formId } />
+				{ box( 'drafts', <DraftSettings doc={ doc } change={ change } formId={ formId } /> ) }
 				{ box( 'privacy', (
 					<Section title={ __( 'Privacy', 'openforms' ) }>
 						<div className="of-stack">
 							<Num label={ __( 'Delete entries after this many days', 'openforms' ) } help={ __( '0 means the rule of the site, set under OpenForms, Settings.', 'openforms' ) } min="0" value={ privacy.retention_days } onChange={ ( v ) => set( { privacy: { ...privacy, retention_days: v } }, 'ret' ) } />
 							{ formId && <RetentionWarning days={ privacy.retention_days } form={ formId } /> }
 							<Switch label={ __( 'Keep the IP address with each entry', 'openforms' ) } help={ __( 'Off unless you need it. An IP address is personal data: say so in your privacy policy.', 'openforms' ) } checked={ privacy.store_ip } onChange={ ( v ) => set( { privacy: { ...privacy, store_ip: v } } ) } />
+							<Switch label={ __( 'Count views, starts and sent forms', 'openforms' ) } help={ ( ( boot().modules || {} ).stats || {} ).enabled === false ? __( 'The statistics are off for the whole site: switch them on under OpenForms, Settings.', 'openforms' ) : __( 'Anonymous numbers for each day, without cookies.', 'openforms' ) } checked={ ( s.stats || {} ).enabled ?? true } onChange={ ( v ) => set( { stats: { ...s.stats, enabled: v } } ) } />
 						</div>
 					</Section>
 				) ) }

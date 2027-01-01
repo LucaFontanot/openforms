@@ -24,7 +24,7 @@ const words = ( text ) => text;
 const window = {
 	TextEncoder,
 	wp: { element: {}, i18n: { __: words, _x: words, _n: words, sprintf: ( text, ...all ) => text.replace( /%(?:\d\$)?[sd]/g, () => all.shift() ) } },
-	openformsAdmin: { field_types: [ { type: 'quantity', name: 'Quantity', settings: [ { key: 'product_field', type: 'field' } ] }, ...[ 'radio', 'text', 'select', 'calculation', 'address', 'state', 'postcode' ].map( ( type ) => ( { type, name: type, settings: [] } ) ) ] },
+	openformsAdmin: { field_types: [ { type: 'quantity', name: 'Quantity', settings: [ { key: 'product_field', type: 'field' } ] }, { type: 'repeater', name: 'Repeating group', settings: [ { key: 'rows_from', type: 'field' } ] }, ...[ 'radio', 'text', 'select', 'calculation', 'address', 'state', 'postcode' ].map( ( type ) => ( { type, name: type, settings: [] } ) ) ] },
 };
 const sandbox = { window };
 vm.runInNewContext( outputFiles[ 0 ].text + ';window.editor = editor;', sandbox );
@@ -36,9 +36,10 @@ const count = ( value, name ) => ( JSON.stringify( value ).match( new RegExp( na
 
 const EVERYWHERE = [
 	'A rule of “Plain”', 'A rule of “Pick”', 'The formula of “Total”', 'A setting of “Amount”', 'A setting of “Home”', 'A setting of “State”', 'A setting of “Zip”',
+	'A setting of “People”', 'A rule of “Person”', 'The formula of “Fee”',
 	'A recipient of the e-mail “Blocks”', 'Reply address of the e-mail “Blocks”', 'The text of the e-mail “Blocks”', 'A condition of the e-mail “Blocks”', 'The day the e-mail “Blocks” leaves', 'The text of the e-mail “Words”',
 	'What the visitor sees after sending', 'What is sent to the integration “News”', 'What is sent to the integration “other-plugin”',
-	'The copy for the person who fills in the form', 'The e-mail that asks to confirm the address',
+	'The limits of the form', 'The payment of the form', 'Save and continue later', 'The copy for the person who fills in the form', 'The e-mail that asks to confirm the address',
 	...[ 'Give a file', 'Make a PDF', 'Add to the calendar', 'Make an account', 'Write a post', 'Ask for my approval', 'Show the entries on a page' ].map( ( step ) => `After sending: “${ step }”` ),
 ];
 
@@ -61,6 +62,21 @@ test( 'a translation stays good when only the tag of its original changed', () =
 	assert.equal( renameKey( old, target.id, 'fresh' ).translation_sources.it_IT[ 'notification.n000001.subject' ], '000000000000', 'one out of date stays out of date' );
 } );
 
+test( 'a field in a repeating group is followed too', () => {
+	const people = doc.fields.find( ( f ) => f.key === 'people' );
+	const told = structuredClone( doc );
+	told.notifications[ 0 ].subject = '{field:people.1.person} {field:people.person} {field:person}';
+	told.fields.find( ( f ) => f.key === 'total' ).formula = 'sum( {people.fee} )';
+	told.translations.it_IT[ 'field.people.fields.person.label' ] = 'Persona';
+	const named = plain( renameKey( told, people.fields[ 0 ].id, 'guest' ) );
+	assert.equal( named.notifications[ 0 ].subject, '{field:people.1.guest} {field:people.guest} {field:guest}' );
+	assert.equal( named.translations.it_IT[ 'field.people.fields.guest.label' ], 'Persona' );
+	assert.equal( named.fields.find( ( f ) => f.key === 'people' ).fields[ 0 ].key, 'guest' );
+	assert.equal( plain( renameKey( told, people.fields[ 1 ].id, 'cost' ) ).fields.find( ( f ) => f.key === 'total' ).formula, 'sum( {people.cost} )' );
+	assert.equal( plain( renameKey( told, people.id, 'guests' ) ).fields.find( ( f ) => f.key === 'total' ).formula, 'sum( {guests.fee} )' );
+	assert.equal( plain( renameKey( told, people.id, 'guests' ) ).translations.it_IT[ 'field.guests.fields.person.label' ], 'Persona' );
+} );
+
 test( 'a new choice is followed everywhere', () => {
 	const next = plain( renameOption( doc, 'zz_target', 'zz_choice', 'better' ) );
 	assert.equal( count( next, 'zz_choice' ), 0 );
@@ -71,7 +87,7 @@ test( 'a removal says what it leaves behind', () => {
 	assert.deepEqual( plain( usesOf( doc, target ) ).sort(), [ ...EVERYWHERE ].sort() );
 	assert.deepEqual( plain( usesOf( doc, doc.fields.find( ( f ) => f.key === 'zip' ) ) ), [] );
 	const rules = plain( usesOfOptions( doc, target, [ 'zz_choice' ] ) );
-	[ 'A rule of “Plain”', 'A rule of “Pick”', 'A recipient of the e-mail “Blocks”', 'A condition of the e-mail “Blocks”', 'What the visitor sees after sending', 'What is sent to the integration “News”', 'After sending: “Give a file”' ].forEach( ( use ) => assert.ok( rules.includes( use ), use ) );
+	[ 'A rule of “Plain”', 'A rule of “Pick”', 'A rule of “Person”', 'A recipient of the e-mail “Blocks”', 'A condition of the e-mail “Blocks”', 'What the visitor sees after sending', 'What is sent to the integration “News”', 'After sending: “Give a file”' ].forEach( ( use ) => assert.ok( rules.includes( use ), use ) );
 	assert.deepEqual( plain( usesOfOptions( doc, target, [ 'elsewhere' ] ) ), [] );
 } );
 

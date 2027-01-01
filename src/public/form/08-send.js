@@ -108,7 +108,7 @@
 				await fetchToken();
 			}
 			const sent = pending ?? ( token?.value || '' );
-			const body = new FormData( form );
+			const body = withoutBlanks( new FormData( form ) );
 			last = body;
 			body.set( 'opf_token', sent );
 			// The id of this form: other plugins build the ids of their errors from it. The input of
@@ -167,6 +167,9 @@
 				return;
 			}
 			setBusy( false );
+			if ( answer.errors ) {
+				answer.errors = fromServer( answer.errors );
+			}
 			report( answer.message || ui.network, answer.errors );
 			emit( 'error', { answer } );
 		};

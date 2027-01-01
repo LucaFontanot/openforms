@@ -98,7 +98,7 @@ trait Renderer_Looks {
 	 */
 	public static function sheets( $id, array $doc, array $design ) {
 		$designs = array( Design::expand( $design ) );
-		foreach ( $doc['fields'] as $field ) {
+		foreach ( Repeater\Rows::flat( $doc['fields'] ) as $field ) {
 			if ( ! empty( $field['style'] ) ) {
 				$designs[] = (array) $field['style'];
 			}

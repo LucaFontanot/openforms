@@ -3,6 +3,7 @@ import { h, useRef, useState, __, sprintf } from '../wp';
 import { Field, Button } from '../ui';
 import { boot } from '../api';
 import { fieldType, fieldLabel } from './model';
+import { inside, isGroup } from './inside';
 
 // The tags that are not answers, in their groups: those for a "message", or for the "start" of a field.
 export function catalogue( place ) {
@@ -16,6 +17,10 @@ export function tagList( fields ) {
 	fields.filter( ( f ) => fieldType( f.type ).is_input && f.type !== 'password' ).forEach( ( f ) => {
 		answers.push( { tag: `{field:${ f.key }}`, label: fieldLabel( f ) } );
 		Object.entries( fieldType( f.type ).parts || {} ).forEach( ( [ part, name ] ) => answers.push( { tag: `{field:${ f.key }.${ part }}`, label: `${ fieldLabel( f ) }: ${ name }` } ) );
+		if ( isGroup( f ) ) {
+			answers.push( { tag: `{field:${ f.key }.count}`, label: sprintf( __( '%s: how many', 'openforms' ), fieldLabel( f ) ) } );
+			inside( f ).filter( ( x ) => fieldType( x.type ).is_input ).forEach( ( x ) => answers.push( { tag: `{field:${ f.key }.${ x.key }}`, label: `${ fieldLabel( f ) }: ${ fieldLabel( x ) }` } ) );
+		}
 	} );
 	return [
 		{ group: __( 'Answers', 'openforms' ), items: [ { tag: '{all_fields}', label: __( 'All the answers', 'openforms' ) }, ...answers ] },

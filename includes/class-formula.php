@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  * Walks the tree of Formula_Parser. assets/public/calc.js does the same, step by step.
  *
  * A value is { n: number, s: texts of the answers or null, v: their numbers, t: written in the
- * formula as text }. An unanswered field is 0 and an empty text. Dividing by zero gives 0. A
+ * formula as text, c: how many things the field counts for, only for a group of rows }. An unanswered field is 0 and an empty text. Dividing by zero gives 0. A
  * number beyond LARGEST is no result at all.
  */
 class Formula {
@@ -229,8 +229,15 @@ class Formula {
 			case 'count':
 				// Each choice and each row counts by itself; what is not answered does not count.
 				$all = array_merge( ...array_column( $values, 'v' ) );
-				if ( 'count' === $name || ! $all ) {
-					return self::number( count( $all ) );
+				if ( 'count' === $name ) {
+					$counted = 0;
+					foreach ( $values as $value ) {
+						$counted += isset( $value['c'] ) ? $value['c'] : count( $value['v'] );
+					}
+					return self::number( $counted );
+				}
+				if ( ! $all ) {
+					return self::number( 0 );
 				}
 				return self::number( 'min' === $name ? min( $all ) : ( 'max' === $name ? max( $all ) : array_sum( $all ) / count( $all ) ) );
 			case 'round':

@@ -5,9 +5,9 @@ import { boot } from '../api';
 
 export const PLAIN = /^-?\d{1,15}(\.\d+)?$/;
 
-// Fields whose stored answer is a plain number.
+// Fields whose stored answer is a plain number. A repeating group is compared by how many there are.
 export const NUMBERS = [ 'number', 'currency' ];
-export const isNumeric = ( field ) => !! field && NUMBERS.includes( field.type );
+export const isNumeric = ( field ) => !! field && ( NUMBERS.includes( field.type ) || field.type === 'repeater' );
 
 // The same languages as the server (Number::separators).
 export function separators( locale = boot().locale || 'en_US' ) {

@@ -4,6 +4,7 @@ import { Button, Icon, cx } from '../ui';
 import { fieldType, fieldLabel, isUnknown } from './model';
 import { sentence, ACTIONS } from './rules';
 import { breaks, nearestWidth } from './rows';
+import { isGroup } from './inside';
 
 export const WIDTH_NAMES = () => ( {
 	full: __( 'Full', 'openforms' ),
@@ -59,11 +60,13 @@ function Edge( { field, columns, onWidth } ) {
 	);
 }
 
-export function Card( { field: f, index: i, fields, box, on, grouped, alone, editing, drag, actions, columns, onOpen, onEdit, onLabel, overWord, onPlus } ) {
+// fields: the list it stands in. known: what its rules can look at. owner: its repeating group.
+export function Card( { field: f, index: i, fields, known, owner, box, on, grouped, alone, editing, drag, actions, columns, onOpen, onEdit, onLabel, overWord, onPlus } ) {
 	const t = fieldType( f.type );
 	const isPage = f.type === 'page';
 	const structure = breaks( f );
-	const rules = ( f.logic || [] ).map( ( r ) => `${ ( ACTIONS().find( ( a ) => a.value === r.action ) || {} ).short } ${ sentence( r.when, fields ) }` );
+	const many = isGroup( f );
+	const rules = ( f.logic || [] ).map( ( r ) => `${ ( ACTIONS().find( ( a ) => a.value === r.action ) || {} ).short } ${ sentence( r.when, known ) }` );
 	const pages = fields.slice( 0, i + 1 ).filter( ( x ) => x.type === 'page' ).length;
 	const drop = drag.target && drag.target.id === f.id ? drag.target.edge : '';
 	const name = f.type === 'privacy' || f.type === 'terms' ? t.name : structure && ! f.label ? ( isPage ? __( 'New page', 'openforms' ) : t.name ) : fieldLabel( f );
@@ -71,8 +74,10 @@ export function Card( { field: f, index: i, fields, box, on, grouped, alone, edi
 		<li
 			data-of-index={ i }
 			data-of-id={ f.id }
-			style={ { left: box.x, top: box.y, width: box.w, height: box.h } }
-			className={ cx( 'of-card', structure && 'of-card--break', on && 'is-on', grouped && 'is-grouped', editing && 'is-editing', box.y < 44 && 'is-first', drag.ghost && drag.ghost.source.id === f.id && 'is-dragging', drop && `is-drop-${ drop }` ) }
+			data-of-group={ owner ? owner.id : undefined }
+			data-of-whole={ many ? box.all || box.h : undefined }
+			style={ { left: box.x, top: box.y, width: box.w, height: box.h, ...( many ? { '--whole': ( box.all || box.h ) + 'px' } : {} ) } }
+			className={ cx( 'of-card', structure && 'of-card--break', many && 'of-card--group', on && 'is-on', grouped && 'is-grouped', editing && 'is-editing', box.y < 44 && 'is-first', drag.ghost && drag.ghost.source.id === f.id && 'is-dragging', drop && `is-drop-${ drop }` ) }
 		>
 			<button
 				type="button"
@@ -98,7 +103,7 @@ export function Card( { field: f, index: i, fields, box, on, grouped, alone, edi
 					if ( step && e.altKey ) {
 						e.preventDefault();
 						actions.select( f.id );
-						actions.move( i, i + step );
+						actions.move( f.id, step );
 					} else if ( e.key === '/' && ! e.ctrlKey && ! e.metaKey ) {
 						e.preventDefault();
 						onPlus( e.currentTarget );
@@ -108,13 +113,14 @@ export function Card( { field: f, index: i, fields, box, on, grouped, alone, edi
 						onLabel( f );
 					} else if ( e.key === 'Delete' || e.key === 'Backspace' ) {
 						e.preventDefault();
-						actions.remove( i );
+						actions.remove( f.id );
 					}
 				} }
 			>
 				<span className="of-card__label">
 					<Icon name={ t.icon } size={ 14 } />
 					<span>{ isPage && <b>{ sprintf( __( 'Page break: page %d starts here', 'openforms' ), pages ) } </b> }{ name }</span>
+					{ owner && <span className="screen-reader-text"> { sprintf( __( 'in “%s”', 'openforms' ), fieldLabel( owner ) ) }</span> }
 					{ f.required && <span className="screen-reader-text"> { __( 'Required', 'openforms' ) }</span> }
 				</span>
 				{ rules.length > 0 && <span className="of-card__flag" title={ rules.join( '. ' ) }><Icon name="logic" size={ 14 } /><span className="screen-reader-text">{ rules.join( '. ' ) }</span></span> }
@@ -124,13 +130,13 @@ export function Card( { field: f, index: i, fields, box, on, grouped, alone, edi
 				<Icon name="drag" size={ 16 } />
 			</button>
 			{ ! structure && f.type !== 'hidden' && ! isUnknown( f ) && <Edge field={ f } columns={ columns } onWidth={ ( width ) => actions.width( f.id, width ) } /> }
-			<button type="button" className="of-card__plus" tabIndex={ on ? 0 : -1 } aria-label={ sprintf( __( 'Add a field after “%s”', 'openforms' ), name ) } title={ __( 'Add a field here (/)', 'openforms' ) } onClick={ ( e ) => onPlus( e.currentTarget ) }><Icon name="plus" size={ 14 } /></button>
+			<button type="button" className="of-card__plus" tabIndex={ on ? 0 : -1 } aria-label={ sprintf( many ? __( 'Add a field inside “%s”', 'openforms' ) : __( 'Add a field after “%s”', 'openforms' ), name ) } title={ __( 'Add a field here (/)', 'openforms' ) } onClick={ ( e ) => onPlus( e.currentTarget ) }><Icon name="plus" size={ 14 } /></button>
 			{ on && alone && ! editing && (
 				<div className="of-card__tools" role="group" aria-label={ sprintf( __( 'Actions for %s', 'openforms' ), fieldLabel( f ) ) }>
-					<Button small kind="ghost" icon="up" aria-disabled={ i === 0 } onClick={ () => actions.move( i, i - 1 ) } aria-label={ __( 'Move up', 'openforms' ) } title={ __( 'Move up (Alt + arrow up)', 'openforms' ) } />
-					<Button small kind="ghost" icon="down" aria-disabled={ i === fields.length - 1 } onClick={ () => actions.move( i, i + 1 ) } aria-label={ __( 'Move down', 'openforms' ) } title={ __( 'Move down (Alt + arrow down)', 'openforms' ) } />
-					<Button small kind="ghost" icon="copy" onClick={ () => actions.duplicate( i ) } aria-label={ __( 'Duplicate', 'openforms' ) } title={ __( 'Duplicate (Ctrl+D)', 'openforms' ) } />
-					<Button small kind="ghost" icon="trash" onClick={ () => actions.remove( i ) } aria-label={ __( 'Remove', 'openforms' ) } title={ __( 'Remove (Delete)', 'openforms' ) } />
+					<Button small kind="ghost" icon="up" aria-disabled={ i === 0 } onClick={ () => actions.move( f.id, -1 ) } aria-label={ __( 'Move up', 'openforms' ) } title={ __( 'Move up (Alt + arrow up)', 'openforms' ) } />
+					<Button small kind="ghost" icon="down" aria-disabled={ i === fields.length - 1 } onClick={ () => actions.move( f.id, 1 ) } aria-label={ __( 'Move down', 'openforms' ) } title={ __( 'Move down (Alt + arrow down)', 'openforms' ) } />
+					<Button small kind="ghost" icon="copy" onClick={ () => actions.duplicate( f.id ) } aria-label={ __( 'Duplicate', 'openforms' ) } title={ __( 'Duplicate (Ctrl+D)', 'openforms' ) } />
+					<Button small kind="ghost" icon="trash" onClick={ () => actions.remove( f.id ) } aria-label={ __( 'Remove', 'openforms' ) } title={ __( 'Remove (Delete)', 'openforms' ) } />
 					<Button small kind="ghost" icon="settings" className="of-card__edit" onClick={ onOpen }>{ __( 'Settings', 'openforms' ) }</Button>
 				</div>
 			) }

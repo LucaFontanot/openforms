@@ -43,6 +43,13 @@ class Abilities_Changes {
 	/** Path => text. Fields are named by key, e-mails and confirmations by id. */
 	private static function flat( array $doc ) {
 		unset( $doc['schema'], $doc['translation_sources'], $doc['version'] );
+		foreach ( isset( $doc['fields'] ) ? $doc['fields'] : array() as $i => $field ) {
+			$inside = Repeater\Rows::fields( $field );
+			if ( $inside ) {
+				$doc['fields'][ $i ]['fields']      = array_column( $inside, null, 'key' );
+				$doc['fields'][ $i ]['field_order'] = implode( ', ', array_column( $inside, 'key' ) );
+			}
+		}
 		if ( isset( $doc['fields'] ) ) {
 			$doc['field_order'] = implode( ', ', array_column( $doc['fields'], 'key' ) );
 		}

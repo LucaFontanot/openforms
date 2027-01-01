@@ -317,7 +317,9 @@ class Accounts {
 	/** Changes the profile of who is logged in and sent the form from this site; never address, password or role. */
 	private static function update( array $entry, array $doc ) {
 		$id = (int) $entry['user_id'];
-		if ( ! $id || ! Secrets::live( $entry['id'] ) || Origin::user() !== $id ) {
+		// After a payment the delivery comes later, without the person: who was logged in was written down then.
+		$here = Secrets::live( $entry['id'] ) ? Origin::user() : \OpenForms\Payments\Payments::member( $entry['id'] );
+		if ( ! $id || $here !== $id ) {
 			self::note( $entry, __( 'No profile was changed: nobody was logged in on this site when the form was sent.', 'openforms' ) );
 			return;
 		}

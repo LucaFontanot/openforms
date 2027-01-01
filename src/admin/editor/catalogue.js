@@ -21,12 +21,13 @@ export const GROUPS = () => ( {
 const SAME = { files: 'file', upload: 'file', ratings: 'rating', prices: 'price', payment: 'price', payments: 'price', layout: 'structure' };
 
 // The usual ones first, the rest as the server lists them.
-const ORDER = 'text textarea name email phone url richtext username password mask number currency radio checkboxes select multiselect yesno date time daterange address country state postcode privacy terms section page html hidden'.split( ' ' );
+const ORDER = 'text textarea name email phone url richtext username password mask number currency radio checkboxes select multiselect yesno date time daterange address country state postcode privacy terms section page repeater html hidden'.split( ' ' );
 const rank = ( t ) => ( ORDER.indexOf( t.type ) + 1 ) || ORDER.length + 1;
 
 // What each one is for, with words people may search by.
 const ABOUT = () => ( {
 	text: [ __( 'A short answer on one line.', 'openforms' ), 'input single line' ],
+	repeater: [ __( 'Fields filled in once for each person, item or line: people add as many as they need.', 'openforms' ), 'repeat group rows list participants children order lines multiple' ],
 	textarea: [ __( 'A longer answer on several lines.', 'openforms' ), 'message comment paragraph' ],
 	name: [ __( 'First and last name, with a title or middle name if you want.', 'openforms' ), 'surname person' ],
 	email: [ __( 'An address checked as it is typed. Can be asked twice.', 'openforms' ), 'mail newsletter' ],
@@ -67,6 +68,7 @@ const ABOUT = () => ( {
 	toggle: [ __( 'On or off.', 'openforms' ), 'switch yes no' ],
 	quantity: [ __( 'A whole number with buttons to add and take one.', 'openforms' ), 'number stepper pieces' ],
 	product: [ __( 'Something with a price and a picture, once or in any quantity.', 'openforms' ), 'price shop order item' ],
+	payment: [ __( 'The bill, the discount code and the ways to pay.', 'openforms' ), 'pay checkout donation stripe paypal card bank' ],
 	calculation: [ __( 'A total or any formula with the other answers, live.', 'openforms' ), 'math formula total sum quote' ],
 	serial: [ __( 'A number that goes up with each entry, such as INV-0042.', 'openforms' ), 'unique id progressive ticket' ],
 	heading: [ __( 'A title between the fields.', 'openforms' ), 'title h2 h3' ],

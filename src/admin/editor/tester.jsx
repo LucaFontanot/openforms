@@ -4,14 +4,15 @@ import { post } from '../api';
 import { errorText } from '../hooks';
 import { Badge, Check } from '../ui';
 import { fieldType, fieldLabel } from './model';
-import { OPERATORS, choicesOf } from './rules';
+import { OPERATORS, choicesOf, ruleLabel } from './rules';
 import { isNumeric, written } from './number';
 import { NumberBox } from './number-box';
+import { flat, groupOf, level } from './inside';
 
 const used = ( doc ) => {
 	const keys = new Set();
 	const walk = ( g ) => ( ( g && g.rules ) || [] ).forEach( ( r ) => ( r.rules ? walk( r ) : keys.add( r.field + '|' + ( r.part || '' ) ) ) );
-	doc.fields.forEach( ( f ) => {
+	flat( doc.fields ).forEach( ( f ) => {
 		( f.logic || [] ).forEach( ( r ) => walk( r.when ) );
 		( f.options || [] ).forEach( ( o ) => walk( o.when ) );
 	} );
@@ -19,7 +20,7 @@ const used = ( doc ) => {
 };
 
 function Sample( { field, part, value, onChange } ) {
-	const label = fieldLabel( field ) + ( part ? ' (' + ( fieldType( field.type ).parts[ part ] || part ) + ')' : '' );
+	const label = ruleLabel( field ) + ( part ? ' (' + ( fieldType( field.type ).parts[ part ] || part ) + ')' : '' );
 	const choices = choicesOf( field, part );
 	if ( choices && ( field.type === 'checkboxes' || field.type === 'multiselect' ) ) {
 		const list = value || [];
@@ -45,7 +46,13 @@ function Sample( { field, part, value, onChange } ) {
 	);
 }
 
-export function Tester( { doc } ) {
+export function Tester( { doc: form } ) {
+	// One row of each group is tried, as if its fields were in the form.
+	const doc = { ...form, fields: level( form.fields ) };
+	const shownIn = ( f, state ) => {
+		const group = groupOf( form.fields, f.id );
+		return ! group || ! state[ group.key ] || state[ group.key ].visible;
+	};
 	const [ values, setValues ] = useState( {} );
 	const [ state, setState ] = useState( null );
 	const [ error, setError ] = useState( '' );
@@ -79,7 +86,7 @@ export function Tester( { doc } ) {
 		const show = ( v ) => [].concat( v ?? '' ).map( ( x ) => ( ( choices && choices.find( ( c ) => c.value === x ) ) || { label: isNumeric( field ) ? written( x ) : x } ).label ).join( ', ' );
 		const op = ( OPERATORS().find( ( o ) => o.value === r.op ) || { label: r.op } ).label;
 		const actual = r.actual === '' || r.actual === null || ( Array.isArray( r.actual ) && ! r.actual.length ) ? __( 'empty', 'openforms' ) : typeof r.actual === 'object' && ! Array.isArray( r.actual ) ? Object.values( r.actual ).filter( Boolean ).join( ' ' ) : show( r.actual );
-		return sprintf( __( '%1$s %2$s %3$s: the answer is %4$s', 'openforms' ), field ? fieldLabel( field ) : r.field, op, r.value === '' || r.value === null ? '' : '“' + show( r.value ) + '”', actual );
+		return sprintf( __( '%1$s %2$s %3$s: the answer is %4$s', 'openforms' ), field ? ruleLabel( field ) : r.field, op, r.value === '' || r.value === null ? '' : '“' + show( r.value ) + '”', actual );
 	};
 
 	return (
@@ -95,10 +102,11 @@ export function Tester( { doc } ) {
 					<div className="of-tester__out" aria-live="polite">
 						<h3>{ __( 'What the visitor gets', 'openforms' ) }</h3>
 						{ state && ruled.map( ( f ) => {
-							const s = state[ f.key ];
-							if ( ! s ) {
+							const own = state[ f.key ];
+							if ( ! own ) {
 								return null;
 							}
+							const s = shownIn( f, state ) ? own : { ...own, visible: false, required: false };
 							return (
 								<div key={ f.id } className="of-tester__field" data-of-key={ f.key }>
 									<p><strong>{ fieldLabel( f ) }</strong></p>

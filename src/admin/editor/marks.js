@@ -2,13 +2,15 @@
 // on a word can edit it. The drawing is never read back: the document is the only source.
 import { __, sprintf } from '../wp';
 import { fieldType } from './model';
+import { flat, inside, isGroup as repeats } from './inside';
 
 const isPage = ( f ) => f.type === 'page';
 const isGroup = ( f ) => f.type === 'page' || f.type === 'section';
 
 export const elementOf = ( stage, f ) => {
 	const key = window.CSS.escape( f.key );
-	return stage.querySelector( `[data-opf-field="${ key }"], [data-opf-section="${ key }"], [data-opf-page="${ key }"]` );
+	// In a row of a repeating group the name says the group and the row too: "people][0][name".
+	return stage.querySelector( `[data-opf-field="${ key }"], [data-opf-section="${ key }"], [data-opf-page="${ key }"]` ) || stage.querySelector( `[data-opf-field$="][${ key }"]` );
 };
 
 // Texts of one field, as path => text. Paths: "label", "part_labels.first", "options.2".
@@ -60,7 +62,7 @@ const BOX = 'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"
 // Every word that can be typed over: "field id|path" => { node } or { input }.
 export function findMarks( stage, doc ) {
 	const marks = new Map();
-	doc.fields.forEach( ( f ) => {
+	flat( doc.fields ).forEach( ( f ) => {
 		const el = elementOf( stage, f );
 		if ( ! el ) {
 			return;
@@ -70,7 +72,7 @@ export function findMarks( stage, doc ) {
 			const node = textNode( el, text, taken );
 			node && marks.set( f.id + '|' + path, { node } );
 		} );
-		if ( isGroup( f ) || f.type === 'hidden' ) {
+		if ( isGroup( f ) || repeats( f ) || f.type === 'hidden' ) {
 			return;
 		}
 		el.querySelectorAll( '[data-opf-part]' ).forEach( ( part ) => {
@@ -93,7 +95,7 @@ export function findMarks( stage, doc ) {
 
 // Writes the words of the document over those of an older drawing.
 export function freshen( stage, marks, doc ) {
-	doc.fields.forEach( ( f ) => {
+	flat( doc.fields ).forEach( ( f ) => {
 		const el = elementOf( stage, f );
 		const width = 'opf-w-' + ( f.width || 'full' );
 		if ( el && ! isGroup( f ) && f.type !== 'hidden' && ! el.classList.contains( width ) ) {
@@ -103,7 +105,7 @@ export function freshen( stage, marks, doc ) {
 	} );
 	marks.forEach( ( mark, id ) => {
 		const [ owner, path ] = id.split( '|' );
-		const f = owner !== 'form' && doc.fields.find( ( x ) => x.id === owner );
+		const f = owner !== 'form' && flat( doc.fields ).find( ( x ) => x.id === owner );
 		if ( owner !== 'form' && ! f ) {
 			return;
 		}
@@ -126,10 +128,15 @@ export function freshen( stage, marks, doc ) {
 // between pages, sections without a title, fields the drawing does not have yet.
 export function addStubs( stage, doc ) {
 	stage.querySelectorAll( '.of-stub' ).forEach( ( n ) => n.remove() );
-	const body = stage.querySelector( '.opf-body' ) || stage.querySelector( '.opf-fields' );
-	let before = null;
+	const all = stage.querySelector( '.opf-body' ) || stage.querySelector( '.opf-fields' );
 	let pages = 0;
-	doc.fields.forEach( ( f ) => {
+	const lay = ( fields, body ) => {
+		let before = null;
+		fields.forEach( ( f ) => {
+			before = stand( f, body, before ) || before;
+		} );
+	};
+	const stand = ( f, body, before ) => {
 		let el = elementOf( stage, f );
 		pages += isPage( f ) ? 1 : 0;
 		const make = ( text, kind ) => {
@@ -155,15 +162,26 @@ export function addStubs( stage, doc ) {
 				body.prepend( el );
 			}
 		}
-		before = el || before;
-	} );
+		// The fields of a repeating group, in the first of its rows.
+		const row = el && repeats( f ) && el.querySelector( '.opf-row-fields' );
+		if ( row && inside( f ).length ) {
+			lay( f.fields, row );
+		} else if ( row ) {
+			const empty = make( __( 'Nothing to fill in yet: add a field here.', 'openforms' ) );
+			delete empty.dataset.ofStub;
+			row.prepend( empty );
+		}
+		return el;
+	};
+	lay( doc.fields, all );
 }
 
-// The rectangle of each field inside the sheet; of a section or a page, only its heading.
+// The rectangle of each field inside the sheet; of a section, a page or a repeating group, only
+// its heading. "all" is the height of a whole group.
 export function measure( stage, doc, sheet ) {
 	const base = sheet.getBoundingClientRect();
 	const boxes = {};
-	doc.fields.forEach( ( f ) => {
+	flat( doc.fields ).forEach( ( f ) => {
 		const stub = stage.querySelector( `[data-of-stub="${ f.id }"]` );
 		const el = elementOf( stage, f );
 		const whole = isGroup( f ) && el ? el : stub || el;
@@ -176,7 +194,11 @@ export function measure( stage, doc, sheet ) {
 			const inner = el.querySelector( '.opf-fields' );
 			bottom = inner ? Math.max( r.top + 28, inner.getBoundingClientRect().top - 6 ) : r.bottom;
 		}
-		boxes[ f.id ] = { x: Math.round( r.left - base.left ), y: Math.round( r.top - base.top ), w: Math.round( r.width ), h: Math.round( Math.max( 24, bottom - r.top ) ) };
+		const rows = el && repeats( f ) && el.querySelector( '[data-opf-rows]' );
+		if ( rows ) {
+			bottom = Math.max( r.top + 24, rows.getBoundingClientRect().top - 6 );
+		}
+		boxes[ f.id ] = { x: Math.round( r.left - base.left ), y: Math.round( r.top - base.top ), w: Math.round( r.width ), h: Math.round( Math.max( 24, bottom - r.top ) ), ...( rows ? { all: Math.round( r.height ) } : {} ) };
 	} );
 	return boxes;
 }

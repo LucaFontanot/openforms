@@ -10,6 +10,7 @@ import { renameKey } from './rename';
 import { applies } from './setting';
 import { Settings } from './field-content';
 import { traits } from './field-traits';
+import { groupOf } from './inside';
 
 function KeyInput( { doc, field, change } ) {
 	const [ typed, setTyped ] = useState( field.key );
@@ -37,15 +38,17 @@ function KeyInput( { doc, field, change } ) {
 
 export function Advanced( { doc, change, field, issues, set } ) {
 	const t = traits( field );
+	// An address fills in one answer, not one in every row.
+	const prefill = t.prefill && ! groupOf( doc.fields, field.id );
 	const type = fieldType( field.type );
 	const reserved = issues.find( ( i ) => i.code === 'reserved_parameter' && i.field === field.key );
 	const more = t.settings.filter( ( s ) => s.group === 'advanced' && applies( s, field, t.all ) );
 	return (
 		<Fragment>
-			{ ( t.starts || t.prefill ) && (
+			{ ( t.starts || prefill ) && (
 				<Fold id="field-start" title={ __( 'Starting value', 'openforms' ) } icon="reset">
 					{ t.starts && <Item words={ __( 'Starting value default', 'openforms' ) }><DefaultValue field={ field } label={ __( 'Starting value', 'openforms' ) } onChange={ ( v ) => set( { default: v }, 'def' ) } /></Item> }
-					{ t.prefill && <Item words={ __( 'Start value from the address prefill', 'openforms' ) }><StartFromAddress problem={ reserved && reserved.message } field={ field } onChange={ ( v ) => set( { prefill: v }, 'prefill' ) } /></Item> }
+					{ prefill && <Item words={ __( 'Start value from the address prefill', 'openforms' ) }><StartFromAddress problem={ reserved && reserved.message } field={ field } onChange={ ( v ) => set( { prefill: v }, 'prefill' ) } /></Item> }
 				</Fold>
 			) }
 			{ t.asks && (

@@ -335,7 +335,7 @@
 	};
 
 	( window.opfModules = window.opfModules || {} ).combobox = function ( form, api ) {
-		const all = [ ...document.querySelectorAll( 'select[data-opf-combo]' ) ].filter( ( select ) => select.form === form ).map( ( select ) => window.opfCombo( select, { words: api.config.texts.ui } ) );
+		const all = api.all( 'select[data-opf-combo]' ).filter( ( select ) => select.form === form ).map( ( select ) => window.opfCombo( select, { words: api.config.texts.ui } ) );
 		const sync = () => all.forEach( ( one ) => one.sync() );
 		api.on( 'change', sync );
 		form.addEventListener( 'reset', () => setTimeout( sync, 0 ) );

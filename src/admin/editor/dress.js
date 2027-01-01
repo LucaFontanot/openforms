@@ -58,6 +58,15 @@ const sign = ( root ) => {
 export function dress( stage ) {
 	const each = ( what, how ) => stage.querySelectorAll( what ).forEach( how );
 	each( '.opf-step[hidden]', ( el ) => ( el.hidden = false ) );
+	// A group that starts without rows is drawn with one, so that its fields can be edited.
+	each( '[data-opf-rows]', ( rows ) => {
+		const pattern = rows.parentElement.querySelector( 'template[data-opf-row-template]' );
+		if ( pattern && ! rows.querySelector( '.opf-row' ) ) {
+			rows.prepend( pattern.content.cloneNode( true ) );
+			rows.querySelectorAll( '.opf-row-title' ).forEach( ( el ) => ( el.textContent = el.textContent.replace( '{n}', '1' ) ) );
+		}
+	} );
+	each( '[data-opf-row-add]', ( el ) => ( el.hidden = false ) );
 	each( '.opf-files', ( el ) => el.classList.add( 'opf-files-live' ) );
 	each( '.opf-total-later', ( el ) => {
 		el.nextElementSibling.hidden = false;

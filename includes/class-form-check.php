@@ -35,8 +35,11 @@ class Form_Check {
 		$fields = array_values( $doc['fields'] );
 		$keys   = array_column( $fields, 'key' );
 		$inputs = 0;
-		$named  = array_map( array( Fields::class, 'called' ), array_column( $fields, null, 'key' ) );
-		foreach ( $fields as $field ) {
+		// With the fields in the rows of a group; they are seen only from inside it.
+		$all    = Repeater\Rows::flat( $fields );
+		$owners = Repeater\Rows::owners( $fields );
+		$named  = array_map( array( Fields::class, 'called' ), array_column( $all, null, 'key' ) );
+		foreach ( $all as $field ) {
 			$type    = Fields::get( $field['type'] );
 			$inputs += $type && $type->is_input() ? 1 : 0;
 			if ( ! $type ) {
@@ -55,7 +58,7 @@ class Form_Check {
 				$add( 'warning', 'preset_recipient', sprintf( __( 'The field "%s" chooses who gets an e-mail or where the visitor goes, and has a value set in advance or by a rule. Check that it is what you want.', 'openforms' ), Fields::called( $field ) ), $field['key'] );
 			}
 		}
-		foreach ( $fields as $field ) {
+		foreach ( $all as $field ) {
 			foreach ( self::unlinked( $field ) as $issue ) {
 				$issues[ 'consent_no_link' . $field['key'] . $issue['message'] ] = $issue + array(
 					'code'  => 'consent_no_link',
@@ -68,11 +71,14 @@ class Form_Check {
 		}
 		$sensitive = Abilities_Guard::sensitive_keys( array( $doc ) );
 		$read      = Abilities_Kept::ruled( array_column( $doc['confirmations'], 'when' ) );
-		foreach ( $fields as $field ) {
+		$level     = Repeater\Rows::level( $doc );
+		foreach ( $all as $field ) {
 			if ( ! in_array( $field['key'], $sensitive, true ) ) {
-				$read = array_merge( $read, Abilities_Kept::reads( $doc, $field['key'] ) );
+				$read = array_merge( $read, Abilities_Kept::reads( $level, $field['key'] ) );
 			}
 		}
+		// How many rows there are tells nothing of a sensitive answer in them.
+		$sensitive = array_values( array_diff( $sensitive, array_diff( $owners, array_column( wp_list_filter( $fields, array( 'sensitive' => true ) ), 'key' ) ) ) );
 		foreach ( array_intersect( $sensitive, $read ) as $key ) {
 			/* translators: %s: field label. */
 			$add( 'warning', 'reads_sensitive', sprintf( __( 'Rules read the field "%s", which is sensitive: what they show or fill tells something about the answer.', 'openforms' ), $named[ $key ] ), $key );
@@ -86,11 +92,18 @@ class Form_Check {
 		}
 		After\Forms_Note::issues( $doc, $add );
 		Services\Feeds::issues( $doc, $add );
+		Restrictions::issues( $doc, $add );
+		if ( class_exists( Display::class ) ) {
+			Display::issues( $doc, $add );
+		}
+		Drafts::issues( $doc, $add );
+		Payments\Advice::issues( $doc, $add );
+		Repeater\Check::issues( $doc, $add );
 		if ( ! $inputs ) {
 			$add( 'error', 'no_input', __( 'Add at least one field that people can fill in.', 'openforms' ) );
 		}
 
-		$missing = static function ( $group, $field ) use ( &$missing, $keys, $named, $add ) {
+		$missing = static function ( $group, $field ) use ( &$missing, $keys, $named, $owners, $add ) {
 			foreach ( empty( $group['rules'] ) ? array() : $group['rules'] as $rule ) {
 				if ( isset( $rule['rules'] ) ) {
 					$missing( $rule, $field );
@@ -101,13 +114,16 @@ class Form_Check {
 					/* translators: %s: field label. */
 					$message = '' !== (string) $field ? sprintf( __( 'A rule of the field "%s" is not finished: choose the field it looks at.', 'openforms' ), isset( $named[ $field ] ) ? $named[ $field ] : $field ) : __( 'A condition of an e-mail or a message is not finished: choose the field it looks at.', 'openforms' );
 					$add( 'error', 'missing_field', $message, $field );
-				} elseif ( ! in_array( $rule['field'], $keys, true ) ) {
+				} elseif ( isset( $owners[ $rule['field'] ] ) && ( ! isset( $owners[ $field ] ) || $owners[ $field ] !== $owners[ $rule['field'] ] ) ) {
+					/* translators: 1: field label, 2: label of a group of fields. */
+					$add( 'error', 'missing_field', sprintf( __( 'A condition uses "%1$s", which has an answer in each row of "%2$s". Only the fields of the same row can look at it; from outside, use the number of rows.', 'openforms' ), $named[ $rule['field'] ], $named[ $owners[ $rule['field'] ] ] ), $field );
+				} elseif ( ! in_array( $rule['field'], $keys, true ) && ! isset( $owners[ $rule['field'] ] ) ) {
 					/* translators: %s: field key. */
 					$add( 'error', 'missing_field', sprintf( __( 'A condition uses the field "%s", which does not exist.', 'openforms' ), $rule['field'] ), $field );
 				}
 			}
 		};
-		$offered = self::offered( $fields );
+		$offered = self::offered( $all );
 		foreach ( self::conditions( $doc ) as $place ) {
 			list( $where, $field, $group ) = $place;
 			$missing( $group, $field );
@@ -129,7 +145,7 @@ class Form_Check {
 		foreach ( self::taken( $fields ) as $issue ) {
 			$issues[ 'reserved_parameter' . $issue['field'] ] = $issue;
 		}
-		foreach ( $fields as $field ) {
+		foreach ( $all as $field ) {
 			$type = Fields::get( $field['type'] );
 			foreach ( $type && method_exists( $type, 'problems' ) ? $type->problems( $field ) : array() as $setting => $message ) {
 				$issues[ 'bad_number' . $field['key'] . $setting ] = array(
@@ -166,7 +182,7 @@ class Form_Check {
 				);
 			}
 		}
-		foreach ( self::circular( $fields ) as $key ) {
+		foreach ( self::circular( $all ) as $key ) {
 			/* translators: %s: field label. */
 			$add( 'error', 'circular', sprintf( __( 'Whether "%s" is visible depends on itself.', 'openforms' ), $named[ $key ] ), $key );
 		}
@@ -276,7 +292,7 @@ class Form_Check {
 	private static function conditions( array $doc ) {
 		$out = array();
 		// The condition of a page is the logic of its field.
-		foreach ( $doc['fields'] as $field ) {
+		foreach ( Repeater\Rows::flat( $doc['fields'] ) as $field ) {
 			foreach ( array_merge( $field['logic'], $field['options'] ) as $item ) {
 				$out[] = array( 'field.' . $field['key'], $field['key'], $item['when'] );
 			}
@@ -288,6 +304,9 @@ class Form_Check {
 		}
 		foreach ( $doc['confirmations'] as $item ) {
 			$out[] = array( 'confirmation.' . $item['id'], '', $item['when'] );
+		}
+		if ( ! empty( $doc['settings']['payment']['enabled'] ) ) {
+			$out[] = array( 'settings.payment', '', $doc['settings']['payment']['when'] );
 		}
 		foreach ( $doc['integrations'] as $id => $item ) {
 			foreach ( isset( $item['feeds'] ) ? $item['feeds'] : array() as $feed ) {
@@ -366,8 +385,12 @@ class Form_Check {
 	 * @return array Place => keys.
 	 */
 	private static function tags( array $doc ) {
-		$texts = array();
-		$named = array();
+		$texts  = array();
+		$named  = array();
+		$groups = array();
+		foreach ( Repeater\Rows::owners( $doc['fields'] ) as $inner => $group ) {
+			$groups[ $group ][] = $inner;
+		}
 		foreach ( $doc['notifications'] as $item ) {
 			$where           = 'notification.' . $item['id'];
 			$texts[ $where ] = array_merge(
@@ -388,6 +411,12 @@ class Form_Check {
 				$texts[ 'confirmation.' . $item['id'] ] = array( $item[ $shown[ $item['type'] ] ] );
 			}
 			$named[ 'confirmation.' . $item['id'] ] = $item['pass'];
+		}
+		$limits = Restrictions\Group::of( $doc );
+		foreach ( array_merge( array( $limits['person'], $limits['age'], $limits['emails'] ), $limits['places'] ) as $item ) {
+			if ( '' !== $item['field'] ) {
+				$named['settings.limits'][] = $item['field'];
+			}
 		}
 		foreach ( After\Parts::words( $doc ) as $name => $list ) {
 			$texts[ 'settings.' . $name ] = $list;
@@ -424,9 +453,21 @@ class Form_Check {
 		if ( ! empty( $doc['settings']['optin']['enabled'] ) && '' !== $doc['settings']['optin']['field'] ) {
 			$named['settings.optin'][] = $doc['settings']['optin']['field'];
 		}
+		if ( ! empty( $doc['settings']['payment']['enabled'] ) && '' !== $doc['settings']['payment']['email_field'] ) {
+			$named['settings.payment'][] = $doc['settings']['payment']['email_field'];
+		}
 		foreach ( $texts as $where => $list ) {
-			preg_match_all( '/\{field:([a-z0-9_]+)(?:\.[a-z0-9_]+)?\}/', implode( "\n", $list ), $found );
-			$named[ $where ] = array_merge( isset( $named[ $where ] ) ? $named[ $where ] : array(), $found[1] );
+			preg_match_all( '/\{field:([a-z0-9_]+)(?:\.([a-z0-9_.]+))?\}/', implode( "\n", $list ), $found, PREG_SET_ORDER );
+			foreach ( $found as $tag ) {
+				$named[ $where ][] = $tag[1];
+				// {field:people.2.name}: the field in the rows must be there too.
+				$part = isset( $tag[2] ) ? (string) preg_replace( '/^\d+(?:\.|$)/', '', $tag[2] ) : '';
+				$part = explode( '.', $part )[0];
+				if ( isset( $groups[ $tag[1] ] ) && '' !== $part && 'count' !== $part && ! in_array( $part, $groups[ $tag[1] ], true ) ) {
+					$named[ $where ][] = $tag[1] . '.' . $part;
+				}
+			}
+			$named += array( $where => array() );
 		}
 		return $named;
 	}

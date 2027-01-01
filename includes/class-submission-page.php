@@ -89,6 +89,11 @@ class Submission_Page {
 		exit;
 	}
 
+	/** Shows a form with what another part of the plugin found, such as the answers of a draft. */
+	public static function show( $form_id, array $result ) {
+		self::$results[ (int) $form_id ] = $result;
+	}
+
 	/** What happened to a form posted without JavaScript, for the page to show; null when nothing did. */
 	public static function result( $form_id ) {
 		$form_id = (int) $form_id;
@@ -117,12 +122,14 @@ class Submission_Page {
 			'data'    => array(),
 			'lang'    => Languages::pick( $doc, Languages::current() ),
 		);
-		return array(
+		$result = array(
 			'status'       => 'ok',
 			'confirmation' => Confirmation::pick( $doc, $entry, (string) $data['c'] )[1],
 			'copy'         => (string) $data['k'],
 			'instance'     => isset( $data['i'] ) ? (string) $data['i'] : '',
 		);
+		// They may be on the waiting list.
+		return Restrictions::answer( $result, Schema::localize( $doc, $entry['lang'] ), $entry );
 	}
 
 	private static function public_result( array $result ) {

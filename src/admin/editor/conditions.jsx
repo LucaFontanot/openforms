@@ -1,10 +1,13 @@
 // The editor of a condition group: all or any of some rules, groups inside groups.
 import { h, useState, __, sprintf, speak } from '../wp';
 import { Button, Check } from '../ui';
-import { fieldType, fieldLabel } from './model';
-import { OPERATORS, noValue, listValue, choicesOf } from './rules';
+import { fieldType } from './model';
+import { OPERATORS, noValue, listValue, choicesOf, ruleLabel } from './rules';
 import { isNumeric } from './number';
 import { NumberBox, NumberList } from './number-box';
+
+// What can be asked of a number of rows.
+const COUNTED = [ 'is', 'not', 'gt', 'gte', 'lt', 'lte', 'filled', 'empty' ];
 
 // A new rule already looks at a field: it is no mistake before the owner has touched it.
 const emptyRule = ( fields, exclude ) => ( { field: fields.find( ( f ) => f.key !== exclude && fieldType( f.type ).is_input )?.key || '', part: '', op: 'is', value: '' } );
@@ -70,10 +73,14 @@ function Rule( { rule, index, fields, exclude, onChange, onRemove } ) {
 	const parts = field ? Object.entries( fieldType( field.type ).parts || {} ) : [];
 	return (
 		<div className="of-rule" role="group" aria-label={ sprintf( __( 'Rule %d', 'openforms' ), index + 1 ) }>
-			<select className="of-input of-select" aria-label={ __( 'Field', 'openforms' ) } value={ rule.field } aria-invalid={ rule.field && ! field ? true : undefined } onChange={ ( e ) => onChange( { field: e.target.value, part: '', op: rule.op, value: listValue( rule.op ) ? [] : '' } ) }>
+			<select className="of-input of-select" aria-label={ __( 'Field', 'openforms' ) } value={ rule.field } aria-invalid={ rule.field && ! field ? true : undefined } onChange={ ( e ) => {
+				const counted = ( fields.find( ( f ) => f.key === e.target.value ) || {} ).type === 'repeater';
+				const op = counted && ! COUNTED.includes( rule.op ) ? 'gte' : rule.op;
+				onChange( { field: e.target.value, part: '', op, value: listValue( op ) ? [] : '' } );
+			} }>
 				<option value="">{ __( 'Choose a field…', 'openforms' ) }</option>
 				{ rule.field && ! field && <option value={ rule.field }>{ sprintf( __( 'Missing: %s', 'openforms' ), rule.field ) }</option> }
-				{ list.map( ( f ) => <option key={ f.id } value={ f.key }>{ fieldLabel( f ) }</option> ) }
+				{ list.map( ( f ) => <option key={ f.id } value={ f.key }>{ ruleLabel( f ) }</option> ) }
 			</select>
 			{ parts.length > 0 && (
 				<select className="of-input of-select" aria-label={ __( 'Part of the answer', 'openforms' ) } value={ rule.part || '' } onChange={ ( e ) => onChange( { ...rule, part: e.target.value, value: listValue( rule.op ) ? [] : '' } ) }>
@@ -85,7 +92,7 @@ function Rule( { rule, index, fields, exclude, onChange, onRemove } ) {
 				const op = e.target.value;
 				onChange( { ...rule, op, value: listValue( op ) === listValue( rule.op ) ? rule.value : listValue( op ) ? ( rule.value ? [ rule.value ] : [] ) : ( rule.value || [] )[ 0 ] || '' } );
 			} }>
-				{ OPERATORS().map( ( o ) => <option key={ o.value } value={ o.value }>{ o.label }</option> ) }
+				{ OPERATORS().filter( ( o ) => ! field || field.type !== 'repeater' || COUNTED.includes( o.value ) || o.value === rule.op ).map( ( o ) => <option key={ o.value } value={ o.value }>{ o.label }</option> ) }
 			</select>
 			<Value rule={ rule } field={ field } onChange={ ( value ) => onChange( { ...rule, value } ) } />
 			<Button small kind="ghost" icon="close" className="of-rule__remove" onClick={ onRemove } aria-label={ sprintf( __( 'Remove rule %d', 'openforms' ), index + 1 ) } />

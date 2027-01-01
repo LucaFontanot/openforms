@@ -411,9 +411,7 @@ class Abilities_Forms {
 			'translations' => (object) $doc['translations'],
 			'integrations' => (object) ( isset( $doc['integrations'] ) ? $doc['integrations'] : array() ),
 		);
-		foreach ( $doc['fields'] as $i => $field ) {
-			$doc['fields'][ $i ]['errors'] = (object) $field['errors'];
-		}
+		$doc['fields'] = array_map( array( self::class, 'mapped' ), $doc['fields'] );
 		$out = array_intersect_key( $form, array_flip( array( 'id', 'title', 'status', 'version', 'revision', 'changed', 'entries', 'updated_at' ) ) );
 		$out += array(
 			'recipients' => self::recipients( $form['doc'] ),
@@ -424,19 +422,35 @@ class Abilities_Forms {
 			$out['needs_person'] = Abilities_Partial::needs_person( $form['id'], $form['doc'] );
 		}
 		if ( isset( $form['field'] ) ) {
-			$field           = $form['field'];
-			$field['errors'] = (object) $field['errors'];
-			$out['field']    = $field;
+			$out['field'] = self::mapped( $form['field'] );
 		}
 		return $out;
 	}
 
+	/** A field whose maps stay maps also when they are empty. */
+	private static function mapped( array $field ) {
+		$field['errors'] = (object) $field['errors'];
+		if ( Repeater\Rows::fields( $field ) ) {
+			$field['fields'] = array_map( array( self::class, 'mapped' ), $field['fields'] );
+		}
+		return $field;
+	}
+
 	/** What would be dropped or changed without a word is refused with a sentence. */
 	private static function refuse( array $changes, array $doc ) {
-		$fields = isset( $changes['fields'] ) ? (array) $changes['fields'] : array();
-		$had    = array_column( $doc['fields'], 'type', 'id' );
+		$fields = array();
+		foreach ( isset( $changes['fields'] ) ? (array) $changes['fields'] : array() as $field ) {
+			$field  = (array) $field;
+			$inside = isset( $field['fields'] ) ? array_map(
+				static function ( $inner ) {
+					return (array) $inner;
+				},
+				(array) $field['fields']
+			) : array();
+			$fields = array_merge( $fields, array( $field ), $inside );
+		}
+		$had = array_column( Repeater\Rows::flat( $doc['fields'] ), 'type', 'id' );
 		foreach ( $fields as $field ) {
-			$field = (array) $field;
 			// A type that is not there is only taken back as it was.
 			$type = isset( $field['type'] ) ? (string) $field['type'] : '';
 			$id   = isset( $field['id'] ) ? (string) $field['id'] : '';

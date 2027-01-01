@@ -20,7 +20,7 @@ export function RuleList( { field: f, fields, onChange } ) {
 					<div key={ i } className="of-logic__rule">
 						<p className="of-logic__sentence">{ action.short } <strong>{ sentence( rule.when, fields ) }</strong></p>
 						<div className="of-logic__head">
-							<Select label={ __( 'What happens', 'openforms' ) } value={ rule.action } onChange={ ( v ) => update( { action: v } ) } options={ ACTIONS().filter( ( a ) => a.value !== 'set' || fieldType( f.type ).group !== 'consent' ) } />
+							<Select label={ __( 'What happens', 'openforms' ) } value={ rule.action } onChange={ ( v ) => update( { action: v } ) } options={ ACTIONS().filter( ( a ) => a.value !== 'set' || ( fieldType( f.type ).group !== 'consent' && f.type !== 'repeater' ) ) } />
 							{ rule.action === 'set' && ( isNumeric( f ) ? (
 								<label className="of-field">
 									<span>{ __( 'Value to fill in', 'openforms' ) }</span>

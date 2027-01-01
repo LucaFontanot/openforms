@@ -20,7 +20,9 @@ for ( const item of cases ) {
 			for ( const [ name, value ] of Object.entries( expected ) ) {
 				// Objects from another realm are compared as JSON.
 				const actual = JSON.parse( JSON.stringify( state[ key ][ name ] ?? null ) );
-				assert.deepEqual( actual, value, `${ key }.${ name }` );
+				// The fields of each row of a group; what their choices are is not in the cases.
+				const shown = 'rows' === name ? actual.map( ( row ) => Object.fromEntries( Object.entries( row ).map( ( [ k, { options, ...rest } ] ) => [ k, rest ] ) ) ) : actual;
+				assert.deepEqual( shown, value, `${ key }.${ name }` );
 			}
 		}
 	} );

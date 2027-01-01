@@ -332,7 +332,7 @@ list( $wpdb->prefix, $wpdb->options, $wpdb->usermeta ) = array( $temp, $temp . '
 wp_cache_flush();
 // The role option is named after the prefix.
 update_option( $temp . 'user_roles', $roles );
-$hooks    = array( 'opf_mail_event', 'opf_daily_event', 'opf_domain_event' );
+$hooks    = OpenForms\Install::EVENTS;
 $schedule = static function () use ( $hooks ) {
 	foreach ( $hooks as $hook ) {
 		wp_schedule_single_event( time() + 600, $hook );
@@ -358,7 +358,7 @@ $fill     = static function () {
 	set_transient( 'opf_mx_y', 'no' );
 };
 $schedule();
-opf_eq( 3, count( $left() ), 'events scheduled' );
+opf_eq( count( $hooks ), count( $left() ), 'events scheduled' );
 OpenForms\Install::deactivate();
 opf_eq( array(), $left(), 'deactivation removes every event, whatever its arguments' );
 

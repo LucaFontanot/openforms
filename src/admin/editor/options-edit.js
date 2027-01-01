@@ -1,5 +1,6 @@
 // Changes to the choices of a field, apart from how they are shown.
 import { renameOption } from './rename';
+import { flat, editField } from './inside';
 
 export const value = ( text ) => String( text ).normalize( 'NFKD' ).replace( /[\u0300-\u036f]/g, '' ).toLowerCase().replace( /[^\p{L}\p{N}]+/gu, '_' ).replace( /^_+|_+$/g, '' ).slice( 0, 60 );
 
@@ -41,10 +42,10 @@ export function fromList( options, text ) {
 // The words of a choice change. A value the panel made up follows them, but only while the form
 // was never published: after that, entries may hold it.
 export function relabel( doc, fieldId, i, label, published ) {
-	const field = doc.fields.find( ( f ) => f.id === fieldId );
+	const field = flat( doc.fields ).find( ( f ) => f.id === fieldId );
 	const now = field.options;
 	const old = now[ i ];
-	const next = { ...doc, fields: doc.fields.map( ( f ) => ( f.id === fieldId ? { ...f, options: now.map( ( o, n ) => ( n === i ? { ...o, label } : o ) ) } : f ) ) };
+	const next = { ...doc, fields: editField( doc.fields, fieldId, ( f ) => ( { ...f, options: now.map( ( o, n ) => ( n === i ? { ...o, label } : o ) ) } ) ) };
 	if ( ! published && /^option(_\d+)?$/.test( old.value ) && value( label ) && ! /^option_\d+$/.test( value( label ) ) ) {
 		return renameOption( next, field.key, old.value, unique( now, value( label ), i ) );
 	}

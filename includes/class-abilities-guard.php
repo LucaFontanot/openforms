@@ -207,6 +207,14 @@ class Abilities_Guard {
 		'sign_with',
 		'pen_color',
 		'pad_height',
+		// Of groups that repeat. The fields in them are judged one by one.
+		'fields',
+		'row_title',
+		'add_text',
+		'start_rows',
+		'min_rows',
+		'max_rows',
+		'rows_from',
 	);
 
 	/** What of a notification is words. */
@@ -235,6 +243,11 @@ class Abilities_Guard {
 			$base           = Schema::sanitize( array() );
 			$base['fields'] = array();
 		}
+		// As they are, for what needs the real places; then with the fields of each group beside the others.
+		$whole    = array( $base, $after );
+		$base     = Repeater\Rows::level( $base );
+		$after    = Repeater\Rows::level( $after );
+		$versions = array_map( array( Repeater\Rows::class, 'level' ), $versions );
 		// The number of a published version is not part of the document.
 		unset( $base['version'], $after['version'] );
 		foreach ( array_keys( $base + $after ) as $part ) {
@@ -251,7 +264,7 @@ class Abilities_Guard {
 		}
 		$error = self::settings( (array) $base['settings'], (array) $after['settings'] );
 		$error = $error ? $error : Media_Check::refused( $after, $base );
-		$error = $error ? $error : ( $new ? self::first_notifications( $after ) : self::notifications( $base, $after ) );
+		$error = $error ? $error : ( $new ? self::first_notifications( $whole[1] ) : self::notifications( $base, $after ) );
 		$error = $error ? $error : self::confirmations( $new ? array() : $base['confirmations'], $after['confirmations'] );
 		$error = $error ? $error : self::fields( $base, $after );
 		$error = $error ? $error : self::sensitive( $base, $after, $versions );
@@ -271,11 +284,12 @@ class Abilities_Guard {
 		if ( ! $error && ( ! $new || ! $publishing ) && self::addresses_added( $base, $after ) ) {
 			$error = self::no( 'title', __( 'the title is shown in e-mails and pages: a person writes an address in it', 'openforms' ) );
 		}
-		return $error ? $error : self::translations( $base, $after );
+		return $error ? $error : self::translations( $whole[0], $whole[1] );
 	}
 
 	/**
-	 * Keys that are sensitive in any of these documents: what was once sensitive stays so.
+	 * Keys that are sensitive in any of these documents: what was once sensitive stays so. A group
+	 * with a sensitive field in its rows is among them.
 	 *
 	 * @param array[] $docs Documents.
 	 * @return string[]
@@ -283,8 +297,14 @@ class Abilities_Guard {
 	public static function sensitive_keys( array $docs ) {
 		$keys = array();
 		foreach ( $docs as $doc ) {
+			$doc = Repeater\Rows::level( $doc );
 			foreach ( isset( $doc['fields'] ) ? (array) $doc['fields'] : array() as $field ) {
 				if ( self::hidden( $field ) ) {
+					$keys[ $field['key'] ] = true;
+				}
+			}
+			foreach ( isset( $doc['fields'] ) ? (array) $doc['fields'] : array() as $field ) {
+				if ( 'repeater' === $field['type'] && array_intersect_key( array_flip( explode( ' ', (string) $field['fields'] ) ), $keys ) ) {
 					$keys[ $field['key'] ] = true;
 				}
 			}

@@ -16,9 +16,13 @@
 
 | | |
 |---|---|
-| **Fields** | 53 kinds, 41 of them take an answer: text, long text, formatted text, name, e-mail, telephone, address, country, state, postal code, website, user name, password, fixed format, number, amount of money, date, time, date range, menu, multiple choice menu, single choice, checkboxes, yes or no, switch, colour, slider, range, rating, scale from 0 to 10, table of answers, order of preference, file upload, signature, product, quantity, calculation, progressive number, hidden value, privacy and terms. The others are titles, texts, pictures, videos, maps, notices, buttons, lines, spaces, sections, pages and free content |
+| **Fields** | 55 kinds, 43 of them take an answer: text, long text, formatted text, name, e-mail, telephone, address, country, state, postal code, website, user name, password, fixed format, number, amount of money, date, time, date range, menu, multiple choice menu, single choice, checkboxes, yes or no, switch, colour, slider, range, rating, scale from 0 to 10, table of answers, order of preference, file upload, signature, product, quantity, calculation, payment, groups that repeat, progressive number, hidden value, privacy and terms. The others are titles, texts, pictures, videos, maps, notices, buttons, lines, spaces, sections, pages and free content |
 | **Editor** | You edit the form as visitors see it, with the settings of each field beside it. 88 ready forms in 17 categories |
-| **Logic** | Conditions on fields, choices, pages, e-mails and messages. Totals and formulas, worked out in the browser and again on the server. A limit of answers, opening and closing dates |
+| **Logic** | Conditions on fields, choices, pages, e-mails and messages. Totals and formulas, worked out in the browser and again on the server. |
+| **Display** | All the questions together or one at a time, with a welcome and a last look at the answers. In the page, or as a pop-up, a corner box, a side panel, full screen or a bar. An address that shows only the form |
+| **Save and continue later** | The answers stay in the browser of the visitor, or on your site behind a private link. Entries that were not finished, with the consent of the visitor |
+| **Limits** | Opening dates and hours, number of entries, once per person, password, age, roles, e-mail addresses, countries, places for each choice with a waiting list |
+| **Payments** | Stripe, PayPal, Mollie, Satispay, Nexi, SumUp, Square, Authorize.net, Razorpay, PagBank, PayFast, bank transfer or in person. Fixed amounts, totals, donations, subscriptions, discount codes, refunds |
 | **Files** | Uploads arrive in pieces and rest in a private folder, given out by signed links. Signatures are drawn or typed |
 | **Design** | 31 ready looks, then colours, fonts, spacing and more for the whole form or for one field, 638 icons, your own CSS. 135 families of Google Fonts, kept on your site when you choose one |
 | **E-mail** | A designer with blocks and 12 themes, attachments, confirmation of the address, your own mail server, a copy for the person who wrote. A queue with retries and a log |
@@ -27,6 +31,7 @@
 | **Languages** | One form holds all its languages, right to left included. The languages of OpenTranslate or Polylang are offered when one of them is active |
 | **In your pages** | A block, also split into its parts, shortcodes, PHP functions, block bindings and Elementor widgets |
 | **Answers** | A list with search, notes and corrections, export as CSV or JSON |
+| **Statistics** | How many people see, start and send each form, where they stop, where they come from. A summary of the answers with charts, CSV and print. No cookies |
 | **Spam** | A local anti-bot with quarantine. Nothing it stops is thrown away. If you want more: reCAPTCHA, hCaptcha, Cloudflare Turnstile, Friendly Captcha, Akismet |
 | **Privacy** | Automatic deletion, the export and erasure tools of WordPress, IP addresses not stored unless you ask |
 
@@ -50,7 +55,7 @@ You need WordPress 6.5 and PHP 7.4 or later.
 - **WP-Cron should run.** It retries e-mails, deletes old entries and checks e-mail domains. Where it has not been seen to run, e-mails are sent at the end of the visitor's request, which can make the visitor wait a few seconds.
 - **No anti-bot stops everything.** A program that drives a real browser like a person can get through.
 - **On nginx the folder of uploaded files is protected only by names that cannot be guessed**, until you close it as the panel says. Apache and IIS close it by themselves. The constant `OPENFORMS_PRIVATE_DIR` moves the PDFs and the files you give out to a folder outside the web root, not the files visitors send.
-- **Products and calculations give a total, they take no money.** This version has no payments.
+- **Payments happen on the page of the provider.** A form never asks for a card number, and the plugin makes no invoices. PayFast tells the site about a payment only with a notice, and PagBank until its first one: if the notice is lost, look at the payment in their account.
 - Its own texts are in English and Italian. The texts of your forms can be in any language.
 
 ## Privacy
@@ -60,6 +65,14 @@ Answers are stored in the database of your site, files in its uploads folder. Th
 **For each message:** the answers (of a password field only that one was given), date and time, language, the address of the page, the user account if the sender was logged in, a keyed hash of the first e-mail address, the spam score with its reasons, notes, the files sent, and the e-mails prepared for it with their full text. The IP address is stored only if you switch it on, for the site or for one form. The name of the browser is not stored, except in a form connected to Meta. A form connected to Meta or Google Analytics also keeps the numbers in the cookies that service has already set on your site.
 
 **For the anti-bot:** for one hour, times of messages under keyed hashes of the network and of the e-mail address (the key of the hash changes every day); for one week, a keyed hash of each long text; for ten minutes, the used calculations; for one day, whether an e-mail domain can receive mail, and the network of a file that waits for its form to be sent, as a keyed hash. The word filter keeps hashes of words and two counts, until the plugin is deleted with its data.
+
+**Statistics:** numbers for each day (views, starts, messages, device, page, referring site, language) that say nothing about a single person. They can be switched off for the site or for a form.
+
+**Answers not sent yet:** kept only if you switch it on, in the browser of the visitor or on your site, for the days you choose. Passwords, signatures, payments and sensitive answers are never kept. The site holds only a hash of the private link.
+
+**Payments:** amount, state, reference and the numbers of the provider. Never a card number.
+
+**In the browser of the visitor** (`localStorage` and `sessionStorage`): that a pop-up was seen or closed, where the visit began for forms that open by origin, answers not sent yet if you switch that on, and a random number for the limit by browser. The first two are never sent to the site.
 
 **No cookies** are set for visitors, except the login cookie of WordPress when a form makes an account and you chose to log the person in. A captcha, a video or a map can set its own once it is loaded.
 
@@ -71,7 +84,7 @@ Answers are stored in the database of your site, files in its uploads folder. Th
 
 **Outside services:** a new installation contacts none, and visitor pages load nothing from other servers. These do so when you choose them:
 
-- a connected integration, a captcha or Akismet;
+- a connected integration, a way to pay, a captcha or Akismet;
 - a video or a map, only after a click of the visitor;
 - Google Fonts: your server downloads the font once, and visitors load it from your site.
 

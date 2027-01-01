@@ -221,7 +221,7 @@ class Pdf_Document {
 		}
 		$rows = '';
 		foreach ( Merge_Tags::rows( $this->ctx['doc'], $this->ctx['entry'], $opts ) as $i => $row ) {
-			$value   = nl2br( Merge_Tags::safe( $row['text'] ) );
+			$value   = empty( $row['table'] ) ? nl2br( Merge_Tags::safe( $row['text'] ) ) : \OpenForms\Repeater\View::html( $row['table'] );
 			$picture = $row['sensitive'] ? '' : Uploaded::picture( $this->ctx['entry'], $row['key'] );
 			if ( '' !== $picture ) {
 				$this->images[ 'a' . $block['id'] . $i ] = $picture;

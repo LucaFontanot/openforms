@@ -10,6 +10,7 @@ namespace OpenForms\Services;
 use OpenForms\Captcha\Captcha;
 use OpenForms\Hooks;
 use OpenForms\Integrations;
+use OpenForms\Payments\Gateways;
 use OpenForms\Redactor;
 use OpenForms\Submission;
 
@@ -110,6 +111,7 @@ class Library {
 	/** Names of the groups, in the order of the page. */
 	public static function categories() {
 		return array(
+			'payment'    => __( 'Payments', 'openforms' ),
 			'spam'       => __( 'Anti-spam', 'openforms' ),
 			'email'      => __( 'E-mail marketing', 'openforms' ),
 			'crm'        => __( 'CRM', 'openforms' ),
@@ -148,6 +150,7 @@ class Library {
 	/** A service, an anti-spam check or an integration of another plugin, by its id. */
 	public static function find( $id ) {
 		$check = class_exists( Captcha::class ) ? Captcha::provider( $id ) : null;
+		$check = $check ? $check : Gateways::get( $id );
 		return $check ? $check : Integrations::get( $id );
 	}
 
@@ -155,7 +158,7 @@ class Library {
 	public static function prime() {
 		if ( function_exists( 'wp_prime_option_caches' ) ) {
 			$names = array();
-			foreach ( array_merge( array_keys( self::SERVICES ), array_keys( Captcha::PROVIDERS ) ) as $id ) {
+			foreach ( array_merge( array_keys( self::SERVICES ), array_keys( Captcha::PROVIDERS ), array_keys( Gateways::CLASSES ) ) as $id ) {
 				$names[] = Integrations::OPTION . $id;
 				$names[] = Integrations::OPTION . '@' . $id;
 			}

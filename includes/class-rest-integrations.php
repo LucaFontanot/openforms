@@ -42,7 +42,7 @@ class Rest_Integrations {
 		Library::prime();
 		$failed = Runner::failures();
 		$out    = array();
-		foreach ( Integrations::all() + Captcha::all() as $id => $integration ) {
+		foreach ( Integrations::all() + Captcha::all() + \OpenForms\Payments\Gateways::all() as $id => $integration ) {
 			$out[] = Integrations::describe( $integration ) + array( 'failed' => isset( $failed[ $id ] ) ? $failed[ $id ] : 0 );
 		}
 		return $out;

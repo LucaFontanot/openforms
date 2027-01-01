@@ -153,8 +153,8 @@ class Submission_Key {
 	 * an e-mail address or a file. Choices, dates, numbers and hidden values repeat between people.
 	 */
 	private static function substantial( array $doc, array $data ) {
-		foreach ( $doc['fields'] as $field ) {
-			$value = isset( $data[ $field['key'] ] ) ? $data[ $field['key'] ] : '';
+		foreach ( Repeater\Rows::answers( $doc, $data ) as $answer ) {
+			list( $field, $value ) = $answer;
 			if ( Uploads::holds_files( $field ) && Uploads::read( $value ) ) {
 				return true;
 			}

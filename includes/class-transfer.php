@@ -82,6 +82,7 @@ class Transfer {
 		}
 		$left = array();
 		$doc  = After\Parts::portable( $doc, $left );
+		$doc  = Restrictions::portable( $doc, 'export' );
 		if ( ! $addresses ) {
 			$dropped = array();
 			$doc     = self::without_addresses( $doc, $dropped );
@@ -152,7 +153,7 @@ class Transfer {
 				$say( 'recipients', sprintf( __( 'These e-mail addresses were left out: %s', 'openforms' ), $list ) );
 			}
 		}
-		foreach ( $doc['fields'] as $field ) {
+		foreach ( Repeater\Rows::flat( $doc['fields'] ) as $field ) {
 			if ( ! Fields::get( $field['type'] ) ) {
 				/* translators: %s: field key. */
 				$say( 'unknown_type', sprintf( __( 'The field "%s" needs a plugin that is not active. Visitors do not see it.', 'openforms' ), $field['key'] ) );
@@ -190,6 +191,14 @@ class Transfer {
 		if ( $off ) {
 			/* translators: %s: names of the parts. */
 			$say( 'after', sprintf( __( 'These parts of the tab "After sending" were turned off or lost their files. Look at them again: %s.', 'openforms' ), implode( ', ', array_intersect_key( After\Parts::names(), array_flip( $off ) ) ) ) );
+		}
+		$limits = array();
+		$doc    = Restrictions::portable( $doc, 'import', $limits );
+		if ( isset( $limits['password'] ) ) {
+			$say( 'limits_password', __( 'The form asks for a password, which is never in the file. Write a new one before publishing.', 'openforms' ) );
+		}
+		if ( isset( $limits['links'] ) ) {
+			$say( 'limits_links', __( 'The forms to show when this one is closed were left out, because their numbers mean other forms here. Choose them again.', 'openforms' ) );
 		}
 		$media = array();
 		$doc   = Media_Check::portable( $doc, $media );
@@ -231,6 +240,9 @@ class Transfer {
 			return $refuse( __( 'This file was saved by a newer version of OpenForms.', 'openforms' ) );
 		}
 		$fields  = isset( $file['form']['fields'] ) ? (array) $file['form']['fields'] : array();
+		foreach ( $fields as $field ) {
+			$fields = array_merge( $fields, is_array( $field ) && isset( $field['fields'] ) && is_array( $field['fields'] ) ? array_values( $field['fields'] ) : array() );
+		}
 		$options = 0;
 		foreach ( $fields as $field ) {
 			$options += isset( $field['options'] ) && is_array( $field['options'] ) ? count( $field['options'] ) : 0;

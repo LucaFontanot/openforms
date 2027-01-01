@@ -150,6 +150,7 @@ export function ServiceDrawer( { id, name, onClose, onChange, captcha, onCaptcha
 							<ol className="of-drawer__steps">{ service.steps.map( ( s ) => <li key={ s }>{ s }</li> ) }</ol>
 							{ service.link && <Button href={ service.link } target="_blank" rel="noopener noreferrer">{ sprintf( __( 'Open %s', 'openforms' ), service.name ) }<span className="screen-reader-text"> { __( '(opens in a new tab)', 'openforms' ) }</span></Button> }
 							{ service.oauth && <CopyLine label={ __( 'Redirect address to enter in the app', 'openforms' ) } text={ service.oauth.callback } /> }
+							{ ( service.copies || [] ).map( ( c ) => <CopyLine key={ c.label } label={ c.label } text={ c.text } /> ) }
 							{ service.robot && <CopyLine label={ __( 'Share your files with this address', 'openforms' ) } text={ service.robot } /> }
 						</section>
 					) }
@@ -161,7 +162,7 @@ export function ServiceDrawer( { id, name, onClose, onChange, captcha, onCaptcha
 							}
 						} }>
 							{ service.site_settings.length > 0 ? <h3>{ __( 'Connection', 'openforms' ) }</h3> : <p className="of-muted">{ __( 'Nothing to set up here. Switch it on in the settings of each form.', 'openforms' ) }</p> }
-							{ service.site_settings.map( ( item ) => (
+							{ service.site_settings.filter( ( item ) => Object.entries( item.show_if || {} ).every( ( [ key, wanted ] ) => [].concat( wanted ).includes( edits[ key ] !== undefined ? edits[ key ] : stored.values[ key ] ?? ( service.site_settings.find( ( s ) => s.key === key ) || {} ).default ) ) ).map( ( item ) => (
 								<IntegrationSetting key={ item.key } item={ item } value={ edits[ item.key ] !== undefined ? edits[ item.key ] : stored.values[ item.key ] } stored={ !! stored.secret_set[ item.key ] } onChange={ ( v ) => setEdits( ( now ) => ( { ...now, [ item.key ]: v } ) ) } onClear={ () => setEdits( ( now ) => ( { ...now, [ item.key ]: null } ) ) } />
 							) ) }
 							<div role="status">{ said && <Notice tone="ok">{ said }</Notice> }</div>
@@ -188,7 +189,7 @@ export function ServiceDrawer( { id, name, onClose, onChange, captcha, onCaptcha
 							<ul className="of-drawer__forms">{ service.forms.map( ( f ) => <li key={ f.id }><a href={ screen( 'openforms', { form: f.id }, 'integrations' ) }>{ f.title || sprintf( __( 'Form %d', 'openforms' ), f.id ) }</a></li> ) }</ul>
 						</section>
 					) }
-					{ boot().can.read_entries !== false && ! [ 'captcha', 'spam' ].includes( service.kind ) && <Runs service={ service } /> }
+					{ boot().can.read_entries !== false && ! [ 'captcha', 'spam', 'payment' ].includes( service.kind ) && <Runs service={ service } /> }
 				</div>
 			) }
 			{ ! service && error && <Notice tone="fail"><Said text={ error } /></Notice> }

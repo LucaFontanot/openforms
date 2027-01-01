@@ -75,7 +75,7 @@
 	( window.opfModules = window.opfModules || {} ).slider = ( form, api ) => {
 		const fields = Object.fromEntries( api.config.fields.map( ( field ) => [ field.key, field ] ) );
 		const keyOf = ( node ) => node.closest( '[data-opf-field]' )?.dataset.opfField;
-		const mine = ( selector ) => [ ...document.querySelectorAll( selector ) ].filter( ( node ) => node.closest( '[data-opf-form]' )?.dataset.opfForm === form.id && fields[ keyOf( node ) ] );
+		const mine = ( selector ) => api.all( selector ).filter( ( node ) => node.closest( '[data-opf-form]' )?.dataset.opfForm === form.id && fields[ keyOf( node ) ] );
 
 		const slides = mine( '[data-opf-slide]' ).map( ( box ) => ( {
 			box,

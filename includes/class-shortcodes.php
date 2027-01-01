@@ -21,7 +21,8 @@ class Shortcodes {
 	}
 
 	/**
-	 * [openforms id="1" class=""].
+	 * [openforms id="1" class=""], or [openforms id="1" display="popup" button="Write to us"]
+	 * for a button that opens the form.
 	 *
 	 * @param array|string $atts Attributes.
 	 * @return string
@@ -29,12 +30,17 @@ class Shortcodes {
 	public static function form( $atts ) {
 		$atts = shortcode_atts(
 			array(
-				'id'    => 0,
-				'class' => '',
+				'id'      => 0,
+				'class'   => '',
+				'display' => '',
+				'button'  => '',
 			),
 			$atts,
 			'openforms'
 		);
+		if ( '' !== (string) $atts['display'] || '' !== (string) $atts['button'] ) {
+			return Display::button( absint( $atts['id'] ), sanitize_key( $atts['display'] ), sanitize_text_field( $atts['button'] ), (string) $atts['class'] );
+		}
 		return Renderer::form( absint( $atts['id'] ), array( 'class' => $atts['class'] ) );
 	}
 

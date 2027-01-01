@@ -1,10 +1,11 @@
 import { h, Fragment, useState, useEffect, __, _x, sprintf, speak } from '../wp';
 import { Shortcuts } from './shortcuts';
-import { screen } from '../api';
+import { boot, screen } from '../api';
 import { useLoad } from '../hooks';
 import { Button, Tabs, useTab, Loaded, Badge, Modal, Icon, cx } from '../ui';
 import { Drop } from '../ui/popover';
 import { missing } from './model';
+import { flat } from './inside';
 import { useForm } from './use-form';
 import { usePending, leavePending } from './pending';
 import { useStates } from './rules';
@@ -17,6 +18,8 @@ import { Look } from './look';
 import { FormSettings } from './form-settings';
 import { After, asked } from './after';
 import { FormIntegrations } from './form-integrations';
+import { DisplayTab } from './display';
+import { PaymentTab } from './payment';
 import { Preview } from './preview';
 import { Issues } from './issues';
 import { Commands } from './commands';
@@ -70,7 +73,8 @@ function Workspace( { form } ) {
 		setTab( key === 'setting' ? 'settings' : ! field ? 'messages' : key === 'rule' ? 'logic' : 'build' );
 	} );
 	const { history, doc, change, dirty, meta, issues, busy, save, publish } = state;
-	useStates( doc.fields );
+	const all = flat( doc.fields );
+	useStates( all );
 	// What stops the publishing is listed, not only counted.
 	useEffect( () => {
 		if ( stopped && issues.some( ( i ) => i.level === 'error' ) ) {
@@ -101,13 +105,15 @@ function Workspace( { form } ) {
 	} );
 
 	const goTo = ( issue ) => {
-		const field = doc.fields.find( ( f ) => f.key === issue.field );
+		const field = all.find( ( f ) => f.key === issue.field );
 		const where = issue.where || '';
 		// A choice that is gone is put right where it is still compared with.
-		const rules = issue.code === 'missing_option' && doc.fields.find( ( f ) => where === 'field.' + f.key );
+		const rules = issue.code === 'missing_option' && all.find( ( f ) => where === 'field.' + f.key );
 		if ( /^after_/.test( issue.code ) || /^(confirmation\.|settings\.(download|pdf|calendar|account|post|approval|front)\b)/.test( where ) ) {
 			asked.part = /^after_/.test( issue.code ) ? issue.code.slice( 6 ) : ( /^settings\.(\w+)/.exec( where ) || [] )[ 1 ] || 'screen';
 			setTab( 'after' );
+		} else if ( /^settings\.(payment|display)\b/.test( where ) || /^(display|payment)_/.test( issue.code ) ) {
+			setTab( where.startsWith( 'settings.payment' ) || /^payment_/.test( issue.code ) ? 'payment' : 'display' );
 		} else if ( where.startsWith( 'integration.' ) || /^feed_/.test( issue.code ) ) {
 			setTab( 'integrations' );
 		} else if ( issue.code === 'missing_option' && ! rules && where ) {
@@ -136,12 +142,14 @@ function Workspace( { form } ) {
 		{ id: 'logic', label: __( 'Logic', 'openforms' ), icon: 'logic' },
 		{ id: 'messages', label: __( 'E-mails', 'openforms' ), icon: 'mail' },
 		{ id: 'after', label: __( 'After sending', 'openforms' ), icon: 'check' },
+		{ id: 'payment', label: __( 'Payments', 'openforms' ), icon: 'payment' },
 		{ id: 'integrations', label: __( 'Integrations', 'openforms' ), icon: 'split' },
 		{ id: 'languages', label: __( 'Languages', 'openforms' ), icon: 'languages', count: untranslated },
 		{ id: 'look', label: __( 'Design', 'openforms' ), icon: 'palette' },
+		{ id: 'display', label: __( 'Display', 'openforms' ), icon: 'display' },
 		{ id: 'settings', label: __( 'Settings', 'openforms' ), icon: 'settings' },
 	];
-	const Panel = { build: Build, logic: Logic, messages: Messages, after: After, integrations: FormIntegrations, languages: Languages, look: Look, settings: FormSettings }[ tab ] || Build;
+	const Panel = { build: Build, logic: Logic, messages: Messages, after: After, payment: PaymentTab, display: DisplayTab, integrations: FormIntegrations, languages: Languages, look: Look, settings: FormSettings }[ tab ] || Build;
 	const unpublished = dirty || meta.status !== 'published' || meta.changed;
 	// A form nobody has touched is not wrong yet.
 	const quiet = ! touched && ! history.canUndo && ! history.canRedo && ! doc.fields.length;
@@ -160,6 +168,7 @@ function Workspace( { form } ) {
 		{ icon: 'redo', label: __( 'Redo', 'openforms' ), run: history.redo, off: ! history.canRedo, narrow: true },
 		{ icon: 'search', label: __( 'Find anything', 'openforms' ), run: () => setFinding( true ), narrow: true },
 		{ icon: 'check', label: __( 'Next steps', 'openforms' ), run: () => setSteps( true ), show: meta.status === 'published' },
+		{ icon: 'chart', label: __( 'Statistics', 'openforms' ), run: () => window.location.assign( screen( 'openforms-statistics', { form_id: form.id } ) ), show: boot().can.read_entries },
 		{ icon: 'info', label: __( 'Keyboard shortcuts', 'openforms' ), run: () => setSheet( true ), wide: true },
 	];
 

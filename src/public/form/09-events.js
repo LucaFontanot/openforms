@@ -6,6 +6,10 @@
 					event.preventDefault();
 					return;
 				}
+				// "Save and continue later", when its own script did not take the click: the browser posts it.
+				if ( 'opf_draft' === event.submitter?.name ) {
+					return;
+				}
 				update();
 				const list = pageNodes().filter( pageShown );
 				// Enter on an earlier page goes forward, it does not send.
@@ -63,7 +67,8 @@
 			if ( el.form !== form ) {
 				return;
 			}
-			const key = /^opf\[([a-z0-9_]+)\]/.exec( el.name )?.[ 1 ];
+			const [ , first, row, sub ] = /^opf\[([a-z0-9_]+)\](?:\[(\d+)\]\[([a-z][a-z0-9_]*)\])?/.exec( el.name ) || [];
+			const key = groups.has( first ) && sub ? `${ first }][${ row }][${ sub }` : first;
 			// Out of sight once "Other" is no longer chosen: its words would be sent all the same.
 			const own = key && 'change' === event.type && /^(checkbox|radio|select)/.test( el.type ) && controls( key );
 			const other = own && own.find( ( one ) => 'other' === partName( one, key ) );
@@ -88,7 +93,16 @@
 			}
 			// An error goes away as soon as it is put right, and no new one appears while typing,
 			// except too many characters: nothing cuts the text, so it is said at once.
-			const field = key && data.fields.find( ( item ) => item.key === key );
+			const field = key && fieldOf( key );
+			if ( groups.has( field?.group ) && errorsOf( field.group ).length && ! checkRows( groups.get( field.group ) )[ field.group ] ) {
+				clearError( field.group );
+			}
+			if ( groups.has( key ) ) {
+				if ( errorsOf( key ).length && ! checkRows( field )[ key ] ) {
+					clearError( key );
+				}
+				return;
+			}
 			const over = field?.maxlength && 'password' !== field.type && [ ...String( read( field ) ) ].length > field.maxlength;
 			if ( field && ( over || errorsOf( key ).length ) ) {
 				const error = check( field );
@@ -124,10 +138,10 @@
 
 		const api = {
 			config: data,
-			get: ( key ) => current.values?.[ key ],
+			get: ( key ) => current.values?.[ key ] ?? current.cells?.[ key ],
 			set: ( key, value ) => {
-				const field = inputs.find( ( item ) => item.key === key );
-				if ( field ) {
+				const field = fieldOf( key );
+				if ( field && data.texts.fields[ key ] ) {
 					delete typed[ key ];
 					write( field, value );
 					update();
@@ -146,10 +160,41 @@
 			number,
 			day: { today, resolve, written, off: dayOff },
 			before: ( fn ) => befores.push( fn ),
+			// For what shows the form in its own way: the answer as people read it, whether these
+			// fields are right (it says so under them), and the page of a field.
+			shown: ( key ) => {
+				const field = fieldOf( key );
+				return field && data.texts.fields[ key ] ? shown( field ) : '';
+			},
+			check: ( keys ) => Object.entries( validate( keys ) ).map( ( [ key, error ] ) => showError( inner( key ), error ) ).length < 1,
+			go: ( key ) => {
+				const page = wrapper( key )?.closest( '.opf-page' ) || pageNodes().find( ( node ) => node.dataset.opfPage === key );
+				if ( page ) {
+					showPage( pageNodes().filter( pageShown ).indexOf( page ), true );
+				}
+			},
 			on: ( name, fn ) => form.addEventListener( 'opf:' + name.replace( /^opf:/, '' ), fn ),
+			// What a module starts on: all of the page but the rows of repeating groups, in which
+			// repeater.js starts it again with these narrowed to one row.
+			all: ( selector ) => [ ...document.querySelectorAll( selector ) ].filter( ( el ) => ! el.closest( '[data-opf-row]' ) ),
+			// Repeating groups: as many rows as asked for (gives how many there are), and what is in them.
+			rows: ( key, count ) => {
+				if ( undefined !== count && groups.has( key ) ) {
+					own( groups.get( key ), 'rows' )?.( groups.get( key ), api, count );
+				}
+				return rowsOf( key ).length;
+			},
+			// What another module may watch for its controls: the same as all().
+			holds: ( el ) => ! el.closest( '[data-opf-row]' ),
+			rowsOf: ( key ) => rowsOf( key ).map( ( row, n ) => ( { ...row, blank: !! current.raw?.[ key ]?.[ n ]?._blank } ) ),
+			rowLimits: ( key ) => bounds( groups.get( key ), current.state?.[ key ] ),
+			write,
+			update: () => update(),
 			request: ( path ) => fetch( data.rest + path ).then( ( response ) => response.json() ),
 		};
 
+		// A page put together by a script may hold what only a browser without one should see.
+		groups.forEach( ( field, key ) => wrapper( key )?.querySelectorAll( 'noscript' ).forEach( ( el ) => el.remove() ) );
 		form.classList.add( 'opf-js' );
 		update();
 		for ( const module of Object.values( window.opfModules || {} ) ) {
@@ -224,6 +269,9 @@
 			}
 		}
 	};
+
+	// A form that opens over the page arrives when the others have long started.
+	document.addEventListener( 'opf:boot', boot );
 
 	// Deferred scripts that add modules run before DOMContentLoaded. A script added after it
 	// finds only "load" still to come; each form starts once.

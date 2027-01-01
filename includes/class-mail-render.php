@@ -108,6 +108,7 @@ class Mail_Render {
 		foreach ( $rows as $i => $row ) {
 			$label = Merge_Tags::safe( $row['label'] );
 			$value = '' === $row['text'] ? '<span class="opf-soft" style="color:' . $look['soft'] . '">' . esc_html__( 'No answer', 'openforms' ) . '</span>' : ( empty( $row['files'] ) ? nl2br( Merge_Tags::safe( $row['text'] ) ) : Merge_Tags::linked( $row['files'], 'html' ) );
+			$value = empty( $row['table'] ) ? $value : Repeater\View::html( $row['table'], $look );
 			$rule  = $i < $last ? 'border-bottom:1px solid ' . $look['line'] . ';' : '';
 			if ( 'table' === $b['layout'] ) {
 				$cell = "padding:11px 0;vertical-align:top;text-align:$align;font-size:15px;line-height:1.5;$rule";

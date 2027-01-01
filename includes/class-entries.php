@@ -124,6 +124,11 @@ class Entries {
 				continue;
 			}
 			$list = array_keys( $value ) === range( 0, count( $value ) - 1 );
+			if ( $list && $value && is_array( $value[0] ) ) {
+				// Rows of a group: all of them as one text, and each answer under "people.name".
+				$rows = array_merge( $rows, self::row_values( $key, $value ) );
+				continue;
+			}
 			if ( ! $list ) {
 				$whole = array();
 				foreach ( $value as $item ) {
@@ -159,6 +164,30 @@ class Entries {
 			}
 		}
 		return true;
+	}
+
+	/** What is searched of the rows of a group: array of { key, text }. */
+	private static function row_values( $key, array $rows ) {
+		$whole = array();
+		$out   = array();
+		foreach ( $rows as $row ) {
+			foreach ( (array) $row as $sub => $value ) {
+				$texts = array();
+				foreach ( (array) $value as $item ) {
+					$texts = array_merge( $texts, array_filter( (array) $item, 'is_scalar' ) );
+				}
+				$texts = array_filter( array_map( 'strval', $texts ), 'strlen' );
+				$whole = array_merge( $whole, $texts );
+				// An address or a name in one piece, several ticks each on its own.
+				if ( is_array( $value ) && array_keys( $value ) !== range( 0, count( $value ) - 1 ) ) {
+					$texts = array( implode( ' ', $texts ) );
+				}
+				foreach ( $texts as $text ) {
+					$out[] = array( $key . '.' . $sub, $text );
+				}
+			}
+		}
+		return array_merge( array( array( $key, implode( ' ', $whole ) ) ), $out );
 	}
 
 	/**
@@ -197,13 +226,22 @@ class Entries {
 	/** The e-mail addresses written in an entry. */
 	public static function emails( array $entry, array $doc ) {
 		$out = array();
+		// After the others: the first address is that of who writes.
+		$inside = array();
 		foreach ( (array) ( isset( $doc['fields'] ) ? $doc['fields'] : array() ) as $field ) {
 			$value = isset( $entry['data'][ $field['key'] ] ) ? $entry['data'][ $field['key'] ] : '';
 			if ( 'email' === $field['type'] && is_string( $value ) && is_email( $value ) ) {
 				$out[] = $value;
 			}
+			foreach ( Repeater\Rows::fields( $field ) as $inner ) {
+				foreach ( 'email' === $inner['type'] ? array_column( Repeater\Rows::filled( $value ), $inner['key'] ) : array() as $one ) {
+					if ( is_string( $one ) && is_email( $one ) ) {
+						$inside[] = $one;
+					}
+				}
+			}
 		}
-		return $out;
+		return array_merge( $out, $inside );
 	}
 
 	/** The form an entry was sent with, falling back to the present one. */

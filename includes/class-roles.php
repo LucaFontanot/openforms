@@ -20,6 +20,7 @@ class Roles {
 		'manage'    => 'opf_manage_forms',
 		'read'      => 'opf_read_entries',
 		'translate' => 'opf_translate_forms',
+		'refund'    => 'opf_refund_payments',
 	);
 
 	/** Adds the hooks. */
@@ -36,7 +37,7 @@ class Roles {
 	/**
 	 * GET /admin/roles.
 	 *
-	 * @return array { roles: [ { slug, name, manage, read, translate, locked } ], may: { change, manage, read, translate } }.
+	 * @return array { roles: [ { slug, name, manage, read, translate, refund, locked } ], may: { change, manage, read, translate, refund } }.
 	 */
 	public static function all() {
 		$out = array();
@@ -63,7 +64,7 @@ class Roles {
 	}
 
 	/**
-	 * PUT /admin/roles with "roles": slug => { manage, read, translate }. What is not named stays.
+	 * PUT /admin/roles with "roles": slug => { manage, read, translate, refund }. What is not named stays.
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return array|\WP_Error

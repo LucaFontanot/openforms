@@ -2,6 +2,8 @@
 import { __, sprintf, useState, useRef, useCallback, useMemo } from '../wp';
 import { boot } from '../api';
 import { stepTexts } from './after/keys';
+import { draftTexts } from './drafts/keys';
+import { flat, inside, isGroup } from './inside';
 
 export const uid = ( prefix ) => prefix + Array.from( window.crypto.getRandomValues( new Uint8Array( 3 ) ), ( b ) => b.toString( 16 ).padStart( 2, '0' ) ).join( '' );
 
@@ -14,7 +16,7 @@ export const isUnknown = ( field ) => ! boot().field_types.some( ( t ) => t.type
 
 export function uniqueKey( fields, wanted, fallback, ownId ) {
 	const base = slug( wanted ) || slug( fallback ) || 'field';
-	const taken = new Set( fields.filter( ( f ) => f.id !== ownId ).map( ( f ) => f.key ) );
+	const taken = new Set( flat( fields ).filter( ( f ) => f.id !== ownId ).map( ( f ) => f.key ) );
 	let key = base;
 	for ( let n = 2; taken.has( key ); n++ ) {
 		key = base + '_' + n;
@@ -22,12 +24,12 @@ export function uniqueKey( fields, wanted, fallback, ownId ) {
 	return key;
 }
 
-export const validKey = ( fields, key, ownId ) => /^[a-z][a-z0-9_]{0,39}$/.test( key ) && ! fields.some( ( f ) => f.id !== ownId && f.key === key );
+export const validKey = ( fields, key, ownId ) => /^[a-z][a-z0-9_]{0,39}$/.test( key ) && ! flat( fields ).some( ( f ) => f.id !== ownId && f.key === key );
 
 export function newField( fields, type ) {
 	const t = fieldType( type );
 	let id = uid( 'f' );
-	while ( fields.some( ( f ) => f.id === id ) ) {
+	while ( flat( fields ).some( ( f ) => f.id === id ) ) {
 		id = uid( 'f' );
 	}
 	const field = {
@@ -53,6 +55,11 @@ export function newField( fields, type ) {
 	};
 	if ( t.has_options && ! ( field.options && field.options.length ) ) {
 		field.options = [ 1, 2 ].map( ( n ) => ( { value: 'option_' + n, label: sprintf( __( 'Option %d', 'openforms' ), n ), when: null } ) );
+	}
+	// An empty group would show nothing to start from.
+	if ( isGroup( field ) ) {
+		const all = [ ...fields, field ];
+		field.fields = [ { ...newField( all, 'text' ), key: uniqueKey( all, 'name' ), label: __( 'Name', 'openforms' ) } ];
 	}
 	return field;
 }
@@ -99,24 +106,25 @@ export function texts( doc ) {
 	add( 'settings.back', s.back, general, __( 'Back button', 'openforms' ) );
 	add( 'settings.limit.message', s.limit && s.limit.message, general, __( 'Message when the form is closed', 'openforms' ) );
 	const names = { label: __( 'Label', 'openforms' ), help: __( 'Help text', 'openforms' ), placeholder: __( 'Placeholder', 'openforms' ), content: __( 'Content', 'openforms' ), tooltip: __( 'Tooltip', 'openforms' ) };
-	( doc.fields || [] ).forEach( ( f ) => {
-		const group = fieldLabel( f );
-		Object.keys( names ).forEach( ( k ) => add( `field.${ f.key }.${ k }`, f[ k ], group, names[ k ] ) );
+	const ofField = ( f, start, group ) => {
+		Object.keys( names ).forEach( ( k ) => add( `${ start }.${ k }`, f[ k ], group, names[ k ] ) );
 		// Text settings declared by the field type are translatable too.
 		( fieldType( f.type ).settings || [] ).forEach( ( set ) => {
 			if ( ( set.type === 'text' || set.type === 'textarea' ) && set.translate && ! names[ set.key ] ) {
-				add( `field.${ f.key }.${ set.key }`, f[ set.key ], group, set.label );
+				add( `${ start }.${ set.key }`, f[ set.key ], group, set.label );
 			}
 		} );
 		( f.options || [] ).forEach( ( o ) => {
-			add( `field.${ f.key }.option.${ o.value }`, o.label, group, __( 'Choice', 'openforms' ) );
-			add( `field.${ f.key }.option_description.${ o.value }`, o.description, group, __( 'Description of a choice', 'openforms' ) );
+			add( `${ start }.option.${ o.value }`, o.label, group, __( 'Choice', 'openforms' ) );
+			add( `${ start }.option_description.${ o.value }`, o.description, group, __( 'Description of a choice', 'openforms' ) );
 		} );
-		( f.matrix_rows || [] ).forEach( ( r ) => add( `field.${ f.key }.matrix_rows.${ r.value }`, r.label, group, __( 'Row', 'openforms' ) ) );
-		Object.entries( f.part_labels || {} ).forEach( ( [ part, text ] ) => add( `field.${ f.key }.part_labels.${ part }`, text, group, __( 'Name of a box', 'openforms' ) ) );
-		Object.entries( f.part_placeholders || {} ).forEach( ( [ part, text ] ) => add( `field.${ f.key }.part_placeholders.${ part }`, text, group, __( 'Placeholder', 'openforms' ) ) );
-		Object.entries( f.errors || {} ).forEach( ( [ code, text ] ) => add( `field.${ f.key }.error.${ code }`, text, group, __( 'Error message', 'openforms' ) ) );
-	} );
+		( f.matrix_rows || [] ).forEach( ( r ) => add( `${ start }.matrix_rows.${ r.value }`, r.label, group, __( 'Row', 'openforms' ) ) );
+		Object.entries( f.part_labels || {} ).forEach( ( [ part, text ] ) => add( `${ start }.part_labels.${ part }`, text, group, __( 'Name of a box', 'openforms' ) ) );
+		Object.entries( f.part_placeholders || {} ).forEach( ( [ part, text ] ) => add( `${ start }.part_placeholders.${ part }`, text, group, __( 'Placeholder', 'openforms' ) ) );
+		Object.entries( f.errors || {} ).forEach( ( [ code, text ] ) => add( `${ start }.error.${ code }`, text, group, __( 'Error message', 'openforms' ) ) );
+		inside( f ).forEach( ( inner ) => ofField( inner, `${ start }.fields.${ inner.key }`, `${ group }: ${ fieldLabel( inner ) }` ) );
+	};
+	( doc.fields || [] ).forEach( ( f ) => ofField( f, `field.${ f.key }`, fieldLabel( f ) ) );
 	( doc.notifications || [] ).forEach( ( n ) => {
 		const group = sprintf( __( 'E-mail: %s', 'openforms' ), n.name || n.id );
 		add( `notification.${ n.id }.subject`, n.subject, group, __( 'Subject', 'openforms' ) );
@@ -143,6 +151,7 @@ export function texts( doc ) {
 		}
 	} );
 	stepTexts( doc, add );
+	draftTexts( doc, add );
 	return out;
 }
 

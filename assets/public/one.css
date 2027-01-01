@@ -1,0 +1,359 @@
+/* One question at a time. Everything waits for .opf-one-on, which the script adds: without it the
+   whole form shows, as if nobody had chosen this. */
+
+.opf-one:not(.opf-one-on) > .opf-one-side {
+	display: none;
+}
+
+.opf.opf-one-on {
+	--opf-one-block: clamp(1.25rem, 5cqi, 3rem);
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-block-size: min(30rem, 88svh);
+}
+
+.opf.opf-one-on > .opf-form {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 0;
+	min-inline-size: 0;
+	padding-block: var(--opf-one-block) 5.5rem;
+}
+
+.opf.opf-one-on > .opf-form > * {
+	inline-size: 100%;
+}
+
+/* The question is the heading of its screen. */
+.opf-one-on .opf-body {
+	font-size: 1.0625em;
+}
+
+.opf.opf-one-on .opf-body .opf-fields > .opf-field,
+.opf.opf-one-on .opf-body > .opf-field {
+	grid-column: 1 / -1;
+}
+
+.opf-one-on .opf-body .opf-field > .opf-label,
+.opf-one-on .opf-body .opf-field > fieldset > legend.opf-label {
+	margin-block-end: 0.6em;
+	font-size: clamp(1.25rem, 1rem + 2cqi, 1.75rem);
+	font-weight: var(--opf-label_weight, 650);
+	line-height: 1.3;
+	text-wrap: balance;
+}
+
+.opf-one-on .opf-body .opf-field > .opf-help,
+.opf-one-on .opf-body .opf-field > fieldset > .opf-help {
+	font-size: 0.95em;
+}
+
+/* Fingers and eyes get larger targets here than in a long form. */
+.opf-one-on .opf-field .opf-choices:not(.opf-inline, .opf-cols-row, .opf-as-pills, .opf-as-buttons) > .opf-choice {
+	min-block-size: 2.9em;
+	align-items: center;
+}
+
+.opf-one-on .opf-field .opf-choices > .opf-choice > input:is([type="checkbox"], [type="radio"]) {
+	margin-block: 0;
+}
+
+/* A page or a group of the form says where the person is, above the question. */
+.opf-one-on :is(.opf-page-title, .opf-section-title):not(.opf-sr) {
+	margin: 0 0 1.25rem;
+	font-size: 1em;
+	font-weight: 600;
+	letter-spacing: normal;
+	line-height: 1.4;
+	opacity: 0.8;
+}
+
+.opf-one-on .opf-page[data-opf-page="opf_review"] .opf-page-title {
+	font-size: clamp(1.25rem, 1rem + 2cqi, 1.75rem);
+	font-weight: 650;
+	opacity: 1;
+}
+
+.opf.opf-one-on .opf-one-count {
+	margin: 0 0 0.75rem;
+	font-size: 0.875em;
+	font-variant-numeric: tabular-nums;
+	opacity: 0.8;
+}
+
+/* Going on. */
+
+.opf.opf-one-on > .opf-form > .opf-actions {
+	margin-block-start: 1.75rem;
+}
+
+.opf-one-on .opf-one-hint {
+	font-size: 0.875em;
+	opacity: 0.8;
+}
+
+.opf.opf-one-on .opf-one-bar {
+	position: absolute;
+	inset-block-end: 1.25rem;
+	inset-inline: 0;
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	inline-size: auto;
+}
+
+.opf-one-on .opf-one-track {
+	flex: 1;
+	block-size: 0.3rem;
+	margin-inline-end: 0.9rem;
+	border-radius: 1rem;
+	background: var(--opf-progress_track, color-mix(in srgb, currentColor 16%, transparent));
+	overflow: hidden;
+}
+
+.opf-one-on .opf-one-track > span {
+	display: block;
+	block-size: 100%;
+	border-radius: inherit;
+	background: var(--opf-progress_color, var(--opf-accent));
+	transition: inline-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.opf.opf.opf.opf-one-on .opf-one-arrow {
+	display: grid;
+	place-items: center;
+	inline-size: 2.75rem;
+	block-size: 2.75rem;
+	min-block-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+	border-radius: var(--opf-radius);
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	cursor: pointer;
+}
+
+.opf.opf.opf.opf-one-on .opf-one-arrow:hover:not(:disabled) {
+	background: var(--opf-soft);
+}
+
+.opf.opf.opf.opf-one-on .opf-one-arrow:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.opf-one-on .opf-one-arrow svg {
+	inline-size: 1.35rem;
+	block-size: 1.35rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* Letters that choose an answer, only where there are keys. */
+
+@media (hover: hover) and (pointer: fine) {
+	.opf-one-on label[data-opf-letter] {
+		position: relative;
+	}
+
+	.opf-one-on label[data-opf-letter]::after {
+		content: attr(data-opf-letter);
+		content: attr(data-opf-letter) / "";
+		flex: none;
+		display: grid;
+		place-items: center;
+		order: 9;
+		inline-size: 1.7em;
+		block-size: 1.7em;
+		margin-inline-start: auto;
+		border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+		border-radius: 0.3em;
+		font-size: 0.75em;
+		font-weight: 650;
+		line-height: 1;
+	}
+
+	.opf-one-on label[data-opf-letter]:has(:checked)::after {
+		border-color: currentColor;
+		background: color-mix(in srgb, currentColor 14%, transparent);
+	}
+}
+
+@media (hover: none) {
+	.opf-one-on .opf-one-hint {
+		display: none;
+	}
+}
+
+/* The screen before the first question. */
+
+.opf-one .opf-one-welcome {
+	align-self: center;
+	padding-block: var(--opf-one-block, 2rem);
+}
+
+.opf.opf-one .opf-one-title {
+	margin: 0 0 0.5em;
+	font-size: clamp(1.6rem, 1.1rem + 3.5cqi, 2.75rem);
+	line-height: 1.15;
+	text-wrap: balance;
+}
+
+.opf-one .opf-one-title:focus {
+	outline: none;
+}
+
+.opf-one .opf-one-text {
+	max-inline-size: 60ch;
+	font-size: 1.0625em;
+}
+
+.opf-one .opf-one-text > :first-child {
+	margin-block-start: 0;
+}
+
+.opf.opf-one .opf-one-welcome > .opf-one-go {
+	gap: 0.75rem 1.1rem;
+	margin: 1.75rem 0 0;
+}
+
+.opf-one .opf-one-time {
+	font-size: 0.925em;
+	opacity: 0.8;
+}
+
+/* A picture or a colour beside the questions, or behind them. */
+
+.opf-one-on > .opf-one-side {
+	position: relative;
+	min-block-size: 9rem;
+	border-radius: var(--opf-radius);
+	background: var(--opf-side, transparent);
+	overflow: hidden;
+}
+
+.opf.opf-one-on > .opf-one-side img {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	max-inline-size: none;
+	margin: 0;
+	border-radius: 0;
+	object-fit: cover;
+}
+
+.opf-one-behind > .opf-one-side {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+}
+
+.opf-one-behind > .opf-one-side::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: #000;
+	opacity: var(--opf-shade, 40%);
+}
+
+/* On a picture the words need a ground of their own, whatever the picture is. */
+.opf-one-behind > :is(.opf-form, .opf-one-welcome) {
+	z-index: 1;
+	align-self: center;
+	justify-self: center;
+	inline-size: min(100% - 2rem, 44rem);
+	margin-block: 1.5rem;
+	padding-inline: clamp(1.1rem, 5cqi, 2.5rem);
+	border-radius: max(var(--opf-radius), 0.75rem);
+	background: var(--opf-background, Canvas);
+	color: var(--opf-text, CanvasText);
+}
+
+.opf.opf-one-behind .opf-one-bar {
+	inset-inline: clamp(1.1rem, 5cqi, 2.5rem);
+}
+
+@media (min-width: 52rem) {
+	.opf.opf-one-on:is(.opf-one-start, .opf-one-end) {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		column-gap: clamp(1.5rem, 4vi, 4rem);
+	}
+
+	.opf.opf-one-on.opf-one-end {
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	}
+
+	.opf-one-end > .opf-one-side {
+		order: 2;
+	}
+}
+
+/* The form is the whole window. */
+
+.opf-window .opf.opf-one-on {
+	inline-size: 100%;
+	max-inline-size: none;
+	min-block-size: 100vh;
+	min-block-size: 100svh;
+	margin: 0;
+	border-radius: 0;
+}
+
+.opf-window .opf-one-on:not(.opf-one-start, .opf-one-end, .opf-one-behind) > :is(.opf-form, .opf-one-welcome) {
+	justify-self: center;
+	inline-size: min(100% - 2.5rem, 44rem);
+}
+
+.opf-window .opf-one-on:is(.opf-one-start, .opf-one-end) > :is(.opf-form, .opf-one-welcome) {
+	justify-self: center;
+	inline-size: min(100% - 2.5rem, 40rem);
+}
+
+.opf-window .opf-one-on > .opf-one-side {
+	border-radius: 0;
+}
+
+/* On a narrow window the room is for the question, not for what decorates it. */
+@media (max-width: 51.99rem) {
+	.opf-window .opf.opf-one-on:is(.opf-one-start, .opf-one-end) {
+		grid-template-rows: min(9rem, 22svh) minmax(0, 1fr);
+	}
+
+	.opf-window .opf-one-on:is(.opf-one-start, .opf-one-end) > .opf-one-side {
+		min-block-size: 0;
+	}
+}
+
+/* After sending only the thanks are there. */
+.opf.opf-one-on.opf-one-done > .opf-form {
+	padding-block-end: var(--opf-one-block);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.opf-one-on .opf-one-fade { animation: opf-one-in 0.3s ease-out; --opf-from: 0; }
+	.opf-one-on .opf-one-up { animation: opf-one-in 0.38s cubic-bezier(0.2, 0.7, 0.2, 1); --opf-from: 2.25rem; }
+	.opf-one-on .opf-one-down { animation: opf-one-in 0.38s cubic-bezier(0.2, 0.7, 0.2, 1); --opf-from: -2.25rem; }
+}
+
+@keyframes opf-one-in {
+	from { opacity: 0; transform: translateY(var(--opf-from)); }
+}
+
+@media (forced-colors: active) {
+	.opf-one-on .opf-one-track {
+		border: 1px solid CanvasText;
+	}
+
+	.opf-one-on .opf-one-track > span {
+		background: Highlight;
+	}
+}

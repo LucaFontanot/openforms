@@ -42,10 +42,56 @@ class Logic {
 	 */
 	public static function state( array $doc, array $values ): array {
 		$fields  = isset( $doc['fields'] ) ? array_values( (array) $doc['fields'] ) : array();
-		$parents = self::parents( $fields );
 		$numeric = self::numeric( $fields );
-		$state   = array();
-		$current = array();
+		$state   = self::settle( $fields, self::parents( $fields ), $values, array(), array(), $numeric );
+		foreach ( $fields as $field ) {
+			$rows = Repeater\Rows::fields( $field );
+			if ( $rows ) {
+				$state[ $field['key'] ]['rows'] = self::rows( $rows, $state, $field['key'], $values, $numeric );
+			}
+		}
+		return $state;
+	}
+
+	/**
+	 * The fields in each row of a group. Their rules see the answers of the form and those of their
+	 * own row; the form sees the number of rows, never what is in one.
+	 *
+	 * @param array  $fields  Fields of the group.
+	 * @param array  $state   State of the form.
+	 * @param string $key     Key of the group.
+	 * @param array  $values  Answers as given.
+	 * @param array  $numeric Keys compared as numbers.
+	 * @return array[] For each row, key => state.
+	 */
+	private static function rows( array $fields, array $state, $key, array $values, array $numeric ) {
+		$out  = array();
+		$seen = array();
+		foreach ( $state as $name => $one ) {
+			$seen[ $name ] = $one['value'];
+		}
+		// A row is as visible as its group.
+		$above   = array( '_group' => $state[ $key ] );
+		$parents = array_fill( 0, count( $fields ), array( '_group' ) );
+		$numeric = self::numeric( $fields ) + $numeric;
+		foreach ( isset( $values[ $key ] ) && is_array( $values[ $key ] ) ? $values[ $key ] : array() as $n => $row ) {
+			$out[ $n ] = array_diff_key( self::settle( $fields, $parents, (array) $row, $seen, $above, $numeric ), $above );
+		}
+		return $out;
+	}
+
+	/**
+	 * Settles fields against each other.
+	 *
+	 * @param array $fields  Fields.
+	 * @param array $parents For each, the keys above it.
+	 * @param array $values  Their values.
+	 * @param array $current Other values that rules see.
+	 * @param array $state   States of what is above them and is settled already.
+	 * @param array $numeric Keys compared as numbers.
+	 * @return array Key => state.
+	 */
+	private static function settle( array $fields, array $parents, array $values, array $current, array $state, array $numeric ) {
 		foreach ( $fields as $field ) {
 			$key             = $field['key'];
 			$current[ $key ] = isset( $values[ $key ] ) ? $values[ $key ] : '';
@@ -94,13 +140,15 @@ class Logic {
 	 * The keys whose answers rules compare as numbers.
 	 *
 	 * @param array $fields Fields.
-	 * @return bool[] Key => true.
+	 * @return array Key => true, or "rows" for a group, which is compared by the number of its rows.
 	 */
 	public static function numeric( array $fields ) {
 		$numeric = array();
 		foreach ( $fields as $field ) {
 			if ( isset( $field['key'], $field['type'] ) && in_array( $field['type'], self::NUMERIC, true ) ) {
 				$numeric[ $field['key'] ] = true;
+			} elseif ( isset( $field['key'], $field['type'] ) && 'repeater' === $field['type'] ) {
+				$numeric[ $field['key'] ] = 'rows';
 			}
 		}
 		return $numeric;
@@ -228,6 +276,11 @@ class Logic {
 			$exists = array_key_exists( $key, $values );
 			$actual = $exists ? $values[ $key ] : '';
 			$part   = isset( $rule['part'] ) ? (string) $rule['part'] : '';
+			if ( '' === $part && isset( $numeric[ $key ] ) && 'rows' === $numeric[ $key ] && is_array( $actual ) ) {
+				$count = Repeater\Rows::count( $actual );
+				// No rows is an empty answer, and the number 0.
+				$actual = 0 === $count && in_array( $op, array( 'empty', 'filled' ), true ) ? '' : (string) $count;
+			}
 			if ( '' !== $part ) {
 				$actual = is_array( $actual ) && isset( $actual[ $part ] ) ? $actual[ $part ] : '';
 			}

@@ -46,7 +46,7 @@ export function MailNote( { mail } ) {
 	) : <p className={ look } dir="auto">{ plain }</p>;
 }
 
-const KINDS = () => ( { notification: __( 'Notification', 'openforms' ), copy: __( 'Copy to the sender', 'openforms' ), confirm: __( 'Address confirmation', 'openforms' ), digest: __( 'Quarantine summary', 'openforms' ), test: __( 'Test', 'openforms' ), custom: __( 'Sent by code', 'openforms' ), download: __( 'Download', 'openforms' ), account: __( 'Account', 'openforms' ), approved: __( 'Approved', 'openforms' ), rejected: __( 'Refused', 'openforms' ) } );
+const KINDS = () => ( { notification: __( 'Notification', 'openforms' ), copy: __( 'Copy to the sender', 'openforms' ), confirm: __( 'Address confirmation', 'openforms' ), digest: __( 'Quarantine summary', 'openforms' ), test: __( 'Test', 'openforms' ), custom: __( 'Sent by code', 'openforms' ), download: __( 'Download', 'openforms' ), account: __( 'Account', 'openforms' ), approved: __( 'Approved', 'openforms' ), rejected: __( 'Refused', 'openforms' ), draft: __( 'Link to continue', 'openforms' ), reminder: __( 'Reminder', 'openforms' ) } );
 
 const formList = ( data ) => ( Array.isArray( data ) ? data : ( data || {} ).items || [] );
 

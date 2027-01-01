@@ -4,6 +4,7 @@ import { post } from '../api';
 import { Field, Text, Select, Button, Notice } from '../ui';
 import { Drop } from '../ui/popover';
 import { fieldType, fieldLabel } from './model';
+import { flat, inside, isGroup } from './inside';
 
 const FUNCTIONS = () => [
 	[ __( 'Decide', 'openforms' ), [
@@ -14,7 +15,7 @@ const FUNCTIONS = () => [
 		[ 'min', 'min( {a}, 100 )', __( 'The smallest.', 'openforms' ) ],
 		[ 'max', 'max( {a}, 0 )', __( 'The largest.', 'openforms' ) ],
 		[ 'avg', 'avg( {a}, {b} )', __( 'The average of those that are filled in.', 'openforms' ) ],
-		[ 'count', 'count( {a} )', __( 'How many answers or choices there are.', 'openforms' ) ],
+		[ 'count', 'count( {a} )', __( 'How many answers, choices or rows there are.', 'openforms' ) ],
 	] ],
 	[ __( 'Round', 'openforms' ), [
 		[ 'round', 'round( {a}, 2 )', __( 'To this many decimals.', 'openforms' ) ],
@@ -36,7 +37,7 @@ const FUNCTIONS = () => [
 const SIGNS = [ '+', '-', '*', '/', '(', ')' ];
 const USED = /\{\s*([a-z0-9_]+)\s*(?:\.\s*([a-z0-9_]+)\s*)?\}/g;
 
-const usable = ( f ) => fieldType( f.type ).is_input && ! [ 'password', 'file', 'signature', 'serial', 'privacy', 'terms' ].includes( f.type );
+const usable = ( f ) => fieldType( f.type ).is_input && ! [ 'password', 'file', 'signature', 'serial', 'privacy', 'terms', 'payment' ].includes( f.type );
 
 // A box to try an answer in, of the kind of the field.
 function Sample( { field, value, onChange } ) {
@@ -55,13 +56,30 @@ function Sample( { field, value, onChange } ) {
 	return <Text inline label={ label } type={ { date: 'date', time: 'time' }[ field.type ] || 'text' } value={ value } onChange={ onChange } />;
 }
 
+// Two rows to try, with the answers the formula reads; or only how many there are.
+function SampleRows( { field, parts, value, onChange } ) {
+	const fields = inside( field ).filter( ( f ) => parts.includes( f.key ) );
+	if ( ! fields.length ) {
+		return <Text inline inputMode="numeric" label={ sprintf( __( '%s (how many)', 'openforms' ), fieldLabel( field ) ) } value={ Array.isArray( value ) ? '' : value } onChange={ ( v ) => onChange( v.replace( /\D/g, '' ).slice( 0, 3 ) ) } />;
+	}
+	const rows = Array.isArray( value ) ? value : [ {}, {} ];
+	return [ 0, 1 ].map( ( n ) => (
+		<div key={ n } className="of-formula__rows" role="group" aria-label={ `${ fieldLabel( field ) } ${ n + 1 }` }>
+			<small aria-hidden="true">{ fieldLabel( field ) } { n + 1 }</small>
+			{ fields.map( ( f ) => <Sample key={ f.id } field={ f } value={ rows[ n ][ f.key ] ?? '' } onChange={ ( v ) => onChange( rows.map( ( r, i ) => ( i === n ? { ...r, [ f.key ]: v } : r ) ) ) } /> ) }
+		</div>
+	) );
+}
+
 export function FormulaEditor( { item, value = '', field, fields, onChange } ) {
 	const ref = useRef();
 	const text = String( value || '' );
 	const [ samples, setSamples ] = useState( {} );
 	const [ found, setFound ] = useState( null );
 	const others = fields.filter( ( f ) => f.id !== field.id && usable( f ) );
-	const names = [ ...new Set( [ ...text.matchAll( USED ) ].map( ( m ) => m[ 1 ] ) ) ];
+	const uses = [ ...text.matchAll( USED ) ];
+	const names = [ ...new Set( uses.map( ( m ) => m[ 1 ] ) ) ];
+	const partsOf = ( f ) => uses.filter( ( m ) => m[ 1 ] === f.key && m[ 2 ] ).map( ( m ) => m[ 2 ] );
 	const used = others.filter( ( f ) => names.includes( f.key ) );
 
 	const insert = ( what ) => {
@@ -79,7 +97,7 @@ export function FormulaEditor( { item, value = '', field, fields, onChange } ) {
 		} );
 	};
 
-	const signature = JSON.stringify( [ text, samples, fields.map( ( f ) => [ f.key, f.type, f.formula, f.price, f.amount, f.options ] ), field.format, field.decimals, field.currency, field.prefix, field.suffix ] );
+	const signature = JSON.stringify( [ text, samples, flat( fields ).map( ( f ) => [ f.key, f.type, f.formula, f.price, f.amount, f.options ] ), field.format, field.decimals, field.currency, field.prefix, field.suffix ] );
 	useEffect( () => {
 		if ( ! text.trim() ) {
 			setFound( null );
@@ -130,14 +148,19 @@ export function FormulaEditor( { item, value = '', field, fields, onChange } ) {
 			</div>
 			<div className="of-formula__fields" role="group" aria-label={ __( 'Fields to insert', 'openforms' ) }>
 				{ others.length ? others.map( ( f ) => (
-					<button key={ f.id } type="button" className="of-formula__chip" title={ sprintf( __( 'Insert “%s”', 'openforms' ), fieldLabel( f ) ) } onClick={ () => insert( `{${ f.key }}` ) }>+ { fieldLabel( f ) }</button>
-				) ) : <p className="of-field__help">{ __( 'Add fields to the form, and they show here to be used in the formula.', 'openforms' ) }</p> }
+					<button key={ f.id } type="button" className="of-formula__chip" title={ sprintf( __( 'Insert “%s”', 'openforms' ), fieldLabel( f ) ) } onClick={ () => insert( `{${ f.key }}` ) }>+ { isGroup( f ) ? sprintf( __( '%s (how many)', 'openforms' ), fieldLabel( f ) ) : fieldLabel( f ) }</button>
+				) ).concat( others.flatMap( ( f ) => inside( f ).filter( usable ).map( ( x ) => (
+					<button key={ x.id } type="button" className="of-formula__chip" title={ sprintf( __( 'Insert the sum of “%s”', 'openforms' ), fieldLabel( x ) ) } onClick={ () => insert( `sum({${ f.key }.${ x.key }})` ) }>+ { `${ fieldLabel( f ) }: ${ fieldLabel( x ) }` }</button>
+				) ) ) ) : <p className="of-field__help">{ __( 'Add fields to the form, and they show here to be used in the formula.', 'openforms' ) }</p> }
 			</div>
 			{ found && ! error && ( found.issues || [] ).map( ( text2 ) => <Notice key={ text2 } tone="warn">{ text2 }</Notice> ) }
 			{ text.trim() && (
 				<div className="of-formula__try">
 					<strong>{ __( 'Try it', 'openforms' ) }</strong>
-					{ used.map( ( f ) => <Sample key={ f.id } field={ f } value={ samples[ f.key ] ?? '' } onChange={ ( v ) => setSamples( ( now ) => ( { ...now, [ f.key ]: v } ) ) } /> ) }
+					{ used.map( ( f ) => {
+						const props = { key: f.id, field: f, value: samples[ f.key ] ?? '', onChange: ( v ) => setSamples( ( now ) => ( { ...now, [ f.key ]: v } ) ) };
+						return isGroup( f ) ? <SampleRows { ...props } parts={ partsOf( f ) } /> : <Sample { ...props } />;
+					} ) }
 					<p className="of-formula__result" aria-live="polite"><span>{ __( 'Result', 'openforms' ) }</span><output>{ found && ! error ? found.shown || '\u2013' : '\u2013' }</output></p>
 				</div>
 			) }

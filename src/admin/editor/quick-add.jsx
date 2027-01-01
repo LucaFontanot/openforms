@@ -3,13 +3,15 @@ import { h, useState, useRef, useEffect, useId, __ } from '../wp';
 import { Icon, cx } from '../ui';
 import { Popover } from '../ui/popover';
 import { search, about } from './catalogue';
+import { allowed } from './inside';
 
-export function QuickAdd( { anchor, label, onPick, onClose } ) {
+// repeats: only what may stand in a repeating group.
+export function QuickAdd( { anchor, label, repeats, onPick, onClose } ) {
 	const [ text, setText ] = useState( '' );
 	const [ at, setAt ] = useState( 0 );
 	const id = useId();
 	const list = useRef();
-	const found = search( text );
+	const found = search( text ).filter( ( t ) => ! repeats || allowed( t.type ) );
 	const now = Math.min( at, found.length - 1 );
 	useEffect( () => {
 		const el = list.current && list.current.children[ now ];

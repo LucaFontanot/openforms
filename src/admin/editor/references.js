@@ -51,7 +51,12 @@ export function walk( doc, visit, picks = () => [] ) {
 			return value;
 		}
 		if ( part === 'fields' ) {
-			return value.map( ( f ) => item( part, f.id, f, picks( f ) ) );
+			// The fields of a repeating group are fields like the others.
+			const field = ( { fields, ...own } ) => {
+				const next = item( part, own.id, own, picks( own ) );
+				return fields === undefined ? next : { ...next, fields: own.type === 'repeater' && Array.isArray( fields ) ? fields.map( field ) : fields };
+			};
+			return value.map( field );
 		}
 		if ( part === 'integrations' ) {
 			return mapOf( value, ( service, id ) => ( {
@@ -70,20 +75,22 @@ export function walk( doc, visit, picks = () => [] ) {
 	} );
 }
 
-const tagOf = ( key, more = '' ) => new RegExp( `\\{field:${ key }(?=[.}])`, more );
-const refOf = ( key, more = '' ) => new RegExp( `\\{\\s*${ key }(?=\\s*[.}])`, more );
+// In a repeating group, {field:people.name} and {field:people.2.name} name a field too.
+const tagOf = ( key, more = '', group = '' ) => new RegExp( `(\\{field:${ group ? `(?:${ group }\\.(?:\\d+\\.)?)?` : '' })${ key }(?=[.}])`, more );
+const refOf = ( key, more = '', group = '' ) => new RegExp( `(\\{\\s*${ group ? `(?:${ group }\\s*\\.\\s*)?` : '' })${ key }(?=\\s*[.}])`, more );
 
-// The document with another key for a field, in every place that names it.
-export const withKey = ( doc, from, to, picks ) => walk( doc, ( kind, value ) => {
+// The document with another key for a field, in every place that names it. group: the key of the
+// repeating group the field is in.
+export const withKey = ( doc, from, to, picks, group ) => walk( doc, ( kind, value ) => {
 	switch ( kind ) {
 		case 'key': return value === from ? to : value;
 		case 'keys': return value.map( ( k ) => ( k === from ? to : k ) );
 		case 'rule': return value && value.field === from ? { ...value, field: to } : value;
-		case 'formula': return value.replace( refOf( from, 'g' ), '{' + to );
-		default: return value.replace( tagOf( from, 'g' ), '{field:' + to );
+		case 'formula': return value.replace( refOf( from, 'g', group ), '$1' + to );
+		default: return inText( value, from, to, group );
 	}
 }, picks );
-export const inText = ( text, from, to ) => String( text ).replace( tagOf( from, 'g' ), '{field:' + to );
+export const inText = ( text, from, to, group ) => String( text ).replace( tagOf( from, 'g', group ), '$1' + to );
 
 const either = ( value, edit ) => ( Array.isArray( value ) ? value.map( edit ) : edit( value ) );
 
@@ -91,10 +98,10 @@ const either = ( value, edit ) => ( Array.isArray( value ) ? value.map( edit ) :
 export const withChoice = ( doc, key, from, to ) => walk( doc, ( kind, value ) => ( kind === 'rule' && value && value.field === key ? { ...value, value: either( value.value, ( v ) => ( v === from ? to : v ) ) } : value ) );
 
 // The places that name a field: [ { kind, ...at } ].
-export function placesOf( doc, key, picks ) {
+export function placesOf( doc, key, picks, group ) {
 	const out = [];
 	walk( doc, ( kind, value, at ) => {
-		const found = { key: () => value === key, keys: () => value.includes( key ), rule: () => value && value.field === key, formula: () => refOf( key ).test( value ), text: () => tagOf( key ).test( value ) }[ kind ]();
+		const found = { key: () => value === key, keys: () => value.includes( key ), rule: () => value && value.field === key, formula: () => refOf( key, '', group ).test( value ), text: () => tagOf( key, '', group ).test( value ) }[ kind ]();
 		found && out.push( { kind, ...at } );
 		return value;
 	}, picks );

@@ -30,7 +30,10 @@
 	const NUMERIC = /^(number|currency|slider|rating|scale|quantity|product|calculation)$/;
 	// Types that hold no answer: NO_ANSWER of class-logic.php.
 	const NO_ANSWER = /^(page|section|html|heading|paragraph|alert|image|video|map|divider|spacer|button)$/;
-	const numericKeys = ( fields ) => new Set( fields.filter( ( field ) => NUMERIC.test( field.type ) ).map( ( field ) => field.key ) );
+	// A repeating group is compared by the number of its rows: { key: 'rows' }, the others true.
+	const numericKeys = ( fields ) => new Map( fields.filter( ( field ) => NUMERIC.test( field.type ) || 'repeater' === field.type ).map( ( field ) => [ field.key, 'repeater' === field.type ? 'rows' : true ] ) );
+	// A row nobody filled in is marked "_blank" and does not count.
+	const filledRows = ( rows ) => ( Array.isArray( rows ) ? rows.filter( ( row ) => isList( row ) && ! row._blank ) : [] );
 
 	const DECIMAL = /^-?[0-9]+(\.[0-9]+)?$/;
 
@@ -119,7 +122,7 @@
 		return 'gt' === op ? found > 0 : 'gte' === op ? found >= 0 : 'lt' === op ? found < 0 : 'lte' === op && found <= 0;
 	};
 
-	const test = ( group, values = {}, numeric = new Set() ) => {
+	const test = ( group, values = {}, numeric = new Map() ) => {
 		if ( ! group || ! group.rules || ! group.rules.length ) {
 			return true;
 		}
@@ -130,6 +133,11 @@
 			const key = String( rule.field || '' );
 			const exists = has( values, key );
 			let actual = exists ? values[ key ] : '';
+			if ( ! rule.part && 'rows' === numeric.get?.( key ) && isList( actual ) ) {
+				const count = filledRows( actual ).length;
+				// No rows is an empty answer, and the number 0.
+				actual = ! count && /^(empty|filled)$/.test( rule.op ) ? '' : String( count );
+			}
 			if ( rule.part ) {
 				actual = isList( actual ) && has( actual, rule.part ) ? actual[ rule.part ] : '';
 			}
@@ -161,13 +169,12 @@
 
 	const same = ( a, b ) => a === b || JSON.stringify( a ) === JSON.stringify( b );
 
-	function state( doc, values ) {
-		const fields = doc.fields || [];
-		const parents = parentsOf( fields );
-		const numeric = numericKeys( fields );
+	// Settles fields against each other. outer: other values that rules see; above: the states of
+	// what is around the fields and settled already.
+	function settle( fields, parents, values, outer, above, numeric ) {
 		const sent = ( key ) => ( has( values, key ) && null !== values[ key ] ? values[ key ] : '' );
-		const out = {};
-		const current = {};
+		const out = { ...above };
+		const current = { ...outer };
 		for ( const { key } of fields ) {
 			current[ key ] = sent( key );
 			out[ key ] = { visible: true, required: false, disabled: false, value: current[ key ], options: null };
@@ -213,6 +220,24 @@
 		return out;
 	}
 
+	function state( doc, values ) {
+		const fields = doc.fields || [];
+		const numeric = numericKeys( fields );
+		const out = settle( fields, parentsOf( fields ), values, {}, {}, numeric );
+		for ( const { key, type, fields: inside } of fields ) {
+			if ( 'repeater' !== type || ! inside?.length ) {
+				continue;
+			}
+			// The fields of a row see the answers of the form and those of their own row.
+			const seen = Object.fromEntries( fields.map( ( field ) => [ field.key, out[ field.key ].value ] ) );
+			const numbers = new Map( [ ...numeric, ...numericKeys( inside ) ] );
+			out[ key ].rows = ( isList( values[ key ] ) ? Object.values( values[ key ] ) : [] ).map( ( row ) => {
+				const { _group, ...own } = settle( inside, inside.map( () => [ '_group' ] ), row || {}, seen, { _group: out[ key ] }, numbers );
+				return own;
+			} );
+		}
+		return out;
+	}
 	/* Piece 2: what every form on the page starts with, the message box and the copy button. */
 
 	window.opfLogic = { state, test };
@@ -337,13 +362,13 @@
 		}
 
 		const options = data.options || {};
-		const doc = {
-			fields: data.fields.map( ( field ) => ( {
-				...field,
-				logic: data.logic[ field.key ] || [],
-				options: ( options[ field.key ] || [] ).map( ( [ value, when ] ) => ( { value, when } ) ),
-			} ) ),
-		};
+		const ruled = ( field ) => ( {
+			...field,
+			logic: data.logic[ field.key ] || [],
+			options: ( options[ field.key ] || [] ).map( ( [ value, when ] ) => ( { value, when } ) ),
+			...( field.fields ? { fields: field.fields.map( ruled ) } : {} ),
+		} );
+		const doc = { fields: data.fields.map( ruled ) };
 		const inputs = data.fields.filter( ( field ) => data.texts.fields[ field.key ] );
 		const opened = Date.now();
 		const signals = { keys: 0, pointer: 0, paste: 0 };
@@ -361,10 +386,160 @@
 		let busy = false;
 		let index = 0;
 
+		/*
+		 * Rows of repeating groups (inside start). A field in a row has the key "people][3][name", so
+		 * that the names of its controls and its wrapper are found like those of any other field;
+		 * outside this script it is called "people.3.name". repeater.js makes and moves the rows.
+		 */
+
+		const groups = new Map( data.fields.filter( ( field ) => 'repeater' === field.type ).map( ( field ) => [ field.key, field ] ) );
+		const cells = {};
+		const dotted = ( key ) => key.replace( /\]\[/g, '.' );
+		const inner = ( key ) => key.replace( /\./g, '][' );
+		const idOf = ( key ) => dom + '-' + key.replace( /\]\[/g, '-' );
+		const rowTitle = ( field, n ) => field.title.replace( '{n}', () => n );
+
+		// The rows of a group as they stand in the page, each with its fields.
+		const rowsOf = ( key ) => {
+			const field = groups.get( key );
+			return [ ...( ( field && wrapper( key )?.querySelectorAll( '[data-opf-row]' ) ) || [] ) ].map( ( node, n ) => {
+				const id = node.dataset.opfRow;
+				const title = rowTitle( field, n + 1 );
+				const fields = ( field.fields || [] ).map( ( one ) => {
+					const name = `${ key }][${ id }][${ one.key }`;
+					const says = data.texts.fields[ one.key ];
+					cells[ name ] = cells[ name ] || { ...one, key: name, sub: one.key, group: key };
+					if ( says ) {
+						data.texts.fields[ name ] = Object.assign( data.texts.fields[ name ] || { ...says }, { label: `${ title }, ${ says.label }` } );
+					}
+					return cells[ name ];
+				} );
+				return { node, id, title, fields };
+			} );
+		};
+		const everyCell = () => [ ...groups.keys() ].flatMap( ( key ) => rowsOf( key ).flatMap( ( row ) => row.fields ) );
+		const fieldOf = ( key ) => cells[ key ] || data.fields.find( ( field ) => field.key === key );
+
+		// What the controls of a new row hold, to tell a row nobody touched: name and value => state.
+		const fresh = new Map();
+		const hold = ( el ) => ( /^(checkbox|radio)$/.test( el.type ) ? el.checked : 'SELECT' === el.tagName ? [ ...el.options ].filter( ( option ) => option.selected ).map( ( option ) => option.value ).join() : el.value );
+		const spot = ( el, from ) => el.name.slice( from ) + ( /^(checkbox|radio)$/.test( el.type ) ? '=' + el.value : '' );
+		const starting = ( key ) => {
+			if ( ! fresh.has( key ) ) {
+				const start = `opf[${ key }][__opf_row__]`.length;
+				const source = wrapper( key )?.querySelector( 'template[data-opf-row-template]' )?.content;
+				fresh.set( key, new Map( [ ...( source?.querySelectorAll( 'input, select, textarea' ) || [] ) ].filter( ( el ) => el.name ).map( ( el ) => [ spot( el, start ), hold( el ) ] ) ) );
+			}
+			return fresh.get( key );
+		};
+
+		// Whether nobody filled in a row, by the rule of Repeater\Rows::is_blank().
+		const isBlank = ( key, row, values ) => {
+			let empty = true;
+			let missing = false;
+			for ( const field of row.fields ) {
+				if ( ! data.texts.fields[ field.key ] || field.silent || 'hidden' === field.type ) {
+					continue;
+				}
+				const value = values[ field.sub ];
+				const nothing = isList( value )
+					? Object.entries( value ).every( ( [ part, one ] ) => ! one || ( 'address' === field.type && 'country' === part ) )
+					: '' === value || ( CONSENT.test( field.type ) && '1' !== value ) || ( /^(quantity|product)$/.test( field.type ) && 0 === Number( value ) );
+				if ( nothing || 'calculation' === field.type ) {
+					missing = missing || ( nothing && field.required );
+					continue;
+				}
+				const start = `opf[${ key }][${ row.id }]`.length;
+				if ( ! controls( field.key ).every( ( el ) => 'country' === partName( el, field.key ) || starting( key ).get( spot( el, start ) ) === hold( el ) ) ) {
+					return false;
+				}
+				empty = false;
+			}
+			return empty || missing;
+		};
+
+		// Fewest and most rows, by the rule of Repeater\Rows::bounds().
+		const bounds = ( field, s ) => {
+			const least = s?.required ? 1 : 0;
+			if ( ! field.from ) {
+				return [ Math.min( field.most, Math.max( least, field.least || 0 ) ), field.most ];
+			}
+			const from = current.state?.[ field.from ];
+			const asked = from?.visible && ! from.disabled ? Number( from.value ) : 0;
+			const wanted = Math.max( least, Math.min( field.most, Math.max( 0, Math.floor( asked || 0 ) ) ) );
+			return [ wanted, wanted ];
+		};
+
+		// The errors of a group: "people.3.name", or "people" when there are too few or too many.
+		const checkRows = ( field, clear ) => {
+			const s = current.state[ field.key ];
+			const errors = {};
+			if ( clear ) {
+				clearError( field.key );
+			}
+			if ( ! s.visible || s.disabled ) {
+				return errors;
+			}
+			const [ least, most ] = bounds( field, s );
+			const rows = rowsOf( field.key );
+			const values = current.raw[ field.key ] || [];
+			const count = filledRows( values ).length;
+			let spare = least - count;
+			let lacks = false;
+			rows.forEach( ( row, n ) => {
+				const blank = !! values[ n ]?._blank;
+				row.fields.forEach( ( one ) => clear && clearError( one.key ) );
+				// An empty row that is not needed is not sent.
+				if ( blank && spare-- <= 0 ) {
+					return;
+				}
+				for ( const one of row.fields ) {
+					const error = data.texts.fields[ one.key ] && check( one );
+					if ( error ) {
+						errors[ dotted( one.key ) ] = error;
+						lacks = lacks || blank;
+					}
+				}
+			} );
+			const says = data.texts.fields[ field.key ];
+			const few = count < least && ( count || least > 1 ? ( says.min_rows || says.required ).replace( '{n}', least ) : says.required );
+			const wrong = few || ( count > most && says.max_rows.replace( '{n}', most ) );
+			return wrong && ! lacks ? { [ field.key ]: { message: wrong }, ...errors } : errors;
+		};
+
+		// What is sent: the filled rows, numbered from 0. The answer of the server names them so.
+		let posted = {};
+		const withoutBlanks = ( body ) => {
+			posted = {};
+			for ( const key of groups.keys() ) {
+				const values = current.raw[ key ] || [];
+				const rows = rowsOf( key ).filter( ( row, n ) => ! values[ n ]?._blank );
+				const all = [ ...body.entries() ].filter( ( [ name ] ) => name.startsWith( `opf[${ key }][` ) );
+				all.forEach( ( [ name ] ) => body.delete( name ) );
+				posted[ key ] = rows.map( ( row ) => row.id );
+				rows.forEach( ( row, n ) => {
+					const start = `opf[${ key }][${ row.id }]`;
+					all.filter( ( [ name ] ) => name.startsWith( start ) ).forEach( ( [ name, value ] ) => body.append( `opf[${ key }][${ n }]${ name.slice( start.length ) }`, value ) );
+				} );
+			}
+			return body;
+		};
+		const fromServer = ( errors ) =>
+			Object.fromEntries(
+				Object.entries( errors || {} ).map( ( [ name, error ] ) => {
+					const [ key, n, sub ] = name.split( '.' );
+					return [ sub && posted[ key ]?.[ n ] ? `${ key }.${ posted[ key ][ n ] }.${ sub }` : name, error ];
+				} )
+			);
+
 		/* Piece 3 (inside start): reading and writing the controls of a field. */
 
 		const controls = ( key ) => {
 			const name = `opf[${ key }]`;
+			// A group has none of its own.
+			if ( groups.has( key ) ) {
+				return [];
+			}
 			return [ ...form.elements ].filter( ( el ) => el.name === name || el.name.startsWith( name + '[' ) );
 		};
 		const wrapper = ( key ) => all( `.opf-field[data-opf-field="${ key }"]` )[ 0 ];
@@ -479,8 +654,15 @@
 
 		const values = () => {
 			const out = {};
+			// A value put there by a rule is not what the person wrote.
+			const written = ( field ) => ( has( typed, field.key ) ? typed[ field.key ] : data.texts.fields[ field.key ] ? read( field ) : '' );
 			for ( const field of data.fields ) {
-				out[ field.key ] = data.texts.fields[ field.key ] ? read( field ) : '';
+				out[ field.key ] = groups.has( field.key )
+					? rowsOf( field.key ).map( ( row ) => {
+							const values = Object.fromEntries( row.fields.map( ( one ) => [ one.sub, written( one ) ] ) );
+							return isBlank( field.key, row, values ) ? { ...values, _blank: true } : values;
+					  } )
+					: written( field );
 			}
 			return out;
 		};
@@ -488,12 +670,15 @@
 		// Puts back on the controls what a rule requires: the page prints conditional fields without it.
 		const require = ( field, on ) => {
 			const wrap = wrapper( field.key );
-			const mark = wrap?.querySelector( '.opf-required:not(.opf-part-mark)' );
+			const mark = [ ...( wrap?.querySelectorAll( '.opf-required:not(.opf-part-mark)' ) || [] ) ].find( ( one ) => one.closest( '.opf-field' ) === wrap );
 			const label = wrap?.querySelector( 'legend.opf-label, label.opf-label, .opf-consent span' );
 			if ( on && ! mark && data.mark && label ) {
 				label.append( ' ', make( 'span', { class: 'opf-required', 'aria-hidden': 'true' }, '*' ) );
 			} else if ( ! on && mark ) {
 				mark.remove();
+			}
+			if ( groups.has( field.key ) ) {
+				return;
 			}
 			if ( 'address' === field.type ) {
 				// address.js decides part by part; it only needs to know whether the field is required.
@@ -623,7 +808,7 @@
 			return format.replace( /\\(.)|[a-z]/gi, ( letter, literal ) => literal ?? parts[ letter ] ?? letter );
 		};
 		const limits = () => {
-			for ( const field of later ) {
+			for ( const field of [ ...later, ...everyCell().filter( ( one ) => one.relative ) ] ) {
 				for ( const [ limit, rule ] of Object.entries( field.relative ) ) {
 					const day = resolve( rule, today() );
 					// One day is left to the server: the clock of this device may be wrong. The
@@ -631,7 +816,7 @@
 					const loose = resolve( 'min' === limit ? '-1 day' : '+1 day', day );
 					field[ limit ] = loose;
 					controls( field.key ).forEach( ( el ) => 'date' === el.type && el.setAttribute( limit, loose ) );
-					const template = templates.get( field )[ limit ];
+					const template = ( templates.get( field ) || data.texts.fields[ field.sub ] )[ limit ];
 					if ( template ) {
 						data.texts.fields[ field.key ][ limit ] = template.replace( '{date}', () => written( day ) );
 					}
@@ -641,26 +826,33 @@
 
 		const update = () => {
 			limits();
-			// A value put there by a rule is not what the person wrote.
-			const raw = { ...values(), ...typed };
+			const raw = values();
 			let next = state( doc, raw );
 			// A total may show a field that changes the total: as class-calculations.php goes round.
 			for ( let round = 0, before = ''; data.calc && window.opfCalc && round < 10; round++ ) {
-				const seen = Object.fromEntries( data.fields.map( ( { key } ) => [ key, next[ key ].visible && ! next[ key ].disabled ? next[ key ].value : '' ] ) );
+				const counts = ( one, value ) => ( one && ( ! one.visible || one.disabled ) ? '' : one ? one.value : value );
+				const seen = Object.fromEntries(
+					data.fields.map( ( { key } ) => {
+						const value = counts( next[ key ] );
+						const { rows } = next[ key ];
+						return [ key, rows && isList( value ) ? value.map( ( row, n ) => Object.fromEntries( Object.entries( row ).map( ( [ sub, one ] ) => [ sub, counts( rows[ n ]?.[ sub ], one ) ] ) ) ) : value ];
+					} )
+				);
 				const totals = window.opfCalc.all( data.calc, seen, today() );
 				if ( before === JSON.stringify( totals ) ) {
 					break;
 				}
 				before = JSON.stringify( totals );
-				Object.assign( raw, totals );
+				for ( const [ key, total ] of Object.entries( totals ) ) {
+					// Those in the rows of a group come as a list.
+					raw[ key ] = Array.isArray( total ) ? raw[ key ].map( ( row, n ) => ( { ...row, ...total[ n ] } ) ) : total;
+				}
 				next = state( doc, raw );
 			}
-			current = { state: next, values: {} };
-			for ( const field of data.fields ) {
+			current = { state: next, values: {}, cells: {}, raw };
+			const reflect = ( field, s, given ) => {
 				const { key, type } = field;
-				const s = next[ key ];
 				const input = !! data.texts.fields[ key ];
-				current.values[ key ] = s.value;
 				if ( 'page' === type ) {
 					pageNodes()
 						.filter( ( node ) => node.dataset.opfPage === key )
@@ -678,11 +870,11 @@
 					}
 				}
 				if ( ! input ) {
-					continue;
+					return;
 				}
-				if ( s.visible && ( data.logic[ key ] || [] ).some( ( item ) => 'set' === item.action ) ) {
-					if ( ! same( s.value, raw[ key ] ) ) {
-						typed[ key ] = raw[ key ];
+				if ( s.visible && ( data.logic[ field.sub || key ] || [] ).some( ( item ) => 'set' === item.action ) ) {
+					if ( ! same( s.value, given ) ) {
+						typed[ key ] = given;
 						write( field, s.value );
 					} else if ( has( typed, key ) ) {
 						write( field, typed[ key ] );
@@ -716,6 +908,30 @@
 					}
 				}
 				require( field, s.required );
+			};
+			for ( const field of data.fields ) {
+				const s = next[ field.key ];
+				current.values[ field.key ] = s.value;
+				reflect( field, s, raw[ field.key ] );
+				if ( ! s.rows ) {
+					continue;
+				}
+				// Rules see every row; others are told of the filled ones, without what is hidden.
+				const told = [];
+				rowsOf( field.key ).forEach( ( row, n ) => {
+					const state = s.rows[ n ] || {};
+					const values = {};
+					for ( const one of row.fields ) {
+						next[ one.key ] = state[ one.sub ];
+						reflect( one, state[ one.sub ], raw[ field.key ][ n ][ one.sub ] );
+						values[ one.sub ] = current.cells[ one.key ] = state[ one.sub ].value;
+					}
+					if ( ! raw[ field.key ][ n ]._blank ) {
+						told.push( values );
+					}
+				} );
+				current.values[ field.key ] = s.visible ? told : '';
+				next[ field.key ] = { ...s, value: current.values[ field.key ] };
 			}
 			if ( line() ) {
 				line().hidden = ! group().length;
@@ -808,6 +1024,10 @@
 
 		const check = ( field ) => {
 			const { key, type } = field;
+			if ( groups.has( key ) ) {
+				// The first thing that is wrong in it.
+				return Object.values( checkRows( field ) )[ 0 ] || null;
+			}
 			const s = current.state[ key ];
 			if ( ! s.visible || s.disabled || 'hidden' === type || field.silent ) {
 				return null;
@@ -962,11 +1182,11 @@
 		// What carries the mark of a mistake: a type of its own may have no control with a name.
 		const marked = ( key ) => {
 			const list = controls( key ).filter( ( el ) => 'hidden' !== el.type );
-			return list.length ? list : [ document.getElementById( `${ dom }-${ key }` ) ].filter( Boolean );
+			return list.length ? list : [ document.getElementById( idOf( key ) ) ].filter( Boolean );
 		};
 
 		// The messages of a field: one at its end, or one under each box it means.
-		const errorsOf = ( key ) => [ document.getElementById( `${ dom }-${ key }-error` ), ...( wrapper( key )?.querySelectorAll( '[data-opf-part] > .opf-error' ) || [] ) ].filter( Boolean );
+		const errorsOf = ( key ) => [ document.getElementById( `${ idOf( key ) }-error` ), ...( ( ! groups.has( key ) && wrapper( key )?.querySelectorAll( '[data-opf-part] > .opf-error' ) ) || [] ) ].filter( Boolean );
 
 		const clearError = ( key ) => {
 			const list = marked( key );
@@ -1008,13 +1228,13 @@
 				markLine( true );
 				return list[ 0 ]?.id;
 			}
-			const id = `${ dom }-${ key }-error`;
+			const id = `${ idOf( key ) }-error`;
 			const parts = error.part ? { [ error.part ]: error.message } : error.parts || {};
 			// Under the box it means; the boxes of a telephone number are drawn as one.
 			const boxes = [ ...wrap.querySelectorAll( '.opf-parts:not(.opf-phone) > [data-opf-part]' ) ].filter( ( box ) => ! box.hidden && has( parts, box.dataset.opfPart ) );
 			const placed = boxes.map( ( box ) => box.dataset.opfPart );
 			for ( const box of boxes ) {
-				box.append( make( 'span', { class: 'opf-error', id: `${ dom }-${ key }-${ box.dataset.opfPart }-error` }, parts[ box.dataset.opfPart ] ) );
+				box.append( make( 'span', { class: 'opf-error', id: `${ idOf( key ) }-${ box.dataset.opfPart }-error` }, parts[ box.dataset.opfPart ] ) );
 			}
 			const elsewhere = placed.map( ( part ) => parts[ part ] );
 			const messages = [ ...new Set( [ error.message, ...Object.keys( parts ).filter( ( part ) => ! placed.includes( part ) ).map( ( part ) => parts[ part ] ) ] ) ].filter( ( text ) => text && ! elsewhere.includes( text ) );
@@ -1030,7 +1250,7 @@
 					describe( el, id, true );
 				}
 				if ( placed.includes( part ) ) {
-					describe( el, `${ dom }-${ key }-${ part }-error`, true );
+					describe( el, `${ idOf( key ) }-${ part }-error`, true );
 				}
 			}
 			return wrong[ 0 ]?.id;
@@ -1050,7 +1270,8 @@
 
 		const report = ( message, errors ) => {
 			const items = [];
-			for ( const [ key, error ] of Object.entries( errors || {} ) ) {
+			for ( const [ name, error ] of Object.entries( errors || {} ) ) {
+				const key = inner( name );
 				const id = showError( key, error );
 				const link = make( 'a', { href: '#' + ( id || dom ) }, error.line ? error.message : titled( data.texts.fields[ key ]?.label || key, error.message ) );
 				link.addEventListener( 'click', ( event ) => {
@@ -1081,6 +1302,10 @@
 			markLine( false );
 			for ( const field of inputs ) {
 				if ( keys && ! keys.includes( field.key ) && field !== none ) {
+					continue;
+				}
+				if ( groups.has( field.key ) ) {
+					Object.assign( errors, checkRows( field, true ) );
 					continue;
 				}
 				clearError( field.key );
@@ -1222,7 +1447,7 @@
 				await fetchToken();
 			}
 			const sent = pending ?? ( token?.value || '' );
-			const body = new FormData( form );
+			const body = withoutBlanks( new FormData( form ) );
 			last = body;
 			body.set( 'opf_token', sent );
 			// The id of this form: other plugins build the ids of their errors from it. The input of
@@ -1281,6 +1506,9 @@
 				return;
 			}
 			setBusy( false );
+			if ( answer.errors ) {
+				answer.errors = fromServer( answer.errors );
+			}
 			report( answer.message || ui.network, answer.errors );
 			emit( 'error', { answer } );
 		};
@@ -1291,6 +1519,10 @@
 			try {
 				if ( busy ) {
 					event.preventDefault();
+					return;
+				}
+				// "Save and continue later", when its own script did not take the click: the browser posts it.
+				if ( 'opf_draft' === event.submitter?.name ) {
 					return;
 				}
 				update();
@@ -1350,7 +1582,8 @@
 			if ( el.form !== form ) {
 				return;
 			}
-			const key = /^opf\[([a-z0-9_]+)\]/.exec( el.name )?.[ 1 ];
+			const [ , first, row, sub ] = /^opf\[([a-z0-9_]+)\](?:\[(\d+)\]\[([a-z][a-z0-9_]*)\])?/.exec( el.name ) || [];
+			const key = groups.has( first ) && sub ? `${ first }][${ row }][${ sub }` : first;
 			// Out of sight once "Other" is no longer chosen: its words would be sent all the same.
 			const own = key && 'change' === event.type && /^(checkbox|radio|select)/.test( el.type ) && controls( key );
 			const other = own && own.find( ( one ) => 'other' === partName( one, key ) );
@@ -1375,7 +1608,16 @@
 			}
 			// An error goes away as soon as it is put right, and no new one appears while typing,
 			// except too many characters: nothing cuts the text, so it is said at once.
-			const field = key && data.fields.find( ( item ) => item.key === key );
+			const field = key && fieldOf( key );
+			if ( groups.has( field?.group ) && errorsOf( field.group ).length && ! checkRows( groups.get( field.group ) )[ field.group ] ) {
+				clearError( field.group );
+			}
+			if ( groups.has( key ) ) {
+				if ( errorsOf( key ).length && ! checkRows( field )[ key ] ) {
+					clearError( key );
+				}
+				return;
+			}
 			const over = field?.maxlength && 'password' !== field.type && [ ...String( read( field ) ) ].length > field.maxlength;
 			if ( field && ( over || errorsOf( key ).length ) ) {
 				const error = check( field );
@@ -1411,10 +1653,10 @@
 
 		const api = {
 			config: data,
-			get: ( key ) => current.values?.[ key ],
+			get: ( key ) => current.values?.[ key ] ?? current.cells?.[ key ],
 			set: ( key, value ) => {
-				const field = inputs.find( ( item ) => item.key === key );
-				if ( field ) {
+				const field = fieldOf( key );
+				if ( field && data.texts.fields[ key ] ) {
 					delete typed[ key ];
 					write( field, value );
 					update();
@@ -1433,10 +1675,41 @@
 			number,
 			day: { today, resolve, written, off: dayOff },
 			before: ( fn ) => befores.push( fn ),
+			// For what shows the form in its own way: the answer as people read it, whether these
+			// fields are right (it says so under them), and the page of a field.
+			shown: ( key ) => {
+				const field = fieldOf( key );
+				return field && data.texts.fields[ key ] ? shown( field ) : '';
+			},
+			check: ( keys ) => Object.entries( validate( keys ) ).map( ( [ key, error ] ) => showError( inner( key ), error ) ).length < 1,
+			go: ( key ) => {
+				const page = wrapper( key )?.closest( '.opf-page' ) || pageNodes().find( ( node ) => node.dataset.opfPage === key );
+				if ( page ) {
+					showPage( pageNodes().filter( pageShown ).indexOf( page ), true );
+				}
+			},
 			on: ( name, fn ) => form.addEventListener( 'opf:' + name.replace( /^opf:/, '' ), fn ),
+			// What a module starts on: all of the page but the rows of repeating groups, in which
+			// repeater.js starts it again with these narrowed to one row.
+			all: ( selector ) => [ ...document.querySelectorAll( selector ) ].filter( ( el ) => ! el.closest( '[data-opf-row]' ) ),
+			// Repeating groups: as many rows as asked for (gives how many there are), and what is in them.
+			rows: ( key, count ) => {
+				if ( undefined !== count && groups.has( key ) ) {
+					own( groups.get( key ), 'rows' )?.( groups.get( key ), api, count );
+				}
+				return rowsOf( key ).length;
+			},
+			// What another module may watch for its controls: the same as all().
+			holds: ( el ) => ! el.closest( '[data-opf-row]' ),
+			rowsOf: ( key ) => rowsOf( key ).map( ( row, n ) => ( { ...row, blank: !! current.raw?.[ key ]?.[ n ]?._blank } ) ),
+			rowLimits: ( key ) => bounds( groups.get( key ), current.state?.[ key ] ),
+			write,
+			update: () => update(),
 			request: ( path ) => fetch( data.rest + path ).then( ( response ) => response.json() ),
 		};
 
+		// A page put together by a script may hold what only a browser without one should see.
+		groups.forEach( ( field, key ) => wrapper( key )?.querySelectorAll( 'noscript' ).forEach( ( el ) => el.remove() ) );
 		form.classList.add( 'opf-js' );
 		update();
 		for ( const module of Object.values( window.opfModules || {} ) ) {
@@ -1511,6 +1784,9 @@
 			}
 		}
 	};
+
+	// A form that opens over the page arrives when the others have long started.
+	document.addEventListener( 'opf:boot', boot );
 
 	// Deferred scripts that add modules run before DOMContentLoaded. A script added after it
 	// finds only "load" still to come; each form starts once.

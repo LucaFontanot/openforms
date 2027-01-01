@@ -8,6 +8,8 @@
 namespace OpenForms\Services;
 
 use OpenForms\Merge_Tags;
+use OpenForms\Repeater\Rows;
+use OpenForms\Repeater\View;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -40,6 +42,28 @@ class Delivery {
 		// The panel shows sensitive answers as dots; a service gets the answer or nothing.
 		$hidden = array();
 		foreach ( (array) $doc['fields'] as $i => $field ) {
+			$closed = array();
+			foreach ( Rows::fields( $field ) as $n => $inner ) {
+				if ( ! empty( $inner['sensitive'] ) && ! empty( $feed['sensitive'] ) ) {
+					$doc['fields'][ $i ]['fields'][ $n ]['sensitive'] = false;
+				} elseif ( ! empty( $inner['sensitive'] ) ) {
+					$closed[ $inner['key'] ] = 1;
+				}
+			}
+			if ( $closed ) {
+				// Out of every row, and out of the form this service is told of.
+				$rows = isset( $entry['data'][ $field['key'] ] ) ? $entry['data'][ $field['key'] ] : array();
+
+				$entry['data'][ $field['key'] ] = View::masked( $rows, $field );
+				$doc['fields'][ $i ]['fields']  = array_values(
+					array_filter(
+						$field['fields'],
+						static function ( $inner ) use ( $closed ) {
+							return ! isset( $closed[ $inner['key'] ] );
+						}
+					)
+				);
+			}
 			if ( empty( $field['sensitive'] ) && 'password' !== $field['type'] ) {
 				continue;
 			}

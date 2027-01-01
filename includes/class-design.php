@@ -351,7 +351,7 @@ class Design {
 		if ( array_diff_key( $design, array( 'preset' => 1, 'scheme' => 1 ) ) || ( isset( $design['preset'] ) && self::is_complete( $design['preset'] ) ) ) {
 			return true;
 		}
-		foreach ( $doc['fields'] as $field ) {
+		foreach ( Repeater\Rows::flat( $doc['fields'] ) as $field ) {
 			if ( ! empty( $field['style'] ) || ! empty( $field['icon'] ) || ! empty( $field['tooltip'] ) || ( isset( $field['help_position'] ) && 'above' === $field['help_position'] ) ) {
 				return true;
 			}

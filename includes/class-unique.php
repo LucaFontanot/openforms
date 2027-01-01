@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 class Unique {
 
 	/**
-	 * The fields of a form with that setting.
+	 * The fields of a form with that setting, and the groups with one of them in their rows.
 	 *
 	 * @param array $doc Document.
 	 * @return array[]
@@ -25,9 +25,49 @@ class Unique {
 		return array_filter(
 			$doc['fields'],
 			static function ( $field ) {
-				return ! empty( $field['unique'] );
+				return ! empty( $field['unique'] ) || array_filter( array_column( Repeater\Rows::fields( $field ), 'unique' ) );
 			}
 		);
+	}
+
+	/**
+	 * The answers to ask about.
+	 *
+	 * @param array $doc    Document.
+	 * @param array $values Answers.
+	 * @return array[] { field, key: where it is stored, name: of its error, value }.
+	 */
+	private static function answers( array $doc, array $values ): array {
+		$out = array();
+		foreach ( self::fields( $doc ) as $field ) {
+			$key   = $field['key'];
+			$value = isset( $values[ $key ] ) ? $values[ $key ] : '';
+			if ( 'repeater' !== $field['type'] ) {
+				if ( is_string( $value ) && '' !== $value ) {
+					$out[] = array(
+						'field' => $field,
+						'key'   => $key,
+						'name'  => $key,
+						'value' => $value,
+					);
+				}
+				continue;
+			}
+			foreach ( Repeater\Rows::filled( $value ) as $n => $row ) {
+				foreach ( Repeater\Rows::fields( $field ) as $inner ) {
+					$one = isset( $row[ $inner['key'] ] ) ? $row[ $inner['key'] ] : '';
+					if ( ! empty( $inner['unique'] ) && is_string( $one ) && '' !== $one ) {
+						$out[] = array(
+							'field' => $inner,
+							'key'   => $key . '.' . $inner['key'],
+							'name'  => $key . '.' . $n . '.' . $inner['key'],
+							'value' => $one,
+						);
+					}
+				}
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -37,15 +77,20 @@ class Unique {
 	 * @param array $doc     Document in the language of the visitor.
 	 * @param array $values  Answers.
 	 * @param int   $except  Message that does not count: the one being changed.
-	 * @return array Field key => array( message ).
+	 * @return array Field key, or "group.row.key", => array( message ).
 	 */
 	public static function errors( $form_id, array $doc, array $values, $except = 0 ): array {
 		$errors = array();
-		foreach ( self::fields( $doc ) as $field ) {
-			$value = isset( $values[ $field['key'] ] ) ? $values[ $field['key'] ] : '';
-			if ( is_string( $value ) && '' !== $value && self::holder( $form_id, $field['key'], $value, (int) $except ) ) {
-				$errors[ $field['key'] ] = array( 'message' => ! empty( $field['errors']['unique'] ) ? $field['errors']['unique'] : __( 'This answer was already given in another message. Use another one.', 'openforms' ) );
+		$here   = array();
+		foreach ( self::answers( $doc, $values ) as $one ) {
+			$field = $one['field'];
+			$same  = $one['key'] . ' ' . strtolower( $one['value'] );
+			if ( isset( $here[ $same ] ) ) {
+				$errors[ $one['name'] ] = array( 'message' => __( 'This answer is already in another row. Use another one.', 'openforms' ) );
+			} elseif ( self::holder( $form_id, $one['key'], $one['value'], (int) $except ) ) {
+				$errors[ $one['name'] ] = array( 'message' => ! empty( $field['errors']['unique'] ) ? $field['errors']['unique'] : __( 'This answer was already given in another message. Use another one.', 'openforms' ) );
 			}
+			$here[ $same ] = true;
 		}
 
 		return $errors;
@@ -68,6 +113,21 @@ class Unique {
 			},
 			ARRAY_FILTER_USE_BOTH
 		);
+		foreach ( self::fields( $doc ) as $field ) {
+			$key = $field['key'];
+			if ( 'repeater' !== $field['type'] || empty( $new[ $key ] ) ) {
+				continue;
+			}
+			// Of the rows too: what one of them already held may stay.
+			$had = Repeater\Rows::filled( isset( $entry['data'][ $key ] ) ? $entry['data'][ $key ] : array() );
+			foreach ( $new[ $key ] as $n => $row ) {
+				foreach ( Repeater\Rows::fields( $field ) as $inner ) {
+					if ( isset( $row[ $inner['key'] ] ) && in_array( $row[ $inner['key'] ], array_column( $had, $inner['key'] ), true ) ) {
+						unset( $new[ $key ][ $n ][ $inner['key'] ] );
+					}
+				}
+			}
+		}
 		$ask    = (bool) array_intersect_key( $new, array_flip( array_column( self::fields( $doc ), 'key' ) ) );
 		$lock   = 'limit' . (int) $entry['form_id'];
 		$failed = new \WP_Error( 'opf_not_saved', __( 'The change could not be saved.', 'openforms' ), array( 'status' => 500 ) );
@@ -77,6 +137,14 @@ class Unique {
 		try {
 			$taken = $ask ? self::errors( (int) $entry['form_id'], $doc, $new, (int) $entry['id'] ) : array();
 			if ( $taken ) {
+				// The panel marks the whole group.
+				foreach ( $taken as $name => $error ) {
+					$group = explode( '.', $name )[0];
+					if ( $group !== $name ) {
+						unset( $taken[ $name ] );
+						$taken += array( $group => $error );
+					}
+				}
 				return new \WP_Error(
 					'opf_invalid',
 					__( 'Please check the fields marked below.', 'openforms' ),
@@ -108,9 +176,9 @@ class Unique {
 			return;
 		}
 		$said = array_column( Entries::notes( $id ), 'text' );
-		foreach ( self::fields( $doc ) as $field ) {
-			$value = isset( $entry['data'][ $field['key'] ] ) ? $entry['data'][ $field['key'] ] : '';
-			$other = is_string( $value ) && '' !== $value ? self::holder( (int) $entry['form_id'], $field['key'], $value, (int) $id ) : 0;
+		foreach ( self::answers( $doc, $entry['data'] ) as $one ) {
+			$field = $one['field'];
+			$other = self::holder( (int) $entry['form_id'], $one['key'], $one['value'], (int) $id );
 			if ( ! $other ) {
 				continue;
 			}

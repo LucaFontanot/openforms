@@ -11,7 +11,7 @@
 .of-app .of-menu > div button:hover, .of-app .of-menu > div a:hover { background: var(--tint); }
 .of-app .of-menu > div button.is-danger { color: var(--fail); }
 
-.of-views { display: flex; gap: 6px; margin-bottom: 16px; }
+.of-views { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
 .of-app .of-views button { display: flex; gap: 8px; align-items: center; min-height: 40px; padding: 0 18px; border: 1.5px solid var(--line); border-radius: 30px; background: #fff; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
 .of-app .of-views button[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: #fff; }
 .of-lead { max-width: 80ch; margin-bottom: 16px !important; color: var(--soft); }
@@ -89,7 +89,7 @@
 .of-history small, .of-maillist small { color: var(--soft); }
 .of-maillist { margin: 0; }
 .of-maillist li { display: grid; gap: 3px; justify-items: start; margin: 0 0 12px; overflow-wrap: anywhere; }
-.of-details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0; }
+.of-details { align-items: baseline; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0; }
 .of-details dt { color: var(--soft); }
 .of-details dd { margin: 0; overflow-wrap: anywhere; }
 .of-mailerror { margin-top: 4px !important; color: var(--fail); font-size: 13px !important; overflow-wrap: anywhere; }

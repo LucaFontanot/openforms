@@ -1,0 +1,24 @@
+/* Limits */
+.of-limits__now { margin: 0 0 14px; padding: 10px 14px; border-radius: 8px; background: var(--tint); }
+.of-limits { display: grid; gap: 4px; }
+.of-moment { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.of-moment > .of-field { flex: 1 1 130px; min-width: 0; }
+
+.of-hours { display: grid; gap: 4px; }
+.of-hours__day { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; min-width: 0; margin: 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); }
+.of-hours__day legend { float: inline-start; width: 7.5em; padding: 0; font-weight: 600; }
+.of-hours__day > p { margin: 0; }
+.of-hours__range { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.of-app .of-hours__range .of-input { width: auto; min-width: 7em; }
+.of-hours__closed { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.of-hours__closed legend { margin-bottom: 6px; padding: 0; font-weight: 600; }
+.of-hours__closed ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.of-hours__closed li { display: flex; align-items: center; margin: 0; padding-inline-start: 12px; border-radius: 20px; background: var(--tint); }
+.of-hours__closed .of-row { align-items: end; }
+
+.of-places { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.of-places legend { margin-bottom: 6px; padding: 0; font-weight: 600; }
+.of-places ul { display: grid; gap: 6px; margin: 0; }
+.of-places li { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 0; }
+.of-places li > span { min-width: 0; overflow-wrap: anywhere; }
+.of-app .of-places li .of-input { flex: none; width: 8em; }

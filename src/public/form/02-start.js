@@ -122,13 +122,13 @@
 		}
 
 		const options = data.options || {};
-		const doc = {
-			fields: data.fields.map( ( field ) => ( {
-				...field,
-				logic: data.logic[ field.key ] || [],
-				options: ( options[ field.key ] || [] ).map( ( [ value, when ] ) => ( { value, when } ) ),
-			} ) ),
-		};
+		const ruled = ( field ) => ( {
+			...field,
+			logic: data.logic[ field.key ] || [],
+			options: ( options[ field.key ] || [] ).map( ( [ value, when ] ) => ( { value, when } ) ),
+			...( field.fields ? { fields: field.fields.map( ruled ) } : {} ),
+		} );
+		const doc = { fields: data.fields.map( ruled ) };
 		const inputs = data.fields.filter( ( field ) => data.texts.fields[ field.key ] );
 		const opened = Date.now();
 		const signals = { keys: 0, pointer: 0, paste: 0 };

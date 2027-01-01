@@ -1,6 +1,6 @@
 const { registerBlockType } = window.wp.blocks;
 const { InspectorControls, useBlockProps, InnerBlocks, BlockControls } = window.wp.blockEditor;
-const { PanelBody, ToggleControl, SelectControl, Button, ToolbarGroup, ToolbarButton, Disabled, ExternalLink } = window.wp.components;
+const { PanelBody, ToggleControl, SelectControl, TextControl, Button, ToolbarGroup, ToolbarButton, Disabled, ExternalLink } = window.wp.components;
 const { useDispatch, useSelect } = window.wp.data;
 const { useEffect } = window.wp.element;
 const { createBlock } = window.wp.blocks;
@@ -38,7 +38,7 @@ function Source( { formId, onChange, children } ) {
 }
 
 function FormEdit( { attributes, setAttributes, clientId } ) {
-	const { formId, parts, design } = attributes;
+	const { formId, parts, design, display, button } = attributes;
 	const form = formById( formId );
 	const props = useBlockProps();
 	const { replaceBlock } = useDispatch( 'core/block-editor' );
@@ -53,6 +53,21 @@ function FormEdit( { attributes, setAttributes, clientId } ) {
 			<InspectorControls>
 				<Source formId={ formId } onChange={ ( id ) => setAttributes( { formId: id } ) }>
 					{ ! parts && (
+						<SelectControl __nextHasNoMarginBottom label={ __( 'Show', 'openforms' ) } value={ display } onChange={ ( next ) => setAttributes( { display: next } ) } options={ [
+							{ value: '', label: __( 'The form, here', 'openforms' ) },
+							{ value: 'popup', label: __( 'A button that opens a pop-up', 'openforms' ) },
+							{ value: 'slide', label: __( 'A button that opens a box in the corner', 'openforms' ) },
+							{ value: 'panel', label: __( 'A button that opens a side panel', 'openforms' ) },
+							{ value: 'screen', label: __( 'A button that opens the whole screen', 'openforms' ) },
+							{ value: 'bar', label: __( 'A button that opens a bar', 'openforms' ) },
+						] } />
+					) }
+					{ ! parts && display && (
+						<div style={ { marginBlockStart: 12 } }>
+							<TextControl __nextHasNoMarginBottom label={ __( 'Text of the button', 'openforms' ) } placeholder={ __( 'Open the form', 'openforms' ) } value={ button } onChange={ ( next ) => setAttributes( { button: next } ) } />
+						</div>
+					) }
+					{ ! parts && ! display && (
 						<p style={ { marginBlockStart: 12 } }>
 							<Button variant="secondary" onClick={ doSplit }>{ __( 'Split into blocks', 'openforms' ) }</Button>
 						</p>
@@ -60,7 +75,7 @@ function FormEdit( { attributes, setAttributes, clientId } ) {
 				</Source>
 				<DesignPanel design={ design } onChange={ ( next ) => setAttributes( { design: next } ) } />
 			</InspectorControls>
-			{ ! parts && (
+			{ ! parts && ! display && (
 				<BlockControls>
 					<ToolbarGroup><ToolbarButton onClick={ doSplit }>{ __( 'Split into blocks', 'openforms' ) }</ToolbarButton></ToolbarGroup>
 				</BlockControls>

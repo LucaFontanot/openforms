@@ -262,7 +262,7 @@ class Forms {
 		$doc = $form['doc'];
 		/* translators: %s: form title. */
 		$doc['title'] = sprintf( __( '%s (copy)', 'openforms' ), $doc['title'] );
-		return self::create( $doc, $form['doc'] );
+		return self::create( Restrictions::portable( $doc, 'copy' ), $form['doc'] );
 	}
 
 	/**

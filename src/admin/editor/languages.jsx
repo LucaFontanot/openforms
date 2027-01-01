@@ -2,6 +2,7 @@ import { h, Fragment, useState, useEffect, __, _n, sprintf, speak } from '../wp'
 import { boot, translations } from '../api';
 import { Section, Button, Select, Check, Badge, Empty, Notice } from '../ui';
 import { texts, missing, fieldLabel } from './model';
+import { flat } from './inside';
 import { sourceHash } from './md5';
 import { useProposals, useMarks, update, propose } from './propose';
 import { TranslateRows, Proposer } from './translate-rows';
@@ -123,12 +124,14 @@ export function Languages( { doc, change, formId, dirty, onPublish, live } ) {
 	const todo = rows.filter( ( r ) => ! r.text || r.stale );
 	// The plugin's own words are never missing: they are translated already, and can be said otherwise.
 	const own = new Set( rows.map( ( r ) => r.path ) );
-	const byKey = Object.fromEntries( ( doc.fields || [] ).map( ( f ) => [ f.key, f ] ) );
-	const ready = ! lang || standard.lang !== lang ? [] : Object.entries( standard.rows ).filter( ( [ path ] ) => ! own.has( path ) && byKey[ path.split( '.' )[ 1 ] ] ).map( ( [ path, r ] ) => ( {
+	const byKey = Object.fromEntries( flat( doc.fields || [] ).map( ( f ) => [ f.key, f ] ) );
+	// "field.people.fields.name.label" is about the field "name".
+	const keyOf = ( path ) => ( /^field\.[^.]+\.fields\.([^.]+)\./.exec( path ) || [ '', path.split( '.' )[ 1 ] ] )[ 1 ];
+	const ready = ! lang || standard.lang !== lang ? [] : Object.entries( standard.rows ).filter( ( [ path ] ) => ! own.has( path ) && byKey[ keyOf( path ) ] ).map( ( [ path, r ] ) => ( {
 		path,
 		source: r.source,
 		original: '',
-		group: fieldLabel( byKey[ path.split( '.' )[ 1 ] ] ),
+		group: fieldLabel( byKey[ keyOf( path ) ] ),
 		what: r.what,
 		text: map[ path ] || '',
 		standard: r.standard,

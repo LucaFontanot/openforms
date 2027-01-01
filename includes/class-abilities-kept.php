@@ -62,7 +62,7 @@ class Abilities_Kept {
 	public static function consent_keys( array $versions ) {
 		$keys = array();
 		foreach ( $versions as $doc ) {
-			foreach ( $doc['fields'] as $field ) {
+			foreach ( Repeater\Rows::flat( $doc['fields'] ) as $field ) {
 				$type = Fields::get( $field['type'] );
 				if ( ! $type || 'consent' === $type->group() ) {
 					$keys[ $field['key'] ] = true;
@@ -237,6 +237,11 @@ class Abilities_Kept {
 		if ( 'calculation' === $fields[ $key ]['type'] ) {
 			$keys = array_merge( $keys, Calculations::reads( $fields[ $key ] ) );
 		}
+		if ( 'repeater' === $fields[ $key ]['type'] && is_string( $fields[ $key ]['fields'] ) ) {
+			// Its rows are what is written in them, and as many as another field may say.
+			$keys = array_merge( $keys, explode( ' ', $fields[ $key ]['fields'] ), array( $fields[ $key ]['rows_from'] ) );
+			$keys = array_values( array_filter( $keys, 'strlen' ) );
+		}
 		return $keys;
 	}
 
@@ -257,7 +262,7 @@ class Abilities_Kept {
 		return $keys;
 	}
 
-	/** The page and the section a field stands in. */
+	/** The page, the section and the group a field stands in. */
 	public static function around( array $doc, $key ) {
 		$fields = array_values( $doc['fields'] );
 		$index  = array_search( $key, array_column( $fields, 'key' ), true );
@@ -266,7 +271,14 @@ class Abilities_Kept {
 		}
 		$parents = Logic::parents( $fields );
 		$by_key  = array_column( $fields, null, 'key' );
-		return array_values( array_intersect_key( $by_key, array_flip( $parents[ $index ] ) ) );
+		$around  = $parents[ $index ];
+		foreach ( $fields as $one ) {
+			// Here a group names the fields in it: Repeater\Rows::level().
+			if ( 'repeater' === $one['type'] && is_string( $one['fields'] ) && in_array( $key, explode( ' ', $one['fields'] ), true ) ) {
+				$around[] = $one['key'];
+			}
+		}
+		return array_values( array_intersect_key( $by_key, array_flip( $around ) ) );
 	}
 
 	/**

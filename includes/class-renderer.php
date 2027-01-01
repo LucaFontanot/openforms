@@ -17,6 +17,7 @@ class Renderer {
 
 	use Renderer_Frame;
 	use Renderer_Fields;
+	use Renderer_Rows;
 	use Renderer_Looks;
 	use Renderer_Extras;
 	use Renderer_Copies;
@@ -36,7 +37,7 @@ class Renderer {
 	public static function form( int $id, array $args = array() ): string {
 		$html = self::with(
 			$id,
-			$args,
+			$args + array( 'whole' => true ),
 			static function ( array $form ) use ( $id ) {
 				$dom              = self::dom( $id );
 				$form['dom']      = $dom;
@@ -57,6 +58,10 @@ class Renderer {
 					'json'       => '',
 				);
 				if ( null !== $replace ) {
+					if ( ! self::was_sent( $form ) ) {
+						// Closed: no form element, since a box for a password is a form of its own.
+						return '<div class="' . $data['class'] . '"' . $form['wrapper'] . '>' . $replace . '</div>';
+					}
 					$data['messages'] = $replace;
 				} else {
 					$data['hidden']   = self::hidden( $form ) . self::no_script();
@@ -313,7 +318,10 @@ class Renderer {
 		return Languages::in(
 			$lang,
 			static function () use ( $id, $args, $doc, $lang, $preview, $around, $render ) {
-				$local  = Schema::localize( $doc, $lang );
+				$local = Schema::localize( $doc, $lang );
+				if ( ! empty( $args['whole'] ) && class_exists( Display::class ) ) {
+					$local = Display::prepare( $id, $local );
+				}
 				$design = Design::merge(
 					(array) Settings::get( 'design' ),
 					isset( $local['design'] ) ? (array) $local['design'] : array(),
@@ -337,6 +345,13 @@ class Renderer {
 				if ( After\Screen::needs_script( $local ) ) {
 					wp_enqueue_script( 'openforms-after' );
 				}
+				if ( Drafts::active( $local ) ) {
+					wp_enqueue_script( 'openforms-drafts' );
+				}
+				if ( class_exists( Stats::class ) ) {
+					Stats::enqueue( $local, $preview );
+				}
+				Restrictions::enqueue( $local, $preview );
 				// Before the form, so that it is never seen without its styles.
 				return self::sheets( $id, $local, $design ) . $render(
 					array(

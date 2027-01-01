@@ -1,6 +1,6 @@
 import { h, useState, useRef, useEffect, __, _n, sprintf, speak } from '../wp';
 import { Choice, Confirm, toast } from '../ui';
-import { usesOf } from './rename';
+import { usesOf, copyOf, movedTexts } from './rename';
 import { newField, moveItem, uniqueKey, uid, fieldLabel, fieldType } from './model';
 import { Palette } from './palette';
 import { Canvas, DEVICES } from './canvas';
@@ -10,6 +10,7 @@ import { useDrag } from './drag';
 import { beside } from './rows';
 import { countUse } from './catalogue';
 import { relabel } from './options-edit';
+import { flat, inside, groupOf, listOf, withList, mapFields, editField, without, allowed, MOST_INSIDE } from './inside';
 
 export function Build( { doc, change, selected, setSelected, setTab, formId, published, issues = [] } ) {
 	const [ pane, setPane ] = useState( 'canvas' );
@@ -19,7 +20,9 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 	// Fields picked together with the selected one.
 	const [ also, setAlso ] = useState( [] );
 	const fields = doc.fields;
-	const group = [ ...new Set( [ ...( selected ? [ selected ] : [] ), ...also ] ) ].filter( ( id ) => fields.some( ( f ) => f.id === id ) );
+	const all = flat( fields );
+	const find = ( id ) => all.find( ( f ) => f.id === id );
+	const group = [ ...new Set( [ ...( selected ? [ selected ] : [] ), ...also ] ) ].filter( find );
 	const set = ( next, tag ) => change( { ...doc, fields: next }, tag );
 	const focusCard = ( id ) => window.requestAnimationFrame( () => {
 		const card = canvas.current && canvas.current.querySelector( `[data-of-id="${ id }"]` );
@@ -31,16 +34,20 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 
 	const announce = ( field, at, total ) => speak( sprintf( __( '%1$s is now in position %2$d of %3$d', 'openforms' ), fieldLabel( field ), at + 1, total ) );
 
-	const insert = ( type, at, side ) => {
+	// into: the id of a repeating group. Without a place, it goes after the selected field.
+	const insert = ( type, at, side, into ) => {
 		const field = newField( fields, type );
-		const index = at === undefined ? ( selected && fields.some( ( f ) => f.id === selected ) ? fields.findIndex( ( f ) => f.id === selected ) + 1 : fields.length ) : at;
-		let next = fields.slice();
-		if ( side ) {
-			next = beside( fields, field, side.id, side.side );
+		const group = into ? find( into ) : at === undefined ? groupOf( fields, selected ) : null;
+		const fits = group && allowed( type ) && group.fields.length < MOST_INSIDE;
+		const list = fits ? group.fields : fields;
+		const near = list.findIndex( ( f ) => f.id === ( group && ! fits ? group.id : selected ) );
+		let next = list.slice();
+		if ( side && ( fits || ! group ) ) {
+			next = beside( list, field, side.id, side.side );
 		} else {
-			next.splice( index, 0, field );
+			next.splice( at !== undefined && ( fits || ! group ) ? at : near < 0 ? list.length : near + 1, 0, field );
 		}
-		set( next );
+		set( withList( fields, fits ? group.id : null, next ) );
 		countUse( type );
 		setAlso( [] );
 		setSelected( field.id );
@@ -49,30 +56,62 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 		focusCard( field.id );
 	};
 
-	const move = ( from, to ) => {
-		if ( to < 0 || to >= fields.length || from === to ) {
+	const place = ( id, to ) => {
+		const list = listOf( fields, id );
+		const from = list.findIndex( ( f ) => f.id === id );
+		if ( to < 0 || to >= list.length || from === to ) {
 			return;
 		}
-		set( moveItem( fields, from, to ) );
-		announce( fields[ from ], to, fields.length );
+		set( withList( fields, ( groupOf( fields, id ) || {} ).id, moveItem( list, from, to ) ) );
+		announce( list[ from ], to, list.length );
+	};
+	const move = ( id, step ) => place( id, listOf( fields, id ).findIndex( ( f ) => f.id === id ) + step );
+
+	// Into a repeating group, out of it, or from one to another: groupId is empty for the form.
+	const transfer = ( id, groupId, at, side ) => {
+		const field = find( id );
+		const from = groupOf( fields, id );
+		const to = groupId ? find( groupId ) : null;
+		if ( to && ( ! allowed( field.type ) || to.fields.length >= MOST_INSIDE ) ) {
+			return;
+		}
+		const rest = without( fields, [ id ] );
+		const list = to ? rest.find( ( f ) => f.id === groupId ).fields : rest;
+		let next = list.slice();
+		if ( side ) {
+			next = beside( list, field, side.id, side.side );
+		} else {
+			next.splice( at === undefined ? list.length : at, 0, field );
+		}
+		change( movedTexts( { ...doc, fields: withList( rest, groupId, next ) }, field.key, from && from.key, to && to.key ) );
+		speak( to ? sprintf( __( '%1$s is now in “%2$s”', 'openforms' ), fieldLabel( field ), fieldLabel( to ) ) : sprintf( __( '%1$s is no longer in “%2$s”', 'openforms' ), fieldLabel( field ), fieldLabel( from ) ) );
 	};
 
 	const copies = ( ids ) => {
-		const next = [];
 		const made = [];
-		fields.forEach( ( f ) => {
-			next.push( f );
-			if ( ids.includes( f.id ) ) {
-				let id = uid( 'f' );
-				while ( fields.some( ( x ) => x.id === id ) ) {
-					id = uid( 'f' );
-				}
-				const copy = { ...JSON.parse( JSON.stringify( f ) ), id, key: uniqueKey( [ ...fields, ...made ], f.key ) };
-				made.push( copy );
-				next.push( copy );
+		const taken = fields.slice();
+		const newId = () => {
+			let id = uid( 'f' );
+			while ( flat( taken ).some( ( x ) => x.id === id ) ) {
+				id = uid( 'f' );
 			}
+			taken.push( { id, key: '' } );
+			return id;
+		};
+		const newKey = ( wanted ) => {
+			const key = uniqueKey( taken, wanted );
+			taken.push( { id: '', key } );
+			return key;
+		};
+		// A group takes its fields with it.
+		const twice = ( list ) => list.flatMap( ( f ) => {
+			if ( ! ids.includes( f.id ) ) {
+				return [ inside( f ).some( ( x ) => ids.includes( x.id ) ) ? { ...f, fields: twice( f.fields ) } : f ];
+			}
+			made.push( copyOf( f, newId, newKey ) );
+			return [ f, made[ made.length - 1 ] ];
 		} );
-		set( next );
+		set( twice( fields ) );
 		setAlso( made.length > 1 ? made.map( ( f ) => f.id ) : [] );
 		setSelected( made[ 0 ].id );
 		speak( made.length > 1 ? sprintf( _n( '%d field duplicated', '%d fields duplicated', made.length, 'openforms' ), made.length ) : sprintf( __( '%s duplicated', 'openforms' ), fieldLabel( made[ 0 ] ) ) );
@@ -80,9 +119,9 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 	};
 
 	const ask = ( ids ) => {
-		const gone = fields.filter( ( f ) => ids.includes( f.id ) );
-		const rest = { ...doc, fields: fields.filter( ( f ) => ! ids.includes( f.id ) ) };
-		const uses = [ ...new Set( gone.flatMap( ( f ) => usesOf( { ...rest, fields: [ ...rest.fields, f ] }, f ) ) ) ];
+		const gone = flat( all.filter( ( f ) => ids.includes( f.id ) ) );
+		const rest = { ...doc, fields: without( fields, ids ) };
+		const uses = [ ...new Set( gone.flatMap( ( f ) => usesOf( { ...rest, fields: [ ...rest.fields, { ...f, fields: undefined } ] }, f, ( groupOf( fields, f.id ) || {} ).key ) ) ) ];
 		if ( uses.length ) {
 			setDoomed( { ids, uses } );
 		} else {
@@ -92,17 +131,24 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 
 	// Focus goes to the field that takes the place of the removed one.
 	const discard = ( ids ) => {
-		const gone = fields.map( ( f, i ) => ( { f, i } ) ).filter( ( x ) => ids.includes( x.f.id ) );
-		const first = gone[ 0 ].i;
-		set( fields.filter( ( f ) => ! ids.includes( f.id ) ) );
+		const gone = all.filter( ( f ) => ids.includes( f.id ) ).map( ( f ) => ( { f, i: listOf( fields, f.id ).indexOf( f ), group: ( groupOf( fields, f.id ) || {} ).id } ) ).filter( ( x ) => ! ids.includes( x.group ) );
+		const first = all.indexOf( gone[ 0 ].f );
+		set( without( fields, ids ) );
 		setSelected( null );
 		setAlso( [] );
 		setDoomed( null );
 		const text = gone.length > 1 ? sprintf( _n( '%d field removed', '%d fields removed', gone.length, 'openforms' ), gone.length ) : sprintf( __( '“%s” removed', 'openforms' ), fieldLabel( gone[ 0 ].f ) );
 		// Only what was removed comes back: what was changed meanwhile stays.
 		toast( text, 'ok', { label: __( 'Undo', 'openforms' ), run: () => change( ( now ) => {
-			const next = now.fields.slice();
-			gone.forEach( ( { f, i } ) => ! next.some( ( x ) => x.id === f.id ) && next.splice( Math.min( i, next.length ), 0, { ...f, key: uniqueKey( next, f.key ) } ) );
+			const next = gone.reduce( ( fieldsNow, { f, i, group: id } ) => {
+				if ( flat( fieldsNow ).some( ( x ) => x.id === f.id ) ) {
+					return fieldsNow;
+				}
+				const home = id && fieldsNow.find( ( x ) => x.id === id );
+				const list = ( home ? home.fields : fieldsNow ).slice();
+				list.splice( Math.min( i, list.length ), 0, { ...f, key: uniqueKey( fieldsNow, f.key ) } );
+				return withList( fieldsNow, home && home.id, list );
+			}, now.fields );
 			return { ...now, fields: next };
 		} ) } );
 		// After the dialog has given focus back.
@@ -112,7 +158,7 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 		} ) );
 	};
 
-	const patch = ( ids, edit, tag ) => set( fields.map( ( f ) => ( ids.includes( f.id ) ? { ...f, ...( typeof edit === 'function' ? edit( f ) : edit ) } : f ) ), tag );
+	const patch = ( ids, edit, tag ) => set( mapFields( fields, ( f ) => ( ids.includes( f.id ) ? { ...f, ...( typeof edit === 'function' ? edit( f ) : edit ) } : f ) ), tag );
 	const select = ( id ) => {
 		setAlso( [] );
 		setSelected( id );
@@ -120,6 +166,8 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 	const actions = {
 		select,
 		move,
+		transfer,
+		add: insert,
 		toggle: ( id ) => {
 			if ( ! selected ) {
 				select( id );
@@ -131,8 +179,8 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 				setAlso( [ ...group.filter( ( x ) => x !== selected ), id ] );
 			}
 		},
-		duplicate: ( i ) => copies( group.length > 1 && group.includes( fields[ i ].id ) ? group : [ fields[ i ].id ] ),
-		remove: ( i ) => ask( group.length > 1 && group.includes( fields[ i ].id ) ? group : [ fields[ i ].id ] ),
+		duplicate: ( id ) => copies( group.length > 1 && group.includes( id ) ? group : [ id ] ),
+		remove: ( id ) => ask( group.length > 1 && group.includes( id ) ? group : [ id ] ),
 		width: ( id, width ) => patch( [ id ], { width }, id + 'width' ),
 		// Words typed on the form itself.
 		write: ( owner, path, text ) => {
@@ -144,10 +192,7 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 				if ( key === 'options' ) {
 					return relabel( now, owner, Number( sub ), text, published );
 				}
-				return { ...now, fields: now.fields.map( ( f ) => {
-					if ( f.id !== owner ) {
-						return f;
-					}
+				return { ...now, fields: editField( now.fields, owner, ( f ) => {
 					if ( ! sub ) {
 						return { ...f, [ key ]: text };
 					}
@@ -164,22 +209,26 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 	const drag = useDrag( canvas, ( source, target ) => {
 		const side = target.side ? { id: target.id, side: target.side } : null;
 		if ( source.type ) {
-			insert( source.type, target.at, side );
+			insert( source.type, target.at, side, target.group );
 			return;
 		}
 		if ( source.id === target.id ) {
 			return;
 		}
-		const from = fields.findIndex( ( f ) => f.id === source.id );
-		if ( side ) {
-			const next = beside( fields, fields[ from ], side.id, side.side );
-			set( next );
-			announce( fields[ from ], next.findIndex( ( f ) => f.id === source.id ), next.length );
+		const home = ( groupOf( fields, source.id ) || {} ).id || '';
+		const list = listOf( fields, source.id );
+		const from = list.findIndex( ( f ) => f.id === source.id );
+		if ( home !== ( target.group || '' ) ) {
+			transfer( source.id, target.group, target.at, side );
+		} else if ( side ) {
+			const next = beside( list, list[ from ], side.id, side.side );
+			set( withList( fields, home, next ) );
+			announce( list[ from ], next.findIndex( ( f ) => f.id === source.id ), next.length );
 		} else {
-			move( from, target.at > from ? target.at - 1 : target.at );
+			place( source.id, target.at > from ? target.at - 1 : target.at );
 		}
 		select( source.id );
-	}, ( id ) => ( fields.find( ( f ) => f.id === id ) || {} ).type );
+	}, ( id ) => ( find( id ) || {} ).type );
 
 	// Keys for what is picked, unless something is being typed.
 	const live = useRef();
@@ -195,7 +244,7 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 		return () => window.removeEventListener( 'keydown', onKey );
 	}, [] );
 
-	const field = fields.find( ( f ) => f.id === selected );
+	const field = find( selected );
 
 	return (
 		<div className={ `of-build of-build--${ pane }` }>
@@ -214,19 +263,19 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 				<Canvas innerRef={ canvas } doc={ doc } formId={ formId } device={ device } selected={ selected } group={ group } actions={ actions } drag={ drag } onAdd={ insert } onOpen={ () => setPane( 'inspector' ) } />
 			</div>
 			{ group.length > 1 ? (
-				<Several fields={ fields.filter( ( f ) => group.includes( f.id ) ) } onChange={ ( edit ) => patch( group, edit ) } onDuplicate={ () => copies( group ) } onRemove={ () => ask( group ) } onBack={ () => setPane( 'canvas' ) } />
+				<Several fields={ all.filter( ( f ) => group.includes( f.id ) ) } onChange={ ( edit ) => patch( group, edit ) } onDuplicate={ () => copies( group ) } onRemove={ () => ask( group ) } onBack={ () => setPane( 'canvas' ) } />
 			) : (
-				<Inspector doc={ doc } change={ change } field={ field } published={ published } issues={ issues } onRules={ () => setTab( 'logic' ) } onBack={ () => setPane( 'canvas' ) } />
+				<Inspector doc={ doc } change={ change } field={ field } actions={ actions } published={ published } issues={ issues } onRules={ () => setTab( 'logic' ) } onBack={ () => setPane( 'canvas' ) } />
 			) }
 			{ doomed && (
-				<Confirm title={ doomed.ids.length > 1 ? sprintf( _n( 'Remove %d field?', 'Remove %d fields?', doomed.ids.length, 'openforms' ), doomed.ids.length ) : sprintf( __( 'Remove “%s”?', 'openforms' ), fieldLabel( fields.find( ( f ) => f.id === doomed.ids[ 0 ] ) ) ) } action={ __( 'Remove anyway', 'openforms' ) } onConfirm={ () => discard( doomed.ids ) } onClose={ () => setDoomed( null ) }>
+				<Confirm title={ doomed.ids.length > 1 ? sprintf( _n( 'Remove %d field?', 'Remove %d fields?', doomed.ids.length, 'openforms' ), doomed.ids.length ) : sprintf( __( 'Remove “%s”?', 'openforms' ), fieldLabel( find( doomed.ids[ 0 ] ) ) ) } action={ __( 'Remove anyway', 'openforms' ) } onConfirm={ () => discard( doomed.ids ) } onClose={ () => setDoomed( null ) }>
 					<p>{ __( 'Other parts of the form use its answer and will stop working:', 'openforms' ) }</p>
 					<ul className="of-reasons">{ doomed.uses.map( ( u ) => <li key={ u }>{ u }</li> ) }</ul>
 				</Confirm>
 			) }
 			{ drag.ghost && (
 				<div className="of-ghost" style={ { left: drag.ghost.x, top: drag.ghost.y } } aria-hidden="true">
-					{ drag.ghost.source.type ? fieldType( drag.ghost.source.type ).name : fieldLabel( fields.find( ( f ) => f.id === drag.ghost.source.id ) ) }
+					{ drag.ghost.source.type ? fieldType( drag.ghost.source.type ).name : fieldLabel( find( drag.ghost.source.id ) ) }
 				</div>
 			) }
 		</div>

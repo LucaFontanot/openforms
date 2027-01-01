@@ -29,6 +29,7 @@ export function Menu( { form, onAction } ) {
 			<div>
 				<button type="button" onClick={ run( 'duplicate' ) }>{ __( 'Duplicate', 'openforms' ) }</button>
 				<a href={ previewUrl( form.id ) } target="_blank" rel="noopener">{ __( 'Preview', 'openforms' ) }</a>
+				{ boot().can.read_entries && <a href={ screen( 'openforms-statistics', { form_id: form.id } ) }>{ __( 'Statistics', 'openforms' ) }</a> }
 				{ form.status === 'draft' && <button type="button" onClick={ run( 'publish' ) }>{ __( 'Publish', 'openforms' ) }</button> }
 				{ form.status === 'closed' && <button type="button" onClick={ run( 'reopen' ) }>{ __( 'Reopen: accept answers again', 'openforms' ) }</button> }
 				{ form.status === 'published' && <button type="button" onClick={ run( 'insert' ) }>{ __( 'Put it on a page', 'openforms' ) }</button> }
@@ -65,7 +66,7 @@ export function Card( { form, stats, onAction } ) {
 				<p>
 					<Status form={ form } />
 					<Entries form={ form } words />
-					{ stats && stats.rate !== undefined && <span title={ __( 'People who sent the form out of those who saw it', 'openforms' ) }>{ sprintf( __( '%s%% sent', 'openforms' ), Math.round( stats.rate ) ) }</span> }
+					{ stats && stats.rate !== undefined && <a href={ screen( 'openforms-statistics', { form_id: form.id } ) } title={ sprintf( __( 'Last 30 days: %1$s views, %2$s sent', 'openforms' ), stats.views, stats.sent ) }>{ sprintf( __( '%s%% sent', 'openforms' ), Math.round( stats.rate ) ) }</a> }
 					<time>{ formatDate( form.updated_at ) }</time>
 				</p>
 				<Code form={ form } />

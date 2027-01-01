@@ -36,6 +36,9 @@ class Rest_Calculations {
 		foreach ( $doc['fields'] as $i => $item ) {
 			// Every answer counts here, also of a field that is shown only sometimes.
 			$doc['fields'][ $i ]['logic'] = array();
+			foreach ( array_keys( Repeater\Rows::fields( $item ) ) as $n ) {
+				$doc['fields'][ $i ]['fields'][ $n ]['logic'] = array();
+			}
 			$type                         = Fields::get( $item['type'] );
 			$name                         = $item['key'];
 			$values[ $name ]              = '';
@@ -44,7 +47,7 @@ class Rest_Calculations {
 			}
 			if ( $type && $type->is_input() && ! Uploads::holds_files( $item ) && 'password' !== $item['type'] && is_array( $given ) && isset( $given[ $name ] ) ) {
 				$item['lang']    = get_user_locale();
-				$values[ $name ] = $type->parse( $given[ $name ], $item );
+				$values[ $name ] = 'repeater' === $item['type'] && is_scalar( $given[ $name ] ) ? Repeater\Rows::sample( $given[ $name ] ) : $type->parse( $given[ $name ], $item );
 			}
 		}
 		if ( ! $field ) {

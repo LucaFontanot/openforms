@@ -2,6 +2,7 @@
 import { h, useState, useRef, useLayoutEffect, __, sprintf } from '../wp';
 import { fieldLabel } from './model';
 import { readPath } from './marks';
+import { flat } from './inside';
 
 const COPIED = [ 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'textTransform', 'color', 'lineHeight' ];
 
@@ -20,7 +21,7 @@ const nameOf = ( field, path ) => {
 
 export function Inline( { id, mark, rect, sheet, zoom = 1, doc, onWrite, onDone, onTab } ) {
 	const [ owner, path ] = id.split( '|' );
-	const field = doc.fields.find( ( f ) => f.id === owner );
+	const field = flat( doc.fields ).find( ( f ) => f.id === owner );
 	const first = useRef( field ? readPath( field, path ) : doc.settings[ path ] || ( mark.node ? mark.node.data.trim() : '' ) );
 	const [ text, setText ] = useState( first.current );
 	const [ style, setStyle ] = useState( null );

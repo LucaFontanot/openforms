@@ -117,6 +117,13 @@ function tpl_answer( $form_id, array $field ) {
 			return isset( $codes[ $field['text_kind'] ] ) ? $codes[ $field['text_kind'] ] : 'A sample answer';
 		case 'textarea':
 			return 'A sample answer';
+		case 'repeater':
+			$row = array();
+			foreach ( $field['fields'] as $inner ) {
+				$row[ $inner['key'] ] = tpl_answer( $form_id, $inner );
+			}
+			// As many as the number of the same form says.
+			return array( $row, $row );
 	}
 	return null;
 }

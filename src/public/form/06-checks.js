@@ -35,6 +35,10 @@
 
 		const check = ( field ) => {
 			const { key, type } = field;
+			if ( groups.has( key ) ) {
+				// The first thing that is wrong in it.
+				return Object.values( checkRows( field ) )[ 0 ] || null;
+			}
 			const s = current.state[ key ];
 			if ( ! s.visible || s.disabled || 'hidden' === type || field.silent ) {
 				return null;

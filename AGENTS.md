@@ -10,10 +10,10 @@
 | Requires | WordPress 6.5, PHP 7.4 |
 | PHP namespace | `OpenForms` (`OpenForms\Sub\Some_Class` is `includes/sub/class-some-class.php`) |
 | Prefixes | `openforms_` (functions, hooks), `OPENFORMS_` (constants), `opf_` (options, tables, cron, posted names), `opf-` (CSS) |
-| REST namespace | `openforms/v1` (public: `token`, `submit`, `upload`, `copy`, `country`, `queue`, `me`, `connected`; panel: `admin/…`, `translations`, `forms/…/translations`) |
-| Tables | `{prefix}opf_` + `forms, versions, entries, values, notes, mail, words, jobs, files` |
-| Database version | `7` (`OPENFORMS_DB_VERSION`). Since 0.2.0: table `files`; in `mail` the columns `source` (id of the e-mail in the form) and `attach` |
-| Capabilities | `opf_manage_forms`, `opf_read_entries`, `opf_manage_settings`, `opf_translate_forms` (administrator) |
+| REST namespace | `openforms/v1` (public: `token`, `submit`, `upload`, `copy`, `country`, `queue`, `me`, `limits`, `connected`, `seen`, `draft`, `pay/hook/{id}`, `pay/code`; panel: `admin/…`, `translations`, `forms/…/translations`) |
+| Tables | `{prefix}opf_` + `forms, versions, entries, values, notes, mail, words, jobs, files, payments, drafts, marks, stats` |
+| Database version | `8` (`OPENFORMS_DB_VERSION`). Since 0.3.0: tables `payments`, `drafts`, `marks`, `stats`. Since 0.2.0: table `files`; in `mail` the columns `source` (id of the e-mail in the form) and `attach` |
+| Capabilities | `opf_manage_forms`, `opf_read_entries`, `opf_manage_settings`, `opf_translate_forms`, `opf_refund_payments` (administrator) |
 
 Design (Italian) and contracts between the parts: `docs/superpowers/`, kept by the owner and not in the repository. Public API: `docs/API.md`. Users and developers: `readme.txt`, `README.md`.
 
@@ -54,7 +54,7 @@ includes/
   class-unique.php       answers accepted once
   class-logic.php        conditions
   class-letters.php      small and capital letters, cutting, also without mbstring (never call mb_strtolower, mb_strcut… elsewhere)
-  class-calculations.php totals and formulas                (class-formula.php, class-formula-parser.php: the language, class-money.php; the script agrees: tests/vectors/calc.json)
+  class-calculations.php totals and formulas                (class-formula.php, class-formula-parser.php: the language, class-calculation-check.php: mistakes, class-money.php; the script agrees: tests/vectors/calc.json)
   class-uploads.php      files of the answers               (class-upload-rules.php: what is refused, class-upload-limits.php: how much may arrive, class-upload-store.php: where they are, class-signature-image.php, class-rest-uploads.php: pieces)
   class-languages.php    languages of the site
   class-renderer*.php    HTML of a form and its parts       (class-templates.php, ../templates/)
@@ -79,6 +79,7 @@ includes/
   class-hooks.php, class-seal.php        actions for other plugins, printed forms kept out of shortcodes
   class-columns.php, class-email-address.php, class-countries.php   columns of the list, one form of an address, country rules
   class-roles.php, class-transfer.php, class-place.php   who may do what, import and export, a form on a page
+  class-stats.php        statistics: what is counted and when (stats/: class-store.php: daily counters and made-up numbers, class-visit.php: programs, device, page, referrer, class-routes.php, class-figures.php: the page Statistics, class-reports.php: summary of the answers, with class-questions.php, class-tally.php, class-numbers.php, class-words.php; class-download.php: CSV; script: assets/public/stats.js)
   class-rest*.php        routes
   class-admin.php        menu and panel
   spam/                  one class per signal, class-guard.php adds them up
@@ -92,14 +93,27 @@ includes/
   functions.php          openforms_form(), openforms_part()
   class-media-check.php  files of the media library in a form: only those the person may read
   services/              the services of OpenForms > Integrations (class-library.php: list, class-connection.php, class-service.php: bases, class-http.php: every request, class-vault.php: keys, class-delivery.php: values of one message, class-payload.php: webhooks, class-feeds.php: what a form sends, class-runner.php, class-oauth.php, class-rest-services.php, class-address.php: which hosts may be asked, class-places.php: a secret goes only where it was entered for; one class per service in the folders)
+  payments/              money: class-payments.php (module: what an entry costs, what waits for it), class-form-settings.php (group `payment`), class-quote.php (the bill, always on the server), class-units.php (whole numbers of cents), class-codes.php, class-store.php (table, locks), class-flow.php (to the provider and back: nothing is believed before it was asked), class-arrival.php (what follows, once), class-notice.php (webhooks), class-page.php (/?opf_pay=UID, templates/pay.php), class-worker.php (polling, expiry, reminder), class-subscriptions.php, class-desk.php (refunds, paid by hand), class-listing.php, class-rest-payments.php, class-export.php, class-tags.php, class-advice.php, class-bill.php (data of assets/public/payment.js: same sums as the quote), class-gateway.php and class-gateways.php, class-stripe.php, class-paypal.php. Panel: src/admin/editor/payment/, src/admin/pages/payment*.jsx. Tests: payments-test.php, payments-desk-test.php, payments-paypal-test.php, on payments-kit.php
+  payments/class-{mollie,satispay,nexi,sumup,square,authorizenet,razorpay,pagbank,payfast,bank,cash}.php   one provider each, on class-gateway.php (class-provider-values.php: trait with names of a try and amounts); tests: payment-providers-test.php
   captcha/               captchas and Akismet (class-captcha.php: choices, box, verdict; script: assets/public/captcha.js)
   compat/                OpenGDPR, OpenTranslate, Elementor
   after/                 what happens after sending, off by default: class-after.php calls the parts (class-parts.php: their list, class-screen.php: thank-you screen, class-downloads.php, class-file-card.php: how a file looks in e-mails, on pages and in plain text, class-pdf*.php, class-accounts.php, class-posts.php, class-approval.php, class-calendar.php, class-front-*.php: entries on pages, class-vault.php: private files, class-secrets.php: passwords, never stored, class-origin.php: who is logged in, on cached pages). Templates of documents: ../templates/pdf-*.php
+  repeater/              repeating groups, type `repeater` (fields/class-repeater.php): class-rows.php: fields of a group, reading and counting rows, class-check.php: errors by row, class-view.php: rows as text and tables. HTML: class-renderer-rows.php. `Rows::flat()` gives every field of a form, also those in groups; `Rows::level()` a document to judge as if there were none. Script: assets/public/repeater.js, src/public/form/03-rows.js
+  class-restrictions.php who may send a form, when and how often (group `limits`): what Submission_Parts and the renderer ask
+  restrictions/          class-group.php: its settings, class-clock.php: hours and periods in the zone of the site, class-rules.php: who is refused, class-places.php and class-waiting.php: places of the choices and the waiting list (table `marks`: `waiting`, `told`, `browser`), class-password.php, class-addresses.php, class-screen.php: what a closed form says, class-live.php: routes, class-checks.php. Script: assets/public/limits.js; panel: src/admin/editor/limits/
+  class-display.php      how a form shows (group `display` of its settings)
+  display/               class-options.php: its settings, class-screen.php: one question at a time, welcome, last look, class-layers.php: pop-up, corner box, panel, full screen, bar and the button that opens them (class-needs.php: files held back until it opens, class-look.php: colours, class-rules.php: when and to whom, class-places.php: on which pages), class-window.php: the address `/?openform=ID`, window.php: a page that is only the form, class-sample.php: the sample of the panel. Scripts: assets/public/one.js, steps.js, layer.js
+  class-drafts.php       answers that are not sent yet (group `drafts` of the settings of a form, table `drafts`)
+  drafts/                class-options.php: settings, words, problems, class-kept.php: what may be kept, class-store.php: the table, only hashes of tokens, class-saving.php: keep, open, send the link, delete, for both roads, class-visitor.php: public routes, class-plain.php: without JavaScript, class-view.php: button, note, page data, class-letters.php: the two e-mails, class-clock.php: reminder and expiry (`opf_drafts_event`), class-panel.php: unfinished entries, class-personal.php: export and erasure. Script: assets/public/drafts.js; template: ../templates/draft.php
   lib/                   mPDF and fonts, built by tools/pdf-lib.mjs: do not edit
   data/                  ready forms, looks, fonts, icons, countries (built by tools/countries.mjs), SOURCES.md: licences
 blocks/                  block.json files
 src/admin, src/blocks    panel and block editor (React from wp.element); src/admin/editor/mail: the e-mail designer
   admin/editor/          the editor of a form: canvas.jsx, stage.jsx and dress.js (the real form, in a shadow tree, with the face the visitors' script gives it), inspector.jsx and field-*.jsx (settings of a field), commands.jsx (Ctrl+/)
+  admin/editor/inside.js, group-fields.jsx   fields inside a repeating group: go through `flat()` and `mapFields()`, never `doc.fields` alone; its rows in an entry: admin/pages/entry-rows.jsx
+  admin/stats/           statistics and answers: plot.jsx draws lines and columns, bars.jsx the charts that are tables
+  admin/editor/drafts/   save and continue later; the list of unfinished entries is admin/pages/unfinished.jsx
+  admin/editor/display/  the tab Display: kit.jsx (values, sketches), one.jsx, layer.jsx, audience.jsx, share.jsx, sample.jsx
   admin/look/            controls of a design: for one form, one field and the site
   admin/ui/              the kit every screen is made of
   admin/examples-note.jsx  tells the owner that legal and health texts of a ready form (flag `examples` in data/templates) are examples

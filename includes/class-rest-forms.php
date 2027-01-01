@@ -279,7 +279,15 @@ class Rest_Forms {
 	 * @return object
 	 */
 	public static function logic( $request ) {
-		return (object) Logic::state( Schema::sanitize( (array) $request['doc'] ), (array) $request['values'] );
+		$doc    = Schema::sanitize( (array) $request['doc'] );
+		$values = (array) $request['values'];
+		foreach ( $doc['fields'] as $field ) {
+			// The panel tries a group by how many rows there are.
+			if ( 'repeater' === $field['type'] && isset( $values[ $field['key'] ] ) && is_scalar( $values[ $field['key'] ] ) ) {
+				$values[ $field['key'] ] = Repeater\Rows::sample( $values[ $field['key'] ] );
+			}
+		}
+		return (object) Logic::state( $doc, $values );
 	}
 
 	/**
@@ -350,13 +358,19 @@ class Rest_Forms {
 			}
 		}
 		$doc['integrations'] = (object) $doc['integrations'];
-		foreach ( $doc['fields'] as $i => $field ) {
-			$doc['fields'][ $i ]['errors'] = (object) $field['errors'];
-			foreach ( array( 'style', 'part_labels', 'part_placeholders' ) as $map ) {
-				$doc['fields'][ $i ][ $map ] = (object) ( isset( $field[ $map ] ) ? $field[ $map ] : array() );
-			}
-		}
+		$doc['fields'] = array_map( array( self::class, 'mapped' ), $doc['fields'] );
 		return $doc;
+	}
+
+	/** A field, and those in its rows, whose maps stay maps also when they are empty. */
+	private static function mapped( array $field ) {
+		foreach ( array( 'errors', 'style', 'part_labels', 'part_placeholders' ) as $map ) {
+			$field[ $map ] = (object) ( isset( $field[ $map ] ) ? $field[ $map ] : array() );
+		}
+		if ( Repeater\Rows::fields( $field ) ) {
+			$field['fields'] = array_map( array( self::class, 'mapped' ), $field['fields'] );
+		}
+		return $field;
 	}
 
 	/**

@@ -117,7 +117,7 @@ class Columns {
 				'key'       => $field['key'],
 				'label'     => (string) preg_replace( '/\[([^\[\]]+)\]\([^()\s]+\)/', '$1', $label ),
 				'type'      => $field['type'],
-				'sensitive' => ! empty( $field['sensitive'] ),
+				'sensitive' => Repeater\View::is_sensitive( $field ),
 			);
 		}
 		return $out;

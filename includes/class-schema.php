@@ -179,16 +179,31 @@ class Schema {
 	 * @return array[]
 	 */
 	private static function fields( $fields ) {
-		$fields = array_values( array_filter( (array) $fields, 'is_array' ) );
+		$fields = Repeater\Rows::lift( array_values( array_filter( (array) $fields, 'is_array' ) ) );
 		// Written keys are reserved first: a new field never takes the key of another.
 		$reserved = array();
-		foreach ( $fields as $field ) {
+		foreach ( Repeater\Rows::flat( $fields ) as $field ) {
 			if ( self::is_key( Cleaner::at( $field, 'key' ) ) ) {
 				$reserved[ $field['key'] ] = true;
 			}
 		}
-		$ids   = array();
-		$keys  = array();
+		$ids  = array();
+		$keys = array();
+		return self::every( $fields, $ids, $keys, $reserved );
+	}
+
+	/**
+	 * Cleans a list of fields. Keys and ids are unique in the whole document, those in the rows of a
+	 * group included.
+	 *
+	 * @param array[] $fields   Fields.
+	 * @param array   $ids      Ids in use.
+	 * @param array   $keys     Keys in use.
+	 * @param array   $reserved Keys written somewhere in the document.
+	 * @param bool    $inside   Whether they are the fields of a group.
+	 * @return array[]
+	 */
+	private static function every( array $fields, array &$ids, array &$keys, array $reserved, $inside = false ) {
 		$clean = array();
 		foreach ( $fields as $field ) {
 			$type = Cleaner::at( $field, 'type' );
@@ -198,7 +213,11 @@ class Schema {
 				$key = self::key( $field, $type, $keys + $reserved );
 			}
 			$keys[ $key ] = true;
-			$clean[]      = self::field( $field, Cleaner::id( Cleaner::at( $field, 'id' ), 'f', $ids ), $key, $type );
+			$one          = self::field( $field, Cleaner::id( Cleaner::at( $field, 'id' ), 'f', $ids ), $key, $type );
+			if ( 'repeater' === $type && ! $inside ) {
+				$one['fields'] = self::every( $field['fields'], $ids, $keys, $reserved, true );
+			}
+			$clean[] = $inside ? Repeater\Rows::inner( $one ) : $one;
 		}
 		return $clean;
 	}

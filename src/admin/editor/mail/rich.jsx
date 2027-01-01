@@ -5,7 +5,7 @@ import { ColorButton } from '../../ui/color-picker';
 import { TagMenu, LinkBox } from './rich-menus';
 import { tagName } from './helpers';
 
-const TAG = /\{(?:field|form|entry|site|page|user|date|all_fields|download|pdf|calendar)(?::[a-z0-9_.]+)?\}/g;
+const TAG = /\{(?:field|form|entry|site|page|user|date|all_fields|download|pdf|calendar|payment)(?::[a-z0-9_.]+)?\}/g;
 
 function chip( tag, fields, page = document ) {
 	const el = page.createElement( 'span' );
@@ -109,7 +109,9 @@ const Draw = ( { name } ) => <svg width="18" height="18" viewBox="0 0 24 24" fil
  * line: one line of plain text. bare: no frame, for text on the drawing of an e-mail.
  * onSlash: "/" in an empty text. onEmptyBack: Backspace in an empty text.
  */
-export function Rich( { label, help, value = '', onChange, fields, line, bare, placeholder, style, onSlash, onEmptyBack, autoFocus, optional } ) {
+// A text that cannot hold an answer has no fields to offer.
+const NONE = [];
+export function Rich( { label, help, value = '', onChange, fields = NONE, line, bare, placeholder, style, onSlash, onEmptyBack, autoFocus, optional } ) {
 	const ref = useRef();
 	const sent = useRef( null );
 	const spot = useRef( null );

@@ -20,7 +20,7 @@ class Fields {
 	 * Types that came after the first version. An add-on may already have used one of these names:
 	 * the type of OpenForms has it now, because other parts of the plugin count on its methods.
 	 */
-	const ADDED = array( 'alert', 'button', 'calculation', 'color', 'divider', 'file', 'heading', 'image', 'map', 'matrix', 'paragraph', 'product', 'quantity', 'range', 'ranking', 'rating', 'scale', 'serial', 'signature', 'slider', 'spacer', 'toggle', 'video' );
+	const ADDED = array( 'alert', 'button', 'calculation', 'color', 'divider', 'file', 'heading', 'image', 'map', 'matrix', 'paragraph', 'payment', 'product', 'quantity', 'range', 'ranking', 'rating', 'repeater', 'scale', 'serial', 'signature', 'slider', 'spacer', 'toggle', 'video' );
 
 	/**
 	 * Types by name, null until first used.

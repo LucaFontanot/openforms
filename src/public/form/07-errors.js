@@ -15,11 +15,11 @@
 		// What carries the mark of a mistake: a type of its own may have no control with a name.
 		const marked = ( key ) => {
 			const list = controls( key ).filter( ( el ) => 'hidden' !== el.type );
-			return list.length ? list : [ document.getElementById( `${ dom }-${ key }` ) ].filter( Boolean );
+			return list.length ? list : [ document.getElementById( idOf( key ) ) ].filter( Boolean );
 		};
 
 		// The messages of a field: one at its end, or one under each box it means.
-		const errorsOf = ( key ) => [ document.getElementById( `${ dom }-${ key }-error` ), ...( wrapper( key )?.querySelectorAll( '[data-opf-part] > .opf-error' ) || [] ) ].filter( Boolean );
+		const errorsOf = ( key ) => [ document.getElementById( `${ idOf( key ) }-error` ), ...( ( ! groups.has( key ) && wrapper( key )?.querySelectorAll( '[data-opf-part] > .opf-error' ) ) || [] ) ].filter( Boolean );
 
 		const clearError = ( key ) => {
 			const list = marked( key );
@@ -61,13 +61,13 @@
 				markLine( true );
 				return list[ 0 ]?.id;
 			}
-			const id = `${ dom }-${ key }-error`;
+			const id = `${ idOf( key ) }-error`;
 			const parts = error.part ? { [ error.part ]: error.message } : error.parts || {};
 			// Under the box it means; the boxes of a telephone number are drawn as one.
 			const boxes = [ ...wrap.querySelectorAll( '.opf-parts:not(.opf-phone) > [data-opf-part]' ) ].filter( ( box ) => ! box.hidden && has( parts, box.dataset.opfPart ) );
 			const placed = boxes.map( ( box ) => box.dataset.opfPart );
 			for ( const box of boxes ) {
-				box.append( make( 'span', { class: 'opf-error', id: `${ dom }-${ key }-${ box.dataset.opfPart }-error` }, parts[ box.dataset.opfPart ] ) );
+				box.append( make( 'span', { class: 'opf-error', id: `${ idOf( key ) }-${ box.dataset.opfPart }-error` }, parts[ box.dataset.opfPart ] ) );
 			}
 			const elsewhere = placed.map( ( part ) => parts[ part ] );
 			const messages = [ ...new Set( [ error.message, ...Object.keys( parts ).filter( ( part ) => ! placed.includes( part ) ).map( ( part ) => parts[ part ] ) ] ) ].filter( ( text ) => text && ! elsewhere.includes( text ) );
@@ -83,7 +83,7 @@
 					describe( el, id, true );
 				}
 				if ( placed.includes( part ) ) {
-					describe( el, `${ dom }-${ key }-${ part }-error`, true );
+					describe( el, `${ idOf( key ) }-${ part }-error`, true );
 				}
 			}
 			return wrong[ 0 ]?.id;
@@ -103,7 +103,8 @@
 
 		const report = ( message, errors ) => {
 			const items = [];
-			for ( const [ key, error ] of Object.entries( errors || {} ) ) {
+			for ( const [ name, error ] of Object.entries( errors || {} ) ) {
+				const key = inner( name );
 				const id = showError( key, error );
 				const link = make( 'a', { href: '#' + ( id || dom ) }, error.line ? error.message : titled( data.texts.fields[ key ]?.label || key, error.message ) );
 				link.addEventListener( 'click', ( event ) => {
@@ -134,6 +135,10 @@
 			markLine( false );
 			for ( const field of inputs ) {
 				if ( keys && ! keys.includes( field.key ) && field !== none ) {
+					continue;
+				}
+				if ( groups.has( field.key ) ) {
+					Object.assign( errors, checkRows( field, true ) );
 					continue;
 				}
 				clearError( field.key );

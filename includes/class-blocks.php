@@ -206,6 +206,10 @@ class Blocks {
 		}
 
 		if ( 'form' === $name && empty( $attributes['parts'] ) ) {
+			if ( ! empty( $attributes['display'] ) ) {
+				return Display::button( $id, (string) $attributes['display'], isset( $attributes['button'] ) ? sanitize_text_field( $attributes['button'] ) : '', $class, $editing );
+			}
+			$args['whole'] = ! $editing;
 			return Renderer::form( $id, $args );
 		}
 		if ( 'form' === $name ) {

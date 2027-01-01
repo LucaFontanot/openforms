@@ -133,7 +133,7 @@
 	};
 
 	const combos = [];
-	for ( const box of document.querySelectorAll( '.opf-phone' ) ) {
+	for ( const box of api.all( '.opf-phone' ) ) {
 		const select = box.querySelector( 'select[data-opf-phone-country]' );
 		const input = box.querySelector( 'input[type="tel"]' );
 		if ( input?.form !== form || ! select ) {
@@ -184,7 +184,7 @@
 	// Controls may sit anywhere on the page, so the document is watched.
 	document.addEventListener( 'input', ( event ) => {
 		const input = event.target;
-		const box = input.form === form && 'tel' === input.type && input.closest( '.opf-phone' );
+		const box = input.form === form && 'tel' === input.type && api.holds( input ) && input.closest( '.opf-phone' );
 		if ( ! box ) {
 			return;
 		}

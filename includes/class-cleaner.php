@@ -243,7 +243,7 @@ class Cleaner {
 			$texts[ $key ] = '' !== $value ? $value : $default;
 		}
 		return $texts + array(
-			'progress'       => self::choice( self::at( $settings, 'progress' ), array( 'none', 'bar', 'steps' ) ),
+			'progress'       => self::choice( self::at( $settings, 'progress' ), array( 'none', 'bar', 'percent', 'steps', 'dots', 'tabs' ) ),
 			'label_position' => self::choice( self::at( $settings, 'label_position' ), array( 'top', 'side', 'inside', 'hidden' ) ),
 			'required_mark'  => rest_sanitize_boolean( self::at( $settings, 'required_mark', true ) ),
 			'limit'          => array(

@@ -141,7 +141,7 @@
 	};
 
 	const boxes = () =>
-		[ ...document.querySelectorAll( '[data-opf-address]' ) ].filter(
+		api.all( '[data-opf-address]' ).filter(
 			( box ) => box.querySelector( 'select, input:not([type="hidden"])' )?.form === form
 		);
 
@@ -167,6 +167,12 @@
 		if ( event.target.form !== form ) {
 			return;
 		}
+		// In a repeating group this runs once for each row: each looks after its own boxes, and may
+		// follow a country outside it.
+		if ( ! api.holds( event.target ) ) {
+			boxes().forEach( follow );
+			return;
+		}
 		const box = event.target.closest( '[data-opf-address]' );
 		if ( box && event.target.closest( '[data-opf-part="country"]' ) ) {
 			update( box );
@@ -177,7 +183,7 @@
 		boxes().forEach( follow );
 	} );
 
-	for ( const select of document.querySelectorAll( 'select[data-opf-unlisted]' ) ) {
+	for ( const select of api.all( 'select[data-opf-unlisted]' ) ) {
 		if ( select.form === form ) {
 			offer( select );
 		}

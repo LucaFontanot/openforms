@@ -45,6 +45,10 @@ class Settings {
 				'retention_days' => 0,
 				'store_ip'       => false,
 			),
+			'stats'       => array(
+				'enabled'   => true,
+				'keep_days' => 730,
+			),
 		);
 	}
 
@@ -97,6 +101,7 @@ class Settings {
 		$values = null === $values ? (array) get_option( 'opf_settings', array() ) : (array) $values;
 		$labels = array(
 			'privacy.retention_days' => __( 'Delete entries after this many days', 'openforms' ),
+			'stats.keep_days'        => __( 'Delete the numbers after this many days', 'openforms' ),
 			'spam.challenge'         => __( 'Ask for a check from this score', 'openforms' ),
 			'spam.quarantine'        => __( 'Put in quarantine from this score', 'openforms' ),
 			'spam.min_seconds'       => __( 'Fastest a person fills in a form, in seconds', 'openforms' ),

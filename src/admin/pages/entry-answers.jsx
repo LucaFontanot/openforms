@@ -3,8 +3,9 @@ import { h, Fragment, useState, __ } from '../wp';
 import { Button, Icon } from '../ui';
 import { asText, isTick } from './entry-bits';
 import { EntryFiles } from './entry-files';
+import { RowTable } from './entry-rows';
 
-const WIDE = [ 'textarea', 'richtext', 'matrix', 'ranking', 'address', 'file', 'signature', 'html' ];
+const WIDE = [ 'textarea', 'richtext', 'matrix', 'ranking', 'address', 'file', 'signature', 'html', 'repeater' ];
 
 const isWide = ( field, text ) => WIDE.includes( field.type ) || isTick( field ) || text.length > 60 || text.includes( '\n' );
 
@@ -35,6 +36,14 @@ function Value( { field } ) {
 				<span aria-label={ __( 'Hidden', 'openforms' ) }>••••••</span>
 				<Button small onClick={ () => setShown( true ) }>{ __( 'Show', 'openforms' ) }<span className="screen-reader-text"> { field.label }</span></Button>
 			</span>
+		);
+	}
+	if ( field.table && field.table.rows.length ) {
+		return (
+			<Fragment>
+				<RowTable table={ field.table } label={ field.label || field.key } />
+				{ field.sensitive && <Button small kind="ghost" onClick={ () => setShown( false ) }>{ __( 'Hide', 'openforms' ) }<span className="screen-reader-text"> { field.label }</span></Button> }
+			</Fragment>
 		);
 	}
 	const href = target( field, text );

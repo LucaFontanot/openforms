@@ -134,6 +134,13 @@ class Runner {
 		$data = array();
 		foreach ( $doc['fields'] as $field ) {
 			$data[ $field['key'] ] = self::answer( $field, $mail );
+			if ( 'repeater' === $field['type'] ) {
+				$row = array();
+				foreach ( \OpenForms\Repeater\View::inputs( $field ) as $inner ) {
+					$row[ $inner['key'] ] = self::answer( $inner, $mail );
+				}
+				$data[ $field['key'] ] = array( array_diff_key( $row, array_flip( array_keys( $row, null, true ) ) ) );
+			}
 		}
 		$data = array_filter(
 			$data,

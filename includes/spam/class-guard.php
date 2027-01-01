@@ -139,8 +139,8 @@ class Guard {
 		$emails = array();
 		$links  = 0;
 		$named  = false;
-		foreach ( (array) ( isset( $doc['fields'] ) ? $doc['fields'] : array() ) as $field ) {
-			$value = isset( $values[ $field['key'] ] ) ? $values[ $field['key'] ] : '';
+		foreach ( \OpenForms\Repeater\Rows::answers( $doc, $values ) as $answer ) {
+			list( $field, $value ) = $answer;
 			if ( 'email' === $field['type'] && is_string( $value ) && is_email( $value ) ) {
 				$emails[] = $value;
 			}

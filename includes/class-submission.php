@@ -172,7 +172,7 @@ class Submission {
 
 		if ( $errors || $blank ) {
 			// A closed form is the first thing to say.
-			$closed = self::closed( $form_id, $doc, $local );
+			$closed = self::closed( $form_id, $doc, $local, $values, $post, $meta );
 			if ( $closed ) {
 				return $closed;
 			}
@@ -206,7 +206,7 @@ class Submission {
 		$read  = $found['token'];
 		$state = $found['state'];
 
-		$closed = self::closed( $form_id, $doc, $local );
+		$closed = self::closed( $form_id, $doc, $local, $values, $post, $meta );
 		if ( $closed ) {
 			return $closed;
 		}
@@ -272,7 +272,7 @@ class Submission {
 
 		// Drawings are opened only now, for a message that is going to be kept.
 		$taken = Signature_Image::store( $form_id, $local, $data, in_array( $state, array( 'ok', 'old', 'used' ), true ), $meta['trusted'] );
-		$taken = $taken ? $taken : Unique::errors( $form_id, $local, $data );
+		$taken = $taken ? $taken : Unique::errors( $form_id, $local, $data ) + Submission_Parts::errors( $form_id, $local, $data, $post, $meta );
 		if ( $taken ) {
 			return self::taken( $taken, $values, $secrets, $meta );
 		}
@@ -339,7 +339,7 @@ class Submission {
 		$unfiltered     = false;
 
 		$unique  = (bool) Unique::fields( $doc );
-		$limited = $unique || ! empty( $doc['settings']['limit']['entries'] );
+		$limited = $unique || ! empty( $doc['settings']['limit']['entries'] ) || Submission_Parts::one_by_one( $doc );
 		$lock    = 'limit' . $form_id;
 		if ( $limited && ! Counter::lock( $lock, 10 ) ) {
 			return self::not_saved();
@@ -355,12 +355,12 @@ class Submission {
 			}
 			if ( $limited ) {
 				// The place may have been taken while waiting for the lock.
-				$closed = self::closed( $form_id, $doc, $local );
+				$closed = self::closed( $form_id, $doc, $local, $values, $post, $meta );
 				if ( $closed ) {
 					return $closed;
 				}
 			}
-			$taken = $unique ? Unique::errors( $form_id, $local, $data ) : array();
+			$taken = $limited ? Unique::errors( $form_id, $local, $data ) + Submission_Parts::errors( $form_id, $local, $data, $post, $meta ) : array();
 			if ( $taken ) {
 				return self::taken( $taken, $values, $secrets, $meta );
 			}
@@ -373,6 +373,9 @@ class Submission {
 				$record     = $plain;
 				$id         = Submission_Record::create( $record );
 				$unfiltered = true;
+			}
+			if ( $id ) {
+				Submission_Parts::stored( array( 'id' => $id ) + $record, $doc, $post, $meta );
 			}
 		} finally {
 			if ( $limited ) {
@@ -428,6 +431,7 @@ class Submission {
 			self::deliver( $entry, $doc, false, $meta['ip'] );
 			After\Secrets::drop( $id );
 		}
+		Submission_Parts::finished( $entry, $doc, $post, $meta );
 		try {
 			Mail_Cron::catch_up();
 		} catch ( \Throwable $e ) {
@@ -443,6 +447,18 @@ class Submission {
 
 	/** Mail and hooks of an accepted entry, at once or when it leaves the quarantine. */
 	public static function deliver( array $entry, array $doc, $released = false, $ip = '' ) {
+		if ( Submission_Parts::waits( $entry, $doc ) ) {
+			try {
+				/**
+				 * An accepted entry waits for a place or a payment: "openforms_entry_created" follows
+				 * when that is there, or never. It may fire more than once for the same entry.
+				 */
+				do_action( 'openforms_entry_waits', Entries::shared( $entry ), $doc );
+			} catch ( \Throwable $e ) {
+				self::log( $e );
+			}
+			return;
+		}
 		try {
 			Notifications::send( $entry, $doc, $ip );
 		} catch ( \Throwable $e ) {
@@ -467,10 +483,11 @@ class Submission {
 		}
 	}
 
-	private static function closed( $form_id, array $doc, array $local ) {
+	private static function closed( $form_id, array $doc, array $local, array $values, array $post, array $meta ) {
 		$open = Forms::availability( $form_id, $doc );
 		if ( ! empty( $open['open'] ) ) {
-			return null;
+			$refusal = Submission_Parts::refusal( $form_id, $local, $values, $post, $meta );
+			return '' === $refusal ? null : self::error( $refusal, 403 );
 		}
 		$message = isset( $local['settings']['limit']['message'] ) ? (string) $local['settings']['limit']['message'] : '';
 		return self::error( '' !== $message ? Merge_Tags::plain( $message ) : __( 'This form is closed.', 'openforms' ), 403 );
@@ -489,7 +506,7 @@ class Submission {
 	/** The same answer for an accepted entry, a quarantined one and a repeated one. */
 	private static function answer( array $doc, array $entry ) {
 		self::$status = 200;
-		return Submission_Answer::accepted( $doc, $entry );
+		return Submission_Parts::answer( Submission_Answer::accepted( $doc, $entry ), $doc, $entry );
 	}
 
 	/** Note a failure in the debug log; visitors never see it. */

@@ -17,7 +17,13 @@ defined( 'ABSPATH' ) || exit;
 class Style_Parts {
 
 	/** All of them, in the order in which a page loads them: a later one may refine an earlier one. */
-	const ORDER = array( 'choices', 'combobox', 'calendar', 'boxes', 'phone', 'password', 'richtext', 'quantity', 'slider', 'rating', 'scale', 'switch', 'color', 'matrix', 'ranking', 'upload', 'signature', 'calc', 'display', 'after' );
+	const ORDER = array( 'choices', 'combobox', 'calendar', 'boxes', 'phone', 'password', 'richtext', 'quantity', 'slider', 'rating', 'scale', 'switch', 'color', 'matrix', 'ranking', 'upload', 'signature', 'calc', 'display', 'after', 'steps', 'one', 'layer', 'repeater', 'payment', 'limits', 'drafts' );
+
+	/** Of the form as a whole: no type of field asks for them. */
+	const WHOLE = array( 'after', 'steps', 'one', 'layer', 'limits', 'drafts' );
+
+	/** Those that draw no box of ours. */
+	const OWN_LOOK = array( 'choices', 'after', 'steps', 'one', 'layer', 'limits', 'drafts' );
 
 	/** Type of field => its file, when it has the same look whatever the owner chose. */
 	const TYPES = array(
@@ -44,6 +50,8 @@ class Style_Parts {
 		'divider'     => 'display',
 		'spacer'      => 'display',
 		'button'      => 'display',
+		'repeater'    => 'repeater',
+		'payment'     => 'payment',
 	);
 
 	/**
@@ -55,14 +63,22 @@ class Style_Parts {
 	 */
 	public static function of( array $doc, array $design = array() ): array {
 		$need = array();
-		foreach ( $doc['fields'] as $field ) {
+		foreach ( Repeater\Rows::flat( $doc['fields'] ) as $field ) {
 			$need += array_flip( self::of_field( $field, $design ) );
 		}
 		if ( self::has_after( $doc ) ) {
 			$need['after'] = true;
 		}
+		if ( class_exists( Display::class ) ) {
+			$need += array_flip( Display::styles( $doc ) );
+		}
+		foreach ( array( 'Restrictions', 'Drafts' ) as $module ) {
+			if ( class_exists( __NAMESPACE__ . '\\' . $module ) ) {
+				$need += array_flip( (array) call_user_func( array( __NAMESPACE__ . '\\' . $module, 'styles' ), $doc ) );
+			}
+		}
 		// Everything drawn by us stands in the same kind of box.
-		if ( array_diff_key( $need, array( 'choices' => 1, 'after' => 1 ) ) ) {
+		if ( array_diff_key( $need, array_flip( self::OWN_LOOK ) ) ) {
 			$need['boxes'] = true;
 		}
 		return array_values( array_intersect( self::ORDER, array_keys( $need ) ) );
@@ -76,7 +92,7 @@ class Style_Parts {
 		}
 		// A type of another plugin may be made from any of ours.
 		if ( 0 !== strpos( get_class( $type ), __NAMESPACE__ . '\\Fields\\' ) ) {
-			return array_diff( self::ORDER, array( 'after' ) );
+			return array_diff( self::ORDER, self::WHOLE );
 		}
 		$need = array_intersect( self::ORDER, $type->scripts( $field ) );
 		if ( isset( self::TYPES[ $field['type'] ] ) ) {

@@ -145,16 +145,30 @@ function Files( { item, update } ) {
 	);
 }
 
+// Moments of a payment: only in a form that takes one, or where an e-mail already waits for it.
+const PAID = [ 'unpaid', 'paid', 'failed', 'refunded' ];
+
 export function WhenItLeaves( { item, doc, update, openOptin } ) {
 	const fields = doc.fields;
 	const optin = ( doc.settings.optin || {} ).enabled;
 	return (
 		<div className="of-stack">
-			<When value={ item.when } fields={ fields } label={ __( 'Send this e-mail only when', 'openforms' ) } always={ item.event === 'sent' ? ( item.confirmed && optin ? __( 'Sent for every entry, once the address is confirmed.', 'openforms' ) : __( 'Sent for every entry.', 'openforms' ) ) : __( 'Sent for every entry that gets this answer.', 'openforms' ) } onChange={ ( when ) => update( { when } ) } />
-			<Choice label={ __( 'What makes it leave', 'openforms' ) } value={ item.event } onChange={ ( event ) => update( { event } ) } help={ item.event === 'sent' ? '' : __( 'The entries of this form then wait for your answer: accept or refuse each one on its own page.', 'openforms' ) } options={ [
+			<When value={ item.when } fields={ fields } label={ __( 'Send this e-mail only when', 'openforms' ) } always={ PAID.includes( item.event ) ? __( 'Sent for every payment that gets there.', 'openforms' ) : item.event === 'sent' ? ( item.confirmed && optin ? __( 'Sent for every entry, once the address is confirmed.', 'openforms' ) : __( 'Sent for every entry.', 'openforms' ) ) : [ 'waiting', 'placed' ].includes( item.event ) ? __( 'Sent to everybody on the waiting list.', 'openforms' ) : __( 'Sent for every entry that gets this answer.', 'openforms' ) } onChange={ ( when ) => update( { when } ) } />
+			<Choice label={ __( 'What makes it leave', 'openforms' ) } value={ item.event } onChange={ ( event ) => update( { event } ) } help={ item.event === 'sent' ? '' : PAID.includes( item.event ) ? __( 'What is paid, and how, is under Payments. In the text you can use the amount and the link to pay.', 'openforms' ) : [ 'waiting', 'placed' ].includes( item.event ) ? __( 'The waiting list is under Settings, More limits, Places.', 'openforms' ) : __( 'The entries of this form then wait for your answer: accept or refuse each one on its own page.', 'openforms' ) } options={ [
 				{ value: 'sent', label: __( 'The form is sent', 'openforms' ) },
 				{ value: 'approved', label: __( 'You accept the entry', 'openforms' ) },
 				{ value: 'rejected', label: __( 'You refuse the entry', 'openforms' ) },
+				// Only where there is a list, or an e-mail already waits for one.
+				...( ( ( doc.settings.limits || {} ).places || [] ).some( ( p ) => p.waiting !== 'off' ) || [ 'waiting', 'placed' ].includes( item.event ) ? [
+					{ value: 'waiting', label: __( 'The person goes on the waiting list', 'openforms' ) },
+					{ value: 'placed', label: __( 'The person gets a place from the list', 'openforms' ) },
+				] : [] ),
+				...( ( doc.settings.payment || {} ).enabled || PAID.includes( item.event ) ? [
+					{ value: 'unpaid', label: __( 'A payment is awaited', 'openforms' ) },
+					{ value: 'paid', label: __( 'The money arrives', 'openforms' ) },
+					{ value: 'failed', label: __( 'A payment does not succeed', 'openforms' ) },
+					{ value: 'refunded', label: __( 'Money is given back', 'openforms' ) },
+				] : [] ),
 			] } />
 			<Delay item={ item } fields={ fields } update={ update } />
 			<div>

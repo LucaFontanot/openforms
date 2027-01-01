@@ -34,17 +34,23 @@ class Calculations {
 		if ( ! $order ) {
 			return array( $values, $states );
 		}
-		$fields = array_column( $doc['fields'], null, 'key' );
+		$fields = array_column( Repeater\Rows::flat( $doc['fields'] ), null, 'key' );
+		$owners = Repeater\Rows::owners( $doc['fields'] );
 		$shapes = array_map( array( self::class, 'shape' ), $fields );
 		$today  = self::today();
 		for ( $round = 0; $round < self::ROUNDS; $round++ ) {
 			$seen = array();
 			foreach ( $states as $key => $state ) {
 				$seen[ $key ] = $state['visible'] && ! $state['disabled'] ? $state['value'] : '';
+				// Of a row only what shows counts, and a row nobody filled in counts nothing.
+				foreach ( is_array( $seen[ $key ] ) && isset( $state['rows'] ) ? $state['rows'] : array() as $n => $row ) {
+					foreach ( $row as $name => $one ) {
+						$seen[ $key ][ $n ][ $name ] = $one['visible'] && ! $one['disabled'] ? $one['value'] : '';
+					}
+				}
 			}
-			$found = self::work_out( $order, $fields, $shapes, $seen, $today );
 			$before = $values;
-			$values = array_merge( $values, $found );
+			$values = self::work_out( $order, $fields, $owners, $shapes, $seen, $values, $today );
 			if ( $before === $values ) {
 				break;
 			}
@@ -53,26 +59,37 @@ class Calculations {
 		return array( $values, $states );
 	}
 
-	/** Every calculation once, each seeing those before it. */
-	private static function work_out( array $order, array $fields, array $shapes, array $seen, $today ) {
-		$out = array();
+	/** Every calculation once, each seeing those before it. Gives the answers back with the results in them. */
+	private static function work_out( array $order, array $fields, array $owners, array $shapes, array $seen, array $values, $today ) {
 		foreach ( $order as $key ) {
-			$read = Formula_Parser::read( $fields[ $key ]['formula'] );
-			$text = '';
-			if ( $read['tree'] ) {
-				$text = Formula::result(
-					$read['tree'],
-					static function ( $name, $part ) use ( $shapes, &$seen ) {
-						return isset( $shapes[ $name ] ) ? self::operand( $shapes[ $name ], isset( $seen[ $name ] ) ? $seen[ $name ] : '', $part ) : Formula::NOTHING;
+			$tree = Formula_Parser::read( $fields[ $key ]['formula'] )['tree'];
+			$work = static function ( array $row ) use ( $tree, $shapes, &$seen, $today, $fields, $key ) {
+				return ! $tree ? '' : Formula::result(
+					$tree,
+					static function ( $name, $part ) use ( $shapes, &$seen, $row ) {
+						$value = isset( $row[ $name ] ) ? $row[ $name ] : ( isset( $seen[ $name ] ) ? $seen[ $name ] : '' );
+						return isset( $shapes[ $name ] ) ? self::operand( $shapes[ $name ], $value, $part ) : Formula::NOTHING;
 					},
 					$today,
 					self::decimals( $fields[ $key ] )
 				);
+			};
+			if ( ! isset( $owners[ $key ] ) ) {
+				$seen[ $key ]   = $work( array() );
+				$values[ $key ] = $seen[ $key ];
+				continue;
 			}
-			$out[ $key ]  = $text;
-			$seen[ $key ] = $text;
+			$group = $owners[ $key ];
+			foreach ( isset( $values[ $group ] ) && is_array( $values[ $group ] ) ? array_keys( $values[ $group ] ) : array() as $n ) {
+				$text = $work( isset( $seen[ $group ][ $n ] ) && is_array( $seen[ $group ] ) ? $seen[ $group ][ $n ] : array() );
+
+				$values[ $group ][ $n ][ $key ] = $text;
+				if ( is_array( $seen[ $group ] ) ) {
+					$seen[ $group ][ $n ][ $key ] = $text;
+				}
+			}
 		}
-		return $out;
+		return $values;
 	}
 
 	/** The day of the site, which decides what "today" is. */
@@ -87,16 +104,19 @@ class Calculations {
 	}
 
 	/**
-	 * The calculation fields so that each comes after those it uses.
+	 * The calculation fields so that each comes after those it uses, those in the rows of a group
+	 * included.
 	 *
 	 * @param array $doc Document.
 	 * @return array { order: keys, circular: keys that use each other }.
 	 */
 	public static function order( array $doc ) {
-		$uses = array();
-		foreach ( isset( $doc['fields'] ) ? $doc['fields'] : array() as $field ) {
+		$uses   = array();
+		$fields = isset( $doc['fields'] ) ? $doc['fields'] : array();
+		$owners = Repeater\Rows::owners( $fields );
+		foreach ( Repeater\Rows::flat( $fields ) as $field ) {
 			if ( 'calculation' === $field['type'] ) {
-				$uses[ $field['key'] ] = self::reads( $field );
+				$uses[ $field['key'] ] = self::uses( $field, $owners );
 			}
 		}
 		$order = array();
@@ -131,13 +151,36 @@ class Calculations {
 	}
 
 	/**
-	 * What a field brings into a formula: { type, amounts: answer => number, price }.
+	 * What a calculation has to wait for: the fields it reads, and those it reads in the rows of a group.
+	 *
+	 * @internal
+	 */
+	public static function uses( array $field, array $owners ) {
+		$names = self::reads( $field );
+		foreach ( $names ? Formula_Parser::read( $field['formula'] )['refs'] : array() as $ref ) {
+			$parts = explode( '.', $ref, 2 );
+			if ( isset( $parts[1], $owners[ $parts[1] ] ) && $owners[ $parts[1] ] === $parts[0] ) {
+				$names[] = $parts[1];
+			}
+		}
+		return $names;
+	}
+
+	/**
+	 * What a field brings into a formula: { type, amounts: answer => number, price, fields: key => shape of a group }.
 	 *
 	 * @param array $field Field.
 	 * @return array
 	 */
 	public static function shape( array $field ) {
-		$shape   = array( 'type' => $field['type'] );
+		$shape = array( 'type' => $field['type'] );
+		if ( 'repeater' === $field['type'] ) {
+			$shape['fields'] = array();
+			foreach ( Repeater\Rows::fields( $field ) as $inner ) {
+				$shape['fields'][ $inner['key'] ] = self::shape( $inner );
+			}
+			return $shape;
+		}
 		$options = isset( $field['options'] ) ? $field['options'] : array();
 		if ( 'product' === $field['type'] ) {
 			$shape['price'] = isset( $field['price'] ) && preg_match( Logic::DECIMAL, (string) $field['price'] ) ? (string) $field['price'] : '0';
@@ -159,10 +202,26 @@ class Calculations {
 	 *
 	 * @param array  $shape See shape().
 	 * @param mixed  $value Canonical value.
-	 * @param string $part  Part of a composed value, "quantity" or "price" of a product.
+	 * @param string $part  Part of a composed value, "quantity" or "price" of a product, a field of a group.
 	 * @return array
 	 */
 	public static function operand( array $shape, $value, $part ) {
+		if ( 'repeater' === $shape['type'] ) {
+			$rows = Repeater\Rows::filled( $value );
+			if ( '' === $part ) {
+				$count = count( $rows );
+				// As a number it is how many rows there are; count() says the same.
+				return ( $count ? Formula::answer( array( (string) $count ), array( (float) $count ) ) : Formula::NOTHING ) + array( 'c' => $count );
+			}
+			$texts   = array();
+			$numbers = array();
+			foreach ( isset( $shape['fields'][ $part ] ) ? $rows : array() as $row ) {
+				$one     = self::operand( (array) $shape['fields'][ $part ], isset( $row[ $part ] ) ? $row[ $part ] : '', '' );
+				$texts   = array_merge( $texts, $one['s'] );
+				$numbers = array_merge( $numbers, $one['v'] );
+			}
+			return Formula::answer( $texts, $numbers );
+		}
 		if ( 'product' === $shape['type'] ) {
 			$count = is_scalar( $value ) && preg_match( Logic::DECIMAL, (string) $value ) ? (float) $value : 0.0;
 			$price = (float) $shape['price'];
@@ -202,7 +261,8 @@ class Calculations {
 		if ( ! $keys ) {
 			return null;
 		}
-		$fields = array_column( $doc['fields'], null, 'key' );
+		$fields = array_column( Repeater\Rows::flat( $doc['fields'] ), null, 'key' );
+		$owners = Repeater\Rows::owners( $doc['fields'] );
 		$list   = array();
 		$used   = array();
 		foreach ( $keys as $key ) {
@@ -213,18 +273,26 @@ class Calculations {
 				'decimals' => self::decimals( $field ),
 				'pattern'  => Fields\Calculation::pattern( $field, $lang ),
 				'silent'   => ! empty( $field['hide'] ),
-			);
+			) + ( isset( $owners[ $key ] ) ? array( 'row' => $owners[ $key ] ) : array() );
 			foreach ( array_intersect( self::reads( $field ), array_keys( $fields ) ) as $name ) {
-				$used[ $name ] = self::shape( $fields[ $name ] );
-				if ( isset( $used[ $name ]['amounts'] ) ) {
-					$used[ $name ]['amounts'] = (object) $used[ $name ]['amounts'];
-				}
+				$used[ $name ] = self::as_maps( self::shape( $fields[ $name ] ) );
 			}
 		}
 		return array(
 			'list'   => $list,
 			'fields' => (object) $used,
 		);
+	}
+
+	/** A shape whose lists by key stay so in JSON, also when they are empty or the keys are numbers. */
+	private static function as_maps( array $shape ) {
+		if ( isset( $shape['amounts'] ) ) {
+			$shape['amounts'] = (object) $shape['amounts'];
+		}
+		if ( isset( $shape['fields'] ) ) {
+			$shape['fields'] = (object) array_map( array( self::class, 'as_maps' ), $shape['fields'] );
+		}
+		return $shape;
 	}
 
 	/**
@@ -248,15 +316,63 @@ class Calculations {
 		if ( ! $moved ) {
 			return $out;
 		}
-		$fields = array_column( $doc['fields'], null, 'key' );
-		$found  = self::resolve( $doc, Entries::values( $doc, array_merge( $data, $changed ) ) )[0];
+		$fields = array_column( Repeater\Rows::flat( $doc['fields'] ), null, 'key' );
+		$owners = Repeater\Rows::owners( $doc['fields'] );
+		$now    = array_merge( $data, $changed );
+
+		list( $found, $states ) = self::resolve( $doc, Entries::values( $doc, $now ) );
 		foreach ( self::order( $doc )['order'] as $key ) {
-			if ( isset( $data[ $key ], $found[ $key ] ) && array_intersect( self::reads( $fields[ $key ] ), array_keys( $moved ) ) && $found[ $key ] !== $data[ $key ] ) {
+			if ( isset( $owners[ $key ] ) ) {
+				$group = $owners[ $key ];
+				if ( isset( $now[ $group ], $found[ $group ] ) && is_array( $now[ $group ] ) && is_array( $found[ $group ] ) ) {
+					$moving = (bool) array_intersect( array_diff( self::uses( $fields[ $key ], $owners ), array_keys( $owners, $group, true ) ), array_keys( $moved ) );
+					$old    = isset( $data[ $group ] ) && is_array( $data[ $group ] ) ? $data[ $group ] : array();
+					$rows   = self::row_results( $key, $now[ $group ], $old, $found[ $group ], $states[ $group ]['rows'], $fields, $moving );
+					if ( $rows !== $now[ $group ] ) {
+						$now[ $group ] = $rows;
+						$out[ $group ] = $rows;
+						$moved[ $key ] = true;
+					}
+					if ( $rows !== $old ) {
+						$moved[ $group ] = $rows;
+					}
+				}
+				continue;
+			}
+			if ( isset( $data[ $key ], $found[ $key ] ) && array_intersect( self::uses( $fields[ $key ], $owners ), array_keys( $moved ) ) && $found[ $key ] !== $data[ $key ] ) {
 				$out[ $key ]   = $found[ $key ];
 				$moved[ $key ] = $found[ $key ];
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * One calculation in the rows of a changed entry. In a row whose answers stayed the same the
+	 * result stays too, unless something else it reads has changed.
+	 */
+	private static function row_results( $key, array $rows, array $old, array $found, array $states, array $fields, $moving ) {
+		$answers = static function ( array $row ) use ( $fields ) {
+			return array_filter(
+				$row,
+				static function ( $name ) use ( $fields ) {
+					return ! isset( $fields[ $name ] ) || 'calculation' !== $fields[ $name ]['type'];
+				},
+				ARRAY_FILTER_USE_KEY
+			);
+		};
+		foreach ( $rows as $n => $row ) {
+			$had  = isset( $old[ $n ] ) && is_array( $old[ $n ] ) ? $old[ $n ] : array();
+			$same = ! $moving && $had && array_key_exists( $key, $had ) && $answers( $had ) === $answers( $row );
+			if ( $same ) {
+				$rows[ $n ][ $key ] = $had[ $key ];
+			} elseif ( isset( $states[ $n ][ $key ], $found[ $n ][ $key ] ) && $states[ $n ][ $key ]['visible'] ) {
+				$rows[ $n ][ $key ] = $found[ $n ][ $key ];
+			} else {
+				unset( $rows[ $n ][ $key ] );
+			}
+		}
+		return $rows;
 	}
 
 	/**
@@ -270,11 +386,12 @@ class Calculations {
 	 */
 	public static function kept( array $doc, array $data, array $values ): array {
 		foreach ( $doc['fields'] as $field ) {
-			if ( 'serial' === $field['type'] || 'calculation' === $field['type'] ) {
+			if ( in_array( $field['type'], array( 'serial', 'calculation', 'payment' ), true ) ) {
 				unset( $values[ $field['key'] ] );
 			}
 		}
-		return $values + self::again( $doc, $data, $values );
+		// The rows of a group come back with their results.
+		return self::again( $doc, $data, $values ) + $values;
 	}
 
 	/** Add hooks. */
@@ -322,14 +439,7 @@ class Calculations {
 	 */
 	public static function totals( array $doc, array $values ) {
 		$items    = array();
-		$currency = '';
 		$total    = null;
-		$times    = array();
-		foreach ( $doc['fields'] as $field ) {
-			if ( 'quantity' === $field['type'] && ! empty( $field['product_field'] ) && isset( $values[ $field['key'] ] ) ) {
-				$times[ $field['product_field'] ] = (float) $values[ $field['key'] ];
-			}
-		}
 		$currency = self::currency( $doc );
 		$places   = Money::decimals( $currency );
 		$add      = static function ( $key, $label, $quantity, $price ) use ( &$items, $places ) {
@@ -344,28 +454,11 @@ class Calculations {
 			}
 		};
 		foreach ( $doc['fields'] as $field ) {
-			$key   = $field['key'];
-			$value = isset( $values[ $key ] ) ? $values[ $key ] : '';
-			if ( '' === $value || array() === $value ) {
-				continue;
-			}
-			$label = Merge_Tags::label( '' !== $field['label'] ? $field['label'] : $key );
-			$shape = self::shape( $field );
-			if ( 'product' === $field['type'] ) {
-				$add( $key, $label, (float) $value, (float) $shape['price'] );
-			} elseif ( 'calculation' === $field['type'] ) {
-				if ( ! empty( $field['total'] ) && preg_match( Logic::DECIMAL, (string) $value ) ) {
-					$total = (float) $value;
-				}
-			} elseif ( isset( $shape['amounts'] ) && 'matrix' !== $field['type'] && 'ranking' !== $field['type'] ) {
-				$names = array_column( $field['options'], 'label', 'value' );
-				foreach ( (array) $value as $item ) {
-					if ( is_scalar( $item ) && isset( $shape['amounts'][ (string) $item ] ) ) {
-						$add( $key, isset( $names[ $item ] ) ? $label . ': ' . $names[ $item ] : $label, isset( $times[ $key ] ) ? $times[ $key ] : 1.0, $shape['amounts'][ (string) $item ] );
-					}
-				}
+			if ( 'calculation' === $field['type'] && ! empty( $field['total'] ) && isset( $values[ $field['key'] ] ) && is_scalar( $values[ $field['key'] ] ) && preg_match( Logic::DECIMAL, (string) $values[ $field['key'] ] ) ) {
+				$total = (float) $values[ $field['key'] ];
 			}
 		}
+		self::price( $doc['fields'], $values, $add );
 		if ( null === $total ) {
 			$total = array_sum( array_map( 'floatval', array_column( $items, 'amount' ) ) );
 		}
@@ -376,10 +469,45 @@ class Calculations {
 		);
 	}
 
+	/** Names every priced answer, in the rows of a group too: "people.2.menu" is that of the second row. */
+	private static function price( array $fields, array $values, callable $add, $start = '', $before = '' ) {
+		$times = array();
+		foreach ( $fields as $field ) {
+			if ( 'quantity' === $field['type'] && ! empty( $field['product_field'] ) && isset( $values[ $field['key'] ] ) ) {
+				$times[ $field['product_field'] ] = (float) $values[ $field['key'] ];
+			}
+		}
+		foreach ( $fields as $field ) {
+			$key   = $field['key'];
+			$value = isset( $values[ $key ] ) ? $values[ $key ] : '';
+			if ( '' === $value || array() === $value ) {
+				continue;
+			}
+			if ( 'repeater' === $field['type'] ) {
+				foreach ( Repeater\Rows::filled( $value ) as $n => $row ) {
+					self::price( Repeater\Rows::fields( $field ), $row, $add, $key . '.' . ( $n + 1 ) . '.', Repeater\View::title( $field, $n + 1 ) . ', ' );
+				}
+				continue;
+			}
+			$label = $before . Merge_Tags::label( '' !== $field['label'] ? $field['label'] : $key );
+			$shape = self::shape( $field );
+			if ( 'product' === $field['type'] ) {
+				$add( $start . $key, $label, (float) $value, (float) $shape['price'] );
+			} elseif ( isset( $shape['amounts'] ) && 'matrix' !== $field['type'] && 'ranking' !== $field['type'] ) {
+				$names = array_column( $field['options'], 'label', 'value' );
+				foreach ( (array) $value as $item ) {
+					if ( is_scalar( $item ) && isset( $shape['amounts'][ (string) $item ] ) ) {
+						$add( $start . $key, isset( $names[ $item ] ) ? $label . ': ' . $names[ $item ] : $label, isset( $times[ $key ] ) ? $times[ $key ] : 1.0, $shape['amounts'][ (string) $item ] );
+					}
+				}
+			}
+		}
+	}
+
 	/** The one currency of a form: that of the total, of its first product, or of its first amount. */
 	public static function currency( array $doc ) {
 		$found = array();
-		foreach ( $doc['fields'] as $field ) {
+		foreach ( Repeater\Rows::flat( $doc['fields'] ) as $field ) {
 			if ( empty( $field['currency'] ) ) {
 				continue;
 			}
@@ -402,73 +530,6 @@ class Calculations {
 	 * @return array[] As Form_Check::issues().
 	 */
 	public static function issues( array $doc ) {
-		$fields = array_column( $doc['fields'], null, 'key' );
-		$named  = array_map( array( Fields::class, 'called' ), $fields );
-		$out    = array();
-		$add    = static function ( $level, $code, $message, $key ) use ( &$out ) {
-			$out[] = array(
-				'level'   => $level,
-				'code'    => $code,
-				'message' => $message,
-				'field'   => $key,
-				'setting' => 'formula',
-			);
-		};
-		foreach ( $fields as $key => $field ) {
-			if ( 'calculation' !== $field['type'] ) {
-				continue;
-			}
-			$read = Formula_Parser::read( $field['formula'] );
-			if ( $read['error'] ) {
-				/* translators: 1: field label, 2: what is wrong. */
-				$add( 'error', 'bad_formula', sprintf( __( 'The calculation "%1$s": %2$s', 'openforms' ), $named[ $key ], Formula_Parser::message( $read['error'] ) ), $key );
-			}
-			foreach ( self::reads( $field ) as $name ) {
-				$type = isset( $fields[ $name ] ) ? Fields::get( $fields[ $name ]['type'] ) : null;
-				if ( ! isset( $fields[ $name ] ) ) {
-					/* translators: 1: field label, 2: field label. */
-					$add( 'error', 'missing_field', sprintf( __( 'The calculation "%1$s" uses the field "%2$s", which does not exist.', 'openforms' ), $named[ $key ], isset( $named[ $name ] ) ? $named[ $name ] : $name ), $key );
-				} elseif ( $type && ( ! $type->is_input() || 'password' === $type->type() ) ) {
-					/* translators: 1: field label, 2: field label. */
-					$add( 'error', 'bad_formula', sprintf( __( 'The calculation "%1$s" uses "%2$s", which has no answer to calculate with.', 'openforms' ), $named[ $key ], isset( $named[ $name ] ) ? $named[ $name ] : $name ), $key );
-				}
-				if ( isset( $fields[ $name ] ) && ! empty( $fields[ $name ]['sensitive'] ) && empty( $field['sensitive'] ) ) {
-					/* translators: 1: field label, 2: field label. */
-					$add( 'warning', 'reads_sensitive', sprintf( __( 'The calculation "%1$s" uses "%2$s", which is sensitive: its result tells something about the answer. Mark it as sensitive too.', 'openforms' ), $named[ $key ], isset( $named[ $name ] ) ? $named[ $name ] : $name ), $key );
-				}
-			}
-		}
-		foreach ( self::order( $doc )['circular'] as $key ) {
-			// Others only wait for one that goes round in circles.
-			$reached = array();
-			$next    = self::reads( $fields[ $key ] );
-			while ( $next ) {
-				$reached = array_merge( $reached, $next );
-				$next    = array_diff( array_merge( array(), ...array_map( static function ( $name ) use ( $fields ) {
-					return isset( $fields[ $name ] ) ? self::reads( $fields[ $name ] ) : array();
-				}, array_values( $next ) ) ), $reached );
-			}
-			if ( ! in_array( (string) $key, $reached, true ) ) {
-				continue;
-			}
-			/* translators: %s: field label. */
-			$add( 'error', 'circular_formula', sprintf( __( 'The calculation "%s" depends on its own result.', 'openforms' ), $named[ $key ] ), $key );
-		}
-		foreach ( $fields as $key => $field ) {
-			if ( 'product' === $field['type'] && $field['currency'] !== self::currency( $doc ) ) {
-				/* translators: 1: field label, 2: currency code, 3: currency code. */
-				$add( 'error', 'mixed_currencies', sprintf( __( 'The product "%1$s" is in %2$s, but the form counts in %3$s. Use one currency.', 'openforms' ), $named[ $key ], $field['currency'], self::currency( $doc ) ), $key );
-			}
-		}
-		$marked = array_filter(
-			$fields,
-			static function ( $field ) {
-				return 'calculation' === $field['type'] && ! empty( $field['total'] );
-			}
-		);
-		if ( count( $marked ) > 1 ) {
-			$add( 'error', 'two_totals', __( 'Only one calculation can be the total to pay.', 'openforms' ), (string) array_keys( $marked )[1] );
-		}
-		return $out;
+		return Calculation_Check::issues( $doc );
 	}
 }

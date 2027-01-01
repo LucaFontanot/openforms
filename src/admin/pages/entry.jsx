@@ -10,6 +10,8 @@ import { EditAnswers } from './entry-edit';
 import { Answers } from './entry-answers';
 import { MailView } from './mail-view';
 import { EntryAfter } from './entry-after';
+import { EntryPlace } from './entry-place';
+import { EntryPayment } from './entry-payment';
 
 // What the plugin itself writes in the history, in words.
 const eventText = ( note ) => ( note.kind === 'event' && { quarantined: __( 'Put in quarantine', 'openforms' ), released: __( 'Marked as not spam', 'openforms' ), edited: __( 'Answers changed', 'openforms' ), learned: __( 'The spam filter learned from this entry', 'openforms' ), approved: __( 'Approved', 'openforms' ), rejected: __( 'Refused', 'openforms' ) }[ note.text ] ) || note.text;
@@ -205,6 +207,8 @@ export function Entry( { id } ) {
 								</Section>
 							</div>
 							<div>
+								<EntryPayment entry={ entry } reload={ state.reload } />
+								<EntryPlace entry={ entry } reload={ state.reload } />
 								<EntryAfter entry={ entry } reload={ state.reload } />
 								<Section title={ __( 'Notes and history', 'openforms' ) }>
 									<form onSubmit={ addNote } className="of-stack">

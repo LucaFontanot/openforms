@@ -98,8 +98,9 @@ class Mail_Design {
 			'from_email' => is_email( $from ) ? $from : '',
 			'priority'   => Cleaner::choice( Cleaner::at( $item, 'priority' ), array( 'normal', 'high', 'low' ) ),
 			'language'   => Cleaner::choice( Cleaner::at( $item, 'language' ), array( 'form', 'visitor' ) ),
-			// The moment it belongs to: the message arrived, or somebody accepted or refused it.
-			'event'      => Cleaner::choice( Cleaner::at( $item, 'event' ), array( 'sent', 'approved', 'rejected' ) ),
+			// The moment it belongs to: the message arrived, or somebody accepted or refused it, or it
+			// waits for a place or got one, or its payment is awaited, arrived, failed or went back.
+			'event'      => Cleaner::choice( Cleaner::at( $item, 'event' ), array( 'sent', 'approved', 'rejected', 'waiting', 'placed', 'unpaid', 'paid', 'failed', 'refunded' ) ),
 			// Whether it waits until the person has confirmed the address.
 			'confirmed'  => rest_sanitize_boolean( Cleaner::at( $item, 'confirmed', false ) ),
 			'attach'     => array(

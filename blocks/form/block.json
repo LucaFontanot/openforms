@@ -19,6 +19,14 @@
 		"design": {
 			"type": "object",
 			"default": {}
+		},
+		"display": {
+			"type": "string",
+			"default": ""
+		},
+		"button": {
+			"type": "string",
+			"default": ""
 		}
 	},
 	"supports": {

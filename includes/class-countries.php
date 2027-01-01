@@ -260,28 +260,38 @@ class Countries {
 		$doc = Forms::published( (int) $record['form_id'] );
 		foreach ( $doc ? $doc['fields'] : array() as $field ) {
 			$key = $field['key'];
-			if ( empty( $field['country_field'] ) || ! in_array( $field['type'], array( 'state', 'postcode' ), true )
-				|| empty( $record['data'][ $key ] ) || ! is_string( $record['data'][ $key ] ) ) {
+			if ( 'repeater' !== $field['type'] ) {
+				if ( isset( $record['data'][ $key ] ) ) {
+					$record['data'][ $key ] = self::usual( $field, $record['data'][ $key ], (array) $record['data'] );
+				}
 				continue;
 			}
-
-			$country = isset( $record['data'][ $field['country_field'] ] ) ? $record['data'][ $field['country_field'] ] : '';
-			if ( is_array( $country ) ) {
-				$country = isset( $country['country'] ) ? $country['country'] : '';
-			}
-			if ( ! self::exists( $country ) ) {
-				continue;
-			}
-
-			$better = 'state' === $field['type']
-				? self::find_state( $country, $record['data'][ $key ] )
-				: self::postcode( $country, $record['data'][ $key ] );
-			if ( '' !== $better ) {
-				$record['data'][ $key ] = $better;
+			foreach ( isset( $record['data'][ $key ] ) && is_array( $record['data'][ $key ] ) ? $record['data'][ $key ] : array() as $n => $row ) {
+				foreach ( Repeater\Rows::fields( $field ) as $inner ) {
+					if ( is_array( $row ) && isset( $row[ $inner['key'] ] ) ) {
+						$record['data'][ $key ][ $n ][ $inner['key'] ] = self::usual( $inner, $row[ $inner['key'] ], $row + (array) $record['data'] );
+					}
+				}
 			}
 		}
 
 		return $record;
+	}
+
+	/** The state or postcode of a country in its usual form; any other value as it is. */
+	private static function usual( array $field, $value, array $data ) {
+		if ( empty( $field['country_field'] ) || ! in_array( $field['type'], array( 'state', 'postcode' ), true ) || ! is_string( $value ) || '' === $value ) {
+			return $value;
+		}
+		$country = isset( $data[ $field['country_field'] ] ) ? $data[ $field['country_field'] ] : '';
+		if ( is_array( $country ) ) {
+			$country = isset( $country['country'] ) ? $country['country'] : '';
+		}
+		if ( ! self::exists( $country ) ) {
+			return $value;
+		}
+		$better = 'state' === $field['type'] ? self::find_state( $country, $value ) : self::postcode( $country, $value );
+		return '' !== $better ? $better : $value;
 	}
 
 	/**

@@ -82,6 +82,11 @@ class Ready_Parts {
 		return self::field( $key, 'textarea', $label, $more + array( 'rows' => 4 ) );
 	}
 
+	/** Fields that are filled in as often as needed. */
+	public static function group( $key, $label, array $fields, array $more = array() ) {
+		return self::field( $key, 'repeater', $label, array( 'fields' => $fields ) + $more );
+	}
+
 	/** A title inside the form. */
 	public static function title( $key, $label ) {
 		return self::field( $key, 'heading', $label );

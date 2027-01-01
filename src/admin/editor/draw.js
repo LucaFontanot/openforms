@@ -1,10 +1,11 @@
 // Asking the server for the drawing of a form that is not saved yet.
 import { useState, useEffect, useRef } from '../wp';
 import { post } from '../api';
+import { flat } from './inside';
 
-const SHAPE = [ 'id', 'key', 'type', 'width', 'required', 'label_position', 'help_position', 'icon', 'icon_position' ];
+const SHAPE = [ 'id', 'key', 'type', 'width', 'required', 'label_position', 'help_position', 'icon', 'icon_position', 'layout', 'start_rows', 'rows_from' ];
 // What moves things about is drawn at once; words are already on the screen and can wait for a pause.
-const shapeOf = ( doc ) => JSON.stringify( [ doc.fields.map( ( f ) => [ ...SHAPE.map( ( k ) => f[ k ] ), ( f.options || [] ).length ] ), doc.settings.label_position, doc.settings.progress, doc.settings.required_mark ] );
+const shapeOf = ( doc ) => JSON.stringify( [ flat( doc.fields ).map( ( f ) => [ ...SHAPE.map( ( k ) => f[ k ] ), ( f.options || [] ).length ] ), doc.settings.label_position, doc.settings.progress, doc.settings.required_mark ] );
 // E-mails, rules of delivery and translations have no part in the drawing.
 const visible = ( doc ) => ( { schema: doc.schema, title: doc.title, language: doc.language, fields: doc.fields, settings: doc.settings, design: doc.design } );
 

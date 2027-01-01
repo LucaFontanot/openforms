@@ -4,11 +4,12 @@ import { h, useState, useRef, useEffect, useCallback, __, sprintf } from '../wp'
 import { Button, Icon, Notice, cx } from '../ui';
 import { Stage } from './stage';
 import { useDrawn } from './draw';
-import { findMarks, freshen, addStubs, measure, markAt, markRect } from './marks';
+import { elementOf, findMarks, freshen, addStubs, measure, markAt, markRect } from './marks';
 import { Card } from './card';
 import { Inline } from './inline';
 import { QuickAdd } from './quick-add';
 import { fieldLabel, fieldType } from './model';
+import { flat, inside, scope } from './inside';
 
 export const DEVICES = () => [
 	{ value: 'desktop', title: __( 'Computer', 'openforms' ), icon: 'desktop-size' },
@@ -23,6 +24,7 @@ const DRAWN = { desktop: 700, tablet: 600, phone: 0 };
 
 export function Canvas( { innerRef, doc, formId, device = 'desktop', selected, group = [], actions, drag, onAdd, onOpen } ) {
 	const fields = doc.fields;
+	const all = flat( fields );
 	const { drawn, failed, retry } = useDrawn( doc, formId );
 	const sheet = useRef();
 	const stage = useRef();
@@ -144,14 +146,15 @@ export function Canvas( { innerRef, doc, formId, device = 'desktop', selected, g
 		}
 	};
 	const columns = ( id ) => {
-		const el = stage.current.querySelector( `[data-opf-field="${ window.CSS.escape( ( fields.find( ( f ) => f.id === id ) || {} ).key || '' ) }"]` );
+		const field = all.find( ( f ) => f.id === id );
+		const el = field && elementOf( stage.current, field );
 		return el ? el.parentElement.getBoundingClientRect() : null;
 	};
 	const bottom = Object.values( boxes ).reduce( ( y, b ) => Math.max( y, b.y + b.h ), 40 );
 	let word = null;
 	if ( editing ) {
 		const [ owner ] = editing.split( '|' );
-		if ( owner === 'form' || fields.some( ( f ) => f.id === owner ) ) {
+		if ( owner === 'form' || all.some( ( f ) => f.id === owner ) ) {
 			word = marks.current.get( editing ) || ( kept.current.id === editing && kept.current.word ) || { card: owner };
 		}
 		kept.current = { id: editing, word };
@@ -170,12 +173,14 @@ export function Canvas( { innerRef, doc, formId, device = 'desktop', selected, g
 					</div>
 				) }
 				<ul className="of-canvas__grid" aria-label={ __( 'Fields in order', 'openforms' ) }>
-					{ fields.map( ( f, i ) => (
+					{ fields.flatMap( ( x, n ) => [ { f: x, i: n, list: fields }, ...inside( x ).map( ( y, m ) => ( { f: y, i: m, list: x.fields, owner: x } ) ) ] ).map( ( { f, i, list, owner } ) => (
 						<Card
 							key={ f.id }
 							field={ f }
 							index={ i }
-							fields={ fields }
+							fields={ list }
+							known={ scope( fields, f ) }
+							owner={ owner }
 							box={ boxes[ f.id ] || { x: 40, y: bottom, w: 300, h: 40 } }
 							on={ f.id === selected }
 							grouped={ group.length > 1 && group.includes( f.id ) }
@@ -188,7 +193,7 @@ export function Canvas( { innerRef, doc, formId, device = 'desktop', selected, g
 							onEdit={ editAt }
 							onLabel={ editLabel }
 							overWord={ overWord }
-							onPlus={ ( anchor ) => setAdding( { anchor, at: i + 1 } ) }
+							onPlus={ ( anchor ) => setAdding( f.type === 'repeater' ? { anchor, at: 0, into: f.id } : { anchor, at: i + 1, into: owner && owner.id, after: f } ) }
 						/>
 					) ) }
 				</ul>
@@ -202,9 +207,9 @@ export function Canvas( { innerRef, doc, formId, device = 'desktop', selected, g
 					<Icon name="plus" size={ 18 } />{ __( 'Add a field at the end', 'openforms' ) }<kbd aria-hidden="true">/</kbd>
 				</button>
 			) }
-			{ adding && <QuickAdd anchor={ adding.anchor } label={ adding.at < fields.length ? sprintf( __( 'Add a field after “%s”', 'openforms' ), fieldLabel( fields[ adding.at - 1 ] ) ) : __( 'Add a field at the end', 'openforms' ) } onClose={ () => setAdding( null ) } onPick={ ( type ) => {
+			{ adding && <QuickAdd anchor={ adding.anchor } label={ adding.after ? sprintf( __( 'Add a field after “%s”', 'openforms' ), fieldLabel( adding.after ) ) : adding.into ? sprintf( __( 'Add a field inside “%s”', 'openforms' ), fieldLabel( fields.find( ( f ) => f.id === adding.into ) ) ) : __( 'Add a field at the end', 'openforms' ) } repeats={ !! adding.into } onClose={ () => setAdding( null ) } onPick={ ( type ) => {
 				setAdding( null );
-				onAdd( type, adding.at );
+				onAdd( type, adding.at, null, adding.into );
 			} } /> }
 		</div>
 	);

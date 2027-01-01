@@ -14,11 +14,11 @@ defined( 'ABSPATH' ) || exit;
  */
 class Install {
 
-	const TABLES = array( 'forms', 'versions', 'entries', 'values', 'notes', 'mail', 'words', 'jobs', 'files' );
+	const TABLES = array( 'forms', 'versions', 'entries', 'values', 'notes', 'mail', 'words', 'jobs', 'files', 'payments', 'drafts', 'marks', 'stats' );
 
-	const CAPABILITIES = array( 'opf_manage_forms', 'opf_read_entries', 'opf_manage_settings', 'opf_translate_forms' );
+	const CAPABILITIES = array( 'opf_manage_forms', 'opf_read_entries', 'opf_manage_settings', 'opf_translate_forms', 'opf_refund_payments' );
 
-	const EVENTS = array( 'opf_mail_event', 'opf_daily_event', 'opf_domain_event', 'opf_fonts_event', 'opf_vault_sweep', 'opf_confirm_event' );
+	const EVENTS = array( 'opf_mail_event', 'opf_daily_event', 'opf_domain_event', 'opf_fonts_event', 'opf_vault_sweep', 'opf_confirm_event', 'opf_payment_event', 'opf_drafts_event', 'opf_places_event' );
 
 	/**
 	 * Full table name.
@@ -247,6 +247,52 @@ class Install {
   KEY form_id (form_id),
   KEY status_created (status,created_at)
 ) $collate;",
+				Payments\Store::schema( $collate ),
+				"CREATE TABLE {$t['drafts']} (
+  id bigint(20) unsigned NOT NULL auto_increment,
+  token_hash char(64) NOT NULL,
+  second_hash char(64) NOT NULL default '',
+  form_id bigint(20) unsigned NOT NULL,
+  version int(10) unsigned NOT NULL default 0,
+  lang varchar(20) NOT NULL default '',
+  data longtext NOT NULL,
+  email_hash varchar(64) NOT NULL default '',
+  sent_hash varchar(64) NOT NULL default '',
+  source_url text NOT NULL,
+  page int(10) unsigned NOT NULL default 0,
+  shown tinyint(3) unsigned NOT NULL default 0,
+  remind_at datetime default NULL,
+  reminded_at datetime default NULL,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  expires_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY token_hash (token_hash),
+  KEY second_hash (second_hash),
+  KEY form_updated (form_id,updated_at),
+  KEY email_hash (email_hash),
+  KEY remind_at (remind_at),
+  KEY expires_at (expires_at)
+) $collate;",
+				"CREATE TABLE {$t['marks']} (
+  id bigint(20) unsigned NOT NULL auto_increment,
+  entry_id bigint(20) unsigned NOT NULL,
+  form_id bigint(20) unsigned NOT NULL,
+  kind varchar(20) NOT NULL,
+  mark varchar(100) NOT NULL default '',
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY entry_id (entry_id),
+  KEY form_mark (form_id,kind,mark)
+) $collate;",
+				"CREATE TABLE {$t['stats']} (
+  form_id bigint(20) unsigned NOT NULL,
+  day date NOT NULL,
+  kind varchar(16) NOT NULL,
+  item varchar(100) NOT NULL default '',
+  n int(10) unsigned NOT NULL default 0,
+  PRIMARY KEY  (form_id,day,kind,item)
+) $collate;",
 			)
 		);
 
@@ -377,6 +423,7 @@ class Install {
 		delete_option( 'opf_unchecked' );
 		delete_option( 'opf_cron_seen' );
 		delete_option( 'opf_domain_queue' );
+		delete_option( 'opf_layers' );
 		self::unschedule();
 		// Transients only count and cache: they never outlive the plugin.
 		$names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", '\_transient\_opf\_%', '\_transient\_timeout\_opf\_%' ) ); // phpcs:ignore WordPress.DB

@@ -1,0 +1,626 @@
+/* Forms that open over or beside the page, and the button that stays on it. This file comes alone:
+   the styles of the forms arrive when one opens, and may be switched off. It stands outside of .opf,
+   so each value has one of its own. The numbers of z-index leave room above for the windows of
+   captchas and payments, which are made by others at the end of the page. */
+
+.opf-layer,
+.opf-layer-button {
+	--opf-l-radius: 0.9rem;
+	--opf-l-gap: clamp(0.75rem, 3vi, 1.5rem);
+	box-sizing: border-box;
+	font-size: 1rem;
+	line-height: 1.5;
+}
+
+.opf-layer *,
+.opf-layer-button * {
+	box-sizing: border-box;
+}
+
+.opf-layer[hidden],
+.opf-layer [hidden],
+.opf-layer-button[hidden] {
+	display: none !important;
+}
+
+.opf-layer {
+	position: fixed;
+	z-index: 1999999990;
+	margin: 0;
+	padding: 0;
+	color: var(--opf-l-ink, CanvasText);
+	text-align: start;
+}
+
+/* With a veil the layer is the whole window; without one only the box is there to be touched. */
+.opf-layer:is(.opf-layer-way-popup, .opf-layer-way-panel, .opf-layer-way-screen) {
+	inset: 0;
+	display: grid;
+	pointer-events: none;
+}
+
+.opf-layer.opf-layer-veil {
+	pointer-events: auto;
+	background: rgb(0 0 0 / 0.55);
+}
+
+.opf-layer-box {
+	position: relative;
+	display: flex;
+	inline-size: 100%;
+	min-inline-size: 0;
+	border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+	border-radius: var(--opf-l-radius);
+	background-color: var(--opf-l-paper, Canvas);
+	box-shadow: 0 1.5rem 4rem -1rem rgb(0 0 0 / 0.45), 0 0.25rem 1rem rgb(0 0 0 / 0.12);
+	overflow: hidden;
+	pointer-events: auto;
+}
+
+/* The box takes the focus only to be read from its start: it is not a control. */
+.opf-layer-box:focus {
+	outline: none;
+}
+
+.opf-layer-in {
+	flex: 1;
+	min-inline-size: 0;
+	padding: clamp(1.25rem, 4vi, 2.25rem);
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+/* The cross stands on the corner: the words beside it keep clear. */
+.opf-layer-head {
+	margin-block-end: 1.25rem;
+	padding-inline-end: 2.5rem;
+}
+
+.opf-layer-head h2 {
+	margin: 0 0 0.35em;
+	font-size: clamp(1.3rem, 1.1rem + 1vi, 1.7rem);
+	line-height: 1.2;
+	text-wrap: balance;
+}
+
+.opf-layer-head p {
+	margin: 0 0 0.5em;
+}
+
+.opf-layer-head > :last-child {
+	margin-block-end: 0;
+}
+
+.opf-layer-in:not(:has(> .opf-layer-head)) > .opf-layer-form {
+	padding-block-start: 1.75rem;
+}
+
+/* A theme that gives every block a width or a margin does not reach the form here. */
+.opf-layer .opf-layer-form > .opf {
+	inline-size: 100%;
+	max-inline-size: none;
+	margin: 0;
+}
+
+/* The ground of the form has gone to the box around it. */
+.opf-layer.opf-layer-worn .opf-layer-form > .opf.opf.opf.opf {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.opf-layer button.opf-layer-close {
+	position: absolute;
+	inset-block-start: 0.6rem;
+	inset-inline-end: 0.6rem;
+	z-index: 3;
+	display: grid;
+	place-items: center;
+	inline-size: 2.75rem;
+	block-size: 2.75rem;
+	min-block-size: 0;
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--opf-l-paper, Canvas) 82%, transparent);
+	box-shadow: none;
+	color: inherit;
+	cursor: pointer;
+	transition: background-color 0.15s;
+}
+
+.opf-layer-worn button.opf-layer-close {
+	background: transparent;
+}
+
+.opf-layer button.opf-layer-close:hover {
+	background: color-mix(in srgb, currentColor 14%, var(--opf-l-paper, Canvas));
+	color: inherit;
+}
+
+.opf-layer-worn button.opf-layer-close:hover {
+	background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.opf-layer button:focus-visible,
+.opf-layer-button:focus-visible {
+	outline: 3px solid currentColor;
+	outline-offset: 2px;
+}
+
+/* Pop-up. */
+
+.opf-layer-way-popup {
+	place-items: center;
+	padding: var(--opf-l-gap);
+}
+
+.opf-layer-way-popup.opf-layer-at-top { align-items: start; }
+.opf-layer-way-popup.opf-layer-at-bottom { align-items: end; }
+
+.opf-layer-way-popup > .opf-layer-box {
+	max-inline-size: 38rem;
+	max-block-size: calc(100vh - 2 * var(--opf-l-gap));
+	max-block-size: calc(100dvh - 2 * var(--opf-l-gap));
+}
+
+.opf-layer-way-popup.opf-layer-size-s > .opf-layer-box { max-inline-size: 27rem; }
+.opf-layer-way-popup.opf-layer-size-l > .opf-layer-box { max-inline-size: 56rem; }
+
+/* A picture beside the form. */
+.opf-layer-art {
+	flex: 0 0 38%;
+	min-inline-size: 0;
+}
+
+.opf-layer .opf-layer-art img {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	max-inline-size: none;
+	margin: 0;
+	border-radius: 0;
+	object-fit: cover;
+}
+
+.opf-layer-art-end { order: 2; }
+
+.opf-layer-pictured-end > .opf-layer-close {
+	color: #fff !important;
+	background: rgb(0 0 0 / 0.5) !important;
+}
+
+.opf-layer-pictured-top {
+	flex-direction: column;
+}
+
+.opf-layer-pictured-top > .opf-layer-art {
+	flex: 0 0 clamp(7rem, 24vh, 13rem);
+}
+
+.opf-layer-pictured-top > .opf-layer-close {
+	color: #fff !important;
+	background: rgb(0 0 0 / 0.5) !important;
+}
+
+.opf-layer-pictured-top > .opf-layer-in {
+	min-block-size: 0;
+}
+
+.opf-layer-way-slide .opf-layer-art:not(.opf-layer-art-top),
+.opf-layer-way-panel .opf-layer-art,
+.opf-layer-way-bar .opf-layer-art {
+	display: none;
+}
+
+.opf-layer-way-slide .opf-layer-pictured-end > .opf-layer-close,
+.opf-layer-way-panel :is(.opf-layer-pictured-end, .opf-layer-pictured-top) > .opf-layer-close,
+.opf-layer-way-bar :is(.opf-layer-pictured-end, .opf-layer-pictured-top) > .opf-layer-close {
+	color: inherit !important;
+	background: none !important;
+}
+
+/* A box in the corner. */
+
+.opf-layer-way-slide {
+	inset-block-end: var(--opf-l-gap);
+	inset-inline-end: var(--opf-l-gap);
+	inline-size: min(25rem, calc(100vw - 2 * var(--opf-l-gap)));
+}
+
+.opf-layer-way-slide.opf-layer-at-start {
+	inset-inline: var(--opf-l-gap) auto;
+}
+
+.opf-layer-way-slide.opf-layer-size-s { inline-size: min(20rem, calc(100vw - 2 * var(--opf-l-gap))); }
+.opf-layer-way-slide.opf-layer-size-l { inline-size: min(32rem, calc(100vw - 2 * var(--opf-l-gap))); }
+
+.opf-layer-way-slide > .opf-layer-box {
+	max-block-size: min(44rem, calc(100dvh - 2 * var(--opf-l-gap)));
+}
+
+.opf-layer-way-slide .opf-layer-in {
+	padding: 1.4rem;
+}
+
+/* A panel at the side. */
+
+.opf-layer-way-panel { justify-items: end; }
+.opf-layer-way-panel.opf-layer-at-start { justify-items: start; }
+
+.opf-layer-way-panel > .opf-layer-box {
+	max-inline-size: min(30rem, 100vw);
+	block-size: 100vh;
+	block-size: 100dvh;
+	border-width: 0;
+	border-radius: 0;
+}
+
+.opf-layer-way-panel.opf-layer-size-s > .opf-layer-box { max-inline-size: min(23rem, 100vw); }
+.opf-layer-way-panel.opf-layer-size-l > .opf-layer-box { max-inline-size: min(44rem, 100vw); }
+
+/* The whole screen. */
+
+.opf-layer-way-screen > .opf-layer-box {
+	block-size: 100vh;
+	block-size: 100dvh;
+	border: 0;
+	border-radius: 0;
+}
+
+.opf-layer-way-screen .opf-layer-in {
+	display: grid;
+	justify-items: center;
+	align-content: safe center;
+	padding-block: 4.5rem 2rem;
+}
+
+.opf-layer-way-screen .opf-layer-in > * {
+	inline-size: min(100%, 42rem);
+}
+
+.opf-layer-way-screen.opf-layer-size-s .opf-layer-in > * { inline-size: min(100%, 32rem); }
+.opf-layer-way-screen.opf-layer-size-l .opf-layer-in > * { inline-size: min(100%, 62rem); }
+
+/* One question at a time fills the layer: its bar stays at the bottom. */
+.opf-layer-one:is(.opf-layer-way-screen, .opf-layer-way-panel) .opf-layer-in {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.opf-layer-one:is(.opf-layer-way-screen, .opf-layer-way-panel) .opf-layer-form {
+	flex: 1;
+	display: grid;
+}
+
+.opf-layer-one:is(.opf-layer-way-popup, .opf-layer-way-slide) .opf-layer-form > .opf-one {
+	min-block-size: min(25rem, 70dvh);
+}
+
+/* A bar along an edge: a short form in one row, or the strip. */
+
+.opf-layer:is(.opf-layer-way-bar, .opf-layer-way-strip) {
+	inset-inline: 0;
+	inset-block-end: 0;
+}
+
+.opf-layer:is(.opf-layer-way-bar, .opf-layer-way-strip).opf-layer-at-top {
+	inset-block: 0 auto;
+}
+
+/* Under the bar of WordPress, for who is logged in. */
+.admin-bar .opf-layer:is(.opf-layer-way-bar, .opf-layer-way-strip).opf-layer-at-top {
+	inset-block-start: var(--wp-admin--admin-bar--height, 32px);
+}
+
+.opf-layer-way-bar > .opf-layer-box {
+	border-width: 1px 0 0;
+	border-radius: 0;
+	box-shadow: 0 -0.5rem 2rem -0.5rem rgb(0 0 0 / 0.25);
+}
+
+.opf-layer-way-bar.opf-layer-at-top > .opf-layer-box {
+	border-width: 0 0 1px;
+	box-shadow: 0 0.5rem 2rem -0.5rem rgb(0 0 0 / 0.25);
+}
+
+.opf-layer-way-bar .opf-layer-in {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem 2rem;
+	max-block-size: 60dvh;
+	padding: 0.9rem 4rem 0.9rem 1.5rem;
+}
+
+.opf-layer-way-bar .opf-layer-in:dir(rtl) {
+	padding: 0.9rem 1.5rem 0.9rem 4rem;
+}
+
+.opf-layer-way-bar .opf-layer-head {
+	flex: 0 1 24rem;
+	margin: 0;
+	padding: 0;
+}
+
+.opf-layer-way-bar .opf-layer-head h2 {
+	margin: 0;
+	font-size: 1.15rem;
+}
+
+.opf-layer-way-bar .opf-layer-in > .opf-layer-form.opf-layer-form {
+	flex: 1 1 24rem;
+	max-inline-size: 44rem;
+	padding: 0;
+}
+
+/* Boxes and button on one line, as long as there is room. */
+.opf-layer-way-bar .opf-form.opf-form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 0.75rem;
+}
+
+.opf-layer-way-bar .opf-form > :is(.opf-messages, .opf-captcha, .opf-extras) {
+	flex: 1 0 100%;
+}
+
+.opf-layer-way-bar .opf-form > .opf-body {
+	flex: 1 1 15rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.opf-layer-way-bar .opf-body > .opf-field {
+	flex: 1 1 11rem;
+}
+
+.opf-layer-way-bar button.opf-layer-close {
+	inset-block-start: 0.9rem;
+}
+
+.opf-layer-strip {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.6rem 0.6rem 0.6rem 1.1rem;
+	padding-block-end: max(0.6rem, env(safe-area-inset-bottom));
+	border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+	background: var(--opf-l-paper, Canvas);
+	box-shadow: 0 -0.5rem 2rem -0.5rem rgb(0 0 0 / 0.3);
+}
+
+.opf-layer-strip:dir(rtl) {
+	padding-inline: 1.1rem 0.6rem;
+}
+
+.opf-layer-at-top > .opf-layer-strip {
+	padding-block-end: 0.6rem;
+	border-block: 0 1px solid color-mix(in srgb, currentColor 18%, transparent);
+	box-shadow: 0 0.5rem 2rem -0.5rem rgb(0 0 0 / 0.3);
+}
+
+.opf-layer-strip > p {
+	flex: 1;
+	min-inline-size: 0;
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.opf-layer .opf-layer-strip button.opf-layer-close {
+	position: static;
+	flex: none;
+	background: none;
+}
+
+.opf-layer button[data-opf-layer-more],
+button.opf-layer-button {
+	margin: 0;
+	border: 1px solid color-mix(in srgb, var(--opf-l-words, var(--opf-l-paper, Canvas)) 25%, transparent);
+	background: var(--opf-l-button, var(--opf-l-ink, CanvasText));
+	color: var(--opf-l-words, var(--opf-l-paper, Canvas));
+	font: inherit;
+	font-weight: 600;
+	letter-spacing: normal;
+	line-height: 1.2;
+	text-decoration: none;
+	text-transform: none;
+	cursor: pointer;
+}
+
+.opf-layer button[data-opf-layer-more] {
+	flex: none;
+	max-inline-size: 50%;
+	min-block-size: 2.75rem;
+	padding: 0.45rem 1.1rem;
+	border-radius: 0.6rem;
+}
+
+@media (min-width: 48rem) {
+	.opf-layer-strip {
+		justify-content: center;
+		gap: 1.25rem;
+		padding-inline: 4rem;
+	}
+
+	.opf-layer-strip > p {
+		flex: 0 1 auto;
+	}
+
+	.opf-layer .opf-layer-strip button.opf-layer-close {
+		position: absolute;
+		inset-block-start: calc(50% - 1.375rem);
+		inset-inline-end: 0.75rem;
+	}
+}
+
+/* The button that stays on the page. */
+
+button.opf-layer-button {
+	position: fixed;
+	z-index: 99980;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55em;
+	max-inline-size: calc(100vw - 2 * var(--opf-l-gap));
+	min-block-size: 3.25rem;
+	padding: 0.7rem 1.35rem;
+	border-radius: 3rem;
+	box-shadow: 0 0.75rem 1.75rem -0.5rem rgb(0 0 0 / 0.45), 0 0.1rem 0.4rem rgb(0 0 0 / 0.2);
+	transition: translate 0.18s, box-shadow 0.18s;
+}
+
+button.opf-layer-button:hover {
+	background: var(--opf-l-button, var(--opf-l-ink, CanvasText));
+	color: var(--opf-l-words, var(--opf-l-paper, Canvas));
+	translate: 0 -2px;
+}
+
+.opf-layer-button:focus-visible {
+	outline-color: var(--opf-l-button, var(--opf-l-ink, CanvasText));
+	outline-offset: 3px;
+}
+
+.opf-layer-button svg {
+	flex: none;
+	inline-size: 1.3em;
+	block-size: 1.3em;
+}
+
+.opf-layer-corner-end,
+.opf-layer-corner-start {
+	inset-block-end: max(var(--opf-l-gap), env(safe-area-inset-bottom));
+}
+
+.opf-layer-corner-end { inset-inline-end: var(--opf-l-gap); }
+.opf-layer-corner-start { inset-inline-start: var(--opf-l-gap); }
+
+/* On an edge, written along it: read from bottom to top on both sides. */
+button:is(.opf-layer-edge-end, .opf-layer-edge-start) {
+	inset-block-start: 50%;
+	min-block-size: 0;
+	min-inline-size: 2.75rem;
+	max-block-size: 80vh;
+	padding: 1.1rem 0.7rem;
+	writing-mode: vertical-rl;
+	rotate: 180deg;
+	translate: 0 -50%;
+}
+
+button:is(.opf-layer-edge-end, .opf-layer-edge-start):hover {
+	translate: 0 -50%;
+}
+
+/* Turned by half a turn: the round side is the one that looks at the page. */
+.opf-layer-edge-end { right: 0; border-radius: 0 0.7rem 0.7rem 0; }
+.opf-layer-edge-start { left: 0; border-radius: 0.7rem 0 0 0.7rem; }
+[dir="rtl"] .opf-layer-edge-end { right: auto; left: 0; border-radius: 0.7rem 0 0 0.7rem; }
+[dir="rtl"] .opf-layer-edge-start { right: 0; left: auto; border-radius: 0 0.7rem 0.7rem 0; }
+
+/* Small screens. */
+
+@media (max-width: 40rem) {
+	.opf-layer-way-popup {
+		align-items: end;
+		padding: 2.5rem 0 0;
+	}
+
+	.opf-layer-way-popup > .opf-layer-box.opf-layer-box {
+		max-inline-size: none;
+		max-block-size: calc(100dvh - 2.5rem);
+		border-width: 1px 0 0;
+		border-end-start-radius: 0;
+		border-end-end-radius: 0;
+	}
+
+	.opf-layer-way-slide.opf-layer-way-slide {
+		inset-inline: 0;
+		inset-block-end: 0;
+		inline-size: 100%;
+	}
+
+	.opf-layer-way-slide > .opf-layer-box {
+		max-block-size: 85dvh;
+		border-width: 1px 0 0;
+		border-end-start-radius: 0;
+		border-end-end-radius: 0;
+	}
+
+	.opf-layer-box:is(.opf-layer-pictured-start, .opf-layer-pictured-end) > .opf-layer-art {
+		display: none;
+	}
+
+	.opf-layer-pictured-end > .opf-layer-close {
+		color: inherit !important;
+		background: none !important;
+	}
+
+	.opf-layer-in {
+		padding-block-end: max(1.25rem, env(safe-area-inset-bottom));
+	}
+}
+
+/* Coming and going. */
+
+@media (prefers-reduced-motion: no-preference) {
+	.opf-layer-veil { animation: opf-layer-fade 0.22s ease-out; }
+
+	.opf-layer:not(.opf-layer-enter-none) > :is(.opf-layer-box, .opf-layer-strip) {
+		animation: opf-layer-move 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+		--opf-l-from: 0 2rem;
+	}
+
+	.opf-layer.opf-layer-enter-fade > .opf-layer-box { --opf-l-from: 0 0; }
+	.opf-layer.opf-layer-enter-zoom > .opf-layer-box { --opf-l-from: 0 0; --opf-l-scale: 0.92; }
+
+	.opf-layer-at-top:is(.opf-layer-way-bar, .opf-layer-way-strip, .opf-layer-way-popup).opf-layer-enter-rise > * { --opf-l-from: 0 -2rem; }
+
+	.opf-layer-way-panel.opf-layer-enter-rise > .opf-layer-box { --opf-l-from: 100% 0; }
+	.opf-layer-way-panel.opf-layer-at-start.opf-layer-enter-rise > .opf-layer-box { --opf-l-from: -100% 0; }
+	.opf-layer-way-panel.opf-layer-enter-rise > .opf-layer-box:dir(rtl) { --opf-l-from: -100% 0; }
+	.opf-layer-way-panel.opf-layer-at-start.opf-layer-enter-rise > .opf-layer-box:dir(rtl) { --opf-l-from: 100% 0; }
+
+	.opf-layer.opf-layer-out {
+		opacity: 0;
+		transition: opacity 0.17s ease-in;
+	}
+
+	.opf-layer.opf-layer-out > :is(.opf-layer-box, .opf-layer-strip) {
+		translate: 0 0.75rem;
+		transition: translate 0.17s ease-in;
+	}
+}
+
+@keyframes opf-layer-fade {
+	from { background-color: transparent; }
+}
+
+@keyframes opf-layer-move {
+	from { opacity: 0; translate: var(--opf-l-from); scale: var(--opf-l-scale, 1); }
+}
+
+@media (forced-colors: active) {
+	.opf-layer-box,
+	.opf-layer-strip,
+	.opf-layer-button,
+	.opf-layer button {
+		border: 1px solid CanvasText !important;
+	}
+}
+
+@media print {
+	.opf-layer,
+	.opf-layer-button {
+		display: none !important;
+	}
+}

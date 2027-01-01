@@ -245,7 +245,7 @@ class Fonts {
 	/** A form was saved. */
 	public static function form_saved( $id, $doc ) {
 		$designs = array( isset( $doc['design'] ) ? (array) $doc['design'] : array() );
-		foreach ( isset( $doc['fields'] ) ? (array) $doc['fields'] : array() as $field ) {
+		foreach ( Repeater\Rows::flat( isset( $doc['fields'] ) ? (array) $doc['fields'] : array() ) as $field ) {
 			$designs[] = isset( $field['style'] ) ? (array) $field['style'] : array();
 		}
 		self::ask( $designs );

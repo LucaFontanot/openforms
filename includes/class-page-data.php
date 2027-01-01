@@ -47,8 +47,11 @@ class Page_Data {
 		$moving  = false;
 		$counted = false;
 		$words   = array();
-		$parents = Logic::parents( $doc['fields'] );
-		foreach ( $doc['fields'] as $i => $field ) {
+		$inside  = array();
+		$dated   = false;
+		$owners  = Repeater\Rows::owners( $doc['fields'] );
+		$parents = array_combine( array_column( $doc['fields'], 'key' ), Logic::parents( $doc['fields'] ) );
+		foreach ( Repeater\Rows::flat( $doc['fields'] ) as $field ) {
 			$key = $field['key'];
 			if ( $field['logic'] ) {
 				$logic[ $key ] = $field['logic'];
@@ -69,7 +72,7 @@ class Page_Data {
 				'page'     => '',
 				'section'  => '',
 			);
-			foreach ( $parents[ $i ] as $parent ) {
+			foreach ( isset( $parents[ $key ] ) ? $parents[ $key ] : array() as $parent ) {
 				$item[ 'page' === $form['fields'][ $parent ]['type'] ? 'page' : 'section' ] = $parent;
 			}
 			$type = Fields::get( $field['type'] );
@@ -79,9 +82,10 @@ class Page_Data {
 			$start = Start_Values::client( $field, array( 'title' => $doc['title'] ) );
 			if ( $start ) {
 				$item['start'] = $start;
+				$dated         = $dated || false !== strpos( implode( $start ), '{date:' );
 			}
 			if ( $type && $type->is_input() ) {
-				$label = $form['fields'][ $key ]['label'];
+				$label = $field['label'];
 				$label = preg_replace( '/\[([^\[\]]+)\]\([^()\s]+\)/', '$1', '' !== $label ? $label : $type->name() );
 				list( $messages, $check ) = self::checks( $type, $field, $form['lang'] );
 				list( $messages, $check ) = self::moving( $field, $messages, $check );
@@ -99,7 +103,17 @@ class Page_Data {
 			} elseif ( 'page' === $field['type'] || 'section' === $field['type'] ) {
 				$item['required'] = false;
 			}
-			$fields[] = $item;
+			if ( isset( $owners[ $key ] ) ) {
+				$inside[ $owners[ $key ] ][] = $item;
+			} else {
+				$fields[] = $item;
+			}
+		}
+		// What the rows of a group are made of.
+		foreach ( $fields as $i => $item ) {
+			if ( 'repeater' === $item['type'] ) {
+				$fields[ $i ]['fields'] = isset( $inside[ $item['key'] ] ) ? $inside[ $item['key'] ] : array();
+			}
 		}
 
 		$pages = array();
@@ -137,12 +151,10 @@ class Page_Data {
 		if ( $calc ) {
 			$data['calc'] = $calc;
 		}
-		$dated = array_filter(
-			$fields,
-			static function ( $item ) {
-				return isset( $item['start'] ) && false !== strpos( implode( $item['start'] ), '{date:' );
-			}
-		);
+		$pay = Payments\Bill::page_data( $doc, $form['lang'] );
+		if ( $pay ) {
+			$data['pay'] = $pay;
+		}
 		if ( $moving || $calc || $dated || isset( $words['weekStart'] ) ) {
 			// Whose day "today" is.
 			$data['zone'] = wp_timezone_string();
@@ -161,11 +173,18 @@ class Page_Data {
 				);
 			}
 		}
+		$limits = Restrictions::page_data( $form );
+		if ( $limits ) {
+			$data['limits'] = $limits;
+		}
+		if ( ! $form['preview'] && class_exists( Stats::class ) && Stats::on( $doc ) ) {
+			$data['stats'] = true;
+		}
 		$challenge = Assets::url( 'challenge' );
 		if ( $challenge ) {
 			$data['challenge'] = $challenge;
 		}
-		return $data;
+		return $data + Drafts::page_data( $form );
 	}
 
 	/**

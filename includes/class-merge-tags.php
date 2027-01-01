@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Merge_Tags {
 
-	const PATTERN = '/\{(field|form|entry|site|page|user|date|all_fields|download|pdf|calendar)(?::([a-z0-9_.]+))?\}/';
+	const PATTERN = '/\{(field|form|entry|site|page|user|date|all_fields|download|pdf|calendar|payment)(?::([a-z0-9_.]+))?\}/';
 	const HIDDEN  = '••••';
 
 	/** Tags an owner may mean as markup; any other "<" is a character of the text. */
@@ -55,11 +55,25 @@ class Merge_Tags {
 			} elseif ( 'password' === $type ) {
 				$value = 'set';
 				$text  = self::HIDDEN;
+			} elseif ( 'repeater' === $type ) {
+				$text = Repeater\View::text( $value, $field, $lang, $mask );
 			} else {
 				$text = self::format( $value, $field, $lang );
 			}
-			$sensitive = ! empty( $field['sensitive'] ) || 'password' === $type;
-			$rows[]    = array(
+			if ( 'payment' === $type ) {
+				// What it came to says more than what was chosen.
+				$line = Payments\Tags::line( $entry, $lang );
+				$text = '' !== $line ? $line : $text;
+				if ( '' === $text && empty( $opts['empty'] ) ) {
+					continue;
+				}
+			}
+			// Masked, the rows of a group already hide what is sensitive in them.
+			$sensitive = 'password' === $type || ( $mask ? ! empty( $field['sensitive'] ) : Repeater\View::is_sensitive( $field ) );
+			if ( $mask && 'repeater' === $type ) {
+				$value = Repeater\View::masked( $value, $field );
+			}
+			$rows[] = array(
 				'key'       => $key,
 				'label'     => self::label( isset( $field['label'] ) && '' !== $field['label'] ? $field['label'] : self::fallback( $field ) ),
 				'type'      => $type,
@@ -67,6 +81,9 @@ class Merge_Tags {
 				'value'     => $mask && $sensitive ? '' : $value,
 				'sensitive' => $sensitive,
 			);
+			if ( 'repeater' === $type && '' !== $text && ! ( $mask && $sensitive ) ) {
+				$rows[ count( $rows ) - 1 ]['table'] = Repeater\View::table( $value, $field, $lang, $mask );
+			}
 			if ( Uploads::holds_files( $field ) && ! ( $mask && $sensitive ) && Uploads::read( $value ) ) {
 				$rows[ count( $rows ) - 1 ]['files'] = Uploads::links( $value, isset( $opts['link_ttl'] ) ? $opts['link_ttl'] : null );
 			}
@@ -134,20 +151,28 @@ class Merge_Tags {
 		return implode( 'html' === $mode ? '<br>' : "\n", $out );
 	}
 
+	/** One answer of rows() as safe HTML: text, links to files, or a table. */
+	private static function answer( array $row ) {
+		if ( ! empty( $row['files'] ) ) {
+			return self::linked( $row['files'], 'html' );
+		}
+		return empty( $row['table'] ) ? nl2br( self::inert( $row['text'] ) ) : Repeater\View::html( $row['table'] );
+	}
+
 	/** Plain table of the answers, for the {all_fields} tag. */
 	public static function table( array $rows, $mode ) {
 		if ( 'html' !== $mode ) {
 			$lines = array();
 			foreach ( $rows as $row ) {
 				// A question or an exclamation needs no colon after it.
-				$lines[] = $row['label'] . ( preg_match( '/[?!\x{FF1F}\x{FF01}]$/u', $row['label'] ) ? ' ' : ': ' ) . ( empty( $row['files'] ) ? $row['text'] : "\n" . self::linked( $row['files'], 'text' ) );
+				$lines[] = $row['label'] . ( preg_match( '/[?!\x{FF1F}\x{FF01}]$/u', $row['label'] ) ? ' ' : ': ' ) . ( empty( $row['files'] ) ? ( empty( $row['table'] ) ? '' : "\n" ) . $row['text'] : "\n" . self::linked( $row['files'], 'text' ) );
 			}
 			return implode( "\n", $lines );
 		}
 		$out = '';
 		foreach ( $rows as $row ) {
 			$out .= '<tr><th style="text-align:start;vertical-align:top;padding:6px 12px 6px 0;font-weight:600">' . self::inert( $row['label'] ) . '</th>'
-				. '<td style="vertical-align:top;padding:6px 0">' . ( empty( $row['files'] ) ? nl2br( self::inert( $row['text'] ) ) : self::linked( $row['files'], 'html' ) ) . '</td></tr>';
+				. '<td style="vertical-align:top;padding:6px 0">' . self::answer( $row ) . '</td></tr>';
 		}
 		return $out ? self::seal( '<table class="opf-answers" role="presentation" style="border-collapse:collapse">' . $out . '</table>' ) : '';
 	}
@@ -247,10 +272,16 @@ class Merge_Tags {
 					if ( ! empty( $files[0]['files'] ) ) {
 						return self::linked( $files[0]['files'], $mode );
 					}
+					if ( 'html' === $mode && ! empty( $files[0]['table'] ) ) {
+						return Repeater\View::html( $files[0]['table'] );
+					}
 				}
 				$value = self::value( $m[1], isset( $m[2] ) ? $m[2] : '', $ctx );
 				if ( null === $value ) {
 					return $m[0];
+				}
+				if ( 'html' === $mode && 'payment:link' === $m[1] . ':' . ( isset( $m[2] ) ? $m[2] : '' ) && '' !== $value ) {
+					return '<a href="' . esc_url( $value ) . '">' . esc_html( $value ) . '</a>';
 				}
 				if ( 'html' === $mode ) {
 					return nl2br( self::inert( $value ) );
@@ -282,12 +313,19 @@ class Merge_Tags {
 				if ( 'password' === $field['type'] || ! empty( $field['sensitive'] ) ) {
 					return self::HIDDEN;
 				}
+				if ( 'repeater' === $field['type'] ) {
+					$lang = isset( $ctx['lang'] ) ? $ctx['lang'] : '';
+					return isset( $parts[1] ) ? Repeater\View::part( $value, $field, $parts[1], $lang ) : Repeater\View::text( $value, $field, $lang, true );
+				}
 				if ( isset( $parts[1] ) ) {
 					return is_array( $value ) && isset( $value[ $parts[1] ] ) && is_scalar( $value[ $parts[1] ] ) ? (string) $value[ $parts[1] ] : '';
 				}
 				return self::format( $value, $field, isset( $ctx['lang'] ) ? $ctx['lang'] : '' );
 			}
 			return '';
+		}
+		if ( 'payment' === $group ) {
+			return Payments\Tags::value( $name, $ctx );
 		}
 		$id = isset( $entry['id'] ) ? (int) $entry['id'] : 0;
 		switch ( $group . ':' . $name ) {
@@ -334,6 +372,7 @@ class Merge_Tags {
 		$user = __( 'Who is logged in', 'openforms' );
 		$date = __( 'Date', 'openforms' );
 		$from = __( 'Where the visitor comes from', 'openforms' );
+		$paid = __( 'Payment', 'openforms' );
 		$rows = array(
 			array( $form, '{form:title}', __( 'Form name', 'openforms' ), true, true ),
 			array( $form, '{entry:id}', __( 'Entry number', 'openforms' ), true, false ),
@@ -346,6 +385,11 @@ class Merge_Tags {
 			array( $form, '{site:name}', __( 'Site name', 'openforms' ), true, true ),
 			array( $form, '{site:url}', __( 'Site address', 'openforms' ), true, true ),
 			array( $form, '{site:email}', __( 'Site e-mail address', 'openforms' ), true, false ),
+			array( $paid, '{payment:amount}', __( 'Amount to pay', 'openforms' ), true, false ),
+			array( $paid, '{payment:status}', __( 'Whether it is paid', 'openforms' ), true, false ),
+			array( $paid, '{payment:method}', __( 'How it was paid', 'openforms' ), true, false ),
+			array( $paid, '{payment:reference}', __( 'Payment reference', 'openforms' ), true, false ),
+			array( $paid, '{payment:link}', __( 'Link to the page of the payment', 'openforms' ), true, false ),
 			array( $page, '{page:title}', __( 'Title of the page', 'openforms' ), true, true ),
 			array( $page, '{page:url}', __( 'Address of the page', 'openforms' ), true, true ),
 			array( $page, '{page:id}', __( 'Number (ID) of the page', 'openforms' ), true, true ),
@@ -390,7 +434,8 @@ class Merge_Tags {
 	public static function html( $template, array $ctx ) {
 		$html = wpautop( self::literal( $template ) );
 		// A table must not sit inside a paragraph.
-		$html = preg_replace( '~<p>\s*(\{all_fields\})\s*</p>~', '$1', $html );
+		$groups = implode( '|', array_column( wp_list_filter( (array) $ctx['doc']['fields'], array( 'type' => 'repeater' ) ), 'key' ) );
+		$html   = preg_replace( '~<p>\s*(\{all_fields\}' . ( $groups ? '|\{field:(?:' . $groups . ')\}' : '' ) . ')\s*</p>~', '$1', $html );
 		return self::markup( After\File_Card::apart( $html ), $ctx, true );
 	}
 

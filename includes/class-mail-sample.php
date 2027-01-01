@@ -137,6 +137,8 @@ class Mail_Sample {
 				return $type->parse( preg_match( '/^\s*(#[0-9a-f]{6}|#[0-9a-f]{3})\b/im', $field['swatches'], $m ) ? $m[1] : '#1d4ed8', $field );
 			case 'toggle':
 				return '1';
+			case 'repeater':
+				return self::rows( $field );
 			case 'serial':
 				return self::serial( $field, $type );
 			case 'file':
@@ -145,8 +147,28 @@ class Mail_Sample {
 				return 'type' === $field['sign_with'] ? 'Maria Rossi' : md5( $field['key'] ) . '/signature.png';
 			case 'calculation':
 				return '';
+			case 'payment':
+				return array(
+					'amount'   => '49.00',
+					'code'     => '',
+					'repeat'   => '',
+					'provider' => '',
+				);
 		}
 		return null;
+	}
+
+	/** Two rows, or as many as are needed at least. */
+	private static function rows( array $field ) {
+		$row = array();
+		foreach ( Repeater\Rows::fields( $field ) as $inner ) {
+			$type = Fields::get( $inner['type'] );
+			if ( $type && $type->is_input() ) {
+				$row[ $inner['key'] ] = self::value( $inner, $type );
+			}
+		}
+		list( $least, $most ) = Repeater\Rows::bounds( array( 'rows_from' => '' ) + $field );
+		return array_fill( 0, max( 1, min( $most, max( 2, $least ) ) ), $row );
 	}
 
 	/** The values that can be chosen, those of the site included. */

@@ -8,6 +8,7 @@ const RIGHTS = () => [
 	{ key: 'manage', label: __( 'Manage forms', 'openforms' ) },
 	{ key: 'read', label: __( 'Read entries', 'openforms' ) },
 	{ key: 'translate', label: __( 'Translate forms', 'openforms' ) },
+	{ key: 'refund', label: __( 'Give money back', 'openforms' ) },
 ];
 
 export function Roles() {

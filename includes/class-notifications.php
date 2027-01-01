@@ -62,7 +62,8 @@ class Notifications {
 	 * @param array  $doc    Form.
 	 * @param string $ip     Address of the visitor, '' when nobody waits.
 	 * @param string $moment What has just happened: "sent", "confirmed" (the address),
-	 *                       "approved" or "rejected" (the entry).
+	 *                       "approved" or "rejected" (the entry), "waiting" or "placed" (the list),
+	 *                       "unpaid", "paid", "failed" or "refunded" (the payment).
 	 */
 	public static function send( array $entry, array $doc, $ip = '', $moment = 'sent' ) {
 		$waits   = 'sent' === $moment ? Mail_Optin::ask( $entry, $doc, $ip ) : Mail_Optin::PENDING === Mail_Optin::state( $entry['id'] );
@@ -70,6 +71,8 @@ class Notifications {
 		if ( 'confirmed' === $moment ) {
 			// The entry may have been answered while the address was not confirmed yet.
 			$reached[] = After\Approval::state( $entry['id'] );
+			$reached[] = Restrictions\Waiting::moment( $entry['id'] );
+			$reached   = array_merge( $reached, Payments\Arrival::reached( $entry['id'] ) );
 		}
 		// The owner reads in the main language of the form.
 		$lang = isset( $doc['language'] ) ? $doc['language'] : '';
@@ -99,7 +102,7 @@ class Notifications {
 	/** Whether an e-mail of the form leaves only when somebody has accepted or refused this entry. */
 	public static function awaits( array $doc, array $entry ) {
 		foreach ( (array) ( isset( $doc['notifications'] ) ? $doc['notifications'] : array() ) as $n ) {
-			if ( ! empty( $n['enabled'] ) && isset( $n['event'] ) && 'sent' !== $n['event'] && self::matches( isset( $n['when'] ) ? $n['when'] : null, $doc, $entry ) ) {
+			if ( ! empty( $n['enabled'] ) && isset( $n['event'] ) && in_array( $n['event'], array( 'approved', 'rejected' ), true ) && self::matches( isset( $n['when'] ) ? $n['when'] : null, $doc, $entry ) ) {
 				return true;
 			}
 		}

@@ -41,7 +41,7 @@ class Exporter {
 		header( 'Content-Disposition: attachment; filename="openforms-' . gmdate( 'Y-m-d' ) . '.' . $format . '"' );
 		header( 'X-Content-Type-Options: nosniff' );
 		$out = fopen( 'php://output', 'w' );
-		self::write( $format, $args, $out );
+		self::write( $format, $args, $out, isset( $request['rows'] ) && 'lines' === $request['rows'] );
 		exit;
 	}
 
@@ -62,7 +62,7 @@ class Exporter {
 	}
 
 	/** What a spreadsheet of the site's language splits at: where the comma marks decimals, the semicolon. */
-	private static function separator() {
+	public static function separator() {
 		$mark = (string) Languages::in(
 			get_locale(),
 			static function () {
@@ -96,8 +96,13 @@ class Exporter {
 		return (array) $wpdb->get_col( $wpdb->prepare( "SELECT e.id FROM %i e WHERE $where AND e.id > %d ORDER BY e.id LIMIT %d", $params ) );
 	}
 
-	/** Column keys and titles for the entries that match. */
-	private static function columns( array $filters ) {
+	/**
+	 * Column keys and titles for the entries that match.
+	 *
+	 * @param array $filters Filters.
+	 * @param bool  $lines   Whether each answer in the rows of a group has a column: "people.name".
+	 */
+	private static function columns( array $filters, $lines = false ) {
 		global $wpdb;
 		list( $where, $params ) = Entries::where( $filters );
 		$params                 = array_merge( array( Install::table( 'entries' ) ), $params );
@@ -107,6 +112,13 @@ class Exporter {
 		foreach ( (array) $found as $row ) {
 			$doc = Entries::doc( array( 'form_id' => (int) $row['form_id'], 'version' => (int) $row['version'] ) );
 			foreach ( (array) ( isset( $doc['fields'] ) ? $doc['fields'] : array() ) as $field ) {
+				if ( $lines && 'repeater' === $field['type'] ) {
+					$name = '' !== (string) $field['label'] ? Merge_Tags::label( $field['label'] ) : $field['key'];
+					foreach ( Repeater\View::inputs( $field ) as $inner ) {
+						$columns += array( $field['key'] . '.' . $inner['key'] => $name . ': ' . Repeater\View::label( $inner ) );
+					}
+					continue;
+				}
 				if ( ! in_array( $field['type'], Merge_Tags::NO_INPUT, true ) && ! isset( $columns[ $field['key'] ] ) ) {
 					$columns[ $field['key'] ] = '' !== (string) $field['label'] ? Merge_Tags::label( $field['label'] ) : $field['key'];
 				}
@@ -115,9 +127,28 @@ class Exporter {
 		return $columns;
 	}
 
-	/** Write the whole export to a stream. */
-	public static function write( $format, array $filters, $out ) {
-		$columns = self::columns( $filters );
+	/** The rows of a group by the keys of their fields: array of { key: text }. */
+	private static function table( array $table ) {
+		$keys = array_column( $table['columns'], 'key' );
+		return array_map(
+			static function ( $row ) use ( $keys ) {
+				return array_combine( $keys, $row['cells'] );
+			},
+			$table['rows']
+		);
+	}
+
+	/**
+	 * Write the whole export to a stream.
+	 *
+	 * @param string   $format  csv or json.
+	 * @param array    $filters Filters.
+	 * @param resource $out     Stream.
+	 * @param bool     $lines   CSV: a line for each row of a group, with the other answers repeated,
+	 *                          instead of all the rows in one cell.
+	 */
+	public static function write( $format, array $filters, $out, $lines = false ) {
+		$columns = self::columns( $filters, $lines && 'csv' === $format );
 		$fixed   = array(
 			'id'         => __( 'Number', 'openforms' ),
 			'form_id'    => __( 'Form', 'openforms' ),
@@ -126,6 +157,9 @@ class Exporter {
 			'lang'       => __( 'Language', 'openforms' ),
 			'source_url' => __( 'Page', 'openforms' ),
 		);
+		// Only where somebody was asked for money.
+		$paid   = Payments\Tags::asked( $filters );
+		$fixed += $paid ? Payments\Tags::columns() : array();
 		if ( 'json' === $format ) {
 			fwrite( $out, '[' ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- the stream of a download.
 		} else {
@@ -146,11 +180,16 @@ class Exporter {
 				if ( ! $entry ) {
 					continue;
 				}
-				$rows = array();
+				$rows   = array();
+				$tables = array();
 				foreach ( Merge_Tags::rows( Entries::doc( $entry ), $entry, array( 'mask' => false ) ) as $row ) {
 					$rows[ $row['key'] ] = 'password' === $row['type'] ? '' : $row['text'];
+					if ( ! empty( $row['table'] ) ) {
+						$tables[ $row['key'] ] = array( $row['text'], self::table( $row['table'] ) );
+					}
 				}
 				$base = array();
+				$entry += $paid ? Payments\Tags::export( $entry['id'] ) : array();
 				foreach ( array_keys( $fixed ) as $key ) {
 					$base[ $key ] = $entry[ $key ];
 				}
@@ -160,7 +199,14 @@ class Exporter {
 					$base = array_replace( $base, array_intersect_key( $filtered, $base ) );
 					$rows = array_map( 'strval', array_filter( $filtered['fields'], 'is_scalar' ) );
 				}
+				// What a filter wrote in place of the rows is one text.
+				foreach ( $tables as $key => $table ) {
+					if ( ! isset( $rows[ $key ] ) || $rows[ $key ] !== $table[0] ) {
+						unset( $tables[ $key ] );
+					}
+				}
 				if ( 'json' === $format ) {
+					$rows = array_replace( $rows, array_map( 'end', $tables ) );
 					fwrite( $out, ( $first ? '' : ',' ) . "\n" . wp_json_encode( $base + array( 'fields' => (object) $rows ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- the stream of a download.
 					$first = false;
 					continue;
@@ -169,10 +215,20 @@ class Exporter {
 				$base['status'] = self::status( $base['status'] );
 				$line           = array_values( $base );
 				array_splice( $line, 2, 0, array( isset( $doc['title'] ) ? Merge_Tags::plain( $doc['title'] ) : '' ) );
-				foreach ( array_keys( $columns ) as $key ) {
-					$line[] = isset( $rows[ $key ] ) ? $rows[ $key ] : '';
+				$tables = $lines ? array_map( 'end', $tables ) : array();
+				$count  = $tables ? max( array_map( 'count', $tables ) ) : 1;
+				for ( $n = 0; $n < $count; $n++ ) {
+					$cells = $line;
+					foreach ( array_keys( $columns ) as $key ) {
+						$parts = explode( '.', $key, 2 );
+						if ( isset( $parts[1] ) ) {
+							$cells[] = isset( $tables[ $parts[0] ][ $n ][ $parts[1] ] ) ? $tables[ $parts[0] ][ $n ][ $parts[1] ] : '';
+						} else {
+							$cells[] = isset( $rows[ $key ] ) ? $rows[ $key ] : '';
+						}
+					}
+					fputcsv( $out, array_map( array( self::class, 'cell' ), $cells ), $mark, '"', '' );
 				}
-				fputcsv( $out, array_map( array( self::class, 'cell' ), $line ), $mark, '"', '' );
 			}
 			fflush( $out );
 		} while ( count( $ids ) === self::BATCH );

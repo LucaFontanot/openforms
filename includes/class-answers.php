@@ -56,35 +56,28 @@ class Answers {
 		$confirm = array();
 		$broken  = array();
 		$secrets = array();
+		$tables  = array();
 		foreach ( $doc['fields'] as $field ) {
 			$type = Fields::get( $field['type'] );
 			if ( ! $type || ! $type->is_input() ) {
 				continue;
 			}
-			$key      = $field['key'];
-			$too_long = false;
-			// Numbers are read with the separators of the form's language, pack installed or not.
-			// Code gives numbers with a point, whatever the language.
-			$field['lang'] = $trusted && $type instanceof Fields\Number ? 'en_US' : $lang;
-			$raw      = isset( $posted[ $key ] ) ? self::clean( $posted[ $key ], 0, $too_long, $type->longest() ) : null;
-			if ( is_array( $raw ) && array_key_exists( 'confirm', $raw ) ) {
-				$confirm[ $key ] = $raw['confirm'];
-				unset( $raw['confirm'] );
-				if ( array_key_exists( 'value', $raw ) ) {
-					$raw = $raw['value'];
-				} elseif ( array_key_exists( 0, $raw ) ) {
-					$raw = $raw[0];
-				}
+			$key = $field['key'];
+			if ( $type instanceof Fields\Repeater ) {
+				$field['lang']  = $lang;
+				$tables[ $key ] = Repeater\Rows::read( isset( $posted[ $key ] ) ? $posted[ $key ] : null, $field, $lang, $trusted );
+				$fields[ $key ] = array( $field, $type );
+				$values[ $key ] = $tables[ $key ]['rows'];
+				continue;
 			}
-			if ( $too_long ) {
-				$broken[ $key ] = __( 'This text is too long.', 'openforms' );
+			$got            = self::take( isset( $posted[ $key ] ) ? $posted[ $key ] : null, $field, $type, $lang, $trusted );
+			$field          = $got['field'];
+			$values[ $key ] = $got['value'];
+			if ( array_key_exists( 'confirm', $got ) ) {
+				$confirm[ $key ] = $got['confirm'];
 			}
-			try {
-				$values[ $key ] = $type->parse( $raw, $field );
-			} catch ( \Throwable $e ) {
-				Submission::log( $e );
-				$values[ $key ] = '';
-				$broken[ $key ] = __( 'This value is not valid.', 'openforms' );
+			if ( isset( $got['broken'] ) ) {
+				$broken[ $key ] = $got['broken'];
 			}
 			$fields[ $key ] = array( $field, $type );
 			if ( 'password' === $field['type'] ) {
@@ -92,7 +85,15 @@ class Answers {
 			}
 		}
 
-		Hooks::action( 'openforms_before_validate', array_diff_key( $values, $secrets ), $doc );
+		// How many rows are needed may be the answer of another field.
+		foreach ( $tables as $key => $read ) {
+			$group          = $fields[ $key ][0];
+			$asked          = '' !== $group['rows_from'] && isset( $values[ $group['rows_from'] ] ) ? $values[ $group['rows_from'] ] : null;
+			$tables[ $key ] = Repeater\Rows::settle( $read, Repeater\Rows::bounds( $group, $asked, $group['required'] )[0] );
+			$values[ $key ] = $tables[ $key ]['rows'];
+		}
+
+		Hooks::action( 'openforms_before_validate', array_diff_key( self::without_blanks( $values, $tables ), $secrets ), $doc );
 
 		list( $values, $states ) = Calculations::resolve( $doc, $values );
 
@@ -104,36 +105,34 @@ class Answers {
 			if ( ( isset( $state['visible'] ) && ! $state['visible'] ) || ! empty( $state['disabled'] ) ) {
 				continue;
 			}
+			if ( isset( $tables[ $key ] ) ) {
+				$seen = array_diff_key( $values, $secrets );
+				$from = $field['rows_from'];
+				if ( isset( $states[ $from ] ) ) {
+					$seen[ $from ] = $states[ $from ]['visible'] && ! $states[ $from ]['disabled'] ? $states[ $from ]['value'] : '';
+				}
+				$tables[ $key ]['rows'] = is_array( $values[ $key ] ) ? $values[ $key ] : array();
+				$judged                 = Repeater\Check::rows( $field, $tables[ $key ], $state, $seen, compact( 'lang', 'trusted' ) );
+				$clean[ $key ]          = $judged[0];
+				$errors                += $judged[1];
+				continue;
+			}
 			$value         = array_key_exists( 'value', $state ) && null !== $state['value'] ? $state['value'] : $values[ $key ];
 			$clean[ $key ] = $value;
-			if ( isset( $broken[ $key ] ) ) {
-				$errors[ $key ] = array( 'message' => $broken[ $key ] );
-				continue;
-			}
-			if ( 'email' === $field['type'] && is_string( $value ) && strlen( $value ) > 190 ) {
-				$errors[ $key ] = array( 'message' => __( 'This e-mail address is too long.', 'openforms' ) );
-				continue;
-			}
-			try {
-				$found = $type->validate(
-					$value,
-					$field,
-					array(
-						'lang'     => $lang,
-						// A visitor cannot fill in a value they do not see.
-						'required' => ( $trusted || 'hidden' !== $field['type'] ) && ( isset( $state['required'] ) ? (bool) $state['required'] : ! empty( $field['required'] ) ),
-						'options'  => isset( $state['options'] ) ? $state['options'] : null,
-						'values'   => array_diff_key( $values, $secrets ),
-						// Code has nothing to type twice.
-						'confirm'  => isset( $confirm[ $key ] ) ? $confirm[ $key ] : ( $trusted ? $value : null ),
-					)
-				);
-			} catch ( \Throwable $e ) {
-				Submission::log( $e );
-				$found = array( 'invalid' => __( 'This value is not valid.', 'openforms' ) );
-			}
+			$found         = isset( $broken[ $key ] ) ? array( 'message' => $broken[ $key ] ) : self::judge(
+				$value,
+				$field,
+				$type,
+				$state,
+				array(
+					'lang'    => $lang,
+					'trusted' => $trusted,
+					'values'  => array_diff_key( $values, $secrets ),
+					'confirm' => isset( $confirm[ $key ] ) ? $confirm[ $key ] : null,
+				)
+			);
 			if ( $found ) {
-				$errors[ $key ] = self::shape( (array) $found );
+				$errors[ $key ] = $found;
 			}
 		}
 
@@ -153,12 +152,19 @@ class Answers {
 			);
 			$sorted = array();
 			foreach ( array_keys( $clean ) as $key ) {
-				$sorted += $key === $first ? array( $key => $wrong ) : array_intersect_key( $errors, array( $key => true ) );
+				$sorted += $key === $first ? array( $key => $wrong ) : array_filter(
+					$errors,
+					static function ( $name ) use ( $key ) {
+						// Those of the rows of a group begin with its key.
+						return (string) $key === (string) $name || 0 === strpos( (string) $name, $key . '.' );
+					},
+					ARRAY_FILTER_USE_KEY
+				);
 			}
 			$errors = $sorted;
 		}
 
-		$filtered = Submission::filtered( 'openforms_validate', $errors, array_diff_key( $clean, $secrets ), $doc );
+		$filtered = Submission::filtered( 'openforms_validate', $errors, array_diff_key( self::without_blanks( $clean, $tables ), $secrets ), $doc );
 		$errors   = is_array( $filtered ) ? $filtered : $errors;
 		foreach ( $errors as $key => $error ) {
 			if ( is_string( $error ) ) {
@@ -171,7 +177,105 @@ class Answers {
 				$errors[ $key ] = array( 'message' => __( 'This value is not valid.', 'openforms' ) );
 			}
 		}
+		foreach ( array_intersect_key( $tables, $clean ) as $key => $read ) {
+			$errors += Repeater\Check::unreadable( $fields[ $key ][0], $read, $clean[ $key ], $errors );
+		}
+		if ( ! $errors ) {
+			$clean = self::without_blanks( $clean, $tables );
+		} elseif ( $tables ) {
+			// The page shows each row in the place its errors are named after.
+			foreach ( array_intersect_key( $tables, $clean ) as $key => $read ) {
+				$clean[ $key ] = Repeater\Check::numbered( $read, $clean[ $key ] );
+			}
+		}
 		return array( $clean, $errors, array_intersect_key( $values, $secrets ) );
+	}
+
+	/** The values with the filled rows of each group only. */
+	private static function without_blanks( array $values, array $tables ) {
+		foreach ( array_intersect_key( $values, $tables ) as $key => $rows ) {
+			$values[ $key ] = Repeater\Rows::filled( $rows );
+		}
+		return $values;
+	}
+
+	/**
+	 * One posted answer in its canonical form. Also for the fields in the rows of a group.
+	 *
+	 * @param mixed  $given   Posted value, null for none.
+	 * @param array  $field   Field.
+	 * @param object $type    Its type.
+	 * @param string $lang    Locale.
+	 * @param bool   $trusted Whether code sent it.
+	 * @return array { field: with the language of its numbers, value, confirm: when typed twice, broken: why it cannot be read }.
+	 */
+	public static function take( $given, array $field, $type, $lang, $trusted ): array {
+		$too_long = false;
+		// Numbers are read with the separators of the form's language, pack installed or not.
+		// Code gives numbers with a point, whatever the language.
+		$field['lang'] = $trusted && $type instanceof Fields\Number ? 'en_US' : $lang;
+		$out           = array( 'field' => $field );
+		$raw           = null === $given ? null : self::clean( $given, 0, $too_long, $type->longest() );
+		if ( is_array( $raw ) && array_key_exists( 'confirm', $raw ) ) {
+			$out['confirm'] = $raw['confirm'];
+			unset( $raw['confirm'] );
+			if ( array_key_exists( 'value', $raw ) ) {
+				$raw = $raw['value'];
+			} elseif ( array_key_exists( 0, $raw ) ) {
+				$raw = $raw[0];
+			}
+		}
+		if ( $too_long ) {
+			$out['broken'] = __( 'This text is too long.', 'openforms' );
+		}
+		try {
+			$out['value'] = $type->parse( $raw, $field );
+		} catch ( \Throwable $e ) {
+			Submission::log( $e );
+			$out['value']  = '';
+			$out['broken'] = __( 'This value is not valid.', 'openforms' );
+		}
+		return $out;
+	}
+
+	/**
+	 * What is wrong with one answer.
+	 *
+	 * @param mixed  $value Value.
+	 * @param array  $field Field, its "lang" set by take() when it is a number.
+	 * @param object $type  Its type.
+	 * @param array  $state State as Logic gives it.
+	 * @param array  $ctx   lang, trusted, values, confirm; rows for a group.
+	 * @return array { message, parts }, empty when it is right.
+	 */
+	public static function judge( $value, array $field, $type, array $state, array $ctx ): array {
+		$trusted = ! empty( $ctx['trusted'] );
+		if ( 'email' === $field['type'] && is_string( $value ) && strlen( $value ) > 190 ) {
+			return array( 'message' => __( 'This e-mail address is too long.', 'openforms' ) );
+		}
+		if ( ! isset( $field['lang'] ) ) {
+			$field['lang'] = $trusted && $type instanceof Fields\Number ? 'en_US' : $ctx['lang'];
+		}
+		try {
+			$found = $type->validate(
+				$value,
+				$field,
+				array(
+					'lang'     => $ctx['lang'],
+					// A visitor cannot fill in a value they do not see.
+					'required' => ( $trusted || 'hidden' !== $field['type'] ) && ( isset( $state['required'] ) ? (bool) $state['required'] : ! empty( $field['required'] ) ),
+					'options'  => isset( $state['options'] ) ? $state['options'] : null,
+					'values'   => $ctx['values'],
+					// Code has nothing to type twice.
+					'confirm'  => null !== $ctx['confirm'] ? $ctx['confirm'] : ( $trusted ? $value : null ),
+					'rows'     => ! empty( $ctx['rows'] ),
+				)
+			);
+		} catch ( \Throwable $e ) {
+			Submission::log( $e );
+			$found = array( 'invalid' => __( 'This value is not valid.', 'openforms' ) );
+		}
+		return $found ? self::shape( (array) $found ) : array();
 	}
 
 	/**
@@ -198,7 +302,7 @@ class Answers {
 			// What is there stays allowed, also when the form does not offer it any more.
 			$field['stored'] = isset( $entry['data'][ $key ] ) ? $entry['data'][ $key ] : '';
 			// A number has a point here, whatever the language.
-			$field['lang'] = $type instanceof Fields\Number ? 'en_US' : $entry['lang'];
+			$field['lang'] = $type instanceof Fields\Number || $type instanceof Fields\Repeater ? 'en_US' : $entry['lang'];
 			$value         = $type->parse( $values[ $key ], $field );
 			$value         = $type->revised( $value, $field['stored'] );
 			$field['lang'] = $entry['lang'];
