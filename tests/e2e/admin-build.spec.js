@@ -91,6 +91,11 @@ test( 'nothing typed after F2 is lost, however slow the site draws', async () =>
 	await page.keyboard.press( '/' );
 	await expect( page.locator( '.of-quick' ) ).toBeVisible();
 	await page.keyboard.type( 'website' );
+	// A busy computer: what waits for the next frame comes when the person is typing already.
+	await page.evaluate( () => {
+		window.opfFrame = window.requestAnimationFrame;
+		window.requestAnimationFrame = ( work ) => setTimeout( () => work( window.performance.now() ), 400 );
+	} );
 	await page.keyboard.press( 'Enter' );
 	await expect( page.locator( '.of-card' ) ).toHaveCount( 2 );
 	await on.focus();
@@ -100,6 +105,9 @@ test( 'nothing typed after F2 is lost, however slow the site draws', async () =>
 	await page.keyboard.type( 'Homepage', { delay: 300 } );
 	await page.keyboard.press( 'Enter' );
 	await expect( page.locator( '.of-card.is-on .of-card__label' ) ).toContainText( 'Homepage' );
+	await page.evaluate( () => {
+		window.requestAnimationFrame = window.opfFrame;
+	} );
 	await page.unroute( draws );
 } );
 

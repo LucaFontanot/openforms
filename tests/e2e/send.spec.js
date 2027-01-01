@@ -159,6 +159,11 @@ test( 'coming back after a redirect, the next message has a token of its own', a
 	await send( page );
 	await page.waitForURL( /#thanks/ );
 	const before = asked;
+	// The answer takes a while: the message waits for it and does not ask again.
+	await page.route( /openforms(\/|%2F)v1(\/|%2F)token/, async ( route ) => {
+		await new Promise( ( done ) => setTimeout( done, 800 ) );
+		await route.continue();
+	} );
 	await page.evaluate( () => window.dispatchEvent( new PageTransitionEvent( 'pageshow', { persisted: true } ) ) );
 	await expect.poll( () => asked ).toBe( before + 1 );
 	await send( page, 'Bruno' );

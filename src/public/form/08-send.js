@@ -1,10 +1,15 @@
 		/* Sending. */
 
-		// Without an answer in five seconds the message goes without a token.
-		const fetchToken = () =>
-			request( 'token/' + data.id, { cache: 'no-store' }, 5000 )
+		// Without an answer in five seconds the message goes without a token. Who asks while one is
+		// on its way waits for that one.
+		let asking = null;
+		const fetchToken = () => {
+			asking = asking || request( 'token/' + data.id, { cache: 'no-store' }, 5000 )
 				.then( ( answer ) => ( token = answer?.token ? { value: answer.token, at: Date.now() } : null ) )
-				.catch( () => ( token = null ) );
+				.catch( () => ( token = null ) )
+				.finally( () => ( asking = null ) );
+			return asking;
+		};
 
 		const solve = async ( salt, bits ) => {
 			if ( ! window.opfChallenge ) {

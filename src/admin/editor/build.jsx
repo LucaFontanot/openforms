@@ -28,7 +28,10 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 		const card = canvas.current && canvas.current.querySelector( `[data-of-id="${ id }"]` );
 		if ( card ) {
 			card.scrollIntoView( { block: 'nearest' } );
-			card.querySelector( '.of-card__pick' ).focus( { preventScroll: true } );
+			// On a busy computer the frame comes late: who types over a word already keeps the keyboard.
+			if ( ! document.activeElement || ! document.activeElement.closest( '.of-inline' ) ) {
+				card.querySelector( '.of-card__pick' ).focus( { preventScroll: true } );
+			}
 		}
 	} );
 
