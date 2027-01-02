@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-02T13:19:06+00:00\n"
+"POT-Creation-Date: 2027-01-02T13:26:07+00:00\n"
 "Project-Id-Version: Liberonda Forms – Multilingual Form Builder 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/liberonda-forms\n"
 "X-Domain: liberonda-forms\n"
@@ -1595,7 +1595,7 @@ msgid "%d of them are waiting for a person."
 msgstr ""
 
 #: includes/class-abilities.php:36
-#: includes/class-settings.php:147
+#: includes/class-settings.php:149
 msgid "Liberonda Forms"
 msgstr ""
 
@@ -3241,7 +3241,7 @@ msgid "Stop after this many entries"
 msgstr ""
 
 #: includes/class-form-check.php:164
-#: includes/class-settings.php:101
+#: includes/class-settings.php:103
 #: src/admin/editor/form-settings.jsx:86
 #: src/admin/pages/settings.jsx:119
 msgid "Delete entries after this many days"
@@ -3258,7 +3258,7 @@ msgstr ""
 
 #. translators: 1: name of a setting, 2: what it holds.
 #: includes/class-form-check.php:175
-#: includes/class-settings.php:115
+#: includes/class-settings.php:117
 #, php-format
 msgid "\"%2$s\" in \"%1$s\" cannot be read as a whole number. Write digits only, like 1000."
 msgstr ""
@@ -5098,36 +5098,36 @@ msgstr ""
 msgid "You can give only the rights you have yourself."
 msgstr ""
 
-#: includes/class-settings.php:102
+#: includes/class-settings.php:104
 #: src/admin/pages/settings.jsx:127
 msgid "Delete the numbers after this many days"
 msgstr ""
 
-#: includes/class-settings.php:103
+#: includes/class-settings.php:105
 msgid "Ask for a check from this score"
 msgstr ""
 
-#: includes/class-settings.php:104
+#: includes/class-settings.php:106
 msgid "Put in quarantine from this score"
 msgstr ""
 
-#: includes/class-settings.php:105
+#: includes/class-settings.php:107
 msgid "Fastest a person fills in a form, in seconds"
 msgstr ""
 
-#: includes/class-settings.php:130
+#: includes/class-settings.php:132
 msgid "Liberonda Forms settings"
 msgstr ""
 
-#: includes/class-settings.php:144
+#: includes/class-settings.php:146
 msgid "Some Liberonda Forms settings cannot be read"
 msgstr ""
 
-#: includes/class-settings.php:144
+#: includes/class-settings.php:146
 msgid "Liberonda Forms settings can be read"
 msgstr ""
 
-#: includes/class-settings.php:150
+#: includes/class-settings.php:152
 msgid "Every number is written in digits."
 msgstr ""
 
