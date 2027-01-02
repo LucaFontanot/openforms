@@ -116,9 +116,9 @@ test( 'half fields stay side by side in a narrow panel, and a long form scrolls 
 	const cards = page.locator( '.lbf-a-card' );
 	await expect.poll( async () => ( await cards.nth( 0 ).boundingBox() ).y - ( await cards.nth( 1 ).boundingBox() ).y ).toBe( 0 );
 	await pick( 'Long 7' );
-	const grip = await page.locator( '.lbf-a-card.is-on .lbf-a-card__grip' ).boundingBox();
 	const canvas = await page.locator( '.lbf-a-canvas' ).boundingBox();
-	await page.mouse.move( grip.x + grip.width / 2, grip.y + grip.height / 2 );
+	// hover() waits until the grip stays still: a place read while the form is still settling is missed.
+	await page.locator( '.lbf-a-card.is-on .lbf-a-card__grip' ).hover();
 	await page.mouse.down();
 	await page.mouse.move( canvas.x + canvas.width / 2, canvas.y + 12, { steps: 8 } );
 	// The pointer rests: the form goes on moving under it.
