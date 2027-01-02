@@ -2,10 +2,10 @@
 /**
  * A switch.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class Toggle extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Switch', 'openforms' );
+		return __( 'Switch', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -32,9 +32,9 @@ class Toggle extends Input {
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'on_text', 'type' => 'text', 'label' => __( 'Words when it is on', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
-			array( 'key' => 'off_text', 'type' => 'text', 'label' => __( 'Words when it is off', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
-			array( 'key' => 'amount', 'type' => 'text', 'label' => __( 'Number for calculations', 'openforms' ), 'help' => __( 'What it counts when it is on, for example its price. Empty counts one.', 'openforms' ), 'default' => '', 'group' => 'advanced' ),
+			array( 'key' => 'on_text', 'type' => 'text', 'label' => __( 'Words when it is on', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
+			array( 'key' => 'off_text', 'type' => 'text', 'label' => __( 'Words when it is off', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
+			array( 'key' => 'amount', 'type' => 'text', 'label' => __( 'Number for calculations', 'liberonda-forms' ), 'help' => __( 'What it counts when it is on, for example its price. Empty counts one.', 'liberonda-forms' ), 'default' => '', 'group' => 'advanced' ),
 		);
 	}
 
@@ -76,14 +76,14 @@ class Toggle extends Input {
 
 	/** What to say when it must be on. */
 	protected function missing(): string {
-		return __( 'Switch this on to continue.', 'openforms' );
+		return __( 'Switch this on to continue.', 'liberonda-forms' );
 	}
 
 	/** The words of a state. */
 	private static function words( array $field, $on ): string {
 		$own = $field[ $on ? 'on_text' : 'off_text' ];
 
-		return '' !== $own ? $own : ( $on ? __( 'Yes', 'openforms' ) : __( 'No', 'openforms' ) );
+		return '' !== $own ? $own : ( $on ? __( 'Yes', 'liberonda-forms' ) : __( 'No', 'liberonda-forms' ) );
 	}
 
 	/**
@@ -94,10 +94,10 @@ class Toggle extends Input {
 	 * @param array $ctx   Context.
 	 */
 	public function control( array $field, $value, array $ctx ): string {
-		return '<span class="opf-switch"><input type="checkbox" role="switch" '
+		return '<span class="lbf-switch"><input type="checkbox" role="switch" '
 			. trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $ctx ) )
-			. ' value="1"' . ( '1' === $value ? ' checked' : '' ) . '><span class="opf-switch-on" aria-hidden="true">' . esc_html( self::words( $field, true ) )
-			. '</span><span class="opf-switch-off" aria-hidden="true">' . esc_html( self::words( $field, false ) ) . '</span></span>';
+			. ' value="1"' . ( '1' === $value ? ' checked' : '' ) . '><span class="lbf-switch-on" aria-hidden="true">' . esc_html( self::words( $field, true ) )
+			. '</span><span class="lbf-switch-off" aria-hidden="true">' . esc_html( self::words( $field, false ) ) . '</span></span>';
 	}
 
 	/**

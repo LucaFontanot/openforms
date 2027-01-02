@@ -2,12 +2,12 @@
 /**
  * Small cleaners the parts share.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Cleaner;
+use Liberonda\Forms\Cleaner;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -95,7 +95,7 @@ class Clean {
 	public static function answer( array $doc, array $entry, $key ) {
 		foreach ( $doc['fields'] as $field ) {
 			if ( $field['key'] === $key && 'password' !== $field['type'] && isset( $entry['data'][ $key ] ) && ! in_array( $entry['data'][ $key ], array( '', array() ), true ) ) {
-				return trim( \OpenForms\Merge_Tags::format( $entry['data'][ $key ], $field, $entry['lang'] ) );
+				return trim( \Liberonda\Forms\Merge_Tags::format( $entry['data'][ $key ], $field, $entry['lang'] ) );
 			}
 		}
 		return '';
@@ -105,7 +105,7 @@ class Clean {
 	public static function address( array $doc, array $entry, $key ) {
 		foreach ( $doc['fields'] as $field ) {
 			if ( 'email' === $field['type'] && ( '' === $key || $field['key'] === $key ) && isset( $entry['data'][ $field['key'] ] ) ) {
-				$address = \OpenForms\Mailer::address( $entry['data'][ $field['key'] ] );
+				$address = \Liberonda\Forms\Mailer::address( $entry['data'][ $field['key'] ] );
 				if ( $address ) {
 					return $address;
 				}

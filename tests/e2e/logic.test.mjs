@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const read = ( path ) => readFileSync( new URL( path, import.meta.url ), 'utf8' );
 const sandbox = { window: { addEventListener() {} }, document: { readyState: 'loading', addEventListener() {} } };
 vm.runInNewContext( read( '../../assets/public/form.js' ), sandbox );
-const logic = sandbox.window.opfLogic;
+const logic = sandbox.window.liberondaFormsLogic;
 const cases = JSON.parse( read( '../vectors/logic.json' ) );
 
 test( 'there are enough cases', () => assert.ok( cases.length >= 40, `${ cases.length } cases` ) );

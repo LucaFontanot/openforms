@@ -1,4 +1,4 @@
-=== OpenForms ===
+=== Liberonda Forms ===
 Contributors: lucafont
 Tags: forms, contact form, multilingual, anti-spam, privacy
 Requires at least: 6.5
@@ -12,7 +12,7 @@ Free multilingual forms that work with and without JavaScript, with a visual edi
 
 == Description ==
 
-OpenForms makes the forms of your site and keeps the answers in your own database. There is no paid version and no account to create.
+Liberonda Forms makes the forms of your site and keeps the answers in your own database. There is no paid version and no account to create.
 
 = What it does =
 
@@ -31,7 +31,7 @@ OpenForms makes the forms of your site and keeps the answers in your own databas
 * After sending: give a file, make a PDF, add to the calendar, make an account, write a post, ask for your approval, show the entries on a page.
 * 63 integrations for e-mail marketing, CRM, chat, SMS, automation, storage, projects, support and analytics, with a webhook for the rest.
 * A local anti-bot with quarantine: nothing it stops is thrown away. If you want more, reCAPTCHA, hCaptcha, Cloudflare Turnstile, Friendly Captcha and Akismet.
-* One form holds all its languages, right to left included. It offers the languages of OpenTranslate or Polylang when one of them is active.
+* One form holds all its languages, right to left included. It offers the languages of Liberonda Translate or Polylang when one of them is active.
 * A block, also split into its parts, shortcodes, PHP functions, block bindings and Elementor widgets.
 * A list of the answers with search, notes and corrections, and export as CSV or JSON.
 * Automatic deletion and the export and erasure tools of WordPress.
@@ -41,15 +41,15 @@ OpenForms makes the forms of your site and keeps the answers in your own databas
 * Without JavaScript the anti-bot is stricter: with the default settings a message with 2 or more links goes to quarantine. A captcha cannot be solved without JavaScript either, so such messages go to quarantine.
 * "Sent" in the mail log means that the message was handed over, not that it was delivered.
 * Telephone rules do not come from an official source. They are kept wide, so some wrong numbers are accepted.
-* Behind a proxy or a CDN, a developer should tell the plugin where the visitor's address is, with the filter `openforms_client_ip`.
+* Behind a proxy or a CDN, a developer should tell the plugin where the visitor's address is, with the filter `liberonda_forms_client_ip`.
 * WP-Cron should run to retry e-mails and to delete old entries. Where it has not been seen to run, e-mails are sent at the end of the visitor's request.
 * The plugin's own texts are in English and Italian; the texts of your forms can be in any language.
 
 == Installation ==
 
 1. Upload the zip in Plugins > Add New > Upload Plugin and activate it.
-2. Open OpenForms, choose a ready-made form and publish it.
-3. Add the Form block to a page, or the shortcode `[openforms id="1"]`.
+2. Open Liberonda Forms, choose a ready-made form and publish it.
+3. Add the Form block to a page, or the shortcode `[liberonda_forms id="1"]`.
 
 == Frequently Asked Questions ==
 
@@ -61,7 +61,7 @@ For the statistics, numbers for each day that say nothing about a single person.
 
 = Are cookies set? =
 
-OpenForms sets none, except the usual login cookie of WordPress when a form makes an account and you chose to log the person in. The browser of the visitor remembers some things in its own storage: that a pop-up was closed, answers not sent yet if you switch that on, a random number for the limit by browser. A captcha, a video or a map can set cookies of its own once it is loaded.
+Liberonda Forms sets none, except the usual login cookie of WordPress when a form makes an account and you chose to log the person in. The browser of the visitor remembers some things in its own storage: that a pop-up was closed, answers not sent yet if you switch that on, a random number for the limit by browser. A captcha, a video or a map can set cookies of its own once it is loaded.
 
 = Where are uploaded files? =
 
@@ -91,7 +91,7 @@ A new installation contacts none of the services below. Each one works only afte
 
 = Always there =
 
-* DNS: to see whether the domain of an e-mail address can receive mail, your server asks its own DNS resolver about that domain, and about wordpress.org to see that the resolver works. A button in the settings also reads the SPF, DKIM and DMARC records of your sender. The filter `openforms_dns_check`, returning false, switches both off.
+* DNS: to see whether the domain of an e-mail address can receive mail, your server asks its own DNS resolver about that domain, and about wordpress.org to see that the resolver works. A button in the settings also reads the SPF, DKIM and DMARC records of your sender. The filter `liberonda_forms_dns_check`, returning false, switches both off.
 * E-mails leave through the mail service of your site, or through the mail server you enter in the settings. Its owner receives the whole e-mails, under its own terms.
 
 = Captcha and anti-spam =
@@ -132,7 +132,7 @@ A captcha loads its script in pages with a form that uses it: with the page, whe
 * Omnisend: e-mail address, name, phone, consents, tags. [Terms](https://www.omnisend.com/terms/), [privacy](https://www.omnisend.com/privacy/).
 * Sender: e-mail address, name, phone, groups. [Terms](https://www.sender.net/terms-of-service/), [privacy](https://www.sender.net/privacy-policy/).
 * SendGrid Marketing (Twilio): e-mail address, name, phone, lists. [Terms](https://www.twilio.com/en-us/legal/tos), [privacy](https://www.twilio.com/en-us/legal/privacy).
-* FluentCRM, MailPoet, Mailster and The Newsletter Plugin are plugins of your own site: OpenForms hands them the contact there and makes no request.
+* FluentCRM, MailPoet, Mailster and The Newsletter Plugin are plugins of your own site: Liberonda Forms hands them the contact there and makes no request.
 
 = CRM =
 
@@ -250,7 +250,7 @@ Names and marks of services and social networks belong to their owners. They onl
 * Limits: opening hours, entries for each day or person, password, age, roles, e-mail addresses, countries, places for each choice with a waiting list.
 * Statistics without cookies, and a summary of the answers with charts.
 * Groups of fields that repeat, also in totals, e-mails, PDFs and exports.
-* For developers: new hooks and routes, listed in the API document. "payment" and "repeater" are now field types of OpenForms: a type of another plugin with one of these names must be renamed.
+* For developers: new hooks and routes, listed in the API document. "payment" and "repeater" are now field types of Liberonda Forms: a type of another plugin with one of these names must be renamed.
 
 = 0.2.0 =
 * New fields: file upload, signature, rating, scale, table of answers, ranking, slider, switch, colour, product, quantity, calculation, progressive number, and titles, texts, pictures, videos, maps, notices, buttons, lines and spaces.
@@ -262,7 +262,7 @@ Names and marks of services and social networks belong to their owners. They onl
 * 88 ready forms.
 * Names and addresses: "Names of the boxes" can be hidden or shown inside them.
 * Languages: every text of a form is listed beside its translation, names of boxes and error messages included, and the page says when a translation is not published yet.
-* For developers: new hooks, listed in the API document. A field type of another plugin whose name OpenForms now uses must be renamed.
+* For developers: new hooks, listed in the API document. A field type of another plugin whose name Liberonda Forms now uses must be renamed.
 
 = 0.1.0 =
 * First version: form editor, form blocks, entries, e-mail, copy for the sender, local anti-bot with quarantine and privacy tools.

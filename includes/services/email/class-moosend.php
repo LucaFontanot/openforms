@@ -2,13 +2,13 @@
 /**
  * Moosend.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,18 +25,18 @@ class Moosend extends Service {
 		return array(
 			'name'     => 'Moosend',
 			'category' => 'email',
-			'text'     => __( 'Adds subscribers to an e-mail list, with tags and custom fields.', 'openforms' ),
+			'text'     => __( 'Adds subscribers to an e-mail list, with tags and custom fields.', 'liberonda-forms' ),
 			'link'     => 'https://identity.moosend.com/',
 			'steps'    => array(
-				__( 'In Moosend open Settings, then API key.', 'openforms' ),
-				__( 'Copy the key here.', 'openforms' ),
+				__( 'In Moosend open Settings, then API key.', 'liberonda-forms' ),
+				__( 'Copy the key here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'API key', 'openforms' ) ),
+			self::secret( __( 'API key', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -50,7 +50,7 @@ class Moosend extends Service {
 		$answer        = parent::call( $method, $path, $args );
 		if ( ! is_wp_error( $answer ) && ! empty( $answer['data']['Code'] ) ) {
 			$said = isset( $answer['data']['Error'] ) ? (string) $answer['data']['Error'] : (string) $answer['data']['Code'];
-			return new \WP_Error( false !== stripos( $said, 'KEY' ) ? 'opf_service_auth' : 'opf_service_refused', $said, array( 'retry' => false ) );
+			return new \WP_Error( false !== stripos( $said, 'KEY' ) ? 'liberonda_forms_service_auth' : 'liberonda_forms_service_refused', $said, array( 'retry' => false ) );
 		}
 		return $answer;
 	}
@@ -62,13 +62,13 @@ class Moosend extends Service {
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
 					self::mailing_list(),
 					self::email(),
 					self::whole_name(),
 					self::tag_names(),
-					self::flag( 'confirmed', __( 'The person has already confirmed: skip the double opt-in', 'openforms' ) ),
+					self::flag( 'confirmed', __( 'The person has already confirmed: skip the double opt-in', 'liberonda-forms' ) ),
 				),
 				'more'   => array( 'source' => 'fields', 'needs' => array( 'list' ) ),
 			),

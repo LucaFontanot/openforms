@@ -2,13 +2,13 @@
 /**
  * Microsoft Teams.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Chat;
+namespace Liberonda\Forms\Services\Chat;
 
-use OpenForms\Entries;
-use OpenForms\Services\Channels;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Services\Channels;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,13 +27,13 @@ class Teams extends Channels {
 		return array(
 			'name'     => 'Microsoft Teams',
 			'category' => 'chat',
-			'text'     => __( 'Posts each entry as a card in a channel or chat.', 'openforms' ),
+			'text'     => __( 'Posts each entry as a card in a channel or chat.', 'liberonda-forms' ),
 			'link'     => 'https://teams.microsoft.com/',
 			'steps'    => array(
-				__( 'In Teams open the menu of the channel and choose Workflows.', 'openforms' ),
-				__( 'Choose the template "Send webhook alerts to a channel", follow the steps and copy the address at the end.', 'openforms' ),
-				__( 'Old addresses of "Incoming Webhook" connectors no longer work.', 'openforms' ),
-				__( 'The test button writes a short greeting in every channel.', 'openforms' ),
+				__( 'In Teams open the menu of the channel and choose Workflows.', 'liberonda-forms' ),
+				__( 'Choose the template "Send webhook alerts to a channel", follow the steps and copy the address at the end.', 'liberonda-forms' ),
+				__( 'Old addresses of "Incoming Webhook" connectors no longer work.', 'liberonda-forms' ),
+				__( 'The test button writes a short greeting in every channel.', 'liberonda-forms' ),
 			),
 		);
 	}
@@ -70,7 +70,7 @@ class Teams extends Channels {
 			$card['actions'] = array(
 				array(
 					'type'  => 'Action.OpenUrl',
-					'title' => __( 'Open in OpenForms', 'openforms' ),
+					'title' => __( 'Open in Liberonda Forms', 'liberonda-forms' ),
 					'url'   => $link,
 				),
 			);

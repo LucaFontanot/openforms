@@ -1,14 +1,14 @@
 <?php
 
-namespace OpenFormsLib\DeepCopy\Matcher;
+namespace LiberondaFormsLib\DeepCopy\Matcher;
 
-use OpenFormsLib\DeepCopy\Reflection\ReflectionHelper;
+use LiberondaFormsLib\DeepCopy\Reflection\ReflectionHelper;
 use ReflectionException;
 
 /**
  * Matches a property by its type.
  *
- * It is recommended to use {@see OpenFormsLib\DeepCopy\TypeFilter\TypeFilter} instead, as it applies on all occurrences
+ * It is recommended to use {@see LiberondaFormsLib\DeepCopy\TypeFilter\TypeFilter} instead, as it applies on all occurrences
  * of given type in copied context (eg. array elements), not just on object properties.
  *
  * @final

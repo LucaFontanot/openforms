@@ -1,12 +1,12 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Barcode;
+namespace LiberondaFormsLib\Mpdf\Barcode;
 
 /**
  * MSI - Variation of Plessey code, with similar applications
  * Contains digits (0 to 9) and encodes the data only in the width of bars.
  */
-class Msi extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \OpenFormsLib\Mpdf\Barcode\BarcodeInterface
+class Msi extends \LiberondaFormsLib\Mpdf\Barcode\AbstractBarcode implements \LiberondaFormsLib\Mpdf\Barcode\BarcodeInterface
 {
 
 	/**
@@ -76,7 +76,7 @@ class Msi extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \OpenFor
 			$digit = $code[$i];
 			if (!isset($chr[$digit])) {
 				// invalid character
-				throw new \OpenFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid character "%s" in MSI barcode value "%s"', $digit, $code));
+				throw new \LiberondaFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid character "%s" in MSI barcode value "%s"', $digit, $code));
 			}
 			$seq .= $chr[$digit];
 		}

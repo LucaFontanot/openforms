@@ -2,13 +2,13 @@
 /**
  * The Newsletter Plugin.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,10 +25,10 @@ class Newsletter extends Service {
 		return array(
 			'name'     => 'The Newsletter Plugin',
 			'category' => 'email',
-			'text'     => __( 'Adds subscribers to the lists of The Newsletter Plugin on this site.', 'openforms' ),
+			'text'     => __( 'Adds subscribers to the lists of The Newsletter Plugin on this site.', 'liberonda-forms' ),
 			'link'     => '',
 			'steps'    => array(
-				__( 'Install and activate the plugin on this site: there is no key to enter.', 'openforms' ),
+				__( 'Install and activate the plugin on this site: there is no key to enter.', 'liberonda-forms' ),
 			),
 		);
 	}
@@ -47,19 +47,19 @@ class Newsletter extends Service {
 	}
 
 	public function test() {
-		return $this->configured() ? __( 'Installed on this site', 'openforms' ) : self::no( __( 'The plugin is not active on this site.', 'openforms' ) );
+		return $this->configured() ? __( 'Installed on this site', 'liberonda-forms' ) : self::no( __( 'The plugin is not active on this site.', 'liberonda-forms' ) );
 	}
 
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
-					self::value( 'lists', __( 'Lists', 'openforms' ), 'many', array( 'source' => 'lists' ) ),
+					self::value( 'lists', __( 'Lists', 'liberonda-forms' ), 'many', array( 'source' => 'lists' ) ),
 					self::email(),
 					self::first(),
 					self::last(),
-					self::flag( 'mails', __( 'Send the e-mails of the plugin (confirmation or welcome)', 'openforms' ), array( 'default' => true ) ),
+					self::flag( 'mails', __( 'Send the e-mails of the plugin (confirmation or welcome)', 'liberonda-forms' ), array( 'default' => true ) ),
 				),
 			),
 		);
@@ -93,6 +93,6 @@ class Newsletter extends Service {
 		if ( is_wp_error( $user ) ) {
 			return self::no( $user->get_error_message() );
 		}
-		return $user ? true : self::no( __( 'The Newsletter Plugin did not accept this address.', 'openforms' ) );
+		return $user ? true : self::no( __( 'The Newsletter Plugin did not accept this address.', 'liberonda-forms' ) );
 	}
 }

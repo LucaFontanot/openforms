@@ -2,7 +2,7 @@
 /**
  * The page of a private link to one's answers.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  * @version 1.0.0
  */
 
@@ -44,7 +44,7 @@ $show = static function ( $text ) {
 		<?php if ( $data['expires'] ) : ?>
 			<p><?php
 				/* translators: %s: date. */
-				echo esc_html( sprintf( __( 'This link works until %s.', 'openforms' ), $data['expires'] ) );
+				echo esc_html( sprintf( __( 'This link works until %s.', 'liberonda-forms' ), $data['expires'] ) );
 			?></p>
 		<?php endif; ?>
 	<?php endif; ?>

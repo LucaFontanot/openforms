@@ -2,15 +2,15 @@
 /**
  * HTML templates, which a theme can replace.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Looks in the theme's "openforms" folder first, child theme before parent.
+ * Looks in the theme's "liberonda-forms" folder first, child theme before parent.
  */
 class Templates {
 
@@ -24,14 +24,14 @@ class Templates {
 	public static function render( string $name, array $data ): string {
 		$file = self::locate( $name );
 		/** Filters the file used for a template. */
-		$file = (string) Submission::filtered( 'openforms_template', $file, $name, $data );
+		$file = (string) Submission::filtered( 'liberonda_forms_template', $file, $name, $data );
 		if ( ! is_readable( $file ) ) {
 			return '';
 		}
 		ob_start();
 		// A template sees $data only.
-		( static function ( $data, $opf_file ) {
-			include $opf_file;
+		( static function ( $data, $liberonda_forms_file ) {
+			include $liberonda_forms_file;
 		} )( $data, $file );
 		return trim( (string) ob_get_clean() );
 	}
@@ -43,9 +43,9 @@ class Templates {
 	 */
 	public static function outdated(): array {
 		$old = array();
-		foreach ( (array) glob( OPENFORMS_PATH . 'templates/*.php' ) as $own ) {
+		foreach ( (array) glob( LIBERONDA_FORMS_PATH . 'templates/*.php' ) as $own ) {
 			$name = basename( $own, '.php' );
-			$copy = locate_template( 'openforms/' . $name . '.php' );
+			$copy = locate_template( 'liberonda-forms/' . $name . '.php' );
 			if ( ! $copy ) {
 				continue;
 			}
@@ -65,8 +65,8 @@ class Templates {
 
 	private static function locate( $name ) {
 		$name  = sanitize_file_name( $name );
-		$theme = locate_template( 'openforms/' . $name . '.php' );
-		return $theme ? $theme : OPENFORMS_PATH . 'templates/' . $name . '.php';
+		$theme = locate_template( 'liberonda-forms/' . $name . '.php' );
+		return $theme ? $theme : LIBERONDA_FORMS_PATH . 'templates/' . $name . '.php';
 	}
 
 	private static function version( $file ) {

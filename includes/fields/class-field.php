@@ -2,12 +2,12 @@
 /**
  * What every field type can do.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Schema;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -137,7 +137,7 @@ abstract class Field {
 	 * @return int
 	 */
 	public function longest(): int {
-		return \OpenForms\Answers::MAX_BYTES;
+		return \Liberonda\Forms\Answers::MAX_BYTES;
 	}
 
 	/**
@@ -217,13 +217,13 @@ abstract class Field {
 			'checkboxes'  => 'invalid min_choices max_choices',
 		);
 		$names = array(
-			'invalid'     => __( 'Message when the answer is not in the right form', 'openforms' ),
-			'minlength'   => __( 'Message when too short', 'openforms' ),
-			'maxlength'   => __( 'Message when too long', 'openforms' ),
-			'min'         => __( 'Message when too small or too early', 'openforms' ),
-			'max'         => __( 'Message when too large or too late', 'openforms' ),
-			'min_choices' => __( 'Message when too few are chosen', 'openforms' ),
-			'max_choices' => __( 'Message when too many are chosen', 'openforms' ),
+			'invalid'     => __( 'Message when the answer is not in the right form', 'liberonda-forms' ),
+			'minlength'   => __( 'Message when too short', 'liberonda-forms' ),
+			'maxlength'   => __( 'Message when too long', 'liberonda-forms' ),
+			'min'         => __( 'Message when too small or too early', 'liberonda-forms' ),
+			'max'         => __( 'Message when too large or too late', 'liberonda-forms' ),
+			'min_choices' => __( 'Message when too few are chosen', 'liberonda-forms' ),
+			'max_choices' => __( 'Message when too many are chosen', 'liberonda-forms' ),
 		);
 		$codes = isset( $types[ $this->type() ] ) ? explode( ' ', $types[ $this->type() ] ) : array();
 
@@ -298,12 +298,12 @@ abstract class Field {
 	 */
 	public function validate( $value, array $field, array $ctx ): array {
 		if ( $this->is_empty( $value ) ) {
-			return empty( $ctx['required'] ) ? array() : array( 'required' => $this->error( $field, 'required', __( 'This field is required.', 'openforms' ) ) );
+			return empty( $ctx['required'] ) ? array() : array( 'required' => $this->error( $field, 'required', __( 'This field is required.', 'liberonda-forms' ) ) );
 		}
 		if ( $this->has_options() ) {
 			$allowed = isset( $ctx['options'] ) ? $ctx['options'] : wp_list_pluck( isset( $field['options'] ) ? $field['options'] : array(), 'value' );
 			if ( array_diff( array_map( 'strval', (array) $value ), array_map( 'strval', $allowed ) ) ) {
-				return array( 'option' => $this->error( $field, 'option', __( 'Choose one of the options.', 'openforms' ) ) );
+				return array( 'option' => $this->error( $field, 'option', __( 'Choose one of the options.', 'liberonda-forms' ) ) );
 			}
 		}
 		return array();
@@ -323,7 +323,7 @@ abstract class Field {
 			$ctx,
 			array(
 				'type'  => 'text',
-				'class' => 'opf-input',
+				'class' => 'lbf-input',
 				'value' => is_scalar( $value ) ? (string) $value : '',
 			)
 		) . '>';

@@ -2,10 +2,10 @@
 /**
  * An entry with made-up answers, to look at an e-mail before anybody has written.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -84,7 +84,7 @@ class Mail_Sample {
 			'terms'     => '1',
 			'username'  => 'maria.rossi',
 			'password'  => 'set',
-			'textarea'  => __( "Hello, I would like to know more about your services.\nCan you call me one of these days?", 'openforms' ),
+			'textarea'  => __( "Hello, I would like to know more about your services.\nCan you call me one of these days?", 'liberonda-forms' ),
 		);
 		$values = self::options( $field );
 		if ( $values ) {
@@ -98,7 +98,7 @@ class Mail_Sample {
 		if ( isset( $fixed[ $field['type'] ] ) ) {
 			return $fixed[ $field['type'] ];
 		}
-		return 'hidden' === $field['type'] && ! empty( $field['default'] ) && is_string( $field['default'] ) ? $field['default'] : __( 'Sample answer', 'openforms' );
+		return 'hidden' === $field['type'] && ! empty( $field['default'] ) && is_string( $field['default'] ) ? $field['default'] : __( 'Sample answer', 'liberonda-forms' );
 	}
 
 	/** Answers that depend on the limits and choices of the field, as they are stored. Null for the other types. */

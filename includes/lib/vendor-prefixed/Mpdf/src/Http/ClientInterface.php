@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Http;
+namespace LiberondaFormsLib\Mpdf\Http;
 
-use OpenFormsLib\Psr\Http\Message\RequestInterface;
+use LiberondaFormsLib\Psr\Http\Message\RequestInterface;
 
 interface ClientInterface
 {

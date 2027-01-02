@@ -56,7 +56,7 @@
 			const raw = values();
 			let next = state( doc, raw );
 			// A total may show a field that changes the total: as class-calculations.php goes round.
-			for ( let round = 0, before = ''; data.calc && window.opfCalc && round < 10; round++ ) {
+			for ( let round = 0, before = ''; data.calc && window.liberondaFormsCalc && round < 10; round++ ) {
 				const counts = ( one, value ) => ( one && ( ! one.visible || one.disabled ) ? '' : one ? one.value : value );
 				const seen = Object.fromEntries(
 					data.fields.map( ( { key } ) => {
@@ -65,7 +65,7 @@
 						return [ key, rows && isList( value ) ? value.map( ( row, n ) => Object.fromEntries( Object.entries( row ).map( ( [ sub, one ] ) => [ sub, counts( rows[ n ]?.[ sub ], one ) ] ) ) ) : value ];
 					} )
 				);
-				const totals = window.opfCalc.all( data.calc, seen, today() );
+				const totals = window.liberondaFormsCalc.all( data.calc, seen, today() );
 				if ( before === JSON.stringify( totals ) ) {
 					break;
 				}
@@ -82,16 +82,16 @@
 				const input = !! data.texts.fields[ key ];
 				if ( 'page' === type ) {
 					pageNodes()
-						.filter( ( node ) => node.dataset.opfPage === key )
-						.forEach( ( node ) => ( s.visible ? delete node.dataset.opfOff : ( node.dataset.opfOff = 1 ) ) );
+						.filter( ( node ) => node.dataset.lbfPage === key )
+						.forEach( ( node ) => ( s.visible ? delete node.dataset.lbfOff : ( node.dataset.lbfOff = 1 ) ) );
 				} else if ( 'section' === type ) {
-					all( `[data-opf-section="${ key }"]` ).forEach( ( node ) => ( node.hidden = ! s.visible ) );
+					all( `[data-lbf-section="${ key }"]` ).forEach( ( node ) => ( node.hidden = ! s.visible ) );
 				} else {
 					const wrap = wrapper( key );
 					if ( wrap && 'hidden' !== type && ! field.silent ) {
 						wrap.hidden = ! s.visible;
 						// A field placed alone takes its box with it, so no gap is left.
-						if ( wrap.parentElement.classList.contains( 'opf-piece' ) ) {
+						if ( wrap.parentElement.classList.contains( 'lbf-piece' ) ) {
 							wrap.parentElement.hidden = ! s.visible;
 						}
 					}
@@ -112,10 +112,10 @@
 					// Only what this script switched off is switched on again.
 					if ( s.disabled && ! el.disabled ) {
 						el.disabled = true;
-						el.dataset.opfDisabled = 1;
-					} else if ( ! s.disabled && el.dataset.opfDisabled ) {
+						el.dataset.lbfDisabled = 1;
+					} else if ( ! s.disabled && el.dataset.lbfDisabled ) {
 						el.disabled = false;
-						delete el.dataset.opfDisabled;
+						delete el.dataset.lbfDisabled;
 					}
 					if ( ! s.options ) {
 						continue;
@@ -163,9 +163,9 @@
 			if ( line() ) {
 				line().hidden = ! group().length;
 			}
-			for ( const block of all( '[data-opf-when]' ) ) {
+			for ( const block of all( '[data-lbf-when]' ) ) {
 				// One that was opened to show a mistake stays open.
-				block.hidden = ! block.dataset.opfForced && ! test( JSON.parse( block.dataset.opfWhen ), current.values, numericKeys( data.fields ) );
+				block.hidden = ! block.dataset.lbfForced && ! test( JSON.parse( block.dataset.lbfWhen ), current.values, numericKeys( data.fields ) );
 			}
 			answers();
 			samePage();
@@ -191,7 +191,7 @@
 					words.push( ...[ ...el.selectedOptions ].filter( ( o ) => o.value && '__other__' !== o.value ).map( ( o ) => o.text ) );
 				} else if ( 'checkbox' === el.type || 'radio' === el.type ) {
 					if ( el.checked && '__other__' !== el.value ) {
-						words.push( CONSENT.test( field.type ) ? el.parentElement.querySelector( '.opf-switch-on' )?.textContent || ui.yes : ( el.closest( 'label' )?.querySelector( '.opf-choice-label' ) || el.closest( 'label' ) )?.textContent.trim() || el.value );
+						words.push( CONSENT.test( field.type ) ? el.parentElement.querySelector( '.lbf-switch-on' )?.textContent || ui.yes : ( el.closest( 'label' )?.querySelector( '.lbf-choice-label' ) || el.closest( 'label' ) )?.textContent.trim() || el.value );
 					}
 				} else if ( el.value.trim() ) {
 					words.push( el.value.trim() );
@@ -201,7 +201,7 @@
 		};
 
 		const answers = () => {
-			for ( const box of all( '[data-opf-summary]' ) ) {
+			for ( const box of all( '[data-lbf-summary]' ) ) {
 				const rows = [];
 				for ( const field of inputs ) {
 					const value = current.state[ field.key ].visible && ! field.silent && ! /^(password|hidden)$/.test( field.type ) ? shown( field ) : '';

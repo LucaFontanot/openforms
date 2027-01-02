@@ -2,10 +2,10 @@
 /**
  * Google services with a service account.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,7 +24,7 @@ abstract class Google extends Service {
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'Key file (JSON)', 'openforms' ), 'account', __( 'Paste the whole content of the file that Google gave you.', 'openforms' ) ) + array( 'large' => true ),
+			self::secret( __( 'Key file (JSON)', 'liberonda-forms' ), 'account', __( 'Paste the whole content of the file that Google gave you.', 'liberonda-forms' ) ) + array( 'large' => true ),
 		);
 	}
 
@@ -32,9 +32,9 @@ abstract class Google extends Service {
 	protected static function steps( $api, $share ) {
 		return array(
 			/* translators: %s: name of an API of Google. */
-			sprintf( __( 'Open the Google Cloud console, choose or create a project and enable the %s.', 'openforms' ), $api ),
-			__( 'Under IAM & Admin, open Service accounts and create one. It needs no role.', 'openforms' ),
-			__( 'Open the new account, go to Keys, choose Add key, Create new key, JSON. A file is downloaded: paste its content here.', 'openforms' ),
+			sprintf( __( 'Open the Google Cloud console, choose or create a project and enable the %s.', 'liberonda-forms' ), $api ),
+			__( 'Under IAM & Admin, open Service accounts and create one. It needs no role.', 'liberonda-forms' ),
+			__( 'Open the new account, go to Keys, choose Add key, Create new key, JSON. A file is downloaded: paste its content here.', 'liberonda-forms' ),
 			$share,
 		);
 	}
@@ -60,9 +60,9 @@ abstract class Google extends Service {
 	private function token() {
 		$account = $this->key_file();
 		if ( ! $account ) {
-			return self::no( __( 'This is not the content of a key file of Google.', 'openforms' ) );
+			return self::no( __( 'This is not the content of a key file of Google.', 'liberonda-forms' ) );
 		}
-		$name  = 'opf_google_' . md5( $account['client_email'] . $account['private_key'] . $this->scope() );
+		$name  = 'liberonda_forms_google_' . md5( $account['client_email'] . $account['private_key'] . $this->scope() );
 		$token = Vault::open( get_transient( $name ) );
 		if ( '' !== $token ) {
 			return $token;
@@ -86,7 +86,7 @@ abstract class Google extends Service {
 		$signature = '';
 		$key       = function_exists( 'openssl_pkey_get_private' ) ? openssl_pkey_get_private( $account['private_key'] ) : false;
 		if ( ! $key || ! openssl_sign( $claim, $signature, $key, OPENSSL_ALGO_SHA256 ) ) {
-			return self::no( __( 'The private key in the key file cannot be used. Paste the whole file again.', 'openforms' ) );
+			return self::no( __( 'The private key in the key file cannot be used. Paste the whole file again.', 'liberonda-forms' ) );
 		}
 		// Whoever has it can ask for a token during the next hour.
 		$signed = $claim . '.' . $url( $signature );
@@ -104,7 +104,7 @@ abstract class Google extends Service {
 		if ( is_wp_error( $answer ) ) {
 			// Google says 400 for an account that was deleted.
 			$data = (array) $answer->get_error_data();
-			return isset( $data['http'] ) && 400 === $data['http'] ? new \WP_Error( 'opf_service_auth', $answer->get_error_message(), $data ) : $answer;
+			return isset( $data['http'] ) && 400 === $data['http'] ? new \WP_Error( 'liberonda_forms_service_auth', $answer->get_error_message(), $data ) : $answer;
 		}
 		$token = isset( $answer['data']['access_token'] ) ? (string) $answer['data']['access_token'] : '';
 		if ( '' === $token ) {
@@ -129,7 +129,7 @@ abstract class Google extends Service {
 			$data = (array) $answer->get_error_data();
 			if ( isset( $data['http'] ) && in_array( $data['http'], array( 403, 404 ), true ) ) {
 				/* translators: %s: email address. */
-				return new \WP_Error( 'opf_service_refused', $answer->get_error_message() . ' ' . sprintf( __( 'Check that it is shared with %s, with the right to edit.', 'openforms' ), $this->robot() ), array( 'retry' => false ) );
+				return new \WP_Error( 'liberonda_forms_service_refused', $answer->get_error_message() . ' ' . sprintf( __( 'Check that it is shared with %s, with the right to edit.', 'liberonda-forms' ), $this->robot() ), array( 'retry' => false ) );
 			}
 		}
 		return $answer;

@@ -2,13 +2,13 @@
 /**
  * Keys of outside services, encrypted in the database.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
-use OpenForms\Redactor;
-use OpenForms\Settings;
+use Liberonda\Forms\Redactor;
+use Liberonda\Forms\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 class Vault {
 
 	/** Start of an encrypted value. A value without it was stored before there was a vault. */
-	const MARK = 'opfv1:';
+	const MARK = 'lbfv1:';
 
 	/** @var bool[] Every secret seen by this request, and the parts of it that a service may repeat alone. */
 	private static $secrets = array();
@@ -70,7 +70,7 @@ class Vault {
 	}
 
 	private static function key() {
-		return hash_hmac( 'sha256', 'openforms-vault|' . Settings::secret(), wp_salt( 'secure_auth' ), true );
+		return hash_hmac( 'sha256', 'liberonda-forms-vault|' . Settings::secret(), wp_salt( 'secure_auth' ), true );
 	}
 
 	/** Encrypt a text; an empty one stays empty. */

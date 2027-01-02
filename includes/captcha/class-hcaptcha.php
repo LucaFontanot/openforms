@@ -2,10 +2,10 @@
 /**
  * hCaptcha.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Captcha;
+namespace Liberonda\Forms\Captcha;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,11 +26,11 @@ class Hcaptcha extends Provider {
 		return array(
 			'name'     => 'hCaptcha',
 			'category' => 'spam',
-			'text'     => __( 'A box that asks less about the visitor than the one of Google. Also invisible.', 'openforms' ),
+			'text'     => __( 'A box that asks less about the visitor than the one of Google. Also invisible.', 'liberonda-forms' ),
 			'link'     => 'https://dashboard.hcaptcha.com/sites',
 			'steps'    => array(
-				__( 'Add your website under Sites and copy its site key here.', 'openforms' ),
-				__( 'Open your profile, Settings, generate a secret key and copy it here.', 'openforms' ),
+				__( 'Add your website under Sites and copy its site key here.', 'liberonda-forms' ),
+				__( 'Open your profile, Settings, generate a secret key and copy it here.', 'liberonda-forms' ),
 			),
 		);
 	}

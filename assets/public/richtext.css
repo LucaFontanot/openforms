@@ -1,11 +1,11 @@
 /* Formatted text. */
 
-.opf .opf-field .opf-rich-box {
+.lbf .lbf-field .lbf-rich-box {
 	display: block;
 }
 
-.opf .opf-rich-bar,
-.opf .opf-rich-link {
+.lbf .lbf-rich-bar,
+.lbf .lbf-rich-link {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -14,30 +14,30 @@
 	border-block-end: 1px solid color-mix(in srgb, currentColor 18%, transparent);
 }
 
-.opf .opf-rich-box .opf-rich {
+.lbf .lbf-rich-box .lbf-rich {
 	max-block-size: 24em;
 	overflow-y: auto;
 	overflow-wrap: anywhere;
 }
 
-.opf .opf-rich.opf-empty::before {
+.lbf .lbf-rich.lbf-empty::before {
 	content: attr(data-placeholder);
 	float: inline-start;
 	block-size: 0;
-	color: var(--opf-placeholder_color, inherit);
+	color: var(--lbf-placeholder_color, inherit);
 	opacity: 0.75;
 	pointer-events: none;
 }
 
-.opf .opf-rich > * {
+.lbf .lbf-rich > * {
 	margin-block: 0 0.5em;
 }
 
-.opf .opf-rich :is(ul, ol) {
+.lbf .lbf-rich :is(ul, ol) {
 	padding-inline-start: 1.6em;
 }
 
-.opf .opf-field .opf-rich-bar button {
+.lbf .lbf-field .lbf-rich-bar button {
 	display: grid;
 	place-items: center;
 	inline-size: 2.2rem;
@@ -48,31 +48,31 @@
 	cursor: pointer;
 }
 
-.opf .opf-box.opf-box.opf-box.opf-box.opf-box.opf-rich-box .opf-rich-bar button {
+.lbf .lbf-box.lbf-box.lbf-box.lbf-box.lbf-box.lbf-rich-box .lbf-rich-bar button {
 	border-radius: 0.35rem;
 }
 
-.opf .opf-box.opf-box.opf-box.opf-box.opf-box.opf-rich-box .opf-rich-bar button:is(:hover, [aria-pressed="true"]) {
+.lbf .lbf-box.lbf-box.lbf-box.lbf-box.lbf-box.lbf-rich-box .lbf-rich-bar button:is(:hover, [aria-pressed="true"]) {
 	background: color-mix(in srgb, currentColor 13%, transparent);
 }
 
-.opf .opf-box.opf-box.opf-box.opf-box.opf-box.opf-rich-box .opf-rich-bar button:focus-visible {
-	outline: 2px solid var(--opf-focus_ring, var(--opf-accent));
+.lbf .lbf-box.lbf-box.lbf-box.lbf-box.lbf-box.lbf-rich-box .lbf-rich-bar button:focus-visible {
+	outline: 2px solid var(--lbf-focus_ring, var(--lbf-accent));
 }
 
-.opf .opf-field .opf-rich-link > input[type="url"] {
+.lbf .lbf-field .lbf-rich-link > input[type="url"] {
 	flex: 1 1 12em;
 	inline-size: auto;
 	min-block-size: 2.3em;
 	padding: 0.3em 0.6em;
 }
 
-.opf .opf-field .opf-rich-link button {
+.lbf .lbf-field .lbf-rich-link button {
 	min-block-size: 2.3em;
 	margin: 0;
 	padding: 0.3em 0.8em;
 	border: 1px solid currentColor;
-	border-radius: min(var(--opf-radius), 0.5rem);
+	border-radius: min(var(--lbf-radius), 0.5rem);
 	background: none;
 	box-shadow: none;
 	color: inherit;

@@ -2,10 +2,10 @@
 /**
  * What is wrong with a form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,7 +17,7 @@ class Form_Check {
 	/** The words of the warning about a language that is not complete. */
 	public static function missing_translations( $count, $lang ) {
 		/* translators: 1: number of texts, 2: language code. */
-		return sprintf( __( '%1$d texts have no translation in %2$s.', 'openforms' ), $count, Languages::name( $lang ) );
+		return sprintf( __( '%1$d texts have no translation in %2$s.', 'liberonda-forms' ), $count, Languages::name( $lang ) );
 	}
 
 	/**
@@ -44,10 +44,10 @@ class Form_Check {
 			$inputs += $type && $type->is_input() ? 1 : 0;
 			if ( ! $type ) {
 				/* translators: %s: field label. */
-				$add( 'warning', 'unknown_type', sprintf( __( 'The field "%s" needs a plugin that is not active. Visitors do not see it.', 'openforms' ), Fields::called( $field ) ), $field['key'] );
+				$add( 'warning', 'unknown_type', sprintf( __( 'The field "%s" needs a plugin that is not active. Visitors do not see it.', 'liberonda-forms' ), Fields::called( $field ) ), $field['key'] );
 			} elseif ( ! empty( $field['left_over'] ) ) {
 				/* translators: 1: field label, 2: name of a kind of field. */
-				$add( 'warning', 'type_taken', sprintf( __( 'The field "%1$s" was made by another plugin. OpenForms now has a kind of field with the same name, "%2$s", and uses its own: look at its settings and try the form. What the other plugin had set is kept. When all is well, put a new field in its place and this note goes away.', 'openforms' ), Fields::called( $field ), $type->name() ), $field['key'] );
+				$add( 'warning', 'type_taken', sprintf( __( 'The field "%1$s" was made by another plugin. Liberonda Forms now has a kind of field with the same name, "%2$s", and uses its own: look at its settings and try the form. What the other plugin had set is kept. When all is well, put a new field in its place and this note goes away.', 'liberonda-forms' ), Fields::called( $field ), $type->name() ), $field['key'] );
 			}
 		}
 		$decides = array_flip( Abilities_Kept::decides( $doc ) );
@@ -55,7 +55,7 @@ class Form_Check {
 			$preset = in_array( 'set', array_column( $field['logic'], 'action' ), true ) || ( '' !== $field['default'] && array() !== $field['default'] );
 			if ( $preset && isset( $decides[ $field['key'] ] ) ) {
 				/* translators: %s: field label. */
-				$add( 'warning', 'preset_recipient', sprintf( __( 'The field "%s" chooses who gets an e-mail or where the visitor goes, and has a value set in advance or by a rule. Check that it is what you want.', 'openforms' ), Fields::called( $field ) ), $field['key'] );
+				$add( 'warning', 'preset_recipient', sprintf( __( 'The field "%s" chooses who gets an e-mail or where the visitor goes, and has a value set in advance or by a rule. Check that it is what you want.', 'liberonda-forms' ), Fields::called( $field ) ), $field['key'] );
 			}
 		}
 		foreach ( $all as $field ) {
@@ -81,14 +81,14 @@ class Form_Check {
 		$sensitive = array_values( array_diff( $sensitive, array_diff( $owners, array_column( wp_list_filter( $fields, array( 'sensitive' => true ) ), 'key' ) ) ) );
 		foreach ( array_intersect( $sensitive, $read ) as $key ) {
 			/* translators: %s: field label. */
-			$add( 'warning', 'reads_sensitive', sprintf( __( 'Rules read the field "%s", which is sensitive: what they show or fill tells something about the answer.', 'openforms' ), $named[ $key ] ), $key );
+			$add( 'warning', 'reads_sensitive', sprintf( __( 'Rules read the field "%s", which is sensitive: what they show or fill tells something about the answer.', 'liberonda-forms' ), $named[ $key ] ), $key );
 		}
 		$copy  = $doc['settings']['copy'];
 		$first = array_search( 'email', array_column( $fields, 'type' ), true );
 		if ( 'off' !== $copy['mode'] && '' === $copy['email_field'] && false !== $first ) {
 			$key = $fields[ $first ]['key'];
 			/* translators: %s: field label. */
-			$add( 'warning', 'copy_field', sprintf( __( 'The copy to the sender goes to the first e-mail field that is filled in, now "%s". Choose the field in the settings of the copy.', 'openforms' ), $named[ $key ] ), $key );
+			$add( 'warning', 'copy_field', sprintf( __( 'The copy to the sender goes to the first e-mail field that is filled in, now "%s". Choose the field in the settings of the copy.', 'liberonda-forms' ), $named[ $key ] ), $key );
 		}
 		After\Forms_Note::issues( $doc, $add );
 		Services\Feeds::issues( $doc, $add );
@@ -100,7 +100,7 @@ class Form_Check {
 		Payments\Advice::issues( $doc, $add );
 		Repeater\Check::issues( $doc, $add );
 		if ( ! $inputs ) {
-			$add( 'error', 'no_input', __( 'Add at least one field that people can fill in.', 'openforms' ) );
+			$add( 'error', 'no_input', __( 'Add at least one field that people can fill in.', 'liberonda-forms' ) );
 		}
 
 		$missing = static function ( $group, $field ) use ( &$missing, $keys, $named, $owners, $add ) {
@@ -109,17 +109,17 @@ class Form_Check {
 					$missing( $rule, $field );
 				} elseif ( Schema::TOO_DEEP === $rule['field'] ) {
 					/* translators: %d: number of levels. */
-					$add( 'error', 'too_deep', sprintf( __( 'A condition has more than %d levels of groups.', 'openforms' ), Schema::MAX_DEPTH ), $field );
+					$add( 'error', 'too_deep', sprintf( __( 'A condition has more than %d levels of groups.', 'liberonda-forms' ), Schema::MAX_DEPTH ), $field );
 				} elseif ( '' === (string) $rule['field'] ) {
 					/* translators: %s: field label. */
-					$message = '' !== (string) $field ? sprintf( __( 'A rule of the field "%s" is not finished: choose the field it looks at.', 'openforms' ), isset( $named[ $field ] ) ? $named[ $field ] : $field ) : __( 'A condition of an e-mail or a message is not finished: choose the field it looks at.', 'openforms' );
+					$message = '' !== (string) $field ? sprintf( __( 'A rule of the field "%s" is not finished: choose the field it looks at.', 'liberonda-forms' ), isset( $named[ $field ] ) ? $named[ $field ] : $field ) : __( 'A condition of an e-mail or a message is not finished: choose the field it looks at.', 'liberonda-forms' );
 					$add( 'error', 'missing_field', $message, $field );
 				} elseif ( isset( $owners[ $rule['field'] ] ) && ( ! isset( $owners[ $field ] ) || $owners[ $field ] !== $owners[ $rule['field'] ] ) ) {
 					/* translators: 1: field label, 2: label of a group of fields. */
-					$add( 'error', 'missing_field', sprintf( __( 'A condition uses "%1$s", which has an answer in each row of "%2$s". Only the fields of the same row can look at it; from outside, use the number of rows.', 'openforms' ), $named[ $rule['field'] ], $named[ $owners[ $rule['field'] ] ] ), $field );
+					$add( 'error', 'missing_field', sprintf( __( 'A condition uses "%1$s", which has an answer in each row of "%2$s". Only the fields of the same row can look at it; from outside, use the number of rows.', 'liberonda-forms' ), $named[ $rule['field'] ], $named[ $owners[ $rule['field'] ] ] ), $field );
 				} elseif ( ! in_array( $rule['field'], $keys, true ) && ! isset( $owners[ $rule['field'] ] ) ) {
 					/* translators: %s: field key. */
-					$add( 'error', 'missing_field', sprintf( __( 'A condition uses the field "%s", which does not exist.', 'openforms' ), $rule['field'] ), $field );
+					$add( 'error', 'missing_field', sprintf( __( 'A condition uses the field "%s", which does not exist.', 'liberonda-forms' ), $rule['field'] ), $field );
 				}
 			}
 		};
@@ -130,7 +130,7 @@ class Form_Check {
 			foreach ( self::unknown( $group, $offered ) as $pair ) {
 				list( $choice, $value ) = $pair;
 				/* translators: 1: a value, 2: field label. */
-				$message = sprintf( __( 'A condition compares with "%1$s", which is not a choice of "%2$s".', 'openforms' ), $value, isset( $named[ $choice ] ) ? $named[ $choice ] : $choice );
+				$message = sprintf( __( 'A condition compares with "%1$s", which is not a choice of "%2$s".', 'liberonda-forms' ), $value, isset( $named[ $choice ] ) ? $named[ $choice ] : $choice );
 
 				$issues[ 'missing_option' . $where . $choice . ' ' . $value ] = array(
 					'level'   => 'warning',
@@ -159,13 +159,13 @@ class Form_Check {
 			$values = array_column( $field['options'], 'value' );
 			if ( count( array_unique( $values ) ) < count( $values ) ) {
 				/* translators: %s: field label. */
-				$add( 'error', 'duplicate_option', sprintf( __( 'The field "%s" has two options with the same value.', 'openforms' ), Fields::called( $field ) ), $field['key'] );
+				$add( 'error', 'duplicate_option', sprintf( __( 'The field "%s" has two options with the same value.', 'liberonda-forms' ), Fields::called( $field ) ), $field['key'] );
 			}
 		}
 		$numbers = array(
-			'limit.entries'          => __( 'Stop after this many entries', 'openforms' ),
-			'privacy.retention_days' => __( 'Delete entries after this many days', 'openforms' ),
-			'copy.days'              => __( 'Days the link works', 'openforms' ),
+			'limit.entries'          => __( 'Stop after this many entries', 'liberonda-forms' ),
+			'privacy.retention_days' => __( 'Delete entries after this many days', 'liberonda-forms' ),
+			'copy.days'              => __( 'Days the link works', 'liberonda-forms' ),
 		);
 		foreach ( $numbers as $setting => $label ) {
 			list( $group, $key ) = explode( '.', $setting );
@@ -175,7 +175,7 @@ class Form_Check {
 					'level'   => 'error',
 					'code'    => 'bad_number',
 					/* translators: 1: name of a setting, 2: what it holds. */
-					'message' => sprintf( __( '"%2$s" in "%1$s" cannot be read as a whole number. Write digits only, like 1000.', 'openforms' ), $label, $value ),
+					'message' => sprintf( __( '"%2$s" in "%1$s" cannot be read as a whole number. Write digits only, like 1000.', 'liberonda-forms' ), $label, $value ),
 					'field'   => '',
 					'setting' => $setting,
 					'where'   => 'settings',
@@ -184,7 +184,7 @@ class Form_Check {
 		}
 		foreach ( self::circular( $all ) as $key ) {
 			/* translators: %s: field label. */
-			$add( 'error', 'circular', sprintf( __( 'Whether "%s" is visible depends on itself.', 'openforms' ), $named[ $key ] ), $key );
+			$add( 'error', 'circular', sprintf( __( 'Whether "%s" is visible depends on itself.', 'liberonda-forms' ), $named[ $key ] ), $key );
 		}
 
 		foreach ( $doc['languages'] as $lang ) {
@@ -194,18 +194,18 @@ class Form_Check {
 			}
 		}
 		if ( ! array_filter( array_column( $doc['notifications'], 'enabled' ) ) ) {
-			$add( 'warning', 'no_notification', __( 'No e-mail tells you about new answers.', 'openforms' ) );
+			$add( 'warning', 'no_notification', __( 'No e-mail tells you about new answers.', 'liberonda-forms' ) );
 		}
 		foreach ( $doc['notifications'] as $item ) {
 			if ( $item['enabled'] && ! $item['to'] && ! array_filter( array_column( $item['routes'], 'to' ) ) ) {
 				/* translators: %s: name of the e-mail. */
-				$add( 'warning', 'no_recipient', sprintf( __( 'The e-mail "%s" has no recipient.', 'openforms' ), $item['name'] ) );
+				$add( 'warning', 'no_recipient', sprintf( __( 'The e-mail "%s" has no recipient.', 'liberonda-forms' ), $item['name'] ) );
 			}
 		}
 		foreach ( self::tags( $doc ) as $where => $used ) {
 			foreach ( array_diff( array_unique( $used ), $keys ) as $key ) {
 				/* translators: %s: field key. */
-				$message = sprintf( __( 'A placeholder or setting uses the field "%s", which does not exist.', 'openforms' ), $key );
+				$message = sprintf( __( 'A placeholder or setting uses the field "%s", which does not exist.', 'liberonda-forms' ), $key );
 
 				$issues[ 'missing_tag' . $where . $key ] = array(
 					'level'   => 'warning',
@@ -240,14 +240,14 @@ class Form_Check {
 			$out[] = array(
 				'level'   => 'advice',
 				/* translators: %s: field label. */
-				'message' => sprintf( __( '"%s" can link to your privacy policy: choose the page of the site that holds it, or make one. Until then visitors read the words without a link.', 'openforms' ), Fields::called( $field ) ),
+				'message' => sprintf( __( '"%s" can link to your privacy policy: choose the page of the site that holds it, or make one. Until then visitors read the words without a link.', 'liberonda-forms' ), Fields::called( $field ) ),
 			) + ( current_user_can( 'manage_privacy_options' ) ? array( 'url' => admin_url( 'options-privacy.php' ) ) : array() );
 		}
 		if ( $asks( 'terms' ) && empty( $field['terms_url'] ) ) {
 			$out[] = array(
 				'level'   => 'warning',
 				/* translators: %s: field label. */
-				'message' => sprintf( __( 'The field "%s" links to the terms, but has no address for them, so visitors get no link.', 'openforms' ), Fields::called( $field ) ),
+				'message' => sprintf( __( 'The field "%s" links to the terms, but has no address for them, so visitors get no link.', 'liberonda-forms' ), Fields::called( $field ) ),
 			);
 		}
 		return $out;
@@ -267,15 +267,15 @@ class Form_Check {
 		$out      = array();
 		foreach ( $fields as $field ) {
 			$name = isset( $field['prefill'] ) ? (string) $field['prefill'] : '';
-			// The plugin's own parameters begin with opf_.
-			if ( '' === $name || ( ! in_array( $name, $reserved, true ) && 0 !== strpos( $name, 'opf_' ) ) ) {
+			// The plugin's own parameters begin with liberonda_forms_.
+			if ( '' === $name || ( ! in_array( $name, $reserved, true ) && 0 !== strpos( $name, 'liberonda_forms_' ) ) ) {
 				continue;
 			}
 			$out[] = array(
 				'level'   => 'error',
 				'code'    => 'reserved_parameter',
 				/* translators: 1: field label, 2: name of a parameter of the address, 3: another name. */
-				'message' => sprintf( __( 'The field "%1$s": WordPress reads "%2$s" in the address itself, so the page would not open. Choose another name, such as "%3$s".', 'openforms' ), Fields::called( $field ), $name, 'your_' . $name ),
+				'message' => sprintf( __( 'The field "%1$s": WordPress reads "%2$s" in the address itself, so the page would not open. Choose another name, such as "%3$s".', 'liberonda-forms' ), Fields::called( $field ), $name, 'your_' . $name ),
 				'field'   => $field['key'],
 				'setting' => 'hidden' === $field['type'] ? 'param' : 'prefill',
 			);

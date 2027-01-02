@@ -2,10 +2,10 @@
 /**
  * reCAPTCHA v2 invisible.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Captcha;
+namespace Liberonda\Forms\Captcha;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -30,12 +30,12 @@ class Recaptcha_Invisible extends Provider {
 		return array(
 			'name'     => 'reCAPTCHA v2 invisible',
 			'category' => 'spam',
-			'text'     => __( 'Only shows pictures to visitors that look suspicious to Google.', 'openforms' ),
+			'text'     => __( 'Only shows pictures to visitors that look suspicious to Google.', 'liberonda-forms' ),
 			'link'     => 'https://www.google.com/recaptcha/admin/create',
 			'steps'    => array(
-				__( 'Register your website and choose Challenge (v2), Invisible reCAPTCHA badge.', 'openforms' ),
-				__( 'Add the name of your website and copy both keys here.', 'openforms' ),
-				__( 'Google receives the address of the visitor, sets cookies and looks at how the page is used. In Europe ask for consent: choose "After consent" under Loading.', 'openforms' ),
+				__( 'Register your website and choose Challenge (v2), Invisible reCAPTCHA badge.', 'liberonda-forms' ),
+				__( 'Add the name of your website and copy both keys here.', 'liberonda-forms' ),
+				__( 'Google receives the address of the visitor, sets cookies and looks at how the page is used. In Europe ask for consent: choose "After consent" under Loading.', 'liberonda-forms' ),
 			),
 		);
 	}

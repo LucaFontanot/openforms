@@ -1,11 +1,11 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
-use OpenFormsLib\Mpdf\Strict;
-use OpenFormsLib\Mpdf\Color\ColorConverter;
-use OpenFormsLib\Mpdf\Image\ImageProcessor;
-use OpenFormsLib\Mpdf\Language\LanguageToFontInterface;
+use LiberondaFormsLib\Mpdf\Strict;
+use LiberondaFormsLib\Mpdf\Color\ColorConverter;
+use LiberondaFormsLib\Mpdf\Image\ImageProcessor;
+use LiberondaFormsLib\Mpdf\Language\LanguageToFontInterface;
 
 class Tag
 {
@@ -13,66 +13,66 @@ class Tag
 	use Strict;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	private $mpdf;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Cache
+	 * @var \LiberondaFormsLib\Mpdf\Cache
 	 */
 	private $cache;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\CssManager
+	 * @var \LiberondaFormsLib\Mpdf\CssManager
 	 */
 	private $cssManager;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Form
+	 * @var \LiberondaFormsLib\Mpdf\Form
 	 */
 	private $form;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Otl
+	 * @var \LiberondaFormsLib\Mpdf\Otl
 	 */
 	private $otl;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\TableOfContents
+	 * @var \LiberondaFormsLib\Mpdf\TableOfContents
 	 */
 	private $tableOfContents;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\SizeConverter
+	 * @var \LiberondaFormsLib\Mpdf\SizeConverter
 	 */
 	private $sizeConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Color\ColorConverter
+	 * @var \LiberondaFormsLib\Mpdf\Color\ColorConverter
 	 */
 	private $colorConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Image\ImageProcessor
+	 * @var \LiberondaFormsLib\Mpdf\Image\ImageProcessor
 	 */
 	private $imageProcessor;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Language\LanguageToFontInterface
+	 * @var \LiberondaFormsLib\Mpdf\Language\LanguageToFontInterface
 	 */
 	private $languageToFont;
 
 	/**
-	 * @param \OpenFormsLib\Mpdf\Mpdf $mpdf
-	 * @param \OpenFormsLib\Mpdf\Cache $cache
-	 * @param \OpenFormsLib\Mpdf\CssManager $cssManager
-	 * @param \OpenFormsLib\Mpdf\Form $form
-	 * @param \OpenFormsLib\Mpdf\Otl $otl
-	 * @param \OpenFormsLib\Mpdf\TableOfContents $tableOfContents
-	 * @param \OpenFormsLib\Mpdf\SizeConverter $sizeConverter
-	 * @param \OpenFormsLib\Mpdf\Color\ColorConverter $colorConverter
-	 * @param \OpenFormsLib\Mpdf\Image\ImageProcessor $imageProcessor
-	 * @param \OpenFormsLib\Mpdf\Language\LanguageToFontInterface $languageToFont
+	 * @param \LiberondaFormsLib\Mpdf\Mpdf $mpdf
+	 * @param \LiberondaFormsLib\Mpdf\Cache $cache
+	 * @param \LiberondaFormsLib\Mpdf\CssManager $cssManager
+	 * @param \LiberondaFormsLib\Mpdf\Form $form
+	 * @param \LiberondaFormsLib\Mpdf\Otl $otl
+	 * @param \LiberondaFormsLib\Mpdf\TableOfContents $tableOfContents
+	 * @param \LiberondaFormsLib\Mpdf\SizeConverter $sizeConverter
+	 * @param \LiberondaFormsLib\Mpdf\Color\ColorConverter $colorConverter
+	 * @param \LiberondaFormsLib\Mpdf\Image\ImageProcessor $imageProcessor
+	 * @param \LiberondaFormsLib\Mpdf\Language\LanguageToFontInterface $languageToFont
 	 */
 	public function __construct(
 		Mpdf $mpdf,
@@ -101,7 +101,7 @@ class Tag
 
 	/**
 	 * @param string $tag The tag name
-	 * @return \OpenFormsLib\Mpdf\Tag\Tag
+	 * @return \LiberondaFormsLib\Mpdf\Tag\Tag
 	 */
 	private function getTagInstance($tag)
 	{
@@ -164,7 +164,7 @@ class Tag
 			'WATERMARKTEXT' => 'WatermarkText',
 		];
 
-		$className = 'OpenFormsLib\Mpdf\Tag\\';
+		$className = 'LiberondaFormsLib\Mpdf\Tag\\';
 		$className .= isset($map[$tag]) ? $map[$tag] : ucfirst(strtolower($tag));
 
 		return $className;

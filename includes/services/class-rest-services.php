@@ -2,16 +2,16 @@
 /**
  * Panel routes of the services: details, tests, live lists, runs, signing in, captcha.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
-use OpenForms\Captcha\Captcha;
-use OpenForms\Integrations;
-use OpenForms\Rest;
-use OpenForms\Schema;
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Captcha\Captcha;
+use Liberonda\Forms\Integrations;
+use Liberonda\Forms\Rest;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,15 +28,15 @@ class Rest_Services {
 	/** Register the routes. */
 	public static function routes() {
 		$one   = '/admin/integrations/(?P<id>[a-z][a-z0-9_-]{0,63})';
-		$forms = 'opf_manage_forms';
-		$keys  = 'opf_manage_settings';
+		$forms = 'liberonda_forms_manage_forms';
+		$keys  = 'liberonda_forms_manage_settings';
 		Rest::route( $one, 'GET', array( self::class, 'show' ), $forms );
 		Rest::route( $one . '/choices', 'POST', array( self::class, 'choices' ), $forms );
 		Rest::route( $one . '/test', 'POST', array( self::class, 'test' ), $keys );
 		Rest::route( $one . '/settings', 'DELETE', array( self::class, 'disconnect' ), $keys );
 		Rest::route( $one . '/start', 'POST', array( self::class, 'start' ), $keys );
-		Rest::route( $one . '/runs', 'GET', array( self::class, 'runs' ), 'opf_read_entries' );
-		Rest::route( $one . '/retry', 'POST', array( self::class, 'retry' ), 'opf_read_entries' );
+		Rest::route( $one . '/runs', 'GET', array( self::class, 'runs' ), 'liberonda_forms_read_entries' );
+		Rest::route( $one . '/retry', 'POST', array( self::class, 'retry' ), 'liberonda_forms_read_entries' );
 		Rest::route( '/admin/forms/(?P<id>\d+)/integrations/test', 'POST', array( self::class, 'try_feed' ), $forms );
 		Rest::route( '/admin/captcha', 'GET', array( Captcha::class, 'panel_data' ), $forms );
 		Rest::route( '/admin/captcha', 'PUT', array( self::class, 'save_captcha' ), $keys );
@@ -59,14 +59,14 @@ class Rest_Services {
 
 	private static function service( \WP_REST_Request $request ) {
 		$service = Library::find( $request['id'] );
-		return $service instanceof Connection ? $service : Rest::error( 'opf_not_found', __( 'Not found.', 'openforms' ), 404 );
+		return $service instanceof Connection ? $service : Rest::error( 'liberonda_forms_not_found', __( 'Not found.', 'liberonda-forms' ), 404 );
 	}
 
 	/** GET admin/integrations/{id}. */
 	public static function show( \WP_REST_Request $request ) {
 		$service = Library::find( $request['id'] );
 		if ( ! $service ) {
-			return Rest::error( 'opf_not_found', __( 'Not found.', 'openforms' ), 404 );
+			return Rest::error( 'liberonda_forms_not_found', __( 'Not found.', 'liberonda-forms' ), 404 );
 		}
 		$out = Integrations::describe( $service );
 		if ( $service instanceof Connection ) {
@@ -100,7 +100,7 @@ class Rest_Services {
 				);
 			}
 		}
-		if ( $service instanceof \OpenForms\Payments\Gateway ) {
+		if ( $service instanceof \Liberonda\Forms\Payments\Gateway ) {
 			$out['copies'] = $service->copies();
 		}
 		if ( $service instanceof OAuth ) {
@@ -141,7 +141,7 @@ class Rest_Services {
 			return is_wp_error( $service ) ? $service : array();
 		}
 		if ( ! $service->configured() ) {
-			return Rest::error( 'opf_not_connected', __( 'This integration is not connected yet.', 'openforms' ), 409 );
+			return Rest::error( 'liberonda_forms_not_connected', __( 'This integration is not connected yet.', 'liberonda-forms' ), 409 );
 		}
 		$source = (string) $request->get_param( 'source' );
 		$values = $request->get_param( 'values' );
@@ -156,7 +156,7 @@ class Rest_Services {
 			return $service;
 		}
 		if ( ! $service->configured() ) {
-			return Rest::error( 'opf_not_connected', __( 'Fill in the required settings and save them first.', 'openforms' ), 409 );
+			return Rest::error( 'liberonda_forms_not_connected', __( 'Fill in the required settings and save them first.', 'liberonda-forms' ), 409 );
 		}
 		$account = Library::check( $service );
 		return is_wp_error( $account ) ? $account : array( 'account' => $account ) + self::show( $request );
@@ -176,7 +176,7 @@ class Rest_Services {
 	public static function start( \WP_REST_Request $request ) {
 		$service = self::service( $request );
 		if ( is_wp_error( $service ) || ! $service instanceof OAuth || ! $service->has_app() ) {
-			return is_wp_error( $service ) ? $service : Rest::error( 'opf_no_app', __( 'Enter the client ID and the client secret and save them first.', 'openforms' ), 409 );
+			return is_wp_error( $service ) ? $service : Rest::error( 'liberonda_forms_no_app', __( 'Enter the client ID and the client secret and save them first.', 'liberonda-forms' ), 409 );
 		}
 		return array( 'url' => $service->start() );
 	}
@@ -196,14 +196,14 @@ class Rest_Services {
 		$service = Integrations::get( $request->get_param( 'service' ) );
 		$doc     = $request->get_param( 'doc' );
 		if ( ! $service instanceof Service || ! is_array( $doc ) || ! is_array( $request->get_param( 'feed' ) ) ) {
-			return Rest::error( 'opf_not_found', __( 'Not found.', 'openforms' ), 404 );
+			return Rest::error( 'liberonda_forms_not_found', __( 'Not found.', 'liberonda-forms' ), 404 );
 		}
 		if ( ! $service->configured() ) {
-			return Rest::error( 'opf_not_connected', __( 'This integration is not connected yet.', 'openforms' ), 409 );
+			return Rest::error( 'liberonda_forms_not_connected', __( 'This integration is not connected yet.', 'liberonda-forms' ), 409 );
 		}
 		// A test is the real thing: texts cost money, and an outside service gets a request.
 		if ( ! Counter::attempt( 'try' . get_current_user_id(), self::TESTS ) ) {
-			return Rest::error( 'opf_too_many_tests', __( 'That was a lot of tests. Try again in an hour.', 'openforms' ), 429 );
+			return Rest::error( 'liberonda_forms_too_many_tests', __( 'That was a lot of tests. Try again in an hour.', 'liberonda-forms' ), 429 );
 		}
 		$form = (int) $request['id'];
 		$doc  = Schema::sanitize( $doc );
@@ -224,14 +224,14 @@ class Rest_Services {
 		$requests  = array();
 		foreach ( $seen['requests'] as $one ) {
 			foreach ( array( 'url', 'body', 'answer' ) as $part ) {
-				$one[ $part ] = \OpenForms\Redactor::redact( (string) $one[ $part ], $service->hidden() );
+				$one[ $part ] = \Liberonda\Forms\Redactor::redact( (string) $one[ $part ], $service->hidden() );
 			}
 			$requests[] = $one;
 		}
 		$ok = ! is_wp_error( $result );
 		return array(
 			'ok'       => $ok,
-			'message'  => $ok ? ( is_string( $result ) ? Library::clean_error( $service, $result ) : __( 'The service accepted the test.', 'openforms' ) ) : Library::clean_error( $service, $result->get_error_message() ),
+			'message'  => $ok ? ( is_string( $result ) ? Library::clean_error( $service, $result ) : __( 'The service accepted the test.', 'liberonda-forms' ) ) : Library::clean_error( $service, $result->get_error_message() ),
 			'requests' => $requests,
 			'refused'  => Feeds::refusal( $feed, $entry, $doc ),
 		);

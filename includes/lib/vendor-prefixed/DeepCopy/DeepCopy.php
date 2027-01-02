@@ -1,23 +1,23 @@
 <?php
 
-namespace OpenFormsLib\DeepCopy;
+namespace LiberondaFormsLib\DeepCopy;
 
 use ArrayObject;
 use DateInterval;
 use DatePeriod;
 use DateTimeInterface;
 use DateTimeZone;
-use OpenFormsLib\DeepCopy\Exception\CloneException;
-use OpenFormsLib\DeepCopy\Filter\ChainableFilter;
-use OpenFormsLib\DeepCopy\Filter\Filter;
-use OpenFormsLib\DeepCopy\Matcher\Matcher;
-use OpenFormsLib\DeepCopy\Reflection\ReflectionHelper;
-use OpenFormsLib\DeepCopy\TypeFilter\Date\DateIntervalFilter;
-use OpenFormsLib\DeepCopy\TypeFilter\Date\DatePeriodFilter;
-use OpenFormsLib\DeepCopy\TypeFilter\Spl\ArrayObjectFilter;
-use OpenFormsLib\DeepCopy\TypeFilter\Spl\SplDoublyLinkedListFilter;
-use OpenFormsLib\DeepCopy\TypeFilter\TypeFilter;
-use OpenFormsLib\DeepCopy\TypeMatcher\TypeMatcher;
+use LiberondaFormsLib\DeepCopy\Exception\CloneException;
+use LiberondaFormsLib\DeepCopy\Filter\ChainableFilter;
+use LiberondaFormsLib\DeepCopy\Filter\Filter;
+use LiberondaFormsLib\DeepCopy\Matcher\Matcher;
+use LiberondaFormsLib\DeepCopy\Reflection\ReflectionHelper;
+use LiberondaFormsLib\DeepCopy\TypeFilter\Date\DateIntervalFilter;
+use LiberondaFormsLib\DeepCopy\TypeFilter\Date\DatePeriodFilter;
+use LiberondaFormsLib\DeepCopy\TypeFilter\Spl\ArrayObjectFilter;
+use LiberondaFormsLib\DeepCopy\TypeFilter\Spl\SplDoublyLinkedListFilter;
+use LiberondaFormsLib\DeepCopy\TypeFilter\TypeFilter;
+use LiberondaFormsLib\DeepCopy\TypeMatcher\TypeMatcher;
 use ReflectionObject;
 use ReflectionProperty;
 use SplDoublyLinkedList;

@@ -2,20 +2,20 @@
 /**
  * Keeps, opens and deletes the answers of a visitor.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Drafts;
+namespace Liberonda\Forms\Drafts;
 
-use OpenForms\Entries;
-use OpenForms\Forms;
-use OpenForms\Hooks;
-use OpenForms\Languages;
-use OpenForms\Mailer;
-use OpenForms\Rest;
-use OpenForms\Schema;
-use OpenForms\Spam\Counter;
-use OpenForms\Submission;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Hooks;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Mailer;
+use Liberonda\Forms\Rest;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Spam\Counter;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -40,19 +40,19 @@ class Saving {
 
 	/** The answer to a network that did too much. */
 	public static function busy(): \WP_Error {
-		return Rest::error( 'busy', __( 'Too many requests. Please try again later.', 'openforms' ), 429 );
+		return Rest::error( 'busy', __( 'Too many requests. Please try again later.', 'liberonda-forms' ), 429 );
 	}
 
 	/** The address of the page with the form, of this site only and without what belongs to one visit. */
 	private static function page_address( array $post ): string {
-		$given = isset( $post['opf_address'] ) && is_string( $post['opf_address'] ) ? esc_url_raw( (string) strtok( $post['opf_address'], '#' ), array( 'http', 'https' ) ) : '';
+		$given = isset( $post['liberonda_forms_address'] ) && is_string( $post['liberonda_forms_address'] ) ? esc_url_raw( (string) strtok( $post['liberonda_forms_address'], '#' ), array( 'http', 'https' ) ) : '';
 		$part  = static function ( $url ) {
 			return array( strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ), (int) wp_parse_url( $url, PHP_URL_PORT ) );
 		};
 		if ( '' === $given || strlen( $given ) > 500 || $part( $given ) !== $part( home_url() ) ) {
 			$given = Submission::meta( true, $post )['source_url'];
 		}
-		$given = remove_query_arg( array( 'opf_done', 'opf_receipt', 'opf_confirm' ), $given );
+		$given = remove_query_arg( array( 'liberonda_forms_done', 'liberonda_forms_receipt', 'liberonda_forms_confirm' ), $given );
 		return '' === $given ? home_url( '/' ) : $given;
 	}
 
@@ -68,23 +68,23 @@ class Saving {
 		$form = Forms::get( $form_id );
 		$doc  = Forms::published( $form_id );
 		if ( ! $form || ! $doc || ! Forms::availability( $form_id, $doc )['open'] ) {
-			return Rest::error( 'closed', __( 'This form is not available.', 'openforms' ), 403 );
+			return Rest::error( 'closed', __( 'This form is not available.', 'liberonda-forms' ), 403 );
 		}
 		$set = Options::of( $doc );
 		if ( $mine ? ! $set['later'] : ! $set['unfinished'] ) {
-			return Rest::error( 'off', __( 'This form does not keep answers.', 'openforms' ), 403 );
+			return Rest::error( 'off', __( 'This form does not keep answers.', 'liberonda-forms' ), 403 );
 		}
-		$token = isset( $post['opf_draft_token'] ) ? $post['opf_draft_token'] : '';
+		$token = isset( $post['liberonda_forms_draft_token'] ) ? $post['liberonda_forms_draft_token'] : '';
 		$row   = Store::find( $token, $form_id );
 		if ( ! $row && ! $mine && Store::is_token( $token ) ) {
 			// Sent or deleted meanwhile, maybe in another window: it must not come back by itself.
-			return Rest::error( 'gone', __( 'These answers are not kept any more.', 'openforms' ), 410 );
+			return Rest::error( 'gone', __( 'These answers are not kept any more.', 'liberonda-forms' ), 410 );
 		}
 		if ( ! self::allowed( $row ? 'dc' : 'dn', $row ? self::CHANGES : self::NEW_ONES ) ) {
 			return self::busy();
 		}
 
-		$answers = Kept::answers( $doc, isset( $post['opf'] ) ? $post['opf'] : array() );
+		$answers = Kept::answers( $doc, isset( $post['liberonda_forms'] ) ? $post['liberonda_forms'] : array() );
 		$shown   = Kept::agreed( $doc, $answers, $set );
 		if ( ! $mine && ! $shown ) {
 			// The consent was taken back: what was kept because of it goes.
@@ -100,7 +100,7 @@ class Saving {
 			);
 		}
 		if ( strlen( (string) wp_json_encode( $answers ) ) > Kept::MOST ) {
-			return Rest::error( 'large', __( 'This is too much to keep. Please shorten your answers.', 'openforms' ), 413 );
+			return Rest::error( 'large', __( 'This is too much to keep. Please shorten your answers.', 'liberonda-forms' ), 413 );
 		}
 
 		$now    = time();
@@ -109,11 +109,11 @@ class Saving {
 		$days   = max( $mine ? $set['later_days'] : 0, $shown ? $set['unfinished_days'] : 0 );
 		$until  = $now + $days * DAY_IN_SECONDS;
 		$email  = Kept::address( $doc, $answers, $set['email_field'] );
-		$lang   = Languages::pick( $doc, isset( $post['opf_lang'] ) && is_string( $post['opf_lang'] ) ? $post['opf_lang'] : '' );
+		$lang   = Languages::pick( $doc, isset( $post['liberonda_forms_lang'] ) && is_string( $post['liberonda_forms_lang'] ) ? $post['liberonda_forms_lang'] : '' );
 		// The reminder goes to who asked for the link, or to who agreed with a tick.
 		$remind = '' !== $old['to'] ? $old['to'] : ( $shown && '' !== $set['consent_field'] ? $email : '' );
 		$data   = array(
-			'opf'    => $answers,
+			'liberonda_forms'    => $answers,
 			'to'     => $old['to'],
 			'remind' => $remind,
 			'mine'   => $mine,
@@ -125,7 +125,7 @@ class Saving {
 			'data'       => $data,
 			'email_hash' => Entries::email_hash( $email ),
 			'source_url' => self::page_address( $post ),
-			'page'       => isset( $post['opf_draft_page'] ) && is_scalar( $post['opf_draft_page'] ) ? min( 500, absint( $post['opf_draft_page'] ) ) : 0,
+			'page'       => isset( $post['liberonda_forms_draft_page'] ) && is_scalar( $post['liberonda_forms_draft_page'] ) ? min( 500, absint( $post['liberonda_forms_draft_page'] ) ) : 0,
 			'shown'      => $shown ? 1 : 0,
 			'remind_at'  => self::reminder( $set, $remind, $row ? $row['reminded_at'] : null, $until ),
 			'updated_at' => Store::date( $now ),
@@ -134,16 +134,16 @@ class Saving {
 
 		if ( isset( $row['id'] ) ) {
 			if ( ! Store::change( $row['id'], array_diff_key( $row, array( 'id' => 1 ) ) ) ) {
-				return Rest::error( 'gone', __( 'These answers are not kept any more.', 'openforms' ), 410 );
+				return Rest::error( 'gone', __( 'These answers are not kept any more.', 'liberonda-forms' ), 410 );
 			}
 		} else {
 			$token     = Store::token();
 			$row['id'] = Store::add( $row, $token );
 			if ( ! $row['id'] ) {
-				return Rest::error( 'failed', __( 'Your answers could not be saved. Please try again.', 'openforms' ), 500 );
+				return Rest::error( 'failed', __( 'Your answers could not be saved. Please try again.', 'liberonda-forms' ), 500 );
 			}
 		}
-		Store::hold( $form_id, Kept::files( $doc, $answers ), Store::uids( $old['opf'] ), $until );
+		Store::hold( $form_id, Kept::files( $doc, $answers ), Store::uids( $old['liberonda_forms'] ), $until );
 		/**
 		 * Fires when answers that are not sent yet were saved on the site.
 		 *
@@ -151,7 +151,7 @@ class Saving {
 		 * @param int  $form_id Form.
 		 * @param bool $shown   Whether the owner may read it.
 		 */
-		Hooks::action( 'openforms_draft_saved', $row['id'], (int) $form_id, $shown );
+		Hooks::action( 'liberonda_forms_draft_saved', $row['id'], (int) $form_id, $shown );
 		return array(
 			'status' => 'saved',
 			'token'  => $token,
@@ -184,11 +184,11 @@ class Saving {
 		}
 		$set = Options::of( $doc );
 		if ( ! $set['later'] || ! $set['later_mail'] ) {
-			return Rest::error( 'off', __( 'The link cannot be sent by e-mail.', 'openforms' ), 403 );
+			return Rest::error( 'off', __( 'The link cannot be sent by e-mail.', 'liberonda-forms' ), 403 );
 		}
 		$to = Mailer::address( $email );
 		if ( '' === $to || strlen( $to ) > 190 ) {
-			return Rest::error( 'address', __( 'Enter a valid e-mail address.', 'openforms' ), 422 );
+			return Rest::error( 'address', __( 'Enter a valid e-mail address.', 'liberonda-forms' ), 422 );
 		}
 		$ip = Counter::client_ip();
 		if ( ! Counter::attempt( 'dm' . Counter::hash( Counter::network( $ip ) ), Counter::send_limit( $ip ) ) || ! Counter::attempt( 'dd' . $row['id'], 5, DAY_IN_SECONDS ) ) {
@@ -218,7 +218,7 @@ class Saving {
 
 	/** The answer to a token that opens nothing. */
 	public static function lost(): \WP_Error {
-		return Rest::error( 'gone', __( 'This link is no longer valid: the answers were sent, deleted or kept for too long.', 'openforms' ), 404 );
+		return Rest::error( 'gone', __( 'This link is no longer valid: the answers were sent, deleted or kept for too long.', 'liberonda-forms' ), 404 );
 	}
 
 	/**
@@ -241,7 +241,7 @@ class Saving {
 		}
 		$lang    = Languages::pick( $doc, '' === $lang ? $row['lang'] : $lang );
 		$local   = Schema::localize( $doc, $lang );
-		$answers = Kept::answers( $local, $row['data']['opf'] );
+		$answers = Kept::answers( $local, $row['data']['liberonda_forms'] );
 		$before  = (int) $form['version'] === $row['version'] ? $doc : (array) Forms::version( $form_id, $row['version'] );
 		$changed = isset( $before['fields'] ) ? Kept::shape( $before ) !== Kept::shape( $doc ) : true;
 		if ( (int) $form['version'] !== $row['version'] ) {
@@ -252,7 +252,7 @@ class Saving {
 		$answers = Kept::with_files( $local, $form_id, $answers, $lost );
 		$answers = Kept::translated( $doc, $answers, $row['lang'], $lang );
 
-		Hooks::action( 'openforms_draft_opened', $row['id'], (int) $form_id );
+		Hooks::action( 'liberonda_forms_draft_opened', $row['id'], (int) $form_id );
 		return array(
 			'answers' => $answers,
 			'page'    => $changed ? 0 : $row['page'],
@@ -262,11 +262,11 @@ class Saving {
 				static function () use ( $changed, $lost ) {
 					$notes = array();
 					if ( $changed ) {
-						$notes[] = __( 'The form has changed since then. What still fits is back: please look over your answers.', 'openforms' );
+						$notes[] = __( 'The form has changed since then. What still fits is back: please look over your answers.', 'liberonda-forms' );
 					}
 					if ( $lost ) {
 						/* translators: %s: names of fields. */
-						$notes[] = sprintf( __( 'These files are not here any more, please choose them again: %s.', 'openforms' ), implode( ', ', $lost ) );
+						$notes[] = sprintf( __( 'These files are not here any more, please choose them again: %s.', 'liberonda-forms' ), implode( ', ', $lost ) );
 					}
 					return $notes;
 				}
@@ -308,6 +308,6 @@ class Saving {
 
 	/** The link that opens a draft, also of a form over the page (layer.js knows it). What follows "#" never reaches a server or its logs. */
 	public static function link( array $row, $token ): string {
-		return strtok( $row['source_url'], '#' ) . '#opf-draft=' . $row['form_id'] . '.' . $token;
+		return strtok( $row['source_url'], '#' ) . '#lbf-draft=' . $row['form_id'] . '.' . $token;
 	}
 }

@@ -2,12 +2,12 @@
 /**
  * Base class of the field types of other plugins.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Api;
+namespace Liberonda\Forms\Api;
 
-use OpenForms\Field_Base;
+use Liberonda\Forms\Field_Base;
 
 defined( 'ABSPATH' ) || exit;
 

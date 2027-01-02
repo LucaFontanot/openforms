@@ -2,13 +2,13 @@
 /**
  * Satispay.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Services\Http;
-use OpenForms\Services\Vault;
+use Liberonda\Forms\Services\Http;
+use Liberonda\Forms\Services\Vault;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,11 +33,11 @@ class Satispay extends Gateway {
 		return array(
 			'name'     => 'Satispay',
 			'category' => 'payment',
-			'text'     => __( 'Payment in the Satispay app, by phone number or QR code. Euro only, single payments.', 'openforms' ),
+			'text'     => __( 'Payment in the Satispay app, by phone number or QR code. Euro only, single payments.', 'liberonda-forms' ),
 			'steps'    => array(
-				__( 'In the Satispay dashboard for businesses open your shop of the type online and create an activation code.', 'openforms' ),
-				__( 'Enter the code here and test the connection. A code works once, for one site: for another site, or after entering the key again, create a new one.', 'openforms' ),
-				__( 'Codes for tests are given by Satispay for its staging environment.', 'openforms' ),
+				__( 'In the Satispay dashboard for businesses open your shop of the type online and create an activation code.', 'liberonda-forms' ),
+				__( 'Enter the code here and test the connection. A code works once, for one site: for another site, or after entering the key again, create a new one.', 'liberonda-forms' ),
+				__( 'Codes for tests are given by Satispay for its staging environment.', 'liberonda-forms' ),
 			),
 			'link'     => 'https://business.satispay.com/',
 		);
@@ -45,7 +45,7 @@ class Satispay extends Gateway {
 
 	protected function pair(): array {
 		return array(
-			self::secret( __( 'Activation code', 'openforms' ), 'code', __( 'Works once. The site makes its own keys with it.', 'openforms' ) ),
+			self::secret( __( 'Activation code', 'liberonda-forms' ), 'code', __( 'Works once. The site makes its own keys with it.', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -57,7 +57,7 @@ class Satispay extends Gateway {
 	private function key_pair() {
 		$code = $this->own( 'code' );
 		if ( '' === $code ) {
-			return self::no( __( 'The activation code is missing.', 'openforms' ) );
+			return self::no( __( 'The activation code is missing.', 'liberonda-forms' ) );
 		}
 		$mode = $this->testing() ? 'test' : 'live';
 		$mark = hash( 'sha256', $code );
@@ -70,7 +70,7 @@ class Satispay extends Gateway {
 					'pem' => $pem,
 				);
 			}
-			return self::no( __( 'The key of Satispay can no longer be read. Create a new activation code and enter it.', 'openforms' ) );
+			return self::no( __( 'The key of Satispay can no longer be read. Create a new activation code and enter it.', 'liberonda-forms' ) );
 		}
 		$made = self::generate();
 		if ( is_wp_error( $made ) ) {
@@ -86,16 +86,16 @@ class Satispay extends Gateway {
 		if ( is_wp_error( $out ) ) {
 			$told = (string) self::at( (array) $out->get_error_data(), 'answer', 'code' );
 			if ( '45' === $told ) {
-				return self::no( __( 'This activation code was used already. Create a new one in the Satispay dashboard.', 'openforms' ) );
+				return self::no( __( 'This activation code was used already. Create a new one in the Satispay dashboard.', 'liberonda-forms' ) );
 			}
 			if ( '41' === $told ) {
-				return self::no( __( 'Satispay does not know this activation code. Check that it is for the mode you chose: tests and real payments have codes of their own.', 'openforms' ) );
+				return self::no( __( 'Satispay does not know this activation code. Check that it is for the mode you chose: tests and real payments have codes of their own.', 'liberonda-forms' ) );
 			}
 			return $out;
 		}
 		$id = (string) self::at( $out['data'], 'key_id' );
 		if ( '' === $id ) {
-			return self::no( __( 'Satispay gave no key for this activation code.', 'openforms' ) );
+			return self::no( __( 'Satispay gave no key for this activation code.', 'liberonda-forms' ) );
 		}
 		$all[ $mode ] = array(
 			'mark' => $mark,
@@ -128,7 +128,7 @@ class Satispay extends Gateway {
 				}
 			}
 		}
-		return self::no( __( 'This server cannot make the keys Satispay asks for. The PHP extension OpenSSL is missing or not set up.', 'openforms' ) );
+		return self::no( __( 'This server cannot make the keys Satispay asks for. The PHP extension OpenSSL is missing or not set up.', 'liberonda-forms' ) );
 	}
 
 	/** A signed request. */
@@ -149,7 +149,7 @@ class Satispay extends Gateway {
 		) );
 		$sign   = '';
 		if ( ! openssl_sign( $text, $sign, $pair['pem'], OPENSSL_ALGO_SHA256 ) ) {
-			return self::no( __( 'The request to Satispay could not be signed.', 'openforms' ) );
+			return self::no( __( 'The request to Satispay could not be signed.', 'liberonda-forms' ) );
 		}
 		$args = array(
 			'headers' => array(
@@ -168,7 +168,7 @@ class Satispay extends Gateway {
 
 	public function test() {
 		$found = $this->send( 'GET', '/payments?limit=1' );
-		return is_wp_error( $found ) ? $found : ( $this->testing() ? __( 'Satispay, staging', 'openforms' ) : __( 'Satispay, live', 'openforms' ) );
+		return is_wp_error( $found ) ? $found : ( $this->testing() ? __( 'Satispay, staging', 'liberonda-forms' ) : __( 'Satispay, live', 'liberonda-forms' ) );
 	}
 
 	public function start( array $payment, array $order ) {
@@ -233,6 +233,6 @@ class Satispay extends Gateway {
 		if ( is_wp_error( $out ) ) {
 			return $out;
 		}
-		return 'CANCELED' === self::at( $out, 'status' ) ? self::no( __( 'Satispay could not make the refund.', 'openforms' ) ) : array( 'ref' => (string) self::at( $out, 'id' ) );
+		return 'CANCELED' === self::at( $out, 'status' ) ? self::no( __( 'Satispay could not make the refund.', 'liberonda-forms' ) ) : array( 'ref' => (string) self::at( $out, 'id' ) );
 	}
 }

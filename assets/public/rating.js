@@ -1,16 +1,16 @@
 /**
- * OpenForms ratings and scales: the name of the point under the pointer, and a second click that
+ * Liberonda Forms ratings and scales: the name of the point under the pointer, and a second click that
  * takes an answer back.
  */
-( window.opfModules = window.opfModules || {} ).rating = function ( form, api ) {
+( window.liberondaFormsModules = window.liberondaFormsModules || {} ).rating = function ( form, api ) {
 	'use strict';
 
 	for ( const field of api.config.fields ) {
-		const box = 'rating' === field.type || 'scale' === field.type ? api.field( field.key )?.querySelector( '[data-opf-rating]' ) : null;
+		const box = 'rating' === field.type || 'scale' === field.type ? api.field( field.key )?.querySelector( '[data-lbf-rating]' ) : null;
 		if ( ! box ) {
 			continue;
 		}
-		const spot = box.querySelector( '.opf-mark-name' );
+		const spot = box.querySelector( '.lbf-mark-name' );
 		const show = ( value ) => spot && ( spot.textContent = field.names?.[ value ] || '' );
 		const chosen = () => box.querySelector( 'input:checked' )?.value;
 		let before;

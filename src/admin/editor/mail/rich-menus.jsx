@@ -33,17 +33,17 @@ export function TagMenu( { anchor, fields, onPick, onClose, all } ) {
 		}
 	}, [ on ] );
 	return (
-		<Popover anchor={ anchor } label={ __( 'Insert an answer or detail', 'openforms' ) } width={ 300 } onClose={ onClose }>
-			<div className="of-tagmenu">
+		<Popover anchor={ anchor } label={ __( 'Insert an answer or detail', 'liberonda-forms' ) } width={ 300 } onClose={ onClose }>
+			<div className="lbf-a-tagmenu">
 				<input
-					className="of-input"
+					className="lbf-a-input"
 					type="search"
 					role="combobox"
 					aria-expanded="true"
 					aria-controls={ id }
 					aria-activedescendant={ flat.length ? `${ id }-${ on }` : undefined }
-					aria-label={ __( 'Search answers and details', 'openforms' ) }
-					placeholder={ __( 'Search answers and details', 'openforms' ) }
+					aria-label={ __( 'Search answers and details', 'liberonda-forms' ) }
+					placeholder={ __( 'Search answers and details', 'liberonda-forms' ) }
 					value={ find }
 					onChange={ ( e ) => {
 						setFind( e.target.value );
@@ -51,7 +51,7 @@ export function TagMenu( { anchor, fields, onPick, onClose, all } ) {
 					} }
 					onKeyDown={ keys }
 				/>
-				<div id={ id } role="listbox" aria-label={ __( 'Answers and details', 'openforms' ) } className="of-tagmenu__list">
+				<div id={ id } role="listbox" aria-label={ __( 'Answers and details', 'liberonda-forms' ) } className="lbf-a-tagmenu__list">
 					{ groups.map( ( g ) => (
 						<div key={ g.group } role="group" aria-label={ g.group }>
 							<span aria-hidden="true">{ g.group }</span>
@@ -62,7 +62,7 @@ export function TagMenu( { anchor, fields, onPick, onClose, all } ) {
 						</div>
 					) ) }
 				</div>
-				{ ! flat.length && <p className="of-muted">{ __( 'Nothing has that name.', 'openforms' ) }</p> }
+				{ ! flat.length && <p className="lbf-a-muted">{ __( 'Nothing has that name.', 'liberonda-forms' ) }</p> }
 			</div>
 		</Popover>
 	);
@@ -81,22 +81,22 @@ export const fullUrl = ( text ) => {
 export function UrlText( { label, value, onChange, fields, optional } ) {
 	const id = useId();
 	const known = [
-		{ tag: '{entry:link}', name: __( 'The entry, for you', 'openforms' ) },
-		{ tag: '{download}', name: __( 'The file to download', 'openforms' ) },
-		{ tag: '{pdf}', name: __( 'The PDF of the entry', 'openforms' ) },
-		{ tag: '{site:url}', name: __( 'The site', 'openforms' ) },
-		{ tag: '{page:url}', name: __( 'The page of the form', 'openforms' ) },
+		{ tag: '{entry:link}', name: __( 'The entry, for you', 'liberonda-forms' ) },
+		{ tag: '{download}', name: __( 'The file to download', 'liberonda-forms' ) },
+		{ tag: '{pdf}', name: __( 'The PDF of the entry', 'liberonda-forms' ) },
+		{ tag: '{site:url}', name: __( 'The site', 'liberonda-forms' ) },
+		{ tag: '{page:url}', name: __( 'The page of the form', 'liberonda-forms' ) },
 		...fields.filter( ( f ) => f.type === 'url' ).map( ( f ) => ( { tag: `{field:${ f.key }}`, name: f.label } ) ),
 	];
 	const chosen = known.some( ( k ) => k.tag === value );
 	return (
-		<div className="of-field">
-			<label htmlFor={ id }>{ label }{ optional && <span className="of-field__opt">{ __( 'optional', 'openforms' ) }</span> }</label>
-			<select className="of-input of-select" id={ id } value={ chosen ? value : 'own' } onChange={ ( e ) => onChange( e.target.value === 'own' ? '' : e.target.value ) }>
-				<option value="own">{ __( 'An address I write', 'openforms' ) }</option>
+		<div className="lbf-a-field">
+			<label htmlFor={ id }>{ label }{ optional && <span className="lbf-a-field__opt">{ __( 'optional', 'liberonda-forms' ) }</span> }</label>
+			<select className="lbf-a-input lbf-a-select" id={ id } value={ chosen ? value : 'own' } onChange={ ( e ) => onChange( e.target.value === 'own' ? '' : e.target.value ) }>
+				<option value="own">{ __( 'An address I write', 'liberonda-forms' ) }</option>
 				{ known.map( ( k ) => <option key={ k.tag } value={ k.tag }>{ k.name }</option> ) }
 			</select>
-			{ ! chosen && <input className="of-input" type="text" inputMode="url" dir="ltr" placeholder="https://" aria-label={ sprintf( __( '%s: address', 'openforms' ), label ) } value={ value } onChange={ ( e ) => onChange( e.target.value ) } onBlur={ ( e ) => fullUrl( e.target.value ) !== value && onChange( fullUrl( e.target.value ) ) } /> }
+			{ ! chosen && <input className="lbf-a-input" type="text" inputMode="url" dir="ltr" placeholder="https://" aria-label={ sprintf( __( '%s: address', 'liberonda-forms' ), label ) } value={ value } onChange={ ( e ) => onChange( e.target.value ) } onBlur={ ( e ) => fullUrl( e.target.value ) !== value && onChange( fullUrl( e.target.value ) ) } /> }
 		</div>
 	);
 }
@@ -104,16 +104,16 @@ export function UrlText( { label, value, onChange, fields, optional } ) {
 export function LinkBox( { anchor, url, fields, onSave, onClose } ) {
 	const [ typed, setTyped ] = useState( url );
 	return (
-		<Popover anchor={ anchor } label={ __( 'Link', 'openforms' ) } width={ 340 } onClose={ onClose }>
-			<form className="of-stack" onSubmit={ ( e ) => {
+		<Popover anchor={ anchor } label={ __( 'Link', 'liberonda-forms' ) } width={ 340 } onClose={ onClose }>
+			<form className="lbf-a-stack" onSubmit={ ( e ) => {
 				e.preventDefault();
 				e.stopPropagation();
 				onSave( fullUrl( typed ) );
 			} }>
-				<UrlText label={ __( 'Where it leads', 'openforms' ) } value={ typed } onChange={ setTyped } fields={ fields } />
-				<div className="of-row">
-					<Button small kind="primary" type="submit">{ __( 'Save link', 'openforms' ) }</Button>
-					{ url && <Button small kind="ghost" onClick={ () => onSave( '' ) }>{ __( 'Remove link', 'openforms' ) }</Button> }
+				<UrlText label={ __( 'Where it leads', 'liberonda-forms' ) } value={ typed } onChange={ setTyped } fields={ fields } />
+				<div className="lbf-a-row">
+					<Button small kind="primary" type="submit">{ __( 'Save link', 'liberonda-forms' ) }</Button>
+					{ url && <Button small kind="ghost" onClick={ () => onSave( '' ) }>{ __( 'Remove link', 'liberonda-forms' ) }</Button> }
 				</div>
 			</form>
 		</Popover>

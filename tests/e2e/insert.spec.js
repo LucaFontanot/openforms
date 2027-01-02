@@ -12,7 +12,7 @@ $pages['has'] = $page( 'inserted', $text . '<!-- wp:group --><div class="wp-bloc
 $pattern = wp_insert_post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_title' => 'E2E insert pattern', 'post_content' => wp_slash( $block( 'form', array( 'formId' => $forms['form'] ) ) ) ) );
 $pages['pattern'] = $pattern;
 $pages['synced'] = $page( 'inssynced', $text . '<!-- wp:block {"ref":' . $pattern . '} /-->' );
-$pages['shortcode'] = $page( 'inscode', '<!-- wp:shortcode -->[openforms id="' . $forms['form'] . '"]<!-- /wp:shortcode -->' . $text );
+$pages['shortcode'] = $page( 'inscode', '<!-- wp:shortcode -->[liberonda_forms id="' . $forms['form'] . '"]<!-- /wp:shortcode -->' . $text );
 `;
 
 let site;
@@ -21,8 +21,8 @@ test.beforeAll( () => {
 	install();
 	site = make( FIXTURES );
 } );
-// OPF_THROTTLE=6 runs these on a browser that many times slower, with slow REST answers.
-const SLOW = Number( process.env.OPF_THROTTLE || 0 );
+// LIBERONDA_FORMS_THROTTLE=6 runs these on a browser that many times slower, with slow REST answers.
+const SLOW = Number( process.env.LIBERONDA_FORMS_THROTTLE || 0 );
 const expect = patient.configure( { timeout: SLOW ? 60000 : 5000 } );
 let trace = [];
 let older = false;
@@ -57,7 +57,7 @@ test.afterEach( async ( {}, info ) => {
 test.afterAll( () => {
 	editorPreferences();
 	unmake( site );
-	php( `$user = get_user_by( 'login', 'opf-e2e-other' ); if ( $user ) { require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user( $user->ID ); }` );
+	php( `$user = get_user_by( 'login', 'lbf-e2e-other' ); if ( $user ) { require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user( $user->ID ); }` );
 	uninstall();
 } );
 
@@ -65,7 +65,7 @@ test.afterAll( () => {
 async function openFromPanel( page, post, extra = '' ) {
 	await signIn( page, 'admin', 'admin' );
 	const nonce = await ( await page.request.get( '/wp-admin/admin-ajax.php?action=rest-nonce' ) ).text();
-	const place = await ( await page.request.get( `/?rest_route=/openforms/v1/admin/forms/${ site.forms.form }/place&post=${ post }`, { headers: { 'X-WP-Nonce': nonce } } ) ).json();
+	const place = await ( await page.request.get( `/?rest_route=/liberonda-forms/v1/admin/forms/${ site.forms.form }/place&post=${ post }`, { headers: { 'X-WP-Nonce': nonce } } ) ).json();
 	const errors = [];
 	page.on( 'pageerror', ( error ) => errors.push( error.message ) );
 	await page.goto( place.url + extra );
@@ -86,22 +86,22 @@ const settle = ( page ) => page.waitForTimeout( 1500 );
 const notice = ( page ) => page.getByRole( 'region', { name: 'Editor content' } ).getByText( 'Nothing is saved yet' );
 const saved = () => php( `echo get_post( ${ site.pages.plain } )->post_content;` );
 
-for ( const [ name, extra ] of [ [ 'alone', '' ], [ 'inside its template', '&opf_template=1' ] ] ) {
+for ( const [ name, extra ] of [ [ 'alone', '' ], [ 'inside its template', '&liberonda_forms_template=1' ] ] ) {
 	test( `the form goes to the end of the page ${ name }, selected, not saved; undo takes it away`, async ( { page } ) => {
 		test.skip( older && !! extra, 'This WordPress cannot open a page inside its template.' );
 		const errors = await openFromPanel( page, site.pages.plain, extra );
 		await expect( notice( page ) ).toBeVisible();
 		// The canvas, and with it the selection, follows the content a moment later.
-		await expect.poll( async () => ( await state( page ) ).selected ).toBe( 'openforms/form' );
-		expect( await state( page ) ).toEqual( { blocks: [ 'core/paragraph', 'openforms/form' ], selected: 'openforms/form', form: site.forms.form, dirty: true } );
-		await expect( page.frameLocator( 'iframe[name="editor-canvas"]' ).locator( '[data-type="openforms/form"]' ) ).toBeInViewport();
-		expect( saved() ).not.toContain( 'openforms' );
-		expect( page.url() ).not.toContain( 'openforms_' );
+		await expect.poll( async () => ( await state( page ) ).selected ).toBe( 'liberonda-forms/form' );
+		expect( await state( page ) ).toEqual( { blocks: [ 'core/paragraph', 'liberonda-forms/form' ], selected: 'liberonda-forms/form', form: site.forms.form, dirty: true } );
+		await expect( page.frameLocator( 'iframe[name="editor-canvas"]' ).locator( '[data-type="liberonda-forms/form"]' ) ).toBeInViewport();
+		expect( saved() ).not.toContain( 'liberonda-forms' );
+		expect( page.url() ).not.toContain( 'liberonda_forms_' );
 		expect( await page.evaluate( () => window.wp.data.select( 'core/editor' ).getRenderingMode() ) ).toBe( extra ? 'template-locked' : 'post-only' );
 		await page.evaluate( () => window.wp.data.dispatch( 'core/editor' ).undo() );
 		await settle( page );
 		expect( ( await state( page ) ).blocks ).toEqual( [ 'core/paragraph' ] );
-		await expect( page.frameLocator( 'iframe[name="editor-canvas"]' ).locator( '[data-type="openforms/form"]' ) ).toHaveCount( 0 );
+		await expect( page.frameLocator( 'iframe[name="editor-canvas"]' ).locator( '[data-type="liberonda-forms/form"]' ) ).toHaveCount( 0 );
 
 		// Loaded again, it is not added again.
 		page.on( 'dialog', ( dialog ) => dialog.accept() );
@@ -131,12 +131,12 @@ async function emptyPage( page, delay ) {
 	await expect( patterns ).toBeVisible( { timeout: delay + 15000 } );
 	return { patterns, errors };
 }
-const forms = async ( page ) => ( await state( page ) ).blocks.filter( ( block ) => 'openforms/form' === block ).length;
+const forms = async ( page ) => ( await state( page ) ).blocks.filter( ( block ) => 'liberonda-forms/form' === block ).length;
 const last = ( page ) => page.evaluate( () => window.wp.data.select( 'core/editor' ).getEditorBlocks().at( -1 )?.name );
 const offer = ( page ) => page.getByRole( 'button', { name: 'Add the form', exact: true } );
 const undo = ( page ) => page.evaluate( () => window.wp.data.dispatch( 'core/editor' ).undo() );
 // On the canvas too, not only in the post's content.
-const drawn = ( page ) => page.frameLocator( 'iframe[name="editor-canvas"]' ).locator( '[data-type="openforms/form"]' );
+const drawn = ( page ) => page.frameLocator( 'iframe[name="editor-canvas"]' ).locator( '[data-type="liberonda-forms/form"]' );
 
 for ( const delay of [ 0, 8000 ] ) {
 	for ( const choice of [ 'chosen', 'closed' ] ) {
@@ -157,7 +157,7 @@ for ( const delay of [ 0, 8000 ] ) {
 			await offer( page ).click();
 			await expect( drawn( page ) ).toHaveCount( 1 );
 			expect( await forms( page ) ).toBe( 1 );
-			expect( await last( page ) ).toBe( 'openforms/form' );
+			expect( await last( page ) ).toBe( 'liberonda-forms/form' );
 			await expect( offer( page ) ).toHaveCount( 0 );
 			await undo( page );
 			await expect( drawn( page ) ).toHaveCount( 0 );
@@ -172,7 +172,7 @@ test( 'an empty page: added with the button and removed, it stays removed after 
 	await openFromPanel( page, site.pages.empty );
 	await offer( page ).click();
 	await expect( drawn( page ) ).toHaveCount( 1 );
-	await page.evaluate( () => window.wp.data.dispatch( 'core/block-editor' ).removeBlocks( window.wp.data.select( 'core/block-editor' ).getBlocksByName( 'openforms/form' ) ) );
+	await page.evaluate( () => window.wp.data.dispatch( 'core/block-editor' ).removeBlocks( window.wp.data.select( 'core/block-editor' ).getBlocksByName( 'liberonda-forms/form' ) ) );
 	await page.evaluate( () => window.wp.data.dispatch( 'core/editor' ).savePost() );
 	await page.keyboard.press( 'ControlOrMeta+k' );
 	await page.keyboard.press( 'Escape' );
@@ -199,24 +199,24 @@ test( 'a synced pattern that holds the form: it is selected, nothing added', asy
 for ( const name of [ 'has', 'shortcode' ] ) {
 	test( `a page that shows the form already (${ name }): that block is selected`, async ( { page } ) => {
 		await openFromPanel( page, site.pages[ name ] );
-		await expect.poll( async () => ( await state( page ) ).selected ).toBe( 'has' === name ? 'openforms/form' : 'core/shortcode' );
+		await expect.poll( async () => ( await state( page ) ).selected ).toBe( 'has' === name ? 'liberonda-forms/form' : 'core/shortcode' );
 		const now = await state( page );
-		expect( now.blocks.filter( ( block ) => 'openforms/form' === block || 'core/shortcode' === block ) ).toHaveLength( 1 );
-		expect( now.selected ).toBe( 'has' === name ? 'openforms/form' : 'core/shortcode' );
+		expect( now.blocks.filter( ( block ) => 'liberonda-forms/form' === block || 'core/shortcode' === block ) ).toHaveLength( 1 );
+		expect( now.selected ).toBe( 'has' === name ? 'liberonda-forms/form' : 'core/shortcode' );
 		expect( now.dirty ).toBe( false );
 		await expect( notice( page ) ).toHaveCount( 0 );
 	} );
 }
 
 test( 'a template that takes no blocks: nothing happens', async ( { page } ) => {
-	await openFromPanel( page, site.pages.plain, '&opf_lock=1' );
+	await openFromPanel( page, site.pages.plain, '&liberonda_forms_lock=1' );
 	await settle( page );
 	expect( await state( page ) ).toMatchObject( { blocks: [ 'core/paragraph' ], dirty: false } );
 	await expect( notice( page ) ).toHaveCount( 0 );
 } );
 
 test( 'a page somebody else is editing: nothing happens', async ( { page } ) => {
-	php( `$id = username_exists( 'opf-e2e-other' ) ?: wp_insert_user( array( 'user_login' => 'opf-e2e-other', 'user_pass' => wp_generate_password(), 'role' => 'editor' ) );
+	php( `$id = username_exists( 'lbf-e2e-other' ) ?: wp_insert_user( array( 'user_login' => 'lbf-e2e-other', 'user_pass' => wp_generate_password(), 'role' => 'editor' ) );
 		update_post_meta( ${ site.pages.plain }, '_edit_lock', time() . ':' . $id );` );
 	await openFromPanel( page, site.pages.plain );
 	await settle( page );

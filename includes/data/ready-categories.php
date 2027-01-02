@@ -2,27 +2,27 @@
 /**
  * Categories of the ready forms: name of the file in templates/ => name in the gallery.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 defined( 'ABSPATH' ) || exit;
 
 return array(
-	'contact'      => __( 'Contacts', 'openforms' ),
-	'business'     => __( 'Quotes and services', 'openforms' ),
-	'booking'      => __( 'Bookings', 'openforms' ),
-	'orders'       => __( 'Orders and calculators', 'openforms' ),
-	'event'        => __( 'Events', 'openforms' ),
-	'hospitality'  => __( 'Restaurants and hotels', 'openforms' ),
-	'feedback'     => __( 'Feedback', 'openforms' ),
-	'survey'       => __( 'Surveys and quizzes', 'openforms' ),
-	'marketing'    => __( 'Marketing', 'openforms' ),
-	'registration' => __( 'Sign-up and members', 'openforms' ),
-	'work'         => __( 'Work', 'openforms' ),
-	'support'      => __( 'Support', 'openforms' ),
-	'health'       => __( 'Health and sport', 'openforms' ),
-	'education'    => __( 'School and courses', 'openforms' ),
-	'property'     => __( 'Homes and property', 'openforms' ),
-	'nonprofit'    => __( 'Associations and charity', 'openforms' ),
-	'legal'        => __( 'Contracts and privacy', 'openforms' ),
+	'contact'      => __( 'Contacts', 'liberonda-forms' ),
+	'business'     => __( 'Quotes and services', 'liberonda-forms' ),
+	'booking'      => __( 'Bookings', 'liberonda-forms' ),
+	'orders'       => __( 'Orders and calculators', 'liberonda-forms' ),
+	'event'        => __( 'Events', 'liberonda-forms' ),
+	'hospitality'  => __( 'Restaurants and hotels', 'liberonda-forms' ),
+	'feedback'     => __( 'Feedback', 'liberonda-forms' ),
+	'survey'       => __( 'Surveys and quizzes', 'liberonda-forms' ),
+	'marketing'    => __( 'Marketing', 'liberonda-forms' ),
+	'registration' => __( 'Sign-up and members', 'liberonda-forms' ),
+	'work'         => __( 'Work', 'liberonda-forms' ),
+	'support'      => __( 'Support', 'liberonda-forms' ),
+	'health'       => __( 'Health and sport', 'liberonda-forms' ),
+	'education'    => __( 'School and courses', 'liberonda-forms' ),
+	'property'     => __( 'Homes and property', 'liberonda-forms' ),
+	'nonprofit'    => __( 'Associations and charity', 'liberonda-forms' ),
+	'legal'        => __( 'Contracts and privacy', 'liberonda-forms' ),
 );

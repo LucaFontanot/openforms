@@ -2,10 +2,10 @@
 /**
  * What a caller of the form API may not change.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 

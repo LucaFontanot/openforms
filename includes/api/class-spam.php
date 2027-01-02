@@ -2,14 +2,14 @@
 /**
  * The anti-bot, for other plugins.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Api;
+namespace Liberonda\Forms\Api;
 
-use OpenForms\Entries as Store;
-use OpenForms\Forms as Form_Store;
-use OpenForms\Spam\Guard;
+use Liberonda\Forms\Entries as Store;
+use Liberonda\Forms\Forms as Form_Store;
+use Liberonda\Forms\Spam\Guard;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,7 +26,7 @@ class Spam {
 	 * @param array $values  Field key => value.
 	 * @param array $meta    ip.
 	 * @return array|\WP_Error score (0 to 100), reasons (code, points, text), action (accept,
-	 *                         challenge or quarantine); opf_not_found.
+	 *                         challenge or quarantine); liberonda_forms_not_found.
 	 */
 	public static function check( $form_id, array $values, array $meta = array() ) {
 		if ( ! Args::single( $meta, array( 'ip' ) ) ) {
@@ -34,7 +34,7 @@ class Spam {
 		}
 		$doc = Form_Store::published( Args::id( $form_id ) );
 		if ( ! $doc ) {
-			return new \WP_Error( 'opf_not_found', __( 'This form is not published.', 'openforms' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'liberonda_forms_not_found', __( 'This form is not published.', 'liberonda-forms' ), array( 'status' => 404 ) );
 		}
 		$doc['id'] = (int) $form_id;
 		return Guard::assess(
@@ -55,15 +55,15 @@ class Spam {
 	 *
 	 * @param int    $entry_id Entry.
 	 * @param string $verdict  "spam" or "good".
-	 * @return true|\WP_Error opf_not_found, opf_invalid or opf_status.
+	 * @return true|\WP_Error liberonda_forms_not_found, liberonda_forms_invalid or liberonda_forms_status.
 	 */
 	public static function learn( $entry_id, $verdict ) {
 		if ( ! in_array( $verdict, array( 'spam', 'good' ), true ) ) {
-			return new \WP_Error( 'opf_invalid', __( 'The verdict is "spam" or "good".', 'openforms' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'liberonda_forms_invalid', __( 'The verdict is "spam" or "good".', 'liberonda-forms' ), array( 'status' => 400 ) );
 		}
 		if ( ! Store::get( Args::id( $entry_id ) ) ) {
-			return new \WP_Error( 'opf_not_found', __( 'This entry does not exist.', 'openforms' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'liberonda_forms_not_found', __( 'This entry does not exist.', 'liberonda-forms' ), array( 'status' => 404 ) );
 		}
-		return Store::judge( (int) $entry_id, 'spam' === $verdict ) ? true : new \WP_Error( 'opf_status', __( 'The status could not be changed.', 'openforms' ), array( 'status' => 400 ) );
+		return Store::judge( (int) $entry_id, 'spam' === $verdict ) ? true : new \WP_Error( 'liberonda_forms_status', __( 'The status could not be changed.', 'liberonda-forms' ), array( 'status' => 400 ) );
 	}
 }

@@ -2,20 +2,20 @@
 /**
  * Runs the integrations, as surely as mail.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Api\Integration;
-use OpenForms\Services\Connection;
-use OpenForms\Services\Feeds;
-use OpenForms\Services\Library;
-use OpenForms\Services\Places;
-use OpenForms\Services\Rest_Services;
-use OpenForms\Services\Runner;
-use OpenForms\Services\Service;
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Api\Integration;
+use Liberonda\Forms\Services\Connection;
+use Liberonda\Forms\Services\Feeds;
+use Liberonda\Forms\Services\Library;
+use Liberonda\Forms\Services\Places;
+use Liberonda\Forms\Services\Rest_Services;
+use Liberonda\Forms\Services\Runner;
+use Liberonda\Forms\Services\Service;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * A run is written down when the entry is accepted and made after the visitor has the answer.
  *
- * @internal Other plugins use OpenForms\Api\Integrations.
+ * @internal Other plugins use Liberonda\Forms\Api\Integrations.
  */
 class Integrations {
 
@@ -32,7 +32,7 @@ class Integrations {
 	const SPILL = Integration_Spill::OPTION;
 
 	/** Prefix of the site settings of one integration. */
-	const OPTION = 'opf_integration_';
+	const OPTION = 'liberonda_forms_integration_';
 
 	/** next_at of a run that waits for its entry to leave spam, quarantine or the trash. */
 	const PARKED = '9999-12-31 00:00:00';
@@ -47,9 +47,9 @@ class Integrations {
 
 	/** Add hooks. */
 	public static function init() {
-		add_action( 'opf_mail_event', array( self::class, 'cron' ), 20 );
+		add_action( 'liberonda_forms_mail_event', array( self::class, 'cron' ), 20 );
 		add_action( 'admin_init', array( self::class, 'catch_up' ) );
-		add_action( 'openforms_entry_status_changed', array( self::class, 'status_changed' ), 10, 2 );
+		add_action( 'liberonda_forms_entry_status_changed', array( self::class, 'status_changed' ), 10, 2 );
 	}
 
 	/** As Api\Integrations::register(). */
@@ -59,15 +59,15 @@ class Integrations {
 			$class      = $reflection->isInstantiable() ? new $class() : null;
 		}
 		if ( ! $class instanceof Integration ) {
-			return new \WP_Error( 'opf_integration_class', __( 'An integration must be a class that extends OpenForms\Api\Integration.', 'openforms' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'liberonda_forms_integration_class', __( 'An integration must be a class that extends Liberonda\Forms\Api\Integration.', 'liberonda-forms' ), array( 'status' => 400 ) );
 		}
 		$id = $class->id();
 		if ( ! preg_match( '/^[a-z][a-z0-9_-]{0,63}$/D', $id ) ) {
-			return new \WP_Error( 'opf_integration_id', __( 'The id of an integration has up to 64 lowercase letters, numbers, - and _.', 'openforms' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'liberonda_forms_integration_id', __( 'The id of an integration has up to 64 lowercase letters, numbers, - and _.', 'liberonda-forms' ), array( 'status' => 400 ) );
 		}
-		if ( ! did_action( 'init' ) && ! did_action( 'openforms_register_integrations' ) ) {
+		if ( ! did_action( 'init' ) && ! did_action( 'liberonda_forms_register_integrations' ) ) {
 			add_action(
-				'openforms_register_integrations',
+				'liberonda_forms_register_integrations',
 				static function () use ( $class ) {
 					self::register( $class );
 				}
@@ -77,7 +77,7 @@ class Integrations {
 		self::load();
 		if ( isset( self::$types[ $id ] ) ) {
 			/* translators: %s: id of an integration. */
-			return new \WP_Error( 'opf_registered', sprintf( __( 'An integration named "%s" is already registered.', 'openforms' ), $id ), array( 'status' => 409 ) );
+			return new \WP_Error( 'liberonda_forms_registered', sprintf( __( 'An integration named "%s" is already registered.', 'liberonda-forms' ), $id ), array( 'status' => 409 ) );
 		}
 		self::$types[ $id ] = $class;
 		return true;
@@ -86,7 +86,7 @@ class Integrations {
 	private static function load() {
 		if ( null === self::$types ) {
 			self::$types = array();
-			Hooks::action( 'openforms_register_integrations' );
+			Hooks::action( 'liberonda_forms_register_integrations' );
 		}
 	}
 
@@ -163,13 +163,13 @@ class Integrations {
 		$unknown = array_diff( array_keys( $partial ), array_column( $schema, 'key' ) );
 		if ( $unknown ) {
 			/* translators: %s: names of settings. */
-			return new \WP_Error( 'opf_unknown_key', sprintf( __( 'These settings do not exist: %s.', 'openforms' ), implode( ', ', $unknown ) ), array( 'status' => 400 ) );
+			return new \WP_Error( 'liberonda_forms_unknown_key', sprintf( __( 'These settings do not exist: %s.', 'liberonda-forms' ), implode( ', ', $unknown ) ), array( 'status' => 400 ) );
 		}
 		$lists = array_column( wp_list_filter( $schema, array( 'type' => 'channels' ) ), 'key' );
 		foreach ( $partial as $key => $value ) {
 			// An array would be cleaned to an empty text and wipe what is stored.
 			if ( null !== $value && ! is_scalar( $value ) && ! in_array( $key, $lists, true ) ) {
-				return new \WP_Error( 'opf_invalid', __( 'A setting is a text, a number or a yes or no.', 'openforms' ), array( 'status' => 400 ) );
+				return new \WP_Error( 'liberonda_forms_invalid', __( 'A setting is a text, a number or a yes or no.', 'liberonda-forms' ), array( 'status' => 400 ) );
 			}
 		}
 		$before = self::site_values( $integration );
@@ -197,7 +197,7 @@ class Integrations {
 	public static function queue( array $entry, array $doc ) {
 		$any = false;
 		// A check of another plugin threw: nothing leaves the site until a person says so.
-		$unchecked = ! empty( $entry['meta']['openforms']['unchecked'] );
+		$unchecked = ! empty( $entry['meta']['liberonda_forms']['unchecked'] );
 		foreach ( Runner::wanted( $entry, $doc ) as list( $run, $skipped ) ) {
 			Integration_Spill::keep( array( (int) $entry['id'], (int) $entry['form_id'], $run, $unchecked, $skipped ) );
 			$any = $any || '' === $skipped;
@@ -219,7 +219,7 @@ class Integrations {
 
 	/** Make the runs once the visitor has the answer. */
 	public static function later() {
-		if ( ! self::$pending && Submission::filtered( 'openforms_send_after_response', true ) ) {
+		if ( ! self::$pending && Submission::filtered( 'liberonda_forms_send_after_response', true ) ) {
 			self::$pending = true;
 			// After the mail, which closes the connection when it has something to send.
 			add_action( 'shutdown', array( self::class, 'on_shutdown' ), 110 );
@@ -229,8 +229,8 @@ class Integrations {
 	/** The same decision as for mail: WP-Cron only when it is known to run. */
 	public static function on_shutdown() {
 		self::$pending = false;
-		if ( Submission::filtered( 'openforms_mail_in_background', Mail_Cron::background() ) ) {
-			wp_schedule_single_event( time(), 'opf_mail_event', array( 'now' ) );
+		if ( Submission::filtered( 'liberonda_forms_mail_in_background', Mail_Cron::background() ) ) {
+			wp_schedule_single_event( time(), 'liberonda_forms_mail_event', array( 'now' ) );
 			spawn_cron();
 			return;
 		}
@@ -370,7 +370,7 @@ class Integrations {
 		$doc  = Entries::doc( $entry );
 		$site = self::site_values( $integration );
 		if ( ! $doc ) {
-			return self::finish( $job, $integration, new \WP_Error( 'opf_no_form', __( 'The form of this entry is gone.', 'openforms' ), array( 'retry' => false ) ), array() );
+			return self::finish( $job, $integration, new \WP_Error( 'liberonda_forms_no_form', __( 'The form of this entry is gone.', 'liberonda-forms' ), array( 'retry' => false ) ), array() );
 		}
 		$form = isset( $doc['integrations'][ $job['integration'] ]['settings'] ) ? (array) $doc['integrations'][ $job['integration'] ]['settings'] : array();
 		// Whatever it prints must not become part of an answer.
@@ -390,7 +390,7 @@ class Integrations {
 			);
 		} catch ( \Throwable $e ) {
 			$thrown = $e;
-			$result = new \WP_Error( 'opf_exception', $e->getMessage() );
+			$result = new \WP_Error( 'liberonda_forms_exception', $e->getMessage() );
 		} finally {
 			while ( ob_get_level() > $level ) {
 				ob_end_clean();
@@ -398,7 +398,7 @@ class Integrations {
 		}
 		$secrets = self::secrets( $integration, $site );
 		if ( $thrown && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			error_log( 'OpenForms: ' . Redactor::redact( $thrown->getMessage(), $secrets ) . ' in ' . $thrown->getFile() . ':' . $thrown->getLine() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			error_log( 'Liberonda Forms: ' . Redactor::redact( $thrown->getMessage(), $secrets ) . ' in ' . $thrown->getFile() . ':' . $thrown->getLine() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}
 		return self::finish( $job, $integration, $result, $secrets, $doc );
 	}
@@ -443,16 +443,16 @@ class Integrations {
 		);
 		if ( $ok ) {
 			/* translators: %s: name of an integration. */
-			$note = sprintf( __( 'Sent to %s.', 'openforms' ), $name );
+			$note = sprintf( __( 'Sent to %s.', 'liberonda-forms' ), $name );
 		} elseif ( $retry ) {
 			/* translators: %s: name of an integration. */
-			$note = sprintf( __( 'Not sent to %s. It will be tried again.', 'openforms' ), $name );
+			$note = sprintf( __( 'Not sent to %s. It will be tried again.', 'liberonda-forms' ), $name );
 		} else {
 			/* translators: %s: name of an integration. */
-			$note = sprintf( __( 'Not sent to %s. It will not be tried again.', 'openforms' ), $name );
+			$note = sprintf( __( 'Not sent to %s. It will not be tried again.', 'liberonda-forms' ), $name );
 		}
 		Entries::note( (int) $job['entry_id'], trim( $note . ' ' . $text ), 'event', 0 );
-		Hooks::action( 'openforms_integration_finished', (int) $job['entry_id'], $job['integration'], $ok ? 'done' : ( $retry ? 'queued' : 'failed' ), $text );
+		Hooks::action( 'liberonda_forms_integration_finished', (int) $job['entry_id'], $job['integration'], $ok ? 'done' : ( $retry ? 'queued' : 'failed' ), $text );
 		return $ok;
 	}
 
@@ -486,7 +486,7 @@ class Integrations {
 			$name  = Runner::label( $run['integration'] );
 			$out[] = array(
 				/* translators: %s: name of an integration. */
-				'name'  => sprintf( __( 'Sent to %s (UTC)', 'openforms' ), $name ),
+				'name'  => sprintf( __( 'Sent to %s (UTC)', 'liberonda-forms' ), $name ),
 				'value' => (string) $run['done_at'],
 			);
 		}

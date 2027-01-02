@@ -12,36 +12,36 @@ import { Account, accountSays, Post, postSays, Approval, approvalSays } from './
 import { opening } from './mail/helpers';
 
 const PARTS = () => [
-	{ name: 'download', title: __( 'Give a file', 'openforms' ), offer: __( 'A guide, a price list or a discount in exchange for the contact.', 'openforms' ), Panel: Download, says: downloadSays, mended: downloadMended },
-	{ name: 'pdf', title: __( 'Make a PDF', 'openforms' ), offer: __( 'A letter, receipt, ticket, certificate or contract with the answers.', 'openforms' ), Panel: Pdf, says: pdfSays },
-	{ name: 'calendar', title: __( 'Add to the calendar', 'openforms' ), offer: __( 'The appointment goes into the calendar of the person.', 'openforms' ), Panel: Calendar, says: calendarSays },
-	{ name: 'account', title: __( 'Make an account', 'openforms' ), offer: __( 'People sign up, or change their profile, with this form.', 'openforms' ), Panel: Account, says: accountSays },
-	{ name: 'post', title: __( 'Write a post', 'openforms' ), offer: __( 'The answers become a post or any other content, after your review.', 'openforms' ), Panel: Post, says: postSays },
-	{ name: 'approval', title: __( 'Ask for my approval', 'openforms' ), offer: __( 'You say yes or no to each entry, and the person is told.', 'openforms' ), Panel: Approval, says: approvalSays },
-	{ name: 'front', title: __( 'Show the entries on a page', 'openforms' ), offer: __( 'To each person their own, or the approved ones to everybody.', 'openforms' ), Panel: Front, says: frontSays, always: true },
+	{ name: 'download', title: __( 'Give a file', 'liberonda-forms' ), offer: __( 'A guide, a price list or a discount in exchange for the contact.', 'liberonda-forms' ), Panel: Download, says: downloadSays, mended: downloadMended },
+	{ name: 'pdf', title: __( 'Make a PDF', 'liberonda-forms' ), offer: __( 'A letter, receipt, ticket, certificate or contract with the answers.', 'liberonda-forms' ), Panel: Pdf, says: pdfSays },
+	{ name: 'calendar', title: __( 'Add to the calendar', 'liberonda-forms' ), offer: __( 'The appointment goes into the calendar of the person.', 'liberonda-forms' ), Panel: Calendar, says: calendarSays },
+	{ name: 'account', title: __( 'Make an account', 'liberonda-forms' ), offer: __( 'People sign up, or change their profile, with this form.', 'liberonda-forms' ), Panel: Account, says: accountSays },
+	{ name: 'post', title: __( 'Write a post', 'liberonda-forms' ), offer: __( 'The answers become a post or any other content, after your review.', 'liberonda-forms' ), Panel: Post, says: postSays },
+	{ name: 'approval', title: __( 'Ask for my approval', 'liberonda-forms' ), offer: __( 'You say yes or no to each entry, and the person is told.', 'liberonda-forms' ), Panel: Approval, says: approvalSays },
+	{ name: 'front', title: __( 'Show the entries on a page', 'liberonda-forms' ), offer: __( 'To each person their own, or the approved ones to everybody.', 'liberonda-forms' ), Panel: Front, says: frontSays, always: true },
 ];
 
 // The part somebody asked to see, from the list of problems.
 export const asked = { part: '' };
 
 function Step( { name, title, says, part, open, setOpen, children, onSwitch, problems, when } ) {
-	const body = `of-then-${ name }`;
+	const body = `lbf-a-then-${ name }`;
 	const off = part && ! part.enabled;
 	return (
-		<li className={ cx( 'of-then', open && 'is-open', off && 'is-off' ) } id={ `of-step-${ name }` }>
-			<span className="of-then__art"><Drawing name={ name } /></span>
-			<div className="of-then__card">
-				<div className="of-then__head">
+		<li className={ cx( 'lbf-a-then', open && 'is-open', off && 'is-off' ) } id={ `lbf-a-step-${ name }` }>
+			<span className="lbf-a-then__art"><Drawing name={ name } /></span>
+			<div className="lbf-a-then__card">
+				<div className="lbf-a-then__head">
 					<button type="button" aria-expanded={ open } aria-controls={ body } onClick={ () => setOpen( open ? '' : name ) }>
 						<strong>{ title }</strong>
-						<span dir="auto">{ off ? __( 'Off', 'openforms' ) : says }</span>
+						<span dir="auto">{ off ? __( 'Off', 'liberonda-forms' ) : says }</span>
 						{ ! off && when && <small dir="auto">{ when }</small> }
 						<Icon name="chevron" size={ 18 } />
 					</button>
 					{ part && <Switch label={ <span className="screen-reader-text">{ title }</span> } checked={ part.enabled } onChange={ onSwitch } /> }
 				</div>
 				{ problems.length > 0 && <Notice tone={ problems.some( ( p ) => p.level === 'error' ) ? 'fail' : 'warn' }>{ problems.map( ( p, i ) => <p key={ i }>{ p.text }</p> ) }</Notice> }
-				{ open && <div id={ body } className="of-then__body of-stack">{ children }</div> }
+				{ open && <div id={ body } className="lbf-a-then__body lbf-a-stack">{ children }</div> }
 			</div>
 		</li>
 	);
@@ -52,7 +52,7 @@ export function After( { doc, change, setTab, formId, issues } ) {
 	const [ added, setAdded ] = useState( [] );
 	const root = useRef();
 	useEffect( () => {
-		const el = asked.part && document.getElementById( `of-step-${ asked.part }` );
+		const el = asked.part && document.getElementById( `lbf-a-step-${ asked.part }` );
 		asked.part = '';
 		if ( el ) {
 			el.scrollIntoView( { block: 'start' } );
@@ -73,7 +73,7 @@ export function After( { doc, change, setTab, formId, issues } ) {
 		return { level: i.level, text: text.charAt( 0 ).toLocaleUpperCase() + text.slice( 1 ) };
 	} );
 	const show = ( name ) => window.requestAnimationFrame( () => {
-		const el = document.getElementById( `of-step-${ name }` );
+		const el = document.getElementById( `lbf-a-step-${ name }` );
 		if ( el ) {
 			el.querySelector( 'button' ).focus();
 		}
@@ -83,22 +83,22 @@ export function After( { doc, change, setTab, formId, issues } ) {
 		set( p.name )( { enabled: true, ...first } );
 		setAdded( [ ...added, p.name ] );
 		setOpen( p.name );
-		speak( sprintf( __( '%s added', 'openforms' ), p.title ) );
+		speak( sprintf( __( '%s added', 'liberonda-forms' ), p.title ) );
 		show( p.name );
 	};
 	const remove = ( p ) => {
 		change( ( now ) => ( { ...now, settings: { ...now.settings, [ p.name ]: partOf( {}, p.name ) } } ) );
 		setAdded( added.filter( ( n ) => n !== p.name ) );
 		setOpen( '' );
-		speak( sprintf( __( '%s removed', 'openforms' ), p.title ) );
-		window.requestAnimationFrame( () => root.current.querySelector( '.of-offers button' ).focus() );
+		speak( sprintf( __( '%s removed', 'liberonda-forms' ), p.title ) );
+		window.requestAnimationFrame( () => root.current.querySelector( '.lbf-a-offers button' ).focus() );
 	};
 	return (
-		<div className="of-page of-after" ref={ root }>
-			<h2>{ __( 'What happens when somebody sends the form', 'openforms' ) }</h2>
-			<p className="of-after__start">{ __( 'The entry is saved first, always. Then, in this order:', 'openforms' ) }</p>
-			<ol className="of-thens">
-				<Step name="screen" title={ __( 'What the person sees', 'openforms' ) } says={ screenSays( doc ) } open={ open === 'screen' } setOpen={ setOpen } problems={ [] }>
+		<div className="lbf-a-page lbf-a-after" ref={ root }>
+			<h2>{ __( 'What happens when somebody sends the form', 'liberonda-forms' ) }</h2>
+			<p className="lbf-a-after__start">{ __( 'The entry is saved first, always. Then, in this order:', 'liberonda-forms' ) }</p>
+			<ol className="lbf-a-thens">
+				<Step name="screen" title={ __( 'What the person sees', 'liberonda-forms' ) } says={ screenSays( doc ) } open={ open === 'screen' } setOpen={ setOpen } problems={ [] }>
 					<Confirmations doc={ doc } change={ change } />
 				</Step>
 				{ here.map( ( p ) => {
@@ -110,16 +110,16 @@ export function After( { doc, change, setTab, formId, issues } ) {
 								opening.at = 'optin';
 								setTab( 'messages' );
 							} } />
-							{ ! p.always && <When value={ part.when } fields={ doc.fields } label={ __( 'Only when', 'openforms' ) } always={ __( 'It happens for every entry.', 'openforms' ) } onChange={ ( when ) => put( { when } ) } /> }
-							<div><Button small kind="ghost" icon="trash" onClick={ () => remove( p ) }>{ __( 'Remove this step', 'openforms' ) }</Button></div>
+							{ ! p.always && <When value={ part.when } fields={ doc.fields } label={ __( 'Only when', 'liberonda-forms' ) } always={ __( 'It happens for every entry.', 'liberonda-forms' ) } onChange={ ( when ) => put( { when } ) } /> }
+							<div><Button small kind="ghost" icon="trash" onClick={ () => remove( p ) }>{ __( 'Remove this step', 'liberonda-forms' ) }</Button></div>
 						</Step>
 					);
 				} ) }
 			</ol>
 			{ offers.length > 0 && (
 				<Fragment>
-					<h3>{ __( 'Add a step', 'openforms' ) }</h3>
-					<div className="of-offers">
+					<h3>{ __( 'Add a step', 'liberonda-forms' ) }</h3>
+					<div className="lbf-a-offers">
 						{ offers.map( ( p ) => <button type="button" key={ p.name } onClick={ () => add( p ) }><Drawing name={ p.name } size={ 48 } /><span><strong>{ p.title }</strong>{ p.offer }</span><Icon name="plus" size={ 18 } /></button> ) }
 					</div>
 				</Fragment>

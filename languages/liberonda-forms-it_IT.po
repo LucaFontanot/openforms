@@ -1,4 +1,4 @@
-# Italian translation of OpenForms.
+# Italian translation of Liberonda Forms.
 #
 # Glossario. Una parola per cosa:
 #   form = modulo          field = campo            answer = risposta (il valore di un campo)
@@ -12,9 +12,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: OpenForms\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/openforms\n"
-"POT-Creation-Date: 2027-01-01T18:42:01+00:00\n"
+"Project-Id-Version: Liberonda Forms\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/liberonda-forms\n"
+"POT-Creation-Date: 2027-01-02T12:59:33+00:00\n"
 "Language: it_IT\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -22,12 +22,12 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. Plugin Name of the plugin
-#: openforms.php includes/class-abilities.php includes/class-settings.php
-msgid "OpenForms"
-msgstr "OpenForms"
+#: liberonda-forms.php includes/class-abilities.php includes/class-settings.php
+msgid "Liberonda Forms"
+msgstr "Liberonda Forms"
 
 #. Description of the plugin
-#: openforms.php
+#: liberonda-forms.php
 msgid ""
 "Free and open multilingual forms that work with and without JavaScript, with "
 "stored entries, e-mail, a local anti-bot and privacy tools."
@@ -36,7 +36,7 @@ msgstr ""
 "con messaggi salvati, email, un anti-bot locale e strumenti per la privacy."
 
 #. Author of the plugin
-#: openforms.php
+#: liberonda-forms.php
 msgid "Luca Fontanot"
 msgstr "Luca Fontanot"
 
@@ -907,9 +907,10 @@ msgstr ""
 "sue chiavi."
 
 #: includes/api/class-fields.php
-msgid "A field type must be a class that extends OpenForms\\Api\\Field."
+msgid "A field type must be a class that extends Liberonda\\Forms\\Api\\Field."
 msgstr ""
-"Un tipo di campo deve essere una classe che estende OpenForms\\Api\\Field."
+"Un tipo di campo deve essere una classe che estende "
+"Liberonda\\Forms\\Api\\Field."
 
 #: includes/api/class-fields.php
 msgid ""
@@ -1036,7 +1037,8 @@ msgstr ""
 #: includes/api/class-forms.php includes/class-columns.php
 #: includes/class-preview.php includes/class-rest-forms.php
 #: includes/class-rest-translations.php includes/class-transfer.php
-#: includes/class-translations.php includes/compat/class-opentranslate.php
+#: includes/class-translations.php
+#: includes/compat/class-liberonda-translate.php
 #: includes/stats/class-figures.php includes/stats/class-reports.php
 msgid "This form does not exist."
 msgstr "Questo modulo non esiste."
@@ -1464,10 +1466,10 @@ msgstr "\"field\" e \"value\" vanno insieme."
 #: includes/class-abilities-entries.php
 msgid ""
 "This entry is in quarantine. Releasing it sends e-mails: ask a person to do "
-"it in the OpenForms panel."
+"it in the Liberonda Forms panel."
 msgstr ""
 "Questo messaggio è in quarantena. Se lo rilasci partono delle email: chiedi "
-"a una persona di farlo nel pannello di OpenForms."
+"a una persona di farlo nel pannello di Liberonda Forms."
 
 #. translators: %s: status of an entry.
 #. translators: %s: status of a form.
@@ -1590,10 +1592,10 @@ msgstr "Campo \"%s\" rimosso tramite un assistente IA."
 #: includes/class-abilities-forms.php
 msgid ""
 "This form was taken off the site. Only a person can put it live again, in "
-"the OpenForms panel."
+"the Liberonda Forms panel."
 msgstr ""
 "Questo modulo è stato tolto dal sito. Solo una persona può rimetterlo "
-"online, nel pannello di OpenForms."
+"online, nel pannello di Liberonda Forms."
 
 #: includes/class-abilities-forms.php
 msgid "Published through an AI assistant."
@@ -1602,12 +1604,12 @@ msgstr "Pubblicato tramite un assistente IA."
 #: includes/class-abilities-forms.php
 msgid ""
 "\"status\" cannot be set to \"published\" by an assistant: only a person "
-"puts a form that was taken off the site live again, in the OpenForms panel. "
-"A form never published is published with publish-form."
+"puts a form that was taken off the site live again, in the Liberonda Forms "
+"panel. A form never published is published with publish-form."
 msgstr ""
 "Un assistente non può impostare \"status\" a \"published\": solo una persona "
-"rimette online, nel pannello di OpenForms, un modulo tolto dal sito. Un "
-"modulo mai pubblicato si pubblica con publish-form."
+"rimette online, nel pannello di Liberonda Forms, un modulo tolto dal sito. "
+"Un modulo mai pubblicato si pubblica con publish-form."
 
 #. translators: %d: number of a form.
 #: includes/class-abilities-forms.php
@@ -1735,10 +1737,10 @@ msgstr ""
 #, php-format
 msgid ""
 "\"%1$s\" cannot be changed by an assistant: %2$s. Ask a person to do it in "
-"the OpenForms panel."
+"the Liberonda Forms panel."
 msgstr ""
 "Un assistente non può cambiare \"%1$s\": %2$s. Chiedi a una persona di farlo "
-"nel pannello di OpenForms."
+"nel pannello di Liberonda Forms."
 
 #: includes/class-abilities-kept.php
 msgid ""
@@ -1808,7 +1810,7 @@ msgid "Build forms and read what was sent through them."
 msgstr "Crea moduli e leggi quello che è stato inviato."
 
 #: includes/class-admin.php includes/class-blocks.php
-#: includes/compat/class-opentranslate.php src/admin/pages/forms.jsx
+#: includes/compat/class-liberonda-translate.php src/admin/pages/forms.jsx
 #: src/admin/pages/translate.jsx
 msgid "Forms"
 msgstr "Moduli"
@@ -1855,11 +1857,11 @@ msgstr[1] "%s messaggi in quarantena"
 
 #: includes/class-admin.php
 msgid ""
-"OpenForms needs JavaScript on this screen. Your forms keep working for "
+"Liberonda Forms needs JavaScript on this screen. Your forms keep working for "
 "visitors without it."
 msgstr ""
-"In questa schermata OpenForms ha bisogno di JavaScript. I moduli continuano "
-"a funzionare per i visitatori anche senza."
+"In questa schermata Liberonda Forms ha bisogno di JavaScript. I moduli "
+"continuano a funzionare per i visitatori anche senza."
 
 #: includes/class-answers.php includes/repeater/class-check.php
 msgid "This value is not valid."
@@ -1875,14 +1877,15 @@ msgstr "Indirizzo email troppo lungo."
 
 #: includes/class-bindings.php includes/class-exporter.php
 #: includes/class-privacy.php includes/compat/class-elementor-form.php
-#: includes/compat/class-opentranslate.php includes/drafts/class-personal.php
-#: includes/payments/class-export.php includes/services/email/class-kit.php
-#: src/admin/editor/build.jsx src/admin/editor/insert.jsx
-#: src/admin/look/tokens.js src/admin/pages/entries.jsx
-#: src/admin/pages/forms.jsx src/admin/pages/mail.jsx
-#: src/admin/pages/payment-detail.jsx src/admin/pages/payments.jsx
-#: src/admin/pages/statistics.jsx src/admin/pages/translate.jsx
-#: src/admin/pages/unfinished.jsx src/blocks/index.jsx src/blocks/shared.jsx
+#: includes/compat/class-liberonda-translate.php
+#: includes/drafts/class-personal.php includes/payments/class-export.php
+#: includes/services/email/class-kit.php src/admin/editor/build.jsx
+#: src/admin/editor/insert.jsx src/admin/look/tokens.js
+#: src/admin/pages/entries.jsx src/admin/pages/forms.jsx
+#: src/admin/pages/mail.jsx src/admin/pages/payment-detail.jsx
+#: src/admin/pages/payments.jsx src/admin/pages/statistics.jsx
+#: src/admin/pages/translate.jsx src/admin/pages/unfinished.jsx
+#: src/blocks/index.jsx src/blocks/shared.jsx
 msgid "Form"
 msgstr "Modulo"
 
@@ -1915,7 +1918,9 @@ msgstr "Il calcolo \"%1$s\" usa il campo \"%2$s\", che non esiste."
 msgid ""
 "The calculation \"%1$s\" uses \"%2$s\", which is in the rows of a group. Say "
 "what to do with all of them, for example %3$s."
-msgstr "Il calcolo \"%1$s\" usa \"%2$s\", che sta nelle righe di un gruppo. Indica che cosa fare con tutte, per esempio %3$s."
+msgstr ""
+"Il calcolo \"%1$s\" usa \"%2$s\", che sta nelle righe di un gruppo. Indica "
+"che cosa fare con tutte, per esempio %3$s."
 
 #. translators: 1: field label, 2: field label.
 #: includes/class-calculation-check.php
@@ -2950,11 +2955,13 @@ msgstr "Un pulsante che apre una barra"
 
 #: includes/class-display.php
 msgid "The form opens only on some pages, and no page is chosen yet."
-msgstr "Il modulo si apre solo su alcune pagine, ma non ne hai ancora scelta nessuna."
+msgstr ""
+"Il modulo si apre solo su alcune pagine, ma non ne hai ancora scelta nessuna."
 
 #: includes/class-display.php
 msgid "The form opens with a part of the page that is not written yet."
-msgstr "Il modulo si apre con una parte della pagina che non hai ancora indicato."
+msgstr ""
+"Il modulo si apre con una parte della pagina che non hai ancora indicato."
 
 #. translators: %s: name of a filter.
 #: includes/class-entry-search.php includes/payments/class-listing.php
@@ -3041,21 +3048,21 @@ msgstr "Titolo del modulo"
 msgid ""
 "A check of another plugin failed when this entry was received (%s), so it "
 "may not have taken place. What that plugin records, such as a consent of "
-"OpenGDPR, can be missing for this entry."
+"Liberonda Privacy, can be missing for this entry."
 msgstr ""
 "Il controllo di un altro plugin è fallito alla ricezione di questo messaggio "
 "(%s), quindi potrebbe non essere avvenuto. Ciò che quel plugin registra, "
-"come un consenso di OpenGDPR, può mancare per questo messaggio."
+"come un consenso di Liberonda Privacy, può mancare per questo messaggio."
 
 #. translators: %s: name of a field type.
 #: includes/class-fields.php
 #, php-format
 msgid ""
-"OpenForms has a field type named \"%s\" of its own. Begin the name of yours "
-"with that of your plugin."
+"Liberonda Forms has a field type named \"%s\" of its own. Begin the name of "
+"yours with that of your plugin."
 msgstr ""
-"OpenForms ha già un tipo di campo chiamato \"%s\". Fai iniziare il nome del "
-"tuo con quello del tuo plugin."
+"Liberonda Forms ha già un tipo di campo chiamato \"%s\". Fai iniziare il "
+"nome del tuo con quello del tuo plugin."
 
 #: includes/class-font-files.php
 msgid "The answer of Google Fonts could not be read."
@@ -3159,16 +3166,16 @@ msgstr ""
 #: includes/class-form-check.php
 #, php-format
 msgid ""
-"The field \"%1$s\" was made by another plugin. OpenForms now has a kind of "
-"field with the same name, \"%2$s\", and uses its own: look at its settings "
-"and try the form. What the other plugin had set is kept. When all is well, "
-"put a new field in its place and this note goes away."
+"The field \"%1$s\" was made by another plugin. Liberonda Forms now has a "
+"kind of field with the same name, \"%2$s\", and uses its own: look at its "
+"settings and try the form. What the other plugin had set is kept. When all "
+"is well, put a new field in its place and this note goes away."
 msgstr ""
-"Il campo \"%1$s\" era di un altro plugin. Ora OpenForms ha un tipo di campo "
-"con lo stesso nome, \"%2$s\", e usa il proprio: guarda le sue impostazioni e "
-"prova il modulo. Quello che l'altro plugin aveva impostato è conservato. "
-"Quando va tutto bene, metti al suo posto un campo nuovo e questo avviso "
-"sparisce."
+"Il campo \"%1$s\" era di un altro plugin. Ora Liberonda Forms ha un tipo di "
+"campo con lo stesso nome, \"%2$s\", e usa il proprio: guarda le sue "
+"impostazioni e prova il modulo. Quello che l'altro plugin aveva impostato è "
+"conservato. Quando va tutto bene, metti al suo posto un campo nuovo e questo "
+"avviso sparisce."
 
 #. translators: %s: field label.
 #: includes/class-form-check.php
@@ -3234,7 +3241,10 @@ msgid ""
 "A condition uses \"%1$s\", which has an answer in each row of \"%2$s\". Only "
 "the fields of the same row can look at it; from outside, use the number of "
 "rows."
-msgstr "Una condizione usa \"%1$s\", che ha una risposta in ogni riga di \"%2$s\". Solo i campi della stessa riga possono guardarla; da fuori usa il numero di righe."
+msgstr ""
+"Una condizione usa \"%1$s\", che ha una risposta in ogni riga di \"%2$s\". "
+"Solo i campi della stessa riga possono guardarla; da fuori usa il numero di "
+"righe."
 
 #. translators: %s: field key.
 #: includes/class-form-check.php
@@ -3491,10 +3501,11 @@ msgstr ""
 
 #: includes/class-integrations.php
 msgid ""
-"An integration must be a class that extends OpenForms\\Api\\Integration."
+"An integration must be a class that extends "
+"Liberonda\\Forms\\Api\\Integration."
 msgstr ""
 "Un'integrazione deve essere una classe che estende "
-"OpenForms\\Api\\Integration."
+"Liberonda\\Forms\\Api\\Integration."
 
 #: includes/class-integrations.php
 msgid ""
@@ -3795,16 +3806,16 @@ msgstr ""
 "dal server."
 
 #: includes/class-mail-cron.php
-msgid "OpenForms e-mail"
-msgstr "Email di OpenForms"
+msgid "Liberonda Forms e-mail"
+msgstr "Email di Liberonda Forms"
 
 #: includes/class-mail-cron.php
-msgid "OpenForms visitor addresses"
-msgstr "Indirizzi dei visitatori in OpenForms"
+msgid "Liberonda Forms visitor addresses"
+msgstr "Indirizzi dei visitatori in Liberonda Forms"
 
 #: includes/class-mail-cron.php
-msgid "OpenForms checks of other plugins"
-msgstr "Controlli di altri plugin in OpenForms"
+msgid "Liberonda Forms checks of other plugins"
+msgstr "Controlli di altri plugin in Liberonda Forms"
 
 #: includes/class-mail-cron.php
 msgid "Checks of other plugins on forms work"
@@ -3955,11 +3966,11 @@ msgstr "I moduli non distinguono i visitatori in base alla rete"
 msgid ""
 "Visitors seem to arrive from a private address, so there is no limit by "
 "network on entries. If the site is behind a proxy, say where the address of "
-"the visitor is with the filter openforms_client_ip."
+"the visitor is with the filter liberonda_forms_client_ip."
 msgstr ""
 "I visitatori sembrano arrivare da un indirizzo privato, quindi non c'è un "
 "limite di messaggi per rete. Se il sito è dietro un proxy, indica dove si "
-"trova l'indirizzo del visitatore con il filtro openforms_client_ip."
+"trova l'indirizzo del visitatore con il filtro liberonda_forms_client_ip."
 
 #: includes/class-mail-cron.php
 msgid "Forms see the address of visitors"
@@ -4422,8 +4433,8 @@ msgid "Read them"
 msgstr "Leggili"
 
 #: includes/class-mailer.php
-msgid "Test message from OpenForms"
-msgstr "Email di prova di OpenForms"
+msgid "Test message from Liberonda Forms"
+msgstr "Email di prova di Liberonda Forms"
 
 #: includes/class-mailer.php
 msgid "If you can read this, the site accepts and sends e-mail."
@@ -4927,8 +4938,8 @@ msgid "E-mails sent to you"
 msgstr "Email inviate a te"
 
 #: includes/class-privacy.php
-msgid "OpenForms entries"
-msgstr "Messaggi di OpenForms"
+msgid "Liberonda Forms entries"
+msgstr "Messaggi di Liberonda Forms"
 
 #: includes/class-privacy.php src/admin/pages/entry.jsx
 msgid "IP address"
@@ -4947,11 +4958,11 @@ msgstr "In attesa di un posto"
 msgid "Messages sent through forms"
 msgstr "Messaggi inviati tramite i moduli"
 
-#: includes/class-privacy.php includes/compat/class-opengdpr.php
+#: includes/class-privacy.php includes/compat/class-liberonda-privacy.php
 msgid "Your IP address is stored with the message."
 msgstr "Il tuo indirizzo IP viene salvato con il messaggio."
 
-#: includes/class-privacy.php includes/compat/class-opengdpr.php
+#: includes/class-privacy.php includes/compat/class-liberonda-privacy.php
 msgid "Your IP address is not stored."
 msgstr "Il tuo indirizzo IP non viene salvato."
 
@@ -4995,7 +5006,11 @@ msgid ""
 "A form that may be sent a limited number of times from a browser keeps a "
 "random number in that browser, and the site keeps a hash of it with the "
 "message. It is of no use on another form or another site."
-msgstr "Un modulo che si può inviare un numero limitato di volte dallo stesso browser conserva in quel browser un numero casuale, e il sito ne conserva un hash insieme al messaggio. Non serve a nulla su un altro modulo o su un altro sito."
+msgstr ""
+"Un modulo che si può inviare un numero limitato di volte dallo stesso "
+"browser conserva in quel browser un numero casuale, e il sito ne conserva un "
+"hash insieme al messaggio. Non serve a nulla su un altro modulo o su un "
+"altro sito."
 
 #: includes/class-privacy.php
 msgid ""
@@ -5020,7 +5035,10 @@ msgid ""
 "We count how many people see, start and send our forms, by day, kind of "
 "device, page, language and the site they came from. These numbers say "
 "nothing about a single person, and no cookie is used."
-msgstr "Contiamo quante persone vedono, iniziano e inviano i nostri moduli, per giorno, tipo di dispositivo, pagina, lingua e sito di provenienza. Questi numeri non dicono nulla di una singola persona e non usiamo cookie."
+msgstr ""
+"Contiamo quante persone vedono, iniziano e inviano i nostri moduli, per "
+"giorno, tipo di dispositivo, pagina, lingua e sito di provenienza. Questi "
+"numeri non dicono nulla di una singola persona e non usiamo cookie."
 
 #: includes/class-ready-parts.php includes/class-rest-mail.php
 #: includes/data/templates/event.php includes/data/templates/registration.php
@@ -5048,7 +5066,7 @@ msgstr "Email"
 msgid "Phone"
 msgstr "Telefono"
 
-#: includes/class-ready-parts.php includes/compat/class-opengdpr.php
+#: includes/class-ready-parts.php includes/compat/class-liberonda-privacy.php
 #: includes/fields/class-privacy.php src/admin/editor/model.js
 msgid "I have read the [privacy policy](privacy)."
 msgstr "Ho letto l'[informativa sulla privacy](privacy)."
@@ -5240,7 +5258,9 @@ msgstr "Una parte del file non è arrivata."
 msgid ""
 "The password has to be written again. Copy what you need, reload the page "
 "and write the password."
-msgstr "La password va scritta di nuovo. Copia ciò che ti serve, ricarica la pagina e scrivi la password."
+msgstr ""
+"La password va scritta di nuovo. Copia ciò che ti serve, ricarica la pagina "
+"e scrivi la password."
 
 #: includes/class-roles.php
 msgid "The roles are missing."
@@ -5274,16 +5294,16 @@ msgid "Fastest a person fills in a form, in seconds"
 msgstr "Tempo minimo perché una persona compili un modulo, in secondi"
 
 #: includes/class-settings.php
-msgid "OpenForms settings"
-msgstr "Impostazioni di OpenForms"
+msgid "Liberonda Forms settings"
+msgstr "Impostazioni di Liberonda Forms"
 
 #: includes/class-settings.php
-msgid "Some OpenForms settings cannot be read"
-msgstr "Alcune impostazioni di OpenForms non si riescono a leggere"
+msgid "Some Liberonda Forms settings cannot be read"
+msgstr "Alcune impostazioni di Liberonda Forms non si riescono a leggere"
 
 #: includes/class-settings.php
-msgid "OpenForms settings can be read"
-msgstr "Le impostazioni di OpenForms si leggono correttamente"
+msgid "Liberonda Forms settings can be read"
+msgstr "Le impostazioni di Liberonda Forms si leggono correttamente"
 
 #: includes/class-settings.php
 msgid "Every number is written in digits."
@@ -5326,11 +5346,11 @@ msgstr ""
 
 #: includes/class-submission.php
 msgid ""
-"What another plugin changed with openforms_entry_data could not be saved, so "
-"the entry is stored as it was received."
+"What another plugin changed with liberonda_forms_entry_data could not be "
+"saved, so the entry is stored as it was received."
 msgstr ""
 "Non è stato possibile salvare la modifica fatta da un altro plugin con "
-"openforms_entry_data, quindi il messaggio è conservato com'è arrivato."
+"liberonda_forms_entry_data, quindi il messaggio è conservato com'è arrivato."
 
 #: includes/class-submission.php
 msgid ""
@@ -5347,8 +5367,9 @@ msgstr "Questo modulo è chiuso."
 #. translators: %s: names.
 #: includes/class-transfer.php
 #, php-format
-msgid "Parts of the file that OpenForms does not know were left out: %s."
-msgstr "Le parti del file che OpenForms non conosce sono state escluse: %s."
+msgid "Parts of the file that Liberonda Forms does not know were left out: %s."
+msgstr ""
+"Le parti del file che Liberonda Forms non conosce sono state escluse: %s."
 
 #: includes/class-transfer.php
 msgid "The connections to other services were left out: set them up again."
@@ -5447,13 +5468,17 @@ msgstr ""
 msgid ""
 "The form asks for a password, which is never in the file. Write a new one "
 "before publishing."
-msgstr "Il modulo chiede una password, che nel file non c'è mai. Scrivine una nuova prima di pubblicare."
+msgstr ""
+"Il modulo chiede una password, che nel file non c'è mai. Scrivine una nuova "
+"prima di pubblicare."
 
 #: includes/class-transfer.php
 msgid ""
 "The forms to show when this one is closed were left out, because their "
 "numbers mean other forms here. Choose them again."
-msgstr "I moduli da mostrare quando questo è chiuso sono stati tolti, perché qui i loro numeri indicano altri moduli. Sceglili di nuovo."
+msgstr ""
+"I moduli da mostrare quando questo è chiuso sono stati tolti, perché qui i "
+"loro numeri indicano altri moduli. Sceglili di nuovo."
 
 #. translators: %s: names of parts of the form.
 #: includes/class-transfer.php
@@ -5474,12 +5499,13 @@ msgid "The file is too large."
 msgstr "Il file è troppo grande."
 
 #: includes/class-transfer.php
-msgid "This is not a form saved by OpenForms."
-msgstr "Questo non è un modulo salvato da OpenForms."
+msgid "This is not a form saved by Liberonda Forms."
+msgstr "Questo non è un modulo salvato da Liberonda Forms."
 
 #: includes/class-transfer.php
-msgid "This file was saved by a newer version of OpenForms."
-msgstr "Questo file è stato salvato da una versione più recente di OpenForms."
+msgid "This file was saved by a newer version of Liberonda Forms."
+msgstr ""
+"Questo file è stato salvato da una versione più recente di Liberonda Forms."
 
 #: includes/class-transfer.php
 msgid "The form in this file has too many fields or choices."
@@ -5770,27 +5796,27 @@ msgstr ""
 msgid "%1$s of “%2$s”"
 msgstr "%1$s di “%2$s”"
 
-#: includes/compat/class-opengdpr.php includes/fields/class-terms.php
+#: includes/compat/class-liberonda-privacy.php includes/fields/class-terms.php
 #: src/admin/editor/model.js
 msgid "I accept the [terms](terms)."
 msgstr "Accetto i [termini](terms)."
 
-#: includes/compat/class-opengdpr.php
+#: includes/compat/class-liberonda-privacy.php
 msgid "Forms on this site"
 msgstr "Moduli di questo sito"
 
-#: includes/compat/class-opengdpr.php
+#: includes/compat/class-liberonda-privacy.php
 #, php-format
 msgid "Kept for %d day, then deleted."
 msgid_plural "Kept for %d days, then deleted."
 msgstr[0] "Conservati per %d giorno, poi eliminati."
 msgstr[1] "Conservati per %d giorni, poi eliminati."
 
-#: includes/compat/class-opengdpr.php
+#: includes/compat/class-liberonda-privacy.php
 msgid "Kept until the owner of the site deletes it."
 msgstr "Conservati finché il proprietario del sito non li elimina."
 
-#: includes/compat/class-opengdpr.php
+#: includes/compat/class-liberonda-privacy.php
 msgid ""
 "What you write in a form is stored on this site and used to answer you and "
 "to do what the form is for. It is sent by e-mail to the people who handle it."
@@ -5799,7 +5825,7 @@ msgstr ""
 "risponderti e per lo scopo del modulo. Viene inviato per email a chi se ne "
 "occupa."
 
-#: includes/compat/class-opengdpr.php
+#: includes/compat/class-liberonda-privacy.php
 msgid ""
 "To stop unwanted messages, each one is checked on the server itself, without "
 "outside services."
@@ -7876,7 +7902,8 @@ msgstr "Iscrizione a un evento"
 
 #: includes/data/templates/event.php
 msgid "Sign-up with the names of everybody who comes and food needs."
-msgstr "Iscrizione con i nomi di tutti i partecipanti e le esigenze alimentari."
+msgstr ""
+"Iscrizione con i nomi di tutti i partecipanti e le esigenze alimentari."
 
 #: includes/data/templates/event.php
 msgid "event, registration, sign up, tickets, party, participants"
@@ -13554,13 +13581,17 @@ msgstr[1] "Richiede circa %s minuti"
 msgid ""
 "The link works until %s. Whoever has it can read your answers, so do not "
 "pass it on."
-msgstr "Il link funziona fino al %s. Chi lo ha può leggere le risposte: meglio non passarlo ad altri."
+msgstr ""
+"Il link funziona fino al %s. Chi lo ha può leggere le risposte: meglio non "
+"passarlo ad altri."
 
 #: includes/drafts/class-letters.php
 msgid ""
 "This is the only reminder. To have your answers deleted, open the link and "
 "choose \"Start again\"."
-msgstr "Questo è l'unico promemoria. Per far eliminare le risposte, aprire il link e scegliere \"Ricomincia\"."
+msgstr ""
+"Questo è l'unico promemoria. Per far eliminare le risposte, aprire il link e "
+"scegliere \"Ricomincia\"."
 
 #: includes/drafts/class-letters.php
 msgid "If you did not ask for this message, you can ignore it."
@@ -13580,12 +13611,16 @@ msgstr "Per continuare il modulo: {form:title}"
 msgid ""
 "We kept what you wrote so far. Use the button to continue where you left "
 "off, on any device."
-msgstr "Quanto scritto finora è conservato. Il pulsante permette di riprendere da dove era rimasto, su qualsiasi dispositivo."
+msgstr ""
+"Quanto scritto finora è conservato. Il pulsante permette di riprendere da "
+"dove era rimasto, su qualsiasi dispositivo."
 
 #: includes/drafts/class-options.php
 msgid ""
 "What you write is saved on this site as you go, also if you do not send it."
-msgstr "Quanto scritto viene salvato su questo sito man mano, anche se non viene inviato."
+msgstr ""
+"Quanto scritto viene salvato su questo sito man mano, anche se non viene "
+"inviato."
 
 #: includes/drafts/class-options.php
 msgid "You have not sent it yet: {form:title}"
@@ -13595,7 +13630,9 @@ msgstr "Non ancora inviato: {form:title}"
 msgid ""
 "You started to fill in our form and did not send it. Your answers are still "
 "here: use the button to finish."
-msgstr "Il modulo è stato iniziato ma non inviato. Le risposte sono ancora qui: usare il pulsante per finire."
+msgstr ""
+"Il modulo è stato iniziato ma non inviato. Le risposte sono ancora qui: "
+"usare il pulsante per finire."
 
 #. translators: %s: field key.
 #: includes/drafts/class-options.php
@@ -13603,11 +13640,14 @@ msgstr "Il modulo è stato iniziato ma non inviato. Le risposte sono ancora qui:
 msgid ""
 "Unfinished entries wait for the consent in the field \"%s\", which is not in "
 "the form any more: none is kept."
-msgstr "I messaggi non finiti aspettano il consenso nel campo \"%s\", che nel modulo non c'è più: non se ne conserva nessuno."
+msgstr ""
+"I messaggi non finiti aspettano il consenso nel campo \"%s\", che nel modulo "
+"non c'è più: non se ne conserva nessuno."
 
 #: includes/drafts/class-options.php
 msgid "The consent to unfinished entries must be a box to tick."
-msgstr "Il consenso ai messaggi non finiti deve essere una casella da spuntare."
+msgstr ""
+"Il consenso ai messaggi non finiti deve essere una casella da spuntare."
 
 #. translators: %s: field key.
 #: includes/drafts/class-options.php
@@ -13615,19 +13655,25 @@ msgstr "Il consenso ai messaggi non finiti deve essere una casella da spuntare."
 msgid ""
 "Save and continue later uses the address in the field \"%s\", which is not "
 "in the form any more."
-msgstr "\"Salva e continua dopo\" usa l'indirizzo nel campo \"%s\", che nel modulo non c'è più."
+msgstr ""
+"\"Salva e continua dopo\" usa l'indirizzo nel campo \"%s\", che nel modulo "
+"non c'è più."
 
 #: includes/drafts/class-options.php
 msgid ""
 "The reminder reaches nobody: it goes to people who ask for the link by e-"
 "mail, or who tick the consent to unfinished entries and write their address."
-msgstr "Il promemoria non arriva a nessuno: va a chi chiede il link per email, o a chi spunta il consenso ai messaggi non finiti e scrive il proprio indirizzo."
+msgstr ""
+"Il promemoria non arriva a nessuno: va a chi chiede il link per email, o a "
+"chi spunta il consenso ai messaggi non finiti e scrive il proprio indirizzo."
 
 #: includes/drafts/class-panel.php
 msgid ""
 "This unfinished entry is not here any more: it was sent, deleted or kept for "
 "too long."
-msgstr "Questo messaggio non finito non c'è più: è stato inviato, eliminato o conservato troppo a lungo."
+msgstr ""
+"Questo messaggio non finito non c'è più: è stato inviato, eliminato o "
+"conservato troppo a lungo."
 
 #: includes/drafts/class-panel.php
 msgid "It could not be deleted."
@@ -13647,11 +13693,13 @@ msgstr "Non è stato possibile salvare il messaggio."
 msgid ""
 "Kept from an unfinished entry of %s. The visitor did not press the send "
 "button, and no e-mail was sent."
-msgstr "Conservato da un messaggio non finito del %s. Il visitatore non ha premuto il pulsante di invio e nessuna email è partita."
+msgstr ""
+"Conservato da un messaggio non finito del %s. Il visitatore non ha premuto "
+"il pulsante di invio e nessuna email è partita."
 
 #: includes/drafts/class-personal.php
-msgid "OpenForms answers not sent yet"
-msgstr "Risposte di OpenForms non ancora inviate"
+msgid "Liberonda Forms answers not sent yet"
+msgstr "Risposte di Liberonda Forms non ancora inviate"
 
 #: includes/drafts/class-personal.php
 msgid "Deleted after (UTC)"
@@ -13670,7 +13718,10 @@ msgid ""
 "Where a form offers it, what you write is kept in your own browser for some "
 "days, so that you find it again. It does not leave your device until you "
 "send the form."
-msgstr "Dove un modulo lo prevede, ciò che scrivi resta per alcuni giorni nel tuo browser, così lo ritrovi. Non lascia il tuo dispositivo finché non invii il modulo."
+msgstr ""
+"Dove un modulo lo prevede, ciò che scrivi resta per alcuni giorni nel tuo "
+"browser, così lo ritrovi. Non lascia il tuo dispositivo finché non invii il "
+"modulo."
 
 #: includes/drafts/class-personal.php
 msgid ""
@@ -13678,19 +13729,27 @@ msgid ""
 "until you send the form, delete them or reach the day the page tells you. If "
 "you ask for the link by e-mail, we keep your address with them, and we may "
 "send you one reminder."
-msgstr "Se salvi un modulo per continuare dopo, le tue risposte restano su questo sito finché non invii il modulo, le elimini o arriva il giorno che la pagina ti indica. Se chiedi il link per email, conserviamo anche il tuo indirizzo e possiamo inviarti un solo promemoria."
+msgstr ""
+"Se salvi un modulo per continuare dopo, le tue risposte restano su questo "
+"sito finché non invii il modulo, le elimini o arriva il giorno che la pagina "
+"ti indica. Se chiedi il link per email, conserviamo anche il tuo indirizzo e "
+"possiamo inviarti un solo promemoria."
 
 #: includes/drafts/class-personal.php
 msgid ""
 "Some forms save what you write as you go, also if you do not send it, and we "
 "can read it. The form says so, or asks for your consent."
-msgstr "Alcuni moduli salvano ciò che scrivi man mano, anche se non lo invii, e noi possiamo leggerlo. Il modulo lo dice, oppure chiede il tuo consenso."
+msgstr ""
+"Alcuni moduli salvano ciò che scrivi man mano, anche se non lo invii, e noi "
+"possiamo leggerlo. Il modulo lo dice, oppure chiede il tuo consenso."
 
 #: includes/drafts/class-personal.php
 msgid ""
 "Passwords, signatures, payments and answers marked as sensitive are never "
 "kept this way."
-msgstr "Password, firme, pagamenti e risposte segnate come sensibili non vengono mai conservati in questo modo."
+msgstr ""
+"Password, firme, pagamenti e risposte segnate come sensibili non vengono mai "
+"conservati in questo modo."
 
 #: includes/drafts/class-personal.php
 msgid "answers not sent yet"
@@ -13752,13 +13811,17 @@ msgstr "Scrivere un indirizzo email valido."
 msgid ""
 "This link is no longer valid: the answers were sent, deleted or kept for too "
 "long."
-msgstr "Questo link non è più valido: le risposte sono state inviate, eliminate o conservate troppo a lungo."
+msgstr ""
+"Questo link non è più valido: le risposte sono state inviate, eliminate o "
+"conservate troppo a lungo."
 
 #: includes/drafts/class-saving.php includes/drafts/class-view.php
 msgid ""
 "The form has changed since then. What still fits is back: please look over "
 "your answers."
-msgstr "Nel frattempo il modulo è cambiato. Ciò che è ancora valido è di nuovo qui: ricontrollare le risposte."
+msgstr ""
+"Nel frattempo il modulo è cambiato. Ciò che è ancora valido è di nuovo qui: "
+"ricontrollare le risposte."
 
 #. translators: %s: names of fields.
 #: includes/drafts/class-saving.php
@@ -13793,7 +13856,9 @@ msgstr "Chiudi"
 msgid ""
 "Use this link to continue on any device, until %s. Whoever has it can read "
 "your answers."
-msgstr "Questo link permette di continuare su qualsiasi dispositivo, fino al %s. Chi lo ha può leggere le risposte."
+msgstr ""
+"Questo link permette di continuare su qualsiasi dispositivo, fino al %s. Chi "
+"lo ha può leggere le risposte."
 
 #: includes/drafts/class-view.php templates/draft.php
 msgid "Your link"
@@ -16011,7 +16076,8 @@ msgstr "Gruppo ripetuto"
 
 #: includes/fields/class-repeater.php
 msgid "{n} becomes its number: \"Person {n}\" shows as Person 1, Person 2."
-msgstr "{n} diventa il suo numero: \"Persona {n}\" si vede come Persona 1, Persona 2."
+msgstr ""
+"{n} diventa il suo numero: \"Persona {n}\" si vede come Persona 1, Persona 2."
 
 #: includes/fields/class-repeater.php
 msgid "How many at the start"
@@ -16033,7 +16099,9 @@ msgstr "Prendi il numero da un altro campo"
 msgid ""
 "For example \"How many people?\". There are then as many as that answer "
 "says, and no buttons to add or remove."
-msgstr "Per esempio \"Quante persone?\". Ce ne sono allora quanti ne dice quella risposta, senza pulsanti per aggiungere o togliere."
+msgstr ""
+"Per esempio \"Quante persone?\". Ce ne sono allora quanti ne dice quella "
+"risposta, senza pulsanti per aggiungere o togliere."
 
 #: includes/fields/class-repeater.php src/admin/editor/mail/block-settings.jsx
 msgid "Arrangement"
@@ -16751,7 +16819,9 @@ msgstr "Scegliere sì o no."
 msgid ""
 "The form has a payment field, but payments are off: visitors see nothing "
 "there. Turn them on in the tab Payments."
-msgstr "Il modulo ha un campo pagamento, ma i pagamenti sono spenti: lì i visitatori non vedono nulla. Accendili nella scheda Pagamenti."
+msgstr ""
+"Il modulo ha un campo pagamento, ma i pagamenti sono spenti: lì i visitatori "
+"non vedono nulla. Accendili nella scheda Pagamenti."
 
 #: includes/payments/class-advice.php
 msgid "Keep one payment field only: a form has one bill."
@@ -16761,13 +16831,17 @@ msgstr "Tieni un solo campo pagamento: un modulo ha un solo conto."
 msgid ""
 "Add the field \"Payment\" to the form: people choose the amount, the code or "
 "the repetition there."
-msgstr "Aggiungi al modulo il campo \"Pagamento\": lì le persone scelgono l'importo, il codice o la ripetizione."
+msgstr ""
+"Aggiungi al modulo il campo \"Pagamento\": lì le persone scelgono l'importo, "
+"il codice o la ripetizione."
 
 #: includes/payments/class-advice.php
 msgid ""
 "Add the field \"Payment\" to the form, so that people see what they will pay "
 "before they send it."
-msgstr "Aggiungi al modulo il campo \"Pagamento\", così le persone vedono quanto pagheranno prima di inviare."
+msgstr ""
+"Aggiungi al modulo il campo \"Pagamento\", così le persone vedono quanto "
+"pagheranno prima di inviare."
 
 #: includes/payments/class-advice.php
 msgid "Write how much has to be paid, in the tab Payments."
@@ -16777,7 +16851,9 @@ msgstr "Scrivi quanto si deve pagare, nella scheda Pagamenti."
 msgid ""
 "Nothing in the form has a price. Add a product, write an amount beside the "
 "choices, or mark a calculation as the total to pay."
-msgstr "Nulla nel modulo ha un prezzo. Aggiungi un prodotto, scrivi un importo accanto alle scelte o segna un calcolo come totale da pagare."
+msgstr ""
+"Nulla nel modulo ha un prezzo. Aggiungi un prodotto, scrivi un importo "
+"accanto alle scelte o segna un calcolo come totale da pagare."
 
 #: includes/payments/class-advice.php
 msgid "Write the amounts people can choose from, in the tab Payments."
@@ -16804,7 +16880,10 @@ msgstr "Il promemoria di pagamento ha bisogno di un campo email nel modulo."
 msgid ""
 "After paying, people land on the page of the payment. Your message after "
 "sending is shown there; a redirect follows once the payment has arrived."
-msgstr "Dopo aver pagato, le persone arrivano alla pagina del pagamento. Lì si vede il tuo messaggio dopo l'invio; un reindirizzamento avviene appena il pagamento è arrivato."
+msgstr ""
+"Dopo aver pagato, le persone arrivano alla pagina del pagamento. Lì si vede "
+"il tuo messaggio dopo l'invio; un reindirizzamento avviene appena il "
+"pagamento è arrivato."
 
 #: includes/payments/class-advice.php
 msgid "Choose how people can pay, in the tab Payments."
@@ -16815,8 +16894,10 @@ msgstr "Scegli come si può pagare, nella scheda Pagamenti."
 #, php-format
 msgid ""
 "%s is not connected yet, so nobody can choose it. Enter its keys in "
-"OpenForms > Integrations."
-msgstr "%s non è ancora collegato, quindi nessuno può sceglierlo. Completalo in OpenForms > Integrazioni."
+"Liberonda Forms > Integrations."
+msgstr ""
+"%s non è ancora collegato, quindi nessuno può sceglierlo. Completalo in "
+"Liberonda Forms > Integrazioni."
 
 #. translators: 1: name of a payment service, 2: currency code.
 #: includes/payments/class-advice.php
@@ -16828,7 +16909,9 @@ msgstr "%1$s non accetta %2$s, quindi nessuno può sceglierlo."
 #: includes/payments/class-advice.php
 #, php-format
 msgid "%s cannot repeat a payment, so it is offered only for single payments."
-msgstr "%s non può ripetere un pagamento, quindi è offerto solo per pagamenti singoli."
+msgstr ""
+"%s non può ripetere un pagamento, quindi è offerto solo per pagamenti "
+"singoli."
 
 #. translators: %s: name of a payment service.
 #: includes/payments/class-advice.php
@@ -16866,7 +16949,9 @@ msgstr "Il pagamento richiede la tua attenzione, non è stato inviato nulla: %s"
 msgid ""
 "This was paid twice: %1$s arrived again through %2$s. You can give it back "
 "from the page Payments."
-msgstr "Questo è stato pagato due volte: %1$s è arrivato di nuovo tramite %2$s. Puoi restituirlo dalla pagina Pagamenti."
+msgstr ""
+"Questo è stato pagato due volte: %1$s è arrivato di nuovo tramite %2$s. Puoi "
+"restituirlo dalla pagina Pagamenti."
 
 #. translators: 1: amount, 2: way to pay.
 #: includes/payments/class-arrival.php
@@ -16876,7 +16961,9 @@ msgstr "Pagato: %1$s, %2$s."
 
 #: includes/payments/class-arrival.php
 msgid "The payment arrived late, so this entry came back from the bin."
-msgstr "Il pagamento è arrivato in ritardo, quindi questo messaggio è tornato dal cestino."
+msgstr ""
+"Il pagamento è arrivato in ritardo, quindi questo messaggio è tornato dal "
+"cestino."
 
 #. translators: %s: amount.
 #: includes/payments/class-arrival.php
@@ -16888,14 +16975,19 @@ msgstr "Restituito: %s."
 msgid ""
 "Cards on the payment page of Authorize.net, in the currency of your account. "
 "Single payments."
-msgstr "Carte sulla pagina di pagamento di Authorize.net, nella valuta del tuo account. Pagamenti singoli."
+msgstr ""
+"Carte sulla pagina di pagamento di Authorize.net, nella valuta del tuo "
+"account. Pagamenti singoli."
 
 #: includes/payments/class-authorizenet.php
 msgid ""
 "In the merchant interface open Account, Settings, Security Settings, API "
 "Credentials & Keys. Copy the API login ID and create a transaction key and a "
 "signature key."
-msgstr "Nell'interfaccia per esercenti apri Account, Settings, Security Settings, API Credentials & Keys. Copia l'API login ID e crea una transaction key e una signature key."
+msgstr ""
+"Nell'interfaccia per esercenti apri Account, Settings, Security Settings, "
+"API Credentials & Keys. Copia l'API login ID e crea una transaction key e "
+"una signature key."
 
 #. translators: %s: names of events.
 #: includes/payments/class-authorizenet.php
@@ -16903,13 +16995,17 @@ msgstr "Nell'interfaccia per esercenti apri Account, Settings, Security Settings
 msgid ""
 "Under Account, Settings, Webhooks add an endpoint with the address below, "
 "for these events: %s."
-msgstr "In Account, Settings, Webhooks aggiungi un endpoint con l'indirizzo qui sotto, per questi eventi: %s."
+msgstr ""
+"In Account, Settings, Webhooks aggiungi un endpoint con l'indirizzo qui "
+"sotto, per questi eventi: %s."
 
 #: includes/payments/class-authorizenet.php
 msgid ""
 "Under Account, Settings, Transaction Details API switch that API on, so that "
 "the site can ask how a payment stands."
-msgstr "In Account, Settings, Transaction Details API attiva quell'API, così il sito può chiedere a che punto è un pagamento."
+msgstr ""
+"In Account, Settings, Transaction Details API attiva quell'API, così il sito "
+"può chiedere a che punto è un pagamento."
 
 #: includes/payments/class-authorizenet.php
 msgid "For tests create a sandbox account: it has keys of its own."
@@ -16948,7 +17044,9 @@ msgstr "La risposta di Authorize.net non è leggibile."
 msgid ""
 "Authorize.net did not accept the API login ID and the transaction key. Check "
 "that they are for the mode you chose: the sandbox has keys of its own."
-msgstr "Authorize.net non ha accettato l'API login ID e la transaction key. Controlla che siano per la modalità scelta: la sandbox ha chiavi proprie."
+msgstr ""
+"Authorize.net non ha accettato l'API login ID e la transaction key. "
+"Controlla che siano per la modalità scelta: la sandbox ha chiavi proprie."
 
 #. translators: %s: currency codes.
 #: includes/payments/class-authorizenet.php
@@ -16968,13 +17066,17 @@ msgstr "Authorize.net non ha fornito la pagina del pagamento."
 msgid ""
 "Authorize.net has not settled this payment yet: until then, usually for a "
 "day, only the whole amount can be given back."
-msgstr "Authorize.net non ha ancora contabilizzato questo pagamento: fino ad allora, di solito per un giorno, si può restituire solo l'intero importo."
+msgstr ""
+"Authorize.net non ha ancora contabilizzato questo pagamento: fino ad allora, "
+"di solito per un giorno, si può restituire solo l'intero importo."
 
 #: includes/payments/class-authorizenet.php
 msgid ""
 "This was not paid with a card. Give the money back in the merchant interface "
 "of Authorize.net, then write it down here."
-msgstr "Questo non è stato pagato con carta. Restituisci il denaro nell'interfaccia per esercenti di Authorize.net, poi annotalo qui."
+msgstr ""
+"Questo non è stato pagato con carta. Restituisci il denaro nell'interfaccia "
+"per esercenti di Authorize.net, poi annotalo qui."
 
 #: includes/payments/class-authorizenet.php
 msgid "Authorize.net could not make the refund."
@@ -16988,7 +17090,9 @@ msgstr "Bonifico bancario"
 msgid ""
 "Shows your account and a reference for the transfer. You mark the payment as "
 "paid when the money is there."
-msgstr "Mostra il tuo conto e una causale per il bonifico. Segni tu il pagamento come pagato quando il denaro è arrivato."
+msgstr ""
+"Mostra il tuo conto e una causale per il bonifico. Segni tu il pagamento "
+"come pagato quando il denaro è arrivato."
 
 #: includes/payments/class-bank.php
 msgid ""
@@ -17000,7 +17104,9 @@ msgstr "Scrivi il conto che riceve il denaro, com'è sul tuo estratto conto."
 msgid ""
 "People see it after sending the form, with the amount and a reference that "
 "is different for each payment."
-msgstr "Le persone lo vedono dopo aver inviato il modulo, con l'importo e un riferimento diverso per ogni pagamento."
+msgstr ""
+"Le persone lo vedono dopo aver inviato il modulo, con l'importo e un "
+"riferimento diverso per ogni pagamento."
 
 #: includes/payments/class-bank.php
 msgid "Account holder"
@@ -17030,7 +17136,9 @@ msgstr "Causale del bonifico"
 msgid ""
 "{reference} is the reference of the payment, {title} what is paid for. The "
 "reference is added when you leave it out."
-msgstr "{reference} è il riferimento del pagamento, {title} ciò che si paga. Se togli il riferimento, viene aggiunto."
+msgstr ""
+"{reference} è il riferimento del pagamento, {title} ciò che si paga. Se "
+"togli il riferimento, viene aggiunto."
 
 #: includes/payments/class-bank.php
 msgid "More to say"
@@ -17060,7 +17168,9 @@ msgstr "Banca"
 msgid ""
 "Please send the money to this account. Write the reason exactly as it is "
 "here: it tells us that the payment is yours."
-msgstr "Inviare il denaro a questo conto. Scrivere la causale esattamente com'è qui: serve a riconoscere il pagamento."
+msgstr ""
+"Inviare il denaro a questo conto. Scrivere la causale esattamente com'è qui: "
+"serve a riconoscere il pagamento."
 
 #: includes/payments/class-bank.php
 msgid ""
@@ -17121,7 +17231,9 @@ msgstr "Controllo del codice…"
 #: includes/payments/class-bill.php
 msgid ""
 "The code could not be checked now. It is checked when you send the form."
-msgstr "Ora non è stato possibile controllare il codice. Il controllo avviene all'invio del modulo."
+msgstr ""
+"Ora non è stato possibile controllare il codice. Il controllo avviene "
+"all'invio del modulo."
 
 #: includes/payments/class-bill.php
 msgid "Codes can be tried in the published form."
@@ -17135,13 +17247,17 @@ msgstr "Pagamento sul posto"
 msgid ""
 "People pay when they come: cash, or whatever you take there. You mark the "
 "payment as paid."
-msgstr "Le persone pagano quando arrivano: in contanti, o come accetti tu. Segni tu il pagamento come pagato."
+msgstr ""
+"Le persone pagano quando arrivano: in contanti, o come accetti tu. Segni tu "
+"il pagamento come pagato."
 
 #: includes/payments/class-cash.php
 msgid ""
 "Write where and when people pay. They read it after sending the form, with "
 "the amount and a reference."
-msgstr "Scrivi dove e quando si paga. Le persone lo leggono dopo aver inviato il modulo, con l'importo e un riferimento."
+msgstr ""
+"Scrivi dove e quando si paga. Le persone lo leggono dopo aver inviato il "
+"modulo, con l'importo e un riferimento."
 
 #: includes/payments/class-cash.php
 msgid "Where and when to pay"
@@ -17190,7 +17306,9 @@ msgstr "Questo codice sconto è esaurito."
 #: includes/payments/class-desk.php
 msgid ""
 "This payment changed meanwhile. Look at it again before you give money back."
-msgstr "Nel frattempo questo pagamento è cambiato. Guardalo di nuovo prima di restituire il denaro."
+msgstr ""
+"Nel frattempo questo pagamento è cambiato. Guardalo di nuovo prima di "
+"restituire il denaro."
 
 #: includes/payments/class-desk.php
 msgid "This is more than what can be given back."
@@ -17200,13 +17318,17 @@ msgstr "È più di quanto si può restituire."
 msgid ""
 "The money was given back, but this could not be written down. Press \"Ask "
 "the provider\" to bring it up to date."
-msgstr "Il denaro è stato restituito, ma non è stato possibile annotarlo. Premi \"Chiedi al fornitore\" per aggiornarlo."
+msgstr ""
+"Il denaro è stato restituito, ma non è stato possibile annotarlo. Premi "
+"\"Chiedi al fornitore\" per aggiornarlo."
 
 #: includes/payments/class-desk.php
 msgid ""
 "This way to pay cannot give money back from here. Send it back yourself, "
 "then write it down here."
-msgstr "Con questo modo di pagare non si può restituire il denaro da qui. Rimandalo tu, poi annotalo qui."
+msgstr ""
+"Con questo modo di pagare non si può restituire il denaro da qui. Rimandalo "
+"tu, poi annotalo qui."
 
 #: includes/payments/class-desk.php
 msgid "This cannot be marked as paid."
@@ -17256,7 +17378,9 @@ msgstr "Questo pagamento è stato tentato troppe volte. Scrivere al sito."
 msgid ""
 "The payment page could not be opened. Please try again in a moment, or "
 "choose another way to pay."
-msgstr "Non è stato possibile aprire la pagina di pagamento. Riprovare tra un momento o scegliere un altro modo di pagare."
+msgstr ""
+"Non è stato possibile aprire la pagina di pagamento. Riprovare tra un "
+"momento o scegliere un altro modo di pagare."
 
 #: includes/payments/class-flow.php
 msgid "The provider gave no address for the payment."
@@ -17308,19 +17432,25 @@ msgstr "Segnato come pagato a mano"
 msgid ""
 "iDEAL, Bancontact, cards, PayPal, SEPA and more, on the payment page of "
 "Mollie. Subscriptions too."
-msgstr "iDEAL, Bancontact, carte, PayPal, SEPA e altro, sulla pagina di pagamento di Mollie. Anche abbonamenti."
+msgstr ""
+"iDEAL, Bancontact, carte, PayPal, SEPA e altro, sulla pagina di pagamento di "
+"Mollie. Anche abbonamenti."
 
 #: includes/payments/class-mollie.php
 msgid ""
 "In the Mollie dashboard open Developers, then API keys, and copy the key for "
 "tests and the live key."
-msgstr "Nella dashboard di Mollie apri Developers, poi API keys, e copia la chiave di prova e quella reale."
+msgstr ""
+"Nella dashboard di Mollie apri Developers, poi API keys, e copia la chiave "
+"di prova e quella reale."
 
 #: includes/payments/class-mollie.php
 msgid ""
 "Switch on the ways to pay you want in the settings of your Mollie profile. "
 "Subscriptions need cards or SEPA direct debit."
-msgstr "Attiva i modi di pagare che vuoi nelle impostazioni del tuo profilo Mollie. Per gli abbonamenti servono le carte o l'addebito diretto SEPA."
+msgstr ""
+"Attiva i modi di pagare che vuoi nelle impostazioni del tuo profilo Mollie. "
+"Per gli abbonamenti servono le carte o l'addebito diretto SEPA."
 
 #: includes/payments/class-mollie.php
 msgid "Card, bank and other methods"
@@ -17348,29 +17478,37 @@ msgstr "Mollie non conosce un cliente per questo pagamento."
 
 #: includes/payments/class-nexi.php
 msgid "Cards and other methods on the payment page of Nexi. Single payments."
-msgstr "Carte e altri metodi sulla pagina di pagamento di Nexi. Pagamenti singoli."
+msgstr ""
+"Carte e altri metodi sulla pagina di pagamento di Nexi. Pagamenti singoli."
 
 #: includes/payments/class-nexi.php
 msgid ""
 "In the XPay back office open Terminals, then API keys, and create a key for "
 "your terminal."
-msgstr "Nel back office XPay apri Terminali, poi Chiavi API, e crea una chiave per il tuo terminale."
+msgstr ""
+"Nel back office XPay apri Terminali, poi Chiavi API, e crea una chiave per "
+"il tuo terminale."
 
 #: includes/payments/class-nexi.php
 msgid "For tests use the key of the sandbox that Nexi gives to developers."
-msgstr "Per le prove usa la chiave della sandbox che Nexi dà agli sviluppatori."
+msgstr ""
+"Per le prove usa la chiave della sandbox che Nexi dà agli sviluppatori."
 
 #: includes/payments/class-nexi.php
 msgid ""
 "A contract with an alias and a MAC key only is of the older kind: ask Nexi "
 "for a terminal with API keys."
-msgstr "Un contratto con solo un alias e una chiave MAC è del tipo vecchio: chiedi a Nexi un terminale con chiavi API."
+msgstr ""
+"Un contratto con solo un alias e una chiave MAC è del tipo vecchio: chiedi a "
+"Nexi un terminale con chiavi API."
 
 #: includes/payments/class-nexi.php
 msgid ""
 "Nexi did not accept the key. Check that it is for the mode you chose: the "
 "sandbox has keys of its own."
-msgstr "Nexi non ha accettato la chiave. Controlla che sia per la modalità scelta: la sandbox ha chiavi proprie."
+msgstr ""
+"Nexi non ha accettato la chiave. Controlla che sia per la modalità scelta: "
+"la sandbox ha chiavi proprie."
 
 #: includes/payments/class-nexi.php
 msgid "Nexi XPay, sandbox"
@@ -17396,24 +17534,32 @@ msgstr "Troppi codici provati. Riprovare tra un'ora."
 msgid ""
 "Pix, cards and boleto on the payment page of PagBank (PagSeguro). Brazilian "
 "real only, single payments."
-msgstr "Pix, carte e boleto sulla pagina di pagamento di PagBank (PagSeguro). Solo real brasiliani, pagamenti singoli."
+msgstr ""
+"Pix, carte e boleto sulla pagina di pagamento di PagBank (PagSeguro). Solo "
+"real brasiliani, pagamenti singoli."
 
 #: includes/payments/class-pagbank.php
 msgid ""
 "In your PagBank account open Online sales, then Integrations, and create a "
 "token."
-msgstr "Nel tuo account PagBank apri Vendite online, poi Integrazioni, e crea un token."
+msgstr ""
+"Nel tuo account PagBank apri Vendite online, poi Integrazioni, e crea un "
+"token."
 
 #: includes/payments/class-pagbank.php
 msgid ""
 "For tests use the token of the sandbox, on the developer portal of PagBank."
-msgstr "Per le prove usa il token della sandbox, nel portale per sviluppatori di PagBank."
+msgstr ""
+"Per le prove usa il token della sandbox, nel portale per sviluppatori di "
+"PagBank."
 
 #: includes/payments/class-pagbank.php
 msgid ""
 "PagBank tells this site about a payment with a notice: the site must be "
 "reachable from the internet."
-msgstr "PagBank informa questo sito di un pagamento con un avviso: il sito deve essere raggiungibile da internet."
+msgstr ""
+"PagBank informa questo sito di un pagamento con un avviso: il sito deve "
+"essere raggiungibile da internet."
 
 #: includes/payments/class-pagbank.php
 msgid "Pix, card and boleto"
@@ -17427,7 +17573,9 @@ msgstr "Token"
 msgid ""
 "PagBank did not accept the token. Check that it is for the mode you chose: "
 "the sandbox has a token of its own."
-msgstr "PagBank non ha accettato il token. Controlla che sia per la modalità scelta: la sandbox ha un token proprio."
+msgstr ""
+"PagBank non ha accettato il token. Controlla che sia per la modalità scelta: "
+"la sandbox ha un token proprio."
 
 #: includes/payments/class-pagbank.php
 msgid "PagBank, sandbox"
@@ -17443,12 +17591,15 @@ msgstr "PagBank, reale"
 msgid ""
 "The address of this site is too long for the notices of PagBank, which takes "
 "%d letters."
-msgstr "L'indirizzo di questo sito è troppo lungo per gli avvisi di PagBank, che accetta %d caratteri."
+msgstr ""
+"L'indirizzo di questo sito è troppo lungo per gli avvisi di PagBank, che "
+"accetta %d caratteri."
 
 #: includes/payments/class-pagbank.php
 msgid ""
 "PagBank does not say which charge to refund. Do it in your PagBank account."
-msgstr "PagBank non dice quale addebito rimborsare. Fallo nel tuo account PagBank."
+msgstr ""
+"PagBank non dice quale addebito rimborsare. Fallo nel tuo account PagBank."
 
 #: includes/payments/class-pagbank.php
 msgid "PagBank could not make the refund."
@@ -17470,7 +17621,8 @@ msgstr "Pagamento in verifica"
 msgid ""
 "You do not have to do anything, and you do not have to pay again. You can "
 "close this page."
-msgstr "Non serve fare nulla, né pagare di nuovo. Questa pagina si può chiudere."
+msgstr ""
+"Non serve fare nulla, né pagare di nuovo. Questa pagina si può chiudere."
 
 #: includes/payments/class-page.php
 msgid "This payment has expired"
@@ -17479,7 +17631,9 @@ msgstr "Questo pagamento è scaduto"
 #: includes/payments/class-page.php
 msgid ""
 "The time to pay is over. If you still want to, please fill in the form again."
-msgstr "Il tempo per pagare è finito. Per pagare comunque, compilare di nuovo il modulo."
+msgstr ""
+"Il tempo per pagare è finito. Per pagare comunque, compilare di nuovo il "
+"modulo."
 
 #: includes/payments/class-page.php
 msgid "To the payment page"
@@ -17489,7 +17643,9 @@ msgstr "Alla pagina di pagamento"
 msgid ""
 "You are taken to the secure page of the provider. If nothing happens, press "
 "the button."
-msgstr "Tra poco si apre la pagina sicura del fornitore. Se non succede nulla, premere il pulsante."
+msgstr ""
+"Tra poco si apre la pagina sicura del fornitore. Se non succede nulla, "
+"premere il pulsante."
 
 #: includes/payments/class-page.php
 msgid "Your answers were saved. Now choose how to pay."
@@ -17497,11 +17653,14 @@ msgstr "Le risposte sono salvate. Ora si può scegliere come pagare."
 
 #: includes/payments/class-page.php
 msgid "The payment did not succeed and no money was taken. You can try again."
-msgstr "Il pagamento non è riuscito e non è stato prelevato denaro. Si può riprovare."
+msgstr ""
+"Il pagamento non è riuscito e non è stato prelevato denaro. Si può riprovare."
 
 #: includes/payments/class-page.php
 msgid "You did not finish the payment. Your answers are safe: you can pay now."
-msgstr "Il pagamento non è stato completato. Le risposte sono al sicuro: si può pagare ora."
+msgstr ""
+"Il pagamento non è stato completato. Le risposte sono al sicuro: si può "
+"pagare ora."
 
 #: includes/payments/class-page.php includes/payments/class-payments.php
 msgid "This amount cannot be paid here right now. Please write to the site."
@@ -17531,7 +17690,9 @@ msgstr "Scelta fatta: %1$s. Indicare questo riferimento: %2$s"
 msgid ""
 "Cards, instant EFT and more on the payment page of PayFast. South African "
 "rand only. Subscriptions too."
-msgstr "Carte, EFT istantaneo e altro sulla pagina di pagamento di PayFast. Solo rand sudafricani. Anche abbonamenti."
+msgstr ""
+"Carte, EFT istantaneo e altro sulla pagina di pagamento di PayFast. Solo "
+"rand sudafricani. Anche abbonamenti."
 
 #: includes/payments/class-payfast.php
 msgid "In your PayFast account copy the merchant ID and the merchant key."
@@ -17541,19 +17702,25 @@ msgstr "Nel tuo account PayFast copia il merchant ID e la merchant key."
 msgid ""
 "In the settings of the account set a security passphrase and enter the same "
 "one here. Without it PayFast allows neither subscriptions nor refunds."
-msgstr "Nelle impostazioni dell'account imposta una passphrase di sicurezza e scrivi la stessa qui. Senza, PayFast non permette né abbonamenti né rimborsi."
+msgstr ""
+"Nelle impostazioni dell'account imposta una passphrase di sicurezza e scrivi "
+"la stessa qui. Senza, PayFast non permette né abbonamenti né rimborsi."
 
 #: includes/payments/class-payfast.php
 msgid ""
 "For tests use the account of the PayFast sandbox: it has its own ID, key and "
 "passphrase."
-msgstr "Per le prove usa l'account della sandbox di PayFast: ha ID, chiave e passphrase propri."
+msgstr ""
+"Per le prove usa l'account della sandbox di PayFast: ha ID, chiave e "
+"passphrase propri."
 
 #: includes/payments/class-payfast.php
 msgid ""
 "PayFast tells this site about a payment with a notice only: the site must be "
 "reachable from the internet."
-msgstr "PayFast informa questo sito di un pagamento solo con un avviso: il sito deve essere raggiungibile da internet."
+msgstr ""
+"PayFast informa questo sito di un pagamento solo con un avviso: il sito deve "
+"essere raggiungibile da internet."
 
 #: includes/payments/class-payfast.php
 msgid "Card, EFT and other methods"
@@ -17583,7 +17750,9 @@ msgstr "Il merchant ID di PayFast ha solo cifre."
 msgid ""
 "PayFast did not accept the merchant ID and the passphrase. Both are in the "
 "settings of your account, and the sandbox has its own."
-msgstr "PayFast non ha accettato il merchant ID e la passphrase. Sono entrambi nelle impostazioni del tuo account, e la sandbox ha i suoi."
+msgstr ""
+"PayFast non ha accettato il merchant ID e la passphrase. Sono entrambi nelle "
+"impostazioni del tuo account, e la sandbox ha i suoi."
 
 #: includes/payments/class-payfast.php
 msgid "PayFast, sandbox"
@@ -17605,7 +17774,9 @@ msgstr "PayFast non può rimborsare questo pagamento."
 msgid ""
 "PayFast needs the bank account of the person for this refund. Make it in "
 "your PayFast account, then write it down here."
-msgstr "Per questo rimborso PayFast ha bisogno del conto bancario della persona. Fallo nel tuo account PayFast, poi annotalo qui."
+msgstr ""
+"Per questo rimborso PayFast ha bisogno del conto bancario della persona. "
+"Fallo nel tuo account PayFast, poi annotalo qui."
 
 #: includes/payments/class-payfast.php
 msgid "PayFast could not make the refund."
@@ -17615,36 +17786,47 @@ msgstr "PayFast non è riuscito a fare il rimborso."
 msgid ""
 "This entry has to be paid, but the payment could not be written down. "
 "Nothing was sent."
-msgstr "Questo messaggio va pagato, ma non è stato possibile annotare il pagamento. Non è stato inviato nulla."
+msgstr ""
+"Questo messaggio va pagato, ma non è stato possibile annotare il pagamento. "
+"Non è stato inviato nulla."
 
 #: includes/payments/class-payments.php
 msgid ""
 "Your message was saved, but the payment could not be prepared. Please write "
 "to the site."
-msgstr "Il messaggio è salvato, ma non è stato possibile preparare il pagamento. Scrivere al sito."
+msgstr ""
+"Il messaggio è salvato, ma non è stato possibile preparare il pagamento. "
+"Scrivere al sito."
 
 #: includes/payments/class-paypal.php
 msgid ""
 "With a PayPal account, or with a card on the page of PayPal. Subscriptions "
 "too."
-msgstr "Con un account PayPal, o con una carta sulla pagina di PayPal. Anche abbonamenti."
+msgstr ""
+"Con un account PayPal, o con una carta sulla pagina di PayPal. Anche "
+"abbonamenti."
 
 #: includes/payments/class-paypal.php
 msgid ""
 "In the PayPal developer dashboard open Apps & Credentials, create an app and "
 "copy its client ID and secret. Sandbox and live have an app each."
-msgstr "Nella dashboard per sviluppatori di PayPal apri Apps & Credentials, crea un'app e copia client ID e secret. Sandbox e live hanno un'app ciascuna."
+msgstr ""
+"Nella dashboard per sviluppatori di PayPal apri Apps & Credentials, crea "
+"un'app e copia client ID e secret. Sandbox e live hanno un'app ciascuna."
 
 #. translators: %s: names of events.
 #: includes/payments/class-paypal.php
 #, php-format
 msgid ""
 "In the same app add a webhook with the address below, for these events: %s."
-msgstr "Nella stessa app aggiungi un webhook con l'indirizzo qui sotto, per questi eventi: %s."
+msgstr ""
+"Nella stessa app aggiungi un webhook con l'indirizzo qui sotto, per questi "
+"eventi: %s."
 
 #: includes/payments/class-paypal.php
 msgid "Copy the ID of that webhook: it proves that notices come from PayPal."
-msgstr "Copia l'ID di quel webhook: dimostra che gli avvisi arrivano da PayPal."
+msgstr ""
+"Copia l'ID di quel webhook: dimostra che gli avvisi arrivano da PayPal."
 
 #: includes/payments/class-paypal.php includes/services/class-oauth.php
 msgid "Client ID"
@@ -17678,7 +17860,9 @@ msgstr "L'ordine presso PayPal è per un altro importo."
 msgid ""
 "Payments of a subscription are refunded in your PayPal account. Write the "
 "refund down here afterwards."
-msgstr "I pagamenti di un abbonamento si rimborsano nel tuo account PayPal. Poi annota qui il rimborso."
+msgstr ""
+"I pagamenti di un abbonamento si rimborsano nel tuo account PayPal. Poi "
+"annota qui il rimborso."
 
 #: includes/payments/class-paypal.php
 msgid "PayPal could not make the refund."
@@ -17738,13 +17922,17 @@ msgstr[1] "%1$s, %2$d pagamenti"
 msgid ""
 "UPI, cards, netbanking and wallets on the payment page of Razorpay. "
 "Subscriptions too."
-msgstr "UPI, carte, netbanking e wallet sulla pagina di pagamento di Razorpay. Anche abbonamenti."
+msgstr ""
+"UPI, carte, netbanking e wallet sulla pagina di pagamento di Razorpay. Anche "
+"abbonamenti."
 
 #: includes/payments/class-razorpay.php
 msgid ""
 "In the Razorpay dashboard open Account & Settings, then API keys, and create "
 "a key. Test mode and live mode have one each."
-msgstr "Nella dashboard di Razorpay apri Account & Settings, poi API keys, e crea una chiave. La modalità di prova e quella reale ne hanno una ciascuna."
+msgstr ""
+"Nella dashboard di Razorpay apri Account & Settings, poi API keys, e crea "
+"una chiave. La modalità di prova e quella reale ne hanno una ciascuna."
 
 #. translators: %s: names of events.
 #: includes/payments/class-razorpay.php
@@ -17752,7 +17940,9 @@ msgstr "Nella dashboard di Razorpay apri Account & Settings, poi API keys, e cre
 msgid ""
 "Under Webhooks add the address below with a secret of your choice, for these "
 "events: %s."
-msgstr "In Webhooks aggiungi l'indirizzo qui sotto con un segreto a tua scelta, per questi eventi: %s."
+msgstr ""
+"In Webhooks aggiungi l'indirizzo qui sotto con un segreto a tua scelta, per "
+"questi eventi: %s."
 
 #: includes/payments/class-razorpay.php
 msgid "Enter the same secret here."
@@ -17762,7 +17952,9 @@ msgstr "Scrivi lo stesso segreto qui."
 msgid ""
 "After a first payment for a subscription people stay on the page of "
 "Razorpay: it does not lead back to the site."
-msgstr "Dopo il primo pagamento di un abbonamento le persone restano sulla pagina di Razorpay: non riporta al sito."
+msgstr ""
+"Dopo il primo pagamento di un abbonamento le persone restano sulla pagina di "
+"Razorpay: non riporta al sito."
 
 #: includes/payments/class-razorpay.php
 msgid "UPI, card and other methods"
@@ -17786,12 +17978,15 @@ msgstr "Segreto del webhook"
 
 #: includes/payments/class-razorpay.php
 msgid "This is a live key: for tests use one that starts with rzp_test_."
-msgstr "Questa è una chiave reale: per le prove usane una che inizia con rzp_test_."
+msgstr ""
+"Questa è una chiave reale: per le prove usane una che inizia con rzp_test_."
 
 #: includes/payments/class-razorpay.php
 msgid ""
 "This is a key for tests: real payments need one that starts with rzp_live_."
-msgstr "Questa è una chiave di prova: per i pagamenti veri ne serve una che inizia con rzp_live_."
+msgstr ""
+"Questa è una chiave di prova: per i pagamenti veri ne serve una che inizia "
+"con rzp_live_."
 
 #: includes/payments/class-razorpay.php
 msgid "Razorpay, test mode"
@@ -17807,7 +18002,8 @@ msgstr "Razorpay non ha creato il piano dell'abbonamento."
 
 #: includes/payments/class-razorpay.php
 msgid "Razorpay does not say which payment to refund. Do it in its dashboard."
-msgstr "Razorpay non dice quale pagamento rimborsare. Fallo nella sua dashboard."
+msgstr ""
+"Razorpay non dice quale pagamento rimborsare. Fallo nella sua dashboard."
 
 #: includes/payments/class-razorpay.php
 msgid "Razorpay could not make the refund."
@@ -17817,19 +18013,26 @@ msgstr "Razorpay non è riuscito a fare il rimborso."
 msgid ""
 "Payment in the Satispay app, by phone number or QR code. Euro only, single "
 "payments."
-msgstr "Pagamento nell'app Satispay, con il numero di telefono o il codice QR. Solo euro, pagamenti singoli."
+msgstr ""
+"Pagamento nell'app Satispay, con il numero di telefono o il codice QR. Solo "
+"euro, pagamenti singoli."
 
 #: includes/payments/class-satispay.php
 msgid ""
 "In the Satispay dashboard for businesses open your shop of the type online "
 "and create an activation code."
-msgstr "Nella dashboard Satispay per le aziende apri il tuo negozio di tipo online e crea un codice di attivazione."
+msgstr ""
+"Nella dashboard Satispay per le aziende apri il tuo negozio di tipo online e "
+"crea un codice di attivazione."
 
 #: includes/payments/class-satispay.php
 msgid ""
 "Enter the code here and test the connection. A code works once, for one "
 "site: for another site, or after entering the key again, create a new one."
-msgstr "Scrivi qui il codice e prova il collegamento. Un codice funziona una volta, per un sito: per un altro sito, o se inserisci di nuovo la chiave, creane uno nuovo."
+msgstr ""
+"Scrivi qui il codice e prova il collegamento. Un codice funziona una volta, "
+"per un sito: per un altro sito, o se inserisci di nuovo la chiave, creane "
+"uno nuovo."
 
 #: includes/payments/class-satispay.php
 msgid "Codes for tests are given by Satispay for its staging environment."
@@ -17851,19 +18054,25 @@ msgstr "Manca il codice di attivazione."
 msgid ""
 "The key of Satispay can no longer be read. Create a new activation code and "
 "enter it."
-msgstr "La chiave di Satispay non si può più leggere. Crea un nuovo codice di attivazione e inseriscilo."
+msgstr ""
+"La chiave di Satispay non si può più leggere. Crea un nuovo codice di "
+"attivazione e inseriscilo."
 
 #: includes/payments/class-satispay.php
 msgid ""
 "This activation code was used already. Create a new one in the Satispay "
 "dashboard."
-msgstr "Questo codice di attivazione è già stato usato. Creane uno nuovo nella dashboard di Satispay."
+msgstr ""
+"Questo codice di attivazione è già stato usato. Creane uno nuovo nella "
+"dashboard di Satispay."
 
 #: includes/payments/class-satispay.php
 msgid ""
 "Satispay does not know this activation code. Check that it is for the mode "
 "you chose: tests and real payments have codes of their own."
-msgstr "Satispay non conosce questo codice di attivazione. Controlla che sia per la modalità scelta: prove e pagamenti veri hanno codici propri."
+msgstr ""
+"Satispay non conosce questo codice di attivazione. Controlla che sia per la "
+"modalità scelta: prove e pagamenti veri hanno codici propri."
 
 #: includes/payments/class-satispay.php
 msgid "Satispay gave no key for this activation code."
@@ -17873,7 +18082,9 @@ msgstr "Satispay non ha dato una chiave per questo codice di attivazione."
 msgid ""
 "This server cannot make the keys Satispay asks for. The PHP extension "
 "OpenSSL is missing or not set up."
-msgstr "Questo server non può creare le chiavi che Satispay richiede. L'estensione PHP OpenSSL manca o non è configurata."
+msgstr ""
+"Questo server non può creare le chiavi che Satispay richiede. L'estensione "
+"PHP OpenSSL manca o non è configurata."
 
 #: includes/payments/class-satispay.php
 msgid "The request to Satispay could not be signed."
@@ -17895,13 +18106,17 @@ msgstr "Satispay non è riuscito a fare il rimborso."
 msgid ""
 "Cards and wallets on the payment page of Square, in the currency of your "
 "location. Subscriptions too."
-msgstr "Carte e wallet sulla pagina di pagamento di Square, nella valuta della tua sede. Anche abbonamenti."
+msgstr ""
+"Carte e wallet sulla pagina di pagamento di Square, nella valuta della tua "
+"sede. Anche abbonamenti."
 
 #: includes/payments/class-square.php
 msgid ""
 "In the Square developer dashboard open your application and copy the access "
 "token. Sandbox and production have one each."
-msgstr "Nella dashboard per sviluppatori di Square apri la tua applicazione e copia l'access token. Sandbox e produzione ne hanno uno ciascuna."
+msgstr ""
+"Nella dashboard per sviluppatori di Square apri la tua applicazione e copia "
+"l'access token. Sandbox e produzione ne hanno uno ciascuna."
 
 #: includes/payments/class-square.php
 msgid "Under Locations copy the ID of the location that receives the money."
@@ -17913,7 +18128,9 @@ msgstr "In Locations copia l'ID della sede che riceve il denaro."
 msgid ""
 "Under Webhooks add a subscription with the address below, for these events: "
 "%s."
-msgstr "In Webhooks aggiungi una sottoscrizione con l'indirizzo qui sotto, per questi eventi: %s."
+msgstr ""
+"In Webhooks aggiungi una sottoscrizione con l'indirizzo qui sotto, per "
+"questi eventi: %s."
 
 #: includes/payments/class-square.php
 msgid "Copy the signature key of that webhook subscription."
@@ -17962,14 +18179,20 @@ msgstr "Questo pagamento è in corso di modifica. Riprovare tra un momento."
 msgid ""
 "Cards, Apple Pay, Google Pay, SEPA debit, Klarna and more, on the payment "
 "page of Stripe. Subscriptions too."
-msgstr "Carte, Apple Pay, Google Pay, addebito SEPA, Klarna e altro, sulla pagina di pagamento di Stripe. Anche abbonamenti."
+msgstr ""
+"Carte, Apple Pay, Google Pay, addebito SEPA, Klarna e altro, sulla pagina di "
+"pagamento di Stripe. Anche abbonamenti."
 
 #: includes/payments/class-stripe.php
 msgid ""
 "In the Stripe dashboard open Developers, then API keys, and copy the secret "
 "key. A restricted key works too, with the right to write Checkout Sessions, "
 "Refunds and Subscriptions and to read Payment Intents and Invoices."
-msgstr "Nella dashboard di Stripe apri Developers, poi API keys, e copia la chiave segreta. Va bene anche una chiave limitata, con il permesso di scrittura per Checkout Sessions, Refunds e Subscriptions e di lettura per Payment Intents e Invoices."
+msgstr ""
+"Nella dashboard di Stripe apri Developers, poi API keys, e copia la chiave "
+"segreta. Va bene anche una chiave limitata, con il permesso di scrittura per "
+"Checkout Sessions, Refunds e Subscriptions e di lettura per Payment Intents "
+"e Invoices."
 
 #. translators: %s: names of events.
 #: includes/payments/class-stripe.php
@@ -17977,7 +18200,9 @@ msgstr "Nella dashboard di Stripe apri Developers, poi API keys, e copia la chia
 msgid ""
 "Open Webhooks and add an endpoint with the address below, for these events: "
 "%s."
-msgstr "Apri Webhooks e aggiungi un endpoint con l'indirizzo qui sotto, per questi eventi: %s."
+msgstr ""
+"Apri Webhooks e aggiungi un endpoint con l'indirizzo qui sotto, per questi "
+"eventi: %s."
 
 #: includes/payments/class-stripe.php
 msgid "Copy the signing secret of that endpoint, which starts with whsec_."
@@ -17987,7 +18212,9 @@ msgstr "Copia il signing secret di quell'endpoint, che inizia con whsec_."
 msgid ""
 "Choose which ways to pay people see under Settings, Payment methods, in "
 "Stripe."
-msgstr "Scegli quali modi di pagare si vedono in Settings, Payment methods, su Stripe."
+msgstr ""
+"Scegli quali modi di pagare si vedono in Settings, Payment methods, su "
+"Stripe."
 
 #: includes/payments/class-stripe.php
 msgid "Card and other methods"
@@ -18007,11 +18234,13 @@ msgstr "Inizia con whsec_."
 
 #: includes/payments/class-stripe.php
 msgid "This is not a key for tests: those start with sk_test_ or rk_test_."
-msgstr "Questa non è una chiave di prova: quelle iniziano con sk_test_ o rk_test_."
+msgstr ""
+"Questa non è una chiave di prova: quelle iniziano con sk_test_ o rk_test_."
 
 #: includes/payments/class-stripe.php
 msgid "This is not a live key: those start with sk_live_ or rk_live_."
-msgstr "Questa non è una chiave reale: quelle iniziano con sk_live_ o rk_live_."
+msgstr ""
+"Questa non è una chiave reale: quelle iniziano con sk_live_ o rk_live_."
 
 #: includes/payments/class-stripe.php
 msgid "Stripe, test mode"
@@ -18047,13 +18276,17 @@ msgstr "Non c'è un abbonamento da chiudere."
 msgid ""
 "Cards, Apple Pay and Google Pay on the payment page of SumUp. Single "
 "payments, in the currency of your account."
-msgstr "Carte, Apple Pay e Google Pay sulla pagina di pagamento di SumUp. Pagamenti singoli, nella valuta del tuo account."
+msgstr ""
+"Carte, Apple Pay e Google Pay sulla pagina di pagamento di SumUp. Pagamenti "
+"singoli, nella valuta del tuo account."
 
 #: includes/payments/class-sumup.php
 msgid ""
 "In your SumUp account open the settings for developers and create a secret "
 "API key."
-msgstr "Nel tuo account SumUp apri le impostazioni per sviluppatori e crea una chiave API segreta."
+msgstr ""
+"Nel tuo account SumUp apri le impostazioni per sviluppatori e crea una "
+"chiave API segreta."
 
 #: includes/payments/class-sumup.php
 msgid "Copy the merchant code, which is in the profile of your business."
@@ -18063,7 +18296,9 @@ msgstr "Copia il merchant code, che è nel profilo della tua attività."
 msgid ""
 "For tests create a sandbox account in the same place: it has its own key and "
 "merchant code."
-msgstr "Per le prove crea un account sandbox nello stesso posto: ha chiave e merchant code propri."
+msgstr ""
+"Per le prove crea un account sandbox nello stesso posto: ha chiave e "
+"merchant code propri."
 
 #: includes/payments/class-sumup.php
 msgid "Merchant code"
@@ -18075,16 +18310,20 @@ msgstr "SumUp non conosce questo merchant code."
 
 #: includes/payments/class-sumup.php
 msgid "This is a real account: for tests use a sandbox account of SumUp."
-msgstr "Questo è un account reale: per le prove usa un account sandbox di SumUp."
+msgstr ""
+"Questo è un account reale: per le prove usa un account sandbox di SumUp."
 
 #: includes/payments/class-sumup.php
 msgid ""
 "This is a sandbox account: real payments need the key of your own account."
-msgstr "Questo è un account sandbox: per i pagamenti veri serve la chiave del tuo account."
+msgstr ""
+"Questo è un account sandbox: per i pagamenti veri serve la chiave del tuo "
+"account."
 
 #: includes/payments/class-sumup.php
 msgid "SumUp does not say which transaction to refund. Do it in its dashboard."
-msgstr "SumUp non dice quale transazione rimborsare. Fallo nella sua dashboard."
+msgstr ""
+"SumUp non dice quale transazione rimborsare. Fallo nella sua dashboard."
 
 #: includes/payments/class-tags.php src/admin/pages/payment-detail.jsx
 msgid "To be paid"
@@ -18126,7 +18365,9 @@ msgstr "Pagamento ancora in sospeso: %s"
 msgid ""
 "We have your answers, but not your payment of %1$s yet. You can pay until "
 "%2$s."
-msgstr "Le risposte sono arrivate, ma non ancora il pagamento di %1$s. Si può pagare fino al %2$s."
+msgstr ""
+"Le risposte sono arrivate, ma non ancora il pagamento di %1$s. Si può pagare "
+"fino al %2$s."
 
 #: includes/payments/class-worker.php
 msgid "Pay now"
@@ -18136,7 +18377,9 @@ msgstr "Paga ora"
 msgid ""
 "If you have paid meanwhile, or changed your mind, you do not have to do "
 "anything."
-msgstr "Se nel frattempo il pagamento è stato fatto, o non interessa più, non serve fare nulla."
+msgstr ""
+"Se nel frattempo il pagamento è stato fatto, o non interessa più, non serve "
+"fare nulla."
 
 #: includes/payments/class-worker.php
 msgid "The time to pay is over and nothing arrived."
@@ -18153,7 +18396,10 @@ msgid ""
 "The group \"%1$s\" can have %2$d rows, but this server reads only %3$d "
 "values of a message: the last rows could be lost. Allow fewer rows, or ask "
 "the host to raise \"max_input_vars\"."
-msgstr "Il gruppo \"%1$s\" può avere %2$d righe, ma questo server legge solo %3$d valori di un messaggio: le ultime righe potrebbero andare perse. Permetti meno righe, o chiedi all'hosting di alzare \"max_input_vars\"."
+msgstr ""
+"Il gruppo \"%1$s\" può avere %2$d righe, ma questo server legge solo %3$d "
+"valori di un messaggio: le ultime righe potrebbero andare perse. Permetti "
+"meno righe, o chiedi all'hosting di alzare \"max_input_vars\"."
 
 #: includes/repeater/class-view.php
 msgid "Row {n}"
@@ -18167,37 +18413,49 @@ msgstr "Riga"
 msgid ""
 "The opening hours have no open hour in the next year, so nobody can send the "
 "form."
-msgstr "Gli orari di apertura non hanno nessuna ora aperta nel prossimo anno, quindi nessuno può inviare il modulo."
+msgstr ""
+"Gli orari di apertura non hanno nessuna ora aperta nel prossimo anno, quindi "
+"nessuno può inviare il modulo."
 
 #: includes/restrictions/class-checks.php
 msgid ""
 "The form asks for a password, but none is set. Write one, or switch the "
 "password off."
-msgstr "Il modulo chiede una password, ma non ne è impostata nessuna. Scrivine una o disattiva la password."
+msgstr ""
+"Il modulo chiede una password, ma non ne è impostata nessuna. Scrivine una o "
+"disattiva la password."
 
 #: includes/restrictions/class-checks.php
 msgid ""
 "The form is open to some roles only, and no role is chosen: nobody can send "
 "it."
-msgstr "Il modulo è aperto solo ad alcuni ruoli, ma non ne è scelto nessuno: nessuno può inviarlo."
+msgstr ""
+"Il modulo è aperto solo ad alcuni ruoli, ma non ne è scelto nessuno: nessuno "
+"può inviarlo."
 
 #: includes/restrictions/class-checks.php
 msgid ""
 "The list of e-mail addresses to accept or refuse is empty, so every address "
 "is accepted."
-msgstr "L'elenco degli indirizzi email da accettare o rifiutare è vuoto, quindi ogni indirizzo è accettato."
+msgstr ""
+"L'elenco degli indirizzi email da accettare o rifiutare è vuoto, quindi ogni "
+"indirizzo è accettato."
 
 #: includes/restrictions/class-checks.php
 msgid ""
 "The form is limited to some countries, but nothing on this site tells where "
 "a visitor is from: everybody can send it."
-msgstr "Il modulo è limitato ad alcuni paesi, ma nulla su questo sito dice da dove viene un visitatore: tutti possono inviarlo."
+msgstr ""
+"Il modulo è limitato ad alcuni paesi, ma nulla su questo sito dice da dove "
+"viene un visitatore: tutti possono inviarlo."
 
 #: includes/restrictions/class-checks.php
 msgid ""
 "The form counts the messages of each person by a field, and no field is "
 "chosen."
-msgstr "Il modulo conta i messaggi di ogni persona con un campo, ma non è scelto nessun campo."
+msgstr ""
+"Il modulo conta i messaggi di ogni persona con un campo, ma non è scelto "
+"nessun campo."
 
 #. translators: %s: field label.
 #: includes/restrictions/class-checks.php
@@ -18205,12 +18463,16 @@ msgstr "Il modulo conta i messaggi di ogni persona con un campo, ma non è scelt
 msgid ""
 "The field \"%s\" tells one person from another, but it can be left empty. "
 "Make it required."
-msgstr "Il campo \"%s\" distingue una persona dall'altra, ma può restare vuoto. Rendilo obbligatorio."
+msgstr ""
+"Il campo \"%s\" distingue una persona dall'altra, ma può restare vuoto. "
+"Rendilo obbligatorio."
 
 #: includes/restrictions/class-checks.php
 msgid ""
 "The form has a limit of age, and no field for the date of birth is chosen."
-msgstr "Il modulo ha un limite di età, ma non è scelto nessun campo per la data di nascita."
+msgstr ""
+"Il modulo ha un limite di età, ma non è scelto nessun campo per la data di "
+"nascita."
 
 #: includes/restrictions/class-checks.php
 msgid "The lowest age is above the highest one: nobody can send the form."
@@ -18228,7 +18490,8 @@ msgstr "L'età si legge dal campo \"%s\", che non è una data."
 msgid ""
 "The age is read from the field \"%s\", but it can be left empty. Make it "
 "required."
-msgstr "L'età si legge dal campo \"%s\", ma può restare vuoto. Rendilo obbligatorio."
+msgstr ""
+"L'età si legge dal campo \"%s\", ma può restare vuoto. Rendilo obbligatorio."
 
 #. translators: %s: field label.
 #: includes/restrictions/class-checks.php
@@ -18249,13 +18512,17 @@ msgstr "Ci sono posti per la scelta \"%1$s\", che il campo \"%2$s\" non ha."
 msgid ""
 "The form has a waiting list. Add an e-mail that leaves when somebody gets a "
 "place, or they will not know."
-msgstr "Il modulo ha una lista d'attesa. Aggiungi un'email che parte quando qualcuno ottiene un posto, altrimenti non lo saprà."
+msgstr ""
+"Il modulo ha una lista d'attesa. Aggiungi un'email che parte quando qualcuno "
+"ottiene un posto, altrimenti non lo saprà."
 
 #: includes/restrictions/class-checks.php
 msgid ""
 "An e-mail leaves for the waiting list, but the form has none: it is never "
 "sent."
-msgstr "Un'email parte per la lista d'attesa, ma il modulo non ne ha una: non viene mai inviata."
+msgstr ""
+"Un'email parte per la lista d'attesa, ma il modulo non ne ha una: non viene "
+"mai inviata."
 
 #: includes/restrictions/class-checks.php
 msgid "A button of the messages for a closed form has no address."
@@ -18263,7 +18530,8 @@ msgstr "Un pulsante dei messaggi per il modulo chiuso non ha un indirizzo."
 
 #: includes/restrictions/class-checks.php
 msgid "The form to show in place of this one is not chosen or not published."
-msgstr "Il modulo da mostrare al posto di questo non è scelto o non è pubblicato."
+msgstr ""
+"Il modulo da mostrare al posto di questo non è scelto o non è pubblicato."
 
 #. translators: 1: date, 2: time.
 #: includes/restrictions/class-clock.php
@@ -18366,7 +18634,9 @@ msgstr "Questa scelta è al completo. Sceglierne un'altra."
 msgid ""
 "There is no free place now, so you are on the waiting list. We will write to "
 "you if a place becomes free."
-msgstr "Ora non ci sono posti liberi: la richiesta è in lista d'attesa. Se si libera un posto, arriverà un messaggio."
+msgstr ""
+"Ora non ci sono posti liberi: la richiesta è in lista d'attesa. Se si libera "
+"un posto, arriverà un messaggio."
 
 #. translators: 1: lowest age, 2: highest age.
 #: includes/restrictions/class-screen.php
@@ -18424,7 +18694,9 @@ msgstr "In lista d'attesa: le email aspettano un posto."
 #: includes/restrictions/class-waiting.php
 #, php-format
 msgid "More entries than places: \"%s\" was full when this entry got it."
-msgstr "Più messaggi che posti: \"%s\" era al completo quando questo messaggio lo ha ottenuto."
+msgstr ""
+"Più messaggi che posti: \"%s\" era al completo quando questo messaggio lo ha "
+"ottenuto."
 
 #: includes/restrictions/class-waiting.php
 msgid "Got a place from the waiting list."
@@ -18673,10 +18945,10 @@ msgstr ""
 #: includes/services/automation/class-n8n.php
 msgid ""
 "An n8n on this server or in a private network needs the filter "
-"openforms_allow_private_hosts."
+"liberonda_forms_allow_private_hosts."
 msgstr ""
 "Un n8n su questo server o in una rete privata ha bisogno del filtro "
-"openforms_allow_private_hosts."
+"liberonda_forms_allow_private_hosts."
 
 #: includes/services/automation/class-pabbly.php
 msgid "Starts a workflow of Pabbly Connect with each entry."
@@ -18713,13 +18985,13 @@ msgstr "Inserisci l'indirizzo del programma che riceve i messaggi."
 
 #: includes/services/automation/class-webhook.php
 msgid ""
-"With a signing secret every request carries the header X-OpenForms-"
+"With a signing secret every request carries the header X-Liberonda-Forms-"
 "Signature: \"t=time,v1=signature\". The signature is the HMAC SHA-256 of the "
 "time, a full stop and the body."
 msgstr ""
-"Con un segreto per la firma ogni richiesta porta l'intestazione X-OpenForms-"
-"Signature: \"t=time,v1=signature\". La firma è l'HMAC SHA-256 dell'ora, un "
-"punto e il corpo."
+"Con un segreto per la firma ogni richiesta porta l'intestazione X-Liberonda-"
+"Forms-Signature: \"t=time,v1=signature\". La firma è l'HMAC SHA-256 "
+"dell'ora, un punto e il corpo."
 
 #: includes/services/automation/class-webhook.php
 msgid "The test button sends a small request to every address."
@@ -18904,8 +19176,8 @@ msgstr ""
 
 #: includes/services/chat/class-slack.php
 #: includes/services/chat/class-teams.php
-msgid "Open in OpenForms"
-msgstr "Apri in OpenForms"
+msgid "Open in Liberonda Forms"
+msgstr "Apri in Liberonda Forms"
 
 #: includes/services/chat/class-teams.php
 msgid "Posts each entry as a card in a channel or chat."
@@ -19003,12 +19275,12 @@ msgstr ""
 #: includes/services/class-address.php
 #, php-format
 msgid ""
-"%1$s is on this server or in a private network. OpenForms does not send "
-"there by itself, so that nobody can use a form to reach what is inside. If "
-"the program is yours, allow it with the filter %2$s. An example: %3$s"
+"%1$s is on this server or in a private network. Liberonda Forms does not "
+"send there by itself, so that nobody can use a form to reach what is inside. "
+"If the program is yours, allow it with the filter %2$s. An example: %3$s"
 msgstr ""
-"%1$s è su questo server o in una rete privata. OpenForms non invia lì da "
-"solo, così nessuno può usare un modulo per raggiungere quello che c'è "
+"%1$s è su questo server o in una rete privata. Liberonda Forms non invia lì "
+"da solo, così nessuno può usare un modulo per raggiungere quello che c'è "
 "dentro. Se il programma è tuo, permettilo con il filtro %2$s. Un esempio: "
 "%3$s"
 
@@ -19016,13 +19288,13 @@ msgstr ""
 #: includes/services/class-address.php
 #, php-format
 msgid ""
-"OpenForms does not send to port %1$d by itself: it is not a usual one for "
-"web services. If the program is yours, allow its host with the filter %2$s. "
-"An example: %3$s"
+"Liberonda Forms does not send to port %1$d by itself: it is not a usual one "
+"for web services. If the program is yours, allow its host with the filter "
+"%2$s. An example: %3$s"
 msgstr ""
-"OpenForms non invia da solo alla porta %1$d: non è tra quelle usuali per i "
-"servizi web. Se il programma è tuo, permetti il suo host con il filtro %2$s. "
-"Un esempio: %3$s"
+"Liberonda Forms non invia da solo alla porta %1$d: non è tra quelle usuali "
+"per i servizi web. Se il programma è tuo, permetti il suo host con il filtro "
+"%2$s. Un esempio: %3$s"
 
 #: includes/services/class-channels.php
 msgid "Channels"
@@ -19049,8 +19321,8 @@ msgid "Channel"
 msgstr "Canale"
 
 #: includes/services/class-channels.php
-msgid "Add a link to the entry in OpenForms"
-msgstr "Aggiungi un link al messaggio in OpenForms"
+msgid "Add a link to the entry in Liberonda Forms"
+msgstr "Aggiungi un link al messaggio in Liberonda Forms"
 
 #: includes/services/class-channels.php
 msgid "Notify everyone in the channel"
@@ -19352,8 +19624,8 @@ msgid "Example"
 msgstr "Esempio"
 
 #: includes/services/class-runner.php
-msgid "This is a test from OpenForms."
-msgstr "Questa è una prova di OpenForms."
+msgid "This is a test from Liberonda Forms."
+msgstr "Questa è una prova di Liberonda Forms."
 
 #: includes/services/class-service.php
 msgid ""
@@ -21392,7 +21664,9 @@ msgstr "Tornare indietro con il browser: quanto scritto è ancora lì."
 msgid ""
 "In a browser without JavaScript, open the page of the form and paste the "
 "link under it."
-msgstr "In un browser senza JavaScript, aprire la pagina del modulo e incollare il link sotto il modulo."
+msgstr ""
+"In un browser senza JavaScript, aprire la pagina del modulo e incollare il "
+"link sotto il modulo."
 
 #: templates/draft.php
 msgid "Continue now"
@@ -21439,8 +21713,8 @@ msgid "Styles"
 msgstr "Stili"
 
 #: src/admin/design.jsx
-msgid "Load the OpenForms style sheet"
-msgstr "Carica il foglio di stile di OpenForms"
+msgid "Load the Liberonda Forms style sheet"
+msgstr "Carica il foglio di stile di Liberonda Forms"
 
 #: src/admin/design.jsx
 msgid "Turn off only if your theme styles forms by itself."
@@ -22397,11 +22671,11 @@ msgstr ""
 msgid ""
 "Who already has an account reads the same thank-you message as everybody and "
 "gets an e-mail that says so. For a login form on a page use "
-"[openforms_login]."
+"[liberonda_forms_login]."
 msgstr ""
 "Chi ha già un account legge lo stesso ringraziamento di tutti e riceve "
 "un'email che lo dice. Per un modulo di accesso su una pagina usa "
-"[openforms_login]."
+"[liberonda_forms_login]."
 
 #: src/admin/editor/after/people.jsx
 msgid ""
@@ -22944,7 +23218,9 @@ msgstr "Una risposta breve su una riga."
 msgid ""
 "Fields filled in once for each person, item or line: people add as many as "
 "they need."
-msgstr "Campi da compilare una volta per ogni persona, articolo o riga: se ne aggiungono quanti ne servono."
+msgstr ""
+"Campi da compilare una volta per ogni persona, articolo o riga: se ne "
+"aggiungono quanti ne servono."
 
 #: src/admin/editor/catalogue.js
 msgid "A longer answer on several lines."
@@ -23486,7 +23762,9 @@ msgstr "Smetti dopo che è stato chiuso queste volte"
 msgid ""
 "0 means no limit. The browser of the visitor remembers this; no cookie is "
 "used."
-msgstr "0 significa nessun limite. Lo ricorda il browser del visitatore; non si usano cookie."
+msgstr ""
+"0 significa nessun limite. Lo ricorda il browser del visitatore; non si "
+"usano cookie."
 
 #: src/admin/editor/display/audience.jsx
 msgid "To whom and when"
@@ -23661,7 +23939,9 @@ msgstr "Lato sinistro"
 #: src/admin/editor/display/layer.jsx
 msgid ""
 "One or two questions fit in the bar. A longer form opens from a button in it."
-msgstr "Nella barra ci stanno una o due domande. Un modulo più lungo si apre da un pulsante nella barra."
+msgstr ""
+"Nella barra ci stanno una o due domande. Un modulo più lungo si apre da un "
+"pulsante nella barra."
 
 #: src/admin/editor/display/layer.jsx
 msgid "Text above the form"
@@ -23714,7 +23994,9 @@ msgstr "Scurisci la pagina dietro"
 
 #: src/admin/editor/display/layer.jsx
 msgid "Without it visitors can go on using the page while the form is open."
-msgstr "Senza, i visitatori possono continuare a usare la pagina mentre il modulo è aperto."
+msgstr ""
+"Senza, i visitatori possono continuare a usare la pagina mentre il modulo è "
+"aperto."
 
 #: src/admin/editor/display/layer.jsx
 msgid "A click outside closes it"
@@ -23742,7 +24024,8 @@ msgstr "Su alcune pagine"
 
 #: src/admin/editor/display/layer.jsx
 msgid "The ready button and link are below, under “Put it on your site”."
-msgstr "Il pulsante e il link pronti sono qui sotto, in “Mettilo sul tuo sito”."
+msgstr ""
+"Il pulsante e il link pronti sono qui sotto, in “Mettilo sul tuo sito”."
 
 #: src/admin/editor/display/layer.jsx
 msgid "Nothing opens this form yet. Switch on at least one of these."
@@ -23800,7 +24083,9 @@ msgstr "Con una parte della pagina"
 msgid ""
 "For who knows the code of the page: write the CSS selector of the part, such "
 "as .price-list or #offers."
-msgstr "Per chi conosce il codice della pagina: scrivi il selettore CSS della parte, come .price-list o #offers."
+msgstr ""
+"Per chi conosce il codice della pagina: scrivi il selettore CSS della parte, "
+"come .price-list o #offers."
 
 #: src/admin/editor/display/layer.jsx
 msgid "When it is clicked"
@@ -23833,7 +24118,9 @@ msgstr "Niente"
 #: src/admin/editor/display/layer.jsx
 msgid ""
 "Search engines lower pages that are covered as soon as they open on a phone."
-msgstr "I motori di ricerca penalizzano le pagine che sul telefono vengono coperte appena si aprono."
+msgstr ""
+"I motori di ricerca penalizzano le pagine che sul telefono vengono coperte "
+"appena si aprono."
 
 #: src/admin/editor/display/one.jsx
 msgid "Room for the questions"
@@ -23849,7 +24136,9 @@ msgstr "Tutta la finestra"
 
 #: src/admin/editor/display/one.jsx
 msgid "A page that holds this form shows only the form: no menu and no footer."
-msgstr "Una pagina con questo modulo mostra solo il modulo: niente menu e niente piè di pagina."
+msgstr ""
+"Una pagina con questo modulo mostra solo il modulo: niente menu e niente piè "
+"di pagina."
 
 #: src/admin/editor/display/one.jsx
 msgid "Begin with a welcome"
@@ -23946,7 +24235,9 @@ msgstr "Il modulo, in una pagina"
 #: src/admin/editor/display/share.jsx
 msgid ""
 "In the block editor add the block “Form”, or paste this shortcode anywhere."
-msgstr "Nell'editor a blocchi aggiungi il blocco “Modulo”, oppure incolla questo shortcode dove vuoi."
+msgstr ""
+"Nell'editor a blocchi aggiungi il blocco “Modulo”, oppure incolla questo "
+"shortcode dove vuoi."
 
 #: src/admin/editor/display/share.jsx
 msgid "A button that opens the form"
@@ -23954,7 +24245,9 @@ msgstr "Un pulsante che apre il modulo"
 
 #: src/admin/editor/display/share.jsx
 msgid "The block “Form” can do the same: choose “A button” in its settings."
-msgstr "Il blocco “Modulo” può fare lo stesso: scegli “Un pulsante” nelle sue impostazioni."
+msgstr ""
+"Il blocco “Modulo” può fare lo stesso: scegli “Un pulsante” nelle sue "
+"impostazioni."
 
 #: src/admin/editor/display/share.jsx
 msgid "Address for a link or a menu"
@@ -23972,7 +24265,9 @@ msgstr "Una pagina tutta sua"
 msgid ""
 "An address that shows only the form, to send in a message or to put behind a "
 "QR code. Search engines are asked not to list it."
-msgstr "Un indirizzo che mostra solo il modulo, da inviare in un messaggio o da mettere dietro un codice QR. Ai motori di ricerca si chiede di non elencarlo."
+msgstr ""
+"Un indirizzo che mostra solo il modulo, da inviare in un messaggio o da "
+"mettere dietro un codice QR. Ai motori di ricerca si chiede di non elencarlo."
 
 #: src/admin/editor/display/share.jsx
 msgid "Its address"
@@ -23985,7 +24280,8 @@ msgstr "Funziona dopo che il modulo è pubblicato."
 #: src/admin/editor/drafts/index.jsx
 msgid ""
 "For forms that take time. Everything here is off until you switch it on."
-msgstr "Per i moduli che richiedono tempo. Qui è tutto spento finché non lo attivi."
+msgstr ""
+"Per i moduli che richiedono tempo. Qui è tutto spento finché non lo attivi."
 
 #: src/admin/editor/drafts/index.jsx
 msgid "Keep the answers in the browser of the visitor"
@@ -23995,7 +24291,9 @@ msgstr "Conserva le risposte nel browser del visitatore"
 msgid ""
 "Who closes the page by mistake finds the answers again. Nothing reaches the "
 "site, and files are not kept."
-msgstr "Chi chiude la pagina per errore ritrova le risposte. Nulla arriva al sito, e i file non vengono conservati."
+msgstr ""
+"Chi chiude la pagina per errore ritrova le risposte. Nulla arriva al sito, e "
+"i file non vengono conservati."
 
 #: src/admin/editor/drafts/index.jsx
 msgid "For how many days"
@@ -24009,7 +24307,9 @@ msgstr "Permetti ai visitatori di salvare e continuare dopo"
 msgid ""
 "A button under the form saves the answers on your site and gives a private "
 "link that works on any device."
-msgstr "Un pulsante sotto il modulo salva le risposte sul tuo sito e dà un link privato che funziona su qualsiasi dispositivo."
+msgstr ""
+"Un pulsante sotto il modulo salva le risposte sul tuo sito e dà un link "
+"privato che funziona su qualsiasi dispositivo."
 
 #: src/admin/editor/drafts/index.jsx
 msgid "They can have the link sent by e-mail"
@@ -24023,7 +24323,10 @@ msgstr "Email con il link"
 msgid ""
 "A button with the link and its last day are added by themselves. Answers are "
 "never written in this e-mail, because anybody could type an address here."
-msgstr "Il pulsante con il link e il suo ultimo giorno si aggiungono da soli. In questa email non si scrivono mai le risposte, perché chiunque potrebbe inserire qui un indirizzo."
+msgstr ""
+"Il pulsante con il link e il suo ultimo giorno si aggiungono da soli. In "
+"questa email non si scrivono mai le risposte, perché chiunque potrebbe "
+"inserire qui un indirizzo."
 
 #: src/admin/editor/drafts/index.jsx
 msgid "Show me entries that were not finished"
@@ -24033,7 +24336,9 @@ msgstr "Mostrami i messaggi non finiti"
 msgid ""
 "Answers are saved as they are written, and you read them in Entries, under "
 "Unfinished."
-msgstr "Le risposte si salvano mentre vengono scritte, e le leggi in Messaggi, sotto Non finiti."
+msgstr ""
+"Le risposte si salvano mentre vengono scritte, e le leggi in Messaggi, sotto "
+"Non finiti."
 
 #: src/admin/editor/drafts/index.jsx
 msgid "Only after this box is ticked"
@@ -24043,7 +24348,9 @@ msgstr "Solo dopo che questa casella è spuntata"
 msgid ""
 "The safest choice for privacy: nothing is saved for you before the visitor "
 "agrees."
-msgstr "La scelta più sicura per la privacy: per te non si salva nulla prima che il visitatore sia d'accordo."
+msgstr ""
+"La scelta più sicura per la privacy: per te non si salva nulla prima che il "
+"visitatore sia d'accordo."
 
 #: src/admin/editor/drafts/index.jsx
 msgid "No box: say it under the form"
@@ -24057,7 +24364,10 @@ msgstr "Ciò che il visitatore legge sotto il modulo"
 msgid ""
 "Saving answers before they are sent needs a good reason under privacy law. "
 "Say it in your privacy policy too, or use a box to tick."
-msgstr "Salvare le risposte prima dell'invio richiede un buon motivo secondo le norme sulla privacy. Scrivilo anche nella tua informativa, oppure usa una casella da spuntare."
+msgstr ""
+"Salvare le risposte prima dell'invio richiede un buon motivo secondo le "
+"norme sulla privacy. Scrivilo anche nella tua informativa, oppure usa una "
+"casella da spuntare."
 
 #: src/admin/editor/drafts/index.jsx
 msgid "Delete them after this many days"
@@ -24075,7 +24385,9 @@ msgstr "Ricordalo una volta"
 msgid ""
 "One e-mail to people who asked for the link by e-mail, or who ticked the box "
 "and wrote their address."
-msgstr "Una sola email a chi ha chiesto il link per email, o a chi ha spuntato la casella e scritto il proprio indirizzo."
+msgstr ""
+"Una sola email a chi ha chiesto il link per email, o a chi ha spuntato la "
+"casella e scritto il proprio indirizzo."
 
 #: src/admin/editor/drafts/index.jsx
 msgid "One e-mail to people who asked for the link by e-mail."
@@ -24098,13 +24410,17 @@ msgstr "Promemoria"
 msgid ""
 "Passwords, signatures, payments and sensitive fields of this form are never "
 "kept: visitors are told to fill them in again."
-msgstr "Password, firme, pagamenti e campi sensibili di questo modulo non vengono mai conservati: ai visitatori si dice di compilarli di nuovo."
+msgstr ""
+"Password, firme, pagamenti e campi sensibili di questo modulo non vengono "
+"mai conservati: ai visitatori si dice di compilarli di nuovo."
 
 #: src/admin/editor/drafts/index.jsx
 msgid ""
 "Passwords, signatures, payments and fields marked as sensitive are never "
 "kept."
-msgstr "Password, firme, pagamenti e campi segnati come sensibili non vengono mai conservati."
+msgstr ""
+"Password, firme, pagamenti e campi segnati come sensibili non vengono mai "
+"conservati."
 
 #: src/admin/editor/drafts/keys.js
 msgid "E-mail with the link: %s"
@@ -24789,8 +25105,8 @@ msgid "0 means no limit."
 msgstr "0 significa nessun limite."
 
 #: src/admin/editor/form-settings.jsx
-msgid "0 means the rule of the site, set under OpenForms, Settings."
-msgstr "0 significa la regola del sito, in OpenForms, Impostazioni."
+msgid "0 means the rule of the site, set under Liberonda Forms, Settings."
+msgstr "0 significa la regola del sito, in Liberonda Forms, Impostazioni."
 
 #: src/admin/editor/form-settings.jsx src/admin/pages/settings.jsx
 msgid "Keep the IP address with each entry"
@@ -24810,9 +25126,11 @@ msgstr "Conta visualizzazioni, inizi e moduli inviati"
 
 #: src/admin/editor/form-settings.jsx
 msgid ""
-"The statistics are off for the whole site: switch them on under OpenForms, "
-"Settings."
-msgstr "Le statistiche sono spente per tutto il sito: attivale in OpenForms, Impostazioni."
+"The statistics are off for the whole site: switch them on under Liberonda "
+"Forms, Settings."
+msgstr ""
+"Le statistiche sono spente per tutto il sito: attivale in Liberonda Forms, "
+"Impostazioni."
 
 #: src/admin/editor/form-settings.jsx
 msgid "Anonymous numbers for each day, without cookies."
@@ -25160,11 +25478,11 @@ msgstr "A mano"
 
 #: src/admin/editor/insert.jsx
 msgid ""
-"In the block editor press + and search for “Form” (OpenForms). Anywhere "
-"else, paste the shortcode."
+"In the block editor press + and search for “Form” (Liberonda Forms). "
+"Anywhere else, paste the shortcode."
 msgstr ""
-"Nell'editor a blocchi premi + e cerca “Modulo” (OpenForms). Altrove incolla "
-"lo shortcode."
+"Nell'editor a blocchi premi + e cerca “Modulo” (Liberonda Forms). Altrove "
+"incolla lo shortcode."
 
 #: src/admin/editor/inspector.jsx
 msgid "Change the kind of field"
@@ -25433,17 +25751,17 @@ msgstr "Rimuovi questa lingua"
 
 #: src/admin/editor/languages.jsx
 msgid ""
-"OpenForms has no translation for this language: names of boxes such as "
+"Liberonda Forms has no translation for this language: names of boxes such as "
 "“First name” and the error messages are in English until you write them "
-"here; the e-mail with the copy stays in English. A language file openforms-"
-"%s.mo in wp-content/languages/plugins, with that WordPress language "
+"here; the e-mail with the copy stays in English. A language file liberonda-"
+"forms-%s.mo in wp-content/languages/plugins, with that WordPress language "
 "installed, translates the rest."
 msgstr ""
-"OpenForms non è tradotto in questa lingua: i nomi delle caselle, come "
+"Liberonda Forms non è tradotto in questa lingua: i nomi delle caselle, come "
 "“Nome”, e i messaggi di errore restano in inglese finché non li scrivi qui; "
-"l’e-mail con la copia resta in inglese. Un file di lingua openforms-%s.mo in "
-"wp-content/languages/plugins, con quella lingua di WordPress installata, "
-"traduce il resto."
+"l’e-mail con la copia resta in inglese. Un file di lingua liberonda-forms-"
+"%s.mo in wp-content/languages/plugins, con quella lingua di WordPress "
+"installata, traduce il resto."
 
 #: src/admin/editor/languages.jsx
 msgid ""
@@ -25528,7 +25846,8 @@ msgstr "Altri limiti"
 
 #: src/admin/editor/limits/index.jsx
 msgid "Opening hours, people, passwords and places. Open only what you need."
-msgstr "Orari di apertura, persone, password e posti. Apri solo ciò che ti serve."
+msgstr ""
+"Orari di apertura, persone, password e posti. Apri solo ciò che ti serve."
 
 #: src/admin/editor/limits/index.jsx
 msgid "Now: %s."
@@ -25746,7 +26065,8 @@ msgstr "Messaggi al mese"
 
 #: src/admin/editor/limits/people.jsx
 msgid "0 means no limit. Spam and entries in the bin do not count."
-msgstr "0 significa nessun limite. Lo spam e i messaggi nel cestino non contano."
+msgstr ""
+"0 significa nessun limite. Lo spam e i messaggi nel cestino non contano."
 
 #: src/admin/editor/limits/people.jsx
 msgid "Limit for each person"
@@ -25772,7 +26092,9 @@ msgstr "Dal loro browser"
 msgid ""
 "Good against sending twice by mistake. Who wants to can use another browser "
 "or clear this one."
-msgstr "Utile contro i doppi invii per errore. Chi vuole può usare un altro browser o svuotare questo."
+msgstr ""
+"Utile contro i doppi invii per errore. Chi vuole può usare un altro browser "
+"o svuotare questo."
 
 #: src/admin/editor/limits/people.jsx
 msgid "Field that tells people apart"
@@ -25886,7 +26208,9 @@ msgstr "Indirizzi o domini, uno per riga"
 msgid ""
 "For example example.com for everybody of a company. Visitors never see this "
 "list."
-msgstr "Per esempio example.com per tutti quelli di un'azienda. I visitatori non vedono mai questo elenco."
+msgstr ""
+"Per esempio example.com per tutti quelli di un'azienda. I visitatori non "
+"vedono mai questo elenco."
 
 #: src/admin/editor/limits/people.jsx
 msgid "In which field"
@@ -25904,19 +26228,25 @@ msgstr "Codici dei paesi, uno per riga"
 msgid ""
 "Two letters, such as IT or FR. Who comes from a country the site cannot tell "
 "may enter."
-msgstr "Due lettere, come IT o FR. Chi viene da un paese che il sito non riesce a riconoscere può entrare."
+msgstr ""
+"Due lettere, come IT o FR. Chi viene da un paese che il sito non riesce a "
+"riconoscere può entrare."
 
 #: src/admin/editor/limits/places.jsx
 msgid ""
 "How many people may take this choice. Empty means no limit. The waiting list "
 "is in the settings of the form."
-msgstr "Quante persone possono fare questa scelta. Vuoto significa nessun limite. La lista d'attesa è nelle impostazioni del modulo."
+msgstr ""
+"Quante persone possono fare questa scelta. Vuoto significa nessun limite. La "
+"lista d'attesa è nelle impostazioni del modulo."
 
 #: src/admin/editor/limits/places.jsx
 msgid ""
 "Add a field with choices first: a date, a room, a shift. Each choice can "
 "then have its places."
-msgstr "Aggiungi prima un campo con scelte: una data, una sala, un turno. Ogni scelta può poi avere i suoi posti."
+msgstr ""
+"Aggiungi prima un campo con scelte: una data, una sala, un turno. Ogni "
+"scelta può poi avere i suoi posti."
 
 #: src/admin/editor/limits/places.jsx
 msgid "Places for “%s”"
@@ -25946,7 +26276,9 @@ msgstr "Lista d'attesa, il posto va al primo che aspetta"
 msgid ""
 "Who waits gets no e-mail of the form yet, except one you write for the "
 "waiting list, under E-mails."
-msgstr "Chi aspetta non riceve ancora le email del modulo, tranne quella che scrivi per la lista d'attesa, sotto Email."
+msgstr ""
+"Chi aspetta non riceve ancora le email del modulo, tranne quella che scrivi "
+"per la lista d'attesa, sotto Email."
 
 #: src/admin/editor/logic.jsx
 msgid "No rules yet"
@@ -26596,7 +26928,9 @@ msgstr "Cosa la fa partire"
 msgid ""
 "What is paid, and how, is under Payments. In the text you can use the amount "
 "and the link to pay."
-msgstr "Che cosa si paga, e come, è sotto Pagamenti. Nel testo puoi usare l'importo e il link per pagare."
+msgstr ""
+"Che cosa si paga, e come, è sotto Pagamenti. Nel testo puoi usare l'importo "
+"e il link per pagare."
 
 #: src/admin/editor/mail/options.jsx
 msgid "The waiting list is under Settings, More limits, Places."
@@ -27256,7 +27590,9 @@ msgstr "Massimo"
 msgid ""
 "The entry is saved first. Then the person pays on the page of the service "
 "you choose: no card number ever passes through your site."
-msgstr "Prima si salva il messaggio. Poi la persona paga sulla pagina del servizio che scegli: nessun numero di carta passa mai dal tuo sito."
+msgstr ""
+"Prima si salva il messaggio. Poi la persona paga sulla pagina del servizio "
+"che scegli: nessun numero di carta passa mai dal tuo sito."
 
 #: src/admin/editor/payment/index.jsx
 msgid "This form takes payments"
@@ -27310,7 +27646,9 @@ msgstr "Aggiungilo"
 msgid ""
 "The form has no field “Payment”: people do not see the bill before they send "
 "it."
-msgstr "Il modulo non ha il campo “Pagamento”: le persone non vedono il conto prima di inviare."
+msgstr ""
+"Il modulo non ha il campo “Pagamento”: le persone non vedono il conto prima "
+"di inviare."
 
 #: src/admin/editor/payment/index.jsx
 msgid "How they pay"
@@ -27456,7 +27794,9 @@ msgstr "Aspetta il denaro"
 msgid ""
 "E-mails, services, files and accounts of this form start only when the "
 "payment has arrived."
-msgstr "Email, servizi, file e account di questo modulo partono solo quando il pagamento è arrivato."
+msgstr ""
+"Email, servizi, file e account di questo modulo partono solo quando il "
+"pagamento è arrivato."
 
 #: src/admin/editor/payment/index.jsx
 msgid "%d e-mail leaves for a payment."
@@ -27468,7 +27808,9 @@ msgstr[1] "%d email partono per un pagamento."
 msgid ""
 "You can write e-mails of their own for a payment that is awaited, paid, "
 "failed or given back: choose it in “What makes it leave”."
-msgstr "Puoi scrivere email apposite per un pagamento atteso, pagato, non riuscito o restituito: sceglilo in “Cosa la fa partire”."
+msgstr ""
+"Puoi scrivere email apposite per un pagamento atteso, pagato, non riuscito o "
+"restituito: sceglilo in “Cosa la fa partire”."
 
 #: src/admin/editor/payment/index.jsx
 msgid "Go to the e-mails"
@@ -27550,7 +27892,8 @@ msgstr "Non accetta %s, quindi nessuno lo vedrà."
 
 #: src/admin/editor/payment/ways.jsx
 msgid "It cannot repeat a payment, so it is offered for single payments only."
-msgstr "Non può ripetere un pagamento, quindi è offerto solo per pagamenti singoli."
+msgstr ""
+"Non può ripetere un pagamento, quindi è offerto solo per pagamenti singoli."
 
 #: src/admin/editor/payment/ways.jsx
 msgid "Connect"
@@ -27564,15 +27907,18 @@ msgstr "Le persone li vedono in questo ordine"
 msgid ""
 "No way to pay is ready yet. Connect one: it takes a few minutes, and you can "
 "try everything without money first."
-msgstr "Nessun modo di pagare è ancora pronto. Collegane uno: bastano pochi minuti, e puoi provare tutto prima senza denaro."
+msgstr ""
+"Nessun modo di pagare è ancora pronto. Collegane uno: bastano pochi minuti, "
+"e puoi provare tutto prima senza denaro."
 
 #: src/admin/editor/payment/ways.jsx
 msgid "Connect another way to pay"
 msgstr "Collega un altro modo di pagare"
 
 #: src/admin/editor/payment/ways.jsx
-msgid "Ask who manages the settings of OpenForms to connect it."
-msgstr "Chiedi a chi gestisce le impostazioni di OpenForms di collegarlo."
+msgid "Ask who manages the settings of Liberonda Forms to connect it."
+msgstr ""
+"Chiedi a chi gestisce le impostazioni di Liberonda Forms di collegarlo."
 
 #: src/admin/editor/pending.js
 msgid "The pasted list is not used yet. Leave it behind?"
@@ -28279,8 +28625,9 @@ msgid "Close without saving what you entered?"
 msgstr "Chiudere senza salvare quello che hai inserito?"
 
 #: src/admin/integrations/drawer.jsx
-msgid "Only who manages the settings of OpenForms can connect services."
-msgstr "Solo chi gestisce le impostazioni di OpenForms può collegare servizi."
+msgid "Only who manages the settings of Liberonda Forms can connect services."
+msgstr ""
+"Solo chi gestisce le impostazioni di Liberonda Forms può collegare servizi."
 
 #: src/admin/integrations/drawer.jsx
 msgid "How to connect it"
@@ -28414,13 +28761,13 @@ msgstr "Protezione di tutti i moduli"
 
 #: src/admin/integrations/protection.jsx
 msgid ""
-"OpenForms already stops programs on its own, without asking anyone and "
+"Liberonda Forms already stops programs on its own, without asking anyone and "
 "without puzzles. Add a captcha only if spam still gets through, or if you "
 "have to."
 msgstr ""
-"OpenForms ferma già i programmi automatici da solo, senza chiedere niente a "
-"nessuno e senza rompicapi. Aggiungi un captcha solo se passa ancora spam, o "
-"se sei obbligato."
+"Liberonda Forms ferma già i programmi automatici da solo, senza chiedere "
+"niente a nessuno e senza rompicapi. Aggiungi un captcha solo se passa ancora "
+"spam, o se sei obbligato."
 
 #: src/admin/integrations/protection.jsx
 msgid "None, the built-in protection is enough"
@@ -28721,8 +29068,8 @@ msgid "A design with the same name is replaced."
 msgstr "Una grafica con lo stesso nome viene sostituita."
 
 #: src/admin/look/share.jsx
-msgid "This is not a design of OpenForms."
-msgstr "Questa non è una grafica di OpenForms."
+msgid "This is not a design of Liberonda Forms."
+msgstr "Questa non è una grafica di Liberonda Forms."
 
 #: src/admin/look/share.jsx
 msgid "Export or import a design"
@@ -28976,7 +29323,8 @@ msgstr "Una riga per ogni riga di un gruppo"
 #: src/admin/pages/entries.jsx
 msgid ""
 "For example one line for each participant, with the other answers repeated."
-msgstr "Per esempio una riga per ogni partecipante, con le altre risposte ripetute."
+msgstr ""
+"Per esempio una riga per ogni partecipante, con le altre risposte ripetute."
 
 #: src/admin/pages/entries.jsx
 msgid "Export JSON"
@@ -28994,7 +29342,9 @@ msgstr ""
 msgid ""
 "People who wait for a place in one of your forms. Open an entry to give it "
 "one."
-msgstr "Persone che aspettano un posto in uno dei tuoi moduli. Apri un messaggio per darglielo."
+msgstr ""
+"Persone che aspettano un posto in uno dei tuoi moduli. Apri un messaggio per "
+"darglielo."
 
 #: src/admin/pages/entries.jsx src/admin/pages/payments.jsx
 msgid "Filters (%d)"
@@ -29460,10 +29810,10 @@ msgstr "Modificato"
 #: src/admin/pages/forms.jsx
 msgid ""
 "Create a form and publish it. “Create a draft page” then puts it on your "
-"site, or add the OpenForms block to a page you have."
+"site, or add the Liberonda Forms block to a page you have."
 msgstr ""
 "Crea un modulo e pubblicalo. Poi “Crea una pagina in bozza” lo mette sul "
-"sito, oppure aggiungi il blocco OpenForms a una pagina che hai già."
+"sito, oppure aggiungi il blocco Liberonda Forms a una pagina che hai già."
 
 #: src/admin/pages/forms.jsx src/admin/pages/transfer.jsx
 msgid "Import a form"
@@ -29727,11 +30077,11 @@ msgstr "Nessun destinatario"
 
 #: src/admin/pages/mail.jsx
 msgid ""
-"Every e-mail OpenForms sends. Open one to read it and to see what happened "
-"to it."
+"Every e-mail Liberonda Forms sends. Open one to read it and to see what "
+"happened to it."
 msgstr ""
-"Tutte le email inviate da OpenForms. Aprine una per leggerla e vedere che "
-"cosa è successo."
+"Tutte le email inviate da Liberonda Forms. Aprine una per leggerla e vedere "
+"che cosa è successo."
 
 #: src/admin/pages/mail.jsx
 msgid "Find e-mails"
@@ -29829,7 +30179,9 @@ msgstr "L'ho restituito in un altro modo: annotalo soltanto"
 msgid ""
 "This way to pay cannot give money back from here. Send it back yourself, "
 "then write it down."
-msgstr "Con questo modo di pagare non si può restituire il denaro da qui. Rimandalo tu, poi annotalo."
+msgstr ""
+"Con questo modo di pagare non si può restituire il denaro da qui. Rimandalo "
+"tu, poi annotalo."
 
 #: src/admin/pages/payment-detail.jsx
 msgid "%s sends it to the person. This cannot be undone."
@@ -29843,19 +30195,25 @@ msgstr "Una prova: il denaro non si è mosso."
 msgid ""
 "What arrived is not what was asked: %s. Nothing was delivered. Mark it as "
 "paid if it is fine, or give it back."
-msgstr "Ciò che è arrivato non è ciò che era richiesto: %s. Non è stato consegnato nulla. Segnalo come pagato se va bene, oppure restituiscilo."
+msgstr ""
+"Ciò che è arrivato non è ciò che era richiesto: %s. Non è stato consegnato "
+"nulla. Segnalo come pagato se va bene, oppure restituiscilo."
 
 #: src/admin/pages/payment-detail.jsx
 msgid ""
 "The answer of the provider does not match this payment. Look at it there "
 "before you go on."
-msgstr "La risposta del fornitore non corrisponde a questo pagamento. Controlla da loro prima di proseguire."
+msgstr ""
+"La risposta del fornitore non corrisponde a questo pagamento. Controlla da "
+"loro prima di proseguire."
 
 #: src/admin/pages/payment-detail.jsx
 msgid ""
 "This person paid a second time for the same entry. Most likely it has to go "
 "back."
-msgstr "Questa persona ha pagato una seconda volta per lo stesso messaggio. Molto probabilmente va restituito."
+msgstr ""
+"Questa persona ha pagato una seconda volta per lo stesso messaggio. Molto "
+"probabilmente va restituito."
 
 #: src/admin/pages/payment-detail.jsx
 msgid "The bill"
@@ -29949,7 +30307,9 @@ msgstr "Segnato come pagato"
 msgid ""
 "%s. The e-mails and services that wait for the money start now. This cannot "
 "be taken back."
-msgstr "%s. Le email e i servizi che aspettano il denaro partono ora. Non si può tornare indietro."
+msgstr ""
+"%s. Le email e i servizi che aspettano il denaro partono ora. Non si può "
+"tornare indietro."
 
 #: src/admin/pages/payment-detail.jsx
 msgid "End the subscription?"
@@ -29967,7 +30327,9 @@ msgstr "L'abbonamento è finito"
 msgid ""
 "Nothing more will be charged. What was paid stays paid. To start again, the "
 "person has to subscribe again."
-msgstr "Non verrà addebitato altro. Ciò che è stato pagato resta pagato. Per ricominciare, la persona deve abbonarsi di nuovo."
+msgstr ""
+"Non verrà addebitato altro. Ciò che è stato pagato resta pagato. Per "
+"ricominciare, la persona deve abbonarsi di nuovo."
 
 #: src/admin/pages/payments.jsx
 msgid "Arrived in %s"
@@ -29993,7 +30355,8 @@ msgstr "Il messaggio è stato eliminato"
 
 #: src/admin/pages/payments.jsx
 msgid "What people paid with your forms, and what is still to arrive."
-msgstr "Ciò che è stato pagato con i tuoi moduli, e ciò che deve ancora arrivare."
+msgstr ""
+"Ciò che è stato pagato con i tuoi moduli, e ciò che deve ancora arrivare."
 
 #: src/admin/pages/payments.jsx
 msgid "These are tries: no money moved."
@@ -30031,7 +30394,9 @@ msgstr "Collega un modo di pagare"
 msgid ""
 "Open a form, go to Payments and switch them on. What people pay then appears "
 "here."
-msgstr "Apri un modulo, vai in Pagamenti e attivali. Qui appare poi ciò che viene pagato."
+msgstr ""
+"Apri un modulo, vai in Pagamenti e attivali. Qui appare poi ciò che viene "
+"pagato."
 
 #: src/admin/pages/settings-mail.jsx
 msgid "How your e-mails look"
@@ -30141,8 +30506,8 @@ msgid "Used for"
 msgstr "Usato per"
 
 #: src/admin/pages/settings-mail.jsx
-msgid "E-mails of OpenForms"
-msgstr "Email di OpenForms"
+msgid "E-mails of Liberonda Forms"
+msgstr "Email di Liberonda Forms"
 
 #: src/admin/pages/settings-mail.jsx
 msgid "Every e-mail of the site"
@@ -30272,11 +30637,11 @@ msgstr "Assistenti IA"
 msgid ""
 "An assistant that you connect, through WordPress 6.9 or later and the MCP "
 "Adapter plugin, works with the rights of the user you give it. These "
-"switches say what it may ask of OpenForms."
+"switches say what it may ask of Liberonda Forms."
 msgstr ""
 "Un assistente che colleghi, con WordPress 6.9 o successivo e il plugin MCP "
 "Adapter, lavora con i permessi dell'utente che gli assegni. Questi "
-"interruttori dicono cosa può chiedere a OpenForms."
+"interruttori dicono cosa può chiedere a Liberonda Forms."
 
 #: src/admin/pages/settings-services.jsx
 msgid "Assistants can work on forms"
@@ -30323,11 +30688,11 @@ msgstr ""
 
 #: src/admin/pages/settings-services.jsx
 msgid ""
-"With these choices, assistants can do nothing with OpenForms, whatever the "
-"second switch says."
+"With these choices, assistants can do nothing with Liberonda Forms, whatever "
+"the second switch says."
 msgstr ""
-"Con queste scelte, gli assistenti non possono fare nulla con OpenForms, "
-"qualunque cosa dica il secondo interruttore."
+"Con queste scelte, gli assistenti non possono fare nulla con Liberonda "
+"Forms, qualunque cosa dica il secondo interruttore."
 
 #: src/admin/pages/settings-services.jsx
 msgid "With these choices, an assistant can work on forms and read answers."
@@ -30468,10 +30833,10 @@ msgstr "Secondi minimi che servono a una persona per compilare un modulo"
 
 #: src/admin/pages/settings.jsx
 msgid ""
-"For developers: the filter openforms_client_ip receives REMOTE_ADDR and "
-"returns the visitor’s address."
+"For developers: the filter liberonda_forms_client_ip receives REMOTE_ADDR "
+"and returns the visitor’s address."
 msgstr ""
-"Per sviluppatori: il filtro openforms_client_ip riceve REMOTE_ADDR e "
+"Per sviluppatori: il filtro liberonda_forms_client_ip riceve REMOTE_ADDR e "
 "restituisce l'indirizzo del visitatore."
 
 #: src/admin/pages/settings.jsx
@@ -30494,7 +30859,9 @@ msgstr ""
 msgid ""
 "How many people see, start and send your forms. No cookies, no addresses, "
 "nothing about a single person: only numbers for each day."
-msgstr "Quante persone vedono, iniziano e inviano i tuoi moduli. Niente cookie, niente indirizzi, nulla su una singola persona: solo numeri per ogni giorno."
+msgstr ""
+"Quante persone vedono, iniziano e inviano i tuoi moduli. Niente cookie, "
+"niente indirizzi, nulla su una singola persona: solo numeri per ogni giorno."
 
 #: src/admin/pages/settings.jsx
 msgid "Each form can be left out in its own settings."
@@ -30523,7 +30890,8 @@ msgstr "Che cosa hanno risposto le persone, domanda per domanda."
 
 #: src/admin/pages/statistics.jsx
 msgid "How many people see your forms, begin to fill them in and send them."
-msgstr "Quante persone vedono i tuoi moduli, iniziano a compilarli e li inviano."
+msgstr ""
+"Quante persone vedono i tuoi moduli, iniziano a compilarli e li inviano."
 
 #: src/admin/pages/statistics.jsx
 msgid "Download as CSV"
@@ -30579,8 +30947,8 @@ msgstr ""
 "sostituito."
 
 #: src/admin/pages/transfer.jsx
-msgid "File saved by OpenForms (.json)"
-msgstr "File salvato da OpenForms (.json)"
+msgid "File saved by Liberonda Forms (.json)"
+msgstr "File salvato da Liberonda Forms (.json)"
 
 #: src/admin/pages/transfer.jsx
 msgid "Keep the e-mail addresses in the file"
@@ -30670,7 +31038,10 @@ msgstr "Previsto per il %s"
 msgid ""
 "\"Keep as an entry\" moves it to the inbox. The visitor did not press the "
 "send button, so no e-mail leaves and no service is told."
-msgstr "\"Conserva come messaggio\" lo sposta tra quelli in arrivo. Il visitatore non ha premuto il pulsante di invio, quindi non parte nessuna email e nessun servizio viene avvisato."
+msgstr ""
+"\"Conserva come messaggio\" lo sposta tra quelli in arrivo. Il visitatore "
+"non ha premuto il pulsante di invio, quindi non parte nessuna email e nessun "
+"servizio viene avvisato."
 
 #: src/admin/pages/unfinished.jsx
 msgid "Kept as an entry"
@@ -30689,7 +31060,10 @@ msgid ""
 "Switch on \"Show me entries that were not finished\" in the settings of a "
 "form, under Save and continue later. Entries disappear from here when they "
 "are sent."
-msgstr "Attiva \"Mostrami i messaggi non finiti\" nelle impostazioni di un modulo, sotto Salva e continua dopo. I messaggi spariscono da qui quando vengono inviati."
+msgstr ""
+"Attiva \"Mostrami i messaggi non finiti\" nelle impostazioni di un modulo, "
+"sotto Salva e continua dopo. I messaggi spariscono da qui quando vengono "
+"inviati."
 
 #: src/admin/pages/unfinished.jsx
 msgid ""
@@ -30698,14 +31072,20 @@ msgid ""
 msgid_plural ""
 "%d more are saved only for the people who wrote them, and nobody else can "
 "read them."
-msgstr[0] "%d altro è salvato solo per la persona che l'ha scritto, e nessun altro può leggerlo."
-msgstr[1] "Altri %d sono salvati solo per le persone che li hanno scritti, e nessun altro può leggerli."
+msgstr[0] ""
+"%d altro è salvato solo per la persona che l'ha scritto, e nessun altro può "
+"leggerlo."
+msgstr[1] ""
+"Altri %d sono salvati solo per le persone che li hanno scritti, e nessun "
+"altro può leggerli."
 
 #: src/admin/pages/unfinished.jsx
 msgid ""
 "The answers and the files are deleted, and the link of the visitor stops "
 "working. This cannot be undone."
-msgstr "Le risposte e i file vengono eliminati, e il link del visitatore smette di funzionare. Non si può annullare."
+msgstr ""
+"Le risposte e i file vengono eliminati, e il link del visitatore smette di "
+"funzionare. Non si può annullare."
 
 #: src/admin/retention.jsx
 msgid "Entries older than this will be deleted. They could not be counted."
@@ -30759,7 +31139,9 @@ msgstr "risposte"
 
 #: src/admin/stats/answers.jsx
 msgid "%s: how the answers are spread. Use the arrow keys to read each column."
-msgstr "%s: come si distribuiscono le risposte. Usa i tasti freccia per leggere ogni colonna."
+msgstr ""
+"%s: come si distribuiscono le risposte. Usa i tasti freccia per leggere ogni "
+"colonna."
 
 #: src/admin/stats/answers.jsx src/admin/stats/bars.jsx
 msgid "Share"
@@ -30831,13 +31213,17 @@ msgstr "Scegli un periodo più lungo o togli i filtri."
 
 #: src/admin/stats/answers.jsx
 msgid "When people send this form, their answers are summed up here."
-msgstr "Quando le persone inviano questo modulo, qui appare il riassunto delle risposte."
+msgstr ""
+"Quando le persone inviano questo modulo, qui appare il riassunto delle "
+"risposte."
 
 #: src/admin/stats/answers.jsx
 msgid ""
 "There are %1$s entries: these are the answers of the newest %2$s. Choose a "
 "shorter period to see the others."
-msgstr "Ci sono %1$s messaggi: queste sono le risposte dei %2$s più recenti. Scegli un periodo più breve per vedere gli altri."
+msgstr ""
+"Ci sono %1$s messaggi: queste sono le risposte dei %2$s più recenti. Scegli "
+"un periodo più breve per vedere gli altri."
 
 #: src/admin/stats/answers.jsx
 msgid "%s entry"
@@ -30893,7 +31279,9 @@ msgstr "Moduli inviati per giorno della settimana e ora"
 
 #: src/admin/stats/bars.jsx
 msgid "The darker, the more forms were sent. Point at a square to read it."
-msgstr "Più è scuro, più moduli sono stati inviati. Passa su un quadrato per leggerlo."
+msgstr ""
+"Più è scuro, più moduli sono stati inviati. Passa su un quadrato per "
+"leggerlo."
 
 #: src/admin/stats/format.js
 msgid "%s%%"
@@ -30995,7 +31383,8 @@ msgstr "Apri le impostazioni"
 #: src/admin/stats/visits.jsx
 msgid ""
 "Counting is switched off for the whole site. What you see was counted before."
-msgstr "Il conteggio è spento per tutto il sito. Ciò che vedi è stato contato prima."
+msgstr ""
+"Il conteggio è spento per tutto il sito. Ciò che vedi è stato contato prima."
 
 #: src/admin/stats/visits.jsx
 msgid "Open the settings of the form"
@@ -31013,14 +31402,20 @@ msgstr "Nessuna visita in questo periodo"
 msgid ""
 "This form is not published, so nobody can see it. Publish it and put it on a "
 "page: the numbers come by themselves."
-msgstr "Questo modulo non è pubblicato, quindi nessuno può vederlo. Pubblicalo e mettilo in una pagina: i numeri arrivano da soli."
+msgstr ""
+"Questo modulo non è pubblicato, quindi nessuno può vederlo. Pubblicalo e "
+"mettilo in una pagina: i numeri arrivano da soli."
 
 #: src/admin/stats/visits.jsx
 msgid ""
 "The numbers come by themselves when people open a page with a form. Your own "
 "visits are not counted while you are logged in: to try it, open the page in "
 "a private window. Programs and previews are not counted either."
-msgstr "I numeri arrivano da soli quando le persone aprono una pagina con un modulo. Le tue visite non contano mentre hai effettuato l'accesso: per provare, apri la pagina in una finestra privata. Non contano nemmeno i programmi e le anteprime."
+msgstr ""
+"I numeri arrivano da soli quando le persone aprono una pagina con un modulo. "
+"Le tue visite non contano mentre hai effettuato l'accesso: per provare, apri "
+"la pagina in una finestra privata. Non contano nemmeno i programmi e le "
+"anteprime."
 
 #: src/admin/stats/visits.jsx
 msgid "Pages with the form"
@@ -31058,7 +31453,9 @@ msgstr "Mostra il periodo precedente, tratteggiato"
 msgid ""
 "Views, started and sent forms over time. Use the arrow keys to read each "
 "point."
-msgstr "Visualizzazioni, moduli iniziati e inviati nel tempo. Usa i tasti freccia per leggere ogni punto."
+msgstr ""
+"Visualizzazioni, moduli iniziati e inviati nel tempo. Usa i tasti freccia "
+"per leggere ogni punto."
 
 #: src/admin/stats/visits.jsx
 msgid "Views, started and sent forms over time"
@@ -31115,8 +31512,12 @@ msgid ""
 msgid_plural ""
 "Counted without cookies and without anything about a single person. People "
 "who manage forms and known programs are left out. Period: %d days."
-msgstr[0] "Contato senza cookie e senza nulla su una singola persona. Chi gestisce i moduli e i programmi noti sono esclusi. Periodo: %d giorno."
-msgstr[1] "Contato senza cookie e senza nulla su una singola persona. Chi gestisce i moduli e i programmi noti sono esclusi. Periodo: %d giorni."
+msgstr[0] ""
+"Contato senza cookie e senza nulla su una singola persona. Chi gestisce i "
+"moduli e i programmi noti sono esclusi. Periodo: %d giorno."
+msgstr[1] ""
+"Contato senza cookie e senza nulla su una singola persona. Chi gestisce i "
+"moduli e i programmi noti sono esclusi. Periodo: %d giorni."
 
 #: src/admin/ui/color-picker.jsx
 msgid "%s, shade"
@@ -31328,10 +31729,10 @@ msgstr "Aggiungi il modulo"
 #: src/blocks/insert.js
 msgid ""
 "The form was not added: somebody else was editing this page. Add it from the "
-"block inserter, or again from OpenForms."
+"block inserter, or again from Liberonda Forms."
 msgstr ""
 "Il modulo non è stato aggiunto: qualcun altro stava modificando la pagina. "
-"Aggiungilo dall'inseritore di blocchi, o di nuovo da OpenForms."
+"Aggiungilo dall'inseritore di blocchi, o di nuovo da Liberonda Forms."
 
 #: src/blocks/rules.jsx
 msgid "When to show"

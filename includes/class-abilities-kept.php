@@ -2,10 +2,10 @@
 /**
  * The fields an assistant keeps as they are: published consents, and fields that decide.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class Abilities_Kept {
 		$free = array( 'width', 'placeholder' );
 		foreach ( $keys as $key ) {
 			if ( Abilities_Guard::differs( self::asked( $base, $key, $free ), self::asked( $after, $key, $free ) ) ) {
-				return Abilities_Guard::no( "field.$key", __( 'it is a published consent: its words in every language, whether it is required, its class and rules and the page and section around it stay', 'openforms' ) );
+				return Abilities_Guard::no( "field.$key", __( 'it is a published consent: its words in every language, whether it is required, its class and rules and the page and section around it stay', 'liberonda-forms' ) );
 			}
 		}
 		if ( ! $keys || $base['language'] === $after['language'] ) {
@@ -34,7 +34,7 @@ class Abilities_Kept {
 			$new = array_column( Schema::localize( $after, $locale )['fields'], null, 'key' );
 			foreach ( $keys as $key ) {
 				if ( isset( $old[ $key ] ) && array( $old[ $key ]['label'], $old[ $key ]['help'] ) !== array( $new[ $key ]['label'], $new[ $key ]['help'] ) ) {
-					return Abilities_Guard::no( 'language', __( 'visitors would read another text of a published consent', 'openforms' ) );
+					return Abilities_Guard::no( 'language', __( 'visitors would read another text of a published consent', 'liberonda-forms' ) );
 				}
 			}
 		}
@@ -51,7 +51,7 @@ class Abilities_Kept {
 			}
 			foreach ( array_merge( array( $field ), self::around( $after, $field['key'] ) ) as $one ) {
 				if ( $one['class'] !== ( isset( $had[ $one['key'] ] ) ? $had[ $one['key'] ]['class'] : '' ) ) {
-					return Abilities_Guard::no( "field.{$one['key']}.class", __( 'a class can hide a consent from the person who is asked', 'openforms' ) );
+					return Abilities_Guard::no( "field.{$one['key']}.class", __( 'a class can hide a consent from the person who is asked', 'liberonda-forms' ) );
 				}
 			}
 		}
@@ -106,7 +106,7 @@ class Abilities_Kept {
 			$key = (string) $key;
 			$said = self::choices_said( $base, $key );
 			if ( Abilities_Guard::differs( self::asked( $base, $key, $free, false ), self::asked( $after, $key, $free, false ) ) || self::choices_said( $after, $key ) != $said ) {
-				return Abilities_Guard::no( "field.$key", __( 'its value decides who gets an e-mail or where the visitor is sent: its key, type, initial value, choices and rules stay', 'openforms' ) );
+				return Abilities_Guard::no( "field.$key", __( 'its value decides who gets an e-mail or where the visitor is sent: its key, type, initial value, choices and rules stay', 'liberonda-forms' ) );
 			}
 		}
 		return null;
@@ -147,7 +147,7 @@ class Abilities_Kept {
 		}
 		$old = self::emails( $base );
 		if ( array_slice( self::emails( $after ), 0, count( $old ) ) !== $old || ( ! $old && self::emails( $after ) ) ) {
-			return Abilities_Guard::no( 'fields', __( 'the copy to the sender goes to the first e-mail field: none is put before the one in use', 'openforms' ) );
+			return Abilities_Guard::no( 'fields', __( 'the copy to the sender goes to the first e-mail field: none is put before the one in use', 'liberonda-forms' ) );
 		}
 		return null;
 	}

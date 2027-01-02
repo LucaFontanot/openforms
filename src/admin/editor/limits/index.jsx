@@ -17,14 +17,14 @@ export function LimitSettings( { doc, change, formId } ) {
 	const active = summary( doc.settings );
 	const all = { doc, change, limits, set, formId };
 	return (
-		<Section title={ __( 'More limits', 'openforms' ) } intro={ __( 'Opening hours, people, passwords and places. Open only what you need.', 'openforms' ) }>
-			<p className="of-limits__now" role="status">{ active.length ? sprintf( __( 'Now: %s.', 'openforms' ), active.join( ', ' ) ) : __( 'Now: always open, for everybody.', 'openforms' ) }</p>
-			<div className="of-limits">
-				<Fold id="limits-hours" title={ __( 'Opening hours', 'openforms' ) } icon="time" open={ false }><Hours { ...all } /></Fold>
-				<Fold id="limits-many" title={ __( 'How many', 'openforms' ) } icon="chart" open={ false }><HowMany { ...all } /></Fold>
-				<Fold id="limits-who" title={ __( 'Who', 'openforms' ) } icon="privacy" open={ false }><Who { ...all } /></Fold>
-				<Fold id="limits-places" title={ __( 'Places', 'openforms' ) } icon="forms" open={ false }><Places { ...all } /></Fold>
-				<Fold id="limits-messages" title={ __( 'Messages', 'openforms' ) } icon="text" open={ false }><Messages { ...all } /></Fold>
+		<Section title={ __( 'More limits', 'liberonda-forms' ) } intro={ __( 'Opening hours, people, passwords and places. Open only what you need.', 'liberonda-forms' ) }>
+			<p className="lbf-a-limits__now" role="status">{ active.length ? sprintf( __( 'Now: %s.', 'liberonda-forms' ), active.join( ', ' ) ) : __( 'Now: always open, for everybody.', 'liberonda-forms' ) }</p>
+			<div className="lbf-a-limits">
+				<Fold id="limits-hours" title={ __( 'Opening hours', 'liberonda-forms' ) } icon="time" open={ false }><Hours { ...all } /></Fold>
+				<Fold id="limits-many" title={ __( 'How many', 'liberonda-forms' ) } icon="chart" open={ false }><HowMany { ...all } /></Fold>
+				<Fold id="limits-who" title={ __( 'Who', 'liberonda-forms' ) } icon="privacy" open={ false }><Who { ...all } /></Fold>
+				<Fold id="limits-places" title={ __( 'Places', 'liberonda-forms' ) } icon="forms" open={ false }><Places { ...all } /></Fold>
+				<Fold id="limits-messages" title={ __( 'Messages', 'liberonda-forms' ) } icon="text" open={ false }><Messages { ...all } /></Fold>
 			</div>
 		</Section>
 	);

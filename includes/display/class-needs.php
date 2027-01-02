@@ -2,10 +2,10 @@
 /**
  * The scripts and styles a form would load, taken aside until it opens.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Display;
+namespace Liberonda\Forms\Display;
 
 defined( 'ABSPATH' ) || exit;
 

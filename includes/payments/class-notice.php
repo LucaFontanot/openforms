@@ -2,17 +2,17 @@
 /**
  * Notices of the providers, and the check of a discount code.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Forms;
-use OpenForms\Languages;
-use OpenForms\Rest;
-use OpenForms\Schema;
-use OpenForms\Spam\Counter;
-use OpenForms\Submission;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Rest;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Spam\Counter;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -49,12 +49,12 @@ class Notice {
 		$id      = (string) $request->get_url_params()['id'];
 		$gateway = Gateways::get( $id );
 		if ( ! $gateway || $gateway::OFFLINE ) {
-			return Rest::error( 'opf_not_found', __( 'Not found.', 'openforms' ), 404 );
+			return Rest::error( 'liberonda_forms_not_found', __( 'Not found.', 'liberonda-forms' ), 404 );
 		}
 		$net  = 'phf' . Counter::hash( Counter::network( Counter::client_ip() ) );
 		$body = (string) $request->get_body();
 		if ( strlen( $body ) > self::LONGEST || Counter::count( $net ) >= self::FORGED ) {
-			return Rest::error( 'opf_too_many', 'Too many notices.', 429 );
+			return Rest::error( 'liberonda_forms_too_many', 'Too many notices.', 429 );
 		}
 		$headers = array();
 		foreach ( $request->get_headers() as $name => $values ) {
@@ -81,7 +81,7 @@ class Notice {
 		if ( is_wp_error( $found ) ) {
 			if ( self::forged( $found ) ) {
 				Counter::attempt( $net, self::FORGED );
-				return Rest::error( 'opf_pay_forged', 'The signature is not valid.', 401 );
+				return Rest::error( 'liberonda_forms_pay_forged', 'The signature is not valid.', 401 );
 			}
 			// The provider sends it again later.
 			return self::later();
@@ -90,11 +90,11 @@ class Notice {
 	}
 
 	private static function forged( \WP_Error $error ) {
-		return 'opf_pay_forged' === $error->get_error_code();
+		return 'liberonda_forms_pay_forged' === $error->get_error_code();
 	}
 
 	private static function later() {
-		return Rest::error( 'opf_pay_later', 'Please send this again later.', 503 );
+		return Rest::error( 'liberonda_forms_pay_later', 'Please send this again later.', 503 );
 	}
 
 	/** Look at the payment a notice is about. */
@@ -136,14 +136,14 @@ class Notice {
 		$id    = absint( is_scalar( $request->get_param( 'form' ) ) ? $request->get_param( 'form' ) : 0 );
 		$doc   = $id ? Forms::published( $id ) : null;
 		if ( ! $doc || ! Form_Settings::on( $doc ) || ! is_string( $typed ) ) {
-			return Rest::error( 'opf_not_found', __( 'Not found.', 'openforms' ), 404 );
+			return Rest::error( 'liberonda_forms_not_found', __( 'Not found.', 'liberonda-forms' ), 404 );
 		}
 		$lang = Languages::pick( $doc, is_string( $request->get_param( 'lang' ) ) ? $request->get_param( 'lang' ) : '' );
 		return Languages::in(
 			$lang,
 			static function () use ( $doc, $typed, $id, $lang ) {
 				if ( ! Counter::attempt( 'pcd' . Counter::hash( Counter::network( Counter::client_ip() ) ), self::CODES ) ) {
-					return Rest::error( 'opf_too_many', __( 'Too many codes were tried. Try again in an hour.', 'openforms' ), 429 );
+					return Rest::error( 'liberonda_forms_too_many', __( 'Too many codes were tried. Try again in an hour.', 'liberonda-forms' ), 429 );
 				}
 				$currency = Form_Settings::currency( $doc );
 				$item     = Codes::find( Form_Settings::of( $doc ), $typed );
@@ -163,7 +163,7 @@ class Notice {
 					'units'   => 'percent' === $item['kind'] ? 0 : (int) Units::of( $item['value'], $currency ),
 					'least'   => $least,
 					/* translators: %s: amount. */
-					'message' => $least ? sprintf( __( 'This discount code needs a total of at least %s.', 'openforms' ), Units::show( $least, $currency, $lang ) ) : '',
+					'message' => $least ? sprintf( __( 'This discount code needs a total of at least %s.', 'liberonda-forms' ), Units::show( $least, $currency, $lang ) ) : '',
 				);
 			}
 		);

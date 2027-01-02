@@ -1,18 +1,18 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Css;
+namespace LiberondaFormsLib\Mpdf\Css;
 
-use OpenFormsLib\Mpdf\Color\ColorConverter;
-use OpenFormsLib\Mpdf\CssManager;
-use OpenFormsLib\Mpdf\Exception\InvalidArgumentException;
-use OpenFormsLib\Mpdf\Mpdf;
-use OpenFormsLib\Mpdf\Utils\Arrays;
+use LiberondaFormsLib\Mpdf\Color\ColorConverter;
+use LiberondaFormsLib\Mpdf\CssManager;
+use LiberondaFormsLib\Mpdf\Exception\InvalidArgumentException;
+use LiberondaFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Utils\Arrays;
 
 class CssMerger
 {
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	private $mpdf;
 
@@ -22,27 +22,27 @@ class CssMerger
 	private $cssManager;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Css\NormalizeProperties
+	 * @var \LiberondaFormsLib\Mpdf\Css\NormalizeProperties
 	 */
 	private $normalizeProperties;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Css\InlineStyleParser
+	 * @var \LiberondaFormsLib\Mpdf\Css\InlineStyleParser
 	 */
 	private $inlineStyleParser;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Css\SelectorParser
+	 * @var \LiberondaFormsLib\Mpdf\Css\SelectorParser
 	 */
 	private $selectorParser;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Css\InlinePropertyConverter
+	 * @var \LiberondaFormsLib\Mpdf\Css\InlinePropertyConverter
 	 */
 	private $inlinePropertyConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Color\ColorConverter
+	 * @var \LiberondaFormsLib\Mpdf\Color\ColorConverter
 	 */
 	private $colorConverter;
 
@@ -52,7 +52,7 @@ class CssMerger
 	private $cssProperties = [];
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Css\BorderMerger
+	 * @var \LiberondaFormsLib\Mpdf\Css\BorderMerger
 	 */
 	private $borderMerger;
 

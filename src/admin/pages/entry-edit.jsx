@@ -40,29 +40,29 @@ function Input( { field, value, error, onChange } ) {
 		const list = Array.isArray( value ) ? value : [ value ].filter( Boolean );
 		const all = Array.isArray( field.value ) ? field.value : [ field.value ];
 		return (
-			<fieldset className="of-field">
+			<fieldset className="lbf-a-field">
 				<legend>{ label }</legend>
 				{ all.map( ( one ) => <Check key={ one } label={ one.slice( 33 ) } checked={ list.includes( one ) } onChange={ ( on ) => onChange( field.type === 'signature' ? ( on ? one : '' ) : on ? [ ...list, one ] : list.filter( ( v ) => v !== one ) ) } /> ) }
-				<p className="of-field__help">{ __( 'A file you leave out is deleted when you save.', 'openforms' ) }</p>
-				{ error && <p className="of-mailerror">{ error }</p> }
+				<p className="lbf-a-field__help">{ __( 'A file you leave out is deleted when you save.', 'liberonda-forms' ) }</p>
+				{ error && <p className="lbf-a-mailerror">{ error }</p> }
 			</fieldset>
 		);
 	}
 	if ( field.type === 'yesno' || field.type === 'toggle' ) {
-		return <Select label={ label } value={ value } onChange={ onChange } options={ [ { value: '', label: __( 'No answer', 'openforms' ) }, { value: '1', label: __( 'Yes', 'openforms' ) }, { value: '0', label: __( 'No', 'openforms' ) } ] } />;
+		return <Select label={ label } value={ value } onChange={ onChange } options={ [ { value: '', label: __( 'No answer', 'liberonda-forms' ) }, { value: '1', label: __( 'Yes', 'liberonda-forms' ) }, { value: '0', label: __( 'No', 'liberonda-forms' ) } ] } />;
 	}
 	if ( field.type === 'select' || field.type === 'radio' ) {
-		return <Select label={ label } error={ error } value={ value } onChange={ onChange } options={ [ { value: '', label: __( 'No answer', 'openforms' ) }, ...rows( field.options, field.value ) ] } />;
+		return <Select label={ label } error={ error } value={ value } onChange={ onChange } options={ [ { value: '', label: __( 'No answer', 'liberonda-forms' ) }, ...rows( field.options, field.value ) ] } />;
 	}
 	if ( field.type === 'multiselect' || field.type === 'checkboxes' ) {
 		const list = Array.isArray( value ) ? value : [];
 		// "None of these" goes with no other answer.
 		const tick = ( one ) => ( one === NONE ? [ NONE ] : [ ...list.filter( ( v ) => v !== NONE ), one ] );
 		return (
-			<fieldset className="of-field">
+			<fieldset className="lbf-a-field">
 				<legend>{ label }</legend>
 				{ rows( field.options, field.value ).map( ( o ) => <Check key={ o.value } label={ o.label } checked={ list.includes( o.value ) } onChange={ ( on ) => onChange( on ? tick( o.value ) : list.filter( ( v ) => v !== o.value ) ) } /> ) }
-				{ error && <p className="of-mailerror">{ error }</p> }
+				{ error && <p className="lbf-a-mailerror">{ error }</p> }
 			</fieldset>
 		);
 	}
@@ -71,13 +71,13 @@ function Input( { field, value, error, onChange } ) {
 		const time = ( /\d\d:\d\d$/.exec( value ) || [ '' ] )[ 0 ];
 		const held = ( /\d\d:\d\d$/.exec( field.value ) || [ '' ] )[ 0 ];
 		return (
-			<fieldset className="of-field">
+			<fieldset className="lbf-a-field">
 				<legend>{ label }</legend>
-				<div className="of-grid">
-					<Text label={ __( 'Date', 'openforms' ) } type="date" max="9999-12-31" value={ day } onChange={ ( v ) => onChange( `${ v } ${ time }`.trim() ) } />
-					<Select label={ __( 'Time', 'openforms' ) } value={ time } onChange={ ( v ) => onChange( `${ day } ${ v }`.trim() ) } options={ [ { value: '', label: __( 'No answer', 'openforms' ) }, ...rows( field.times, held ) ] } />
+				<div className="lbf-a-grid">
+					<Text label={ __( 'Date', 'liberonda-forms' ) } type="date" max="9999-12-31" value={ day } onChange={ ( v ) => onChange( `${ v } ${ time }`.trim() ) } />
+					<Select label={ __( 'Time', 'liberonda-forms' ) } value={ time } onChange={ ( v ) => onChange( `${ day } ${ v }`.trim() ) } options={ [ { value: '', label: __( 'No answer', 'liberonda-forms' ) }, ...rows( field.times, held ) ] } />
 				</div>
-				{ error && <p className="of-mailerror">{ error }</p> }
+				{ error && <p className="lbf-a-mailerror">{ error }</p> }
 			</fieldset>
 		);
 	}
@@ -85,12 +85,12 @@ function Input( { field, value, error, onChange } ) {
 		const parts = Object.entries( fieldType( field.type ).parts || {} );
 		const current = value && ! Array.isArray( value ) && typeof value === 'object' ? value : {};
 		return (
-			<fieldset className="of-field">
+			<fieldset className="lbf-a-field">
 				<legend>{ label }</legend>
-				<div className="of-grid">
+				<div className="lbf-a-grid">
 					{ parts.map( ( [ part, name ] ) => <Text key={ part } label={ name } type={ field.type === 'daterange' ? 'date' : 'text' } max={ field.type === 'daterange' ? '9999-12-31' : undefined } value={ current[ part ] } onChange={ ( v ) => onChange( { ...current, [ part ]: v } ) } /> ) }
 				</div>
-				{ error && <p className="of-mailerror">{ error }</p> }
+				{ error && <p className="lbf-a-mailerror">{ error }</p> }
 			</fieldset>
 		);
 	}
@@ -118,10 +118,10 @@ export function EditAnswers( { entry, onDone } ) {
 			const sent = changed;
 			await patch( `/entries/${ entry.id }`, { values } );
 			if ( latest.current === sent ) {
-				toast( __( 'Answers changed', 'openforms' ) );
+				toast( __( 'Answers changed', 'liberonda-forms' ) );
 				onDone( true );
 			} else {
-				toast( __( 'Saved. What you typed while saving is not saved yet.', 'openforms' ) );
+				toast( __( 'Saved. What you typed while saving is not saved yet.', 'liberonda-forms' ) );
 				setBusy( false );
 			}
 		} catch ( err ) {
@@ -132,11 +132,11 @@ export function EditAnswers( { entry, onDone } ) {
 	};
 
 	return (
-		<form className="of-stack" onSubmit={ save } noValidate>
+		<form className="lbf-a-stack" onSubmit={ save } noValidate>
 			{ fields.map( ( f ) => <Input key={ f.key } field={ f } error={ errors[ f.key ] } value={ f.key in changed ? changed[ f.key ] : f.value ?? '' } onChange={ ( v ) => setChanged( ( c ) => ( { ...c, [ f.key ]: v } ) ) } /> ) }
-			<div className="of-row">
-				<Button kind="primary" busy={ busy } onClick={ save }>{ __( 'Save answers', 'openforms' ) }</Button>
-				<Button onClick={ () => onDone() }>{ __( 'Cancel', 'openforms' ) }</Button>
+			<div className="lbf-a-row">
+				<Button kind="primary" busy={ busy } onClick={ save }>{ __( 'Save answers', 'liberonda-forms' ) }</Button>
+				<Button onClick={ () => onDone() }>{ __( 'Cancel', 'liberonda-forms' ) }</Button>
 			</div>
 		</form>
 	);

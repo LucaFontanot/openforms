@@ -1,19 +1,19 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Tag;
+namespace LiberondaFormsLib\Mpdf\Tag;
 
-use OpenFormsLib\Mpdf\Strict;
+use LiberondaFormsLib\Mpdf\Strict;
 
-use OpenFormsLib\Mpdf\Cache;
-use OpenFormsLib\Mpdf\Color\ColorConverter;
-use OpenFormsLib\Mpdf\CssManager;
-use OpenFormsLib\Mpdf\Form;
-use OpenFormsLib\Mpdf\Image\ImageProcessor;
-use OpenFormsLib\Mpdf\Language\LanguageToFontInterface;
-use OpenFormsLib\Mpdf\Mpdf;
-use OpenFormsLib\Mpdf\Otl;
-use OpenFormsLib\Mpdf\SizeConverter;
-use OpenFormsLib\Mpdf\TableOfContents;
+use LiberondaFormsLib\Mpdf\Cache;
+use LiberondaFormsLib\Mpdf\Color\ColorConverter;
+use LiberondaFormsLib\Mpdf\CssManager;
+use LiberondaFormsLib\Mpdf\Form;
+use LiberondaFormsLib\Mpdf\Image\ImageProcessor;
+use LiberondaFormsLib\Mpdf\Language\LanguageToFontInterface;
+use LiberondaFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Otl;
+use LiberondaFormsLib\Mpdf\SizeConverter;
+use LiberondaFormsLib\Mpdf\TableOfContents;
 
 abstract class Tag
 {
@@ -21,52 +21,52 @@ abstract class Tag
 	use Strict;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	protected $mpdf;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Cache
+	 * @var \LiberondaFormsLib\Mpdf\Cache
 	 */
 	protected $cache;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\CssManager
+	 * @var \LiberondaFormsLib\Mpdf\CssManager
 	 */
 	protected $cssManager;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Form
+	 * @var \LiberondaFormsLib\Mpdf\Form
 	 */
 	protected $form;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Otl
+	 * @var \LiberondaFormsLib\Mpdf\Otl
 	 */
 	protected $otl;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\TableOfContents
+	 * @var \LiberondaFormsLib\Mpdf\TableOfContents
 	 */
 	protected $tableOfContents;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\SizeConverter
+	 * @var \LiberondaFormsLib\Mpdf\SizeConverter
 	 */
 	protected $sizeConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Color\ColorConverter
+	 * @var \LiberondaFormsLib\Mpdf\Color\ColorConverter
 	 */
 	protected $colorConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Image\ImageProcessor
+	 * @var \LiberondaFormsLib\Mpdf\Image\ImageProcessor
 	 */
 	protected $imageProcessor;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Language\LanguageToFontInterface
+	 * @var \LiberondaFormsLib\Mpdf\Language\LanguageToFontInterface
 	 */
 	protected $languageToFont;
 
@@ -111,7 +111,7 @@ abstract class Tag
 	public function getTagName()
 	{
 		$tag = get_class($this);
-		return strtoupper(str_replace('OpenFormsLib\Mpdf\Tag\\', '', $tag));
+		return strtoupper(str_replace('LiberondaFormsLib\Mpdf\Tag\\', '', $tag));
 	}
 
 	protected function getAlign($property)

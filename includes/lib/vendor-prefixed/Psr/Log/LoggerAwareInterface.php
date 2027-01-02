@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Psr\Log;
+namespace LiberondaFormsLib\Psr\Log;
 
 /**
  * Describes a logger-aware instance.

@@ -2,10 +2,10 @@
 /**
  * Settings that several fields with one box share.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,19 +17,19 @@ trait Affixed {
 	/** The texts around the box. */
 	protected static function affix_settings(): array {
 		return array(
-			array( 'key' => 'before_text', 'type' => 'text', 'label' => __( 'Text before the box', 'openforms' ), 'help' => __( 'Such as a unit or the start of an address.', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'look' ),
-			array( 'key' => 'after_text', 'type' => 'text', 'label' => __( 'Text after the box', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'look' ),
+			array( 'key' => 'before_text', 'type' => 'text', 'label' => __( 'Text before the box', 'liberonda-forms' ), 'help' => __( 'Such as a unit or the start of an address.', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'look' ),
+			array( 'key' => 'after_text', 'type' => 'text', 'label' => __( 'Text after the box', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'look' ),
 		);
 	}
 
 	/** Whether two messages may hold the same answer. The check itself is in Unique. */
 	protected static function unique_setting(): array {
-		return array( 'key' => 'unique', 'type' => 'toggle', 'label' => __( 'Accept each answer once', 'openforms' ), 'help' => __( 'An entry is refused when another one already holds the same answer. Whoever fills in the form can find out that way what others wrote.', 'openforms' ), 'default' => false, 'group' => 'limits' );
+		return array( 'key' => 'unique', 'type' => 'toggle', 'label' => __( 'Accept each answer once', 'liberonda-forms' ), 'help' => __( 'An entry is refused when another one already holds the same answer. Whoever fills in the form can find out that way what others wrote.', 'liberonda-forms' ), 'default' => false, 'group' => 'limits' );
 	}
 
 	/** The error a field with that setting can give. */
 	protected static function unique_error(): array {
-		return array( 'unique' => __( 'Message when the answer was already given', 'openforms' ) );
+		return array( 'unique' => __( 'Message when the answer was already given', 'liberonda-forms' ) );
 	}
 
 	/**
@@ -51,10 +51,10 @@ trait Affixed {
 			}
 			$id                 = $ctx['id'] . '-' . $side;
 			$ctx['describedby'] = trim( ( isset( $ctx['describedby'] ) ? $ctx['describedby'] : '' ) . ' ' . $id );
-			$html[ $side ]      = '<span class="opf-affix opf-affix-' . $side . '" id="' . esc_attr( $id ) . '">' . esc_html( $text ) . '</span>';
+			$html[ $side ]      = '<span class="lbf-affix lbf-affix-' . $side . '" id="' . esc_attr( $id ) . '">' . esc_html( $text ) . '</span>';
 		}
 
-		return array_filter( $html ) ? '<span class="opf-box opf-affixed">' . $html['before'] . $control( $ctx ) . $html['after'] . '</span>' : $control( $ctx );
+		return array_filter( $html ) ? '<span class="lbf-box lbf-affixed">' . $html['before'] . $control( $ctx ) . $html['after'] . '</span>' : $control( $ctx );
 	}
 
 	/**

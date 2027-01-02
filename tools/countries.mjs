@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join( dirname( fileURLToPath( import.meta.url ) ), '..' );
 const out = join( root, 'includes/data/countries' );
-const cache = process.argv[ 2 ] || join( tmpdir(), 'openforms-countries' );
+const cache = process.argv[ 2 ] || join( tmpdir(), 'liberonda-forms-countries' );
 const base = 'https://chromium-i18n.appspot.com/ssl-address/data';
 const checked = new Date().toISOString().slice( 0, 10 );
 
@@ -325,7 +325,7 @@ async function get( name ) {
 	const file = join( cache, name ? `${ name }.json` : 'data.json' );
 	if ( ! existsSync( file ) ) {
 		const answer = await fetch( name ? `${ base }/${ name }` : base, {
-			headers: { 'User-Agent': 'openforms-build' },
+			headers: { 'User-Agent': 'liberonda-forms-build' },
 		} );
 		if ( ! answer.ok ) {
 			throw new Error( `${ name }: ${ answer.status }` );

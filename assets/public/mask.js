@@ -1,8 +1,8 @@
 /**
- * OpenForms mask: writes the fixed characters while the person types.
+ * Liberonda Forms mask: writes the fixed characters while the person types.
  * 9 is a digit, a is a letter, * is either.
  */
-( window.opfModules = window.opfModules || {} ).mask = function ( form ) {
+( window.liberondaFormsModules = window.liberondaFormsModules || {} ).mask = function ( form ) {
 	// Digits of every script: the server reads them all.
 	const slots = { 9: /\p{Nd}/u, a: /\p{L}/u, '*': /[\p{L}\p{Nd}]/u };
 
@@ -30,7 +30,7 @@
 	// Controls may sit anywhere on the page, so the document is watched.
 	document.addEventListener( 'input', ( event ) => {
 		const input = event.target;
-		const mask = input.dataset?.opfMask;
+		const mask = input.dataset?.lbfMask;
 		// Only while adding at the end: correcting in the middle is left alone.
 		if (
 			input.form !== form ||

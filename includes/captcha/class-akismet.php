@@ -2,14 +2,14 @@
 /**
  * Akismet.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Captcha;
+namespace Liberonda\Forms\Captcha;
 
-use OpenForms\Services\Connection;
-use OpenForms\Services\Http;
-use OpenForms\Services\Vault;
+use Liberonda\Forms\Services\Connection;
+use Liberonda\Forms\Services\Http;
+use Liberonda\Forms\Services\Vault;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -29,19 +29,19 @@ class Akismet extends Connection {
 		return array(
 			'name'     => 'Akismet',
 			'category' => 'spam',
-			'text'     => __( 'Reads each entry and compares it with the unwanted ones of millions of websites.', 'openforms' ),
+			'text'     => __( 'Reads each entry and compares it with the unwanted ones of millions of websites.', 'liberonda-forms' ),
 			'link'     => 'https://akismet.com/account/',
 			'steps'    => array(
-				__( 'Copy the API key of your Akismet account here. When the Akismet plugin is set up on this site, its key is used and this box can stay empty.', 'openforms' ),
-				__( 'The text of the message, the name, the e-mail address, the IP address and the browser of the visitor are sent to Akismet. Answers marked as sensitive are not.', 'openforms' ),
-				__( 'What Akismet takes for spam waits in quarantine.', 'openforms' ),
+				__( 'Copy the API key of your Akismet account here. When the Akismet plugin is set up on this site, its key is used and this box can stay empty.', 'liberonda-forms' ),
+				__( 'The text of the message, the name, the e-mail address, the IP address and the browser of the visitor are sent to Akismet. Answers marked as sensitive are not.', 'liberonda-forms' ),
+				__( 'What Akismet takes for spam waits in quarantine.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			array( 'required' => false ) + self::secret( __( 'API key', 'openforms' ) ),
+			array( 'required' => false ) + self::secret( __( 'API key', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -77,7 +77,7 @@ class Akismet extends Connection {
 		if ( is_wp_error( $answer ) ) {
 			return $answer;
 		}
-		return 'valid' === trim( $answer['body'] ) ? __( 'The key is valid.', 'openforms' ) : self::no( __( 'Akismet does not know this key.', 'openforms' ) );
+		return 'valid' === trim( $answer['body'] ) ? __( 'The key is valid.', 'liberonda-forms' ) : self::no( __( 'Akismet does not know this key.', 'liberonda-forms' ) );
 	}
 
 	/**
@@ -89,7 +89,7 @@ class Akismet extends Connection {
 		$texts = array();
 		$name  = '';
 		$email = '';
-		foreach ( \OpenForms\Repeater\Rows::answers( $doc, $data ) as $answer ) {
+		foreach ( \Liberonda\Forms\Repeater\Rows::answers( $doc, $data ) as $answer ) {
 			list( $field, $value ) = $answer;
 			if ( ! empty( $field['sensitive'] ) || ! in_array( $field['type'], array( 'text', 'textarea', 'richtext', 'name', 'email', 'url' ), true ) ) {
 				continue;
@@ -134,7 +134,7 @@ class Akismet extends Connection {
 		if ( 'true' === $said || 'false' === $said ) {
 			return 'true' === $said;
 		}
-		$this->remember( array( 'error' => __( 'Akismet does not accept the key.', 'openforms' ) ) );
+		$this->remember( array( 'error' => __( 'Akismet does not accept the key.', 'liberonda-forms' ) ) );
 		return null;
 	}
 }

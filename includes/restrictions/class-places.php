@@ -2,14 +2,14 @@
 /**
  * Places of single choices.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Restrictions;
+namespace Liberonda\Forms\Restrictions;
 
-use OpenForms\Entries;
-use OpenForms\Fields;
-use OpenForms\Install;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Install;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -182,11 +182,11 @@ class Places {
 	 */
 	public static function words( array $one ): string {
 		if ( $one['full'] ) {
-			return $one['list'] ? __( 'full, waiting list', 'openforms' ) : __( 'full', 'openforms' );
+			return $one['list'] ? __( 'full, waiting list', 'liberonda-forms' ) : __( 'full', 'liberonda-forms' );
 		}
 
 		/* translators: %d: number of places. */
-		return null === $one['left'] ? '' : sprintf( _n( '%d left', '%d left', $one['left'], 'openforms' ), $one['left'] );
+		return null === $one['left'] ? '' : sprintf( _n( '%d left', '%d left', $one['left'], 'liberonda-forms' ), $one['left'] );
 	}
 
 	/**

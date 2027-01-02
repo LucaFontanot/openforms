@@ -2,12 +2,12 @@
 /**
  * Elementor widgets, loaded only when Elementor asks for them.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Compat;
+namespace Liberonda\Forms\Compat;
 
-use OpenForms\Assets;
+use Liberonda\Forms\Assets;
 
 defined( 'ABSPATH' ) || exit;
 

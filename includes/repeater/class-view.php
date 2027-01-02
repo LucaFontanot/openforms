@@ -2,13 +2,13 @@
 /**
  * The rows of a repeating group as people read them.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Repeater;
+namespace Liberonda\Forms\Repeater;
 
-use OpenForms\Fields;
-use OpenForms\Merge_Tags;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Merge_Tags;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,7 +24,7 @@ class View {
 
 	/** The title of every row, with {n} for its number. */
 	public static function title_pattern( array $field ): string {
-		return isset( $field['row_title'] ) && '' !== $field['row_title'] ? (string) $field['row_title'] : __( 'Row {n}', 'openforms' );
+		return isset( $field['row_title'] ) && '' !== $field['row_title'] ? (string) $field['row_title'] : __( 'Row {n}', 'liberonda-forms' );
 	}
 
 	/**
@@ -151,26 +151,26 @@ class View {
 			foreach ( $table['rows'] as $row ) {
 				$out .= '<div style="margin:0 0 10px"><strong>' . Merge_Tags::safe( $row['title'] ) . '</strong>';
 				foreach ( $row['cells'] as $i => $text ) {
-					$out .= '' === $text ? '' : '<br><span class="opf-soft" style="' . esc_attr( $soft ) . '">' . Merge_Tags::safe( $table['columns'][ $i ]['label'] ) . ':</span> ' . nl2br( Merge_Tags::safe( $text ) );
+					$out .= '' === $text ? '' : '<br><span class="lbf-soft" style="' . esc_attr( $soft ) . '">' . Merge_Tags::safe( $table['columns'][ $i ]['label'] ) . ':</span> ' . nl2br( Merge_Tags::safe( $text ) );
 				}
 				$out .= '</div>';
 			}
 			return $out;
 		}
 		$cell = 'padding:6px 10px 6px 0;text-align:start;vertical-align:top;border-bottom:1px solid ' . $line . ';';
-		$head = '<th class="opf-line" scope="col" aria-label="' . esc_attr__( 'Row', 'openforms' ) . '" style="' . esc_attr( $cell ) . '">&nbsp;</th>';
+		$head = '<th class="lbf-line" scope="col" aria-label="' . esc_attr__( 'Row', 'liberonda-forms' ) . '" style="' . esc_attr( $cell ) . '">&nbsp;</th>';
 		foreach ( $table['columns'] as $column ) {
-			$head .= '<th class="opf-soft opf-line" scope="col" style="' . esc_attr( $cell . $soft . 'font-weight:600;' ) . '">' . Merge_Tags::safe( $column['label'] ) . '</th>';
+			$head .= '<th class="lbf-soft lbf-line" scope="col" style="' . esc_attr( $cell . $soft . 'font-weight:600;' ) . '">' . Merge_Tags::safe( $column['label'] ) . '</th>';
 		}
 		$body = '';
 		foreach ( $table['rows'] as $row ) {
-			$body .= '<tr><th class="opf-soft opf-line" scope="row" style="' . esc_attr( $cell . $soft . 'font-weight:400;' ) . '">' . Merge_Tags::safe( $row['title'] ) . '</th>';
+			$body .= '<tr><th class="lbf-soft lbf-line" scope="row" style="' . esc_attr( $cell . $soft . 'font-weight:400;' ) . '">' . Merge_Tags::safe( $row['title'] ) . '</th>';
 			foreach ( $row['cells'] as $text ) {
-				$body .= '<td class="opf-line" style="' . esc_attr( $cell ) . '">' . nl2br( Merge_Tags::safe( $text ) ) . '</td>';
+				$body .= '<td class="lbf-line" style="' . esc_attr( $cell ) . '">' . nl2br( Merge_Tags::safe( $text ) ) . '</td>';
 			}
 			$body .= '</tr>';
 		}
-		return '<table class="opf-rows-table" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:inherit"><thead><tr>' . $head . '</tr></thead><tbody>' . $body . '</tbody></table>';
+		return '<table class="lbf-rows-table" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:inherit"><thead><tr>' . $head . '</tr></thead><tbody>' . $body . '</tbody></table>';
 	}
 
 	/**

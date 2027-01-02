@@ -1,9 +1,9 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
-use OpenFormsLib\Mpdf\Color\ColorConverter;
-use OpenFormsLib\Mpdf\Writer\BaseWriter;
+use LiberondaFormsLib\Mpdf\Color\ColorConverter;
+use LiberondaFormsLib\Mpdf\Writer\BaseWriter;
 
 class Gradient
 {
@@ -12,22 +12,22 @@ class Gradient
 	const TYPE_RADIAL = 3;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	private $mpdf;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\SizeConverter
+	 * @var \LiberondaFormsLib\Mpdf\SizeConverter
 	 */
 	private $sizeConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Color\ColorConverter
+	 * @var \LiberondaFormsLib\Mpdf\Color\ColorConverter
 	 */
 	private $colorConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\BaseWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\BaseWriter
 	 */
 	private $writer;
 

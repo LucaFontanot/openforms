@@ -2,10 +2,10 @@
 /**
  * The looks an owner can choose, for the site, a form, a block or one field.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -13,14 +13,14 @@ defined( 'ABSPATH' ) || exit;
  * Cleans design choices and turns them into classes and CSS variables.
  *
  * How a design reaches the page, for whoever draws it elsewhere (the panel, the editor):
- * - "preset" gives the class opf-p-{id}, and opf-full unless it follows the theme. The choices of a preset lie under those of the owner.
- * - "scheme" gives opf-scheme-{light|dark}; a preset that is the other way is painted again (Design_Scheme).
- * - a preset without a frame of its own gives opf-flat or opf-bare: its answers stand in line with the page.
- * - any other key gives the class opf-d-{key} and the variable --opf-{key} with its value;
- *   a key of type "choice" gives the class opf-d-{key}-{value} too;
+ * - "preset" gives the class lbf-p-{id}, and lbf-full unless it follows the theme. The choices of a preset lie under those of the owner.
+ * - "scheme" gives lbf-scheme-{light|dark}; a preset that is the other way is painted again (Design_Scheme).
+ * - a preset without a frame of its own gives lbf-flat or lbf-bare: its answers stand in line with the page.
+ * - any other key gives the class lbf-d-{key} and the variable --lbf-{key} with its value;
+ *   a key of type "choice" gives the class lbf-d-{key}-{value} too;
  *   "button_width" full is written 100%; "background_image" (an attachment id) becomes url("…").
- * - On one field ("style") the same goes on .opf-field, for the keys of scope "both".
- * POST openforms/v1/admin/design answers with exactly this for any design.
+ * - On one field ("style") the same goes on .lbf-field, for the keys of scope "both".
+ * POST liberonda-forms/v1/admin/design answers with exactly this for any design.
  */
 class Design {
 
@@ -44,7 +44,7 @@ class Design {
 		add_action(
 			'rest_api_init',
 			static function () {
-				Rest::route( '/admin/design', 'POST', array( self::class, 'rest' ), 'opf_manage_forms' );
+				Rest::route( '/admin/design', 'POST', array( self::class, 'rest' ), 'liberonda_forms_manage_forms' );
 			}
 		);
 	}
@@ -206,7 +206,7 @@ class Design {
 		$all    = self::expand( $design );
 		$parts  = self::parts( $all );
 		$preset = isset( $design['preset'] ) ? $design['preset'] : 'theme';
-		array_unshift( $parts['classes'], 'opf-p-' . $preset . ( self::is_complete( $preset ) ? ' opf-full' : '' ) );
+		array_unshift( $parts['classes'], 'lbf-p-' . $preset . ( self::is_complete( $preset ) ? ' lbf-full' : '' ) );
 		$frame = self::frame( $design, $all );
 		if ( '' !== $frame ) {
 			$parts['classes'][] = $frame;
@@ -218,8 +218,8 @@ class Design {
 	}
 
 	/**
-	 * The class of a complete look that has no frame to keep its content away from: opf-bare when
-	 * nothing is painted behind it, opf-flat for the plain paper of the looks in FLAT. The first
+	 * The class of a complete look that has no frame to keep its content away from: lbf-bare when
+	 * nothing is painted behind it, lbf-flat for the plain paper of the looks in FLAT. The first
 	 * looks are left as they have always been, and so is a space the owner chose.
 	 */
 	private static function frame( array $design, array $all ) {
@@ -228,10 +228,10 @@ class Design {
 			return '';
 		}
 		if ( isset( $all['background'] ) && preg_match( '/^(transparent|#[0-9a-f]{3}0|#[0-9a-f]{6}00)$/iD', $all['background'] ) ) {
-			return 'opf-bare';
+			return 'lbf-bare';
 		}
 		$plain = Design_Presets::design( $design['preset'] );
-		return in_array( $design['preset'], self::FLAT, true ) && ! isset( $design['form_radius'] ) && $all['background'] === $plain['background'] ? 'opf-flat' : '';
+		return in_array( $design['preset'], self::FLAT, true ) && ! isset( $design['form_radius'] ) && $all['background'] === $plain['background'] ? 'lbf-flat' : '';
 	}
 
 	/**
@@ -266,15 +266,15 @@ class Design {
 			}
 			if ( 'scheme' === $key ) {
 				if ( 'auto' !== $value ) {
-					$classes[] = 'opf-scheme-' . $value;
+					$classes[] = 'lbf-scheme-' . $value;
 				}
 				continue;
 			}
-			$classes[] = 'opf-d-' . $key;
+			$classes[] = 'lbf-d-' . $key;
 			if ( 'choice' === $types[ $key ] ) {
 				// A weight is written as it is: no rule asks for one value of it.
 				if ( ! preg_match( '/_(weight|case|style)$/D', $key ) ) {
-					$classes[] = 'opf-d-' . $key . '-' . $value;
+					$classes[] = 'lbf-d-' . $key . '-' . $value;
 				}
 				if ( 'button_width' === $key ) {
 					$value = 'full' === $value ? '100%' : 'auto';
@@ -291,20 +291,20 @@ class Design {
 				$value = Fonts::family( $value );
 			}
 			// With a unit, so that the style sheet can count with it.
-			$style .= '--opf-' . $key . ':' . ( '0' === $value && 'length' === $types[ $key ] ? '0px' : $value ) . ';';
+			$style .= '--lbf-' . $key . ':' . ( '0' === $value && 'length' === $types[ $key ] ? '0px' : $value ) . ';';
 		}
 		// A box background chosen without a text colour: black or white, whichever reads on it.
 		if ( isset( $design['field_background'] ) && ! isset( $design['text'] ) && ! isset( $design['field_text'] ) && self::contrast( $design['field_background'], 'black' ) > 0 ) {
-			$style .= '--opf-field_color:' . self::readable( $design['field_background'] ) . ';';
+			$style .= '--lbf-field_color:' . self::readable( $design['field_background'] ) . ';';
 		}
 		// The sign inside a chosen box.
 		$mark = isset( $design['choice_color'] ) ? $design['choice_color'] : ( isset( $design['accent'] ) ? $design['accent'] : '' );
 		if ( self::contrast( $mark, 'black' ) > 0 ) {
-			$style .= '--opf-tick:' . ( self::contrast( $mark, 'white' ) >= 4.5 ? '#fff' : self::readable( $mark ) ) . ';';
+			$style .= '--lbf-tick:' . ( self::contrast( $mark, 'white' ) >= 4.5 ? '#fff' : self::readable( $mark ) ) . ';';
 		}
 		// That sign is made for the colour of the marks. What is filled with the accent has its own.
 		if ( isset( $design['choice_color'], $design['accent'] ) && self::contrast( $design['accent'], 'black' ) > 0 ) {
-			$style .= '--opf-on-accent:' . ( self::contrast( $design['accent'], 'white' ) >= 4.5 ? '#fff' : self::readable( $design['accent'] ) ) . ';';
+			$style .= '--lbf-on-accent:' . ( self::contrast( $design['accent'], 'white' ) >= 4.5 ? '#fff' : self::readable( $design['accent'] ) ) . ';';
 		}
 		return array(
 			'classes' => $classes,

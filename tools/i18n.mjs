@@ -16,15 +16,15 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const DOMAIN = 'openforms';
+const DOMAIN = 'liberonda-forms';
 const PLUGIN = '/var/www/html/wp-content/plugins/' + DOMAIN;
 const POT = `languages/${ DOMAIN }.pot`;
 // Script handle => its entry point, as in tools/build.mjs.
-const SCRIPTS = { 'openforms-admin': 'src/admin/index.jsx', 'openforms-blocks': 'src/blocks/index.jsx' };
+const SCRIPTS = { 'liberonda_forms_admin': 'src/admin/index.jsx', 'liberonda_forms_blocks': 'src/blocks/index.jsx' };
 
 process.chdir( join( import.meta.dirname, '..' ) );
 const check = process.argv[ 2 ] === 'check';
-const tmp = mkdtempSync( join( tmpdir(), 'opf-i18n-' ) );
+const tmp = mkdtempSync( join( tmpdir(), 'lbf-i18n-' ) );
 const wrong = [];
 const run = ( cmd, ...args ) => execFileSync( cmd, args, { encoding: 'utf8', maxBuffer: 1 << 26, stdio: [ 'ignore', 'pipe', 'pipe' ] } );
 const file = ( name, text ) => {

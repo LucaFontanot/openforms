@@ -2,15 +2,15 @@
 /**
  * What happens when a payment changes.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Entries;
-use OpenForms\Hooks;
-use OpenForms\Notifications;
-use OpenForms\Submission;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Hooks;
+use Liberonda\Forms\Notifications;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,8 +27,8 @@ class Arrival {
 
 	/** Add hooks. */
 	public static function init() {
-		add_action( 'openforms_entry_released', array( self::class, 'released' ), 20, 1 );
-		add_action( 'openforms_entry_status_changed', array( self::class, 'moved' ), 20, 3 );
+		add_action( 'liberonda_forms_entry_released', array( self::class, 'released' ), 20, 1 );
+		add_action( 'liberonda_forms_entry_status_changed', array( self::class, 'moved' ), 20, 3 );
 	}
 
 	/** A payment as other plugins get it. */
@@ -69,39 +69,39 @@ class Arrival {
 			if ( 'paid' === $event ) {
 				self::paid( $row, $about );
 			} elseif ( 'processing' === $event ) {
-				self::note( $row, __( 'The payment is on its way: the provider is still working on it.', 'openforms' ) );
+				self::note( $row, __( 'The payment is on its way: the provider is still working on it.', 'liberonda-forms' ) );
 				self::tell( $id, 'unpaid' );
 			} elseif ( 'failed' === $event ) {
 				$why = isset( $row['details']['error'] ) ? $row['details']['error'] : '';
 				/* translators: %s: reason given by the provider. */
-				self::note( $row, '' === $why ? __( 'The payment did not succeed.', 'openforms' ) : sprintf( __( 'The payment did not succeed: %s', 'openforms' ), $why ) );
+				self::note( $row, '' === $why ? __( 'The payment did not succeed.', 'liberonda-forms' ) : sprintf( __( 'The payment did not succeed: %s', 'liberonda-forms' ), $why ) );
 				self::tell( $id, 'failed' );
 				/**
 				 * Fires when a try to pay failed. The person can try again.
 				 *
 				 * @param array $payment Payment.
 				 */
-				Hooks::action( 'openforms_payment_failed', self::shared( $row ) );
+				Hooks::action( 'liberonda_forms_payment_failed', self::shared( $row ) );
 			} elseif ( 'review' === $event ) {
 				/* translators: %s: reason. */
-				self::note( $row, sprintf( __( 'The payment needs your attention, nothing was sent: %s', 'openforms' ), $about ) );
+				self::note( $row, sprintf( __( 'The payment needs your attention, nothing was sent: %s', 'liberonda-forms' ), $about ) );
 				/**
 				 * Fires when money arrived that is not what was asked for.
 				 *
 				 * @param array  $payment Payment.
 				 * @param string $why     What is wrong.
 				 */
-				Hooks::action( 'openforms_payment_review', self::shared( $row ), $about );
+				Hooks::action( 'liberonda_forms_payment_review', self::shared( $row ), $about );
 			} elseif ( 'double' === $event ) {
 				/* translators: 1: amount, 2: provider. */
-				self::note( $row, sprintf( __( 'This was paid twice: %1$s arrived again through %2$s. You can give it back from the page Payments.', 'openforms' ), Units::show( $about['amount'], $about['currency'], get_locale() ), Gateways::name( $about['provider'] ) ) );
+				self::note( $row, sprintf( __( 'This was paid twice: %1$s arrived again through %2$s. You can give it back from the page Payments.', 'liberonda-forms' ), Units::show( $about['amount'], $about['currency'], get_locale() ), Gateways::name( $about['provider'] ) ) );
 				/**
 				 * Fires when somebody paid the same thing again.
 				 *
 				 * @param array $double  The payment that is too much.
 				 * @param array $payment The first one.
 				 */
-				Hooks::action( 'openforms_payment_double', self::shared( $about ), self::shared( $row ) );
+				Hooks::action( 'liberonda_forms_payment_double', self::shared( $about ), self::shared( $row ) );
 			} elseif ( 'refunded' === $event ) {
 				self::refunded( $row, $about );
 			}
@@ -111,7 +111,7 @@ class Arrival {
 	/** The money is there. */
 	private static function paid( array $row, $before ) {
 		/* translators: 1: amount, 2: way to pay. */
-		self::note( $row, sprintf( __( 'Paid: %1$s, %2$s.', 'openforms' ), Units::show( $row['amount'], $row['currency'], get_locale() ), Gateways::name( $row['provider'] ) ) );
+		self::note( $row, sprintf( __( 'Paid: %1$s, %2$s.', 'liberonda-forms' ), Units::show( $row['amount'], $row['currency'], get_locale() ), Gateways::name( $row['provider'] ) ) );
 		try {
 			self::settle( $row );
 		} catch ( \Throwable $e ) {
@@ -121,7 +121,7 @@ class Arrival {
 			$entry = Entries::get( $row['entry_id'] );
 			if ( $entry && 'trash' === $entry['status'] ) {
 				Entries::set_status( $row['entry_id'], 'new' );
-				self::note( $row, __( 'The payment arrived late, so this entry came back from the bin.', 'openforms' ) );
+				self::note( $row, __( 'The payment arrived late, so this entry came back from the bin.', 'liberonda-forms' ) );
 			}
 		}
 		self::hand_over( $row );
@@ -131,7 +131,7 @@ class Arrival {
 		 *
 		 * @param array $payment Payment.
 		 */
-		Hooks::action( 'openforms_payment_paid', self::shared( Store::get( $row['id'] ) ) );
+		Hooks::action( 'liberonda_forms_payment_paid', self::shared( Store::get( $row['id'] ) ) );
 	}
 
 	/** What a provider still wants after the first payment of a subscription. */
@@ -162,7 +162,7 @@ class Arrival {
 	/** Money went back. */
 	public static function refunded( array $row, $units ) {
 		/* translators: %s: amount. */
-		self::note( $row, sprintf( __( 'Given back: %s.', 'openforms' ), Units::show( $units, $row['currency'], get_locale() ) ) );
+		self::note( $row, sprintf( __( 'Given back: %s.', 'liberonda-forms' ), Units::show( $units, $row['currency'], get_locale() ) ) );
 		self::tell( $row['id'], 'refunded' );
 		/**
 		 * Fires when money was given back.
@@ -170,7 +170,7 @@ class Arrival {
 		 * @param array  $payment Payment.
 		 * @param string $amount  How much this time.
 		 */
-		Hooks::action( 'openforms_payment_refunded', self::shared( $row ), Units::decimal( $units, $row['currency'] ) );
+		Hooks::action( 'liberonda_forms_payment_refunded', self::shared( $row ), Units::decimal( $units, $row['currency'] ) );
 	}
 
 	/** An event in the history of the entry. */

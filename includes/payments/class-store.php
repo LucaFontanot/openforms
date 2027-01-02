@@ -2,13 +2,13 @@
 /**
  * The table of payments.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Install;
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -230,11 +230,11 @@ class Store {
 	public static function alone( array $row, callable $work ) {
 		$lock = 'pay' . $row['id'];
 		if ( ! Counter::lock( $lock, 10 ) ) {
-			return new \WP_Error( 'opf_pay_busy', __( 'This payment is being changed right now. Try again in a moment.', 'openforms' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'liberonda_forms_pay_busy', __( 'This payment is being changed right now. Try again in a moment.', 'liberonda-forms' ), array( 'status' => 409 ) );
 		}
 		try {
 			$now = self::get( $row['id'] );
-			return $now ? $work( $now ) : new \WP_Error( 'opf_not_found', __( 'Not found.', 'openforms' ), array( 'status' => 404 ) );
+			return $now ? $work( $now ) : new \WP_Error( 'liberonda_forms_not_found', __( 'Not found.', 'liberonda-forms' ), array( 'status' => 404 ) );
 		} finally {
 			Counter::unlock( $lock );
 		}

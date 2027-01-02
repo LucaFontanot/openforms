@@ -64,7 +64,7 @@ authorization of the copyright holder.
 - Ranges are kept wide: the tool adds a margin of one digit below and three above (never past the 15 digits of E.164), except for calling codes 1 and 7, which have one length, and for the countries listed with their own range in the tool. A real number must not be refused, so some wrong ones are accepted.
 - Examples are not real or recalled numbers: the tool builds each one from the first digits of the table followed by the run 2345678901... up to the length of the table. One may coincide by chance with an assigned number or with another library's example.
 - No code or metadata of libphonenumber is used or shipped.
-- The table has not been checked country by country against the current ITU notices. Corrections: edit the table and rebuild, or use the filter `openforms_country`.
+- The table has not been checked country by country against the current ITU notices. Corrections: edit the table and rebuild, or use the filter `liberonda_forms_country`.
 
 ## Icons: `includes/data/icons/`
 
@@ -122,7 +122,7 @@ SOFTWARE.
 ## List of fonts: `includes/data/fonts.php`
 
 - Source: names, kinds and weights of 135 families of [Google Fonts](https://fonts.google.com), read from the npm package `google-font-metadata` 6.0.8 (MIT). Only these facts are used, no code.
-- No font file is shipped. When an administrator chooses a family, the server of the site downloads it from Google Fonts and keeps it in `uploads/openforms/fonts`. The families are published under the SIL Open Font License, the Apache License or the Ubuntu Font Licence, which allow it.
+- No font file is shipped. When an administrator chooses a family, the server of the site downloads it from Google Fonts and keeps it in `uploads/liberonda-forms/fonts`. The families are published under the SIL Open Font License, the Apache License or the Ubuntu Font Licence, which allow it.
 
 ## Flags: `assets/public/flags.webp`
 
@@ -167,7 +167,7 @@ SOFTWARE.
 
 ## Marks of services
 
-`assets/brand/services/marks.json` holds colour and outline of the marks shown in OpenForms > Integrations, taken from Simple Icons 16.42.0 (https://simpleicons.org, npm package `simple-icons`), licence CC0 1.0. The licence covers the drawing, not the trademark: the marks belong to their owners and only say which service is meant.
+`assets/brand/services/marks.json` holds colour and outline of the marks shown in Liberonda Forms > Integrations, taken from Simple Icons 16.42.0 (https://simpleicons.org, npm package `simple-icons`), licence CC0 1.0. The licence covers the drawing, not the trademark: the marks belong to their owners and only say which service is meant.
 
 What the owners say about showing the mark for an integration, read on 30 December 2026:
 
@@ -188,7 +188,7 @@ Schibsted Grotesk by The Schibsted-Grotesk Project Authors, SIL Open Font Licens
 
 ## PDF library and fonts
 
-`includes/lib/vendor-prefixed` holds these libraries, moved under the namespace `OpenFormsLib` by `node tools/pdf-lib.mjs`, so that a copy in another plugin does not clash. Nothing else is changed, except that parts the plugin does not use are left out. Each has its licence in its folder.
+`includes/lib/vendor-prefixed` holds these libraries, moved under the namespace `LiberondaFormsLib` by `node tools/pdf-lib.mjs`, so that a copy in another plugin does not clash. Nothing else is changed, except that parts the plugin does not use are left out. Each has its licence in its folder.
 
 - mPDF 8.3.3, GPL-2.0-only: https://github.com/mpdf/mpdf
 - setasign/fpdi 2.6.12, myclabs/deep-copy 1.13.4, psr/log and psr/http-message, MIT

@@ -23,10 +23,10 @@ export const applies = ( item, field, settings ) => Object.entries( item.show_if
 } );
 
 const Row = ( { label, help, children } ) => (
-	<div className="of-line">
-		<span className="of-line__name">{ label }</span>
+	<div className="lbf-a-line">
+		<span className="lbf-a-line__name">{ label }</span>
 		{ children }
-		{ help && <p className="of-field__help">{ help }</p> }
+		{ help && <p className="lbf-a-field__help">{ help }</p> }
 	</div>
 );
 
@@ -41,7 +41,7 @@ export function Setting( { item, value, field = {}, fields = [], doc, error: pro
 	if ( item.key === 'country_field' || type === 'field' ) {
 		const kinds = item.types || ( type === 'field' ? null : [ 'address', 'country' ] );
 		const places = fields.filter( ( f ) => f.id !== field.id && ( ! kinds || kinds.includes( f.type ) ) );
-		return <Select label={ label } help={ help } value={ current } onChange={ onChange } options={ [ { value: '', label: __( 'None', 'openforms' ) }, ...places.map( ( f ) => ( { value: f.key, label: fieldLabel( f ) } ) ) ] } />;
+		return <Select label={ label } help={ help } value={ current } onChange={ onChange } options={ [ { value: '', label: __( 'None', 'liberonda-forms' ) }, ...places.map( ( f ) => ( { value: f.key, label: fieldLabel( f ) } ) ) ] } />;
 	}
 	if ( type === 'toggle' ) {
 		return <Switch label={ label } help={ help } checked={ current } onChange={ onChange } />;
@@ -60,10 +60,10 @@ export function Setting( { item, value, field = {}, fields = [], doc, error: pro
 	if ( type === 'checks' ) {
 		const list = Array.isArray( current ) ? current.map( String ) : [];
 		return (
-			<fieldset className="of-field of-checks">
+			<fieldset className="lbf-a-field lbf-a-checks">
 				<legend>{ label }</legend>
 				<div>{ Object.entries( item.choices || {} ).map( ( [ v, l ] ) => <Check key={ v } label={ l } checked={ list.includes( v ) } onChange={ ( on ) => onChange( on ? [ ...list, v ] : list.filter( ( x ) => x !== v ) ) } /> ) }</div>
-				{ help && <p className="of-field__help">{ help }</p> }
+				{ help && <p className="lbf-a-field__help">{ help }</p> }
 			</fieldset>
 		);
 	}
@@ -90,7 +90,7 @@ export function Setting( { item, value, field = {}, fields = [], doc, error: pro
 		return <Countries label={ label } help={ help } value={ current || [] } onChange={ onChange } />;
 	}
 	if ( type === 'page' ) {
-		return <Select label={ label } help={ help } value={ current } onChange={ ( v ) => onChange( Number( v ) ) } options={ [ { value: 0, label: __( 'Choose a page', 'openforms' ) }, ...( boot().pages || [] ).map( ( p ) => ( { value: p.id, label: p.title } ) ) ] } />;
+		return <Select label={ label } help={ help } value={ current } onChange={ ( v ) => onChange( Number( v ) ) } options={ [ { value: 0, label: __( 'Choose a page', 'liberonda-forms' ) }, ...( boot().pages || [] ).map( ( p ) => ( { value: p.id, label: p.title } ) ) ] } />;
 	}
 	return <Text label={ label } help={ help } error={ error } value={ Array.isArray( current ) ? current.join( ', ' ) : current } onChange={ onChange } />;
 }

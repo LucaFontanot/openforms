@@ -2,10 +2,10 @@
 /**
  * A number of its own for each message.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,7 +22,7 @@ class Serial extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Progressive number', 'openforms' );
+		return __( 'Progressive number', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -47,10 +47,10 @@ class Serial extends Input {
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'prefix', 'type' => 'text', 'label' => __( 'Before the number', 'openforms' ), 'help' => __( '{year} and {month} are replaced: ORD-{year}- gives ORD-2026-00042.', 'openforms' ), 'default' => '', 'group' => 'format' ),
-			array( 'key' => 'suffix', 'type' => 'text', 'label' => __( 'After the number', 'openforms' ), 'default' => '', 'group' => 'format' ),
-			array( 'key' => 'padding', 'type' => 'number', 'label' => __( 'At least this many figures', 'openforms' ), 'default' => 5, 'min' => 1, 'max' => 12, 'group' => 'format' ),
-			array( 'key' => 'start_at', 'type' => 'number', 'label' => __( 'First number', 'openforms' ), 'help' => __( 'Raise it to go on from a larger number. A number already given is never used again.', 'openforms' ), 'default' => 1, 'min' => 1, 'group' => 'format' ),
+			array( 'key' => 'prefix', 'type' => 'text', 'label' => __( 'Before the number', 'liberonda-forms' ), 'help' => __( '{year} and {month} are replaced: ORD-{year}- gives ORD-2026-00042.', 'liberonda-forms' ), 'default' => '', 'group' => 'format' ),
+			array( 'key' => 'suffix', 'type' => 'text', 'label' => __( 'After the number', 'liberonda-forms' ), 'default' => '', 'group' => 'format' ),
+			array( 'key' => 'padding', 'type' => 'number', 'label' => __( 'At least this many figures', 'liberonda-forms' ), 'default' => 5, 'min' => 1, 'max' => 12, 'group' => 'format' ),
+			array( 'key' => 'start_at', 'type' => 'number', 'label' => __( 'First number', 'liberonda-forms' ), 'help' => __( 'Raise it to go on from a larger number. A number already given is never used again.', 'liberonda-forms' ), 'default' => 1, 'min' => 1, 'group' => 'format' ),
 		);
 	}
 
@@ -105,7 +105,7 @@ class Serial extends Input {
 	 */
 	public function next( $form_id, array $field ): string {
 		global $wpdb;
-		$name  = 'opf_serial_' . (int) $form_id . '_' . $field['id'];
+		$name  = 'liberonda_forms_serial_' . (int) $form_id . '_' . $field['id'];
 		$start = max( 1, (int) $this->number_setting( $field, 'start_at', 1 ) );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- a cached counter would give a number twice.
 		$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO %i (option_name, option_value, autoload) VALUES (%s, '0', 'no')", $wpdb->options, $name ) );
@@ -113,7 +113,7 @@ class Serial extends Input {
 		$n    = $done ? (int) $wpdb->get_var( 'SELECT LAST_INSERT_ID()' ) : 0;
 		// phpcs:enable
 		if ( ! $n ) {
-			throw new \RuntimeException( 'OpenForms: no progressive number' );
+			throw new \RuntimeException( 'Liberonda Forms: no progressive number' );
 		}
 		$fill = array(
 			'{year}'  => wp_date( 'Y' ),

@@ -2,13 +2,13 @@
 /**
  * Zoho CRM.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Crm;
+namespace Liberonda\Forms\Services\Crm;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\OAuth;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\OAuth;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,18 +25,18 @@ class Zoho extends OAuth {
 		return array(
 			'name'     => 'Zoho CRM',
 			'category' => 'crm',
-			'text'     => __( 'Creates or updates leads, contacts or records of any module.', 'openforms' ),
+			'text'     => __( 'Creates or updates leads, contacts or records of any module.', 'liberonda-forms' ),
 			'link'     => 'https://api-console.zoho.com/',
 			'steps'    => array(
-				__( 'Open the API console of Zoho and add a client of the type "Server-based Applications".', 'openforms' ),
-				__( 'As the authorized redirect address enter the address shown here.', 'openforms' ),
-				__( 'Copy the client ID and the client secret, choose where your account lives, save, then sign in below.', 'openforms' ),
+				__( 'Open the API console of Zoho and add a client of the type "Server-based Applications".', 'liberonda-forms' ),
+				__( 'As the authorized redirect address enter the address shown here.', 'liberonda-forms' ),
+				__( 'Copy the client ID and the client secret, choose where your account lives, save, then sign in below.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
-		return array_merge( array( self::setting( 'region', __( 'Data centre', 'openforms' ), array( 'type' => 'select', 'choices' => array( 'com' => 'zoho.com', 'eu' => 'zoho.eu', 'in' => 'zoho.in', 'com.au' => 'zoho.com.au', 'jp' => 'zoho.jp', 'sa' => 'zoho.sa' ), 'default' => 'com' ) ) ), self::app_keys() );
+		return array_merge( array( self::setting( 'region', __( 'Data centre', 'liberonda-forms' ), array( 'type' => 'select', 'choices' => array( 'com' => 'zoho.com', 'eu' => 'zoho.eu', 'in' => 'zoho.in', 'com.au' => 'zoho.com.au', 'jp' => 'zoho.jp', 'sa' => 'zoho.sa' ), 'default' => 'com' ) ) ), self::app_keys() );
 	}
 
 	protected function base(): string {
@@ -73,10 +73,10 @@ class Zoho extends OAuth {
 	public function actions(): array {
 		return array(
 			'record' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
-					self::pick( 'module', __( 'Module', 'openforms' ), 'modules', array( 'required' => true, 'default' => 'Leads' ) ),
-					self::flag( 'workflows', __( 'Start the workflows of Zoho', 'openforms' ), array( 'default' => true ) ),
+					self::pick( 'module', __( 'Module', 'liberonda-forms' ), 'modules', array( 'required' => true, 'default' => 'Leads' ) ),
+					self::flag( 'workflows', __( 'Start the workflows of Zoho', 'liberonda-forms' ), array( 'default' => true ) ),
 				),
 				'more'   => array( 'source' => 'fields', 'needs' => array( 'module' ) ),
 			),
@@ -111,7 +111,7 @@ class Zoho extends OAuth {
 	public function send( Delivery $d ) {
 		$record = $d->custom();
 		if ( ! $record ) {
-			return self::no( __( 'No field of Zoho has been given a value yet.', 'openforms' ) );
+			return self::no( __( 'No field of Zoho has been given a value yet.', 'liberonda-forms' ) );
 		}
 		$body = array( 'data' => array( $record ) );
 		if ( ! $d->on( 'workflows' ) ) {

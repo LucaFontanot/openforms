@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Psr\Http\Message;
+namespace LiberondaFormsLib\Psr\Http\Message;
 
 /**
  * Representation of an outgoing, client-side request.

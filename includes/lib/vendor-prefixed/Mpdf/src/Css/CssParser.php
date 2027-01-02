@@ -1,14 +1,14 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Css;
+namespace LiberondaFormsLib\Mpdf\Css;
 
-use OpenFormsLib\Mpdf\Utils\Arrays;
-use OpenFormsLib\Mpdf\Utils\Path;
-use OpenFormsLib\Mpdf\Mpdf;
-use OpenFormsLib\Mpdf\Cache;
-use OpenFormsLib\Mpdf\SizeConverter;
-use OpenFormsLib\Mpdf\Color\ColorConverter;
-use OpenFormsLib\Mpdf\AssetFetcher;
+use LiberondaFormsLib\Mpdf\Utils\Arrays;
+use LiberondaFormsLib\Mpdf\Utils\Path;
+use LiberondaFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Cache;
+use LiberondaFormsLib\Mpdf\SizeConverter;
+use LiberondaFormsLib\Mpdf\Color\ColorConverter;
+use LiberondaFormsLib\Mpdf\AssetFetcher;
 
 class CssParser
 {

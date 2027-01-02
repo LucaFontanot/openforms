@@ -2,10 +2,10 @@
 /**
  * What can be done after an answer without making the visitor wait.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +25,7 @@ class After_Response {
 	public static function can_run_here() {
 		$free = function_exists( 'fastcgi_finish_request' ) || function_exists( 'litespeed_finish_request' ) || 'cli' === PHP_SAPI || wp_doing_cron()
 			|| ( is_admin() && ! wp_doing_ajax() && current_user_can( 'edit_posts' ) );
-		return (bool) Submission::filtered( 'openforms_jobs_inline', $free );
+		return (bool) Submission::filtered( 'liberonda_forms_jobs_inline', $free );
 	}
 
 	/** The script of the form asks the queue itself: the server need not. */

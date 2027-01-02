@@ -1,13 +1,13 @@
 /* Quantity: a box between two buttons. */
 
-.opf .opf-stepper {
+.lbf .lbf-stepper {
 	display: inline-flex;
 	align-items: stretch;
 	gap: 0.4em;
 	max-inline-size: 100%;
 }
 
-.opf.opf.opf .opf-stepper > input.opf-input {
+.lbf.lbf.lbf .lbf-stepper > input.lbf-input {
 	flex: 0 1 5.5em;
 	inline-size: 5.5em;
 	min-inline-size: 3em;
@@ -15,7 +15,7 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.opf .opf-step {
+.lbf .lbf-step {
 	display: inline-flex;
 	flex: none;
 	align-items: center;
@@ -30,16 +30,16 @@
 	transition: border-color 0.15s, background-color 0.15s;
 }
 
-.opf .opf-step > span {
+.lbf .lbf-step > span {
 	font-size: 1.3em;
 }
 
-.opf .opf-step:hover:not(:disabled) {
-	border-color: var(--opf-accent);
-	background-color: var(--opf-chosen-soft);
+.lbf .lbf-step:hover:not(:disabled) {
+	border-color: var(--lbf-accent);
+	background-color: var(--lbf-chosen-soft);
 }
 
-.opf .opf-step:disabled {
+.lbf .lbf-step:disabled {
 	opacity: 0.4;
 	cursor: not-allowed;
 }
@@ -47,12 +47,12 @@
 /* Product. */
 
 /* A box in a box has no frame of its own; the quantity of a product needs one to be seen. */
-.opf.opf.opf.opf .opf-product.opf-product.opf-product.opf-product .opf-stepper.opf-stepper > :is(input.opf-input, .opf-step) {
-	border: max(1px, var(--opf-border_width, var(--opf-border-width))) solid var(--opf-border);
-	border-radius: var(--opf-radius);
+.lbf.lbf.lbf.lbf .lbf-product.lbf-product.lbf-product.lbf-product .lbf-stepper.lbf-stepper > :is(input.lbf-input, .lbf-step) {
+	border: max(1px, var(--lbf-border_width, var(--lbf-border-width))) solid var(--lbf-border);
+	border-radius: var(--lbf-radius);
 }
 
-.opf .opf-product {
+.lbf .lbf-product {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -61,49 +61,49 @@
 }
 
 /* Beside the price where there is room, else on a line of its own, never wider than the card. */
-.opf .opf-product .opf-stepper {
+.lbf .lbf-product .lbf-stepper {
 	flex: 0 1 12em;
 	min-inline-size: 0;
 }
 
-.opf.opf.opf .opf-product .opf-stepper > input.opf-input {
+.lbf.lbf.lbf .lbf-product .lbf-stepper > input.lbf-input {
 	flex: 1 1 5.5em;
 	inline-size: 0;
 	min-inline-size: 2.25em;
 	padding-inline: 0.3em;
 }
 
-.opf.opf.opf .opf-field .opf-product .opf-step {
+.lbf.lbf.lbf .lbf-field .lbf-product .lbf-step {
 	flex: 0 1 2.75em;
 	min-inline-size: 1.75em;
 	padding-inline: 0;
 }
 
-.opf .opf-product-image {
+.lbf .lbf-product-image {
 	display: block;
 	flex: none;
 	inline-size: 5.5em;
 	block-size: 5.5em;
 	max-inline-size: none;
 	object-fit: cover;
-	border-radius: min(var(--opf-radius), 1em);
+	border-radius: min(var(--lbf-radius), 1em);
 }
 
-.opf .opf-product-price {
+.lbf .lbf-product-price {
 	flex: 1 1 auto;
 	font-size: 1.2em;
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
 }
 
-.opf .opf-product-pick {
+.lbf .lbf-product-pick {
 	align-items: center;
 	font-weight: 600;
 	cursor: pointer;
 }
 
-@container opf (max-width: 26rem) {
-	.opf .opf-product-pictured .opf-product-image {
+@container lbf (max-width: 26rem) {
+	.lbf .lbf-product-pictured .lbf-product-image {
 		inline-size: 4em;
 		block-size: 4em;
 	}

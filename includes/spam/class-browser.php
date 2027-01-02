@@ -2,10 +2,10 @@
 /**
  * What the script saw in the browser.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Spam;
+namespace Liberonda\Forms\Spam;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,14 +18,14 @@ class Browser extends Signal {
 	public function check( array $ctx ) {
 		$signals = $ctx['signals'];
 		if ( ! $signals ) {
-			return $ctx['js'] ? array( $this->reason( 'no_signals', 10, __( 'The browser sent no information about how the form was filled in.', 'openforms' ) ) ) : array();
+			return $ctx['js'] ? array( $this->reason( 'no_signals', 10, __( 'The browser sent no information about how the form was filled in.', 'liberonda-forms' ) ) ) : array();
 		}
 		$out = array();
 		if ( ! empty( $signals['webdriver'] ) ) {
-			$out[] = $this->reason( 'webdriver', 35, __( 'The browser says it is driven by a program.', 'openforms' ) );
+			$out[] = $this->reason( 'webdriver', 35, __( 'The browser says it is driven by a program.', 'liberonda-forms' ) );
 		}
 		if ( empty( $signals['keys'] ) && empty( $signals['pointer'] ) && empty( $signals['paste'] ) ) {
-			$out[] = $this->reason( 'no_input', 10, __( 'No key, mouse or touch was used to fill in the form.', 'openforms' ) );
+			$out[] = $this->reason( 'no_input', 10, __( 'No key, mouse or touch was used to fill in the form.', 'liberonda-forms' ) );
 		}
 		return $out;
 	}

@@ -2,10 +2,10 @@
 /**
  * Helping an assistant through what it may not do.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -80,7 +80,7 @@ class Abilities_Partial {
 					$why = self::why( (string) $path, $consents, $routing );
 				}
 				if ( '' === $why && 'title' === $path && array_diff( Abilities_Text::addresses( (string) $text ), Abilities_Text::addresses( (string) $now ) ) ) {
-					$why = __( 'A title with an address: a person writes it.', 'openforms' );
+					$why = __( 'A title with an address: a person writes it.', 'liberonda-forms' );
 				}
 				if ( '' !== $why ) {
 					unset( $sent[ $locale ][ $path ] );
@@ -102,10 +102,10 @@ class Abilities_Partial {
 			return '';
 		}
 		if ( in_array( $part[1], $consents, true ) ) {
-			return __( 'A published consent: a person writes this translation in the panel.', 'openforms' );
+			return __( 'A published consent: a person writes this translation in the panel.', 'liberonda-forms' );
 		}
 		if ( 0 === strpos( $part[2], 'option.' ) && in_array( $part[1], $routing, true ) ) {
-			return __( 'A choice that decides who gets an e-mail: a person writes it.', 'openforms' );
+			return __( 'A choice that decides who gets an e-mail: a person writes it.', 'liberonda-forms' );
 		}
 		return '';
 	}
@@ -141,7 +141,7 @@ class Abilities_Partial {
 			foreach ( $issues as $i => $issue ) {
 				if ( $issue['message'] === $said ) {
 					/* translators: %d: number of texts. */
-					$issues[ $i ]['message'] .= ' ' . sprintf( __( '%d of them are waiting for a person.', 'openforms' ), $waiting );
+					$issues[ $i ]['message'] .= ' ' . sprintf( __( '%d of them are waiting for a person.', 'liberonda-forms' ), $waiting );
 				}
 			}
 		}

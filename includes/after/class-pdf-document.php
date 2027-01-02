@@ -2,14 +2,14 @@
 /**
  * The page of a PDF, from the blocks of the owner and the answers of an entry.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Languages;
-use OpenForms\Merge_Tags;
-use OpenForms\Templates;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Merge_Tags;
+use Liberonda\Forms\Templates;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -221,7 +221,7 @@ class Pdf_Document {
 		}
 		$rows = '';
 		foreach ( Merge_Tags::rows( $this->ctx['doc'], $this->ctx['entry'], $opts ) as $i => $row ) {
-			$value   = empty( $row['table'] ) ? nl2br( Merge_Tags::safe( $row['text'] ) ) : \OpenForms\Repeater\View::html( $row['table'] );
+			$value   = empty( $row['table'] ) ? nl2br( Merge_Tags::safe( $row['text'] ) ) : \Liberonda\Forms\Repeater\View::html( $row['table'] );
 			$picture = $row['sensitive'] ? '' : Uploaded::picture( $this->ctx['entry'], $row['key'] );
 			if ( '' !== $picture ) {
 				$this->images[ 'a' . $block['id'] . $i ] = $picture;
@@ -240,11 +240,11 @@ class Pdf_Document {
 			$this->images[ $name ] = $picture;
 		}
 		$place = '' !== $picture ? '<img src="var:' . $name . '" style="max-height:20mm">' : '&nbsp;';
-		$who   = '' !== $block['text'] ? Merge_Tags::safe( $this->line( $block['text'] ) ) : esc_html__( 'Signature', 'openforms' );
+		$who   = '' !== $block['text'] ? Merge_Tags::safe( $this->line( $block['text'] ) ) : esc_html__( 'Signature', 'liberonda-forms' );
 		// Borders on cells: a block inside a cell is only as wide as its words.
 		return $open . '<table class="sign" width="100%">'
 			. '<tr><td class="sign-top">' . Merge_Tags::safe( $this->line( '{entry:day}' ) ) . '</td><td width="8%"></td><td class="sign-top">' . $place . '</td></tr>'
-			. '<tr><td class="sign-line">' . esc_html__( 'Date', 'openforms' ) . '</td><td></td><td class="sign-line">' . $who . '</td></tr>'
+			. '<tr><td class="sign-line">' . esc_html__( 'Date', 'liberonda-forms' ) . '</td><td></td><td class="sign-line">' . $who . '</td></tr>'
 			. '</table></div>';
 	}
 }

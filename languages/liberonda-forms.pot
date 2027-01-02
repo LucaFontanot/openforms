@@ -9,25 +9,25 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "POT-Creation-Date: 2027-01-01T21:47:28+00:00\n"
-"Project-Id-Version: OpenForms 0.3.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/openforms\n"
-"X-Domain: openforms\n"
+"Project-Id-Version: Liberonda Forms 0.3.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/liberonda-forms\n"
+"X-Domain: liberonda-forms\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: openforms.php:3
+#: liberonda-forms.php:3
 #: includes/class-abilities.php:36
 #: includes/class-settings.php:149
-msgid "OpenForms"
+msgid "Liberonda Forms"
 msgstr ""
 
 #. Description of the plugin
-#: openforms.php:4
+#: liberonda-forms.php:4
 msgid "Free and open multilingual forms that work with and without JavaScript, with stored entries, e-mail, a local anti-bot and privacy tools."
 msgstr ""
 
 #. Author of the plugin
-#: openforms.php:8
+#: liberonda-forms.php:8
 msgid "Luca Fontanot"
 msgstr ""
 
@@ -868,7 +868,7 @@ msgid "The form has no field with the key \"%s\". Read the form to see its keys.
 msgstr ""
 
 #: includes/api/class-fields.php:33
-msgid "A field type must be a class that extends OpenForms\\Api\\Field."
+msgid "A field type must be a class that extends Liberonda\\Forms\\Api\\Field."
 msgstr ""
 
 #: includes/api/class-fields.php:37
@@ -973,7 +973,7 @@ msgstr ""
 #: includes/class-rest-translations.php:49
 #: includes/class-transfer.php:51
 #: includes/class-translations.php:171
-#: includes/compat/class-opentranslate.php:153
+#: includes/compat/class-liberonda-translate.php:153
 #: includes/stats/class-figures.php:53
 #: includes/stats/class-reports.php:47
 msgid "This form does not exist."
@@ -1321,7 +1321,7 @@ msgid "\"field\" and \"value\" go together."
 msgstr ""
 
 #: includes/class-abilities-entries.php:146
-msgid "This entry is in quarantine. Releasing it sends e-mails: ask a person to do it in the OpenForms panel."
+msgid "This entry is in quarantine. Releasing it sends e-mails: ask a person to do it in the Liberonda Forms panel."
 msgstr ""
 
 #. translators: %s: status of an entry.
@@ -1440,7 +1440,7 @@ msgid "Field \"%s\" removed through an AI assistant."
 msgstr ""
 
 #: includes/class-abilities-forms.php:251
-msgid "This form was taken off the site. Only a person can put it live again, in the OpenForms panel."
+msgid "This form was taken off the site. Only a person can put it live again, in the Liberonda Forms panel."
 msgstr ""
 
 #: includes/class-abilities-forms.php:273
@@ -1448,7 +1448,7 @@ msgid "Published through an AI assistant."
 msgstr ""
 
 #: includes/class-abilities-forms.php:323
-msgid "\"status\" cannot be set to \"published\" by an assistant: only a person puts a form that was taken off the site live again, in the OpenForms panel. A form never published is published with publish-form."
+msgid "\"status\" cannot be set to \"published\" by an assistant: only a person puts a form that was taken off the site live again, in the Liberonda Forms panel. A form never published is published with publish-form."
 msgstr ""
 
 #. translators: %d: number of a form.
@@ -1544,7 +1544,7 @@ msgstr ""
 #. translators: 1: what was to be changed, 2: why not.
 #: includes/class-abilities-guard.php:584
 #, php-format
-msgid "\"%1$s\" cannot be changed by an assistant: %2$s. Ask a person to do it in the OpenForms panel."
+msgid "\"%1$s\" cannot be changed by an assistant: %2$s. Ask a person to do it in the Liberonda Forms panel."
 msgstr ""
 
 #: includes/class-abilities-kept.php:26
@@ -1598,7 +1598,7 @@ msgstr ""
 #: includes/class-admin.php:31
 #: includes/class-admin.php:40
 #: includes/class-blocks.php:64
-#: includes/compat/class-opentranslate.php:35
+#: includes/compat/class-liberonda-translate.php:35
 #: src/admin/pages/forms.jsx:117
 #: src/admin/pages/translate.jsx:16
 msgid "Forms"
@@ -1659,7 +1659,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-admin.php:99
-msgid "OpenForms needs JavaScript on this screen. Your forms keep working for visitors without it."
+msgid "Liberonda Forms needs JavaScript on this screen. Your forms keep working for visitors without it."
 msgstr ""
 
 #: includes/class-answers.php:177
@@ -1683,7 +1683,7 @@ msgstr ""
 #: includes/compat/class-elementor-form.php:28
 #: includes/compat/class-elementor-form.php:56
 #: includes/compat/class-elementor-form.php:89
-#: includes/compat/class-opentranslate.php:36
+#: includes/compat/class-liberonda-translate.php:36
 #: includes/drafts/class-personal.php:96
 #: includes/payments/class-export.php:76
 #: includes/services/email/class-kit.php:60
@@ -3059,13 +3059,13 @@ msgstr ""
 #. translators: %s: names of hooks.
 #: includes/class-extras.php:98
 #, php-format
-msgid "A check of another plugin failed when this entry was received (%s), so it may not have taken place. What that plugin records, such as a consent of OpenGDPR, can be missing for this entry."
+msgid "A check of another plugin failed when this entry was received (%s), so it may not have taken place. What that plugin records, such as a consent of Liberonda Privacy, can be missing for this entry."
 msgstr ""
 
 #. translators: %s: name of a field type.
 #: includes/class-fields.php:64
 #, php-format
-msgid "OpenForms has a field type named \"%s\" of its own. Begin the name of yours with that of your plugin."
+msgid "Liberonda Forms has a field type named \"%s\" of its own. Begin the name of yours with that of your plugin."
 msgstr ""
 
 #: includes/class-font-files.php:41
@@ -3174,7 +3174,7 @@ msgstr ""
 #. translators: 1: field label, 2: name of a kind of field.
 #: includes/class-form-check.php:50
 #, php-format
-msgid "The field \"%1$s\" was made by another plugin. OpenForms now has a kind of field with the same name, \"%2$s\", and uses its own: look at its settings and try the form. What the other plugin had set is kept. When all is well, put a new field in its place and this note goes away."
+msgid "The field \"%1$s\" was made by another plugin. Liberonda Forms now has a kind of field with the same name, \"%2$s\", and uses its own: look at its settings and try the form. What the other plugin had set is kept. When all is well, put a new field in its place and this note goes away."
 msgstr ""
 
 #. translators: %s: field label.
@@ -3463,7 +3463,7 @@ msgid "Not sent: a check of another plugin failed for this entry. Look at it, th
 msgstr ""
 
 #: includes/class-integrations.php:62
-msgid "An integration must be a class that extends OpenForms\\Api\\Integration."
+msgid "An integration must be a class that extends Liberonda\\Forms\\Api\\Integration."
 msgstr ""
 
 #: includes/class-integrations.php:66
@@ -3683,15 +3683,15 @@ msgid "Waiting because the scheduled tasks of the site (WP-Cron) do not run. Ask
 msgstr ""
 
 #: includes/class-mail-cron.php:214
-msgid "OpenForms e-mail"
+msgid "Liberonda Forms e-mail"
 msgstr ""
 
 #: includes/class-mail-cron.php:218
-msgid "OpenForms visitor addresses"
+msgid "Liberonda Forms visitor addresses"
 msgstr ""
 
 #: includes/class-mail-cron.php:222
-msgid "OpenForms checks of other plugins"
+msgid "Liberonda Forms checks of other plugins"
 msgstr ""
 
 #: includes/class-mail-cron.php:232
@@ -3793,7 +3793,7 @@ msgid "Forms cannot tell visitors apart by network"
 msgstr ""
 
 #: includes/class-mail-cron.php:300
-msgid "Visitors seem to arrive from a private address, so there is no limit by network on entries. If the site is behind a proxy, say where the address of the visitor is with the filter openforms_client_ip."
+msgid "Visitors seem to arrive from a private address, so there is no limit by network on entries. If the site is behind a proxy, say where the address of the visitor is with the filter liberonda_forms_client_ip."
 msgstr ""
 
 #: includes/class-mail-cron.php:301
@@ -4201,7 +4201,7 @@ msgid "Read them"
 msgstr ""
 
 #: includes/class-mailer.php:468
-msgid "Test message from OpenForms"
+msgid "Test message from Liberonda Forms"
 msgstr ""
 
 #: includes/class-mailer.php:469
@@ -4745,7 +4745,7 @@ msgstr ""
 
 #: includes/class-privacy.php:183
 #: includes/class-privacy.php:192
-msgid "OpenForms entries"
+msgid "Liberonda Forms entries"
 msgstr ""
 
 #: includes/class-privacy.php:226
@@ -4769,12 +4769,12 @@ msgid "Messages sent through forms"
 msgstr ""
 
 #: includes/class-privacy.php:311
-#: includes/compat/class-opengdpr.php:190
+#: includes/compat/class-liberonda-privacy.php:190
 msgid "Your IP address is stored with the message."
 msgstr ""
 
 #: includes/class-privacy.php:312
-#: includes/compat/class-opengdpr.php:190
+#: includes/compat/class-liberonda-privacy.php:190
 msgid "Your IP address is not stored."
 msgstr ""
 
@@ -4864,7 +4864,7 @@ msgid "Phone"
 msgstr ""
 
 #: includes/class-ready-parts.php:168
-#: includes/compat/class-opengdpr.php:62
+#: includes/compat/class-liberonda-privacy.php:62
 #: includes/fields/class-privacy.php:29
 #: src/admin/editor/model.js:82
 msgid "I have read the [privacy policy](privacy)."
@@ -5120,15 +5120,15 @@ msgid "Fastest a person fills in a form, in seconds"
 msgstr ""
 
 #: includes/class-settings.php:132
-msgid "OpenForms settings"
+msgid "Liberonda Forms settings"
 msgstr ""
 
 #: includes/class-settings.php:146
-msgid "Some OpenForms settings cannot be read"
+msgid "Some Liberonda Forms settings cannot be read"
 msgstr ""
 
 #: includes/class-settings.php:146
-msgid "OpenForms settings can be read"
+msgid "Liberonda Forms settings can be read"
 msgstr ""
 
 #: includes/class-settings.php:152
@@ -5167,7 +5167,7 @@ msgid "This file was sent already, or waited too long. Choose it again."
 msgstr ""
 
 #: includes/class-submission.php:412
-msgid "What another plugin changed with openforms_entry_data could not be saved, so the entry is stored as it was received."
+msgid "What another plugin changed with liberonda_forms_entry_data could not be saved, so the entry is stored as it was received."
 msgstr ""
 
 #: includes/class-submission.php:415
@@ -5182,7 +5182,7 @@ msgstr ""
 #. translators: %s: names.
 #: includes/class-transfer.php:117
 #, php-format
-msgid "Parts of the file that OpenForms does not know were left out: %s."
+msgid "Parts of the file that Liberonda Forms does not know were left out: %s."
 msgstr ""
 
 #: includes/class-transfer.php:120
@@ -5266,11 +5266,11 @@ msgid "The file is too large."
 msgstr ""
 
 #: includes/class-transfer.php:237
-msgid "This is not a form saved by OpenForms."
+msgid "This is not a form saved by Liberonda Forms."
 msgstr ""
 
 #: includes/class-transfer.php:240
-msgid "This file was saved by a newer version of OpenForms."
+msgid "This file was saved by a newer version of Liberonda Forms."
 msgstr ""
 
 #: includes/class-transfer.php:251
@@ -5600,32 +5600,32 @@ msgstr ""
 msgid "%1$s of “%2$s”"
 msgstr ""
 
-#: includes/compat/class-opengdpr.php:62
+#: includes/compat/class-liberonda-privacy.php:62
 #: includes/fields/class-terms.php:29
 #: src/admin/editor/model.js:82
 msgid "I accept the [terms](terms)."
 msgstr ""
 
-#: includes/compat/class-opengdpr.php:143
+#: includes/compat/class-liberonda-privacy.php:143
 msgid "Forms on this site"
 msgstr ""
 
-#: includes/compat/class-opengdpr.php:179
+#: includes/compat/class-liberonda-privacy.php:179
 #, php-format
 msgid "Kept for %d day, then deleted."
 msgid_plural "Kept for %d days, then deleted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/compat/class-opengdpr.php:180
+#: includes/compat/class-liberonda-privacy.php:180
 msgid "Kept until the owner of the site deletes it."
 msgstr ""
 
-#: includes/compat/class-opengdpr.php:188
+#: includes/compat/class-liberonda-privacy.php:188
 msgid "What you write in a form is stored on this site and used to answer you and to do what the form is for. It is sent by e-mail to the people who handle it."
 msgstr ""
 
-#: includes/compat/class-opengdpr.php:189
+#: includes/compat/class-liberonda-privacy.php:189
 msgid "To stop unwanted messages, each one is checked on the server itself, without outside services."
 msgstr ""
 
@@ -13030,7 +13030,7 @@ msgstr ""
 
 #: includes/drafts/class-personal.php:38
 #: includes/drafts/class-personal.php:47
-msgid "OpenForms answers not sent yet"
+msgid "Liberonda Forms answers not sent yet"
 msgstr ""
 
 #: includes/drafts/class-personal.php:104
@@ -16212,7 +16212,7 @@ msgstr ""
 #. translators: %s: name of a payment service.
 #: includes/payments/class-advice.php:114
 #, php-format
-msgid "%s is not connected yet, so nobody can choose it. Enter its keys in OpenForms > Integrations."
+msgid "%s is not connected yet, so nobody can choose it. Enter its keys in Liberonda Forms > Integrations."
 msgstr ""
 
 #. translators: 1: name of a payment service, 2: currency code.
@@ -17863,7 +17863,7 @@ msgid "Publish the workflow, then copy the production address and paste it here.
 msgstr ""
 
 #: includes/services/automation/class-n8n.php:30
-msgid "An n8n on this server or in a private network needs the filter openforms_allow_private_hosts."
+msgid "An n8n on this server or in a private network needs the filter liberonda_forms_allow_private_hosts."
 msgstr ""
 
 #: includes/services/automation/class-pabbly.php:25
@@ -17900,7 +17900,7 @@ msgid "Enter the address of the program that receives the entries."
 msgstr ""
 
 #: includes/services/automation/class-webhook.php:36
-msgid "With a signing secret every request carries the header X-OpenForms-Signature: \"t=time,v1=signature\". The signature is the HMAC SHA-256 of the time, a full stop and the body."
+msgid "With a signing secret every request carries the header X-Liberonda-Forms-Signature: \"t=time,v1=signature\". The signature is the HMAC SHA-256 of the time, a full stop and the body."
 msgstr ""
 
 #: includes/services/automation/class-webhook.php:37
@@ -18048,7 +18048,7 @@ msgstr ""
 
 #: includes/services/chat/class-slack.php:62
 #: includes/services/chat/class-teams.php:73
-msgid "Open in OpenForms"
+msgid "Open in Liberonda Forms"
 msgstr ""
 
 #: includes/services/chat/class-teams.php:30
@@ -18125,13 +18125,13 @@ msgstr ""
 #. translators: 1: name of a host, 2: name of a filter, 3: web address.
 #: includes/services/class-address.php:138
 #, php-format
-msgid "%1$s is on this server or in a private network. OpenForms does not send there by itself, so that nobody can use a form to reach what is inside. If the program is yours, allow it with the filter %2$s. An example: %3$s"
+msgid "%1$s is on this server or in a private network. Liberonda Forms does not send there by itself, so that nobody can use a form to reach what is inside. If the program is yours, allow it with the filter %2$s. An example: %3$s"
 msgstr ""
 
 #. translators: 1: number of a port, 2: name of a filter, 3: web address.
 #: includes/services/class-address.php:155
 #, php-format
-msgid "OpenForms does not send to port %1$d by itself: it is not a usual one for web services. If the program is yours, allow its host with the filter %2$s. An example: %3$s"
+msgid "Liberonda Forms does not send to port %1$d by itself: it is not a usual one for web services. If the program is yours, allow its host with the filter %2$s. An example: %3$s"
 msgstr ""
 
 #: includes/services/class-channels.php:36
@@ -18157,7 +18157,7 @@ msgid "Channel"
 msgstr ""
 
 #: includes/services/class-channels.php:90
-msgid "Add a link to the entry in OpenForms"
+msgid "Add a link to the entry in Liberonda Forms"
 msgstr ""
 
 #: includes/services/class-channels.php:93
@@ -18403,7 +18403,7 @@ msgid "Example"
 msgstr ""
 
 #: includes/services/class-runner.php:203
-msgid "This is a test from OpenForms."
+msgid "This is a test from Liberonda Forms."
 msgstr ""
 
 #: includes/services/class-service.php:105
@@ -20241,7 +20241,7 @@ msgid "Styles"
 msgstr ""
 
 #: src/admin/design.jsx:26
-msgid "Load the OpenForms style sheet"
+msgid "Load the Liberonda Forms style sheet"
 msgstr ""
 
 #: src/admin/design.jsx:26
@@ -21195,7 +21195,7 @@ msgid "The user name, and the link to log in or to choose a password, are added.
 msgstr ""
 
 #: src/admin/editor/after/people.jsx:78
-msgid "Who already has an account reads the same thank-you message as everybody and gets an e-mail that says so. For a login form on a page use [openforms_login]."
+msgid "Who already has an account reads the same thank-you message as everybody and gets an e-mail that says so. For a login form on a page use [liberonda_forms_login]."
 msgstr ""
 
 #: src/admin/editor/after/people.jsx:81
@@ -23626,7 +23626,7 @@ msgid "0 means no limit."
 msgstr ""
 
 #: src/admin/editor/form-settings.jsx:86
-msgid "0 means the rule of the site, set under OpenForms, Settings."
+msgid "0 means the rule of the site, set under Liberonda Forms, Settings."
 msgstr ""
 
 #: src/admin/editor/form-settings.jsx:88
@@ -23644,7 +23644,7 @@ msgid "Count views, starts and sent forms"
 msgstr ""
 
 #: src/admin/editor/form-settings.jsx:89
-msgid "The statistics are off for the whole site: switch them on under OpenForms, Settings."
+msgid "The statistics are off for the whole site: switch them on under Liberonda Forms, Settings."
 msgstr ""
 
 #: src/admin/editor/form-settings.jsx:89
@@ -24001,7 +24001,7 @@ msgid "By hand"
 msgstr ""
 
 #: src/admin/editor/insert.jsx:67
-msgid "In the block editor press + and search for “Form” (OpenForms). Anywhere else, paste the shortcode."
+msgid "In the block editor press + and search for “Form” (Liberonda Forms). Anywhere else, paste the shortcode."
 msgstr ""
 
 #: src/admin/editor/inspector.jsx:25
@@ -24274,7 +24274,7 @@ msgstr ""
 
 #: src/admin/editor/languages.jsx:187
 #, js-format
-msgid "OpenForms has no translation for this language: names of boxes such as “First name” and the error messages are in English until you write them here; the e-mail with the copy stays in English. A language file openforms-%s.mo in wp-content/languages/plugins, with that WordPress language installed, translates the rest."
+msgid "Liberonda Forms has no translation for this language: names of boxes such as “First name” and the error messages are in English until you write them here; the e-mail with the copy stays in English. A language file liberonda-forms-%s.mo in wp-content/languages/plugins, with that WordPress language installed, translates the rest."
 msgstr ""
 
 #: src/admin/editor/languages.jsx:190
@@ -26451,7 +26451,7 @@ msgid "Connect another way to pay"
 msgstr ""
 
 #: src/admin/editor/payment/ways.jsx:69
-msgid "Ask who manages the settings of OpenForms to connect it."
+msgid "Ask who manages the settings of Liberonda Forms to connect it."
 msgstr ""
 
 #: src/admin/editor/pending.js:33
@@ -27184,7 +27184,7 @@ msgid "Close without saving what you entered?"
 msgstr ""
 
 #: src/admin/integrations/drawer.jsx:146
-msgid "Only who manages the settings of OpenForms can connect services."
+msgid "Only who manages the settings of Liberonda Forms can connect services."
 msgstr ""
 
 #: src/admin/integrations/drawer.jsx:149
@@ -27319,7 +27319,7 @@ msgid "Protection of all forms"
 msgstr ""
 
 #: src/admin/integrations/protection.jsx:15
-msgid "OpenForms already stops programs on its own, without asking anyone and without puzzles. Add a captcha only if spam still gets through, or if you have to."
+msgid "Liberonda Forms already stops programs on its own, without asking anyone and without puzzles. Add a captcha only if spam still gets through, or if you have to."
 msgstr ""
 
 #: src/admin/integrations/protection.jsx:17
@@ -27626,7 +27626,7 @@ msgid "A design with the same name is replaced."
 msgstr ""
 
 #: src/admin/look/share.jsx:61
-msgid "This is not a design of OpenForms."
+msgid "This is not a design of Liberonda Forms."
 msgstr ""
 
 #: src/admin/look/share.jsx:71
@@ -28417,7 +28417,7 @@ msgid "Changed"
 msgstr ""
 
 #: src/admin/pages/forms.jsx:117
-msgid "Create a form and publish it. “Create a draft page” then puts it on your site, or add the OpenForms block to a page you have."
+msgid "Create a form and publish it. “Create a draft page” then puts it on your site, or add the Liberonda Forms block to a page you have."
 msgstr ""
 
 #: src/admin/pages/forms.jsx:119
@@ -28661,7 +28661,7 @@ msgid "No recipient"
 msgstr ""
 
 #: src/admin/pages/mail.jsx:118
-msgid "Every e-mail OpenForms sends. Open one to read it and to see what happened to it."
+msgid "Every e-mail Liberonda Forms sends. Open one to read it and to see what happened to it."
 msgstr ""
 
 #: src/admin/pages/mail.jsx:119
@@ -29058,7 +29058,7 @@ msgid "Used for"
 msgstr ""
 
 #: src/admin/pages/settings-mail.jsx:106
-msgid "E-mails of OpenForms"
+msgid "E-mails of Liberonda Forms"
 msgstr ""
 
 #: src/admin/pages/settings-mail.jsx:106
@@ -29168,7 +29168,7 @@ msgid "AI assistants"
 msgstr ""
 
 #: src/admin/pages/settings-services.jsx:7
-msgid "An assistant that you connect, through WordPress 6.9 or later and the MCP Adapter plugin, works with the rights of the user you give it. These switches say what it may ask of OpenForms."
+msgid "An assistant that you connect, through WordPress 6.9 or later and the MCP Adapter plugin, works with the rights of the user you give it. These switches say what it may ask of Liberonda Forms."
 msgstr ""
 
 #: src/admin/pages/settings-services.jsx:9
@@ -29192,7 +29192,7 @@ msgid "The answers people send then reach the company that runs the assistant yo
 msgstr ""
 
 #: src/admin/pages/settings-services.jsx:14
-msgid "With these choices, assistants can do nothing with OpenForms, whatever the second switch says."
+msgid "With these choices, assistants can do nothing with Liberonda Forms, whatever the second switch says."
 msgstr ""
 
 #: src/admin/pages/settings-services.jsx:16
@@ -29309,7 +29309,7 @@ msgid "Fewest seconds a person needs to fill in a form"
 msgstr ""
 
 #: src/admin/pages/settings.jsx:109
-msgid "For developers: the filter openforms_client_ip receives REMOTE_ADDR and returns the visitor’s address."
+msgid "For developers: the filter liberonda_forms_client_ip receives REMOTE_ADDR and returns the visitor’s address."
 msgstr ""
 
 #: src/admin/pages/settings.jsx:117
@@ -29405,7 +29405,7 @@ msgid "It becomes a new draft. Nothing is published and no form is replaced."
 msgstr ""
 
 #: src/admin/pages/transfer.jsx:86
-msgid "File saved by OpenForms (.json)"
+msgid "File saved by Liberonda Forms (.json)"
 msgstr ""
 
 #: src/admin/pages/transfer.jsx:90
@@ -30145,7 +30145,7 @@ msgid "Add the form"
 msgstr ""
 
 #: src/blocks/insert.js:185
-msgid "The form was not added: somebody else was editing this page. Add it from the block inserter, or again from OpenForms."
+msgid "The form was not added: somebody else was editing this page. Add it from the block inserter, or again from Liberonda Forms."
 msgstr ""
 
 #: src/blocks/rules.jsx:23

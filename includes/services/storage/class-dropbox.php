@@ -2,15 +2,15 @@
 /**
  * Dropbox.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Storage;
+namespace Liberonda\Forms\Services\Storage;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Files;
-use OpenForms\Services\OAuth;
-use OpenForms\Services\Stores_Files;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Files;
+use Liberonda\Forms\Services\OAuth;
+use Liberonda\Forms\Services\Stores_Files;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -29,19 +29,19 @@ class Dropbox extends OAuth {
 		return array(
 			'name'     => 'Dropbox',
 			'category' => 'storage',
-			'text'     => __( 'Saves files and entries in your Dropbox.', 'openforms' ),
+			'text'     => __( 'Saves files and entries in your Dropbox.', 'liberonda-forms' ),
 			'link'     => 'https://www.dropbox.com/developers/apps',
 			'steps'    => array(
-				__( 'In the App Console of Dropbox create an app with scoped access and the access type "App folder".', 'openforms' ),
-				__( 'Under Permissions tick files.content.write and account_info.read, and submit.', 'openforms' ),
-				__( 'Under Settings add the redirect address shown here, then copy the App key and the App secret.', 'openforms' ),
-				__( 'Save, then sign in below.', 'openforms' ),
+				__( 'In the App Console of Dropbox create an app with scoped access and the access type "App folder".', 'liberonda-forms' ),
+				__( 'Under Permissions tick files.content.write and account_info.read, and submit.', 'liberonda-forms' ),
+				__( 'Under Settings add the redirect address shown here, then copy the App key and the App secret.', 'liberonda-forms' ),
+				__( 'Save, then sign in below.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
-		return self::app_keys( __( 'App key', 'openforms' ), __( 'App secret', 'openforms' ) );
+		return self::app_keys( __( 'App key', 'liberonda-forms' ), __( 'App secret', 'liberonda-forms' ) );
 	}
 
 	protected function oauth(): array {
@@ -63,7 +63,7 @@ class Dropbox extends OAuth {
 
 	protected function place(): array {
 		return array(
-			self::value( 'folder', __( 'Folder', 'openforms' ), 'text', array( 'default' => '/{form:title}', 'help' => __( 'Folders are parted by / and made when they are missing.', 'openforms' ) ) ),
+			self::value( 'folder', __( 'Folder', 'liberonda-forms' ), 'text', array( 'default' => '/{form:title}', 'help' => __( 'Folders are parted by / and made when they are missing.', 'liberonda-forms' ) ) ),
 		);
 	}
 

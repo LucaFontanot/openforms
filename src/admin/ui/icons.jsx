@@ -28,7 +28,7 @@ const extra = {
 export function Icon( { name, size = 20, className } ) {
 	const d = extra[ name ] || brand[ name ] || brand.forms;
 	return (
-		<svg className={ `of-icon of-icon--${ name }${ className ? ' ' + className : '' }` } width={ size } height={ size } viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+		<svg className={ `lbf-a-icon lbf-a-icon--${ name }${ className ? ' ' + className : '' }` } width={ size } height={ size } viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
 			<path d={ d } />
 		</svg>
 	);

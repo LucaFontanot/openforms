@@ -2,12 +2,12 @@
 /**
  * A vote on a line of points.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Formula;
+use Liberonda\Forms\Formula;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -46,7 +46,7 @@ abstract class Points extends Input {
 	public function parse( $raw, array $field ) {
 		$text = self::figures( $raw );
 
-		return preg_match( \OpenForms\Logic::DECIMAL, $text ) && strlen( $text ) < 10 ? Formula::decimal( (float) $text, 3, true ) : $text;
+		return preg_match( \Liberonda\Forms\Logic::DECIMAL, $text ) && strlen( $text ) < 10 ? Formula::decimal( (float) $text, 3, true ) : $text;
 	}
 
 	/**
@@ -59,7 +59,7 @@ abstract class Points extends Input {
 	protected function check( $value, array $field, array $ctx ): array {
 		// Numbers become integers as keys of a list.
 		if ( ! is_string( $value ) || ! in_array( $value, array_map( 'strval', array_keys( $this->points( $field ) ) ), true ) ) {
-			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Choose one of the points.', 'openforms' ) ) );
+			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Choose one of the points.', 'liberonda-forms' ) ) );
 		}
 
 		return array();
@@ -67,7 +67,7 @@ abstract class Points extends Input {
 
 	/** What to say when nothing is chosen. */
 	protected function missing(): string {
-		return __( 'Choose a point.', 'openforms' );
+		return __( 'Choose a point.', 'liberonda-forms' );
 	}
 
 	/** Errors with a text of the owner's. */

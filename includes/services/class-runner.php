@@ -2,14 +2,14 @@
 /**
  * Runs of the services this plugin knows.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
-use OpenForms\Entries;
-use OpenForms\Install;
-use OpenForms\Integrations;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Integrations;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -52,7 +52,7 @@ class Runner {
 	public static function make( Service $service, $run, array $entry, array $doc ) {
 		$feed = Feeds::find( $doc, $run );
 		if ( ! $feed ) {
-			return new \WP_Error( 'opf_no_feed', __( 'This connection is no longer in the form.', 'openforms' ), array( 'retry' => false ) );
+			return new \WP_Error( 'liberonda_forms_no_feed', __( 'This connection is no longer in the form.', 'liberonda-forms' ), array( 'retry' => false ) );
 		}
 		return Feeds::deliver( $service, $entry, $doc, $feed );
 	}
@@ -90,7 +90,7 @@ class Runner {
 		foreach ( $rows as $i => $row ) {
 			$form = (int) $row['form_id'];
 			if ( ! isset( $docs[ $form ] ) ) {
-				$docs[ $form ] = (array) \OpenForms\Forms::published( $form );
+				$docs[ $form ] = (array) \Liberonda\Forms\Forms::published( $form );
 			}
 			$rows[ $i ] = array(
 				'entry_id' => (int) $row['entry_id'],
@@ -136,7 +136,7 @@ class Runner {
 			$data[ $field['key'] ] = self::answer( $field, $mail );
 			if ( 'repeater' === $field['type'] ) {
 				$row = array();
-				foreach ( \OpenForms\Repeater\View::inputs( $field ) as $inner ) {
+				foreach ( \Liberonda\Forms\Repeater\View::inputs( $field ) as $inner ) {
 					$row[ $inner['key'] ] = self::answer( $inner, $mail );
 				}
 				$data[ $field['key'] ] = array( array_diff_key( $row, array_flip( array_keys( $row, null, true ) ) ) );
@@ -165,8 +165,8 @@ class Runner {
 		switch ( $field['type'] ) {
 			case 'name':
 				return array(
-					'first' => __( 'Jane', 'openforms' ),
-					'last'  => __( 'Example', 'openforms' ),
+					'first' => __( 'Jane', 'liberonda-forms' ),
+					'last'  => __( 'Example', 'liberonda-forms' ),
 				);
 			case 'email':
 				return $mail;
@@ -200,7 +200,7 @@ class Runner {
 				return $first;
 			case 'text':
 			case 'textarea':
-				return __( 'This is a test from OpenForms.', 'openforms' );
+				return __( 'This is a test from Liberonda Forms.', 'liberonda-forms' );
 		}
 		return null;
 	}

@@ -2,19 +2,19 @@
 /**
  * Routes of the tab "After sending" and of the page of an entry.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Entries;
-use OpenForms\Forms;
-use OpenForms\Languages;
-use OpenForms\Media_Check;
-use OpenForms\Rest;
-use OpenForms\Schema;
-use OpenForms\Submission;
-use OpenForms\Upload_Store;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Media_Check;
+use Liberonda\Forms\Rest;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Submission;
+use Liberonda\Forms\Upload_Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -32,15 +32,15 @@ class Rest_After {
 
 	/** Register the routes. */
 	public static function routes() {
-		$manage = 'opf_manage_forms';
-		$read   = 'opf_read_entries';
+		$manage = 'liberonda_forms_manage_forms';
+		$read   = 'liberonda_forms_read_entries';
 		$files  = static function () {
-			return current_user_can( 'opf_manage_forms' ) && current_user_can( 'upload_files' );
+			return current_user_can( 'liberonda_forms_manage_forms' ) && current_user_can( 'upload_files' );
 		};
 		Rest::route( '/admin/after/file', 'POST', array( self::class, 'file' ), $files );
 		Rest::route( '/admin/after/vault', 'GET', array( self::class, 'vault' ), $manage );
 		Rest::route( '/admin/after/preview', 'POST', array( self::class, 'preview' ), $manage );
-		Rest::route( '/admin/after/font', 'POST', array( self::class, 'font' ), 'opf_manage_settings' );
+		Rest::route( '/admin/after/font', 'POST', array( self::class, 'font' ), 'liberonda_forms_manage_settings' );
 		Rest::route( '/admin/entries/(?P<id>\d+)/decide', 'POST', array( self::class, 'decide' ), $read );
 		Rest::route( '/admin/entries/(?P<id>\d+)/download', 'POST', array( self::class, 'download' ), $read );
 	}
@@ -48,7 +48,7 @@ class Rest_After {
 	/** POST after/file: a private file for the downloads. */
 	public static function file( \WP_REST_Request $request ) {
 		$files = $request->get_file_params();
-		return empty( $files['file'] ) || ! is_string( $files['file']['name'] ) ? Rest::error( 'opf_upload', __( 'The file did not arrive. Try again.', 'openforms' ) ) : Vault::receive( $files['file'] );
+		return empty( $files['file'] ) || ! is_string( $files['file']['name'] ) ? Rest::error( 'liberonda_forms_upload', __( 'The file did not arrive. Try again.', 'liberonda-forms' ) ) : Vault::receive( $files['file'] );
 	}
 
 	/**
@@ -66,7 +66,7 @@ class Rest_After {
 	/** POST after/preview: { doc, lang, form }, the PDF with sample answers. The form as saved may hold pictures its editor cannot open. */
 	public static function preview( \WP_REST_Request $request ) {
 		if ( ! is_array( $request['doc'] ) ) {
-			return Rest::error( 'opf_doc', __( 'The form is missing.', 'openforms' ) );
+			return Rest::error( 'liberonda_forms_doc', __( 'The form is missing.', 'liberonda-forms' ) );
 		}
 		$form = is_numeric( $request['form'] ) ? Forms::get( (int) $request['form'] ) : null;
 		$doc  = Media_Check::without( Schema::sanitize( $request['doc'] ), $form ? $form['doc'] : null );
@@ -80,7 +80,7 @@ class Rest_After {
 			);
 		} catch ( \Throwable $e ) {
 			Submission::log( $e );
-			return Rest::error( 'opf_pdf', __( 'The document could not be made.', 'openforms' ) . ' ' . $e->getMessage(), 500 );
+			return Rest::error( 'liberonda_forms_pdf', __( 'The document could not be made.', 'liberonda-forms' ) . ' ' . $e->getMessage(), 500 );
 		}
 		return array( 'pdf' => base64_encode( $bytes ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- bytes inside JSON.
 	}
@@ -94,7 +94,7 @@ class Rest_After {
 	/** POST entries/{id}/decide: { state }. */
 	public static function decide( \WP_REST_Request $request ) {
 		$state = in_array( $request['state'], array( 'approved', 'rejected' ), true ) ? $request['state'] : '';
-		return '' !== $state && Approval::decide( (int) $request['id'], $state ) ? array( 'state' => $state ) : Rest::error( 'opf_decide', __( 'Nothing changed: this entry was already dealt with, perhaps in another tab.', 'openforms' ), 409 );
+		return '' !== $state && Approval::decide( (int) $request['id'], $state ) ? array( 'state' => $state ) : Rest::error( 'liberonda_forms_decide', __( 'Nothing changed: this entry was already dealt with, perhaps in another tab.', 'liberonda-forms' ), 409 );
 	}
 
 	/** POST entries/{id}/download: gives new days and sends the links again. */
@@ -102,10 +102,10 @@ class Rest_After {
 		$entry = Entries::get( (int) $request['id'] );
 		$doc   = $entry ? Entries::doc( $entry ) : null;
 		if ( ! $doc || ! After::active( $doc, 'download', $entry ) || ! Downloads::files( $doc, $entry ) ) {
-			return Rest::error( 'opf_download', __( 'This entry has no download.', 'openforms' ), 404 );
+			return Rest::error( 'liberonda_forms_download', __( 'This entry has no download.', 'liberonda-forms' ), 404 );
 		}
 		if ( Downloads::waiting( $doc, $entry ) ) {
-			return Rest::error( 'opf_download', __( 'The download still waits for a confirmation or for your approval.', 'openforms' ), 409 );
+			return Rest::error( 'liberonda_forms_download', __( 'The download still waits for a confirmation or for your approval.', 'liberonda-forms' ), 409 );
 		}
 		Downloads::renew( $entry );
 		return array( 'sent' => (bool) Downloads::mail( $entry, $doc, true ) );
@@ -143,9 +143,9 @@ class Rest_After {
 			'limit'    => $files ? $doc['settings']['download']['limit'] : 0,
 			'pdf'      => $pdf && After::fits( $pdf['settings']['pdf']['when'], $pdf, $entry ) ? add_query_arg(
 				array(
-					'action'   => 'opf_pdf',
+					'action'   => 'liberonda_forms_pdf',
 					'entry'    => (int) $entry['id'],
-					'_wpnonce' => wp_create_nonce( 'opf_pdf' ),
+					'_wpnonce' => wp_create_nonce( 'liberonda_forms_pdf' ),
 				),
 				admin_url( 'admin-post.php' )
 			) : '',

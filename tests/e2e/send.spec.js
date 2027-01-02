@@ -7,8 +7,8 @@ $forms['plain'] = $make( array( 'title' => 'E2E send', 'fields' => array( $f( 't
 $pages['plain'] = $page( 'send', $block( 'form', array( 'formId' => $forms['plain'] ) ) );
 `;
 
-const SUBMIT = /openforms(\/|%2F)v1(\/|%2F)submit/;
-const URL = '/opf-p-send/';
+const SUBMIT = /liberonda-forms(\/|%2F)v1(\/|%2F)submit/;
+const URL = '/lbf-p-send/';
 
 let site;
 
@@ -26,11 +26,11 @@ const count = () => entries( site.forms.plain ).length;
 
 // The names a multipart or an urlencoded body carries for one sending.
 const sentBy = ( request ) =>
-	Object.fromEntries( [ ...request.postData().matchAll( /(opf_try|opf_token)(?:"\r\n\r\n|=)([^\r&]*)/g ) ].map( ( found ) => [ found[ 1 ], decodeURIComponent( found[ 2 ] ) ] ) );
+	Object.fromEntries( [ ...request.postData().matchAll( /(liberonda_forms_try|liberonda_forms_token)(?:"\r\n\r\n|=)([^\r&]*)/g ) ].map( ( found ) => [ found[ 1 ], decodeURIComponent( found[ 2 ] ) ] ) );
 
 async function send( page, who = 'Anna' ) {
-	await page.locator( '[name="opf[who]"]' ).fill( who );
-	await page.locator( '.opf-submit' ).click();
+	await page.locator( '[name="liberonda_forms[who]"]' ).fill( who );
+	await page.locator( '.lbf-submit' ).click();
 }
 
 for ( const [ name, policy, shown ] of [
@@ -38,7 +38,7 @@ for ( const [ name, policy, shown ] of [
 	[ 'refused', "require-trusted-types-for 'script'; trusted-types 'none'", null ],
 ] ) {
 	test( `Trusted Types, our policy ${ name }: stored once, thanked`, async ( { page } ) => {
-		await page.route( /opf-p-send/, async ( route ) => {
+		await page.route( /lbf-p-send/, async ( route ) => {
 			const response = await route.fetch();
 			await route.fulfill( { response, headers: { ...response.headers(), 'content-security-policy': policy } } );
 		} );
@@ -47,9 +47,9 @@ for ( const [ name, policy, shown ] of [
 		page.on( 'request', ( request ) => 'POST' === request.method() && ( SUBMIT.test( request.url() ) || request.url().includes( URL ) ) && posts++ );
 		await page.goto( URL );
 		await send( page );
-		await expect( page.locator( '.opf-confirmation' ) ).toBeVisible();
+		await expect( page.locator( '.lbf-confirmation' ) ).toBeVisible();
 		if ( shown ) {
-			await expect( page.locator( '.opf-confirmation strong' ) ).toHaveText( 'you' );
+			await expect( page.locator( '.lbf-confirmation strong' ) ).toHaveText( 'you' );
 		}
 		await page.waitForTimeout( 1000 );
 		expect( posts ).toBe( 1 );
@@ -67,7 +67,7 @@ test( 'an ok answer without a confirmation is thanked, not sent again', async ( 
 	const before = count();
 	await page.goto( URL );
 	await send( page );
-	await expect( page.locator( '.opf-confirmation' ) ).toBeVisible();
+	await expect( page.locator( '.lbf-confirmation' ) ).toBeVisible();
 	await page.waitForTimeout( 1000 );
 	expect( count() ).toBe( before + 1 );
 } );
@@ -79,17 +79,17 @@ test( 'the script breaks on an answer: the browser posts with the same token and
 	const before = count();
 	await page.goto( URL );
 	await send( page );
-	await expect( page.locator( '.opf-confirmation' ) ).toBeVisible();
+	await expect( page.locator( '.lbf-confirmation' ) ).toBeVisible();
 	expect( sent.length ).toBe( 2 );
 	expect( sent[ 1 ] ).toEqual( sent[ 0 ] );
-	expect( sent[ 1 ].opf_try ).toMatch( /^[0-9a-f]{32}$/ );
+	expect( sent[ 1 ].liberonda_forms_try ).toMatch( /^[0-9a-f]{32}$/ );
 	expect( count() ).toBe( before + 1 );
 } );
 
 for ( const blocked of [ false, true ] ) {
 	test( `a dropped connection: the retry has the same name and token${ blocked ? ', none' : '' }`, async ( { page } ) => {
 		if ( blocked ) {
-			await page.route( /openforms(\/|%2F)v1(\/|%2F)token/, ( route ) => route.abort() );
+			await page.route( /liberonda-forms(\/|%2F)v1(\/|%2F)token/, ( route ) => route.abort() );
 		}
 		const sent = [];
 		await page.route( SUBMIT, ( route ) => {
@@ -98,9 +98,9 @@ for ( const blocked of [ false, true ] ) {
 		} );
 		await page.goto( URL );
 		await send( page );
-		await expect( page.locator( '.opf-summary-errors' ) ).toBeVisible();
-		await page.locator( '.opf-submit' ).click();
-		await expect( page.locator( '.opf-confirmation' ) ).toBeVisible();
+		await expect( page.locator( '.lbf-summary-errors' ) ).toBeVisible();
+		await page.locator( '.lbf-submit' ).click();
+		await expect( page.locator( '.lbf-confirmation' ) ).toBeVisible();
 		expect( sent.length ).toBe( 2 );
 		expect( sent[ 1 ] ).toEqual( sent[ 0 ] );
 	} );
@@ -120,18 +120,18 @@ test( 'answers changed after a failure are a new message with a new token', asyn
 	const before = count();
 	await page.goto( URL );
 	await send( page );
-	await expect( page.locator( '.opf-summary-errors' ) ).toBeVisible();
+	await expect( page.locator( '.lbf-summary-errors' ) ).toBeVisible();
 	await send( page, 'Bruno' );
-	await expect( page.locator( '.opf-confirmation' ) ).toBeVisible();
-	expect( sent[ 1 ].opf_try ).not.toBe( sent[ 0 ].opf_try );
-	expect( sent[ 1 ].opf_token ).not.toBe( sent[ 0 ].opf_token );
+	await expect( page.locator( '.lbf-confirmation' ) ).toBeVisible();
+	expect( sent[ 1 ].liberonda_forms_try ).not.toBe( sent[ 0 ].liberonda_forms_try );
+	expect( sent[ 1 ].liberonda_forms_token ).not.toBe( sent[ 0 ].liberonda_forms_token );
 	expect( count() ).toBe( before + 2 );
 } );
 
 for ( const type of [ 'message', 'redirect' ] ) {
 	test( `mail left waiting is asked to go, after the ${ type }`, async ( { page } ) => {
 		const queued = [];
-		page.context().on( 'request', ( request ) => /openforms(\/|%2F)v1(\/|%2F)queue/.test( request.url() ) && queued.push( request.method() ) );
+		page.context().on( 'request', ( request ) => /liberonda-forms(\/|%2F)v1(\/|%2F)queue/.test( request.url() ) && queued.push( request.method() ) );
 		await page.route( SUBMIT, ( route ) =>
 			route.fulfill( { json: { status: 'ok', queue: true, confirmation: 'redirect' === type ? { type, url: URL + '?after=1' } : { type, html: 'Done.' } } } )
 		);
@@ -140,7 +140,7 @@ for ( const type of [ 'message', 'redirect' ] ) {
 		if ( 'redirect' === type ) {
 			await page.waitForURL( /after=1/ );
 		} else {
-			await expect( page.locator( '.opf-confirmation' ) ).toContainText( 'Done.' );
+			await expect( page.locator( '.lbf-confirmation' ) ).toContainText( 'Done.' );
 		}
 		await expect.poll( () => queued ).toEqual( [ 'POST' ] );
 	} );
@@ -149,7 +149,7 @@ for ( const type of [ 'message', 'redirect' ] ) {
 test( 'coming back after a redirect, the next message has a token of its own', async ( { page } ) => {
 	const sent = [];
 	let asked = 0;
-	page.on( 'request', ( request ) => /openforms(\/|%2F)v1(\/|%2F)token/.test( request.url() ) && asked++ );
+	page.on( 'request', ( request ) => /liberonda-forms(\/|%2F)v1(\/|%2F)token/.test( request.url() ) && asked++ );
 	// An address on the same page: it stays alive, as in the back/forward cache of the browser.
 	await page.route( SUBMIT, ( route ) => {
 		sent.push( sentBy( route.request() ) );
@@ -160,7 +160,7 @@ test( 'coming back after a redirect, the next message has a token of its own', a
 	await page.waitForURL( /#thanks/ );
 	const before = asked;
 	// The answer takes a while: the message waits for it and does not ask again.
-	await page.route( /openforms(\/|%2F)v1(\/|%2F)token/, async ( route ) => {
+	await page.route( /liberonda-forms(\/|%2F)v1(\/|%2F)token/, async ( route ) => {
 		await new Promise( ( done ) => setTimeout( done, 800 ) );
 		await route.continue();
 	} );
@@ -168,8 +168,8 @@ test( 'coming back after a redirect, the next message has a token of its own', a
 	await expect.poll( () => asked ).toBe( before + 1 );
 	await send( page, 'Bruno' );
 	await expect.poll( () => sent.length ).toBe( 2 );
-	expect( sent[ 1 ].opf_token ).toBeTruthy();
-	expect( sent[ 1 ].opf_token ).not.toBe( sent[ 0 ].opf_token );
-	expect( sent[ 1 ].opf_try ).not.toBe( sent[ 0 ].opf_try );
+	expect( sent[ 1 ].liberonda_forms_token ).toBeTruthy();
+	expect( sent[ 1 ].liberonda_forms_token ).not.toBe( sent[ 0 ].liberonda_forms_token );
+	expect( sent[ 1 ].liberonda_forms_try ).not.toBe( sent[ 0 ].liberonda_forms_try );
 	expect( asked ).toBe( before + 1 );
 } );

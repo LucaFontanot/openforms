@@ -21,24 +21,24 @@ export function OptIn( { doc, change } ) {
 	const waiting = doc.notifications.filter( ( n ) => n.confirmed );
 	const letAllWait = () => change( { ...doc, notifications: doc.notifications.map( ( n ) => ( { ...n, confirmed: true } ) ) } );
 	return (
-		<div className="of-stack">
-			<p className="of-muted">{ __( 'The person gets an e-mail with a button. Only when they press it is the entry marked as confirmed: this proves that the address is theirs, as newsletters in the EU need.', 'openforms' ) }</p>
-			<Switch label={ __( 'Ask the person to confirm the address', 'openforms' ) } checked={ optin.enabled } disabled={ ! emails.length && ! optin.enabled } onChange={ turn } />
-			{ ! emails.length && <Notice tone="warn">{ __( 'Add an e-mail field to the form first.', 'openforms' ) }</Notice> }
+		<div className="lbf-a-stack">
+			<p className="lbf-a-muted">{ __( 'The person gets an e-mail with a button. Only when they press it is the entry marked as confirmed: this proves that the address is theirs, as newsletters in the EU need.', 'liberonda-forms' ) }</p>
+			<Switch label={ __( 'Ask the person to confirm the address', 'liberonda-forms' ) } checked={ optin.enabled } disabled={ ! emails.length && ! optin.enabled } onChange={ turn } />
+			{ ! emails.length && <Notice tone="warn">{ __( 'Add an e-mail field to the form first.', 'liberonda-forms' ) }</Notice> }
 			{ optin.enabled && (
 				<Fragment>
-					<div className="of-grid">
-						<Select label={ __( 'Address to confirm', 'openforms' ) } value={ optin.field } onChange={ ( field ) => set( { field } ) } options={ [ { value: '', label: __( 'The first one filled in', 'openforms' ) }, ...emails.map( ( f ) => ( { value: f.key, label: fieldLabel( f ) } ) ) ] } />
-						<Num label={ __( 'Days the link works', 'openforms' ) } min="1" max="90" value={ optin.days } onChange={ ( days ) => set( { days }, 'optindays' ) } />
+					<div className="lbf-a-grid">
+						<Select label={ __( 'Address to confirm', 'liberonda-forms' ) } value={ optin.field } onChange={ ( field ) => set( { field } ) } options={ [ { value: '', label: __( 'The first one filled in', 'liberonda-forms' ) }, ...emails.map( ( f ) => ( { value: f.key, label: fieldLabel( f ) } ) ) ] } />
+						<Num label={ __( 'Days the link works', 'liberonda-forms' ) } min="1" max="90" value={ optin.days } onChange={ ( days ) => set( { days }, 'optindays' ) } />
 					</div>
-					<Rich line label={ __( 'Subject', 'openforms' ) } value={ optin.subject } fields={ doc.fields } onChange={ ( subject ) => set( { subject }, 'optins' ) } />
-					<Rich label={ __( 'Message', 'openforms' ) } value={ optin.message } fields={ doc.fields } onChange={ ( message ) => set( { message }, 'optinm' ) } />
-					<Rich line label={ __( 'Words on the button', 'openforms' ) } value={ optin.button } fields={ doc.fields } onChange={ ( button ) => set( { button }, 'optinb' ) } />
-					<Rich label={ __( 'What the person reads after confirming', 'openforms' ) } value={ optin.done_message } fields={ doc.fields } onChange={ ( done_message ) => set( { done_message }, 'optind' ) } />
-					<Switch label={ __( 'Integrations wait too', 'openforms' ) } help={ __( 'Newsletters and other services get the entry only after the address is confirmed.', 'openforms' ) } checked={ optin.hold } onChange={ ( hold ) => set( { hold } ) } />
-					<div className="of-row">
-						<p>{ waiting.length ? sprintf( __( 'E-mails that wait for it: %s', 'openforms' ), waiting.map( ( n ) => n.name ).join( ', ' ) ) : __( 'No other e-mail waits for the confirmation.', 'openforms' ) }</p>
-						{ doc.notifications.length > waiting.length && <Button small onClick={ letAllWait }>{ __( 'Let all e-mails wait', 'openforms' ) }</Button> }
+					<Rich line label={ __( 'Subject', 'liberonda-forms' ) } value={ optin.subject } fields={ doc.fields } onChange={ ( subject ) => set( { subject }, 'optins' ) } />
+					<Rich label={ __( 'Message', 'liberonda-forms' ) } value={ optin.message } fields={ doc.fields } onChange={ ( message ) => set( { message }, 'optinm' ) } />
+					<Rich line label={ __( 'Words on the button', 'liberonda-forms' ) } value={ optin.button } fields={ doc.fields } onChange={ ( button ) => set( { button }, 'optinb' ) } />
+					<Rich label={ __( 'What the person reads after confirming', 'liberonda-forms' ) } value={ optin.done_message } fields={ doc.fields } onChange={ ( done_message ) => set( { done_message }, 'optind' ) } />
+					<Switch label={ __( 'Integrations wait too', 'liberonda-forms' ) } help={ __( 'Newsletters and other services get the entry only after the address is confirmed.', 'liberonda-forms' ) } checked={ optin.hold } onChange={ ( hold ) => set( { hold } ) } />
+					<div className="lbf-a-row">
+						<p>{ waiting.length ? sprintf( __( 'E-mails that wait for it: %s', 'liberonda-forms' ), waiting.map( ( n ) => n.name ).join( ', ' ) ) : __( 'No other e-mail waits for the confirmation.', 'liberonda-forms' ) }</p>
+						{ doc.notifications.length > waiting.length && <Button small onClick={ letAllWait }>{ __( 'Let all e-mails wait', 'liberonda-forms' ) }</Button> }
 					</div>
 				</Fragment>
 			) }

@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Exception;
+namespace LiberondaFormsLib\Mpdf\Exception;
 
-class InvalidArgumentException extends \OpenFormsLib\Mpdf\MpdfException
+class InvalidArgumentException extends \LiberondaFormsLib\Mpdf\MpdfException
 {
 
 }

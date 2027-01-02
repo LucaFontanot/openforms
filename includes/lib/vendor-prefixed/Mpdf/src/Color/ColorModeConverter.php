@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Color;
+namespace LiberondaFormsLib\Mpdf\Color;
 
 class ColorModeConverter
 {

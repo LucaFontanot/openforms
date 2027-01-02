@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Config;
+namespace LiberondaFormsLib\Mpdf\Config;
 
 class FontVariables
 {

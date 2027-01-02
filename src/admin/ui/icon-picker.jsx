@@ -9,7 +9,7 @@ import { cx } from './index';
 let library = null;
 let asking = null;
 const ask = () => {
-	asking = asking || window.wp.apiFetch( { path: ( ( boot().modules || {} ).icons || {} ).route || '/openforms/v1/admin/icons' } ).then( ( out ) => ( library = out ) );
+	asking = asking || window.wp.apiFetch( { path: ( ( boot().modules || {} ).icons || {} ).route || '/liberonda-forms/v1/admin/icons' } ).then( ( out ) => ( library = out ) );
 	asking.catch( () => ( asking = null ) );
 	return asking;
 };
@@ -31,7 +31,7 @@ export function LibraryIcon( { name, size = 20 } ) {
 	const { all } = useIcons();
 	const shape = all && all.shapes[ name ];
 	// The shapes are files of the plugin, not something people write.
-	return <svg className="of-icon" width={ size } height={ size } viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={ { __html: shape || '' } } />;
+	return <svg className="lbf-a-icon" width={ size } height={ size } viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={ { __html: shape || '' } } />;
 }
 
 const RECENT = 'icons';
@@ -55,20 +55,20 @@ function Grid( { value, onPick } ) {
 		<button key={ name } type="button" className={ cx( value === name && 'is-on' ) } aria-pressed={ value === name } aria-label={ name.replace( /-/g, ' ' ) } title={ name.replace( /-/g, ' ' ) } onClick={ () => onPick( name ) }><LibraryIcon name={ name } size={ 20 } /></button>
 	);
 	return (
-		<div className="of-icons">
-			<div className="of-icons__bar">
-				<input data-of-first type="search" className="of-input" value={ text } placeholder={ __( 'Search icons', 'openforms' ) } aria-label={ __( 'Search icons', 'openforms' ) } onChange={ ( e ) => setText( e.target.value ) } />
-				<select className="of-input of-select" value={ group } aria-label={ __( 'Subject', 'openforms' ) } disabled={ !! q } onChange={ ( e ) => setGroup( e.target.value ) }>
-					<option value="">{ __( 'All subjects', 'openforms' ) }</option>
+		<div className="lbf-a-icons">
+			<div className="lbf-a-icons__bar">
+				<input data-lbf-a-first type="search" className="lbf-a-input" value={ text } placeholder={ __( 'Search icons', 'liberonda-forms' ) } aria-label={ __( 'Search icons', 'liberonda-forms' ) } onChange={ ( e ) => setText( e.target.value ) } />
+				<select className="lbf-a-input lbf-a-select" value={ group } aria-label={ __( 'Subject', 'liberonda-forms' ) } disabled={ !! q } onChange={ ( e ) => setGroup( e.target.value ) }>
+					<option value="">{ __( 'All subjects', 'liberonda-forms' ) }</option>
 					{ ( all ? all.groups : [] ).map( ( g ) => <option key={ g.id } value={ g.id }>{ g.label }</option> ) }
 				</select>
 			</div>
-			{ failed && <p className="of-muted" role="alert">{ __( 'The icons did not load. Close this and try again.', 'openforms' ) }</p> }
-			<div className="of-icons__list">
-				{ recent.length > 0 && <div className="of-icons__grid of-icons__grid--recent" role="group" aria-label={ __( 'Used before', 'openforms' ) }>{ recent.map( cell ) }</div> }
-				<div className="of-icons__grid" role="group" aria-label={ __( 'Icons', 'openforms' ) }>{ names.slice( 0, MOST ).map( cell ) }</div>
-				{ names.length > MOST && <p className="of-muted">{ __( 'Search or choose a subject to see more.', 'openforms' ) }</p> }
-				{ all && ! names.length && <p className="of-muted">{ __( 'No icon has that name. Try another word, in English.', 'openforms' ) }</p> }
+			{ failed && <p className="lbf-a-muted" role="alert">{ __( 'The icons did not load. Close this and try again.', 'liberonda-forms' ) }</p> }
+			<div className="lbf-a-icons__list">
+				{ recent.length > 0 && <div className="lbf-a-icons__grid lbf-a-icons__grid--recent" role="group" aria-label={ __( 'Used before', 'liberonda-forms' ) }>{ recent.map( cell ) }</div> }
+				<div className="lbf-a-icons__grid" role="group" aria-label={ __( 'Icons', 'liberonda-forms' ) }>{ names.slice( 0, MOST ).map( cell ) }</div>
+				{ names.length > MOST && <p className="lbf-a-muted">{ __( 'Search or choose a subject to see more.', 'liberonda-forms' ) }</p> }
+				{ all && ! names.length && <p className="lbf-a-muted">{ __( 'No icon has that name. Try another word, in English.', 'liberonda-forms' ) }</p> }
 			</div>
 		</div>
 	);
@@ -82,19 +82,19 @@ export function IconPicker( { value, label, onChange, small } ) {
 		setAt( null );
 	};
 	return (
-		<span className={ cx( 'of-iconpick', small && 'of-iconpick--small' ) }>
-			<button type="button" aria-haspopup="dialog" aria-expanded={ !! at } aria-label={ value ? sprintf( __( '%1$s: %2$s', 'openforms' ), label, value.replace( /-/g, ' ' ) ) : sprintf( __( '%s: none', 'openforms' ), label ) } title={ label } onClick={ ( e ) => setAt( at ? null : e.currentTarget ) }>
+		<span className={ cx( 'lbf-a-iconpick', small && 'lbf-a-iconpick--small' ) }>
+			<button type="button" aria-haspopup="dialog" aria-expanded={ !! at } aria-label={ value ? sprintf( __( '%1$s: %2$s', 'liberonda-forms' ), label, value.replace( /-/g, ' ' ) ) : sprintf( __( '%s: none', 'liberonda-forms' ), label ) } title={ label } onClick={ ( e ) => setAt( at ? null : e.currentTarget ) }>
 				{ value ? <LibraryIcon name={ value } size={ 18 } /> : <Icon name={ small ? 'star' : 'plus' } size={ 16 } /> }
-				{ ! small && <span>{ value ? value.replace( /-/g, ' ' ) : __( 'Choose', 'openforms' ) }</span> }
+				{ ! small && <span>{ value ? value.replace( /-/g, ' ' ) : __( 'Choose', 'liberonda-forms' ) }</span> }
 			</button>
-			{ value && ! small && <button type="button" className="of-icobtn" onClick={ () => onChange( '' ) } aria-label={ sprintf( __( 'Remove: %s', 'openforms' ), label ) } title={ __( 'Remove', 'openforms' ) }><Icon name="close" size={ 14 } /></button> }
+			{ value && ! small && <button type="button" className="lbf-a-icobtn" onClick={ () => onChange( '' ) } aria-label={ sprintf( __( 'Remove: %s', 'liberonda-forms' ), label ) } title={ __( 'Remove', 'liberonda-forms' ) }><Icon name="close" size={ 14 } /></button> }
 			{ at && (
 				<Popover anchor={ at } side="side" width={ 324 } label={ label } onClose={ () => setAt( null ) }>
 					<Grid value={ value } onPick={ pick } />
-					{ value && small && <button type="button" className="of-textbtn" onClick={ () => {
+					{ value && small && <button type="button" className="lbf-a-textbtn" onClick={ () => {
 						onChange( '' );
 						setAt( null );
-					} }><Icon name="close" size={ 14 } />{ __( 'No icon', 'openforms' ) }</button> }
+					} }><Icon name="close" size={ 14 } />{ __( 'No icon', 'liberonda-forms' ) }</button> }
 				</Popover>
 			) }
 		</span>

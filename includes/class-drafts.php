@@ -2,20 +2,20 @@
 /**
  * Answers that are not sent yet: kept in the browser, saved to continue later, seen by the owner.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Drafts\Clock;
-use OpenForms\Drafts\Letters;
-use OpenForms\Drafts\Options;
-use OpenForms\Drafts\Panel;
-use OpenForms\Drafts\Personal;
-use OpenForms\Drafts\Plain;
-use OpenForms\Drafts\Store;
-use OpenForms\Drafts\View;
-use OpenForms\Drafts\Visitor;
+use Liberonda\Forms\Drafts\Clock;
+use Liberonda\Forms\Drafts\Letters;
+use Liberonda\Forms\Drafts\Options;
+use Liberonda\Forms\Drafts\Panel;
+use Liberonda\Forms\Drafts\Personal;
+use Liberonda\Forms\Drafts\Plain;
+use Liberonda\Forms\Drafts\Store;
+use Liberonda\Forms\Drafts\View;
+use Liberonda\Forms\Drafts\Visitor;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -35,7 +35,7 @@ class Drafts {
 		Letters::init();
 		Clock::init();
 		Personal::init();
-		add_action( 'openforms_form_deleted', array( Store::class, 'forget_form' ) );
+		add_action( 'liberonda_forms_form_deleted', array( Store::class, 'forget_form' ) );
 	}
 
 	/** Whether a form keeps anything at all. */
@@ -85,7 +85,7 @@ class Drafts {
 	public static function finished( array $entry, array $doc, array $post, array $meta ) {
 		unset( $doc, $meta );
 		$form_id = (int) $entry['form_id'];
-		$row     = isset( $post['opf_draft_token'] ) ? Store::find( $post['opf_draft_token'], $form_id ) : null;
+		$row     = isset( $post['liberonda_forms_draft_token'] ) ? Store::find( $post['liberonda_forms_draft_token'], $form_id ) : null;
 		if ( $row ) {
 			Store::delete( $row );
 		}

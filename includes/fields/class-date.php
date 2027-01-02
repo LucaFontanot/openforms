@@ -2,12 +2,12 @@
 /**
  * A calendar date.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Fields;
+use Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,7 +26,7 @@ class Date extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Date', 'openforms' );
+		return __( 'Date', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -45,10 +45,10 @@ class Date extends Input {
 
 		return array_merge(
 			array(
-				array( 'key' => 'with_time', 'type' => 'toggle', 'label' => __( 'Ask for the time too', 'openforms' ), 'default' => false, 'group' => 'content' ),
-				array( 'key' => 'time_min', 'type' => 'text', 'label' => __( 'First time offered', 'openforms' ), 'help' => '09:00', 'default' => '09:00', 'group' => 'content', 'show_if' => $timed ),
-				array( 'key' => 'time_max', 'type' => 'text', 'label' => __( 'Last time offered', 'openforms' ), 'help' => '18:00', 'default' => '18:00', 'group' => 'content', 'show_if' => $timed ),
-				array( 'key' => 'time_step', 'type' => 'number', 'label' => __( 'Minutes between two times', 'openforms' ), 'default' => 30, 'group' => 'content', 'show_if' => $timed ),
+				array( 'key' => 'with_time', 'type' => 'toggle', 'label' => __( 'Ask for the time too', 'liberonda-forms' ), 'default' => false, 'group' => 'content' ),
+				array( 'key' => 'time_min', 'type' => 'text', 'label' => __( 'First time offered', 'liberonda-forms' ), 'help' => '09:00', 'default' => '09:00', 'group' => 'content', 'show_if' => $timed ),
+				array( 'key' => 'time_max', 'type' => 'text', 'label' => __( 'Last time offered', 'liberonda-forms' ), 'help' => '18:00', 'default' => '18:00', 'group' => 'content', 'show_if' => $timed ),
+				array( 'key' => 'time_step', 'type' => 'number', 'label' => __( 'Minutes between two times', 'liberonda-forms' ), 'default' => 30, 'group' => 'content', 'show_if' => $timed ),
 			),
 			$this->day_settings()
 		);
@@ -57,7 +57,7 @@ class Date extends Input {
 	/** Which days can be chosen, and how they are shown. */
 	protected function day_settings(): array {
 		global $wp_locale;
-		$help = __( 'A date (2027-01-31), today, or a distance from today such as +30 days or -18 years.', 'openforms' );
+		$help = __( 'A date (2027-01-31), today, or a distance from today such as +30 days or -18 years.', 'liberonda-forms' );
 		$days = array();
 		for ( $n = 0; $n < 7; $n++ ) {
 			$day                = ( $n + (int) get_option( 'start_of_week', 1 ) ) % 7;
@@ -65,18 +65,18 @@ class Date extends Input {
 		}
 
 		return array(
-			array( 'key' => 'min', 'type' => 'text', 'label' => __( 'Earliest date', 'openforms' ), 'help' => $help, 'default' => '', 'group' => 'limits' ),
-			array( 'key' => 'max', 'type' => 'text', 'label' => __( 'Latest date', 'openforms' ), 'help' => $help, 'default' => '', 'group' => 'limits' ),
-			array( 'key' => 'blocked_days', 'type' => 'checks', 'label' => __( 'Days of the week that cannot be chosen', 'openforms' ), 'choices' => $days, 'default' => array(), 'group' => 'limits' ),
-			array( 'key' => 'blocked_dates', 'type' => 'textarea', 'label' => __( 'Dates that cannot be chosen', 'openforms' ), 'help' => __( 'One in each line: 2027-08-15, a period such as 2027-08-01 to 2027-08-20, or 12-25 for every year.', 'openforms' ), 'default' => '', 'group' => 'limits' ),
+			array( 'key' => 'min', 'type' => 'text', 'label' => __( 'Earliest date', 'liberonda-forms' ), 'help' => $help, 'default' => '', 'group' => 'limits' ),
+			array( 'key' => 'max', 'type' => 'text', 'label' => __( 'Latest date', 'liberonda-forms' ), 'help' => $help, 'default' => '', 'group' => 'limits' ),
+			array( 'key' => 'blocked_days', 'type' => 'checks', 'label' => __( 'Days of the week that cannot be chosen', 'liberonda-forms' ), 'choices' => $days, 'default' => array(), 'group' => 'limits' ),
+			array( 'key' => 'blocked_dates', 'type' => 'textarea', 'label' => __( 'Dates that cannot be chosen', 'liberonda-forms' ), 'help' => __( 'One in each line: 2027-08-15, a period such as 2027-08-01 to 2027-08-20, or 12-25 for every year.', 'liberonda-forms' ), 'default' => '', 'group' => 'limits' ),
 			array(
 				'key'     => 'date_look',
 				'type'    => 'select',
-				'label'   => __( 'Calendar', 'openforms' ),
+				'label'   => __( 'Calendar', 'liberonda-forms' ),
 				'choices' => array(
-					'popup'  => __( 'Opens from the box', 'openforms' ),
-					'inline' => __( 'Always open', 'openforms' ),
-					'native' => __( 'The one of the browser', 'openforms' ),
+					'popup'  => __( 'Opens from the box', 'liberonda-forms' ),
+					'inline' => __( 'Always open', 'liberonda-forms' ),
+					'native' => __( 'The one of the browser', 'liberonda-forms' ),
 				),
 				'default' => 'popup',
 				'group'   => 'look',
@@ -97,8 +97,8 @@ class Date extends Input {
 	/** Errors whose text the owner may rewrite. */
 	public function error_codes(): array {
 		return parent::error_codes() + array(
-			'blocked' => __( 'Message for a day that cannot be chosen', 'openforms' ),
-			'time'    => __( 'Message when the time is missing or not offered', 'openforms' ),
+			'blocked' => __( 'Message for a day that cannot be chosen', 'liberonda-forms' ),
+			'time'    => __( 'Message when the time is missing or not offered', 'liberonda-forms' ),
 		);
 	}
 
@@ -138,7 +138,7 @@ class Date extends Input {
 		$bad = self::blocked( $field )[1];
 		if ( $bad ) {
 			/* translators: 1: field label, 2: what cannot be read. */
-			$out['blocked_dates'] = sprintf( __( 'The field "%1$s": "%2$s" is not a date that can be blocked. Write it like 2027-08-15, 2027-08-01 to 2027-08-20, or 12-25.', 'openforms' ), Fields::called( $field ), $bad[0] );
+			$out['blocked_dates'] = sprintf( __( 'The field "%1$s": "%2$s" is not a date that can be blocked. Write it like 2027-08-15, 2027-08-01 to 2027-08-20, or 12-25.', 'liberonda-forms' ), Fields::called( $field ), $bad[0] );
 		}
 		if ( self::after( $field['min'], $field['max'] ) ) {
 			$out['max'] = $this->crossed( $field, 'min', 'max' );
@@ -298,12 +298,12 @@ class Date extends Input {
 				return $found;
 			}
 			if ( ! isset( $split[1] ) ) {
-				return array( 'time' => $this->error( $field, 'time', __( 'Choose both the date and the time.', 'openforms' ) ) );
+				return array( 'time' => $this->error( $field, 'time', __( 'Choose both the date and the time.', 'liberonda-forms' ) ) );
 			}
-			return in_array( $split[1], $this->times( $field ), true ) ? array() : array( 'time' => $this->error( $field, 'time', __( 'Choose one of the times in the list.', 'openforms' ) ) );
+			return in_array( $split[1], $this->times( $field ), true ) ? array() : array( 'time' => $this->error( $field, 'time', __( 'Choose one of the times in the list.', 'liberonda-forms' ) ) );
 		}
 		if ( ! self::is_date( $value ) ) {
-			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Write a date that exists, for example 2027-01-31.', 'openforms' ) ) );
+			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Write a date that exists, for example 2027-01-31.', 'liberonda-forms' ) ) );
 		}
 
 		$min = self::resolve( isset( $field['min'] ) ? $field['min'] : '' );
@@ -311,11 +311,11 @@ class Date extends Input {
 
 		if ( '' !== $min && $value < $min ) {
 			/* translators: %s: date. */
-			return array( 'min' => $this->error( $field, 'min', sprintf( __( 'Choose %s or a later date.', 'openforms' ), self::show( $min ) ) ) );
+			return array( 'min' => $this->error( $field, 'min', sprintf( __( 'Choose %s or a later date.', 'liberonda-forms' ), self::show( $min ) ) ) );
 		}
 		if ( '' !== $max && $value > $max ) {
 			/* translators: %s: date. */
-			return array( 'max' => $this->error( $field, 'max', sprintf( __( 'Choose %s or an earlier date.', 'openforms' ), self::show( $max ) ) ) );
+			return array( 'max' => $this->error( $field, 'max', sprintf( __( 'Choose %s or an earlier date.', 'liberonda-forms' ), self::show( $max ) ) ) );
 		}
 
 		return $this->check_day( $value, $field );
@@ -330,7 +330,7 @@ class Date extends Input {
 	protected function check_day( $date, array $field ): array {
 		$days = isset( $field['blocked_days'] ) ? (array) $field['blocked_days'] : array();
 		if ( in_array( 'd' . gmdate( 'w', (int) strtotime( $date . ' UTC' ) ), $days, true ) || self::is_blocked( $date, self::blocked( $field )[0] ) ) {
-			return array( 'blocked' => $this->error( $field, 'blocked', __( 'This day is not available. Choose another one.', 'openforms' ) ) );
+			return array( 'blocked' => $this->error( $field, 'blocked', __( 'This day is not available. Choose another one.', 'liberonda-forms' ) ) );
 		}
 
 		return array();
@@ -392,8 +392,8 @@ class Date extends Input {
 		$out     = array(
 			'data'     => $data,
 			'messages' => array(
-				'blocked' => $this->error( $field, 'blocked', __( 'This day is not available. Choose another one.', 'openforms' ) ),
-				'time'    => $this->error( $field, 'time', __( 'Choose both the date and the time.', 'openforms' ) ),
+				'blocked' => $this->error( $field, 'blocked', __( 'This day is not available. Choose another one.', 'liberonda-forms' ) ),
+				'time'    => $this->error( $field, 'time', __( 'Choose both the date and the time.', 'liberonda-forms' ) ),
 			),
 		);
 		if ( ! $days && ! $periods ) {
@@ -406,16 +406,16 @@ class Date extends Input {
 			$out['data']['calendar'] = 'inline' === $field['date_look'] ? 'inline' : 'popup';
 			$out['words']            = array(
 				'weekStart' => (int) get_option( 'start_of_week', 1 ),
-				'calOpen'   => __( 'Open the calendar', 'openforms' ),
-				'calTitle'  => __( 'Choose a date', 'openforms' ),
-				'calPrev'   => __( 'Previous month', 'openforms' ),
-				'calNext'   => __( 'Next month', 'openforms' ),
-				'calYear'   => __( 'Year', 'openforms' ),
-				'calMonth'  => __( 'Month', 'openforms' ),
-				'calToday'  => __( 'Today', 'openforms' ),
-				'calClear'  => __( 'Clear', 'openforms' ),
-				'calOff'    => __( 'not available', 'openforms' ),
-				'calEnd'    => __( 'Now choose the last day.', 'openforms' ),
+				'calOpen'   => __( 'Open the calendar', 'liberonda-forms' ),
+				'calTitle'  => __( 'Choose a date', 'liberonda-forms' ),
+				'calPrev'   => __( 'Previous month', 'liberonda-forms' ),
+				'calNext'   => __( 'Next month', 'liberonda-forms' ),
+				'calYear'   => __( 'Year', 'liberonda-forms' ),
+				'calMonth'  => __( 'Month', 'liberonda-forms' ),
+				'calToday'  => __( 'Today', 'liberonda-forms' ),
+				'calClear'  => __( 'Clear', 'liberonda-forms' ),
+				'calOff'    => __( 'not available', 'liberonda-forms' ),
+				'calEnd'    => __( 'Now choose the last day.', 'liberonda-forms' ),
 			);
 		}
 
@@ -449,9 +449,9 @@ class Date extends Input {
 		$date['name'] = $ctx['name'] . '[date]';
 		$time['name'] = $ctx['name'] . '[time]';
 		$time['id']   = $ctx['id'] . '-time';
-		$html         = '<span class="opf-datetime">' . $this->input( 'date', $field, $split[0], $date, self::limits( $field ) )
-			. '<select ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $time, array( 'class' => 'opf-input opf-time-list', 'aria-label' => __( 'Time', 'openforms' ) ) ) )
-			. '><option value="">' . esc_html__( 'Time', 'openforms' ) . '</option>';
+		$html         = '<span class="lbf-datetime">' . $this->input( 'date', $field, $split[0], $date, self::limits( $field ) )
+			. '<select ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $time, array( 'class' => 'lbf-input lbf-time-list', 'aria-label' => __( 'Time', 'liberonda-forms' ) ) ) )
+			. '><option value="">' . esc_html__( 'Time', 'liberonda-forms' ) . '</option>';
 		foreach ( $this->times( $field ) as $slot ) {
 			$html .= '<option value="' . $slot . '"' . ( isset( $split[1] ) && $slot === $split[1] ? ' selected' : '' ) . '>' . esc_html( Time::show( $slot ) ) . '</option>';
 		}

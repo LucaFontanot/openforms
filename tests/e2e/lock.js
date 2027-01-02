@@ -2,6 +2,6 @@
 const { acquire } = require( '../env/lock' );
 
 module.exports = async () => {
-	const site = process.env.COMPOSE_PROJECT_NAME || 'openforms-test';
-	return process.env.OPF_LOCKED === site ? undefined : acquire( 'the browser tests' );
+	const site = process.env.COMPOSE_PROJECT_NAME || 'liberonda-forms-test';
+	return process.env.LIBERONDA_FORMS_LOCKED === site ? undefined : acquire( 'the browser tests' );
 };

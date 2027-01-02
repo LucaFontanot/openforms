@@ -14,8 +14,8 @@
 		// The rows of a group as they stand in the page, each with its fields.
 		const rowsOf = ( key ) => {
 			const field = groups.get( key );
-			return [ ...( ( field && wrapper( key )?.querySelectorAll( '[data-opf-row]' ) ) || [] ) ].map( ( node, n ) => {
-				const id = node.dataset.opfRow;
+			return [ ...( ( field && wrapper( key )?.querySelectorAll( '[data-lbf-row]' ) ) || [] ) ].map( ( node, n ) => {
+				const id = node.dataset.lbfRow;
 				const title = rowTitle( field, n + 1 );
 				const fields = ( field.fields || [] ).map( ( one ) => {
 					const name = `${ key }][${ id }][${ one.key }`;
@@ -38,8 +38,8 @@
 		const spot = ( el, from ) => el.name.slice( from ) + ( /^(checkbox|radio)$/.test( el.type ) ? '=' + el.value : '' );
 		const starting = ( key ) => {
 			if ( ! fresh.has( key ) ) {
-				const start = `opf[${ key }][__opf_row__]`.length;
-				const source = wrapper( key )?.querySelector( 'template[data-opf-row-template]' )?.content;
+				const start = `liberonda_forms[${ key }][__liberonda_forms_row__]`.length;
+				const source = wrapper( key )?.querySelector( 'template[data-lbf-row-template]' )?.content;
 				fresh.set( key, new Map( [ ...( source?.querySelectorAll( 'input, select, textarea' ) || [] ) ].filter( ( el ) => el.name ).map( ( el ) => [ spot( el, start ), hold( el ) ] ) ) );
 			}
 			return fresh.get( key );
@@ -61,7 +61,7 @@
 					missing = missing || ( nothing && field.required );
 					continue;
 				}
-				const start = `opf[${ key }][${ row.id }]`.length;
+				const start = `liberonda_forms[${ key }][${ row.id }]`.length;
 				if ( ! controls( field.key ).every( ( el ) => 'country' === partName( el, field.key ) || starting( key ).get( spot( el, start ) ) === hold( el ) ) ) {
 					return false;
 				}
@@ -126,12 +126,12 @@
 			for ( const key of groups.keys() ) {
 				const values = current.raw[ key ] || [];
 				const rows = rowsOf( key ).filter( ( row, n ) => ! values[ n ]?._blank );
-				const all = [ ...body.entries() ].filter( ( [ name ] ) => name.startsWith( `opf[${ key }][` ) );
+				const all = [ ...body.entries() ].filter( ( [ name ] ) => name.startsWith( `liberonda_forms[${ key }][` ) );
 				all.forEach( ( [ name ] ) => body.delete( name ) );
 				posted[ key ] = rows.map( ( row ) => row.id );
 				rows.forEach( ( row, n ) => {
-					const start = `opf[${ key }][${ row.id }]`;
-					all.filter( ( [ name ] ) => name.startsWith( start ) ).forEach( ( [ name, value ] ) => body.append( `opf[${ key }][${ n }]${ name.slice( start.length ) }`, value ) );
+					const start = `liberonda_forms[${ key }][${ row.id }]`;
+					all.filter( ( [ name ] ) => name.startsWith( start ) ).forEach( ( [ name, value ] ) => body.append( `liberonda_forms[${ key }][${ n }]${ name.slice( start.length ) }`, value ) );
 				} );
 			}
 			return body;

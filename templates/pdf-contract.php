@@ -5,7 +5,7 @@
  * Tables and floats only: the library knows neither flex nor grid. $data: title, body, logo,
  * color, ink (read on color), tint, soft, site, number, date, landscape, paper, margin, rtl, base.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  * @version 1.0.0
  */
 
@@ -26,7 +26,7 @@ h2{font-size:12.5pt}
 <td style="font-size:9pt;color:#5b6470">
 <?php
 /* translators: %s: number of the entry. */
-echo esc_html( $data['site'] . ', ' . sprintf( __( 'document %s', 'openforms' ), $data['number'] ) );
+echo esc_html( $data['site'] . ', ' . sprintf( __( 'document %s', 'liberonda-forms' ), $data['number'] ) );
 ?>
 </td>
 <td style="text-align:<?php echo $end; ?>"><?php if ( $data['logo'] ) : ?><img src="<?php echo esc_attr( $data['logo'] ); ?>" style="max-height:16mm;max-width:55mm"><?php endif; ?></td>

@@ -2,13 +2,13 @@
 /**
  * Constant Contact.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\OAuth;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\OAuth;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,18 +25,18 @@ class Constant_Contact extends OAuth {
 		return array(
 			'name'     => 'Constant Contact',
 			'category' => 'email',
-			'text'     => __( 'Adds contacts to lists, with custom fields.', 'openforms' ),
+			'text'     => __( 'Adds contacts to lists, with custom fields.', 'liberonda-forms' ),
 			'link'     => 'https://app.constantcontact.com/pages/dma/portal/',
 			'steps'    => array(
-				__( 'Open the developer portal of Constant Contact and choose New Application, with "Authorization Code Flow" and "Long Lived Refresh Tokens".', 'openforms' ),
-				__( 'As the redirect address of the app enter the address shown here.', 'openforms' ),
-				__( 'Copy the API key and generate a client secret, enter both here, save, then sign in below.', 'openforms' ),
+				__( 'Open the developer portal of Constant Contact and choose New Application, with "Authorization Code Flow" and "Long Lived Refresh Tokens".', 'liberonda-forms' ),
+				__( 'As the redirect address of the app enter the address shown here.', 'liberonda-forms' ),
+				__( 'Copy the API key and generate a client secret, enter both here, save, then sign in below.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
-		return self::app_keys( __( 'API key (client ID)', 'openforms' ) );
+		return self::app_keys( __( 'API key (client ID)', 'liberonda-forms' ) );
 	}
 
 	protected function base(): string {
@@ -59,15 +59,15 @@ class Constant_Contact extends OAuth {
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
-					self::value( 'lists', __( 'Lists', 'openforms' ), 'many', array( 'source' => 'lists', 'required' => true ) ),
+					self::value( 'lists', __( 'Lists', 'liberonda-forms' ), 'many', array( 'source' => 'lists', 'required' => true ) ),
 					self::email(),
 					self::first(),
 					self::last(),
 					self::phone(),
 					self::company(),
-					self::value( 'job', __( 'Job title', 'openforms' ) ),
+					self::value( 'job', __( 'Job title', 'liberonda-forms' ) ),
 				),
 				'more'   => array( 'source' => 'fields' ),
 			),

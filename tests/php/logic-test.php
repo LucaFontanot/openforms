@@ -2,15 +2,15 @@
 /**
  * Conditions: the vectors shared with the script, then what they do not cover.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 require __DIR__ . '/helpers.php';
 
-use OpenForms\Logic;
+use Liberonda\Forms\Logic;
 
 $vectors = json_decode( file_get_contents( __DIR__ . '/../vectors/logic.json' ), true );
-opf_ok( is_array( $vectors ) && count( $vectors ) >= 40, 'at least 40 vectors' );
+liberonda_forms_ok( is_array( $vectors ) && count( $vectors ) >= 40, 'at least 40 vectors' );
 foreach ( (array) $vectors as $vector ) {
 	$got = array();
 	foreach ( Logic::state( $vector['doc'], $vector['values'] ) as $key => $item ) {
@@ -40,12 +40,12 @@ foreach ( (array) $vectors as $vector ) {
 			}
 		}
 	}
-	opf_eq( $vector['state'], $got, $vector['name'] );
+	liberonda_forms_eq( $vector['state'], $got, $vector['name'] );
 }
 
-opf_ok( Logic::test( null, array() ), 'no group' );
-opf_ok( Logic::test( array( 'match' => 'any', 'rules' => array() ), array() ), 'empty group' );
-opf_ok( ! Logic::test( array( 'rules' => array( array( 'field' => 'x', 'op' => 'empty' ) ) ), array() ), 'missing key is false' );
+liberonda_forms_ok( Logic::test( null, array() ), 'no group' );
+liberonda_forms_ok( Logic::test( array( 'match' => 'any', 'rules' => array() ), array() ), 'empty group' );
+liberonda_forms_ok( ! Logic::test( array( 'rules' => array( array( 'field' => 'x', 'op' => 'empty' ) ) ), array() ), 'missing key is false' );
 
 // Options that depend on answers, and the reasons for the logic tester.
 $when  = array(
@@ -67,9 +67,9 @@ $doc   = array(
 	),
 );
 $state = Logic::state( $doc, array( 'country' => 'IT' ) );
-opf_eq( array( 'rome', 'other' ), $state['city']['options'], 'all options' );
-opf_eq( null, $state['country']['options'], 'no conditional options' );
-opf_eq(
+liberonda_forms_eq( array( 'rome', 'other' ), $state['city']['options'], 'all options' );
+liberonda_forms_eq( null, $state['country']['options'], 'no conditional options' );
+liberonda_forms_eq(
 	array(
 		array(
 			'action' => 'show',
@@ -80,10 +80,10 @@ opf_eq(
 	$state['city']['reasons'],
 	'reasons'
 );
-opf_eq( array( 'other' ), Logic::state( $doc, array( 'country' => 'fr' ) )['city']['options'], 'filtered options' );
+liberonda_forms_eq( array( 'other' ), Logic::state( $doc, array( 'country' => 'fr' ) )['city']['options'], 'filtered options' );
 
 // A field with choice rules and none of its own: no rule has been read before them.
 unset( $doc['fields'][1]['logic'] );
-opf_eq( array( 'other' ), Logic::state( $doc, array( 'country' => 'fr' ) )['city']['options'], 'choice rules alone' );
+liberonda_forms_eq( array( 'other' ), Logic::state( $doc, array( 'country' => 'fr' ) )['city']['options'], 'choice rules alone' );
 
-opf_done();
+liberonda_forms_done();

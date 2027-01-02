@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Tag;
+namespace LiberondaFormsLib\Mpdf\Tag;
 
-use OpenFormsLib\Mpdf\Css\Border;
+use LiberondaFormsLib\Mpdf\Css\Border;
 
 class Tr extends Tag
 {

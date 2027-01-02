@@ -2,10 +2,10 @@
 /**
  * Which font writes which language.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @internal
  */
-class Pdf_Language implements \OpenFormsLib\Mpdf\Language\LanguageToFontInterface {
+class Pdf_Language implements \LiberondaFormsLib\Mpdf\Language\LanguageToFontInterface {
 
 	const FONTS = array(
 		'ar' => 'notoarabic', 'fa' => 'notoarabic', 'ur' => 'notoarabic', 'ps' => 'notoarabic', 'sd' => 'notoarabic', 'ug' => 'notoarabic', 'ckb' => 'notoarabic', 'arab' => 'notoarabic', // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing

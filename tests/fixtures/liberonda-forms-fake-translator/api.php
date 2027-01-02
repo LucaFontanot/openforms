@@ -2,10 +2,10 @@
 /**
  * The fake itself. A text with FAILNOW fails the request, with SKIPME is left out, with SLOW waits.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenTranslate;
+namespace Liberonda\Translate;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,7 +17,7 @@ class API {
 			sleep( 4 );
 		}
 		if ( false !== strpos( $all, 'FAILNOW' ) ) {
-			return new \WP_Error( 'opentranslate_provider', 'The translation service said no.' );
+			return new \WP_Error( 'liberonda_translate_provider', 'The translation service said no.' );
 		}
 		$out = array();
 		foreach ( $texts as $key => $text ) {

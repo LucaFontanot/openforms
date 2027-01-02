@@ -1,12 +1,12 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
 class Hyphenator
 {
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	private $mpdf;
 
@@ -203,7 +203,7 @@ class Hyphenator
 				}
 			}
 		} elseif ($this->mpdf->debug) {
-			throw new \OpenFormsLib\Mpdf\MpdfException(sprintf('Unable to open hyphenation dictionary "%s"', $this->mpdf->hyphenationDictionaryFile));
+			throw new \LiberondaFormsLib\Mpdf\MpdfException(sprintf('Unable to open hyphenation dictionary "%s"', $this->mpdf->hyphenationDictionaryFile));
 		}
 
 		$this->dictionaryLoaded = true;

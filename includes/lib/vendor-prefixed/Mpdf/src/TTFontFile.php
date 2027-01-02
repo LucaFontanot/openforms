@@ -1,9 +1,9 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
-use OpenFormsLib\Mpdf\Fonts\FontCache;
-use OpenFormsLib\Mpdf\Fonts\GlyphOperator;
+use LiberondaFormsLib\Mpdf\Fonts\FontCache;
+use LiberondaFormsLib\Mpdf\Fonts\GlyphOperator;
 
 // NOTE*** If you change the defined constants below, be sure to delete all temporary font data files in /ttfontdata/
 // to force mPDF to regenerate cached font files.
@@ -27,7 +27,7 @@ if (!defined('_RECALC_PROFILE')) {
 }
 
 // mPDF 5.7.1
-if (!function_exists('\OpenFormsLib\Mpdf\unicode_hex')) {
+if (!function_exists('\LiberondaFormsLib\Mpdf\unicode_hex')) {
 	function unicode_hex($unicode_dec)
 	{
 		return sprintf("%05s", strtoupper(dechex($unicode_dec)));
@@ -228,7 +228,7 @@ class TTFontFile
 		$this->fh = fopen($file, 'rb');
 
 		if (!$this->fh) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Unable to open font file "%s"', $file));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Unable to open font file "%s"', $file));
 		}
 
 		$this->_pos = 0;
@@ -265,21 +265,21 @@ class TTFontFile
 		$this->panose = [];
 
 		if ($version === 0x4F54544F) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Fonts with postscript outlines are not supported (%s)', $file));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Fonts with postscript outlines are not supported (%s)', $file));
 		}
 
 		if ($version === 0x74746366 && !$TTCfontID) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('TTCfontID for a TrueType Collection is not defined in mPDF "fontdata" configuration (%s)', $file));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('TTCfontID for a TrueType Collection is not defined in mPDF "fontdata" configuration (%s)', $file));
 		}
 
 		if (!in_array($version, [0x00010000, 0x74727565], true) && !$TTCfontID) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Not a TrueType font: version=%s)', $version));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Not a TrueType font: version=%s)', $version));
 		}
 
 		if ($TTCfontID > 0) {
 			$this->version = $version = $this->read_ulong(); // TTC Header version now
 			if (!in_array($version, [0x00010000, 0x00020000], true)) {
-				throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Error parsing TrueType Collection: version=%s - (%s)', $version, $file));
+				throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Error parsing TrueType Collection: version=%s - (%s)', $version, $file));
 			}
 			$this->numTTCFonts = $this->read_ulong();
 			for ($i = 1; $i <= $this->numTTCFonts; $i++) {
@@ -332,7 +332,7 @@ class TTFontFile
 				}
 				$xchecksum = $t['checksum'];
 				if ($xchecksum != $checksum) {
-					throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('TTF file "%s": invalid checksum %s table: %s (expected %s)', $this->filename, dechex($checksum[0]) . dechex($checksum[1]), $t['tag'], dechex($xchecksum[0]) . dechex($xchecksum[1])));
+					throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('TTF file "%s": invalid checksum %s table: %s (expected %s)', $this->filename, dechex($checksum[0]) . dechex($checksum[1]), $t['tag'], dechex($xchecksum[0]) . dechex($xchecksum[1])));
 				}
 			}
 		}
@@ -559,7 +559,7 @@ class TTFontFile
 		$this->fh = fopen($file, 'rb');
 
 		if (!$this->fh) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Unable to open file "%s"', $file));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Unable to open file "%s"', $file));
 		}
 
 		$this->_pos = 0;
@@ -574,7 +574,7 @@ class TTFontFile
 		if ($TTCfontID > 0) {
 			$this->version = $version = $this->read_ulong(); // TTC Header version now
 			if (!in_array($version, [0x00010000, 0x00020000], true)) {
-				throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf("Error parsing TrueType Collection: version=%s (%s)", $version, $file));
+				throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf("Error parsing TrueType Collection: version=%s (%s)", $version, $file));
 			}
 			$this->numTTCFonts = $this->read_ulong();
 			for ($i = 1; $i <= $this->numTTCFonts; $i++) {
@@ -627,7 +627,7 @@ class TTFontFile
 						$bctr++;
 					} // Avoid overwriting a glyph already mapped in PUA
 					if ($bctr > 0xF8FF) {
-						throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Font "%s" cannot map all included glyphs into Private Use Area U+E000-U+F8FF; cannot use useOTL on this font', $file));
+						throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Font "%s" cannot map all included glyphs into Private Use Area U+E000-U+F8FF; cannot use useOTL on this font', $file));
 					}
 					$glyphToChar[$gid][] = $bctr;
 					$charToGlyph[$bctr] = $gid;
@@ -647,7 +647,7 @@ class TTFontFile
 
 		$this->fh = fopen($file, 'rb');
 		if (!$this->fh) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Unable to open file "%s"', $file));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Unable to open file "%s"', $file));
 		}
 
 		$this->numTTCFonts = 0;
@@ -656,10 +656,10 @@ class TTFontFile
 		if ($version === 0x74746366) {
 			$this->version = $version = $this->read_ulong(); // TTC Header version now
 			if (!in_array($version, [0x00010000, 0x00020000], true)) {
-				throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf("Error parsing TrueType Collection: version=%s (%s)", $version, $file));
+				throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf("Error parsing TrueType Collection: version=%s (%s)", $version, $file));
 			}
 		} else {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf("Not a TrueType Collection: version=%s (%s)", $version, $file));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf("Not a TrueType Collection: version=%s (%s)", $version, $file));
 		}
 
 		$this->numTTCFonts = $this->read_ulong();
@@ -675,7 +675,7 @@ class TTFontFile
 		$name_offset = $this->seek_table("name");
 		$format = $this->read_ushort();
 		if ($format != 0 && $format != 1) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException("Error loading font: Unknown name table format $format for font $this->filename");
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException("Error loading font: Unknown name table format $format for font $this->filename");
 		}
 
 		$numRecords = $this->read_ushort();
@@ -702,7 +702,7 @@ class TTFontFile
 				$opos = $this->_pos;
 				$this->seek($string_data_offset + $offset);
 				if ($length % 2 != 0) {
-					throw new \OpenFormsLib\Mpdf\Exception\FontException("Error loading font: PostScript name is UTF-16BE string of odd length for font $this->filename");
+					throw new \LiberondaFormsLib\Mpdf\Exception\FontException("Error loading font: PostScript name is UTF-16BE string of odd length for font $this->filename");
 				}
 				$length /= 2;
 				$N = '';
@@ -739,7 +739,7 @@ class TTFontFile
 		}
 
 		if (!$psName) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException("Error loading font: Could not find PostScript font name '$this->filename'");
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException("Error loading font: Could not find PostScript font name '$this->filename'");
 		}
 
 		// CHECK IF psName valid (PadaukBook contains illegal characters in Name ID 6 i.e. Postscript Name)
@@ -749,7 +749,7 @@ class TTFontFile
 			$c = $psName[$i];
 			$oc = ord($c);
 			if ($oc > 126 || strpos(' [](){}<>/%', $c) !== false) {
-				//throw new \OpenFormsLib\Mpdf\Exception\FontException("psName=".$psName." contains invalid character ".$c." ie U+".ord(c));
+				//throw new \LiberondaFormsLib\Mpdf\Exception\FontException("psName=".$psName." contains invalid character ".$c." ie U+".ord(c));
 				$psNameInvalid = true;
 				break;
 			}
@@ -791,14 +791,14 @@ class TTFontFile
 			$ver_maj = $this->read_ushort();
 			$ver_min = $this->read_ushort();
 			if ($ver_maj != 1) {
-				throw new \OpenFormsLib\Mpdf\Exception\FontException('Error loading font: Unknown head table version ' . $ver_maj . '.' . $ver_min);
+				throw new \LiberondaFormsLib\Mpdf\Exception\FontException('Error loading font: Unknown head table version ' . $ver_maj . '.' . $ver_min);
 			}
 			$this->fontRevision = $this->read_ushort() . $this->read_ushort();
 
 			$this->skip(4);
 			$magic = $this->read_ulong();
 			if ($magic !== 0x5F0F3CF5) {
-				throw new \OpenFormsLib\Mpdf\Exception\FontException('Error loading font: Invalid head table magic ' . $magic);
+				throw new \LiberondaFormsLib\Mpdf\Exception\FontException('Error loading font: Invalid head table magic ' . $magic);
 			}
 			$this->skip(2);
 		} else {
@@ -817,7 +817,7 @@ class TTFontFile
 		$indexToLocFormat = $this->read_ushort();
 		$glyphDataFormat = $this->read_ushort();
 		if ($glyphDataFormat != 0) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Error loading font: Unknown glyph data format %s', $glyphDataFormat));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Error loading font: Unknown glyph data format %s', $glyphDataFormat));
 		}
 
 		// hhea metrics table
@@ -949,7 +949,7 @@ class TTFontFile
 		if ($debug) {
 			$ver_maj = $this->read_ushort();
 			if ($ver_maj < 1 || $ver_maj > 4) {
-				throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Error loading font: Unknown post table version %s', $ver_maj));
+				throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Error loading font: Unknown post table version %s', $ver_maj));
 			}
 		} else {
 			$this->skip(4);
@@ -977,7 +977,7 @@ class TTFontFile
 		if ($debug) {
 			$ver_maj = $this->read_ushort();
 			if ($ver_maj != 1) {
-				throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Error loading font: Unknown hhea table version %s', $ver_maj));
+				throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Error loading font: Unknown hhea table version %s', $ver_maj));
 			}
 			$this->skip(28);
 		} else {
@@ -987,13 +987,13 @@ class TTFontFile
 		$metricDataFormat = $this->read_ushort();
 
 		if ($metricDataFormat != 0) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Error loading font: Unknown horizontal metric data format "%s"', $metricDataFormat));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Error loading font: Unknown horizontal metric data format "%s"', $metricDataFormat));
 		}
 
 		$numberOfHMetrics = $this->read_ushort();
 
 		if ($numberOfHMetrics == 0) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException('Error loading font: Number of horizontal metrics is 0');
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException('Error loading font: Number of horizontal metrics is 0');
 		}
 
 		// maxp - Maximum profile table
@@ -1001,7 +1001,7 @@ class TTFontFile
 		if ($debug) {
 			$ver_maj = $this->read_ushort();
 			if ($ver_maj != 1) {
-				throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Error loading font: Unknown maxp table version %s', $ver_maj));
+				throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Error loading font: Unknown maxp table version %s', $ver_maj));
 			}
 		} else {
 			$this->skip(4);
@@ -1039,7 +1039,7 @@ class TTFontFile
 		}
 
 		if (!$unicode_cmap_offset) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Font "%s" does not have cmap for Unicode (platform 3, encoding 1, format 4, or platform 0, any encoding, format 4)', $this->filename));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Font "%s" does not have cmap for Unicode (platform 3, encoding 1, format 4, or platform 0, any encoding, format 4)', $this->filename));
 		}
 
 		$sipset = false;
@@ -1119,7 +1119,7 @@ class TTFontFile
 								$bctr++;
 							}
 						} else {
-							throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('The font "%s" does not have enough space to map all (unmapped) included glyphs into Private Use Area U+E000-U+F8FF', $names[1]));
+							throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('The font "%s" does not have enough space to map all (unmapped) included glyphs into Private Use Area U+E000-U+F8FF', $names[1]));
 						}
 					}
 
@@ -1351,7 +1351,7 @@ class TTFontFile
 				$this->MarkGlyphSets = [];
 			}
 		} else {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Unable to set font "%s" to use OTL as it does not include OTL tables (or at least not a GDEF table).', $this->filename));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Unable to set font "%s" to use OTL as it does not include OTL tables (or at least not a GDEF table).', $this->filename));
 		}
 
 		$GSUB_offset = 0;
@@ -1790,7 +1790,7 @@ class TTFontFile
 							}
 						}
 					} else {
-						throw new \OpenFormsLib\Mpdf\Exception\FontException("GPOS Lookup Type " . $Lookup[$i]['Type'] . ", Format " . $SubstFormat . " not supported (ttfontsuni.php).");
+						throw new \LiberondaFormsLib\Mpdf\Exception\FontException("GPOS Lookup Type " . $Lookup[$i]['Type'] . ", Format " . $SubstFormat . " not supported (ttfontsuni.php).");
 					}
 				} // LookupType 6: Chaining Contextual Substitution Subtable
 				elseif ($Lookup[$i]['Type'] == 6) {
@@ -1842,7 +1842,7 @@ class TTFontFile
 						}
 					}
 				} else {
-					throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Lookup Type "%s" not supported.', $Lookup[$i]['Type']));
+					throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Lookup Type "%s" not supported.', $Lookup[$i]['Type']));
 				}
 			}
 		}
@@ -2006,7 +2006,7 @@ class TTFontFile
 							$glyphs = $this->_getCoverage();
 							$Lookup[$i]['Subtable'][$c]['CoverageInputGlyphs'][] = implode("|", $glyphs);
 						}
-						throw new \OpenFormsLib\Mpdf\Exception\FontException("Lookup Type 5, SubstFormat 3 not tested. Please report this with the name of font used - " . $this->fontkey);
+						throw new \LiberondaFormsLib\Mpdf\Exception\FontException("Lookup Type 5, SubstFormat 3 not tested. Please report this with the name of font used - " . $this->fontkey);
 					}
 				} // LookupType 6: Chaining Contextual Substitution Subtable
 				elseif ($Lookup[$i]['Type'] == 6) {
@@ -2224,7 +2224,7 @@ class TTFontFile
 						}
 					}
 
-					// For kashida, need to determine all final forms except ones already identified by kashida priority rules (see \OpenFormsLib\Mpdf\Otl)
+					// For kashida, need to determine all final forms except ones already identified by kashida priority rules (see \LiberondaFormsLib\Mpdf\Otl)
 					foreach ($rtl as $base => $variants) {
 						if (isset($variants[1])) { // i.e. final form
 							if (strpos('0FE8E 0FE94 0FEA2 0FEAA 0FEAE 0FEC2 0FEDA 0FEDE 0FB93 0FECA 0FED2 0FED6 0FEEE 0FEF0 0FEF2', $variants[1]) === false) { // not already included
@@ -2972,7 +2972,7 @@ class TTFontFile
 
 		// Flag & 0x0010 = UseMarkFilteringSet
 		if ($flag & 0x0010) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException("Font \"" . $this->fontkey . "\" contains MarkGlyphSets which is not supported");
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException("Font \"" . $this->fontkey . "\" contains MarkGlyphSets which is not supported");
 			$str = $this->MarkGlyphSets[$MarkFilteringSet];
 		}
 
@@ -3461,7 +3461,7 @@ class TTFontFile
 		$this->fh = fopen($file, 'rb');
 
 		if (!$this->fh) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Unable to open file %s', $file));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Unable to open file %s', $file));
 		}
 
 		$this->_pos = 0;
@@ -3482,7 +3482,7 @@ class TTFontFile
 		if ($TTCfontID > 0) {
 			$this->version = $version = $this->read_ulong(); // TTC Header version now
 			if (!in_array($version, [0x00010000, 0x00020000], true)) {
-				throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Error parsing TrueType Collection: version=%s - %s', $version, $file));
+				throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Error parsing TrueType Collection: version=%s - %s', $version, $file));
 			}
 			$this->numTTCFonts = $this->read_ulong();
 			for ($i = 1; $i <= $this->numTTCFonts; $i++) {
@@ -3531,7 +3531,7 @@ class TTFontFile
 		}
 
 		if (!$unicode_cmap_offset) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Font "%s" does not have Unicode cmap (platform 3, encoding 1, format 4, or platform 0 [any encoding] format 4)', $this->filename));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Font "%s" does not have Unicode cmap (platform 3, encoding 1, format 4, or platform 0 [any encoding] format 4)', $this->filename));
 		}
 
 		$glyphToChar = [];
@@ -3547,7 +3547,7 @@ class TTFontFile
 						$bctr++;
 					} // Avoid overwriting a glyph already mapped in PUA
 					if ($bctr > 0xF8FF) {
-						throw new \OpenFormsLib\Mpdf\Exception\FontException($file . " : WARNING - Font cannot map all included glyphs into Private Use Area U+E000 - U+F8FF; cannot use useOTL on this font");
+						throw new \LiberondaFormsLib\Mpdf\Exception\FontException($file . " : WARNING - Font cannot map all included glyphs into Private Use Area U+E000 - U+F8FF; cannot use useOTL on this font");
 					}
 					$glyphToChar[$gid][] = $bctr;
 					$charToGlyph[$bctr] = $gid;
@@ -3952,7 +3952,7 @@ class TTFontFile
 		$this->fh = fopen($file, 'rb');
 
 		if (!$this->fh) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Unable to open file "%s"', $file));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Unable to open file "%s"', $file));
 		}
 
 		$this->filename = $file;
@@ -3974,7 +3974,7 @@ class TTFontFile
 		if ($TTCfontID > 0) {
 			$this->version = $version = $this->read_ulong(); // TTC Header version now
 			if (!in_array($version, [0x00010000, 0x00020000])) {
-				throw new \OpenFormsLib\Mpdf\Exception\FontException("ERROR - Error parsing TrueType Collection: version=" . $version . " - " . $file);
+				throw new \LiberondaFormsLib\Mpdf\Exception\FontException("ERROR - Error parsing TrueType Collection: version=" . $version . " - " . $file);
 			}
 			$this->numTTCFonts = $this->read_ulong();
 			for ($i = 1; $i <= $this->numTTCFonts; $i++) {
@@ -4033,7 +4033,7 @@ class TTFontFile
 		}
 
 		if (!$unicode_cmap_offset) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Font "%s" does not have cmap for Unicode (platform 3, encoding 1, format 4, or platform 0, any encoding, format 4)', $file));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Font "%s" does not have cmap for Unicode (platform 3, encoding 1, format 4, or platform 0, any encoding, format 4)', $file));
 		}
 
 		// Format 12 CMAP does characters above Unicode BMP i.e. some HKCS characters U+20000 and above
@@ -4639,7 +4639,7 @@ class TTFontFile
 				$this->glyphPos[] = ($arr[$n + 1]);
 			}
 		} else {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException('Unknown location table format ' . $indexToLocFormat);
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException('Unknown location table format ' . $indexToLocFormat);
 		}
 	}
 
@@ -4765,7 +4765,7 @@ class TTFontFile
 		$this->fh = fopen($file, 'rb');
 
 		if (!$this->fh) {
-			throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Unable to open file "%s"', $file));
+			throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Unable to open file "%s"', $file));
 		}
 
 		$this->_pos = 0;
@@ -4786,7 +4786,7 @@ class TTFontFile
 		if ($TTCfontID > 0) {
 			$this->version = $version = $this->read_ulong(); // TTC Header version now
 			if (!in_array($version, [0x00010000, 0x00020000], true)) {
-				throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Error parsing TrueType Collection: version=%s - %s', $version, $file));
+				throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Error parsing TrueType Collection: version=%s - %s', $version, $file));
 			}
 			$this->numTTCFonts = $this->read_ulong();
 			for ($i = 1; $i <= $this->numTTCFonts; $i++) {
@@ -4833,7 +4833,7 @@ class TTFontFile
 			}
 
 			if (!$unicode_cmap_offset) {
-				throw new \OpenFormsLib\Mpdf\Exception\FontException(sprintf('Font "%s" does not have cmap for Unicode (platform 3, encoding 1, format 4, or platform 0, any encoding, format 4)', $this->filename));
+				throw new \LiberondaFormsLib\Mpdf\Exception\FontException(sprintf('Font "%s" does not have cmap for Unicode (platform 3, encoding 1, format 4, or platform 0, any encoding, format 4)', $this->filename));
 			}
 
 			$glyphToChar = [];
@@ -4848,7 +4848,7 @@ class TTFontFile
 						$bctr++;
 					} // Avoid overwriting a glyph already mapped in PUA (6,400)
 					if ($bctr > 0xF8FF) {
-						throw new \OpenFormsLib\Mpdf\Exception\FontException("Problem. Trying to repackage TF file; not enough space for unmapped glyphs");
+						throw new \LiberondaFormsLib\Mpdf\Exception\FontException("Problem. Trying to repackage TF file; not enough space for unmapped glyphs");
 					}
 					$glyphToChar[$gid][] = $bctr;
 					$charToGlyph[$bctr] = $gid;

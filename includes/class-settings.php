@@ -2,10 +2,10 @@
 /**
  * Site settings, secret key and signed tokens.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -59,7 +59,7 @@ class Settings {
 	 * @return mixed Null when the path does not exist.
 	 */
 	public static function get( $path = '' ) {
-		$value = self::merge( self::defaults(), (array) get_option( 'opf_settings', array() ) );
+		$value = self::merge( self::defaults(), (array) get_option( 'liberonda_forms_settings', array() ) );
 		// An older release accepted any number.
 		$value['spam'] = self::limits( (array) $value['spam'] );
 		if ( '' === (string) $path ) {
@@ -88,7 +88,7 @@ class Settings {
 		if ( ! Custom_Css::allowed() ) {
 			unset( $partial['custom_css'] );
 		}
-		update_option( 'opf_settings', self::clean( self::merge( self::get(), $partial ), self::defaults() ) );
+		update_option( 'liberonda_forms_settings', self::clean( self::merge( self::get(), $partial ), self::defaults() ) );
 	}
 
 	/**
@@ -98,13 +98,13 @@ class Settings {
 	 * @return array[] setting, message.
 	 */
 	public static function problems( $values = null ) {
-		$values = null === $values ? (array) get_option( 'opf_settings', array() ) : (array) $values;
+		$values = null === $values ? (array) get_option( 'liberonda_forms_settings', array() ) : (array) $values;
 		$labels = array(
-			'privacy.retention_days' => __( 'Delete entries after this many days', 'openforms' ),
-			'stats.keep_days'        => __( 'Delete the numbers after this many days', 'openforms' ),
-			'spam.challenge'         => __( 'Ask for a check from this score', 'openforms' ),
-			'spam.quarantine'        => __( 'Put in quarantine from this score', 'openforms' ),
-			'spam.min_seconds'       => __( 'Fastest a person fills in a form, in seconds', 'openforms' ),
+			'privacy.retention_days' => __( 'Delete entries after this many days', 'liberonda-forms' ),
+			'stats.keep_days'        => __( 'Delete the numbers after this many days', 'liberonda-forms' ),
+			'spam.challenge'         => __( 'Ask for a check from this score', 'liberonda-forms' ),
+			'spam.quarantine'        => __( 'Put in quarantine from this score', 'liberonda-forms' ),
+			'spam.min_seconds'       => __( 'Fastest a person fills in a form, in seconds', 'liberonda-forms' ),
 		);
 		$out    = array();
 		foreach ( $labels as $setting => $label ) {
@@ -114,7 +114,7 @@ class Settings {
 				$out[] = array(
 					'setting' => $setting,
 					/* translators: 1: name of a setting, 2: what it holds. */
-					'message' => sprintf( __( '"%2$s" in "%1$s" cannot be read as a whole number. Write digits only, like 1000.', 'openforms' ), $label, is_scalar( $value ) ? $value : '' ),
+					'message' => sprintf( __( '"%2$s" in "%1$s" cannot be read as a whole number. Write digits only, like 1000.', 'liberonda-forms' ), $label, is_scalar( $value ) ? $value : '' ),
 				);
 			}
 		}
@@ -128,8 +128,8 @@ class Settings {
 	 * @return array
 	 */
 	public static function health_tests( $tests ) {
-		$tests['direct']['openforms_numbers'] = array(
-			'label' => __( 'OpenForms settings', 'openforms' ),
+		$tests['direct']['liberonda_forms_numbers'] = array(
+			'label' => __( 'Liberonda Forms settings', 'liberonda-forms' ),
 			'test'  => array( self::class, 'health' ),
 		);
 		return $tests;
@@ -143,14 +143,14 @@ class Settings {
 	public static function health() {
 		$problems = self::problems();
 		return array(
-			'label'       => $problems ? __( 'Some OpenForms settings cannot be read', 'openforms' ) : __( 'OpenForms settings can be read', 'openforms' ),
+			'label'       => $problems ? __( 'Some Liberonda Forms settings cannot be read', 'liberonda-forms' ) : __( 'Liberonda Forms settings can be read', 'liberonda-forms' ),
 			'status'      => $problems ? 'recommended' : 'good',
 			'badge'       => array(
-				'label' => __( 'OpenForms', 'openforms' ),
+				'label' => __( 'Liberonda Forms', 'liberonda-forms' ),
 				'color' => 'blue',
 			),
-			'description' => '<p>' . ( $problems ? implode( '</p><p>', array_map( 'esc_html', array_column( $problems, 'message' ) ) ) : esc_html__( 'Every number is written in digits.', 'openforms' ) ) . '</p>',
-			'test'        => 'openforms_numbers',
+			'description' => '<p>' . ( $problems ? implode( '</p><p>', array_map( 'esc_html', array_column( $problems, 'message' ) ) ) : esc_html__( 'Every number is written in digits.', 'liberonda-forms' ) ) . '</p>',
+			'test'        => 'liberonda_forms_numbers',
 		);
 	}
 
@@ -160,11 +160,11 @@ class Settings {
 	 * @return string
 	 */
 	public static function secret() {
-		$secret = get_option( 'opf_secret' );
+		$secret = get_option( 'liberonda_forms_secret' );
 		if ( ! is_string( $secret ) || strlen( $secret ) < 32 ) {
 			$secret = bin2hex( random_bytes( 32 ) );
-			delete_option( 'opf_secret' );
-			add_option( 'opf_secret', $secret, '', false );
+			delete_option( 'liberonda_forms_secret' );
+			add_option( 'liberonda_forms_secret', $secret, '', false );
 		}
 		return $secret;
 	}

@@ -2,12 +2,12 @@
 /**
  * Registry of field types.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Fields\Field;
+use Liberonda\Forms\Fields\Field;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,7 +18,7 @@ class Fields {
 
 	/**
 	 * Types that came after the first version. An add-on may already have used one of these names:
-	 * the type of OpenForms has it now, because other parts of the plugin count on its methods.
+	 * the type of Liberonda Forms has it now, because other parts of the plugin count on its methods.
 	 */
 	const ADDED = array( 'alert', 'button', 'calculation', 'color', 'divider', 'file', 'heading', 'image', 'map', 'matrix', 'paragraph', 'payment', 'product', 'quantity', 'range', 'ranking', 'rating', 'repeater', 'scale', 'serial', 'signature', 'slider', 'spacer', 'toggle', 'video' );
 
@@ -52,7 +52,7 @@ class Fields {
 		self::$types[ $type ] = $field;
 	}
 
-	/** Whether a name belongs to a type of OpenForms that add-ons may have used before. */
+	/** Whether a name belongs to a type of Liberonda Forms that add-ons may have used before. */
 	public static function taken( $type ): bool {
 		self::load();
 		return in_array( $type, self::ADDED, true ) && isset( self::$types[ $type ] );
@@ -61,7 +61,7 @@ class Fields {
 	/** Tells the author of an add-on, where notices for developers are on. */
 	public static function warn( $type ) {
 		/* translators: %s: name of a field type. */
-		_doing_it_wrong( 'OpenForms\\Fields::register', esc_html( sprintf( __( 'OpenForms has a field type named "%s" of its own. Begin the name of yours with that of your plugin.', 'openforms' ), $type ) ), '0.2.0' );
+		_doing_it_wrong( 'Liberonda\\Forms\\Fields::register', esc_html( sprintf( __( 'Liberonda Forms has a field type named "%s" of its own. Begin the name of yours with that of your plugin.', 'liberonda-forms' ), $type ) ), '0.2.0' );
 	}
 
 	/**
@@ -69,7 +69,7 @@ class Fields {
 	 * They are kept apart, so that no save loses them.
 	 *
 	 * @param array $field Field as it was stored or sent.
-	 * @param array $extra Those of its settings that the type of OpenForms does not know.
+	 * @param array $extra Those of its settings that the type of Liberonda Forms does not know.
 	 * @return array Empty when there are none.
 	 */
 	public static function left_over( array $field, array $extra ): array {
@@ -148,6 +148,6 @@ class Fields {
 		/**
 		 * Fires once, for add-ons to call Fields::register().
 		 */
-		Hooks::action( 'openforms_register_fields' );
+		Hooks::action( 'liberonda_forms_register_fields' );
 	}
 }

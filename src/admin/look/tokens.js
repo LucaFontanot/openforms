@@ -8,19 +8,19 @@ export const rowOf = ( key ) => rows().find( ( r ) => r.key === key );
 
 // Of one field the first group only holds its colours and letters: called “Form” it was taken for the whole form.
 export const GROUPS = ( scope = 'form' ) => [
-	scope === 'field' ? { id: 'form', label: __( 'Colours and letters', 'openforms' ), icon: 'palette' } : { id: 'form', label: __( 'Form', 'openforms' ), icon: 'forms' },
-	{ id: 'label', label: __( 'Labels', 'openforms' ), icon: 'text' },
-	{ id: 'help', label: __( 'Help and tooltips', 'openforms' ), icon: 'info' },
-	{ id: 'box', label: __( 'Boxes', 'openforms' ), icon: 'mask' },
-	{ id: 'focus', label: __( 'Box in use', 'openforms' ), icon: 'textarea' },
-	{ id: 'icon', label: __( 'Icons in boxes', 'openforms' ), icon: 'star' },
-	{ id: 'choice', label: __( 'Choices', 'openforms' ), icon: 'radio' },
-	{ id: 'button', label: __( 'Buttons', 'openforms' ), icon: 'plus' },
-	{ id: 'button_hover', label: __( 'Buttons under the pointer', 'openforms' ), icon: 'plus' },
-	{ id: 'progress', label: __( 'Progress', 'openforms' ), icon: 'page' },
-	{ id: 'section', label: __( 'Titles of sections and pages', 'openforms' ), icon: 'section' },
-	{ id: 'error', label: __( 'Errors', 'openforms' ), icon: 'warning' },
-	{ id: 'message', label: __( 'Messages after sending', 'openforms' ), icon: 'check' },
+	scope === 'field' ? { id: 'form', label: __( 'Colours and letters', 'liberonda-forms' ), icon: 'palette' } : { id: 'form', label: __( 'Form', 'liberonda-forms' ), icon: 'forms' },
+	{ id: 'label', label: __( 'Labels', 'liberonda-forms' ), icon: 'text' },
+	{ id: 'help', label: __( 'Help and tooltips', 'liberonda-forms' ), icon: 'info' },
+	{ id: 'box', label: __( 'Boxes', 'liberonda-forms' ), icon: 'mask' },
+	{ id: 'focus', label: __( 'Box in use', 'liberonda-forms' ), icon: 'textarea' },
+	{ id: 'icon', label: __( 'Icons in boxes', 'liberonda-forms' ), icon: 'star' },
+	{ id: 'choice', label: __( 'Choices', 'liberonda-forms' ), icon: 'radio' },
+	{ id: 'button', label: __( 'Buttons', 'liberonda-forms' ), icon: 'plus' },
+	{ id: 'button_hover', label: __( 'Buttons under the pointer', 'liberonda-forms' ), icon: 'plus' },
+	{ id: 'progress', label: __( 'Progress', 'liberonda-forms' ), icon: 'page' },
+	{ id: 'section', label: __( 'Titles of sections and pages', 'liberonda-forms' ), icon: 'section' },
+	{ id: 'error', label: __( 'Errors', 'liberonda-forms' ), icon: 'warning' },
+	{ id: 'message', label: __( 'Messages after sending', 'liberonda-forms' ), icon: 'check' },
 ];
 
 const presetDesign = ( id, scheme ) => {

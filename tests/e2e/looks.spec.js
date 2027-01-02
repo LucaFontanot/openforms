@@ -6,10 +6,10 @@ const { signIn } = require( './admin-helpers' );
 
 const MU = `<?php
 defined( 'ABSPATH' ) || exit;
-if ( isset( $_GET['opf_dark'] ) ) {
+if ( isset( $_GET['liberonda_forms_dark'] ) ) {
 	add_filter( 'theme_mod_respect_user_color_preference', '__return_true' );
 }
-if ( isset( $_GET['opf_evening'] ) ) {
+if ( isset( $_GET['liberonda_forms_evening'] ) ) {
 	add_filter( 'wp_theme_json_data_user', static function ( $data ) {
 		return $data->update_with( wp_json_file_decode( get_theme_file_path( 'styles/01-evening.json' ), array( 'associative' => true ) ) );
 	} );
@@ -37,22 +37,22 @@ $pages['looks'] = $page( 'l-looks', $block( 'form', array( 'formId' => $forms['l
 `;
 
 const THEMES = {
-	'Twenty Twenty-One, dark': { query: 'opf_theme=twentytwentyone&opf_dark=1', scheme: 'dark' },
-	'Twenty Twenty-One, light': { query: 'opf_theme=twentytwentyone', scheme: 'light' },
+	'Twenty Twenty-One, dark': { query: 'liberonda_forms_theme=twentytwentyone&liberonda_forms_dark=1', scheme: 'dark' },
+	'Twenty Twenty-One, light': { query: 'liberonda_forms_theme=twentytwentyone', scheme: 'light' },
 	'Twenty Twenty-Five': { query: '', scheme: 'light' },
-	'Twenty Twenty-Five, Evening': { query: 'opf_evening=1', scheme: 'light' },
+	'Twenty Twenty-Five, Evening': { query: 'liberonda_forms_evening=1', scheme: 'light' },
 	'dark fields on a light page': { query: '', scheme: 'light', css: 'input, textarea, select { background: #222; color: #eee }' },
 };
 
 let site;
 test.beforeAll( () => {
 	install();
-	inSite( [ 'sh', '-c', 'cat > wp-content/mu-plugins/opf-looks.php' ], MU );
+	inSite( [ 'sh', '-c', 'cat > wp-content/mu-plugins/lbf-looks.php' ], MU );
 	site = make( FIXTURES );
 } );
 test.afterAll( () => {
 	unmake( site );
-	inSite( [ 'rm', '-f', 'wp-content/mu-plugins/opf-looks.php' ] );
+	inSite( [ 'rm', '-f', 'wp-content/mu-plugins/lbf-looks.php' ] );
 	uninstall();
 } );
 test.beforeEach( () => calm() );
@@ -84,26 +84,26 @@ const measure = ( page ) =>
 			return Math.round( ( ( Math.max( text, behind ) + 0.05 ) / ( Math.min( text, behind ) + 0.05 ) ) * 10 ) / 10;
 		};
 		const out = {};
-		document.querySelectorAll( '.opf-field :is(input[type="text"], input[type="date"], textarea, select, option)' ).forEach( ( el, i ) => {
+		document.querySelectorAll( '.lbf-field :is(input[type="text"], input[type="date"], textarea, select, option)' ).forEach( ( el, i ) => {
 			out[ `${ el.tagName } ${ i }` ] = ratio( el );
 			if ( el.placeholder ) {
 				out[ `placeholder ${ i }` ] = ratio( el, '::placeholder' );
 			}
 		} );
-		document.querySelectorAll( '.opf-error' ).forEach( ( el, i ) => ( out[ `error ${ i }` ] = ratio( el ) ) );
+		document.querySelectorAll( '.lbf-error' ).forEach( ( el, i ) => ( out[ `error ${ i }` ] = ratio( el ) ) );
 		return out;
 	} );
 
 for ( const [ name, theme ] of Object.entries( THEMES ) ) {
 	test( `typed text, placeholders and errors can be read: ${ name }`, async ( { page } ) => {
 		await page.emulateMedia( { colorScheme: theme.scheme, reducedMotion: 'reduce' } );
-		await page.goto( `/opf-p-l-looks/?${ theme.query }` );
+		await page.goto( `/lbf-p-l-looks/?${ theme.query }` );
 		if ( theme.css ) {
 			await page.addStyleTag( { content: theme.css } );
 		}
-		await page.locator( '.opf-submit' ).click();
-		await expect( page.locator( '.opf-error' ).first() ).toBeVisible();
-		await page.locator( '[name="opf[person][first]"]' ).fill( 'Anna' );
+		await page.locator( '.lbf-submit' ).click();
+		await expect( page.locator( '.lbf-error' ).first() ).toBeVisible();
+		await page.locator( '[name="liberonda_forms[person][first]"]' ).fill( 'Anna' );
 		const read = await measure( page );
 		// The variation really is the dark one.
 		if ( name.endsWith( 'Evening' ) ) {
@@ -113,12 +113,12 @@ for ( const [ name, theme ] of Object.entries( THEMES ) ) {
 		expect( Object.fromEntries( Object.entries( read ).filter( ( [ , value ] ) => value < 4.5 ) ) ).toEqual( {} );
 		if ( 'Twenty Twenty-One, dark' === name ) {
 			await expect( page.locator( 'body' ) ).toHaveClass( /is-dark-theme/ );
-			await page.locator( '[name="opf[person][last]"]' ).fill( 'Verdi' );
-			await page.locator( '[name="opf[who]"]' ).fill( 'Annie' );
-			await page.locator( '[name="opf[msg]"]' ).fill( 'Good morning, is Tuesday free?' );
-			await page.locator( '[name="opf[day]"]' ).fill( '2027-01-12' );
-			await page.locator( '.opf-consent input' ).check();
-			await page.locator( '.opf' ).screenshot( { path: process.env.OPF_SHOT || 'dist/looks-twentytwentyone-dark.png' } );
+			await page.locator( '[name="liberonda_forms[person][last]"]' ).fill( 'Verdi' );
+			await page.locator( '[name="liberonda_forms[who]"]' ).fill( 'Annie' );
+			await page.locator( '[name="liberonda_forms[msg]"]' ).fill( 'Good morning, is Tuesday free?' );
+			await page.locator( '[name="liberonda_forms[day]"]' ).fill( '2027-01-12' );
+			await page.locator( '.lbf-consent input' ).check();
+			await page.locator( '.lbf' ).screenshot( { path: process.env.LIBERONDA_FORMS_SHOT || 'dist/looks-twentytwentyone-dark.png' } );
 		}
 	} );
 }
@@ -126,16 +126,16 @@ for ( const [ name, theme ] of Object.entries( THEMES ) ) {
 for ( const theme of [ '', 'twentytwentyone' ] ) {
 	test( `icons, tooltips and moving labels ${ theme }`, async ( { page } ) => {
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
-		await page.goto( `/opf-p-l-dress/?opf_theme=${ theme }` );
-		const input = page.locator( '[name="opf[who]"]' );
-		const label = page.locator( '.opf-float .opf-label' );
+		await page.goto( `/lbf-p-l-dress/?liberonda_forms_theme=${ theme }` );
+		const input = page.locator( '[name="liberonda_forms[who]"]' );
+		const label = page.locator( '.lbf-float .lbf-label' );
 		const top = async () => ( await label.boundingBox() ).y;
 		const before = await top();
 		await input.fill( 'Anna' );
 		expect( await top() ).toBeLessThan( before - 5 );
 
 		// The text starts after the icon.
-		const icon = await page.locator( '.opf-ico-mark svg' ).boundingBox();
+		const icon = await page.locator( '.lbf-ico-mark svg' ).boundingBox();
 		const box = await input.boundingBox();
 		const padding = await input.evaluate( ( el ) => parseFloat( getComputedStyle( el ).paddingLeft ) );
 		expect( box.x + padding ).toBeGreaterThanOrEqual( icon.x + icon.width );
@@ -154,10 +154,10 @@ for ( const theme of [ '', 'twentytwentyone' ] ) {
 }
 
 test( 'the link of a consent is underlined also where a page builder strips links', async ( { page } ) => {
-	await page.goto( '/opf-p-l-looks/' );
+	await page.goto( '/lbf-p-l-looks/' );
 	await page.addStyleTag( { content: '.elementor a { text-decoration: none; box-shadow: none }' } );
 	await page.evaluate( () => document.body.classList.add( 'elementor' ) );
-	await expect( page.locator( '.opf-consent a' ) ).toHaveCSS( 'text-decoration-line', 'underline' );
+	await expect( page.locator( '.lbf-consent a' ) ).toHaveCSS( 'text-decoration-line', 'underline' );
 } );
 
 test( 'fields side by side stay so after "Split into blocks"', async ( { page } ) => {
@@ -166,14 +166,14 @@ test( 'fields side by side stay so after "Split into blocks"', async ( { page } 
 	await page.goto( '/wp-admin/post-new.php?post_type=page' );
 	await page.waitForFunction( () => window.wp?.data?.select( 'core/block-editor' )?.getBlocks );
 	await page.evaluate( ( formId ) => {
-		const block = window.wp.blocks.createBlock( 'openforms/form', { formId } );
+		const block = window.wp.blocks.createBlock( 'liberonda-forms/form', { formId } );
 		window.wp.data.dispatch( 'core/block-editor' ).resetBlocks( [ block ] );
 		window.wp.data.dispatch( 'core/block-editor' ).selectBlock( block.clientId );
 	}, site.forms.row );
 	await page.getByRole( 'button', { name: 'Split into blocks' } ).first().click();
 	const tree = () =>
 		page.evaluate( () => {
-			const walk = ( block ) => [ block.name.replace( /^(core|openforms)\//, '' ) + ( block.attributes.width ? ' ' + block.attributes.width : '' ), ...block.innerBlocks.map( walk ) ];
+			const walk = ( block ) => [ block.name.replace( /^(core|liberonda-forms)\//, '' ) + ( block.attributes.width ? ' ' + block.attributes.width : '' ), ...block.innerBlocks.map( walk ) ];
 			return window.wp.data.select( 'core/block-editor' ).getBlocks()[ 0 ].innerBlocks.map( walk );
 		} );
 	await expect.poll( tree ).toEqual( [ [ 'messages' ], [ 'columns', [ 'column 50%', [ 'field' ] ], [ 'column 50%', [ 'field' ] ] ], [ 'field' ], [ 'submit' ] ] );
@@ -181,8 +181,8 @@ test( 'fields side by side stay so after "Split into blocks"', async ( { page } 
 
 // Pages cached by 0.1.0: the colours are in the HTML, and design.css, which has their rules now, is
 // not asked for. The page of today is written as that version wrote it.
-const DESIGN = /<link[^>]*openforms-design-css[^>]*>/g;
-const older = ( html ) => html.replace( / opf-f-\d+/g, '' );
+const DESIGN = /<link[^>]*liberonda_forms_design-css[^>]*>/g;
+const older = ( html ) => html.replace( / lbf-f-\d+/g, '' );
 const asked = ( page ) => {
 	const list = [];
 	page.on( 'request', ( request ) => /design(\.min)?\.css/.test( request.url() ) && list.push( request.url() ) );
@@ -193,36 +193,36 @@ const cached = async ( page, change ) => {
 	const url = `/?page_id=${ site.pages.own }`;
 	const html = await ( await page.request.get( url ) ).text();
 	expect( html ).toMatch( DESIGN );
-	expect( html ).toMatch( / opf-f-\d+/ );
-	await page.route( ( address ) => address.pathname.includes( 'opf-cached' ), ( route ) => route.fulfill( { contentType: 'text/html; charset=utf-8', body: change( html ) } ) );
-	await page.goto( '/opf-cached/', { waitUntil: 'networkidle' } );
+	expect( html ).toMatch( / lbf-f-\d+/ );
+	await page.route( ( address ) => address.pathname.includes( 'lbf-cached' ), ( route ) => route.fulfill( { contentType: 'text/html; charset=utf-8', body: change( html ) } ) );
+	await page.goto( '/lbf-cached/', { waitUntil: 'networkidle' } );
 };
 
 test( 'a page cached by 0.1.0 gets the colours of the owner back, with one request', async ( { page } ) => {
 	const list = asked( page );
 	await cached( page, ( html ) => older( html ).replace( DESIGN, '' ) );
-	await expect.poll( () => colour( page, '.opf-whole' ) ).toBe( 'rgb(255, 248, 240)' );
-	expect( await colour( page, '.opf-submit' ) ).toBe( 'rgb(27, 27, 58)' );
+	await expect.poll( () => colour( page, '.lbf-whole' ) ).toBe( 'rgb(255, 248, 240)' );
+	expect( await colour( page, '.lbf-submit' ) ).toBe( 'rgb(27, 27, 58)' );
 	expect( list ).toHaveLength( 1 );
 } );
 
 test( 'a page of today asks for no second sheet of the designs', async ( { page } ) => {
 	const list = asked( page );
 	await page.goto( `/?page_id=${ site.pages.own }`, { waitUntil: 'networkidle' } );
-	expect( await colour( page, '.opf-whole' ) ).toBe( 'rgb(255, 248, 240)' );
+	expect( await colour( page, '.lbf-whole' ) ).toBe( 'rgb(255, 248, 240)' );
 	expect( list ).toHaveLength( 1 );
 } );
 
 test( 'the rules of the designs count, not the name of their file', async ( { page } ) => {
-	const css = await ( await page.request.get( '/wp-content/plugins/openforms/assets/public/design.min.css' ) ).text();
+	const css = await ( await page.request.get( '/wp-content/plugins/liberonda-forms/assets/public/design.min.css' ) ).text();
 	const list = asked( page );
 	await cached( page, ( html ) => older( html ).replace( DESIGN, () => `<style>${ css }</style>` ) );
-	expect( await colour( page, '.opf-whole' ) ).toBe( 'rgb(255, 248, 240)' );
+	expect( await colour( page, '.lbf-whole' ) ).toBe( 'rgb(255, 248, 240)' );
 	expect( list ).toHaveLength( 0 );
 } );
 
 test( 'with the styles of the forms switched off, the script brings none', async ( { page } ) => {
 	const list = asked( page );
-	await cached( page, ( html ) => older( html ).replace( DESIGN, '' ).replace( /<link[^>]*id=.openforms-[^>]*>/g, '' ) );
+	await cached( page, ( html ) => older( html ).replace( DESIGN, '' ).replace( /<link[^>]*id=.liberonda_forms_[^>]*>/g, '' ) );
 	expect( list ).toHaveLength( 0 );
 } );

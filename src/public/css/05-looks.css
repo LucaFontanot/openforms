@@ -1,114 +1,114 @@
 /* Ready-made looks. */
 
-.opf.opf-p-clean {
-	--opf-radius: 0.5rem;
-	--opf-field-padding: 0.7em 0.85em;
-	--opf-gap: 1.4rem;
+.lbf.lbf-p-clean {
+	--lbf-radius: 0.5rem;
+	--lbf-field-padding: 0.7em 0.85em;
+	--lbf-gap: 1.4rem;
 }
 
-.opf.opf-p-soft {
-	--opf-radius: 0.9rem;
-	--opf-field-padding: 0.75em 1em;
-	--opf-field-background: color-mix(in srgb, currentColor 6%, transparent);
-	--opf-border: color-mix(in srgb, currentColor 48%, transparent);
+.lbf.lbf-p-soft {
+	--lbf-radius: 0.9rem;
+	--lbf-field-padding: 0.75em 1em;
+	--lbf-field-background: color-mix(in srgb, currentColor 6%, transparent);
+	--lbf-border: color-mix(in srgb, currentColor 48%, transparent);
 }
 
-.opf.opf-p-contrast {
-	--opf-radius: 0.2rem;
-	--opf-border-width: 2px;
-	--opf-border: currentColor;
-	--opf-label-weight: 700;
-	--opf-focus_ring_width: 4px;
+.lbf.lbf-p-contrast {
+	--lbf-radius: 0.2rem;
+	--lbf-border-width: 2px;
+	--lbf-border: currentColor;
+	--lbf-label-weight: 700;
+	--lbf-focus_ring_width: 4px;
 }
 
-.opf:is(.opf-p-clean, .opf-p-soft, .opf-p-contrast) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="submit"], [type="button"]), select, textarea, .opf-rich) {
-	border: var(--opf-border-width) solid var(--opf-border);
-	border-radius: var(--opf-radius);
-	background-color: var(--opf-field-background);
+.lbf:is(.lbf-p-clean, .lbf-p-soft, .lbf-p-contrast) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="submit"], [type="button"]), select, textarea, .lbf-rich) {
+	border: var(--lbf-border-width) solid var(--lbf-border);
+	border-radius: var(--lbf-radius);
+	background-color: var(--lbf-field-background);
 	color: inherit;
 	box-sizing: border-box;
 }
 
-.opf:is(.opf-p-clean, .opf-p-soft, .opf-p-contrast) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea):not(.opf-l-inside > *) {
-	padding: var(--opf-field-padding);
+.lbf:is(.lbf-p-clean, .lbf-p-soft, .lbf-p-contrast) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea):not(.lbf-l-inside > *) {
+	padding: var(--lbf-field-padding);
 }
 
-.opf.opf-p-soft .opf-actions button {
+.lbf.lbf-p-soft .lbf-actions button {
 	border-radius: 2rem;
 }
 
-.opf.opf-p-contrast :is(input, select, textarea, button, a):focus-visible {
-	outline: 4px solid var(--opf-accent);
+.lbf.lbf-p-contrast :is(input, select, textarea, button, a):focus-visible {
+	outline: 4px solid var(--lbf-accent);
 	outline-offset: 2px;
 }
 
-.opf.opf-p-contrast .opf-help {
+.lbf.lbf-p-contrast .lbf-help {
 	opacity: 1;
 }
 
-.opf:is(.opf-p-clean, .opf-p-soft, .opf-p-contrast) [aria-invalid="true"][aria-invalid] {
-	border-color: var(--opf-error);
+.lbf:is(.lbf-p-clean, .lbf-p-soft, .lbf-p-contrast) [aria-invalid="true"][aria-invalid] {
+	border-color: var(--lbf-error);
 }
 
 /* What the owner sets: src/public/design/, a file of its own for the forms that need it. */
 
-.opf.opf-scheme-light {
+.lbf.lbf-scheme-light {
 	color-scheme: light;
 }
 
-.opf.opf-scheme-light:where(:not(.opf-full)) {
-	color: var(--opf-text, #1d1f1e);
-	background-color: var(--opf-background, #fff);
+.lbf.lbf-scheme-light:where(:not(.lbf-full)) {
+	color: var(--lbf-text, #1d1f1e);
+	background-color: var(--lbf-background, #fff);
 	padding: clamp(1rem, 4cqi, 2rem);
-	border-radius: var(--opf-radius);
+	border-radius: var(--lbf-radius);
 }
 
-.opf.opf-scheme-dark {
+.lbf.lbf-scheme-dark {
 	color-scheme: dark;
 }
 
-.opf.opf-scheme-dark:where(:not(.opf-full)) {
-	color: var(--opf-text, #f1f3f2);
-	background-color: var(--opf-background, #16191a);
+.lbf.lbf-scheme-dark:where(:not(.lbf-full)) {
+	color: var(--lbf-text, #f1f3f2);
+	background-color: var(--lbf-background, #16191a);
 	padding: clamp(1rem, 4cqi, 2rem);
-	border-radius: var(--opf-radius);
+	border-radius: var(--lbf-radius);
 }
 
-.opf:is(.opf-scheme-light, .opf-scheme-dark):where(:not(.opf-full)) :is(input, select, textarea, .opf-label, legend, a) {
+.lbf:is(.lbf-scheme-light, .lbf-scheme-dark):where(:not(.lbf-full)) :is(input, select, textarea, .lbf-label, legend, a) {
 	color: inherit;
 }
 
-.opf:is(.opf-scheme-light, .opf-scheme-dark):where(:not(.opf-full)) :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) {
-	background-color: var(--opf-field_background, transparent);
-	border: var(--opf-border-width) solid var(--opf-border);
+.lbf:is(.lbf-scheme-light, .lbf-scheme-dark):where(:not(.lbf-full)) :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .lbf-rich) {
+	background-color: var(--lbf-field_background, transparent);
+	border: var(--lbf-border-width) solid var(--lbf-border);
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.opf *,
-	.opf *::before {
+	.lbf *,
+	.lbf *::before {
 		transition: none !important;
 		scroll-behavior: auto !important;
 	}
 }
 
 @media (forced-colors: active) {
-	.opf :is(input, select, textarea, button, .opf-rich) {
+	.lbf :is(input, select, textarea, button, .lbf-rich) {
 		border: 1px solid CanvasText;
 	}
 
-	.opf [aria-invalid="true"] {
+	.lbf [aria-invalid="true"] {
 		border-width: 3px;
 	}
 
-	.opf .opf-progress-track {
+	.lbf .lbf-progress-track {
 		border: 1px solid CanvasText;
 	}
 
-	.opf .opf-progress-fill {
+	.lbf .lbf-progress-fill {
 		background: Highlight;
 	}
 
-	.opf :is(.opf-summary-errors, .opf-confirmation, .opf-notice) {
+	.lbf :is(.lbf-summary-errors, .lbf-confirmation, .lbf-notice) {
 		border: 1px solid CanvasText;
 	}
 }

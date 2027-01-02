@@ -2,14 +2,14 @@
 /**
  * One message on its way to one service.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
-use OpenForms\Merge_Tags;
-use OpenForms\Repeater\Rows;
-use OpenForms\Repeater\View;
+use Liberonda\Forms\Merge_Tags;
+use Liberonda\Forms\Repeater\Rows;
+use Liberonda\Forms\Repeater\View;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -169,7 +169,7 @@ class Delivery {
 
 	/** Something noted when the message came in, such as the id of the visit. */
 	public function noted( $name ) {
-		$meta = isset( $this->entry['meta']['opf-visit'] ) ? (array) $this->entry['meta']['opf-visit'] : array();
+		$meta = isset( $this->entry['meta']['lbf-visit'] ) ? (array) $this->entry['meta']['lbf-visit'] : array();
 		return isset( $meta[ $name ] ) ? (string) $meta[ $name ] : '';
 	}
 

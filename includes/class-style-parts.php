@@ -2,10 +2,10 @@
 /**
  * The styles that only some forms need.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -169,14 +169,14 @@ class Style_Parts {
 		foreach ( self::ORDER as $name ) {
 			$url = Assets::url( $name, 'css' );
 			if ( $url ) {
-				wp_register_style( self::handle( $name ), $url, array( 'openforms' ), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
+				wp_register_style( self::handle( $name ), $url, array( 'liberonda_forms' ), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
 			}
 		}
 	}
 
 	/** The handle of a file. "design" is the sheet of the designs, always the last. */
 	private static function handle( $name ) {
-		return 'design' === $name ? 'openforms-design' : 'openforms-part-' . $name;
+		return 'design' === $name ? 'liberonda_forms_design' : 'liberonda_forms_part_' . $name;
 	}
 
 	/**
@@ -221,7 +221,7 @@ class Style_Parts {
 		$html = '';
 		$done = $always ? array() : wp_styles()->done;
 		foreach ( array_merge( $always ? array() : array( 'form' ), $names ) as $name ) {
-			$handle = 'form' === $name ? 'openforms' : self::handle( $name );
+			$handle = 'form' === $name ? 'liberonda_forms' : self::handle( $name );
 			if ( ! in_array( $handle, $done, true ) ) {
 				$url   = Assets::url( $name, 'css' );
 				$html .= '' === $url ? '' : '<link rel="stylesheet" href="' . esc_url( $url ) . '">'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- See above.

@@ -2,15 +2,15 @@
 /**
  * Google Sheets.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Storage;
+namespace Liberonda\Forms\Services\Storage;
 
-use OpenForms\Entries;
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Google;
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Google;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,9 +27,9 @@ class Google_Sheets extends Google {
 		return array(
 			'name'     => 'Google Sheets',
 			'category' => 'storage',
-			'text'     => __( 'Adds a row for each entry, and makes missing columns by itself.', 'openforms' ),
+			'text'     => __( 'Adds a row for each entry, and makes missing columns by itself.', 'liberonda-forms' ),
 			'link'     => 'https://console.cloud.google.com/iam-admin/serviceaccounts',
-			'steps'    => self::steps( 'Google Sheets API', __( 'Open the sheet, choose Share and add the address of the service account as an editor.', 'openforms' ) ),
+			'steps'    => self::steps( 'Google Sheets API', __( 'Open the sheet, choose Share and add the address of the service account as an editor.', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -50,13 +50,13 @@ class Google_Sheets extends Google {
 	public function actions(): array {
 		return array(
 			'row' => array(
-				'label'  => __( 'Add a row', 'openforms' ),
+				'label'  => __( 'Add a row', 'liberonda-forms' ),
 				'fields' => array(
-					self::value( 'sheet', __( 'Address of the spreadsheet', 'openforms' ), 'text', array( 'required' => true, 'plain' => true, 'help' => __( 'Open it in the browser and paste the address.', 'openforms' ) ) ),
-					self::pick( 'tab', __( 'Sheet', 'openforms' ), 'tabs', array( 'required' => true, 'needs' => array( 'sheet' ) ) ),
-					self::flag( 'auto', __( 'Write every answer, with a new column when one is missing', 'openforms' ), array( 'default' => true, 'help' => __( 'Columns are found by the titles in the first row, so you can move them about.', 'openforms' ) ) ),
+					self::value( 'sheet', __( 'Address of the spreadsheet', 'liberonda-forms' ), 'text', array( 'required' => true, 'plain' => true, 'help' => __( 'Open it in the browser and paste the address.', 'liberonda-forms' ) ) ),
+					self::pick( 'tab', __( 'Sheet', 'liberonda-forms' ), 'tabs', array( 'required' => true, 'needs' => array( 'sheet' ) ) ),
+					self::flag( 'auto', __( 'Write every answer, with a new column when one is missing', 'liberonda-forms' ), array( 'default' => true, 'help' => __( 'Columns are found by the titles in the first row, so you can move them about.', 'liberonda-forms' ) ) ),
 				),
-				'more'   => array( 'source' => 'columns', 'needs' => array( 'sheet', 'tab' ), 'help' => __( 'Only for columns with something else than the answer of the same name.', 'openforms' ) ),
+				'more'   => array( 'source' => 'columns', 'needs' => array( 'sheet', 'tab' ), 'help' => __( 'Only for columns with something else than the answer of the same name.', 'liberonda-forms' ) ),
 			),
 		);
 	}
@@ -86,8 +86,8 @@ class Google_Sheets extends Google {
 		$range  = "'" . str_replace( "'", "''", $d->get( 'tab' ) ) . "'";
 		$values = array();
 		if ( $d->on( 'auto' ) ) {
-			$values[ __( 'Date', 'openforms' ) ]   = $d->fill( '{entry:date}', 'line' );
-			$values[ __( 'Number', 'openforms' ) ] = $d->fill( '{entry:id}', 'line' );
+			$values[ __( 'Date', 'liberonda-forms' ) ]   = $d->fill( '{entry:date}', 'line' );
+			$values[ __( 'Number', 'liberonda-forms' ) ] = $d->fill( '{entry:id}', 'line' );
 			foreach ( $d->answers() as $key => $answer ) {
 				$name = '' !== $answer['label'] ? $answer['label'] : $key;
 				// Two questions with the same words get two columns.
@@ -96,7 +96,7 @@ class Google_Sheets extends Google {
 		}
 		$values = array_merge( $values, $d->custom() );
 		if ( ! $values ) {
-			return self::no( __( 'No column has been given a value yet.', 'openforms' ) );
+			return self::no( __( 'No column has been given a value yet.', 'liberonda-forms' ) );
 		}
 		// Two messages at once must not both add the same column.
 		$lock   = 'sheet' . md5( $sheet . $range );

@@ -2,15 +2,15 @@
 /**
  * The daily counters.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Stats;
+namespace Liberonda\Forms\Stats;
 
-use OpenForms\Cleaner;
-use OpenForms\Install;
-use OpenForms\Settings;
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Cleaner;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Settings;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -138,7 +138,7 @@ class Store {
 	public static function changed() {
 		if ( ! self::$changed ) {
 			self::$changed = true;
-			set_transient( 'opf_stats_since', wp_generate_password( 8, false ), WEEK_IN_SECONDS );
+			set_transient( 'liberonda_forms_stats_since', wp_generate_password( 8, false ), WEEK_IN_SECONDS );
 		}
 	}
 
@@ -150,7 +150,7 @@ class Store {
 	 * @return mixed
 	 */
 	public static function cached( array $of, callable $make ) {
-		$name  = 'opf_stats_' . md5( wp_json_encode( array( $of, determine_locale(), (string) get_transient( 'opf_stats_since' ), OPENFORMS_VERSION ) ) );
+		$name  = 'liberonda_forms_stats_' . md5( wp_json_encode( array( $of, determine_locale(), (string) get_transient( 'liberonda_forms_stats_since' ), LIBERONDA_FORMS_VERSION ) ) );
 		$found = get_transient( $name );
 		if ( is_array( $found ) ) {
 			return $found;

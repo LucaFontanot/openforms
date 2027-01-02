@@ -51,7 +51,7 @@
 		return s[ 0 ] >>> 0;
 	}
 
-	window.opfChallenge = function ( salt, bits ) {
+	window.liberondaFormsChallenge = function ( salt, bits ) {
 		return new Promise( function ( resolve ) {
 			var number = 0;
 			( function slice() {

@@ -30,7 +30,7 @@ export const leavePending = () => {
 		return true;
 	}
 	// eslint-disable-next-line no-alert
-	if ( ! window.confirm( __( 'The pasted list is not used yet. Leave it behind?', 'openforms' ) ) ) {
+	if ( ! window.confirm( __( 'The pasted list is not used yet. Leave it behind?', 'liberonda-forms' ) ) ) {
 		return false;
 	}
 	setPending( null );

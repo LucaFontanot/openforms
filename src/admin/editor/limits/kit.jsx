@@ -12,13 +12,13 @@ export const week = () => {
 	return [ ...WEEK.slice( first ), ...WEEK.slice( 0, first ) ];
 };
 export const dayName = ( day ) => ( {
-	mon: __( 'Monday', 'openforms' ),
-	tue: __( 'Tuesday', 'openforms' ),
-	wed: __( 'Wednesday', 'openforms' ),
-	thu: __( 'Thursday', 'openforms' ),
-	fri: __( 'Friday', 'openforms' ),
-	sat: __( 'Saturday', 'openforms' ),
-	sun: __( 'Sunday', 'openforms' ),
+	mon: __( 'Monday', 'liberonda-forms' ),
+	tue: __( 'Tuesday', 'liberonda-forms' ),
+	wed: __( 'Wednesday', 'liberonda-forms' ),
+	thu: __( 'Thursday', 'liberonda-forms' ),
+	fri: __( 'Friday', 'liberonda-forms' ),
+	sat: __( 'Saturday', 'liberonda-forms' ),
+	sun: __( 'Sunday', 'liberonda-forms' ),
 }[ day ] );
 
 const EMPTY = {
@@ -59,34 +59,34 @@ function openDays( hours ) {
 	} );
 	const open = runs.filter( ( r ) => r.text );
 	if ( ! open.length ) {
-		return __( 'never open', 'openforms' );
+		return __( 'never open', 'liberonda-forms' );
 	}
-	return sprintf( __( 'open %s', 'openforms' ), open.map( ( r ) => `${ r.from === r.to ? dayName( r.from ) : `${ dayName( r.from ) }–${ dayName( r.to ) }` } ${ r.text }` ).join( '; ' ) );
+	return sprintf( __( 'open %s', 'liberonda-forms' ), open.map( ( r ) => `${ r.from === r.to ? dayName( r.from ) : `${ dayName( r.from ) }–${ dayName( r.to ) }` } ${ r.text }` ).join( '; ' ) );
 }
 
 // What is active, as short sentences.
 export function summary( settings ) {
 	const l = limitsOf( settings );
 	const limit = settings.limit || {};
-	const per = { ever: __( '%d for each person', 'openforms' ), day: __( '%d for each person in a day', 'openforms' ), week: __( '%d for each person in a week', 'openforms' ), month: __( '%d for each person in a month', 'openforms' ), year: __( '%d for each person in a year', 'openforms' ) };
+	const per = { ever: __( '%d for each person', 'liberonda-forms' ), day: __( '%d for each person in a day', 'liberonda-forms' ), week: __( '%d for each person in a week', 'liberonda-forms' ), month: __( '%d for each person in a month', 'liberonda-forms' ), year: __( '%d for each person in a year', 'liberonda-forms' ) };
 	const places = l.places.filter( ( p ) => p.options.length ).length;
 	return [
-		limit.from && sprintf( __( 'from %s', 'openforms' ), limit.from ),
-		limit.until && sprintf( __( 'until %s', 'openforms' ), limit.until ),
+		limit.from && sprintf( __( 'from %s', 'liberonda-forms' ), limit.from ),
+		limit.until && sprintf( __( 'until %s', 'liberonda-forms' ), limit.until ),
 		l.hours.enabled && openDays( l.hours ),
-		counts( limit.entries ) && sprintf( _n( '%d entry in all', '%d entries in all', Number( limit.entries ), 'openforms' ), Number( limit.entries ) ),
-		counts( l.counts.day ) && sprintf( __( '%d in a day', 'openforms' ), Number( l.counts.day ) ),
-		counts( l.counts.week ) && sprintf( __( '%d in a week', 'openforms' ), Number( l.counts.week ) ),
-		counts( l.counts.month ) && sprintf( __( '%d in a month', 'openforms' ), Number( l.counts.month ) ),
+		counts( limit.entries ) && sprintf( _n( '%d entry in all', '%d entries in all', Number( limit.entries ), 'liberonda-forms' ), Number( limit.entries ) ),
+		counts( l.counts.day ) && sprintf( __( '%d in a day', 'liberonda-forms' ), Number( l.counts.day ) ),
+		counts( l.counts.week ) && sprintf( __( '%d in a week', 'liberonda-forms' ), Number( l.counts.week ) ),
+		counts( l.counts.month ) && sprintf( __( '%d in a month', 'liberonda-forms' ), Number( l.counts.month ) ),
 		l.person.by !== 'none' && sprintf( per[ l.person.every ], Number( l.person.times ) || 1 ),
-		l.access.who === 'in' && __( 'only who is logged in', 'openforms' ),
-		l.access.who === 'out' && __( 'only who is not logged in', 'openforms' ),
-		l.access.who === 'roles' && __( 'only some roles', 'openforms' ),
-		l.password.enabled && __( 'with a password', 'openforms' ),
-		( counts( l.age.min ) || counts( l.age.max ) ) && __( 'a limit of age', 'openforms' ),
-		l.emails.mode !== 'none' && __( 'some e-mail addresses only', 'openforms' ),
-		l.countries.mode !== 'none' && __( 'some countries only', 'openforms' ),
-		places > 0 && sprintf( _n( 'places in %d field', 'places in %d fields', places, 'openforms' ), places ),
+		l.access.who === 'in' && __( 'only who is logged in', 'liberonda-forms' ),
+		l.access.who === 'out' && __( 'only who is not logged in', 'liberonda-forms' ),
+		l.access.who === 'roles' && __( 'only some roles', 'liberonda-forms' ),
+		l.password.enabled && __( 'with a password', 'liberonda-forms' ),
+		( counts( l.age.min ) || counts( l.age.max ) ) && __( 'a limit of age', 'liberonda-forms' ),
+		l.emails.mode !== 'none' && __( 'some e-mail addresses only', 'liberonda-forms' ),
+		l.countries.mode !== 'none' && __( 'some countries only', 'liberonda-forms' ),
+		places > 0 && sprintf( _n( 'places in %d field', 'places in %d fields', places, 'liberonda-forms' ), places ),
 	].filter( Boolean );
 }
 
@@ -94,7 +94,7 @@ export function summary( settings ) {
 export function Moment( { label, timeLabel, value, onChange } ) {
 	const [ day = '', time = '' ] = String( value ).split( ' ' );
 	return (
-		<div className="of-moment">
+		<div className="lbf-a-moment">
 			<Text label={ label } type="date" value={ day } onChange={ ( v ) => onChange( v && time ? `${ v } ${ time }` : v ) } />
 			<Text label={ timeLabel } type="time" value={ time } disabled={ ! day } onChange={ ( v ) => onChange( v ? `${ day } ${ v }` : day ) } />
 		</div>

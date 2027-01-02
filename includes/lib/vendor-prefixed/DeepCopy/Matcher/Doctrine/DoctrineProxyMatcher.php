@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\DeepCopy\Matcher\Doctrine;
+namespace LiberondaFormsLib\DeepCopy\Matcher\Doctrine;
 
-use OpenFormsLib\DeepCopy\Matcher\Matcher;
+use LiberondaFormsLib\DeepCopy\Matcher\Matcher;
 use Doctrine\Persistence\Proxy;
 
 /**

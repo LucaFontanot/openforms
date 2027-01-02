@@ -2,12 +2,12 @@
 /**
  * Something to look at between the fields.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Schema;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,11 +31,11 @@ abstract class Display extends Structure {
 		return array(
 			'key'     => 'text_align',
 			'type'    => 'select',
-			'label'   => __( 'Position', 'openforms' ),
+			'label'   => __( 'Position', 'liberonda-forms' ),
 			'choices' => array(
-				'start'  => __( 'Start', 'openforms' ),
-				'center' => __( 'Centre', 'openforms' ),
-				'end'    => __( 'End', 'openforms' ),
+				'start'  => __( 'Start', 'liberonda-forms' ),
+				'center' => __( 'Centre', 'liberonda-forms' ),
+				'end'    => __( 'End', 'liberonda-forms' ),
 			),
 			'default' => 'start',
 			'group'   => 'look',

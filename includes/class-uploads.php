@@ -2,10 +2,10 @@
 /**
  * Files that visitors send.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,12 +26,12 @@ class Uploads {
 	public static function init() {
 		Rest_Uploads::init();
 		add_action( 'init', array( self::class, 'serve' ), 1 );
-		add_action( 'opf_daily_event', Hooks::safe( array( self::class, 'sweep' ) ) );
-		add_action( 'openforms_entry_deleted', array( self::class, 'forget_entry' ) );
-		add_action( 'openforms_entry_updated', array( self::class, 'forget_removed' ), 10, 2 );
-		add_action( 'openforms_form_deleted', array( Upload_Store::class, 'forget_form' ) );
-		add_action( 'openforms_entry_created', array( self::class, 'to_library' ), 5, 2 );
-		add_filter( 'openforms_field_files', array( self::class, 'of_field' ), 10, 3 );
+		add_action( 'liberonda_forms_daily_event', Hooks::safe( array( self::class, 'sweep' ) ) );
+		add_action( 'liberonda_forms_entry_deleted', array( self::class, 'forget_entry' ) );
+		add_action( 'liberonda_forms_entry_updated', array( self::class, 'forget_removed' ), 10, 2 );
+		add_action( 'liberonda_forms_form_deleted', array( Upload_Store::class, 'forget_form' ) );
+		add_action( 'liberonda_forms_entry_created', array( self::class, 'to_library' ), 5, 2 );
+		add_filter( 'liberonda_forms_field_files', array( self::class, 'of_field' ), 10, 3 );
 	}
 
 	/** Daily, removes what was never sent. */
@@ -69,7 +69,7 @@ class Uploads {
 		 *
 		 * @param int $bytes Bytes.
 		 */
-		return (int) min( $limit, max( 1, (int) Submission::filtered( 'openforms_max_upload_bytes', 512 * MB_IN_BYTES ) ) );
+		return (int) min( $limit, max( 1, (int) Submission::filtered( 'liberonda_forms_max_upload_bytes', 512 * MB_IN_BYTES ) ) );
 	}
 
 	/**
@@ -134,20 +134,20 @@ class Uploads {
 	 * @return array POST data. What was refused is there as "!reason:name".
 	 */
 	public static function receive( $form_id, array $post, array $files ): array {
-		$sent = isset( $files['opf'] ) && isset( $files['opf']['name'] ) && is_array( $files['opf']['name'] ) ? $files['opf'] : array();
+		$sent = isset( $files['liberonda_forms'] ) && isset( $files['liberonda_forms']['name'] ) && is_array( $files['liberonda_forms']['name'] ) ? $files['liberonda_forms'] : array();
 		$doc  = $sent ? Forms::published( $form_id ) : null;
 		if ( ! $doc ) {
 			return $post;
 		}
-		if ( ! isset( $post['opf'] ) || ! is_array( $post['opf'] ) ) {
-			$post['opf'] = array();
+		if ( ! isset( $post['liberonda_forms'] ) || ! is_array( $post['liberonda_forms'] ) ) {
+			$post['liberonda_forms'] = array();
 		}
 		foreach ( $doc['fields'] as $field ) {
 			$key = $field['key'];
 			if ( 'file' !== $field['type'] || ! isset( $sent['name'][ $key ] ) ) {
 				continue;
 			}
-			$given = isset( $post['opf'][ $key ] ) ? array_values( array_filter( (array) $post['opf'][ $key ], 'is_string' ) ) : array();
+			$given = isset( $post['liberonda_forms'][ $key ] ) ? array_values( array_filter( (array) $post['liberonda_forms'][ $key ], 'is_string' ) ) : array();
 			$room  = max( 0, Fields::get( 'file' )->most( $field ) - count( $given ) );
 			$names = array_slice( (array) $sent['name'][ $key ], 0, 100, true );
 			foreach ( $names as $i => $name ) {
@@ -164,7 +164,7 @@ class Uploads {
 				}
 				$given[] = self::take( $form_id, $field, $name, (string) $at( 'tmp_name' ), (int) $at( 'error' ) );
 			}
-			$post['opf'][ $key ] = $given;
+			$post['liberonda_forms'][ $key ] = $given;
 		}
 		return $post;
 	}
@@ -327,7 +327,7 @@ class Uploads {
 	/** An address that gives out one file until it expires. */
 	private static function link( array $row, $ttl, $inline = false ): string {
 		return add_query_arg(
-			'opf_file',
+			'liberonda_forms_file',
 			Settings::sign(
 				'file',
 				array(
@@ -354,7 +354,7 @@ class Uploads {
 			 *
 			 * @param int $days Days.
 			 */
-			$ttl = max( 1, (int) Submission::filtered( 'openforms_file_link_days', 30 ) ) * DAY_IN_SECONDS;
+			$ttl = max( 1, (int) Submission::filtered( 'liberonda_forms_file_link_days', 30 ) ) * DAY_IN_SECONDS;
 		}
 		$named = self::read( $value );
 		$rows  = Upload_Store::many( array_map( 'strval', array_keys( $named ) ) );
@@ -460,7 +460,7 @@ class Uploads {
 	/** Gives out a file to whoever has a signed address of it. */
 	public static function serve() {
 		// phpcs:ignore WordPress.Security.NonceVerification -- the address is signed.
-		$token = isset( $_GET['opf_file'] ) && is_string( $_GET['opf_file'] ) ? wp_unslash( $_GET['opf_file'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- compared with its signature.
+		$token = isset( $_GET['liberonda_forms_file'] ) && is_string( $_GET['liberonda_forms_file'] ) ? wp_unslash( $_GET['liberonda_forms_file'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- compared with its signature.
 		if ( '' === $token ) {
 			return;
 		}
@@ -470,7 +470,7 @@ class Uploads {
 		nocache_headers();
 		header( 'X-Robots-Tag: noindex, nofollow' );
 		if ( ! $path || ! is_readable( $path ) ) {
-			wp_die( esc_html__( 'This file is no longer there, or the link has expired. Open the entry in the panel to get a new one.', 'openforms' ), '', array( 'response' => 404 ) );
+			wp_die( esc_html__( 'This file is no longer there, or the link has expired. Open the entry in the panel to get a new one.', 'liberonda-forms' ), '', array( 'response' => 404 ) );
 		}
 		$inline = ! empty( $data['i'] ) && Upload_Rules::drawable( $row['mime'] );
 		$plain  = (string) preg_replace( '/[^A-Za-z0-9._ -]+/', '_', remove_accents( $row['name'] ) );

@@ -3,10 +3,10 @@
  * Conditions. The script in the browser follows the same rules: tests/vectors/logic.json
  * holds them to it.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 

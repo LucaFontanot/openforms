@@ -1,46 +1,46 @@
 /* Calendar. */
 
-.opf .opf-cal-host,
-.opf .opf-cal {
+.lbf .lbf-cal-host,
+.lbf .lbf-cal {
 	position: relative;
 	display: block;
 	min-inline-size: 0;
 }
 
-.opf .opf-datetime {
+.lbf .lbf-datetime {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.6em;
 }
 
-.opf .opf-datetime > :first-child {
+.lbf .lbf-datetime > :first-child {
 	flex: 1.6 1 11.5rem;
 }
 
-.opf .opf-field .opf-datetime > .opf-time-list {
+.lbf .lbf-field .lbf-datetime > .lbf-time-list {
 	flex: 1 1 7rem;
 	inline-size: auto;
 }
 
-.opf .opf-datetime > .opf-cal-pop {
+.lbf .lbf-datetime > .lbf-cal-pop {
 	flex-basis: 100%;
 }
 
-.opf.opf.opf .opf-field .opf-cal > input {
+.lbf.lbf.lbf .lbf-field .lbf-cal > input {
 	padding-inline-end: 2.9em;
 }
 
 /* Some themes write every date from the left, where the button is in these languages. */
-[dir="rtl"] .opf .opf-field .opf-cal > input {
+[dir="rtl"] .lbf .lbf-field .lbf-cal > input {
 	direction: rtl;
 }
 
-.opf .opf-field .opf-cal > input::-webkit-calendar-picker-indicator {
+.lbf .lbf-field .lbf-cal > input::-webkit-calendar-picker-indicator {
 	display: none;
 }
 
 /* Three times: a theme may paint every button of the page. */
-.opf.opf.opf .opf-field button.opf-cal-button {
+.lbf.lbf.lbf .lbf-field button.lbf-cal-button {
 	position: absolute;
 	inset-block: 0;
 	inset-inline-end: 0;
@@ -53,18 +53,18 @@
 	border: 0;
 	background: none;
 	box-shadow: none;
-	color: var(--opf-icon_color, inherit);
+	color: var(--lbf-icon_color, inherit);
 	cursor: pointer;
 }
 
-.opf .opf-cal-icon {
+.lbf .lbf-cal-icon {
 	inline-size: 1.05em;
 	block-size: 1.05em;
 	background: currentColor;
 	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 1h2v2h4V1h2v2h3v12H1V3h3zM3 7v6h10V7z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.opf .opf-cal-pop {
+.lbf .lbf-cal-pop {
 	inline-size: 20.5rem;
 	max-inline-size: min(100cqi, 92vi);
 	padding: 0.75rem;
@@ -72,40 +72,40 @@
 }
 
 /* From the other end of the box, where it would leave the form. */
-.opf.opf .opf-cal-pop.opf-cal-end {
+.lbf.lbf .lbf-cal-pop.lbf-cal-end {
 	inset-inline: auto 0;
 }
 
-.opf .opf-cal-pop.opf-cal-two {
+.lbf .lbf-cal-pop.lbf-cal-two {
 	inline-size: 38rem;
 }
 
-.opf .opf-cal-pop.opf-cal-inline {
+.lbf .lbf-cal-pop.lbf-cal-inline {
 	display: block;
 	grid-column: 1 / -1;
 	max-inline-size: 100%;
 	margin-block-start: 0;
 }
 
-.opf .opf-range > .opf-cal-inline,
-.opf .opf-cal-host > .opf-cal-inline:not(:first-child) {
+.lbf .lbf-range > .lbf-cal-inline,
+.lbf .lbf-cal-host > .lbf-cal-inline:not(:first-child) {
 	margin-block-start: 0.5rem;
 }
 
-.opf .opf-cal-head,
-.opf .opf-cal-foot {
+.lbf .lbf-cal-head,
+.lbf .lbf-cal-foot {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.5rem;
 }
 
-.opf .opf-cal-lists {
+.lbf .lbf-cal-lists {
 	display: flex;
 	min-inline-size: 0;
 }
 
-.opf.opf.opf .opf-field .opf-cal-pop.opf-cal-pop.opf-cal-pop.opf-cal-pop select {
+.lbf.lbf.lbf .lbf-field .lbf-cal-pop.lbf-cal-pop.lbf-cal-pop.lbf-cal-pop select {
 	inline-size: auto;
 	min-inline-size: 0;
 	min-block-size: 2.2rem;
@@ -120,7 +120,7 @@
 	cursor: pointer;
 }
 
-.opf.opf.opf .opf-field .opf-cal-pop button {
+.lbf.lbf.lbf .lbf-field .lbf-cal-pop button {
 	min-block-size: 0;
 	margin: 0;
 	padding: 0;
@@ -134,7 +134,7 @@
 	cursor: pointer;
 }
 
-.opf.opf.opf .opf-field .opf-cal-pop button.opf-cal-turn {
+.lbf.lbf.lbf .lbf-field .lbf-cal-pop button.lbf-cal-turn {
 	display: grid;
 	place-items: center;
 	inline-size: 2.2rem;
@@ -142,33 +142,33 @@
 	border-radius: 0.35rem;
 }
 
-.opf.opf.opf .opf-field .opf-cal-pop button:disabled {
+.lbf.lbf.lbf .lbf-field .lbf-cal-pop button:disabled {
 	opacity: 0.35;
 	cursor: default;
 }
 
-[dir="rtl"] .opf .opf-turn {
+[dir="rtl"] .lbf .lbf-turn {
 	scale: -1 1;
 }
 
-.opf .opf-cal-months {
+.lbf .lbf-cal-months {
 	display: flex;
 	gap: 1.5rem;
 	margin-block: 0.4rem;
 }
 
-.opf .opf-cal-month {
+.lbf .lbf-cal-month {
 	flex: 1;
 	min-inline-size: 0;
 }
 
-.opf .opf-cal-name {
+.lbf .lbf-cal-name {
 	margin: 0 0 0.35rem;
 	font-weight: 600;
 	text-align: center;
 }
 
-.opf .opf-cal-pop table {
+.lbf .lbf-cal-pop table {
 	inline-size: 100%;
 	margin: 0;
 	border: 0;
@@ -177,7 +177,7 @@
 	table-layout: fixed;
 }
 
-.opf .opf-cal-pop :is(tr, th, td) {
+.lbf .lbf-cal-pop :is(tr, th, td) {
 	padding: 1px 0;
 	border: 0;
 	background: none;
@@ -186,7 +186,7 @@
 	text-align: center;
 }
 
-.opf .opf-cal-pop th {
+.lbf .lbf-cal-pop th {
 	padding-block: 0.35rem;
 	font-size: 0.78em;
 	font-weight: 600;
@@ -194,57 +194,57 @@
 	overflow: hidden;
 }
 
-.opf.opf.opf .opf-field .opf-cal-pop td > button {
+.lbf.lbf.lbf .lbf-field .lbf-cal-pop td > button {
 	display: grid;
 	place-items: center;
 	inline-size: 100%;
 	block-size: 2.4rem;
-	border-radius: min(var(--opf-radius), 1.2rem);
+	border-radius: min(var(--lbf-radius), 1.2rem);
 	font-variant-numeric: tabular-nums;
 }
 
-.opf.opf.opf .opf-field .opf-cal-pop :is(td > button, .opf-cal-turn):hover:not([aria-disabled="true"], :disabled) {
-	background: color-mix(in srgb, var(--opf-accent) 13%, transparent);
+.lbf.lbf.lbf .lbf-field .lbf-cal-pop :is(td > button, .lbf-cal-turn):hover:not([aria-disabled="true"], :disabled) {
+	background: color-mix(in srgb, var(--lbf-accent) 13%, transparent);
 }
 
-.opf.opf.opf .opf-field .opf-cal-pop [aria-current="date"] {
+.lbf.lbf.lbf .lbf-field .lbf-cal-pop [aria-current="date"] {
 	box-shadow: inset 0 0 0 1px currentColor;
 }
 
-.opf.opf.opf .opf-field .opf-cal-pop td > [aria-disabled="true"] {
+.lbf.lbf.lbf .lbf-field .lbf-cal-pop td > [aria-disabled="true"] {
 	opacity: 0.4;
 	text-decoration: line-through;
 	cursor: not-allowed;
 }
 
-.opf .opf-cal-pop td.opf-between {
-	background: linear-gradient(color-mix(in srgb, var(--opf-accent) 14%, transparent), color-mix(in srgb, var(--opf-accent) 14%, transparent)) center / 100% calc(100% - 2px) no-repeat;
+.lbf .lbf-cal-pop td.lbf-between {
+	background: linear-gradient(color-mix(in srgb, var(--lbf-accent) 14%, transparent), color-mix(in srgb, var(--lbf-accent) 14%, transparent)) center / 100% calc(100% - 2px) no-repeat;
 }
 
-.opf .opf-cal-pop td.opf-from {
+.lbf .lbf-cal-pop td.lbf-from {
 	border-start-start-radius: 1.2rem;
 	border-end-start-radius: 1.2rem;
 }
 
-.opf .opf-cal-pop td.opf-to {
+.lbf .lbf-cal-pop td.lbf-to {
 	border-start-end-radius: 1.2rem;
 	border-end-end-radius: 1.2rem;
 }
 
-.opf.opf.opf .opf-field .opf-cal-pop td.opf-picked > button {
-	background: var(--opf-accent);
-	color: var(--opf-on-accent, var(--opf-tick, Canvas));
+.lbf.lbf.lbf .lbf-field .lbf-cal-pop td.lbf-picked > button {
+	background: var(--lbf-accent);
+	color: var(--lbf-on-accent, var(--lbf-tick, Canvas));
 	font-weight: 700;
 }
 
 /* The accent of a form without one is the colour of its text: a ring instead of a fill. */
-.opf.opf.opf:not(.opf-d-accent) .opf-field .opf-cal-inline td.opf-picked > button {
+.lbf.lbf.lbf:not(.lbf-d-accent) .lbf-field .lbf-cal-inline td.lbf-picked > button {
 	background: color-mix(in srgb, currentColor 14%, transparent);
 	box-shadow: inset 0 0 0 2px currentColor;
 	color: inherit;
 }
 
-.opf.opf.opf .opf-field .opf-cal-pop button.opf-cal-link {
+.lbf.lbf.lbf .lbf-field .lbf-cal-pop button.lbf-cal-link {
 	min-block-size: 2rem;
 	padding-inline: 0.5rem;
 	border-radius: 0.35rem;
@@ -253,7 +253,7 @@
 	text-underline-offset: 0.2em;
 }
 
-.opf .opf-cal-note {
+.lbf .lbf-cal-note {
 	flex: 1;
 	margin: 0;
 	font-size: 0.9em;

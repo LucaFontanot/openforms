@@ -2,12 +2,12 @@
 /**
  * Bank transfer.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Languages;
+use Liberonda\Forms\Languages;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,12 +27,12 @@ class Bank extends Gateway {
 
 	public function about(): array {
 		return array(
-			'name'     => __( 'Bank transfer', 'openforms' ),
+			'name'     => __( 'Bank transfer', 'liberonda-forms' ),
 			'category' => 'payment',
-			'text'     => __( 'Shows your account and a reference for the transfer. You mark the payment as paid when the money is there.', 'openforms' ),
+			'text'     => __( 'Shows your account and a reference for the transfer. You mark the payment as paid when the money is there.', 'liberonda-forms' ),
 			'steps'    => array(
-				__( 'Enter the account that receives the money, as it is written on your statement.', 'openforms' ),
-				__( 'People see it after sending the form, with the amount and a reference that is different for each payment.', 'openforms' ),
+				__( 'Enter the account that receives the money, as it is written on your statement.', 'liberonda-forms' ),
+				__( 'People see it after sending the form, with the amount and a reference that is different for each payment.', 'liberonda-forms' ),
 			),
 			'link'     => '',
 		);
@@ -40,19 +40,19 @@ class Bank extends Gateway {
 
 	protected function pair(): array {
 		return array(
-			self::setting( 'holder', __( 'Account holder', 'openforms' ), array( 'required' => true ) ),
-			self::setting( 'account', __( 'IBAN or account number', 'openforms' ), array( 'required' => true ) ),
-			self::setting( 'bic', __( 'BIC or SWIFT code', 'openforms' ), array( 'help' => __( 'Needed for transfers from other countries.', 'openforms' ) ) ),
-			self::setting( 'bank', __( 'Name of the bank', 'openforms' ) ),
+			self::setting( 'holder', __( 'Account holder', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::setting( 'account', __( 'IBAN or account number', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::setting( 'bic', __( 'BIC or SWIFT code', 'liberonda-forms' ), array( 'help' => __( 'Needed for transfers from other countries.', 'liberonda-forms' ) ) ),
+			self::setting( 'bank', __( 'Name of the bank', 'liberonda-forms' ) ),
 			self::setting(
 				'reason',
-				__( 'Reason for the transfer', 'openforms' ),
+				__( 'Reason for the transfer', 'liberonda-forms' ),
 				array(
 					'default' => '{reference}',
-					'help'    => __( '{reference} is the reference of the payment, {title} what is paid for. The reference is added when you leave it out.', 'openforms' ),
+					'help'    => __( '{reference} is the reference of the payment, {title} what is paid for. The reference is added when you leave it out.', 'liberonda-forms' ),
 				)
 			),
-			self::setting( 'note', __( 'More to say', 'openforms' ), array( 'help' => __( 'Shown under the account, for example until when you wait for the money.', 'openforms' ) ) ),
+			self::setting( 'note', __( 'More to say', 'liberonda-forms' ), array( 'help' => __( 'Shown under the account, for example until when you wait for the money.', 'liberonda-forms' ) ) ),
 		);
 	}
 
@@ -81,14 +81,14 @@ class Bank extends Gateway {
 	public function test() {
 		$account = $this->own( 'account' );
 		if ( '' === $this->own( 'holder' ) || '' === self::bare( $account ) ) {
-			return self::no( __( 'Enter the account holder and the account.', 'openforms' ) );
+			return self::no( __( 'Enter the account holder and the account.', 'liberonda-forms' ) );
 		}
 		if ( self::like_iban( $account ) && ! self::right( $account ) ) {
-			return self::no( __( 'Check the IBAN: a letter or a digit is wrong.', 'openforms' ) );
+			return self::no( __( 'Check the IBAN: a letter or a digit is wrong.', 'liberonda-forms' ) );
 		}
 		$bic = self::bare( $this->own( 'bic' ) );
 		if ( '' !== $bic && ! preg_match( '/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/D', $bic ) ) {
-			return self::no( __( 'A BIC has 8 or 11 letters and digits.', 'openforms' ) );
+			return self::no( __( 'A BIC has 8 or 11 letters and digits.', 'liberonda-forms' ) );
 		}
 		return self::shown( $account );
 	}
@@ -116,14 +116,14 @@ class Bank extends Gateway {
 			$order['lang'],
 			function () use ( $payment, $order ) {
 				$rows = array(
-					__( 'Amount', 'openforms' )         => Units::show( $payment['amount'], $payment['currency'], $order['lang'] ),
-					__( 'Account holder', 'openforms' ) => $this->own( 'holder' ),
-					self::like_iban( $this->own( 'account' ) ) ? 'IBAN' : __( 'Account number', 'openforms' ) => self::shown( $this->own( 'account' ) ),
+					__( 'Amount', 'liberonda-forms' )         => Units::show( $payment['amount'], $payment['currency'], $order['lang'] ),
+					__( 'Account holder', 'liberonda-forms' ) => $this->own( 'holder' ),
+					self::like_iban( $this->own( 'account' ) ) ? 'IBAN' : __( 'Account number', 'liberonda-forms' ) => self::shown( $this->own( 'account' ) ),
 					'BIC'                               => $this->own( 'bic' ),
-					__( 'Bank', 'openforms' )           => $this->own( 'bank' ),
-					__( 'Reason for the transfer', 'openforms' ) => $this->reason( $order ),
+					__( 'Bank', 'liberonda-forms' )           => $this->own( 'bank' ),
+					__( 'Reason for the transfer', 'liberonda-forms' ) => $this->reason( $order ),
 				);
-				$html = '<p>' . esc_html__( 'Please send the money to this account. Write the reason exactly as it is here: it tells us that the payment is yours.', 'openforms' ) . '</p><dl>';
+				$html = '<p>' . esc_html__( 'Please send the money to this account. Write the reason exactly as it is here: it tells us that the payment is yours.', 'liberonda-forms' ) . '</p><dl>';
 				foreach ( $rows as $name => $value ) {
 					if ( '' !== (string) $value ) {
 						$html .= '<dt>' . esc_html( $name ) . '</dt><dd>' . esc_html( $value ) . '</dd>';
@@ -145,6 +145,6 @@ class Bank extends Gateway {
 	}
 
 	public function refund( array $payment, $units, $key ) {
-		return self::no( __( 'Send the money back with a transfer of your own, then write it down here.', 'openforms' ) );
+		return self::no( __( 'Send the money back with a transfer of your own, then write it down here.', 'liberonda-forms' ) );
 	}
 }

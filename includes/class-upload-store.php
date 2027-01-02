@@ -2,12 +2,12 @@
 /**
  * Where the files of visitors are kept.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,7 +33,7 @@ class Upload_Store {
 	public static function folder(): string {
 		static $ready = array();
 		$uploads = wp_upload_dir( null, false );
-		$folder  = $uploads['basedir'] . '/openforms/files';
+		$folder  = $uploads['basedir'] . '/liberonda-forms/files';
 		if ( isset( $ready[ $folder ] ) && is_dir( $folder ) ) {
 			return $folder;
 		}
@@ -41,7 +41,7 @@ class Upload_Store {
 			return '';
 		}
 		$guards = array(
-			'.htaccess'  => "# OpenForms: files of visitors are given out by WordPress only.\n<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n\tOrder allow,deny\n\tDeny from all\n</IfModule>\n<IfModule mod_php.c>\n\tphp_flag engine off\n</IfModule>\nOptions -Indexes -ExecCGI\nRemoveHandler .php .phtml .phar .cgi .pl .py\n",
+			'.htaccess'  => "# Liberonda Forms: files of visitors are given out by WordPress only.\n<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n\tOrder allow,deny\n\tDeny from all\n</IfModule>\n<IfModule mod_php.c>\n\tphp_flag engine off\n</IfModule>\nOptions -Indexes -ExecCGI\nRemoveHandler .php .phtml .phar .cgi .pl .py\n",
 			'index.php'  => "<?php\n// Silence is golden.\n",
 			'web.config' => "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration><system.webServer><security><authorization><remove users=\"*\" roles=\"\" verbs=\"\" /><add accessType=\"Deny\" users=\"*\" /></authorization></security><directoryBrowse enabled=\"false\" /></system.webServer></configuration>\n",
 		);

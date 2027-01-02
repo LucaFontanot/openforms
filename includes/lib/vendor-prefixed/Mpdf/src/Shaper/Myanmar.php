@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Shaper;
+namespace LiberondaFormsLib\Mpdf\Shaper;
 
 class Myanmar
 {

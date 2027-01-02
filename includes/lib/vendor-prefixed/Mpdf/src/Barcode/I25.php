@@ -1,13 +1,13 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Barcode;
+namespace LiberondaFormsLib\Mpdf\Barcode;
 
 /**
  * Interleaved 2 of 5 barcodes.
  * Compact numeric code, widely used in industry, air cargo
  * Contains digits (0 to 9) and encodes the data in the width of both bars and spaces.
  */
-class I25 extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \OpenFormsLib\Mpdf\Barcode\BarcodeInterface
+class I25 extends \LiberondaFormsLib\Mpdf\Barcode\AbstractBarcode implements \LiberondaFormsLib\Mpdf\Barcode\BarcodeInterface
 {
 
 	/**
@@ -70,7 +70,7 @@ class I25 extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \OpenFor
 			$charSpace = $code[$i + 1];
 			if ((!isset($chr[$charBar])) or (!isset($chr[$charSpace]))) {
 				// invalid character
-				throw new \OpenFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid I25 barcode value "%s"', $code));
+				throw new \LiberondaFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid I25 barcode value "%s"', $code));
 			}
 			// create a bar-space sequence
 			$seq = '';

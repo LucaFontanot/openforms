@@ -2,10 +2,10 @@
 /**
  * Putting a form on a page that exists.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,8 +26,8 @@ class Place {
 
 	/** Registers the routes. */
 	public static function routes() {
-		Rest::route( '/admin/pages', 'GET', array( __CLASS__, 'pages' ), 'opf_manage_forms' );
-		Rest::route( '/admin/forms/(?P<id>\d+)/place', 'GET', array( __CLASS__, 'place' ), 'opf_manage_forms' );
+		Rest::route( '/admin/pages', 'GET', array( __CLASS__, 'pages' ), 'liberonda_forms_manage_forms' );
+		Rest::route( '/admin/forms/(?P<id>\d+)/place', 'GET', array( __CLASS__, 'place' ), 'liberonda_forms_manage_forms' );
 	}
 
 	/**
@@ -74,15 +74,15 @@ class Place {
 		$form = (int) $request['id'];
 		$post = get_post( (int) $request['post'] );
 		if ( ! Forms::get( $form ) || ! $post || ! in_array( $post->post_type, array( 'page', 'post' ), true ) || ! current_user_can( 'edit_post', $post->ID ) ) {
-			return Rest::error( 'opf_not_found', __( 'This page does not exist.', 'openforms' ), 404 );
+			return Rest::error( 'liberonda_forms_not_found', __( 'This page does not exist.', 'liberonda-forms' ), 404 );
 		}
 		$editor = self::editor_of( $post );
 		$url    = (string) get_edit_post_link( $post->ID, 'raw' );
 		if ( 'block' === $editor ) {
 			$url = add_query_arg(
 				array(
-					'openforms_insert' => $form,
-					'openforms_nonce'  => wp_create_nonce( "opf_insert_{$post->ID}_$form" ),
+					'liberonda_forms_insert' => $form,
+					'liberonda_forms_nonce'  => wp_create_nonce( "liberonda_forms_insert_{$post->ID}_$form" ),
 				),
 				$url
 			);
@@ -90,20 +90,20 @@ class Place {
 		return array(
 			'editor'    => $editor,
 			'url'       => $url,
-			'shortcode' => sprintf( '[openforms id="%d"]', $form ),
+			'shortcode' => sprintf( '[liberonda_forms id="%d"]', $form ),
 		);
 	}
 
 	/** Tells the block editor which form to add, when it was opened from the panel. */
 	public static function editor() {
 		$post = get_post();
-		$form = isset( $_GET['openforms_insert'] ) ? absint( $_GET['openforms_insert'] ) : 0;
-		$key  = isset( $_GET['openforms_nonce'] ) ? sanitize_text_field( wp_unslash( $_GET['openforms_nonce'] ) ) : '';
+		$form = isset( $_GET['liberonda_forms_insert'] ) ? absint( $_GET['liberonda_forms_insert'] ) : 0;
+		$key  = isset( $_GET['liberonda_forms_nonce'] ) ? sanitize_text_field( wp_unslash( $_GET['liberonda_forms_nonce'] ) ) : '';
 		// The nonce stops a link written by somebody else from adding things to a page.
-		if ( ! $post || ! $form || ! wp_verify_nonce( $key, "opf_insert_{$post->ID}_$form" ) || ! current_user_can( 'edit_post', $post->ID ) || ! Forms::get( $form ) ) {
+		if ( ! $post || ! $form || ! wp_verify_nonce( $key, "liberonda_forms_insert_{$post->ID}_$form" ) || ! current_user_can( 'edit_post', $post->ID ) || ! Forms::get( $form ) ) {
 			return;
 		}
-		wp_add_inline_script( 'openforms-blocks', 'window.openformsInsert = ' . wp_json_encode( array( 'form' => $form ) ) . ';', 'before' );
+		wp_add_inline_script( 'liberonda_forms_blocks', 'window.liberondaFormsInsert = ' . wp_json_encode( array( 'form' => $form ) ) . ';', 'before' );
 	}
 
 	/**

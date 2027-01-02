@@ -1,8 +1,8 @@
 /**
- * OpenForms help while typing: passwords, numbers with buttons and separators,
+ * Liberonda Forms help while typing: passwords, numbers with buttons and separators,
  * and capital letters.
  */
-( window.opfModules = window.opfModules || {} ).typing = function ( form, api ) {
+( window.liberondaFormsModules = window.liberondaFormsModules || {} ).typing = function ( form, api ) {
 	const { config } = api;
 	const words = config.texts.ui;
 	const make = ( tag, props, ...children ) => {
@@ -20,12 +20,12 @@
 	// The outermost thing around a box that is still inside its field or part.
 	const around = ( input ) => {
 		let node = input;
-		while ( node.parentElement && ! node.parentElement.matches( '.opf-field, .opf-part, fieldset' ) ) {
+		while ( node.parentElement && ! node.parentElement.matches( '.lbf-field, .lbf-part, fieldset' ) ) {
 			node = node.parentElement;
 		}
 		return node;
 	};
-	const main = ( key ) => form.elements.namedItem( `opf[${ key }]` ) || form.elements.namedItem( `opf[${ key }][value]` );
+	const main = ( key ) => form.elements.namedItem( `liberonda_forms[${ key }]` ) || form.elements.namedItem( `liberonda_forms[${ key }][value]` );
 
 	/* Password. */
 
@@ -70,12 +70,12 @@
 	};
 
 	const password = ( field, input ) => {
-		const wrap = make( 'span', { class: 'opf-pass' } );
+		const wrap = make( 'span', { class: 'lbf-pass' } );
 		input.before( wrap );
 		wrap.append( input );
 		if ( field.show ) {
-			const again = form.elements.namedItem( `opf[${ field.key }][confirm]` );
-			const button = make( 'button', { type: 'button', class: 'opf-pass-show', 'aria-label': words.passShow, 'aria-controls': input.id }, drawn( EYE ) );
+			const again = form.elements.namedItem( `liberonda_forms[${ field.key }][confirm]` );
+			const button = make( 'button', { type: 'button', class: 'lbf-pass-show', 'aria-label': words.passShow, 'aria-controls': input.id }, drawn( EYE ) );
 			const show = ( on ) => {
 				for ( const one of [ input, again ] ) {
 					if ( one ) {
@@ -83,7 +83,7 @@
 					}
 				}
 				button.setAttribute( 'aria-label', on ? words.passHide : words.passShow );
-				button.classList.toggle( 'opf-on', on );
+				button.classList.toggle( 'lbf-on', on );
 			};
 			button.addEventListener( 'click', () => show( 'password' === input.type ) );
 			// Back to dots, or the browser would remember it among ordinary texts.
@@ -91,16 +91,16 @@
 			wrap.append( button );
 		}
 		if ( field.strength ) {
-			const bar = make( 'span', { class: 'opf-strength-bar', 'aria-hidden': 'true' }, ...[ 1, 2, 3, 4 ].map( () => make( 'span' ) ) );
-			const seen = make( 'span', { class: 'opf-strength-text', 'aria-hidden': 'true' } );
-			const said = make( 'span', { class: 'opf-sr', role: 'status' } );
-			const box = make( 'span', { class: 'opf-strength' }, bar, seen, said );
+			const bar = make( 'span', { class: 'lbf-strength-bar', 'aria-hidden': 'true' }, ...[ 1, 2, 3, 4 ].map( () => make( 'span' ) ) );
+			const seen = make( 'span', { class: 'lbf-strength-text', 'aria-hidden': 'true' } );
+			const said = make( 'span', { class: 'lbf-sr', role: 'status' } );
+			const box = make( 'span', { class: 'lbf-strength' }, bar, seen, said );
 			let timer;
 			const measure = () => {
 				const score = strength( input.value );
 				box.hidden = score < 0;
 				box.dataset.score = score;
-				[ ...bar.children ].forEach( ( one, n ) => one.classList.toggle( 'opf-on', n < Math.max( 1, score ) && score >= 0 ) );
+				[ ...bar.children ].forEach( ( one, n ) => one.classList.toggle( 'lbf-on', n < Math.max( 1, score ) && score >= 0 ) );
 				seen.textContent = words.passStrength[ score ] || '';
 				clearTimeout( timer );
 				timer = setTimeout( () => ( said.textContent = seen.textContent ), 900 );
@@ -150,13 +150,13 @@
 			send( input );
 		};
 		const button = ( by, name, sign ) => {
-			const node = make( 'button', { type: 'button', class: 'opf-step', 'aria-label': name, 'aria-controls': input.id }, sign );
+			const node = make( 'button', { type: 'button', class: 'lbf-step', 'aria-label': name, 'aria-controls': input.id }, sign );
 			node.addEventListener( 'click', () => step( by ) );
 			return node;
 		};
 		const less = button( -1, words.less, '\u2212' );
 		const more = button( 1, words.more, '+' );
-		const box = make( 'span', { class: 'opf-box opf-stepper' } );
+		const box = make( 'span', { class: 'lbf-box lbf-stepper' } );
 		const target = around( input );
 		target.before( box );
 		box.append( less, target, more );

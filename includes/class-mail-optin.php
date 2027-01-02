@@ -2,10 +2,10 @@
 /**
  * Double opt-in: the person confirms the address before anything else happens with it.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,7 +22,7 @@ class Mail_Optin {
 	const RELEASING = 'releasing:';
 
 	/** Looks after a confirmation that was interrupted. */
-	const EVENT    = 'opf_confirm_event';
+	const EVENT    = 'liberonda_forms_confirm_event';
 	const ATTEMPTS = 3;
 
 	/** Add hooks. */
@@ -125,7 +125,7 @@ class Mail_Optin {
 		Mailer::queue(
 			self::message( $entry, $doc, $to ) + ( $free ? array() : array(
 				'status' => 'failed',
-				'error'  => __( 'Not sent: too many messages to this address in one hour. You can send it again from here.', 'openforms' ),
+				'error'  => __( 'Not sent: too many messages to this address in one hour. You can send it again from here.', 'liberonda-forms' ),
 			) )
 		);
 		return true;
@@ -134,10 +134,10 @@ class Mail_Optin {
 	/** The words used where the form has none, in the current language. */
 	public static function defaults() {
 		return array(
-			'subject'      => __( 'Please confirm your e-mail address', 'openforms' ),
-			'message'      => '<p>' . __( 'You, or somebody else, gave this address on our site. Use the button to confirm that it is yours.', 'openforms' ) . '</p><p>' . __( 'If it was not you, do nothing: you will not hear from us again.', 'openforms' ) . '</p>',
-			'button'       => __( 'Confirm my address', 'openforms' ),
-			'done_message' => '<p>' . __( 'Thank you. Your address is confirmed.', 'openforms' ) . '</p>',
+			'subject'      => __( 'Please confirm your e-mail address', 'liberonda-forms' ),
+			'message'      => '<p>' . __( 'You, or somebody else, gave this address on our site. Use the button to confirm that it is yours.', 'liberonda-forms' ) . '</p><p>' . __( 'If it was not you, do nothing: you will not hear from us again.', 'liberonda-forms' ) . '</p>',
+			'button'       => __( 'Confirm my address', 'liberonda-forms' ),
+			'done_message' => '<p>' . __( 'Thank you. Your address is confirmed.', 'liberonda-forms' ) . '</p>',
 		);
 	}
 
@@ -179,7 +179,7 @@ class Mail_Optin {
 		$lang = $entry['lang'] ? $entry['lang'] : get_locale();
 		$days = (int) self::setting( $doc )['days'];
 		$url  = add_query_arg(
-			'opf_confirm',
+			'liberonda_forms_confirm',
 			Settings::sign(
 				'confirm',
 				array(
@@ -245,7 +245,7 @@ class Mail_Optin {
 		if ( ! $entry ) {
 			return false;
 		}
-		Entries::note( $entry['id'], __( 'The person confirmed the e-mail address.', 'openforms' ), 'event', 0 );
+		Entries::note( $entry['id'], __( 'The person confirmed the e-mail address.', 'liberonda-forms' ), 'event', 0 );
 		self::release( $entry, 1 );
 		return true;
 	}
@@ -269,7 +269,7 @@ class Mail_Optin {
 		if ( ! $entry || $try > self::ATTEMPTS || in_array( $entry['status'], array( 'spam', 'trash', 'quarantine' ), true ) ) {
 			self::move( $entry_id, $state, self::CONFIRMED );
 			if ( $entry && $try > self::ATTEMPTS ) {
-				Entries::note( $entry['id'], __( 'The address is confirmed, but an error on the site stopped what waited for it. Check whether the e-mails were sent.', 'openforms' ), 'event', 0 );
+				Entries::note( $entry['id'], __( 'The address is confirmed, but an error on the site stopped what waited for it. Check whether the e-mails were sent.', 'liberonda-forms' ), 'event', 0 );
 			}
 			return;
 		}
@@ -299,7 +299,7 @@ class Mail_Optin {
 		 * @param array $entry Entry.
 		 * @param array $doc   Form.
 		 */
-		Hooks::action( 'openforms_entry_confirmed', (int) $entry['id'], Entries::shared( $entry ), $doc );
+		Hooks::action( 'liberonda_forms_entry_confirmed', (int) $entry['id'], Entries::shared( $entry ), $doc );
 		self::move( $entry['id'], self::RELEASING . $try, self::CONFIRMED );
 		wp_clear_scheduled_hook( self::EVENT, array( (int) $entry['id'] ) );
 	}
@@ -307,10 +307,10 @@ class Mail_Optin {
 	/** Answer the address in the e-mail. */
 	public static function serve() {
 		// phpcs:disable WordPress.Security.NonceVerification -- the token is signed.
-		if ( ! isset( $_GET['opf_confirm'] ) ) {
+		if ( ! isset( $_GET['liberonda_forms_confirm'] ) ) {
 			return;
 		}
-		$token = is_string( $_GET['opf_confirm'] ) ? sanitize_text_field( wp_unslash( $_GET['opf_confirm'] ) ) : '';
+		$token = is_string( $_GET['liberonda_forms_confirm'] ) ? sanitize_text_field( wp_unslash( $_GET['liberonda_forms_confirm'] ) ) : '';
 		$post  = isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'];
 		// phpcs:enable
 		$page = self::page( $token, $post );
@@ -358,7 +358,7 @@ class Mail_Optin {
 					'confirm',
 					array(
 						'state'   => $done ? 'done' : ( $entry ? 'ask' : 'gone' ),
-						'title'   => $done ? __( 'Address confirmed', 'openforms' ) : ( $entry ? $words['subject'] : __( 'This link is no longer valid.', 'openforms' ) ),
+						'title'   => $done ? __( 'Address confirmed', 'liberonda-forms' ) : ( $entry ? $words['subject'] : __( 'This link is no longer valid.', 'liberonda-forms' ) ),
 						'address' => $entry ? Email_Address::readable( self::address( $doc, $entry ) ) : '',
 						'button'  => $entry ? $words['button'] : '',
 						'message' => $said,

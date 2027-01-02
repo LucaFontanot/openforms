@@ -54,12 +54,12 @@ export function newField( fields, type ) {
 		logic: [],
 	};
 	if ( t.has_options && ! ( field.options && field.options.length ) ) {
-		field.options = [ 1, 2 ].map( ( n ) => ( { value: 'option_' + n, label: sprintf( __( 'Option %d', 'openforms' ), n ), when: null } ) );
+		field.options = [ 1, 2 ].map( ( n ) => ( { value: 'option_' + n, label: sprintf( __( 'Option %d', 'liberonda-forms' ), n ), when: null } ) );
 	}
 	// An empty group would show nothing to start from.
 	if ( isGroup( field ) ) {
 		const all = [ ...fields, field ];
-		field.fields = [ { ...newField( all, 'text' ), key: uniqueKey( all, 'name' ), label: __( 'Name', 'openforms' ) } ];
+		field.fields = [ { ...newField( all, 'text' ), key: uniqueKey( all, 'name' ), label: __( 'Name', 'liberonda-forms' ) } ];
 	}
 	return field;
 }
@@ -79,14 +79,14 @@ export const htmlText = ( html ) => new window.DOMParser().parseFromString( Stri
 // A consent text carries its links as [words](target): only the words are read here.
 export const linkWords = ( text ) => String( text || '' ).replace( /\[([^\[\]]+)\]\([^\s()]+\)/g, '$1' );
 // The sentence a new consent box starts with, the same the server falls back to.
-const consent = ( type ) => ( { privacy: __( 'I have read the [privacy policy](privacy).', 'openforms' ), terms: __( 'I accept the [terms](terms).', 'openforms' ) }[ type ] );
+const consent = ( type ) => ( { privacy: __( 'I have read the [privacy policy](privacy).', 'liberonda-forms' ), terms: __( 'I accept the [terms](terms).', 'liberonda-forms' ) }[ type ] );
 export const fieldLabel = ( f ) => ( f && ( plain( linkWords( f.label ) ) || fieldType( f.type ).name + ' (' + f.key + ')' ) ) || '';
 
 /* Translatable texts, as path => text, with what each one is. */
 
 // Texts of the blocks of an e-mail, those in columns included. As Mail_Blocks::texts() names them.
 function mailTexts( blocks ) {
-	const names = { text: __( 'Heading', 'openforms' ), html: __( 'Text', 'openforms' ), label: __( 'Button', 'openforms' ), alt: __( 'What the picture shows', 'openforms' ), name: __( 'Name', 'openforms' ), role: __( 'Role', 'openforms' ), details: __( 'Details', 'openforms' ) };
+	const names = { text: __( 'Heading', 'liberonda-forms' ), html: __( 'Text', 'liberonda-forms' ), label: __( 'Button', 'liberonda-forms' ), alt: __( 'What the picture shows', 'liberonda-forms' ), name: __( 'Name', 'liberonda-forms' ), role: __( 'Role', 'liberonda-forms' ), details: __( 'Details', 'liberonda-forms' ) };
 	return blocks.flatMap( ( b ) => ( b.columns ? mailTexts( b.columns.flat() ) : Object.keys( names ).map( ( k ) => ( { path: `${ b.id }.${ k }`, text: b[ k ], what: names[ k ] } ) ) ) );
 }
 
@@ -99,13 +99,13 @@ export function texts( doc ) {
 		}
 	};
 	const s = doc.settings || {};
-	const general = __( 'General', 'openforms' );
-	add( 'title', doc.title, general, __( 'Form title', 'openforms' ) );
-	add( 'settings.submit', s.submit, general, __( 'Send button', 'openforms' ) );
-	add( 'settings.next', s.next, general, __( 'Next button', 'openforms' ) );
-	add( 'settings.back', s.back, general, __( 'Back button', 'openforms' ) );
-	add( 'settings.limit.message', s.limit && s.limit.message, general, __( 'Message when the form is closed', 'openforms' ) );
-	const names = { label: __( 'Label', 'openforms' ), help: __( 'Help text', 'openforms' ), placeholder: __( 'Placeholder', 'openforms' ), content: __( 'Content', 'openforms' ), tooltip: __( 'Tooltip', 'openforms' ) };
+	const general = __( 'General', 'liberonda-forms' );
+	add( 'title', doc.title, general, __( 'Form title', 'liberonda-forms' ) );
+	add( 'settings.submit', s.submit, general, __( 'Send button', 'liberonda-forms' ) );
+	add( 'settings.next', s.next, general, __( 'Next button', 'liberonda-forms' ) );
+	add( 'settings.back', s.back, general, __( 'Back button', 'liberonda-forms' ) );
+	add( 'settings.limit.message', s.limit && s.limit.message, general, __( 'Message when the form is closed', 'liberonda-forms' ) );
+	const names = { label: __( 'Label', 'liberonda-forms' ), help: __( 'Help text', 'liberonda-forms' ), placeholder: __( 'Placeholder', 'liberonda-forms' ), content: __( 'Content', 'liberonda-forms' ), tooltip: __( 'Tooltip', 'liberonda-forms' ) };
 	const ofField = ( f, start, group ) => {
 		Object.keys( names ).forEach( ( k ) => add( `${ start }.${ k }`, f[ k ], group, names[ k ] ) );
 		// Text settings declared by the field type are translatable too.
@@ -115,39 +115,39 @@ export function texts( doc ) {
 			}
 		} );
 		( f.options || [] ).forEach( ( o ) => {
-			add( `${ start }.option.${ o.value }`, o.label, group, __( 'Choice', 'openforms' ) );
-			add( `${ start }.option_description.${ o.value }`, o.description, group, __( 'Description of a choice', 'openforms' ) );
+			add( `${ start }.option.${ o.value }`, o.label, group, __( 'Choice', 'liberonda-forms' ) );
+			add( `${ start }.option_description.${ o.value }`, o.description, group, __( 'Description of a choice', 'liberonda-forms' ) );
 		} );
-		( f.matrix_rows || [] ).forEach( ( r ) => add( `${ start }.matrix_rows.${ r.value }`, r.label, group, __( 'Row', 'openforms' ) ) );
-		Object.entries( f.part_labels || {} ).forEach( ( [ part, text ] ) => add( `${ start }.part_labels.${ part }`, text, group, __( 'Name of a box', 'openforms' ) ) );
-		Object.entries( f.part_placeholders || {} ).forEach( ( [ part, text ] ) => add( `${ start }.part_placeholders.${ part }`, text, group, __( 'Placeholder', 'openforms' ) ) );
-		Object.entries( f.errors || {} ).forEach( ( [ code, text ] ) => add( `${ start }.error.${ code }`, text, group, __( 'Error message', 'openforms' ) ) );
+		( f.matrix_rows || [] ).forEach( ( r ) => add( `${ start }.matrix_rows.${ r.value }`, r.label, group, __( 'Row', 'liberonda-forms' ) ) );
+		Object.entries( f.part_labels || {} ).forEach( ( [ part, text ] ) => add( `${ start }.part_labels.${ part }`, text, group, __( 'Name of a box', 'liberonda-forms' ) ) );
+		Object.entries( f.part_placeholders || {} ).forEach( ( [ part, text ] ) => add( `${ start }.part_placeholders.${ part }`, text, group, __( 'Placeholder', 'liberonda-forms' ) ) );
+		Object.entries( f.errors || {} ).forEach( ( [ code, text ] ) => add( `${ start }.error.${ code }`, text, group, __( 'Error message', 'liberonda-forms' ) ) );
 		inside( f ).forEach( ( inner ) => ofField( inner, `${ start }.fields.${ inner.key }`, `${ group }: ${ fieldLabel( inner ) }` ) );
 	};
 	( doc.fields || [] ).forEach( ( f ) => ofField( f, `field.${ f.key }`, fieldLabel( f ) ) );
 	( doc.notifications || [] ).forEach( ( n ) => {
-		const group = sprintf( __( 'E-mail: %s', 'openforms' ), n.name || n.id );
-		add( `notification.${ n.id }.subject`, n.subject, group, __( 'Subject', 'openforms' ) );
-		add( `notification.${ n.id }.preheader`, n.preheader, group, __( 'Preview text', 'openforms' ) );
+		const group = sprintf( __( 'E-mail: %s', 'liberonda-forms' ), n.name || n.id );
+		add( `notification.${ n.id }.subject`, n.subject, group, __( 'Subject', 'liberonda-forms' ) );
+		add( `notification.${ n.id }.preheader`, n.preheader, group, __( 'Preview text', 'liberonda-forms' ) );
 		if ( n.format === 'blocks' ) {
 			mailTexts( n.blocks || [] ).forEach( ( t ) => add( `notification.${ n.id }.blocks.${ t.path }`, t.text, group, t.what ) );
 		} else {
-			add( `notification.${ n.id }.message`, n.message, group, __( 'Message', 'openforms' ) );
+			add( `notification.${ n.id }.message`, n.message, group, __( 'Message', 'liberonda-forms' ) );
 		}
 	} );
-	const mails = __( 'All e-mails', 'openforms' );
-	add( 'settings.mail.footer', s.mail && s.mail.footer, mails, __( 'Text at the bottom', 'openforms' ) );
-	add( 'settings.mail.address', s.mail && s.mail.address, mails, __( 'Address', 'openforms' ) );
-	add( 'settings.captcha.consent', s.captcha && s.captcha.consent, general, __( 'Text that asks for consent', 'openforms' ) );
+	const mails = __( 'All e-mails', 'liberonda-forms' );
+	add( 'settings.mail.footer', s.mail && s.mail.footer, mails, __( 'Text at the bottom', 'liberonda-forms' ) );
+	add( 'settings.mail.address', s.mail && s.mail.address, mails, __( 'Address', 'liberonda-forms' ) );
+	add( 'settings.captcha.consent', s.captcha && s.captcha.consent, general, __( 'Text that asks for consent', 'liberonda-forms' ) );
 	if ( s.optin && s.optin.enabled ) {
-		const group = __( 'E-mail: confirm the address', 'openforms' );
-		Object.entries( { subject: __( 'Subject', 'openforms' ), message: __( 'Message', 'openforms' ), button: __( 'Button', 'openforms' ), done_message: __( 'Page after confirming', 'openforms' ) } ).forEach( ( [ key, what ] ) => add( `settings.optin.${ key }`, s.optin[ key ], group, what ) );
+		const group = __( 'E-mail: confirm the address', 'liberonda-forms' );
+		Object.entries( { subject: __( 'Subject', 'liberonda-forms' ), message: __( 'Message', 'liberonda-forms' ), button: __( 'Button', 'liberonda-forms' ), done_message: __( 'Page after confirming', 'liberonda-forms' ) } ).forEach( ( [ key, what ] ) => add( `settings.optin.${ key }`, s.optin[ key ], group, what ) );
 	}
 	( doc.confirmations || [] ).forEach( ( c, i ) => {
-		const group = sprintf( __( 'Confirmation %d', 'openforms' ), i + 1 );
+		const group = sprintf( __( 'Confirmation %d', 'liberonda-forms' ), i + 1 );
 		if ( c.type === 'message' || Number( c.delay ) ) {
-			add( `confirmation.${ c.id }.message`, c.message, group, __( 'Message', 'openforms' ) );
-			( c.buttons || [] ).forEach( ( b ) => add( `confirmation.${ c.id }.button_${ b.id }`, b.label, group, __( 'Button', 'openforms' ) ) );
+			add( `confirmation.${ c.id }.message`, c.message, group, __( 'Message', 'liberonda-forms' ) );
+			( c.buttons || [] ).forEach( ( b ) => add( `confirmation.${ c.id }.button_${ b.id }`, b.label, group, __( 'Button', 'liberonda-forms' ) ) );
 		}
 	} );
 	stepTexts( doc, add );

@@ -2,13 +2,13 @@
 /**
  * E-mail address.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Email_Address;
-use OpenForms\Schema;
+use Liberonda\Forms\Email_Address;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,7 +27,7 @@ class Email extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'E-mail', 'openforms' );
+		return __( 'E-mail', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -42,23 +42,23 @@ class Email extends Input {
 
 	/** The second box can be renamed. */
 	public function boxes(): array {
-		return array( 'confirm' => __( 'Write the address again', 'openforms' ) );
+		return array( 'confirm' => __( 'Write the address again', 'liberonda-forms' ) );
 	}
 
 	/** Extra settings. */
 	public function settings(): array {
 		$settings            = $this->box_settings( false );
 		$settings[0]['show_if'] = array( 'confirm' => true );
-		$settings[0]['label']   = __( 'Name of the second box', 'openforms' );
+		$settings[0]['label']   = __( 'Name of the second box', 'liberonda-forms' );
 
 		return array_merge(
 			array(
-				array( 'key' => 'confirm', 'type' => 'toggle', 'label' => __( 'Ask to type it twice', 'openforms' ), 'default' => false, 'group' => 'content' ),
-				array( 'key' => 'suggest_domain', 'type' => 'toggle', 'label' => __( 'Point out mistyped addresses', 'openforms' ), 'help' => __( 'For example “Did you mean anna@gmail.com?” when gmial.com is written.', 'openforms' ), 'default' => true, 'group' => 'content' ),
+				array( 'key' => 'confirm', 'type' => 'toggle', 'label' => __( 'Ask to type it twice', 'liberonda-forms' ), 'default' => false, 'group' => 'content' ),
+				array( 'key' => 'suggest_domain', 'type' => 'toggle', 'label' => __( 'Point out mistyped addresses', 'liberonda-forms' ), 'help' => __( 'For example “Did you mean anna@gmail.com?” when gmial.com is written.', 'liberonda-forms' ), 'default' => true, 'group' => 'content' ),
 				self::unique_setting(),
-				array( 'key' => 'block_free', 'type' => 'toggle', 'label' => __( 'Refuse free addresses such as Gmail', 'openforms' ), 'help' => __( 'To hear from companies only.', 'openforms' ), 'default' => false, 'group' => 'limits' ),
-				array( 'key' => 'allowed_domains', 'type' => 'textarea', 'label' => __( 'Accept only these domains', 'openforms' ), 'help' => __( 'One in each line, such as example.com. Leave empty to accept all.', 'openforms' ), 'default' => '', 'group' => 'limits' ),
-				array( 'key' => 'blocked_domains', 'type' => 'textarea', 'label' => __( 'Refuse these domains', 'openforms' ), 'help' => __( 'One in each line.', 'openforms' ), 'default' => '', 'group' => 'limits' ),
+				array( 'key' => 'block_free', 'type' => 'toggle', 'label' => __( 'Refuse free addresses such as Gmail', 'liberonda-forms' ), 'help' => __( 'To hear from companies only.', 'liberonda-forms' ), 'default' => false, 'group' => 'limits' ),
+				array( 'key' => 'allowed_domains', 'type' => 'textarea', 'label' => __( 'Accept only these domains', 'liberonda-forms' ), 'help' => __( 'One in each line, such as example.com. Leave empty to accept all.', 'liberonda-forms' ), 'default' => '', 'group' => 'limits' ),
+				array( 'key' => 'blocked_domains', 'type' => 'textarea', 'label' => __( 'Refuse these domains', 'liberonda-forms' ), 'help' => __( 'One in each line.', 'liberonda-forms' ), 'default' => '', 'group' => 'limits' ),
 			),
 			$settings,
 			self::affix_settings()
@@ -112,7 +112,7 @@ class Email extends Input {
 
 	/** Errors the owner may rewrite. */
 	public function error_codes(): array {
-		return parent::error_codes() + array( 'domain' => __( 'Message when the domain is not accepted', 'openforms' ) ) + self::unique_error();
+		return parent::error_codes() + array( 'domain' => __( 'Message when the domain is not accepted', 'liberonda-forms' ) ) + self::unique_error();
 	}
 
 	/**
@@ -134,23 +134,23 @@ class Email extends Input {
 	 */
 	protected function check( $value, array $field, array $ctx ): array {
 		if ( ! is_email( $value ) && Email_Address::compatibility( $value ) ) {
-			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Write the address with ordinary letters: full-width letters cannot be used.', 'openforms' ) ) );
+			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Write the address with ordinary letters: full-width letters cannot be used.', 'liberonda-forms' ) ) );
 		}
 		if ( strlen( $value ) > 254 || ! is_email( $value ) ) {
-			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Write an e-mail address, for example name@example.com.', 'openforms' ) ) );
+			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Write an e-mail address, for example name@example.com.', 'liberonda-forms' ) ) );
 		}
 
 		if ( ! empty( $field['confirm'] ) && 0 !== strcasecmp( Email_Address::stored( self::clean( isset( $ctx['confirm'] ) ? $ctx['confirm'] : '' ) ), $value ) ) {
-			return array( 'confirm' => $this->error( $field, 'confirm', __( 'Write the same address in both boxes.', 'openforms' ) ) );
+			return array( 'confirm' => $this->error( $field, 'confirm', __( 'Write the same address in both boxes.', 'liberonda-forms' ) ) );
 		}
 
 		$domain  = strtolower( (string) substr( strrchr( $value, '@' ), 1 ) );
 		$allowed = self::domains( $field, 'allowed_domains' );
 		if ( ( $allowed && ! self::listed( $domain, $allowed ) ) || self::listed( $domain, self::domains( $field, 'blocked_domains' ) ) ) {
-			return array( 'domain' => $this->error( $field, 'domain', __( 'Addresses of this domain are not accepted. Use another one.', 'openforms' ) ) );
+			return array( 'domain' => $this->error( $field, 'domain', __( 'Addresses of this domain are not accepted. Use another one.', 'liberonda-forms' ) ) );
 		}
 		if ( ! empty( $field['block_free'] ) && ! $allowed && self::listed( $domain, self::free_domains() ) ) {
-			return array( 'domain' => $this->error( $field, 'domain', __( 'Write your work address, not a personal one.', 'openforms' ) ) );
+			return array( 'domain' => $this->error( $field, 'domain', __( 'Write your work address, not a personal one.', 'liberonda-forms' ) ) );
 		}
 
 		return array();
@@ -168,7 +168,7 @@ class Email extends Input {
 		 *
 		 * @param string[] $list Domains.
 		 */
-		return (array) \OpenForms\Submission::filtered( 'openforms_free_mail_domains', $list );
+		return (array) \Liberonda\Forms\Submission::filtered( 'liberonda_forms_free_mail_domains', $list );
 	}
 
 	/**
@@ -182,7 +182,7 @@ class Email extends Input {
 			'data'  => array( 'suggest' => true ),
 			'words' => array(
 				/* translators: %s: an e-mail address. */
-				'didYouMean' => __( 'Did you mean %s?', 'openforms' ),
+				'didYouMean' => __( 'Did you mean %s?', 'liberonda-forms' ),
 			),
 		);
 	}
@@ -215,7 +215,7 @@ class Email extends Input {
 		}
 
 		return $box( $field, array_merge( $ctx, array( 'name' => $ctx['name'] . '[value]' ) ) )
-			. self::again( $field, $ctx, __( 'Write the address again', 'openforms' ), $box );
+			. self::again( $field, $ctx, __( 'Write the address again', 'liberonda-forms' ), $box );
 	}
 
 	/**

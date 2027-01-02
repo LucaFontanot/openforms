@@ -2,24 +2,24 @@
 /**
  * Which answers may be kept before the form is sent, and what is read in them.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Drafts;
+namespace Liberonda\Forms\Drafts;
 
-use OpenForms\Fields;
-use OpenForms\Fields\Number;
-use OpenForms\Mailer;
-use OpenForms\Renderer;
-use OpenForms\Repeater\Rows;
-use OpenForms\Schema;
-use OpenForms\Upload_Store;
-use OpenForms\Uploads;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Fields\Number;
+use Liberonda\Forms\Mailer;
+use Liberonda\Forms\Renderer;
+use Liberonda\Forms\Repeater\Rows;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Upload_Store;
+use Liberonda\Forms\Uploads;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Answers are kept as they were posted, { key: what stands in opf[key] }, so that one that is
+ * Answers are kept as they were posted, { key: what stands in liberonda_forms[key] }, so that one that is
  * half written or wrong comes back as it was typed.
  *
  * @internal
@@ -95,7 +95,7 @@ class Kept {
 	 * The answers of a request, or of a draft, that this document has a place for.
 	 *
 	 * @param array $doc    Document.
-	 * @param mixed $posted What stands in "opf".
+	 * @param mixed $posted What stands in "liberonda_forms".
 	 * @return array
 	 */
 	public static function answers( array $doc, $posted ): array {

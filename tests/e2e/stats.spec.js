@@ -15,13 +15,13 @@ test.beforeAll( () => {
 			'title'  => 'E2E stats',
 			'fields' => array( $f( 'text', 'who', 'Your name', $req ), $f( 'text', 'town', 'Your town' ), $f( 'radio', 'pick', 'Pick one', array( 'options' => array( array( 'value' => 'a', 'label' => 'Apple' ), array( 'value' => 'b', 'label' => 'Bread' ) ) ) ) ),
 		) );
-		$pages['stats'] = $page( 'stats', '<p style="height:200vh">Far down</p>[openforms id="' . $forms['stats'] . '"]' );
+		$pages['stats'] = $page( 'stats', '<p style="height:200vh">Far down</p>[liberonda_forms id="' . $forms['stats'] . '"]' );
 	` );
 } );
 test.beforeEach( () => calm() );
 test.afterAll( () => unmake( site ) );
 
-const count = ( kind, item = '' ) => Number( php( `global $wpdb; echo (int) $wpdb->get_var( $wpdb->prepare( 'SELECT SUM(n) FROM %i WHERE form_id = %d AND kind = %s AND item = %s', OpenForms\\Install::table( 'stats' ), ${ site.forms.stats }, '${ kind }', '${ item }' ) );` ).trim() );
+const count = ( kind, item = '' ) => Number( php( `global $wpdb; echo (int) $wpdb->get_var( $wpdb->prepare( 'SELECT SUM(n) FROM %i WHERE form_id = %d AND kind = %s AND item = %s', Liberonda\\Forms\\Install::table( 'stats' ), ${ site.forms.stats }, '${ kind }', '${ item }' ) );` ).trim() );
 
 test.describe( 'a visitor', () => {
 	test.use( { userAgent: VISITOR } );
@@ -49,27 +49,27 @@ test.describe( 'a visitor', () => {
 test( 'the panel shows visits and answers', async ( { page } ) => {
 	php( `
 		$id = ${ site.forms.stats };
-		OpenForms\\Stats\\Store::add( $id, wp_date( 'Y-m-d' ), array( array( 'view', '' ), array( 'view', '' ), array( 'sent', '' ), array( 'view_device', 'phone' ), array( 'last', 'who' ) ) );
-		OpenForms\\Entries::create( array( 'form_id' => $id, 'version' => 1, 'status' => 'new', 'lang' => 'en_US', 'data' => array( 'who' => 'Ada', 'pick' => 'a' ) ) );
-		OpenForms\\Stats\\Store::changed();
+		Liberonda\\Forms\\Stats\\Store::add( $id, wp_date( 'Y-m-d' ), array( array( 'view', '' ), array( 'view', '' ), array( 'sent', '' ), array( 'view_device', 'phone' ), array( 'last', 'who' ) ) );
+		Liberonda\\Forms\\Entries::create( array( 'form_id' => $id, 'version' => 1, 'status' => 'new', 'lang' => 'en_US', 'data' => array( 'who' => 'Ada', 'pick' => 'a' ) ) );
+		Liberonda\\Forms\\Stats\\Store::changed();
 	` );
 	await signIn( page, 'admin', 'admin' );
-	await page.goto( `/wp-admin/admin.php?page=openforms-statistics&form_id=${ site.forms.stats }` );
+	await page.goto( `/wp-admin/admin.php?page=liberonda-forms-statistics&form_id=${ site.forms.stats }` );
 	await expect( page.getByRole( 'heading', { name: 'From seeing to sending' } ) ).toBeVisible();
-	await expect( page.locator( '.of-tiles li' ) ).toHaveCount( 5 );
+	await expect( page.locator( '.lbf-a-tiles li' ) ).toHaveCount( 5 );
 	const chart = page.getByRole( 'slider' );
 	await chart.focus();
 	await page.keyboard.press( 'End' );
 	await expect( chart ).toHaveAttribute( 'aria-valuetext', /Sent 1/ );
 	await expect( page.getByRole( 'rowheader', { name: 'Your name' } ) ).toBeVisible();
-	await axe( 'visits', '#openforms-app', page );
+	await axe( 'visits', '#lbf-app', page );
 
 	await page.getByRole( 'tab', { name: 'Answers' } ).click();
 	await expect( page.getByRole( 'heading', { name: 'Pick one' } ) ).toBeVisible();
 	await page.getByRole( 'button', { name: 'Apple' } ).click();
 	await expect( page ).toHaveURL( /field=pick&value=a/ );
-	await expect( page.locator( '.of-answers__sum' ) ).toContainText( '1 entry' );
-	await axe( 'answers', '#openforms-app', page );
+	await expect( page.locator( '.lbf-a-answers__sum' ) ).toContainText( '1 entry' );
+	await axe( 'answers', '#lbf-app', page );
 
 	const wide = async () => page.evaluate( () => document.documentElement.scrollWidth - document.documentElement.clientWidth );
 	await page.setViewportSize( { width: 375, height: 800 } );

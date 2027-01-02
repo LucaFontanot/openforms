@@ -1,9 +1,9 @@
 <?php
 /**
  * Invented services for tests/e2e/integrations.spec.js, copied to mu-plugins by it: no request
- * leaves the site. What was asked is kept in the option opf_fake_services.
+ * leaves the site. What was asked is kept in the option liberonda_forms_fake_services.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -13,13 +13,13 @@ add_filter(
 	static function ( $done, $args, $url ) {
 		$host = (string) wp_parse_url( $url, PHP_URL_HOST );
 		$say  = static function ( $body, $status = 200 ) use ( $args, $url ) {
-			$asked   = (array) get_option( 'opf_fake_services', array() );
+			$asked   = (array) get_option( 'liberonda_forms_fake_services', array() );
 			$asked[] = array(
 				'method' => $args['method'],
 				'url'    => $url,
 				'body'   => is_string( $args['body'] ) ? $args['body'] : wp_json_encode( $args['body'] ),
 			);
-			update_option( 'opf_fake_services', array_slice( $asked, -50 ), false );
+			update_option( 'liberonda_forms_fake_services', array_slice( $asked, -50 ), false );
 			return array(
 				'response' => array(
 					'code'    => $status,
@@ -31,7 +31,7 @@ add_filter(
 				'filename' => null,
 			);
 		};
-		if ( 'hooks.opf.example' === $host ) {
+		if ( 'hooks.lbf.example' === $host ) {
 			return false !== strpos( $url, 'broken' ) ? $say( array( 'message' => 'Out of order' ), 410 ) : $say( array( 'received' => true ) );
 		}
 		if ( 'api.mailchimp.com' === $host ) {

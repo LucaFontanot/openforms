@@ -2,7 +2,7 @@
 /**
  * Shapes of the icons. Built by tools/icons.mjs from lucide-static 1.97.0 (ISC, see SOURCES.md).
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 defined( 'ABSPATH' ) || exit;

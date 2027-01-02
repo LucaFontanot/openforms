@@ -2,14 +2,14 @@
 /**
  * Routes the script of a form uses to keep its answers.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Drafts;
+namespace Liberonda\Forms\Drafts;
 
-use OpenForms\Forms;
-use OpenForms\Languages;
-use OpenForms\Rest;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Rest;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -43,7 +43,7 @@ class Visitor {
 		$post = (array) $request->get_body_params();
 		$id   = (int) $request['form'];
 		$doc  = Forms::published( $id );
-		$lang = isset( $post['opf_lang'] ) && is_string( $post['opf_lang'] ) ? $post['opf_lang'] : '';
+		$lang = isset( $post['liberonda_forms_lang'] ) && is_string( $post['liberonda_forms_lang'] ) ? $post['liberonda_forms_lang'] : '';
 		return Languages::in(
 			$doc ? Languages::pick( $doc, $lang ) : get_locale(),
 			static function () use ( $id, $post, $work, $lang ) {
@@ -65,15 +65,15 @@ class Visitor {
 	}
 
 	private static function token( array $post ) {
-		return isset( $post['opf_draft_token'] ) ? $post['opf_draft_token'] : '';
+		return isset( $post['liberonda_forms_draft_token'] ) ? $post['liberonda_forms_draft_token'] : '';
 	}
 
-	/** POST draft/{form}: the answers of the form, with "opf_draft" = save (the person) or keep (the script). */
+	/** POST draft/{form}: the answers of the form, with "liberonda_forms_draft" = save (the person) or keep (the script). */
 	public static function save( \WP_REST_Request $request ) {
 		return self::answer(
 			$request,
 			static function ( $id, array $post ) {
-				$done = Saving::save( $id, $post, isset( $post['opf_draft'] ) && 'save' === $post['opf_draft'] );
+				$done = Saving::save( $id, $post, isset( $post['liberonda_forms_draft'] ) && 'save' === $post['liberonda_forms_draft'] );
 				if ( is_wp_error( $done ) ) {
 					return $done;
 				}
@@ -100,7 +100,7 @@ class Visitor {
 
 	/** What is said for every address. */
 	public static function on_its_way(): string {
-		return __( 'Done. If the address is right, the link arrives in a few minutes.', 'openforms' );
+		return __( 'Done. If the address is right, the link arrives in a few minutes.', 'liberonda-forms' );
 	}
 
 	/** POST draft/{form}/open: the answers of a token. */

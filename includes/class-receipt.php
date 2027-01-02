@@ -2,10 +2,10 @@
 /**
  * The private link to one's own answers.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class Receipt {
 
 	/** The link to an entry. */
 	public static function url( $entry_id, $days ) {
-		return add_query_arg( 'opf_receipt', Settings::sign(
+		return add_query_arg( 'liberonda_forms_receipt', Settings::sign(
 			'receipt',
 			array(
 				'e' => (int) $entry_id,
@@ -43,10 +43,10 @@ class Receipt {
 
 	/** Answer a receipt address. */
 	public static function serve() {
-		if ( ! isset( $_GET['opf_receipt'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the token is signed.
+		if ( ! isset( $_GET['liberonda_forms_receipt'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the token is signed.
 			return;
 		}
-		$token = is_string( $_GET['opf_receipt'] ) ? sanitize_text_field( wp_unslash( $_GET['opf_receipt'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$token = is_string( $_GET['liberonda_forms_receipt'] ) ? sanitize_text_field( wp_unslash( $_GET['liberonda_forms_receipt'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$page  = self::page( $token );
 		nocache_headers();
 		header( 'Cache-Control: no-store, private, max-age=0' );
@@ -71,7 +71,7 @@ class Receipt {
 			function () use ( $entry, $data, $lang ) {
 				$view = array(
 					'available' => (bool) $entry,
-					'title'     => __( 'This link is no longer valid.', 'openforms' ),
+					'title'     => __( 'This link is no longer valid.', 'liberonda-forms' ),
 					'rows'      => array(),
 					'date'      => '',
 					'expires'   => '',

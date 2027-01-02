@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\File;
+namespace LiberondaFormsLib\Mpdf\File;
 
-class LocalContentLoader implements \OpenFormsLib\Mpdf\File\LocalContentLoaderInterface
+class LocalContentLoader implements \LiberondaFormsLib\Mpdf\File\LocalContentLoaderInterface
 {
 
 	public function load($path)

@@ -2,17 +2,17 @@
 /**
  * The two e-mails with the link that opens a draft.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Drafts;
+namespace Liberonda\Forms\Drafts;
 
-use OpenForms\Install;
-use OpenForms\Languages;
-use OpenForms\Mail_Blocks;
-use OpenForms\Mail_Design;
-use OpenForms\Mailer;
-use OpenForms\Schema;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Mail_Blocks;
+use Liberonda\Forms\Mail_Design;
+use Liberonda\Forms\Mailer;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,8 +28,8 @@ class Letters {
 
 	/** Add hooks. */
 	public static function init() {
-		add_action( 'openforms_mail_sent', array( self::class, 'sent' ), 10, 2 );
-		add_action( 'openforms_mail_failed', array( self::class, 'failed' ), 10, 4 );
+		add_action( 'liberonda_forms_mail_sent', array( self::class, 'sent' ), 10, 2 );
+		add_action( 'liberonda_forms_mail_failed', array( self::class, 'failed' ), 10, 4 );
 	}
 
 	/** Forgets a message that left. */
@@ -103,11 +103,11 @@ class Letters {
 		$set  = Options::of( $local );
 		$name = 'draft' === $kind ? 'later' : 'remind';
 		/* translators: %s: date. */
-		$foot = sprintf( __( 'The link works until %s. Whoever has it can read your answers, so do not pass it on.', 'openforms' ), $until );
+		$foot = sprintf( __( 'The link works until %s. Whoever has it can read your answers, so do not pass it on.', 'liberonda-forms' ), $until );
 		if ( 'reminder' === $kind ) {
-			$foot .= ' ' . __( 'This is the only reminder. To have your answers deleted, open the link and choose "Start again".', 'openforms' );
+			$foot .= ' ' . __( 'This is the only reminder. To have your answers deleted, open the link and choose "Start again".', 'liberonda-forms' );
 		} else {
-			$foot .= ' ' . __( 'If you did not ask for this message, you can ignore it.', 'openforms' );
+			$foot .= ' ' . __( 'If you did not ask for this message, you can ignore it.', 'liberonda-forms' );
 		}
 		return array(
 			'subject'   => Options::say( $set, $name . '_subject' ),
@@ -123,7 +123,7 @@ class Letters {
 					),
 					array(
 						'type'  => 'button',
-						'label' => __( 'Continue', 'openforms' ),
+						'label' => __( 'Continue', 'liberonda-forms' ),
 						'url'   => $url,
 					),
 					array(

@@ -2,10 +2,10 @@
 /**
  * The HTML an assistant writes.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -36,7 +36,7 @@ class Abilities_Markup {
 			$wrong = self::wrong( $text );
 			if ( '' !== $wrong ) {
 				/* translators: %s: what was found in the HTML. */
-				return Abilities_Guard::no( $path, sprintf( __( 'its HTML has %s: an assistant writes plain tags, each one closed, without style, class, id, data or aria attributes (the look is set by the design settings)', 'openforms' ), $wrong ) );
+				return Abilities_Guard::no( $path, sprintf( __( 'its HTML has %s: an assistant writes plain tags, each one closed, without style, class, id, data or aria attributes (the look is set by the design settings)', 'liberonda-forms' ), $wrong ) );
 			}
 		}
 		return null;

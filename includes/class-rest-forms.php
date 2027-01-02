@@ -2,10 +2,10 @@
 /**
  * Panel routes for forms, logic tester and settings.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,7 +26,7 @@ class Rest_Forms {
 	 */
 	public static function routes() {
 		$one    = '/admin/forms/(?P<id>\d+)';
-		$forms  = 'opf_manage_forms';
+		$forms  = 'liberonda_forms_manage_forms';
 		$routes = array(
 			array( '/admin/forms', 'GET', 'index', $forms ),
 			array( '/admin/forms', 'POST', 'create', $forms ),
@@ -37,11 +37,11 @@ class Rest_Forms {
 			array( $one . '/duplicate', 'POST', 'duplicate', $forms ),
 			array( $one . '/status', 'POST', 'status', $forms ),
 			array( '/admin/logic', 'POST', 'logic', $forms ),
-			array( '/admin/forms/check', 'POST', 'check', 'opf_manage_forms' ),
+			array( '/admin/forms/check', 'POST', 'check', 'liberonda_forms_manage_forms' ),
 			array( '/admin/templates', 'GET', 'templates', $forms ),
-			array( '/admin/forms/names', 'GET', 'names', 'opf_read_entries' ),
-			array( '/admin/settings', 'GET', 'settings', 'opf_manage_settings' ),
-			array( '/admin/settings', 'PUT', 'save_settings', 'opf_manage_settings' ),
+			array( '/admin/forms/names', 'GET', 'names', 'liberonda_forms_read_entries' ),
+			array( '/admin/settings', 'GET', 'settings', 'liberonda_forms_manage_settings' ),
+			array( '/admin/settings', 'PUT', 'save_settings', 'liberonda_forms_manage_settings' ),
 		);
 		foreach ( $routes as $route ) {
 			Rest::route( $route[0], $route[1], array( __CLASS__, $route[2] ), $route[3] );
@@ -86,11 +86,11 @@ class Rest_Forms {
 		if ( $request['template'] ) {
 			$doc = Ready_Forms::doc( $request['template'] );
 			if ( ! $doc ) {
-				return Rest::error( 'opf_template', __( 'This template does not exist.', 'openforms' ) );
+				return Rest::error( 'liberonda_forms_template', __( 'This template does not exist.', 'liberonda-forms' ) );
 			}
 		}
 		if ( ! is_array( $doc ) ) {
-			return Rest::error( 'opf_doc', __( 'The form is missing.', 'openforms' ) );
+			return Rest::error( 'liberonda_forms_doc', __( 'The form is missing.', 'liberonda-forms' ) );
 		}
 		$clean   = Schema::sanitize( $doc );
 		$refused = After\Parts::refused( $clean );
@@ -121,7 +121,7 @@ class Rest_Forms {
 	public static function update( $request ) {
 		$id = (int) $request['id'];
 		if ( ! is_array( $request['doc'] ) ) {
-			return Rest::error( 'opf_doc', __( 'The form is missing.', 'openforms' ) );
+			return Rest::error( 'liberonda_forms_doc', __( 'The form is missing.', 'liberonda-forms' ) );
 		}
 		$form = Forms::get( $id );
 		if ( ! $form ) {
@@ -165,7 +165,7 @@ class Rest_Forms {
 		}
 		$issues = Forms::check( $form['doc'], $id );
 		if ( in_array( 'error', array_column( $issues, 'level' ), true ) ) {
-			return Rest::error( 'opf_publish', __( 'The form has errors and was not published.', 'openforms' ), 422, array( 'issues' => $issues ) );
+			return Rest::error( 'liberonda_forms_publish', __( 'The form has errors and was not published.', 'liberonda-forms' ), 422, array( 'issues' => $issues ) );
 		}
 		// The draft may hold what somebody with more rights wrote: publishing is what makes it work.
 		$refused = After\Parts::refused( $form['doc'], $form['version'] ? Forms::version( $id, $form['version'] ) : null );
@@ -183,7 +183,7 @@ class Rest_Forms {
 	 */
 	public static function check( $request ) {
 		if ( ! is_array( $request['doc'] ) ) {
-			return Rest::error( 'opf_doc', __( 'The form is missing.', 'openforms' ) );
+			return Rest::error( 'liberonda_forms_doc', __( 'The form is missing.', 'liberonda-forms' ) );
 		}
 		return array( 'issues' => Forms::check( Schema::sanitize( $request['doc'] ), (int) $request['id'] ) );
 	}
@@ -226,8 +226,8 @@ class Rest_Forms {
 	 */
 	private static function conflict( $revision, $updated_at ) {
 		return Rest::error(
-			'opf_conflict',
-			__( 'The form was changed in the meantime.', 'openforms' ),
+			'liberonda_forms_conflict',
+			__( 'The form was changed in the meantime.', 'liberonda-forms' ),
 			409,
 			array(
 				'revision'   => $revision,
@@ -267,7 +267,7 @@ class Rest_Forms {
 			return self::not_found();
 		}
 		if ( ! Forms::set_status( $id, (string) $request['status'] ) ) {
-			return Rest::error( 'opf_status', __( 'This status cannot be set. Publish the form first.', 'openforms' ) );
+			return Rest::error( 'liberonda_forms_status', __( 'This status cannot be set. Publish the form first.', 'liberonda-forms' ) );
 		}
 		return self::answer( $id );
 	}
@@ -315,7 +315,7 @@ class Rest_Forms {
 		$partial = is_array( $partial ) ? $partial : (array) $request->get_body_params();
 		$issues  = Settings::problems( $partial );
 		if ( $issues ) {
-			return Rest::error( 'opf_bad_number', $issues[0]['message'], 422, array( 'issues' => $issues ) );
+			return Rest::error( 'liberonda_forms_bad_number', $issues[0]['message'], 422, array( 'issues' => $issues ) );
 		}
 		Settings::save( $partial );
 		return self::settings();
@@ -379,7 +379,7 @@ class Rest_Forms {
 	 * @return \WP_Error
 	 */
 	private static function not_found() {
-		return Rest::error( 'opf_not_found', __( 'This form does not exist.', 'openforms' ), 404 );
+		return Rest::error( 'liberonda_forms_not_found', __( 'This form does not exist.', 'liberonda-forms' ), 404 );
 	}
 
 	/**
@@ -388,6 +388,6 @@ class Rest_Forms {
 	 * @return \WP_Error
 	 */
 	private static function not_saved() {
-		return Rest::error( 'opf_save', __( 'The form could not be saved.', 'openforms' ), 500 );
+		return Rest::error( 'liberonda_forms_save', __( 'The form could not be saved.', 'liberonda-forms' ), 500 );
 	}
 }

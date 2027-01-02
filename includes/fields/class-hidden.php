@@ -2,13 +2,13 @@
 /**
  * A value the visitor does not see.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Schema;
-use OpenForms\Start_Values;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Start_Values;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,7 +28,7 @@ class Hidden extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Hidden value', 'openforms' );
+		return __( 'Hidden value', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -47,16 +47,16 @@ class Hidden extends Input {
 			array(
 				'key'     => 'source',
 				'type'    => 'select',
-				'label'   => __( 'Value taken from', 'openforms' ),
+				'label'   => __( 'Value taken from', 'liberonda-forms' ),
 				'choices' => array(
-					'default'    => __( 'The initial value', 'openforms' ),
-					'param'      => __( 'A parameter of the address (needs JavaScript)', 'openforms' ),
-					'page_title' => __( 'The title of the page', 'openforms' ),
-					'page_url'   => __( 'The address of the page', 'openforms' ),
+					'default'    => __( 'The initial value', 'liberonda-forms' ),
+					'param'      => __( 'A parameter of the address (needs JavaScript)', 'liberonda-forms' ),
+					'page_title' => __( 'The title of the page', 'liberonda-forms' ),
+					'page_url'   => __( 'The address of the page', 'liberonda-forms' ),
 				),
 				'default' => 'default',
 			),
-			array( 'key' => 'param', 'type' => 'text', 'label' => __( 'Name of the parameter', 'openforms' ), 'default' => '' ),
+			array( 'key' => 'param', 'type' => 'text', 'label' => __( 'Name of the parameter', 'liberonda-forms' ), 'default' => '' ),
 		);
 	}
 

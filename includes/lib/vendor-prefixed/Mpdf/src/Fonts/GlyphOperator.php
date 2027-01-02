@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Fonts;
+namespace LiberondaFormsLib\Mpdf\Fonts;
 
 class GlyphOperator
 {

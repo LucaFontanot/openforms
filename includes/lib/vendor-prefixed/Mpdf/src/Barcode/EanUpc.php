@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Barcode;
+namespace LiberondaFormsLib\Mpdf\Barcode;
 
 /**
  * EAN13 and UPC-A barcodes.
@@ -8,7 +8,7 @@ namespace OpenFormsLib\Mpdf\Barcode;
  * UPC-A: Universal product code seen on almost all retail products in the USA and Canada
  * UPC-E: Short version of UPC symbol
  */
-class EanUpc extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \OpenFormsLib\Mpdf\Barcode\BarcodeInterface
+class EanUpc extends \LiberondaFormsLib\Mpdf\Barcode\AbstractBarcode implements \LiberondaFormsLib\Mpdf\Barcode\BarcodeInterface
 {
 
 	/**
@@ -36,7 +36,7 @@ class EanUpc extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \Open
 	private function init($code, $length)
 	{
 		if (preg_match('/[\D]+/', $code)) {
-			throw new \OpenFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid EAN UPC barcode value "%s"', $code));
+			throw new \LiberondaFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid EAN UPC barcode value "%s"', $code));
 		}
 
 		$upce = false;
@@ -81,7 +81,7 @@ class EanUpc extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \Open
 			$checkdigit = $r;
 		} elseif ($r !== (int) $code[$dataLength]) {
 			// Wrong checkdigit
-			throw new \OpenFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid EAN UPC barcode value "%s"', $code));
+			throw new \LiberondaFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid EAN UPC barcode value "%s"', $code));
 		}
 
 		if ($length == 12) {
@@ -128,7 +128,7 @@ class EanUpc extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \Open
 			}
 
 			if ($invalidUpce) {
-				throw new \OpenFormsLib\Mpdf\Barcode\BarcodeException('UPC-A cannot produce a valid UPC-E barcode');
+				throw new \LiberondaFormsLib\Mpdf\Barcode\BarcodeException('UPC-A cannot produce a valid UPC-E barcode');
 			}
 		}
 

@@ -2,14 +2,14 @@
 /**
  * Freshdesk.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Support;
+namespace Liberonda\Forms\Services\Support;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Http;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Http;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,19 +33,19 @@ class Freshdesk extends Service {
 		return array(
 			'name'     => 'Freshdesk',
 			'category' => 'support',
-			'text'     => __( 'Opens a ticket in the name of the visitor.', 'openforms' ),
+			'text'     => __( 'Opens a ticket in the name of the visitor.', 'liberonda-forms' ),
 			'link'     => 'https://www.freshworks.com/freshdesk/login/',
 			'steps'    => array(
-				__( 'In Freshdesk open your profile picture, Profile settings: the API key is on the right.', 'openforms' ),
-				__( 'Copy it here, with the address of your account.', 'openforms' ),
+				__( 'In Freshdesk open your profile picture, Profile settings: the API key is on the right.', 'liberonda-forms' ),
+				__( 'Copy it here, with the address of your account.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::setting( 'domain', __( 'Address of the account', 'openforms' ), array( 'required' => true, 'placeholder' => 'example.freshdesk.com', 'hosts' => self::HOSTS ) ),
-			self::secret( __( 'API key', 'openforms' ) ),
+			self::setting( 'domain', __( 'Address of the account', 'liberonda-forms' ), array( 'required' => true, 'placeholder' => 'example.freshdesk.com', 'hosts' => self::HOSTS ) ),
+			self::secret( __( 'API key', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -64,14 +64,14 @@ class Freshdesk extends Service {
 	public function actions(): array {
 		return array(
 			'ticket' => array(
-				'label'  => __( 'Open a ticket', 'openforms' ),
+				'label'  => __( 'Open a ticket', 'liberonda-forms' ),
 				'fields' => array(
-					self::subject( __( 'Subject', 'openforms' ) ),
+					self::subject( __( 'Subject', 'liberonda-forms' ) ),
 					self::message(),
 					self::email(),
 					self::whole_name(),
 					self::phone(),
-					self::value( 'priority', __( 'Priority', 'openforms' ), 'pick', array( 'choices' => array( '1' => __( 'Low', 'openforms' ), '2' => _x( 'Medium', 'priority or quality', 'openforms' ), '3' => __( 'High', 'openforms' ), '4' => __( 'Urgent', 'openforms' ) ), 'default' => '1' ) ),
+					self::value( 'priority', __( 'Priority', 'liberonda-forms' ), 'pick', array( 'choices' => array( '1' => __( 'Low', 'liberonda-forms' ), '2' => _x( 'Medium', 'priority or quality', 'liberonda-forms' ), '3' => __( 'High', 'liberonda-forms' ), '4' => __( 'Urgent', 'liberonda-forms' ) ), 'default' => '1' ) ),
 					self::tag_names(),
 				),
 				'more'   => array( 'source' => 'fields' ),

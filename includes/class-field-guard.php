@@ -2,13 +2,13 @@
 /**
  * Keeps a fault of another plugin's field type away from the visitor.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Api\Field as Plugin_Field;
-use OpenForms\Fields\Field;
+use Liberonda\Forms\Api\Field as Plugin_Field;
+use Liberonda\Forms\Fields\Field;
 
 defined( 'ABSPATH' ) || exit;
 

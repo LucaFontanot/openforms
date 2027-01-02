@@ -2,10 +2,10 @@
 /**
  * Actions that other plugins listen to.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,12 +19,12 @@ class Hooks {
 	/**
 	 * do_action() for which a failing callback is only logged.
 	 *
-	 * @param string $name    Hook, starting with "openforms_".
+	 * @param string $name    Hook, starting with "liberonda_forms_".
 	 * @param mixed  ...$args Arguments.
 	 */
 	public static function action( $name, ...$args ) {
 		try {
-			do_action( $name, ...$args ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- every name starts with openforms_.
+			do_action( $name, ...$args ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- every name starts with liberonda_forms_.
 		} catch ( \Throwable $e ) {
 			Submission::log( $e );
 		}

@@ -2,12 +2,12 @@
 /**
  * The words people use most.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Stats;
+namespace Liberonda\Forms\Stats;
 
-use OpenForms\Letters;
+use Liberonda\Forms\Letters;
 
 defined( 'ABSPATH' ) || exit;
 

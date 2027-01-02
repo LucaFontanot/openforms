@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Exception;
+namespace LiberondaFormsLib\Mpdf\Exception;
 
-class AssetFetchingException extends \OpenFormsLib\Mpdf\MpdfException
+class AssetFetchingException extends \LiberondaFormsLib\Mpdf\MpdfException
 {
 
 }

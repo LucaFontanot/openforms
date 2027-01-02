@@ -1,45 +1,45 @@
 
 /* Choices in columns or in a row, as the owner chose: one column where there is no room. */
 
-.opf .opf-cols-2,
-.opf .opf-cols-3 {
+.lbf .lbf-cols-2,
+.lbf .lbf-cols-3 {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, max(10rem, calc(50% - 1em))), 1fr));
 	column-gap: 1.5em;
 }
 
-.opf .opf-cols-3 {
+.lbf .lbf-cols-3 {
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, max(8rem, calc(33.333% - 1.1em))), 1fr));
 }
 
-.opf .opf-cols-row {
+.lbf .lbf-cols-row {
 	flex-flow: row wrap;
 	column-gap: 1.5em;
 }
 
-.opf .opf-cols-2 > input,
-.opf .opf-cols-3 > input {
+.lbf .lbf-cols-2 > input,
+.lbf .lbf-cols-3 > input {
 	grid-column: 1 / -1;
 }
 
-.opf .opf-cols-row > input {
+.lbf .lbf-cols-row > input {
 	flex-basis: 100%;
 }
 
 /* Characters used, under the box. */
 
-:where(.opf .opf-count) {
+:where(.lbf .lbf-count) {
 	display: block;
 	text-align: end;
 	font-size: 0.85em;
 }
 
-:where(.opf .opf-count.opf-over) {
-	color: var(--opf-error);
+:where(.lbf .lbf-count.lbf-over) {
+	color: var(--lbf-error);
 }
 
 /* Read aloud, not shown. */
-.opf .opf-sr {
+.lbf .lbf-sr {
 	position: absolute;
 	inline-size: 1px;
 	block-size: 1px;
@@ -54,45 +54,45 @@
  * A field's background and text colour are one choice. Ours is transparent, so the text is the
  * colour of the page around the form, whatever the theme had paired with its own background.
  */
-.opf .opf-field :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .opf-rich) {
-	color: var(--opf-field_color, inherit);
+.lbf .lbf-field :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .lbf-rich) {
+	color: var(--lbf-field_color, inherit);
 	caret-color: currentColor;
 }
 
-.opf .opf-field :is(input, textarea)::placeholder {
+.lbf .lbf-field :is(input, textarea)::placeholder {
 	color: inherit;
 	opacity: 0.75;
 }
 
 /* An open list is painted by the system: its own pair. */
-.opf .opf-field select :is(option, optgroup) {
+.lbf .lbf-field select :is(option, optgroup) {
 	background-color: Canvas;
 	color: CanvasText;
 }
 
 /* The browser paints what it fills in: text and background together. */
-.opf .opf-field :is(input, select, textarea):-webkit-autofill {
+.lbf .lbf-field :is(input, select, textarea):-webkit-autofill {
 	-webkit-text-fill-color: #111;
 	caret-color: #111;
 	box-shadow: 0 0 0 100em #e8f0fe inset;
 }
 
 /* A theme's own arrow and the browser's own icons are drawn for a light page. */
-.opf .opf-field select:not([multiple]) {
+.lbf .lbf-field select:not([multiple]) {
 	appearance: auto;
 	background-image: none;
 }
 
-.opf .opf-field input::-webkit-calendar-picker-indicator {
+.lbf .lbf-field input::-webkit-calendar-picker-indicator {
 	background: currentColor;
 	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 1h2v2h4V1h2v2h3v12H1V3h3zM3 7v6h10V7z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.opf .opf-field input[type="time"]::-webkit-calendar-picker-indicator {
+.lbf .lbf-field input[type="time"]::-webkit-calendar-picker-indicator {
 	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m0 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2M7 4h2v4l3 2-1 1.5-4-2.5z'/%3E%3C/svg%3E");
 }
 
 /* Links in the form's own texts look like links, also where a page builder strips them. */
-.opf :is(.opf-consent, .opf-help, .opf-field, .opf-confirmation) a:not(.wp-element-button) {
+.lbf :is(.lbf-consent, .lbf-help, .lbf-field, .lbf-confirmation) a:not(.wp-element-button) {
 	text-decoration: underline;
 }

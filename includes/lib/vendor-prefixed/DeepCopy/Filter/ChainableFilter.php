@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\DeepCopy\Filter;
+namespace LiberondaFormsLib\DeepCopy\Filter;
 
 /**
  * Defines a decorator filter that will not stop the chain of filters.

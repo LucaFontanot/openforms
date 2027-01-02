@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const read = ( path ) => readFileSync( new URL( path, import.meta.url ), 'utf8' );
 const sandbox = { window: {} };
 vm.runInNewContext( read( '../../assets/public/calc.js' ), sandbox );
-const calc = sandbox.window.opfCalc;
+const calc = sandbox.window.liberondaFormsCalc;
 const cases = JSON.parse( read( '../vectors/calc.json' ) ).filter( ( item ) => ! item.error );
 
 test( 'there are enough cases', () => assert.ok( cases.length >= 60, `${ cases.length } cases` ) );

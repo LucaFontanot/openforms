@@ -2,10 +2,10 @@
 /**
  * A new password.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,7 +31,7 @@ class Password extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Password', 'openforms' );
+		return __( 'Password', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -46,21 +46,21 @@ class Password extends Input {
 
 	/** The second box can be renamed. */
 	public function boxes(): array {
-		return array( 'confirm' => __( 'Write the password again', 'openforms' ) );
+		return array( 'confirm' => __( 'Write the password again', 'liberonda-forms' ) );
 	}
 
 	/** Extra settings. */
 	public function settings(): array {
 		$second               = $this->box_settings( false )[0];
 		$second['show_if']    = array( 'confirm' => true );
-		$second['label']      = __( 'Name of the second box', 'openforms' );
+		$second['label']      = __( 'Name of the second box', 'liberonda-forms' );
 
 		return array(
-			array( 'key' => 'minlength', 'type' => 'number', 'label' => __( 'Fewest characters', 'openforms' ), 'default' => 8, 'group' => 'limits' ),
-			array( 'key' => 'must_have', 'type' => 'checks', 'label' => __( 'It must contain', 'openforms' ), 'choices' => self::rule_names(), 'default' => array(), 'group' => 'limits' ),
-			array( 'key' => 'confirm', 'type' => 'toggle', 'label' => __( 'Ask to type it twice', 'openforms' ), 'default' => false, 'group' => 'content' ),
-			array( 'key' => 'show_button', 'type' => 'toggle', 'label' => __( 'Button to show what is written', 'openforms' ), 'default' => true, 'group' => 'look' ),
-			array( 'key' => 'strength', 'type' => 'toggle', 'label' => __( 'Show how strong it is', 'openforms' ), 'default' => true, 'group' => 'look' ),
+			array( 'key' => 'minlength', 'type' => 'number', 'label' => __( 'Fewest characters', 'liberonda-forms' ), 'default' => 8, 'group' => 'limits' ),
+			array( 'key' => 'must_have', 'type' => 'checks', 'label' => __( 'It must contain', 'liberonda-forms' ), 'choices' => self::rule_names(), 'default' => array(), 'group' => 'limits' ),
+			array( 'key' => 'confirm', 'type' => 'toggle', 'label' => __( 'Ask to type it twice', 'liberonda-forms' ), 'default' => false, 'group' => 'content' ),
+			array( 'key' => 'show_button', 'type' => 'toggle', 'label' => __( 'Button to show what is written', 'liberonda-forms' ), 'default' => true, 'group' => 'look' ),
+			array( 'key' => 'strength', 'type' => 'toggle', 'label' => __( 'Show how strong it is', 'liberonda-forms' ), 'default' => true, 'group' => 'look' ),
 			$second,
 		);
 	}
@@ -68,10 +68,10 @@ class Password extends Input {
 	/** Rule => name. */
 	private static function rule_names(): array {
 		return array(
-			'upper' => __( 'a capital letter', 'openforms' ),
-			'lower' => __( 'a small letter', 'openforms' ),
-			'digit' => __( 'a number', 'openforms' ),
-			'sign'  => __( 'a sign, such as ! or -', 'openforms' ),
+			'upper' => __( 'a capital letter', 'liberonda-forms' ),
+			'lower' => __( 'a small letter', 'liberonda-forms' ),
+			'digit' => __( 'a number', 'liberonda-forms' ),
+			'sign'  => __( 'a sign, such as ! or -', 'liberonda-forms' ),
 		);
 	}
 
@@ -104,7 +104,7 @@ class Password extends Input {
 
 	/** Errors the owner may rewrite. */
 	public function error_codes(): array {
-		return parent::error_codes() + array( 'rules' => __( 'Message when something that must be there is missing', 'openforms' ) );
+		return parent::error_codes() + array( 'rules' => __( 'Message when something that must be there is missing', 'liberonda-forms' ) );
 	}
 
 	/**
@@ -116,7 +116,7 @@ class Password extends Input {
 		$names = array_intersect_key( self::rule_names(), array_flip( (array) $field['must_have'] ) );
 
 		/* translators: %s: list such as "a capital letter, a number". */
-		return $this->error( $field, 'rules', sprintf( __( 'The password must contain: %s.', 'openforms' ), implode( ', ', $names ) ) );
+		return $this->error( $field, 'rules', sprintf( __( 'The password must contain: %s.', 'liberonda-forms' ), implode( ', ', $names ) ) );
 	}
 
 	/**
@@ -143,7 +143,7 @@ class Password extends Input {
 
 		if ( self::length( $value ) < $min || strlen( $value ) > 4096 ) {
 			/* translators: %d: number of characters. */
-			return array( 'minlength' => $this->error( $field, 'minlength', sprintf( __( 'Use at least %d characters.', 'openforms' ), $min ) ) );
+			return array( 'minlength' => $this->error( $field, 'minlength', sprintf( __( 'Use at least %d characters.', 'liberonda-forms' ), $min ) ) );
 		}
 
 		foreach ( isset( $field['must_have'] ) ? (array) $field['must_have'] : array() as $rule ) {
@@ -153,7 +153,7 @@ class Password extends Input {
 		}
 
 		if ( ! empty( $field['confirm'] ) && ( ! isset( $ctx['confirm'] ) || $ctx['confirm'] !== $value ) ) {
-			return array( 'confirm' => $this->error( $field, 'confirm', __( 'Write the same password in both boxes.', 'openforms' ) ) );
+			return array( 'confirm' => $this->error( $field, 'confirm', __( 'Write the same password in both boxes.', 'liberonda-forms' ) ) );
 		}
 
 		return array();
@@ -173,14 +173,14 @@ class Password extends Input {
 		}
 		if ( $out['data'] ) {
 			$out['words'] = array(
-				'passShow'     => __( 'Show the password', 'openforms' ),
-				'passHide'     => __( 'Hide the password', 'openforms' ),
+				'passShow'     => __( 'Show the password', 'liberonda-forms' ),
+				'passHide'     => __( 'Hide the password', 'liberonda-forms' ),
 				'passStrength' => array(
-					__( 'Very weak', 'openforms' ),
-					__( 'Weak', 'openforms' ),
-					__( 'Fair', 'openforms' ),
-					__( 'Good', 'openforms' ),
-					__( 'Strong', 'openforms' ),
+					__( 'Very weak', 'liberonda-forms' ),
+					__( 'Weak', 'liberonda-forms' ),
+					__( 'Fair', 'liberonda-forms' ),
+					__( 'Good', 'liberonda-forms' ),
+					__( 'Strong', 'liberonda-forms' ),
 				),
 			);
 		}
@@ -209,7 +209,7 @@ class Password extends Input {
 		}
 
 		return $box( $field, array_merge( $ctx, array( 'name' => $ctx['name'] . '[value]' ) ) )
-			. self::again( $field, $ctx, __( 'Write the password again', 'openforms' ), $box );
+			. self::again( $field, $ctx, __( 'Write the password again', 'liberonda-forms' ), $box );
 	}
 
 	/**

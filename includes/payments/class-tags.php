@@ -2,13 +2,13 @@
 /**
  * What the payment of an entry says in texts: placeholders, lists and files.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Entries;
-use OpenForms\Install;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Install;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,14 +25,14 @@ class Tags {
 	/** Names of the states. */
 	public static function states(): array {
 		return array(
-			'waiting'    => __( 'To be paid', 'openforms' ),
-			'processing' => __( 'On its way', 'openforms' ),
-			'paid'       => __( 'Paid', 'openforms' ),
-			'partly'     => __( 'Partly given back', 'openforms' ),
-			'refunded'   => __( 'Given back', 'openforms' ),
-			'failed'     => __( 'Did not succeed', 'openforms' ),
-			'expired'    => __( 'Not paid in time', 'openforms' ),
-			'review'     => __( 'To be checked', 'openforms' ),
+			'waiting'    => __( 'To be paid', 'liberonda-forms' ),
+			'processing' => __( 'On its way', 'liberonda-forms' ),
+			'paid'       => __( 'Paid', 'liberonda-forms' ),
+			'partly'     => __( 'Partly given back', 'liberonda-forms' ),
+			'refunded'   => __( 'Given back', 'liberonda-forms' ),
+			'failed'     => __( 'Did not succeed', 'liberonda-forms' ),
+			'expired'    => __( 'Not paid in time', 'liberonda-forms' ),
+			'review'     => __( 'To be checked', 'liberonda-forms' ),
 		);
 	}
 
@@ -130,11 +130,11 @@ class Tags {
 	/** Names of the columns of export(). */
 	public static function columns(): array {
 		return array(
-			'payment_state'     => __( 'Payment', 'openforms' ),
-			'payment_amount'    => __( 'Amount', 'openforms' ),
-			'payment_currency'  => __( 'Currency', 'openforms' ),
-			'payment_method'    => __( 'How it was paid', 'openforms' ),
-			'payment_reference' => __( 'Payment reference', 'openforms' ),
+			'payment_state'     => __( 'Payment', 'liberonda-forms' ),
+			'payment_amount'    => __( 'Amount', 'liberonda-forms' ),
+			'payment_currency'  => __( 'Currency', 'liberonda-forms' ),
+			'payment_method'    => __( 'How it was paid', 'liberonda-forms' ),
+			'payment_reference' => __( 'Payment reference', 'liberonda-forms' ),
 		);
 	}
 
@@ -144,7 +144,7 @@ class Tags {
 		foreach ( Store::rows_of( (int) $entry_id ) as $row ) {
 			$parts = array( Units::show( $row['amount'], $row['currency'], get_locale() ), self::state( $row['state'] ), self::method( $row ), Flow::reference( $row ), (string) $row['paid_at'] );
 			$out[] = array(
-				'name'  => __( 'Payment', 'openforms' ),
+				'name'  => __( 'Payment', 'liberonda-forms' ),
 				'value' => implode( ', ', array_filter( $parts, 'strlen' ) ),
 			);
 		}

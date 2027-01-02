@@ -2,10 +2,10 @@
 /**
  * Designs saved by the owner, to give other forms the same look.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Design_Library {
 
-	const OPTION = 'opf_saved_designs';
+	const OPTION = 'liberonda_forms_saved_designs';
 	const MOST   = 60;
 
 	/** Register the routes. */
@@ -55,10 +55,10 @@ class Design_Library {
 		$name   = function_exists( 'mb_substr' ) ? mb_substr( $name, 0, 60 ) : substr( $name, 0, 60 );
 		$design = Design::sanitize( (array) $request['design'] );
 		if ( '' === $name ) {
-			return Rest::error( 'opf_name', __( 'Give the design a name.', 'openforms' ) );
+			return Rest::error( 'liberonda_forms_name', __( 'Give the design a name.', 'liberonda-forms' ) );
 		}
 		if ( ! $design ) {
-			return Rest::error( 'opf_design', __( 'There is nothing to save yet: change a colour or choose a style first.', 'openforms' ) );
+			return Rest::error( 'liberonda_forms_design', __( 'There is nothing to save yet: change a colour or choose a style first.', 'liberonda-forms' ) );
 		}
 		$rows = array();
 		foreach ( self::all() as $row ) {
@@ -68,7 +68,7 @@ class Design_Library {
 			}
 		}
 		if ( count( $rows ) >= self::MOST ) {
-			return Rest::error( 'opf_full', __( 'There are too many saved designs. Delete one first.', 'openforms' ) );
+			return Rest::error( 'liberonda_forms_full', __( 'There are too many saved designs. Delete one first.', 'liberonda-forms' ) );
 		}
 		array_unshift(
 			$rows,

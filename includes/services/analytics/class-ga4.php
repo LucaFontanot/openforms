@@ -2,14 +2,14 @@
 /**
  * Google Analytics 4.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Analytics;
+namespace Liberonda\Forms\Services\Analytics;
 
-use OpenForms\Entries;
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,21 +26,21 @@ class Ga4 extends Service {
 		return array(
 			'name'     => 'Google Analytics 4',
 			'category' => 'analytics',
-			'text'     => __( 'Counts each entry as a conversion, from the server. Works where the browser blocks scripts.', 'openforms' ),
+			'text'     => __( 'Counts each entry as a conversion, from the server. Works where the browser blocks scripts.', 'liberonda-forms' ),
 			'link'     => 'https://analytics.google.com/analytics/web/',
 			'steps'    => array(
-				__( 'In Google Analytics open Admin, Data streams, and choose your website. Copy the measurement ID.', 'openforms' ),
-				__( 'Below, open Measurement Protocol API secrets, create one and copy its value here.', 'openforms' ),
-				__( 'A visit is recognised by the cookie of Google Analytics on your site. Without that cookie an entry counts as a new visit.', 'openforms' ),
+				__( 'In Google Analytics open Admin, Data streams, and choose your website. Copy the measurement ID.', 'liberonda-forms' ),
+				__( 'Below, open Measurement Protocol API secrets, create one and copy its value here.', 'liberonda-forms' ),
+				__( 'A visit is recognised by the cookie of Google Analytics on your site. Without that cookie an entry counts as a new visit.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::setting( 'measurement_id', __( 'Measurement ID', 'openforms' ), array( 'required' => true, 'placeholder' => 'G-XXXXXXXXXX' ) ),
-			self::secret( __( 'API secret', 'openforms' ), 'api_secret' ),
-			self::setting( 'eu', __( 'Send to servers in the European Union', 'openforms' ), array( 'type' => 'toggle', 'default' => true ) ),
+			self::setting( 'measurement_id', __( 'Measurement ID', 'liberonda-forms' ), array( 'required' => true, 'placeholder' => 'G-XXXXXXXXXX' ) ),
+			self::secret( __( 'API secret', 'liberonda-forms' ), 'api_secret' ),
+			self::setting( 'eu', __( 'Send to servers in the European Union', 'liberonda-forms' ), array( 'type' => 'toggle', 'default' => true ) ),
 		);
 	}
 
@@ -77,20 +77,20 @@ class Ga4 extends Service {
 			return $answer;
 		}
 		$said = self::account( $answer['data'], 'validationMessages.0.description' );
-		return '' !== $said ? self::no( $said ) : __( 'The request is well formed. Google does not say whether the secret is right: look at the realtime report after a test.', 'openforms' );
+		return '' !== $said ? self::no( $said ) : __( 'The request is well formed. Google does not say whether the secret is right: look at the realtime report after a test.', 'liberonda-forms' );
 	}
 
 	public function actions(): array {
 		return array(
 			'event' => array(
-				'label'  => __( 'Send an event', 'openforms' ),
+				'label'  => __( 'Send an event', 'liberonda-forms' ),
 				'fields' => array(
-					self::value( 'event', __( 'Name of the event', 'openforms' ), 'text', array( 'required' => true, 'default' => 'generate_lead', 'help' => __( 'Letters, numbers and underscores.', 'openforms' ) ) ),
-					self::value( 'value', __( 'Value', 'openforms' ), 'text', array( 'help' => __( 'A number, for example the total of an order.', 'openforms' ) ) ),
-					self::value( 'currency', __( 'Currency', 'openforms' ), 'text', array( 'default' => 'EUR' ) ),
-					self::flag( 'ads', __( 'The person allows use for advertising', 'openforms' ) ),
+					self::value( 'event', __( 'Name of the event', 'liberonda-forms' ), 'text', array( 'required' => true, 'default' => 'generate_lead', 'help' => __( 'Letters, numbers and underscores.', 'liberonda-forms' ) ) ),
+					self::value( 'value', __( 'Value', 'liberonda-forms' ), 'text', array( 'help' => __( 'A number, for example the total of an order.', 'liberonda-forms' ) ) ),
+					self::value( 'currency', __( 'Currency', 'liberonda-forms' ), 'text', array( 'default' => 'EUR' ) ),
+					self::flag( 'ads', __( 'The person allows use for advertising', 'liberonda-forms' ) ),
 				),
-				'more'   => array( 'free' => true, 'help' => __( 'Parameters of the event. Google forbids names, e-mail addresses and anything else that tells who the person is.', 'openforms' ) ),
+				'more'   => array( 'free' => true, 'help' => __( 'Parameters of the event. Google forbids names, e-mail addresses and anything else that tells who the person is.', 'liberonda-forms' ) ),
 			),
 		);
 	}
@@ -98,7 +98,7 @@ class Ga4 extends Service {
 	public function send( Delivery $d ) {
 		$name = preg_replace( '/[^A-Za-z0-9_]+/', '_', $d->get( 'event' ) );
 		if ( ! preg_match( '/^[A-Za-z]\w{0,39}$/D', $name ) ) {
-			return self::no( __( 'The name of an event begins with a letter and has at most 40 letters.', 'openforms' ) );
+			return self::no( __( 'The name of an event begins with a letter and has at most 40 letters.', 'liberonda-forms' ) );
 		}
 		$params = array(
 			'form_id'       => isset( $d->doc['id'] ) ? (string) $d->doc['id'] : '',

@@ -25,22 +25,22 @@ function Sample( { field, part, value, onChange } ) {
 	if ( choices && ( field.type === 'checkboxes' || field.type === 'multiselect' ) ) {
 		const list = value || [];
 		return (
-			<fieldset className="of-field">
+			<fieldset className="lbf-a-field">
 				<legend>{ label }</legend>
 				{ choices.map( ( c ) => <Check key={ c.value } label={ c.label } checked={ list.includes( c.value ) } onChange={ ( on ) => onChange( on ? [ ...list, c.value ] : list.filter( ( v ) => v !== c.value ) ) } /> ) }
 			</fieldset>
 		);
 	}
 	return (
-		<label className="of-field">
+		<label className="lbf-a-field">
 			<span>{ label }</span>
 			{ isNumeric( field ) ? <NumberBox value={ value || '' } onChange={ onChange } /> : choices ? (
-				<select className="of-input of-select" value={ value || '' } onChange={ ( e ) => onChange( e.target.value ) }>
-					<option value="">{ __( 'No answer', 'openforms' ) }</option>
+				<select className="lbf-a-input lbf-a-select" value={ value || '' } onChange={ ( e ) => onChange( e.target.value ) }>
+					<option value="">{ __( 'No answer', 'liberonda-forms' ) }</option>
 					{ choices.map( ( c ) => <option key={ c.value } value={ c.value }>{ c.label }</option> ) }
 				</select>
 			) : (
-				<input className="of-input" type={ field.type === 'date' ? 'date' : 'text' } value={ value || '' } onChange={ ( e ) => onChange( e.target.value ) } />
+				<input className="lbf-a-input" type={ field.type === 'date' ? 'date' : 'text' } value={ value || '' } onChange={ ( e ) => onChange( e.target.value ) } />
 			) }
 		</label>
 	);
@@ -85,22 +85,22 @@ export function Tester( { doc: form } ) {
 		const choices = field && choicesOf( field, r.part );
 		const show = ( v ) => [].concat( v ?? '' ).map( ( x ) => ( ( choices && choices.find( ( c ) => c.value === x ) ) || { label: isNumeric( field ) ? written( x ) : x } ).label ).join( ', ' );
 		const op = ( OPERATORS().find( ( o ) => o.value === r.op ) || { label: r.op } ).label;
-		const actual = r.actual === '' || r.actual === null || ( Array.isArray( r.actual ) && ! r.actual.length ) ? __( 'empty', 'openforms' ) : typeof r.actual === 'object' && ! Array.isArray( r.actual ) ? Object.values( r.actual ).filter( Boolean ).join( ' ' ) : show( r.actual );
-		return sprintf( __( '%1$s %2$s %3$s: the answer is %4$s', 'openforms' ), field ? ruleLabel( field ) : r.field, op, r.value === '' || r.value === null ? '' : '“' + show( r.value ) + '”', actual );
+		const actual = r.actual === '' || r.actual === null || ( Array.isArray( r.actual ) && ! r.actual.length ) ? __( 'empty', 'liberonda-forms' ) : typeof r.actual === 'object' && ! Array.isArray( r.actual ) ? Object.values( r.actual ).filter( Boolean ).join( ' ' ) : show( r.actual );
+		return sprintf( __( '%1$s %2$s %3$s: the answer is %4$s', 'liberonda-forms' ), field ? ruleLabel( field ) : r.field, op, r.value === '' || r.value === null ? '' : '“' + show( r.value ) + '”', actual );
 	};
 
 	return (
-		<aside className="of-tester" aria-label={ __( 'Try the rules', 'openforms' ) }>
-			<h2>{ __( 'Try the rules', 'openforms' ) }</h2>
+		<aside className="lbf-a-tester" aria-label={ __( 'Try the rules', 'liberonda-forms' ) }>
+			<h2>{ __( 'Try the rules', 'liberonda-forms' ) }</h2>
 			{ ! ruled.length ? (
-				<p className="of-muted">{ __( 'When you add a rule, you can fill in sample answers here and see what happens.', 'openforms' ) }</p>
+				<p className="lbf-a-muted">{ __( 'When you add a rule, you can fill in sample answers here and see what happens.', 'liberonda-forms' ) }</p>
 			) : (
 				<Fragment>
-					<p className="of-muted">{ __( 'Fill in sample answers. Nothing is saved.', 'openforms' ) }</p>
-					<div className="of-stack">{ inputs.map( ( i ) => <Sample key={ i.field.id + i.part } field={ i.field } part={ i.part } value={ i.part ? ( values[ i.field.key ] || {} )[ i.part ] : values[ i.field.key ] } onChange={ ( v ) => set( i.field, i.part, v ) } /> ) }</div>
-					{ error && <p className="of-tester__error" role="alert">{ error }</p> }
-					<div className="of-tester__out" aria-live="polite">
-						<h3>{ __( 'What the visitor gets', 'openforms' ) }</h3>
+					<p className="lbf-a-muted">{ __( 'Fill in sample answers. Nothing is saved.', 'liberonda-forms' ) }</p>
+					<div className="lbf-a-stack">{ inputs.map( ( i ) => <Sample key={ i.field.id + i.part } field={ i.field } part={ i.part } value={ i.part ? ( values[ i.field.key ] || {} )[ i.part ] : values[ i.field.key ] } onChange={ ( v ) => set( i.field, i.part, v ) } /> ) }</div>
+					{ error && <p className="lbf-a-tester__error" role="alert">{ error }</p> }
+					<div className="lbf-a-tester__out" aria-live="polite">
+						<h3>{ __( 'What the visitor gets', 'liberonda-forms' ) }</h3>
 						{ state && ruled.map( ( f ) => {
 							const own = state[ f.key ];
 							if ( ! own ) {
@@ -108,19 +108,19 @@ export function Tester( { doc: form } ) {
 							}
 							const s = shownIn( f, state ) ? own : { ...own, visible: false, required: false };
 							return (
-								<div key={ f.id } className="of-tester__field" data-of-key={ f.key }>
+								<div key={ f.id } className="lbf-a-tester__field" data-lbf-a-key={ f.key }>
 									<p><strong>{ fieldLabel( f ) }</strong></p>
-									<p className="of-row">
-										<Badge tone={ s.visible ? 'ok' : 'neutral' }>{ s.visible ? __( 'Visible', 'openforms' ) : __( 'Hidden', 'openforms' ) }</Badge>
-										{ s.required && <Badge tone="warn">{ __( 'Required', 'openforms' ) }</Badge> }
-										{ s.disabled && <Badge tone="neutral">{ __( 'Locked', 'openforms' ) }</Badge> }
-										{ ( f.logic || [] ).some( ( r ) => r.action === 'set' ) && <Badge tone="info">{ sprintf( __( 'Value: %s', 'openforms' ), [].concat( s.value ?? '' ).map( ( x ) => ( isNumeric( f ) ? written( x ) : x ) ).join( ', ' ) ) }</Badge> }
+									<p className="lbf-a-row">
+										<Badge tone={ s.visible ? 'ok' : 'neutral' }>{ s.visible ? __( 'Visible', 'liberonda-forms' ) : __( 'Hidden', 'liberonda-forms' ) }</Badge>
+										{ s.required && <Badge tone="warn">{ __( 'Required', 'liberonda-forms' ) }</Badge> }
+										{ s.disabled && <Badge tone="neutral">{ __( 'Locked', 'liberonda-forms' ) }</Badge> }
+										{ ( f.logic || [] ).some( ( r ) => r.action === 'set' ) && <Badge tone="info">{ sprintf( __( 'Value: %s', 'liberonda-forms' ), [].concat( s.value ?? '' ).map( ( x ) => ( isNumeric( f ) ? written( x ) : x ) ).join( ', ' ) ) }</Badge> }
 									</p>
 									<ul>
 										{ ( s.reasons || [] ).map( ( reason, n ) => (
 											<li key={ n }>
-												<span>{ reason.result ? __( 'Rule applies', 'openforms' ) : __( 'Rule does not apply', 'openforms' ) }: { ( ACTIONS_SHORT()[ reason.action ] ) }</span>
-												<ul>{ ( reason.rules || [] ).map( ( r, x ) => <li key={ x } className={ r.result ? 'is-yes' : 'is-no' }><b>{ r.result ? __( 'Yes', 'openforms' ) : __( 'No', 'openforms' ) }</b> { why( r ) }</li> ) }</ul>
+												<span>{ reason.result ? __( 'Rule applies', 'liberonda-forms' ) : __( 'Rule does not apply', 'liberonda-forms' ) }: { ( ACTIONS_SHORT()[ reason.action ] ) }</span>
+												<ul>{ ( reason.rules || [] ).map( ( r, x ) => <li key={ x } className={ r.result ? 'is-yes' : 'is-no' }><b>{ r.result ? __( 'Yes', 'liberonda-forms' ) : __( 'No', 'liberonda-forms' ) }</b> { why( r ) }</li> ) }</ul>
 											</li>
 										) ) }
 									</ul>
@@ -134,4 +134,4 @@ export function Tester( { doc: form } ) {
 	);
 }
 
-const ACTIONS_SHORT = () => ( { show: __( 'show', 'openforms' ), hide: __( 'hide', 'openforms' ), require: __( 'require', 'openforms' ), disable: __( 'lock', 'openforms' ), set: __( 'fill in', 'openforms' ) } );
+const ACTIONS_SHORT = () => ( { show: __( 'show', 'liberonda-forms' ), hide: __( 'hide', 'liberonda-forms' ), require: __( 'require', 'liberonda-forms' ), disable: __( 'lock', 'liberonda-forms' ), set: __( 'fill in', 'liberonda-forms' ) } );

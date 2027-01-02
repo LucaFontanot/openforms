@@ -2,10 +2,10 @@
 /**
  * What other plugins have to say about a form, in the editor.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -35,7 +35,7 @@ class Form_Notices {
 		 * @param array $doc     The document of the form.
 		 * @param int   $form_id Its id, 0 when not known.
 		 */
-		$notices = Submission::filtered( 'openforms_form_notices', array(), $doc, (int) $form_id );
+		$notices = Submission::filtered( 'liberonda_forms_form_notices', array(), $doc, (int) $form_id );
 		$count   = array();
 		$out     = array();
 		foreach ( is_array( $notices ) ? $notices : array() as $notice ) {

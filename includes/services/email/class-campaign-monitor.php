@@ -2,14 +2,14 @@
 /**
  * Campaign Monitor.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Http;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Http;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,18 +26,18 @@ class Campaign_Monitor extends Service {
 		return array(
 			'name'     => 'Campaign Monitor',
 			'category' => 'email',
-			'text'     => __( 'Adds subscribers to a list, with custom fields and the consent to be measured.', 'openforms' ),
+			'text'     => __( 'Adds subscribers to a list, with custom fields and the consent to be measured.', 'liberonda-forms' ),
 			'link'     => 'https://login.createsend.com/',
 			'steps'    => array(
-				__( 'In Campaign Monitor open Account settings, then API keys.', 'openforms' ),
-				__( 'Generate an API key and copy it here. The key of the account shows the lists of all clients.', 'openforms' ),
+				__( 'In Campaign Monitor open Account settings, then API keys.', 'liberonda-forms' ),
+				__( 'Generate an API key and copy it here. The key of the account shows the lists of all clients.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'API key', 'openforms' ) ),
+			self::secret( __( 'API key', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -57,13 +57,13 @@ class Campaign_Monitor extends Service {
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
 					self::mailing_list(),
 					self::email(),
 					self::whole_name(),
-					self::flag( 'again', __( 'Subscribe people again who had left', 'openforms' ) ),
-					self::value( 'track', __( 'Consent to be measured', 'openforms' ), 'pick', array( 'choices' => array( 'Unchanged' => __( 'Leave as it is', 'openforms' ), 'Yes' => __( 'Yes', 'openforms' ), 'No' => __( 'No', 'openforms' ) ), 'default' => 'Unchanged' ) ),
+					self::flag( 'again', __( 'Subscribe people again who had left', 'liberonda-forms' ) ),
+					self::value( 'track', __( 'Consent to be measured', 'liberonda-forms' ), 'pick', array( 'choices' => array( 'Unchanged' => __( 'Leave as it is', 'liberonda-forms' ), 'Yes' => __( 'Yes', 'liberonda-forms' ), 'No' => __( 'No', 'liberonda-forms' ) ), 'default' => 'Unchanged' ) ),
 				),
 				'more'   => array( 'source' => 'fields', 'needs' => array( 'list' ) ),
 			),

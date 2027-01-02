@@ -1,8 +1,8 @@
 /**
- * OpenForms counter: characters or words used of the most allowed, for text with a limit. Seen always,
+ * Liberonda Forms counter: characters or words used of the most allowed, for text with a limit. Seen always,
  * spoken only near the limit.
  */
-( window.opfModules = window.opfModules || {} ).counter = function ( form, api ) {
+( window.liberondaFormsModules = window.liberondaFormsModules || {} ).counter = function ( form, api ) {
 	const words = api.config.texts.ui;
 
 	// Counted as the server keeps it: runs of spaces in one line are one, tags are not text.
@@ -21,12 +21,12 @@
 
 	const counters = [];
 	for ( const { key, type, maxlength, max_words: most } of api.config.fields ) {
-		const input = ( maxlength || most ) && [ 'text', 'textarea', 'richtext' ].includes( type ) && form.elements.namedItem( `opf[${ key }]` );
+		const input = ( maxlength || most ) && [ 'text', 'textarea', 'richtext' ].includes( type ) && form.elements.namedItem( `liberonda_forms[${ key }]` );
 		if ( ! input ) {
 			continue;
 		}
 		const shown = document.createElement( 'span' );
-		shown.className = 'opf-count';
+		shown.className = 'lbf-count';
 		shown.dir = 'ltr';
 		shown.setAttribute( 'aria-hidden', 'true' );
 		const said = document.createElement( 'span' );
@@ -43,7 +43,7 @@
 		const left = item.max - used;
 		item.shown.textContent = item.inWords ? words.wordsOf.replace( '%1$s', used ).replace( '%2$s', item.max ) : `${ used } / ${ item.max }`;
 		const [ few, many ] = item.inWords ? [ words.wordsLeft, words.wordsOver ] : [ words.left, words.over ];
-		item.shown.classList.toggle( 'opf-over', left < 0 );
+		item.shown.classList.toggle( 'lbf-over', left < 0 );
 		clearTimeout( item.timer );
 		const near = left <= Math.min( 20, Math.ceil( item.max / 10 ) );
 		if ( ! near ) {

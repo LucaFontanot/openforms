@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Psr\Log;
+namespace LiberondaFormsLib\Psr\Log;
 
 class InvalidArgumentException extends \InvalidArgumentException
 {

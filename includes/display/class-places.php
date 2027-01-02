@@ -2,10 +2,10 @@
 /**
  * On which pages a form opens.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Display;
+namespace Liberonda\Forms\Display;
 
 defined( 'ABSPATH' ) || exit;
 

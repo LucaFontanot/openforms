@@ -2,12 +2,12 @@
 /**
  * reCAPTCHA Enterprise.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Captcha;
+namespace Liberonda\Forms\Captcha;
 
-use OpenForms\Services\Http;
+use Liberonda\Forms\Services\Http;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -32,22 +32,22 @@ class Recaptcha_Enterprise extends Provider {
 		return array(
 			'name'     => 'reCAPTCHA Enterprise',
 			'category' => 'spam',
-			'text'     => __( 'The score of Google for keys that live in a Google Cloud project.', 'openforms' ),
+			'text'     => __( 'The score of Google for keys that live in a Google Cloud project.', 'liberonda-forms' ),
 			'link'     => 'https://console.cloud.google.com/security/recaptcha',
 			'steps'    => array(
-				__( 'In the Google Cloud console open reCAPTCHA and create a key of the type Website, without a checkbox. Copy its ID here.', 'openforms' ),
-				__( 'Copy the ID of the project here.', 'openforms' ),
-				__( 'Under APIs & Services, Credentials create an API key, limit it to the reCAPTCHA Enterprise API and copy it here.', 'openforms' ),
-				__( 'Google receives the address of the visitor, sets cookies and looks at how the page is used. In Europe ask for consent: choose "After consent" under Loading.', 'openforms' ),
+				__( 'In the Google Cloud console open reCAPTCHA and create a key of the type Website, without a checkbox. Copy its ID here.', 'liberonda-forms' ),
+				__( 'Copy the ID of the project here.', 'liberonda-forms' ),
+				__( 'Under APIs & Services, Credentials create an API key, limit it to the reCAPTCHA Enterprise API and copy it here.', 'liberonda-forms' ),
+				__( 'Google receives the address of the visitor, sets cookies and looks at how the page is used. In Europe ask for consent: choose "After consent" under Loading.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::setting( 'site_key', __( 'ID of the key', 'openforms' ), array( 'required' => true ) ),
-			self::setting( 'project', __( 'ID of the project', 'openforms' ), array( 'required' => true ) ),
-			self::secret( __( 'API key', 'openforms' ), 'secret_key' ),
+			self::setting( 'site_key', __( 'ID of the key', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::setting( 'project', __( 'ID of the project', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::secret( __( 'API key', 'liberonda-forms' ), 'secret_key' ),
 		);
 	}
 

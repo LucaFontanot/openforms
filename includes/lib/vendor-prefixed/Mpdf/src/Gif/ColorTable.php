@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Gif;
+namespace LiberondaFormsLib\Mpdf\Gif;
 
 /**
  * GIF Util - (C) 2003 Yamasoft (S/C)

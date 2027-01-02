@@ -2,10 +2,10 @@
 /**
  * What the script needs to decide whether a form opens for this visitor, now.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Display;
+namespace Liberonda\Forms\Display;
 
 defined( 'ABSPATH' ) || exit;
 

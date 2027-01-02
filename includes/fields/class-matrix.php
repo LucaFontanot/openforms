@@ -2,13 +2,13 @@
 /**
  * Many questions with the same answers.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Fields;
-use OpenForms\Schema;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -29,7 +29,7 @@ class Matrix extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Table of answers', 'openforms' );
+		return __( 'Table of answers', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -55,21 +55,21 @@ class Matrix extends Input {
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'matrix_rows', 'type' => 'rows', 'label' => __( 'Rows', 'openforms' ), 'default' => array(), 'group' => 'choices' ),
+			array( 'key' => 'matrix_rows', 'type' => 'rows', 'label' => __( 'Rows', 'liberonda-forms' ), 'default' => array(), 'group' => 'choices' ),
 			array(
 				'key'     => 'row_answer',
 				'type'    => 'select',
-				'label'   => __( 'In each row', 'openforms' ),
+				'label'   => __( 'In each row', 'liberonda-forms' ),
 				'choices' => array(
-					'one'    => __( 'One of the columns', 'openforms' ),
-					'many'   => __( 'Any number of columns', 'openforms' ),
-					'rating' => __( 'Points, from one up', 'openforms' ),
+					'one'    => __( 'One of the columns', 'liberonda-forms' ),
+					'many'   => __( 'Any number of columns', 'liberonda-forms' ),
+					'rating' => __( 'Points, from one up', 'liberonda-forms' ),
 				),
 				'default' => 'one',
 				'group'   => 'choices',
 			),
-			array( 'key' => 'points', 'type' => 'number', 'label' => __( 'Most points', 'openforms' ), 'default' => 5, 'min' => 3, 'max' => 10, 'group' => 'choices', 'show_if' => array( 'row_answer' => 'rating' ) ),
-			array( 'key' => 'striped', 'type' => 'toggle', 'label' => __( 'A shade on every other row', 'openforms' ), 'default' => true, 'group' => 'look' ),
+			array( 'key' => 'points', 'type' => 'number', 'label' => __( 'Most points', 'liberonda-forms' ), 'default' => 5, 'min' => 3, 'max' => 10, 'group' => 'choices', 'show_if' => array( 'row_answer' => 'rating' ) ),
+			array( 'key' => 'striped', 'type' => 'toggle', 'label' => __( 'A shade on every other row', 'liberonda-forms' ), 'default' => true, 'group' => 'look' ),
 		);
 	}
 
@@ -148,10 +148,10 @@ class Matrix extends Input {
 		$out = parent::problems( $field );
 		if ( ! $field['matrix_rows'] ) {
 			/* translators: %s: field label. */
-			$out['matrix_rows'] = sprintf( __( 'The table "%s" has no rows.', 'openforms' ), Fields::called( $field ) );
+			$out['matrix_rows'] = sprintf( __( 'The table "%s" has no rows.', 'liberonda-forms' ), Fields::called( $field ) );
 		} elseif ( ! $this->columns( $field ) ) {
 			/* translators: %s: field label. */
-			$out['options'] = sprintf( __( 'The table "%s" has no columns.', 'openforms' ), Fields::called( $field ) );
+			$out['options'] = sprintf( __( 'The table "%s" has no columns.', 'liberonda-forms' ), Fields::called( $field ) );
 		}
 
 		return $out;
@@ -194,13 +194,13 @@ class Matrix extends Input {
 		$out = array();
 		foreach ( $value as $row => $picked ) {
 			if ( ! isset( $rows[ $row ] ) || array_diff( array_map( 'strval', (array) $picked ), $columns ) ) {
-				$out['invalid'] = $this->error( $field, 'invalid', __( 'Choose one of the options in the list.', 'openforms' ) );
+				$out['invalid'] = $this->error( $field, 'invalid', __( 'Choose one of the options in the list.', 'liberonda-forms' ) );
 			}
 		}
 		if ( ! $out && ! empty( $ctx['required'] ) ) {
 			foreach ( $rows as $row => $label ) {
 				if ( ! isset( $value[ $row ] ) ) {
-					$out['required']           = $this->error( $field, 'required', __( 'Answer every row.', 'openforms' ) );
+					$out['required']           = $this->error( $field, 'required', __( 'Answer every row.', 'liberonda-forms' ) );
 					$out[ $row . ':required' ] = $out['required'];
 				}
 			}
@@ -240,7 +240,7 @@ class Matrix extends Input {
 		$value   = is_array( $value ) ? $value : array();
 		$columns = $this->columns( $field );
 		$many    = 'many' === $field['row_answer'];
-		$html    = '<table class="opf-matrix opf-box' . ( $field['striped'] ? ' opf-matrix-striped' : '' ) . ( 'rating' === $field['row_answer'] ? ' opf-matrix-points' : '' ) . '" role="presentation"><thead><tr><td></td>';
+		$html    = '<table class="lbf-matrix lbf-box' . ( $field['striped'] ? ' lbf-matrix-striped' : '' ) . ( 'rating' === $field['row_answer'] ? ' lbf-matrix-points' : '' ) . '" role="presentation"><thead><tr><td></td>';
 		foreach ( $columns as $label ) {
 			$html .= '<th scope="col" aria-hidden="true">' . esc_html( $label ) . '</th>';
 		}

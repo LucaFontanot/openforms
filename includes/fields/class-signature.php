@@ -2,15 +2,15 @@
 /**
  * A signature.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Schema;
-use OpenForms\Signature_Image;
-use OpenForms\Upload_Store;
-use OpenForms\Uploads;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Signature_Image;
+use Liberonda\Forms\Upload_Store;
+use Liberonda\Forms\Uploads;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,7 +27,7 @@ class Signature extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Signature', 'openforms' );
+		return __( 'Signature', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -56,19 +56,19 @@ class Signature extends Input {
 			array(
 				'key'     => 'sign_with',
 				'type'    => 'select',
-				'label'   => __( 'How to sign', 'openforms' ),
+				'label'   => __( 'How to sign', 'liberonda-forms' ),
 				'choices' => array(
-					'both' => __( 'Draw it or type the name', 'openforms' ),
-					'draw' => __( 'Draw it', 'openforms' ),
-					'type' => __( 'Type the name', 'openforms' ),
+					'both' => __( 'Draw it or type the name', 'liberonda-forms' ),
+					'draw' => __( 'Draw it', 'liberonda-forms' ),
+					'type' => __( 'Type the name', 'liberonda-forms' ),
 				),
 				'default' => 'both',
-				'help'    => __( 'Those who cannot draw need to type: choose both when you can.', 'openforms' ),
+				'help'    => __( 'Those who cannot draw need to type: choose both when you can.', 'liberonda-forms' ),
 				'group'   => 'content',
 			),
-			array( 'key' => 'pen_color', 'type' => 'color', 'label' => __( 'Ink', 'openforms' ), 'default' => '#111827', 'group' => 'look' ),
-			array( 'key' => 'pad_height', 'type' => 'number', 'label' => __( 'Height in pixels', 'openforms' ), 'default' => 180, 'min' => 100, 'max' => 500, 'group' => 'look' ),
-			array( 'key' => 'attach', 'type' => 'toggle', 'label' => __( 'Attach the picture to the e-mail for you', 'openforms' ), 'default' => false, 'group' => 'advanced' ),
+			array( 'key' => 'pen_color', 'type' => 'color', 'label' => __( 'Ink', 'liberonda-forms' ), 'default' => '#111827', 'group' => 'look' ),
+			array( 'key' => 'pad_height', 'type' => 'number', 'label' => __( 'Height in pixels', 'liberonda-forms' ), 'default' => 180, 'min' => 100, 'max' => 500, 'group' => 'look' ),
+			array( 'key' => 'attach', 'type' => 'toggle', 'label' => __( 'Attach the picture to the e-mail for you', 'liberonda-forms' ), 'default' => false, 'group' => 'advanced' ),
 		);
 	}
 
@@ -120,7 +120,7 @@ class Signature extends Input {
 	 */
 	protected function check( $value, array $field, array $ctx ): array {
 		if ( ! is_string( $value ) || '!' === $value || self::length( $value ) > 150 ) {
-			return array( 'invalid' => __( 'The signature did not arrive. Sign again.', 'openforms' ) );
+			return array( 'invalid' => __( 'The signature did not arrive. Sign again.', 'liberonda-forms' ) );
 		}
 
 		return array();
@@ -138,7 +138,7 @@ class Signature extends Input {
 
 	/** What to say when there is none. */
 	protected function missing(): string {
-		return __( 'Sign here.', 'openforms' );
+		return __( 'Sign here.', 'liberonda-forms' );
 	}
 
 	/**
@@ -150,15 +150,15 @@ class Signature extends Input {
 	public function client( array $field, string $lang ): array {
 		return array(
 			'words' => array(
-				'signDraw'   => __( 'Draw', 'openforms' ),
-				'signType'   => __( 'Type', 'openforms' ),
-				'signUndo'   => __( 'Undo', 'openforms' ),
-				'signClear'  => __( 'Clear', 'openforms' ),
-				'signHere'   => __( 'Sign here with a finger, a pen or the mouse', 'openforms' ),
-				'signPad'    => __( 'Area to draw the signature. To sign with the keyboard, choose Type.', 'openforms' ),
-				'signOnly'   => __( 'Area to draw the signature', 'openforms' ),
-				'signDone'   => __( 'Signed.', 'openforms' ),
-				'signEmpty'  => __( 'The signature was cleared.', 'openforms' ),
+				'signDraw'   => __( 'Draw', 'liberonda-forms' ),
+				'signType'   => __( 'Type', 'liberonda-forms' ),
+				'signUndo'   => __( 'Undo', 'liberonda-forms' ),
+				'signClear'  => __( 'Clear', 'liberonda-forms' ),
+				'signHere'   => __( 'Sign here with a finger, a pen or the mouse', 'liberonda-forms' ),
+				'signPad'    => __( 'Area to draw the signature. To sign with the keyboard, choose Type.', 'liberonda-forms' ),
+				'signOnly'   => __( 'Area to draw the signature', 'liberonda-forms' ),
+				'signDone'   => __( 'Signed.', 'liberonda-forms' ),
+				'signEmpty'  => __( 'The signature was cleared.', 'liberonda-forms' ),
 			),
 		);
 	}
@@ -179,10 +179,10 @@ class Signature extends Input {
 			$ctx['required'] = false;
 		}
 
-		return '<span class="opf-sign" data-opf-sign="' . esc_attr( $field['sign_with'] ) . '" data-opf-name="' . esc_attr( $ctx['name'] ) . '" style="--opf-ink:' . esc_attr( $field['pen_color'] ) . ';--opf-pad:' . (int) $this->number_setting( $field, 'pad_height', 180 ) . 'px">'
-			. '<span class="opf-sign-typed"><label for="' . esc_attr( $ctx['id'] . '-typed' ) . '">' . esc_html__( 'Type your full name to sign', 'openforms' ) . '</label>'
-			. $this->input( 'text', $own, $kept ? '' : $value, $ctx, array( 'autocomplete' => 'off', 'maxlength' => 150, 'class' => 'opf-input opf-sign-name' ), 'typed' ) . '</span>'
-			. ( $kept ? '<input type="hidden" form="' . esc_attr( $ctx['form'] ) . '" name="' . esc_attr( $ctx['name'] ) . '[kept]" value="' . self::val( $value ) . '"><span class="opf-sign-kept">' . esc_html__( 'Your signature is kept.', 'openforms' ) . '</span>' : '' ) . '</span>';
+		return '<span class="lbf-sign" data-lbf-sign="' . esc_attr( $field['sign_with'] ) . '" data-lbf-name="' . esc_attr( $ctx['name'] ) . '" style="--lbf-ink:' . esc_attr( $field['pen_color'] ) . ';--lbf-pad:' . (int) $this->number_setting( $field, 'pad_height', 180 ) . 'px">'
+			. '<span class="lbf-sign-typed"><label for="' . esc_attr( $ctx['id'] . '-typed' ) . '">' . esc_html__( 'Type your full name to sign', 'liberonda-forms' ) . '</label>'
+			. $this->input( 'text', $own, $kept ? '' : $value, $ctx, array( 'autocomplete' => 'off', 'maxlength' => 150, 'class' => 'lbf-input lbf-sign-name' ), 'typed' ) . '</span>'
+			. ( $kept ? '<input type="hidden" form="' . esc_attr( $ctx['form'] ) . '" name="' . esc_attr( $ctx['name'] ) . '[kept]" value="' . self::val( $value ) . '"><span class="lbf-sign-kept">' . esc_html__( 'Your signature is kept.', 'liberonda-forms' ) . '</span>' : '' ) . '</span>';
 	}
 
 	/**
@@ -193,7 +193,7 @@ class Signature extends Input {
 	 * @param string $lang  Locale.
 	 */
 	public function format( $value, array $field, string $lang ): string {
-		return Uploads::read( $value ) ? __( 'Signed', 'openforms' ) : ( is_scalar( $value ) ? (string) $value : '' );
+		return Uploads::read( $value ) ? __( 'Signed', 'liberonda-forms' ) : ( is_scalar( $value ) ? (string) $value : '' );
 	}
 
 	/**

@@ -2,10 +2,10 @@
 /**
  * What a person sees after sending.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -64,6 +64,6 @@ class Confirmation {
 
 	/** The words of the owner, or ours. */
 	private static function message( $chosen, array $ctx ) {
-		return Merge_Tags::html( $chosen && '' !== (string) $chosen['message'] ? $chosen['message'] : __( 'Thank you. Your message was sent.', 'openforms' ), array( 'screen' => true ) + $ctx );
+		return Merge_Tags::html( $chosen && '' !== (string) $chosen['message'] ? $chosen['message'] : __( 'Thank you. Your message was sent.', 'liberonda-forms' ), array( 'screen' => true ) + $ctx );
 	}
 }

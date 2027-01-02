@@ -2,15 +2,15 @@
 /**
  * Sums up the answers to one question.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Stats;
+namespace Liberonda\Forms\Stats;
 
-use OpenForms\Fields\Choice;
-use OpenForms\Fields\Matrix;
-use OpenForms\Letters;
-use OpenForms\Merge_Tags;
+use Liberonda\Forms\Fields\Choice;
+use Liberonda\Forms\Fields\Matrix;
+use Liberonda\Forms\Letters;
+use Liberonda\Forms\Merge_Tags;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -228,7 +228,7 @@ class Tally {
 	private function choice_card(): array {
 		$names = $this->names;
 		if ( isset( $this->counts[ Choice::OTHER ] ) ) {
-			$names[ Choice::OTHER ] = ! empty( $this->question['field']['other_label'] ) ? Merge_Tags::plain( $this->question['field']['other_label'] ) : __( 'Other answers', 'openforms' );
+			$names[ Choice::OTHER ] = ! empty( $this->question['field']['other_label'] ) ? Merge_Tags::plain( $this->question['field']['other_label'] ) : __( 'Other answers', 'liberonda-forms' );
 		}
 		$bars = $this->bars( $names );
 		// The largest first; equal ones as in the form, also where sorting does not promise it.
@@ -257,8 +257,8 @@ class Tally {
 		if ( 'rating' === $field['type'] ) {
 			$names = preg_split( '/\R/', isset( $field['point_names'] ) ? trim( $field['point_names'] ) : '' );
 			return array(
-				'1' => ! empty( $names[1] ) ? $names[1] : __( 'I like it', 'openforms' ),
-				'0' => ! empty( $names[0] ) ? $names[0] : __( 'I do not like it', 'openforms' ),
+				'1' => ! empty( $names[1] ) ? $names[1] : __( 'I like it', 'liberonda-forms' ),
+				'0' => ! empty( $names[0] ) ? $names[0] : __( 'I do not like it', 'liberonda-forms' ),
 			);
 		}
 		$own = array(
@@ -267,8 +267,8 @@ class Tally {
 		);
 		$own = isset( $own[ $field['type'] ] ) ? $own[ $field['type'] ] : array( '', '' );
 		return array(
-			'1' => ! empty( $field[ $own[0] ] ) ? Merge_Tags::plain( $field[ $own[0] ] ) : __( 'Yes', 'openforms' ),
-			'0' => ! empty( $field[ $own[1] ] ) ? Merge_Tags::plain( $field[ $own[1] ] ) : __( 'No', 'openforms' ),
+			'1' => ! empty( $field[ $own[0] ] ) ? Merge_Tags::plain( $field[ $own[0] ] ) : __( 'Yes', 'liberonda-forms' ),
+			'0' => ! empty( $field[ $own[1] ] ) ? Merge_Tags::plain( $field[ $own[1] ] ) : __( 'No', 'liberonda-forms' ),
 		);
 	}
 

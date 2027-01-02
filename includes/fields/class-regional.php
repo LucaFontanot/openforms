@@ -2,12 +2,12 @@
 /**
  * Base of state and postcode: rules of one country.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Countries;
+use Liberonda\Forms\Countries;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,8 +19,8 @@ abstract class Regional extends Place {
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'country', 'type' => 'select', 'label' => __( 'Country', 'openforms' ), 'choices' => array( '' => __( 'None', 'openforms' ) ) + Countries::all( get_locale() ), 'default' => '' ),
-			array( 'key' => 'country_field', 'type' => 'text', 'label' => __( 'Or take the country from this field', 'openforms' ), 'help' => __( 'Key of a country or address field.', 'openforms' ), 'default' => '' ),
+			array( 'key' => 'country', 'type' => 'select', 'label' => __( 'Country', 'liberonda-forms' ), 'choices' => array( '' => __( 'None', 'liberonda-forms' ) ) + Countries::all( get_locale() ), 'default' => '' ),
+			array( 'key' => 'country_field', 'type' => 'text', 'label' => __( 'Or take the country from this field', 'liberonda-forms' ), 'help' => __( 'Key of a country or address field.', 'liberonda-forms' ), 'default' => '' ),
 		);
 	}
 

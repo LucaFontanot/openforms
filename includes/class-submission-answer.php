@@ -2,10 +2,10 @@
 /**
  * What the visitor is told about a message that was accepted.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,7 +26,7 @@ class Submission_Answer {
 			$copy         = '';
 			$confirmation = array(
 				'type' => 'message',
-				'html' => '<p>' . esc_html__( 'Thank you. Your message was sent.', 'openforms' ) . '</p>',
+				'html' => '<p>' . esc_html__( 'Thank you. Your message was sent.', 'liberonda-forms' ) . '</p>',
 			);
 		}
 		$out = array(

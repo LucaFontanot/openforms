@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class Opf_Sample_Rating extends OpenForms\Api\Field {
+class Liberonda_Forms_Sample_Rating extends Liberonda\Forms\Api\Field {
 
 	public function type(): string {
 		return 'sample_rating';
@@ -68,11 +68,11 @@ class Opf_Sample_Rating extends OpenForms\Api\Field {
 				'type'  => 'number',
 				'min'   => 1,
 				'max'   => (int) $field['max'],
-				'class' => 'opf-input',
+				'class' => 'lbf-input',
 				'value' => is_int( $value ) ? (string) $value : '',
 			)
 		) . '>';
-		return $input . '<span class="opf-rating-hint">' . esc_html( $field['hint'] ) . '</span>';
+		return $input . '<span class="lbf-rating-hint">' . esc_html( $field['hint'] ) . '</span>';
 	}
 
 	public function format( $value, array $field, string $lang ): string {

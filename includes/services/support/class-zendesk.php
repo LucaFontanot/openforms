@@ -2,14 +2,14 @@
 /**
  * Zendesk.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Support;
+namespace Liberonda\Forms\Services\Support;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Http;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Http;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,20 +34,20 @@ class Zendesk extends Service {
 		return array(
 			'name'     => 'Zendesk',
 			'category' => 'support',
-			'text'     => __( 'Opens a ticket in the name of the visitor.', 'openforms' ),
+			'text'     => __( 'Opens a ticket in the name of the visitor.', 'liberonda-forms' ),
 			'link'     => 'https://www.zendesk.com/login/',
 			'steps'    => array(
-				__( 'In the Zendesk Admin Center open Apps and integrations, API tokens, and add a token.', 'openforms' ),
-				__( 'Copy the token here, with the address of your account and the e-mail address of an agent.', 'openforms' ),
+				__( 'In the Zendesk Admin Center open Apps and integrations, API tokens, and add a token.', 'liberonda-forms' ),
+				__( 'Copy the token here, with the address of your account and the e-mail address of an agent.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::setting( 'domain', __( 'Address of the account', 'openforms' ), array( 'required' => true, 'placeholder' => 'example.zendesk.com', 'hosts' => self::HOSTS ) ),
-			self::setting( 'user', __( 'E-mail address of an agent', 'openforms' ), array( 'required' => true ) ),
-			self::secret( __( 'API token', 'openforms' ) ),
+			self::setting( 'domain', __( 'Address of the account', 'liberonda-forms' ), array( 'required' => true, 'placeholder' => 'example.zendesk.com', 'hosts' => self::HOSTS ) ),
+			self::setting( 'user', __( 'E-mail address of an agent', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::secret( __( 'API token', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -66,14 +66,14 @@ class Zendesk extends Service {
 	public function actions(): array {
 		return array(
 			'ticket' => array(
-				'label'  => __( 'Open a ticket', 'openforms' ),
+				'label'  => __( 'Open a ticket', 'liberonda-forms' ),
 				'fields' => array(
-					self::subject( __( 'Subject', 'openforms' ) ),
+					self::subject( __( 'Subject', 'liberonda-forms' ) ),
 					self::message(),
 					self::email(),
 					self::whole_name(),
-					self::pick( 'group', __( 'Group', 'openforms' ), 'groups' ),
-					self::value( 'priority', __( 'Priority', 'openforms' ), 'pick', array( 'choices' => array( '' => __( 'Leave it to Zendesk', 'openforms' ), 'low' => __( 'Low', 'openforms' ), 'normal' => __( 'Normal', 'openforms' ), 'high' => __( 'High', 'openforms' ), 'urgent' => __( 'Urgent', 'openforms' ) ), 'default' => '' ) ),
+					self::pick( 'group', __( 'Group', 'liberonda-forms' ), 'groups' ),
+					self::value( 'priority', __( 'Priority', 'liberonda-forms' ), 'pick', array( 'choices' => array( '' => __( 'Leave it to Zendesk', 'liberonda-forms' ), 'low' => __( 'Low', 'liberonda-forms' ), 'normal' => __( 'Normal', 'liberonda-forms' ), 'high' => __( 'High', 'liberonda-forms' ), 'urgent' => __( 'Urgent', 'liberonda-forms' ) ), 'default' => '' ) ),
 					self::tag_names(),
 				),
 				'more'   => array( 'source' => 'fields' ),

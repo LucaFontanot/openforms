@@ -2,14 +2,14 @@
 /**
  * Elementor widget: a whole form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Compat;
+namespace Liberonda\Forms\Compat;
 
-use OpenForms\Blocks;
-use OpenForms\Display;
-use OpenForms\Renderer;
+use Liberonda\Forms\Blocks;
+use Liberonda\Forms\Display;
+use Liberonda\Forms\Renderer;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,12 +20,12 @@ class Elementor_Form extends \Elementor\Widget_Base {
 
 	/** Widget name. */
 	public function get_name() {
-		return 'openforms';
+		return 'liberonda_forms';
 	}
 
 	/** Title in the panel. */
 	public function get_title() {
-		return esc_html__( 'Form', 'openforms' );
+		return esc_html__( 'Form', 'liberonda-forms' );
 	}
 
 	/** Icon in the panel. */
@@ -35,12 +35,12 @@ class Elementor_Form extends \Elementor\Widget_Base {
 
 	/** Words that find the widget. */
 	public function get_keywords() {
-		return array( 'form', 'contact', 'openforms' );
+		return array( 'form', 'contact', 'liberonda_forms' );
 	}
 
 	/** The style sheet, also where the widget is drawn after the page: in the editor. */
 	public function get_style_depends() {
-		return array( 'openforms' );
+		return array( 'liberonda_forms' );
 	}
 
 	/**
@@ -53,23 +53,23 @@ class Elementor_Form extends \Elementor\Widget_Base {
 
 	/** The choice of the form. */
 	protected function register_controls() {
-		$this->start_controls_section( 'opf', array( 'label' => esc_html__( 'Form', 'openforms' ) ) );
+		$this->start_controls_section( 'liberonda_forms', array( 'label' => esc_html__( 'Form', 'liberonda-forms' ) ) );
 		$this->form_control();
 		$this->add_control(
 			'display',
 			array(
-				'label'   => esc_html__( 'Show', 'openforms' ),
+				'label'   => esc_html__( 'Show', 'liberonda-forms' ),
 				'type'    => \Elementor\Controls_Manager::SELECT,
-				'options' => array_map( 'esc_html', array( '' => __( 'The form, here', 'openforms' ) ) + Display::ways() ),
+				'options' => array_map( 'esc_html', array( '' => __( 'The form, here', 'liberonda-forms' ) ) + Display::ways() ),
 				'default' => '',
 			)
 		);
 		$this->add_control(
 			'button',
 			array(
-				'label'       => esc_html__( 'Text of the button', 'openforms' ),
+				'label'       => esc_html__( 'Text of the button', 'liberonda-forms' ),
 				'type'        => \Elementor\Controls_Manager::TEXT,
-				'placeholder' => esc_html__( 'Open the form', 'openforms' ),
+				'placeholder' => esc_html__( 'Open the form', 'liberonda-forms' ),
 				'condition'   => array( 'display!' => '' ),
 			)
 		);
@@ -78,7 +78,7 @@ class Elementor_Form extends \Elementor\Widget_Base {
 
 	/** Adds the list of forms. */
 	protected function form_control() {
-		$choices = array( '' => esc_html__( 'Choose a form…', 'openforms' ) );
+		$choices = array( '' => esc_html__( 'Choose a form…', 'liberonda-forms' ) );
 		foreach ( Blocks::forms() as $form ) {
 			// Elementor puts these labels in the page as they are.
 			$choices[ $form['id'] ] = esc_html( $form['title'] );
@@ -86,7 +86,7 @@ class Elementor_Form extends \Elementor\Widget_Base {
 		$this->add_control(
 			'form_id',
 			array(
-				'label'   => esc_html__( 'Form', 'openforms' ),
+				'label'   => esc_html__( 'Form', 'liberonda-forms' ),
 				'type'    => \Elementor\Controls_Manager::SELECT,
 				'options' => $choices,
 				'default' => '',
@@ -120,10 +120,10 @@ class Elementor_Form extends \Elementor\Widget_Base {
 		if ( '' !== $note || '' === trim( $html ) ) {
 			if ( '' === $note ) {
 				$note = absint( $this->get_settings_for_display( 'form_id' ) )
-					? __( 'Nothing to show here: check the form and the part chosen.', 'openforms' )
-					: __( 'Choose which form to show here.', 'openforms' );
+					? __( 'Nothing to show here: check the form and the part chosen.', 'liberonda-forms' )
+					: __( 'Choose which form to show here.', 'liberonda-forms' );
 			}
-			echo '<p class="opf-notice" style="border:1px dashed currentColor;padding:8px;opacity:.7">' . esc_html( $note ) . '</p>';
+			echo '<p class="lbf-notice" style="border:1px dashed currentColor;padding:8px;opacity:.7">' . esc_html( $note ) . '</p>';
 			return;
 		}
 		echo '<div inert>' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the renderer.

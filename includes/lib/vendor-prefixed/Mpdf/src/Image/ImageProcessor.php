@@ -1,64 +1,64 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Image;
+namespace LiberondaFormsLib\Mpdf\Image;
 
-use OpenFormsLib\Mpdf\AssetFetcher;
-use OpenFormsLib\Mpdf\Cache;
-use OpenFormsLib\Mpdf\Color\ColorConverter;
-use OpenFormsLib\Mpdf\Color\ColorModeConverter;
-use OpenFormsLib\Mpdf\CssManager;
-use OpenFormsLib\Mpdf\Gif\Gif;
-use OpenFormsLib\Mpdf\Language\LanguageToFontInterface;
-use OpenFormsLib\Mpdf\Language\ScriptToLanguageInterface;
-use OpenFormsLib\Mpdf\Log\Context as LogContext;
-use OpenFormsLib\Mpdf\Mpdf;
-use OpenFormsLib\Mpdf\Otl;
-use OpenFormsLib\Mpdf\PsrLogAwareTrait\PsrLogAwareTrait;
-use OpenFormsLib\Mpdf\SizeConverter;
-use OpenFormsLib\Psr\Log\LoggerInterface;
+use LiberondaFormsLib\Mpdf\AssetFetcher;
+use LiberondaFormsLib\Mpdf\Cache;
+use LiberondaFormsLib\Mpdf\Color\ColorConverter;
+use LiberondaFormsLib\Mpdf\Color\ColorModeConverter;
+use LiberondaFormsLib\Mpdf\CssManager;
+use LiberondaFormsLib\Mpdf\Gif\Gif;
+use LiberondaFormsLib\Mpdf\Language\LanguageToFontInterface;
+use LiberondaFormsLib\Mpdf\Language\ScriptToLanguageInterface;
+use LiberondaFormsLib\Mpdf\Log\Context as LogContext;
+use LiberondaFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Otl;
+use LiberondaFormsLib\Mpdf\PsrLogAwareTrait\PsrLogAwareTrait;
+use LiberondaFormsLib\Mpdf\SizeConverter;
+use LiberondaFormsLib\Psr\Log\LoggerInterface;
 
-class ImageProcessor implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
+class ImageProcessor implements \LiberondaFormsLib\Psr\Log\LoggerAwareInterface
 {
 
 	use PsrLogAwareTrait;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	private $mpdf;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Otl
+	 * @var \LiberondaFormsLib\Mpdf\Otl
 	 */
 	private $otl;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\CssManager
+	 * @var \LiberondaFormsLib\Mpdf\CssManager
 	 */
 	private $cssManager;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\SizeConverter
+	 * @var \LiberondaFormsLib\Mpdf\SizeConverter
 	 */
 	private $sizeConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Color\ColorConverter
+	 * @var \LiberondaFormsLib\Mpdf\Color\ColorConverter
 	 */
 	private $colorConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Color\ColorModeConverter
+	 * @var \LiberondaFormsLib\Mpdf\Color\ColorModeConverter
 	 */
 	private $colorModeConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Cache
+	 * @var \LiberondaFormsLib\Mpdf\Cache
 	 */
 	private $cache;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Image\ImageTypeGuesser
+	 * @var \LiberondaFormsLib\Mpdf\Image\ImageTypeGuesser
 	 */
 	private $guesser;
 
@@ -68,27 +68,27 @@ class ImageProcessor implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 	private $failedImages;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Image\Bmp
+	 * @var \LiberondaFormsLib\Mpdf\Image\Bmp
 	 */
 	private $bmp;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Image\Wmf
+	 * @var \LiberondaFormsLib\Mpdf\Image\Wmf
 	 */
 	private $wmf;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Language\LanguageToFontInterface
+	 * @var \LiberondaFormsLib\Mpdf\Language\LanguageToFontInterface
 	 */
 	private $languageToFont;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Language\ScriptToLanguageInterface
+	 * @var \LiberondaFormsLib\Mpdf\Language\ScriptToLanguageInterface
 	 */
 	public $scriptToLanguage;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\AssetFetcher
+	 * @var \LiberondaFormsLib\Mpdf\AssetFetcher
 	 */
 	private $assetFetcher;
 
@@ -188,7 +188,7 @@ class ImageProcessor implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		if (!$data) {
 			try {
 				$data = $this->assetFetcher->fetchDataFromPath($file, $orig_srcpath);
-			} catch (\OpenFormsLib\Mpdf\Exception\AssetFetchingException $e) {
+			} catch (\LiberondaFormsLib\Mpdf\Exception\AssetFetchingException $e) {
 				return $this->imageError($orig_srcpath, $firstTime, $e->getMessage());
 			}
 		}
@@ -564,7 +564,7 @@ class ImageProcessor implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 	private function gzCompress($data)
 	{
 		if (!function_exists('gzcompress')) {
-			throw new \OpenFormsLib\Mpdf\MpdfException('gzcompress is not available. install ext-zlib extension.');
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('gzcompress is not available. install ext-zlib extension.');
 		}
 
 		return gzcompress($data);
@@ -578,7 +578,7 @@ class ImageProcessor implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		$this->failedImages[$file] = true;
 
 		if ($firstTime && ($this->mpdf->showImageErrors || $this->mpdf->debug)) {
-			throw new \OpenFormsLib\Mpdf\MpdfImageException(sprintf('%s (%s)', $msg, substr($file, 0, 256)));
+			throw new \LiberondaFormsLib\Mpdf\MpdfImageException(sprintf('%s (%s)', $msg, substr($file, 0, 256)));
 		}
 
 		$this->logger->warning(sprintf('%s (%s)', $msg, $file), ['context' => LogContext::IMAGES]);
@@ -632,7 +632,7 @@ class ImageProcessor implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 
 			// convert to RGB image
 			if (!function_exists('gd_info')) {
-				throw new \OpenFormsLib\Mpdf\MpdfException(sprintf('JPG image may not use CMYK color space (%s).', $file));
+				throw new \LiberondaFormsLib\Mpdf\MpdfException(sprintf('JPG image may not use CMYK color space (%s).', $file));
 			}
 
 			if ($this->mpdf->PDFA && !$this->mpdf->PDFAauto) {
@@ -902,7 +902,7 @@ class ImageProcessor implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 			// Alpha channel set (including using tRNS for Paletted images)
 			if ($pngalpha) {
 				if ($this->mpdf->PDFA) {
-					throw new \OpenFormsLib\Mpdf\MpdfException(sprintf('PDFA1-b does not permit images with alpha channel transparency (%s).', $file));
+					throw new \LiberondaFormsLib\Mpdf\MpdfException(sprintf('PDFA1-b does not permit images with alpha channel transparency (%s).', $file));
 				}
 
 				$imgalpha = imagecreate($w, $h);

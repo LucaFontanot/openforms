@@ -2,13 +2,13 @@
 /**
  * A page with one message.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Languages;
-use OpenForms\Templates;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Templates;
 
 defined( 'ABSPATH' ) || exit;
 

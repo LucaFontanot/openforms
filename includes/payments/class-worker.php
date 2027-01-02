@@ -2,17 +2,17 @@
 /**
  * What has to happen to payments without anybody asking.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\After\Clean;
-use OpenForms\After\Letter;
-use OpenForms\Entries;
-use OpenForms\Hooks;
-use OpenForms\Spam\Counter;
-use OpenForms\Submission;
+use Liberonda\Forms\After\Clean;
+use Liberonda\Forms\After\Letter;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Hooks;
+use Liberonda\Forms\Spam\Counter;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Worker {
 
-	const EVENT = 'opf_payment_event';
+	const EVENT = 'liberonda_forms_payment_event';
 
 	/** Seconds one run may take. */
 	const LONGEST = 25;
@@ -38,7 +38,7 @@ class Worker {
 	/** Make sure the payments are looked at. */
 	public static function schedule() {
 		if ( ! wp_next_scheduled( self::EVENT ) ) {
-			wp_schedule_event( time() + 90, 'opf_five_minutes', self::EVENT );
+			wp_schedule_event( time() + 90, 'liberonda_forms_five_minutes', self::EVENT );
 		}
 	}
 
@@ -125,9 +125,9 @@ class Worker {
 			static function ( array $local ) use ( $url, $cost, $ends ) {
 				return array(
 					/* translators: %s: title of a form. */
-					'subject' => sprintf( __( 'Your payment is still open: %s', 'openforms' ), \OpenForms\Merge_Tags::plain( (string) $local['title'] ) ),
+					'subject' => sprintf( __( 'Your payment is still open: %s', 'liberonda-forms' ), \Liberonda\Forms\Merge_Tags::plain( (string) $local['title'] ) ),
 					/* translators: 1: amount, 2: date. */
-					'html'    => '<p>' . esc_html( sprintf( __( 'We have your answers, but not your payment of %1$s yet. You can pay until %2$s.', 'openforms' ), $cost, wp_date( get_option( 'date_format' ), $ends ) ) ) . '</p><p><a href="' . esc_url( $url ) . '">' . esc_html__( 'Pay now', 'openforms' ) . '</a></p><p>' . esc_html__( 'If you have paid meanwhile, or changed your mind, you do not have to do anything.', 'openforms' ) . '</p>',
+					'html'    => '<p>' . esc_html( sprintf( __( 'We have your answers, but not your payment of %1$s yet. You can pay until %2$s.', 'liberonda-forms' ), $cost, wp_date( get_option( 'date_format' ), $ends ) ) ) . '</p><p><a href="' . esc_url( $url ) . '">' . esc_html__( 'Pay now', 'liberonda-forms' ) . '</a></p><p>' . esc_html__( 'If you have paid meanwhile, or changed your mind, you do not have to do anything.', 'liberonda-forms' ) . '</p>',
 				);
 			}
 		);
@@ -145,7 +145,7 @@ class Worker {
 		if ( ! $row || (int) strtotime( $row['expires_at'] . ' UTC' ) > time() || ! Store::change( $row['id'], array( 'state' => 'expired' ), Store::OPEN ) ) {
 			return;
 		}
-		Arrival::note( $row, __( 'The time to pay is over and nothing arrived.', 'openforms' ) );
+		Arrival::note( $row, __( 'The time to pay is over and nothing arrived.', 'liberonda-forms' ) );
 		$entry = Entries::get( $row['entry_id'] );
 		$set   = $entry ? Form_Settings::of( Entries::doc( $entry ) ) : array();
 		if ( $entry && isset( $set['unpaid'] ) && 'trash' === $set['unpaid'] && in_array( $entry['status'], array( 'new', 'read', 'archived' ), true ) ) {
@@ -158,6 +158,6 @@ class Worker {
 		 *
 		 * @param array $payment Payment.
 		 */
-		Hooks::action( 'openforms_payment_expired', Arrival::shared( Store::get( $row['id'] ) ) );
+		Hooks::action( 'liberonda_forms_payment_expired', Arrival::shared( Store::get( $row['id'] ) ) );
 	}
 }

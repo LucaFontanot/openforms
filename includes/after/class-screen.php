@@ -2,14 +2,14 @@
 /**
  * The thank-you screen.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Cleaner;
-use OpenForms\Mail_Sample;
-use OpenForms\Merge_Tags;
+use Liberonda\Forms\Cleaner;
+use Liberonda\Forms\Mail_Sample;
+use Liberonda\Forms\Merge_Tags;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -96,9 +96,9 @@ class Screen {
 	/** The words of a button. */
 	private static function label( array $button ) {
 		$words = array(
-			'again' => __( 'Send another answer', 'openforms' ),
-			'print' => __( 'Print', 'openforms' ),
-			'link'  => __( 'Continue', 'openforms' ),
+			'again' => __( 'Send another answer', 'liberonda-forms' ),
+			'print' => __( 'Print', 'liberonda-forms' ),
+			'link'  => __( 'Continue', 'liberonda-forms' ),
 		);
 		return '' !== $button['label'] ? $button['label'] : $words[ $button['type'] ];
 	}
@@ -107,18 +107,18 @@ class Screen {
 		$out = '';
 		foreach ( isset( $item['buttons'] ) ? $item['buttons'] : array() as $button ) {
 			$label = esc_html( self::label( $button ) );
-			$class = 'opf-after-button wp-element-button';
+			$class = 'lbf-after-button wp-element-button';
 			if ( 'print' === $button['type'] ) {
 				// Without the script it could do nothing.
-				$out .= '<button type="button" class="' . $class . '" data-opf-print hidden>' . $label . '</button> ';
+				$out .= '<button type="button" class="' . $class . '" data-lbf-print hidden>' . $label . '</button> ';
 			} elseif ( 'again' === $button['type'] ) {
 				$page = isset( $ctx['entry']['source_url'] ) ? (string) $ctx['entry']['source_url'] : '';
-				$out .= '<a class="' . $class . '" data-opf-again href="' . ( '' !== $page ? esc_url( $page ) : '?' ) . '">' . $label . '</a> ';
+				$out .= '<a class="' . $class . '" data-lbf-again href="' . ( '' !== $page ? esc_url( $page ) : '?' ) . '">' . $label . '</a> ';
 			} elseif ( '' !== $button['url'] ) {
 				$out .= '<a class="' . $class . '" href="' . esc_url( self::filled( $button['url'], $ctx ) ) . '">' . $label . '</a> ';
 			}
 		}
-		return $out ? '<p class="opf-after-buttons">' . $out . '</p>' : '';
+		return $out ? '<p class="lbf-after-buttons">' . $out . '</p>' : '';
 	}
 
 	/** An address whose query, never its host or path, may hold answers. */
@@ -130,9 +130,9 @@ class Screen {
 	private static function summary( array $item, array $ctx ) {
 		$list = '';
 		foreach ( empty( $item['summary'] ) ? array() : Merge_Tags::rows( $ctx['doc'], $ctx['entry'], array( 'skip' => array( 'password', 'hidden' ) ) ) as $row ) {
-			$list .= '<dt>' . Merge_Tags::safe( $row['label'] ) . '</dt><dd>' . ( empty( $row['table'] ) ? nl2br( Merge_Tags::safe( $row['text'] ) ) : \OpenForms\Repeater\View::html( $row['table'] ) ) . '</dd>';
+			$list .= '<dt>' . Merge_Tags::safe( $row['label'] ) . '</dt><dd>' . ( empty( $row['table'] ) ? nl2br( Merge_Tags::safe( $row['text'] ) ) : \Liberonda\Forms\Repeater\View::html( $row['table'] ) ) . '</dd>';
 		}
-		return $list ? '<div class="opf-after-summary"><h3 class="opf-after-title">' . esc_html__( 'Your answers', 'openforms' ) . '</h3><dl>' . $list . '</dl></div>' : '';
+		return $list ? '<div class="lbf-after-summary"><h3 class="lbf-after-title">' . esc_html__( 'Your answers', 'liberonda-forms' ) . '</h3><dl>' . $list . '</dl></div>' : '';
 	}
 
 	/**
@@ -162,14 +162,14 @@ class Screen {
 		$more .= self::summary( $item, $ctx ) . self::buttons( $item, $ctx );
 		$flags = '';
 		foreach ( array( 'keep', 'still', 'confetti' ) as $name ) {
-			$flags .= empty( $item[ $name ] ) ? '' : ' data-opf-' . $name . '="1"';
+			$flags .= empty( $item[ $name ] ) ? '' : ' data-lbf-' . $name . '="1"';
 		}
 		if ( '' !== $go ) {
-			$flags .= ' data-opf-go="' . esc_url( $go ) . '" data-opf-delay="' . (int) $item['delay'] . '"';
+			$flags .= ' data-lbf-go="' . esc_url( $go ) . '" data-lbf-delay="' . (int) $item['delay'] . '"';
 			/* translators: %s: number of seconds. */
-			$more  .= '<p class="opf-after-go"><span data-opf-count="' . esc_attr__( 'The next page opens in %s seconds.', 'openforms' ) . '"></span> <a href="' . esc_url( $go ) . '">' . esc_html__( 'Go on now', 'openforms' ) . '</a> <button type="button" class="opf-after-stay" data-opf-stay hidden>' . esc_html__( 'Stay here', 'openforms' ) . '</button></p>';
+			$more  .= '<p class="lbf-after-go"><span data-lbf-count="' . esc_attr__( 'The next page opens in %s seconds.', 'liberonda-forms' ) . '"></span> <a href="' . esc_url( $go ) . '">' . esc_html__( 'Go on now', 'liberonda-forms' ) . '</a> <button type="button" class="lbf-after-stay" data-lbf-stay hidden>' . esc_html__( 'Stay here', 'liberonda-forms' ) . '</button></p>';
 		}
-		return '' === $more . $flags ? $message : '<div class="opf-after"' . $flags . '>' . $message . $more . '</div>';
+		return '' === $more . $flags ? $message : '<div class="lbf-after"' . $flags . '>' . $message . $more . '</div>';
 	}
 
 	/** Whether the page of a form needs the script. */

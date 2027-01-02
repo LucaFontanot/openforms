@@ -2,13 +2,13 @@
 /**
  * Kit (ConvertKit).
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,18 +25,18 @@ class Kit extends Service {
 		return array(
 			'name'     => 'Kit (ConvertKit)',
 			'category' => 'email',
-			'text'     => __( 'Adds subscribers to a form of Kit, with tags and custom fields.', 'openforms' ),
+			'text'     => __( 'Adds subscribers to a form of Kit, with tags and custom fields.', 'liberonda-forms' ),
 			'link'     => 'https://app.kit.com/account_settings/developer_settings',
 			'steps'    => array(
-				__( 'In Kit open Settings, then Developer.', 'openforms' ),
-				__( 'Add a new V4 API key and copy it here. Keys of older versions do not work.', 'openforms' ),
+				__( 'In Kit open Settings, then Developer.', 'liberonda-forms' ),
+				__( 'Add a new V4 API key and copy it here. Keys of older versions do not work.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'API key', 'openforms' ) ),
+			self::secret( __( 'API key', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -55,12 +55,12 @@ class Kit extends Service {
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
-					self::pick( 'form', __( 'Form', 'openforms' ), 'forms', array( 'help' => __( 'The form of Kit decides about the confirmation e-mail.', 'openforms' ) ) ),
+					self::pick( 'form', __( 'Form', 'liberonda-forms' ), 'forms', array( 'help' => __( 'The form of Kit decides about the confirmation e-mail.', 'liberonda-forms' ) ) ),
 					self::email(),
 					self::first(),
-					self::value( 'tags', __( 'Tags', 'openforms' ), 'many', array( 'source' => 'tags' ) ),
+					self::value( 'tags', __( 'Tags', 'liberonda-forms' ), 'many', array( 'source' => 'tags' ) ),
 				),
 				'more'   => array( 'source' => 'fields' ),
 			),

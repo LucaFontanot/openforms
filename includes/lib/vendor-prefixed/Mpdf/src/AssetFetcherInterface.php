@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
 interface AssetFetcherInterface
 {
@@ -10,7 +10,7 @@ interface AssetFetcherInterface
 	 * @param string $path The path to fetch data from.
 	 * @param string|null $originalSrc The original source path, if applicable.
 	 * @return string The fetched data.
-	 * @throws \OpenFormsLib\Mpdf\Exception\AssetFetchingException If fetching fails.
+	 * @throws \LiberondaFormsLib\Mpdf\Exception\AssetFetchingException If fetching fails.
 	 */
 	public function fetchDataFromPath($path, $originalSrc = null);
 }

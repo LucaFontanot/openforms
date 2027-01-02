@@ -1,16 +1,16 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Tag;
+namespace LiberondaFormsLib\Mpdf\Tag;
 
-use OpenFormsLib\Mpdf\Conversion\DecToAlpha;
-use OpenFormsLib\Mpdf\Conversion\DecToCjk;
-use OpenFormsLib\Mpdf\Conversion\DecToGreek;
-use OpenFormsLib\Mpdf\Conversion\DecToHebrew;
-use OpenFormsLib\Mpdf\Conversion\DecToOther;
-use OpenFormsLib\Mpdf\Conversion\DecToRoman;
-use OpenFormsLib\Mpdf\Mpdf;
-use OpenFormsLib\Mpdf\Utils\Arrays;
-use OpenFormsLib\Mpdf\Utils\UtfString;
+use LiberondaFormsLib\Mpdf\Conversion\DecToAlpha;
+use LiberondaFormsLib\Mpdf\Conversion\DecToCjk;
+use LiberondaFormsLib\Mpdf\Conversion\DecToGreek;
+use LiberondaFormsLib\Mpdf\Conversion\DecToHebrew;
+use LiberondaFormsLib\Mpdf\Conversion\DecToOther;
+use LiberondaFormsLib\Mpdf\Conversion\DecToRoman;
+use LiberondaFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Utils\Arrays;
+use LiberondaFormsLib\Mpdf\Utils\UtfString;
 
 abstract class BlockTag extends Tag
 {
@@ -90,7 +90,7 @@ abstract class BlockTag extends Tag
 					|| strtolower($p['POSITION']) === 'absolute'))
 			&& $this->mpdf->blklvl == 0) {
 			if ($this->mpdf->inFixedPosBlock) {
-				throw new \OpenFormsLib\Mpdf\MpdfException('Cannot nest block with position:fixed or position:absolute');
+				throw new \LiberondaFormsLib\Mpdf\MpdfException('Cannot nest block with position:fixed or position:absolute');
 			}
 			$this->mpdf->inFixedPosBlock = true;
 			return;
@@ -902,7 +902,7 @@ abstract class BlockTag extends Tag
 			$currblk['inner_width'] = $this->mpdf->pgwidth - ($currblk['outer_right_margin']
 					+ $currblk['outer_left_margin'] + $currblk['border_left']['w'] + $currblk['padding_left']
 					+ $currblk['border_right']['w'] + $currblk['padding_right']);
-			// if ($currblk['inner_width'] < $mw) { throw new \OpenFormsLib\Mpdf\MpdfException("DIV is too narrow for text to fit!"); }
+			// if ($currblk['inner_width'] < $mw) { throw new \LiberondaFormsLib\Mpdf\MpdfException("DIV is too narrow for text to fit!"); }
 		}
 
 		$this->mpdf->x = $this->mpdf->lMargin + $currblk['outer_left_margin'];

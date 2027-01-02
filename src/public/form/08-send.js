@@ -12,7 +12,7 @@
 		};
 
 		const solve = async ( salt, bits ) => {
-			if ( ! window.opfChallenge ) {
+			if ( ! window.liberondaFormsChallenge ) {
 				await new Promise( ( done, fail ) => {
 					const script = make( 'script' );
 					script.src = trusted( 'createScriptURL', data.challenge );
@@ -24,21 +24,21 @@
 					document.head.append( script );
 				} );
 			}
-			return window.opfChallenge( salt, bits );
+			return window.liberondaFormsChallenge( salt, bits );
 		};
 
 		const setBusy = ( on ) => {
 			busy = on;
 			form.setAttribute( 'aria-busy', on );
-			for ( const button of all( '.opf-actions .opf-submit' ) ) {
+			for ( const button of all( '.lbf-actions .lbf-submit' ) ) {
 				if ( on ) {
 					// Beside an icon only the text changes.
-					const text = button.querySelector( '.opf-button-text' ) || button;
+					const text = button.querySelector( '.lbf-button-text' ) || button;
 					button.dataset.label = text.textContent;
 					text.textContent = ui.sending;
 					button.setAttribute( 'aria-disabled', 'true' );
 				} else if ( button.dataset.label ) {
-					( button.querySelector( '.opf-button-text' ) || button ).textContent = button.dataset.label;
+					( button.querySelector( '.lbf-button-text' ) || button ).textContent = button.dataset.label;
 					button.removeAttribute( 'aria-disabled' );
 				}
 			}
@@ -49,7 +49,7 @@
 			// What a reset of the browser does not empty.
 			for ( const field of data.fields ) {
 				if ( 'file' === field.type || 'signature' === field.type ) {
-					window.opfTypes?.[ field.type ]?.write?.( field, api, '' );
+					window.liberondaFormsTypes?.[ field.type ]?.write?.( field, api, '' );
 				}
 			}
 			form.reset();
@@ -66,7 +66,7 @@
 		};
 
 		const finish = ( answer ) => {
-			const confirmation = make( 'div', { class: 'opf-confirmation', role: 'status', tabindex: '-1' } );
+			const confirmation = make( 'div', { class: 'lbf-confirmation', role: 'status', tabindex: '-1' } );
 			try {
 				// Written by the owner and cleaned by the server.
 				confirmation.innerHTML = trusted( 'createHTML', answer.confirmation?.html || '' );
@@ -78,23 +78,23 @@
 				confirmation.textContent = ui.thanks;
 			}
 			if ( answer.copy ) {
-				confirmation.append( make( 'p', {}, make( 'button', { type: 'button', class: 'opf-send-copy wp-element-button wp-block-button__link', 'data-opf-copy': answer.copy }, ui.copy ) ) );
+				confirmation.append( make( 'p', {}, make( 'button', { type: 'button', class: 'lbf-send-copy wp-element-button wp-block-button__link', 'data-lbf-copy': answer.copy }, ui.copy ) ) );
 			}
 			const box = messageBox();
 			box.replaceChildren( confirmation );
-			box.closest( '.opf-piece' )?.removeAttribute( 'hidden' );
+			box.closest( '.lbf-piece' )?.removeAttribute( 'hidden' );
 			// The owner may leave the form under the message, empty and ready for another answer.
-			if ( confirmation.querySelector( '[data-opf-keep]' ) ) {
+			if ( confirmation.querySelector( '[data-lbf-keep]' ) ) {
 				restart();
 			} else {
-				for ( const node of [ ...form.children, ...all( ':not(form):not(.opf-when)' ) ] ) {
+				for ( const node of [ ...form.children, ...all( ':not(form):not(.lbf-when)' ) ] ) {
 					if ( ! node.contains( box ) && ! box.contains( node ) ) {
 						node.hidden = true;
 					}
 				}
 			}
 			wireCopy();
-			confirmation.focus( { preventScroll: !! confirmation.querySelector( '[data-opf-still]' ) } );
+			confirmation.focus( { preventScroll: !! confirmation.querySelector( '[data-lbf-still]' ) } );
 			emit( 'thanks', { answer } );
 		};
 
@@ -115,18 +115,18 @@
 			const sent = pending ?? ( token?.value || '' );
 			const body = withoutBlanks( new FormData( form ) );
 			last = body;
-			body.set( 'opf_token', sent );
+			body.set( 'liberonda_forms_token', sent );
 			// The id of this form: other plugins build the ids of their errors from it. The input of
 			// the page keeps its own, which finds this copy again without the script.
-			body.set( 'opf_instance', form.id );
+			body.set( 'liberonda_forms_instance', form.id );
 			attempt = attempt || Array.from( crypto.getRandomValues( new Uint8Array( 16 ) ), ( byte ) => byte.toString( 16 ).padStart( 2, '0' ) ).join( '' );
-			body.set( 'opf_try', attempt );
-			body.set( 'opf_signals', JSON.stringify( { webdriver: !! navigator.webdriver, ...signals, ms: Date.now() - opened } ) );
+			body.set( 'liberonda_forms_try', attempt );
+			body.set( 'liberonda_forms_signals', JSON.stringify( { webdriver: !! navigator.webdriver, ...signals, ms: Date.now() - opened } ) );
 			try {
 				let answer = await post( 'submit/' + data.id, body );
 				for ( let tries = 0; 'challenge' === answer?.status && tries < 3; tries++ ) {
-					body.set( 'opf_salt', answer.salt );
-					body.set( 'opf_proof', await solve( answer.salt, answer.bits ) );
+					body.set( 'liberonda_forms_salt', answer.salt );
+					body.set( 'liberonda_forms_proof', await solve( answer.salt, answer.bits ) );
 					answer = await post( 'submit/' + data.id, body );
 				}
 				pending = null;
@@ -141,7 +141,7 @@
 		// The road without JavaScript, with the same token and name so that nothing is stored twice.
 		// Never after "ok".
 		const natively = ( body = last ) => {
-			for ( const name of [ 'opf_token', 'opf_try', 'opf_signals' ] ) {
+			for ( const name of [ 'liberonda_forms_token', 'liberonda_forms_try', 'liberonda_forms_signals' ] ) {
 				if ( body?.get( name ) ) {
 					form.append( make( 'input', { type: 'hidden', name, value: body.get( name ) } ) );
 				}

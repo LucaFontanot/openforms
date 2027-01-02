@@ -2,12 +2,12 @@
 /**
  * Messages the mail table did not accept, kept until it does.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,8 +18,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class Mail_Spill {
 
-	const OPTION = 'opf_mail_retry';
-	const LOST   = 'opf_mail_lost';
+	const OPTION = 'liberonda_forms_mail_retry';
+	const LOST   = 'liberonda_forms_mail_lost';
 	const MAX    = 200;
 
 	/** Most bytes of the option. */
@@ -79,9 +79,9 @@ class Mail_Spill {
 			}
 		);
 		if ( ! $kept ) {
-			self::give_up( $mail, __( 'An e-mail could not be queued and was not kept, because too many are already waiting. What was sent is in this entry.', 'openforms' ) );
+			self::give_up( $mail, __( 'An e-mail could not be queued and was not kept, because too many are already waiting. What was sent is in this entry.', 'liberonda-forms' ) );
 		} elseif ( ! empty( $mail['entry_id'] ) ) {
-			Entries::note( $mail['entry_id'], __( 'An e-mail could not be queued. It will be tried again.', 'openforms' ), 'event', 0 );
+			Entries::note( $mail['entry_id'], __( 'An e-mail could not be queued. It will be tried again.', 'liberonda-forms' ), 'event', 0 );
 		}
 	}
 
@@ -266,7 +266,7 @@ class Mail_Spill {
 			}
 		);
 		if ( $given ) {
-			self::give_up( $given, __( 'An e-mail could not be queued after several attempts and was given up. What was sent is in this entry.', 'openforms' ) );
+			self::give_up( $given, __( 'An e-mail could not be queued after several attempts and was given up. What was sent is in this entry.', 'liberonda-forms' ) );
 		}
 	}
 }

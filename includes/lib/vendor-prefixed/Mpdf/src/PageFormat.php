@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
 class PageFormat
 {
@@ -75,7 +75,7 @@ class PageFormat
 		];
 
 		if (!isset($formats[$format])) {
-			throw new \OpenFormsLib\Mpdf\MpdfException(sprintf('Unknown page format %s', $format));
+			throw new \LiberondaFormsLib\Mpdf\MpdfException(sprintf('Unknown page format %s', $format));
 		}
 
 		return $formats[$format];

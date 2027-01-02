@@ -2,10 +2,10 @@
 /**
  * Arguments that other plugins pass to the public classes.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Api;
+namespace Liberonda\Forms\Api;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -32,6 +32,6 @@ class Args {
 	}
 
 	public static function bad( $message = '' ) {
-		return new \WP_Error( 'opf_invalid', $message ? $message : __( 'An argument has the wrong type.', 'openforms' ), array( 'status' => 400 ) );
+		return new \WP_Error( 'liberonda_forms_invalid', $message ? $message : __( 'An argument has the wrong type.', 'liberonda-forms' ), array( 'status' => 400 ) );
 	}
 }

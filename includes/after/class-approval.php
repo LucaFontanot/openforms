@@ -2,19 +2,19 @@
 /**
  * Yes or no of an administrator to an entry.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Cleaner;
-use OpenForms\Entries;
-use OpenForms\Forms;
-use OpenForms\Hooks;
-use OpenForms\Install;
-use OpenForms\Notifications;
-use OpenForms\Submission;
-use OpenForms\Submission_Record;
+use Liberonda\Forms\Cleaner;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Hooks;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Notifications;
+use Liberonda\Forms\Submission;
+use Liberonda\Forms\Submission_Record;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -52,10 +52,10 @@ class Approval {
 	/** The words used where the owner wrote none. */
 	public static function words() {
 		return array(
-			'yes_subject' => __( 'Your request was accepted: {form:title}', 'openforms' ),
-			'yes_message' => __( "Hello,\n\ngood news: we accepted what you sent us.", 'openforms' ),
-			'no_subject'  => __( 'About your request: {form:title}', 'openforms' ),
-			'no_message'  => __( "Hello,\n\nthank you for writing to us. We are sorry, but we cannot accept your request.", 'openforms' ),
+			'yes_subject' => __( 'Your request was accepted: {form:title}', 'liberonda-forms' ),
+			'yes_message' => __( "Hello,\n\ngood news: we accepted what you sent us.", 'liberonda-forms' ),
+			'no_subject'  => __( 'About your request: {form:title}', 'liberonda-forms' ),
+			'no_message'  => __( "Hello,\n\nthank you for writing to us. We are sorry, but we cannot accept your request.", 'liberonda-forms' ),
 		);
 	}
 
@@ -173,17 +173,17 @@ class Approval {
 			} catch ( \Throwable $e ) {
 				// What waits for the answer must not be lost with the e-mail.
 				Submission::log( $e );
-				Entries::note( $entry['id'], __( 'The e-mail about your answer could not be written because of an error on the site.', 'openforms' ), 'event', 0 );
+				Entries::note( $entry['id'], __( 'The e-mail about your answer could not be written because of an error on the site.', 'liberonda-forms' ), 'event', 0 );
 			}
 		}
 		/**
-		 * Fires when an administrator accepts an entry (openforms_entry_approved) or refuses it
-		 * (openforms_entry_rejected).
+		 * Fires when an administrator accepts an entry (liberonda_forms_entry_approved) or refuses it
+		 * (liberonda_forms_entry_rejected).
 		 *
 		 * @param array $entry The entry, without the keys that find it again.
 		 * @param array $doc   The form it was sent with.
 		 */
-		Hooks::action( 'openforms_entry_' . $state, Entries::shared( $entry ), $doc );
+		Hooks::action( 'liberonda_forms_entry_' . $state, Entries::shared( $entry ), $doc );
 		return true;
 	}
 }

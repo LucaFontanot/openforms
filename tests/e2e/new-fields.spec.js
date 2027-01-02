@@ -51,8 +51,8 @@ async function open( page, name ) {
 		told.outside.push( route.request().url() );
 		return route.abort();
 	} );
-	await page.goto( `/opf-p-n-${ name }/` );
-	await expect( page.locator( '.opf-form' ) ).toBeVisible();
+	await page.goto( `/lbf-p-n-${ name }/` );
+	await expect( page.locator( '.lbf-form' ) ).toBeVisible();
 	return told;
 }
 const stored = async ( name ) => {
@@ -62,12 +62,12 @@ const stored = async ( name ) => {
 
 test( 'files: progress, refusal, removal, sent with a signature', async ( { page } ) => {
 	const told = await open( page, 'files' );
-	const input = page.locator( '.opf-file-input' );
+	const input = page.locator( '.lbf-file-input' );
 	await input.setInputFiles( [ { name: 'one.png', mimeType: 'image/png', buffer: PNG }, { name: 'virus.php', mimeType: 'image/png', buffer: PNG } ] );
-	const rows = page.locator( '.opf-file-list > *' );
+	const rows = page.locator( '.lbf-file-list > *' );
 	await expect( rows ).toHaveCount( 2 );
-	await expect( page.locator( '.opf-file-bad' ) ).toContainText( 'virus.php' );
-	await page.locator( '.opf-file-bad button' ).last().click();
+	await expect( page.locator( '.lbf-file-bad' ) ).toContainText( 'virus.php' );
+	await page.locator( '.lbf-file-bad button' ).last().click();
 	await expect( rows ).toHaveCount( 1 );
 
 	// In several pieces.
@@ -78,7 +78,7 @@ test( 'files: progress, refusal, removal, sent with a signature', async ( { page
 	await expect( rows ).toHaveCount( 2 );
 	await expect.poll( () => pieces.length ).toBeGreaterThan( 1 );
 
-	const pad = page.locator( '.opf-sign canvas' );
+	const pad = page.locator( '.lbf-sign canvas' );
 	await pad.scrollIntoViewIfNeeded();
 	const box = await pad.boundingBox();
 	await page.mouse.move( box.x + 30, box.y + 60 );
@@ -86,7 +86,7 @@ test( 'files: progress, refusal, removal, sent with a signature', async ( { page
 	await page.mouse.move( box.x + 90, box.y + 30, { steps: 6 } );
 	await page.mouse.move( box.x + 150, box.y + 80, { steps: 6 } );
 	await page.mouse.up();
-	await page.locator( '.opf-submit' ).click();
+	await page.locator( '.lbf-submit' ).click();
 	const data = await stored( 'files' );
 	expect( data.photos.map( ( name ) => name.slice( 33 ) ) ).toEqual( [ 'one.png', 'large.pdf' ] );
 	expect( data.sign ).toMatch( /^[0-9a-f]{32}\/signature\.png$/ );
@@ -98,17 +98,17 @@ test( 'files: one taken away before its turn never leaves', async ( { page } ) =
 	const held = new Promise( ( done ) => ( release = done ) );
 	const sent = [];
 	page.on( 'request', ( request ) => /\/upload\//.test( request.url() ) && sent.push( request.url() ) );
-	await page.route( /openforms\/v1\/token/, async ( route ) => {
+	await page.route( /liberonda-forms\/v1\/token/, async ( route ) => {
 		await held;
 		await route.continue();
 	} );
 	await open( page, 'files' );
-	await page.locator( '.opf-file-input' ).setInputFiles( [ { name: 'one.png', mimeType: 'image/png', buffer: PNG } ] );
-	const rows = page.locator( '.opf-file-list > *' );
+	await page.locator( '.lbf-file-input' ).setInputFiles( [ { name: 'one.png', mimeType: 'image/png', buffer: PNG } ] );
+	const rows = page.locator( '.lbf-file-list > *' );
 	await expect( rows ).toHaveCount( 1 );
 	await rows.locator( 'button' ).last().click();
 	await expect( rows ).toHaveCount( 0 );
-	const answered = page.waitForResponse( /openforms\/v1\/token/ );
+	const answered = page.waitForResponse( /liberonda-forms\/v1\/token/ );
 	release();
 	await answered;
 	await page.waitForTimeout( 500 );
@@ -118,11 +118,11 @@ test( 'files: one taken away before its turn never leaves', async ( { page } ) =
 test( 'files without the script', async ( { browser } ) => {
 	const context = await browser.newContext( { javaScriptEnabled: false } );
 	const page = await context.newPage();
-	await page.goto( '/opf-p-n-files/' );
-	await page.locator( '.opf-file-input' ).setInputFiles( [ { name: 'plain.png', mimeType: 'image/png', buffer: PNG } ] );
-	await page.locator( '.opf-sign-name' ).fill( 'Ada Lovelace' );
+	await page.goto( '/lbf-p-n-files/' );
+	await page.locator( '.lbf-file-input' ).setInputFiles( [ { name: 'plain.png', mimeType: 'image/png', buffer: PNG } ] );
+	await page.locator( '.lbf-sign-name' ).fill( 'Ada Lovelace' );
 	await page.waitForTimeout( 3000 );
-	await page.locator( '.opf-submit' ).click();
+	await page.locator( '.lbf-submit' ).click();
 	const data = await stored( 'files' );
 	expect( data.photos[ 0 ].slice( 33 ) ).toBe( 'plain.png' );
 	expect( data.sign ).toBe( 'Ada Lovelace' );
@@ -131,16 +131,16 @@ test( 'files without the script', async ( { browser } ) => {
 
 test( 'a total changes as one chooses, and opens a field', async ( { page } ) => {
 	const told = await open( page, 'shop' );
-	const total = page.locator( '.opf-total-value' );
-	const more = page.locator( '[data-opf-step="1"]' );
+	const total = page.locator( '.lbf-total-value' );
+	const more = page.locator( '[data-lbf-step="1"]' );
 	await more.click();
 	await expect( total ).toContainText( '49.90' );
-	await expect( page.locator( '[name="opf[big]"]' ) ).toBeHidden();
+	await expect( page.locator( '[name="liberonda_forms[big]"]' ) ).toBeHidden();
 	await more.click();
-	await page.locator( '[name="opf[gift]"]' ).check();
+	await page.locator( '[name="liberonda_forms[gift]"]' ).check();
 	await expect( total ).toContainText( '104.80' );
-	await expect( page.locator( '[name="opf[big]"]' ) ).toBeVisible();
-	await page.locator( '.opf-submit' ).click();
+	await expect( page.locator( '[name="liberonda_forms[big]"]' ) ).toBeVisible();
+	await page.locator( '.lbf-submit' ).click();
 	const data = await stored( 'shop' );
 	expect( data ).toMatchObject( { chair: '2', gift: '1', total: '104.80' } );
 	expect( told.errors ).toEqual( [] );
@@ -149,32 +149,32 @@ test( 'a total changes as one chooses, and opens a field', async ( { page } ) =>
 test( 'a survey with the keyboard and a finger, nothing outside before a click', async ( { page } ) => {
 	const told = await open( page, 'survey' );
 	expect( told.outside ).toEqual( [] );
-	const slider = page.locator( '[name="opf[km]"]' );
+	const slider = page.locator( '[name="liberonda_forms[km]"]' );
 	await slider.focus();
 	await page.keyboard.press( 'Home' );
 	await page.keyboard.press( 'ArrowRight' );
 	await expect( slider ).toHaveValue( '5' );
-	await page.locator( '[name="opf[budget][from]"]' ).focus();
+	await page.locator( '[name="liberonda_forms[budget][from]"]' ).focus();
 	await page.keyboard.press( 'Home' );
-	await page.locator( '[name="opf[stars]"][value="4"]' ).check( { force: true } );
-	await page.locator( '[name="opf[nps]"][value="9"]' ).check( { force: true } );
-	await page.locator( '[name="opf[visit][food]"][value="good"]' ).check( { force: true } );
-	await page.locator( '.opf-submit' ).click();
-	await expect( page.locator( '.opf-summary-errors, .opf-error' ).first() ).toBeVisible();
-	await page.locator( '[name="opf[visit][staff]"][value="bad"]' ).check( { force: true } );
-	await page.locator( '.opf-rank' ).first().locator( '.opf-rank-move' ).last().click();
-	await expect( page.locator( '.opf-rank' ).nth( 1 ) ).toContainText( 'Price' );
-	await page.locator( '[name="opf[paint]"]' ).fill( '#1d4ed8' );
-	await page.locator( '.opf-submit' ).click();
+	await page.locator( '[name="liberonda_forms[stars]"][value="4"]' ).check( { force: true } );
+	await page.locator( '[name="liberonda_forms[nps]"][value="9"]' ).check( { force: true } );
+	await page.locator( '[name="liberonda_forms[visit][food]"][value="good"]' ).check( { force: true } );
+	await page.locator( '.lbf-submit' ).click();
+	await expect( page.locator( '.lbf-summary-errors, .lbf-error' ).first() ).toBeVisible();
+	await page.locator( '[name="liberonda_forms[visit][staff]"][value="bad"]' ).check( { force: true } );
+	await page.locator( '.lbf-rank' ).first().locator( '.lbf-rank-move' ).last().click();
+	await expect( page.locator( '.lbf-rank' ).nth( 1 ) ).toContainText( 'Price' );
+	await page.locator( '[name="liberonda_forms[paint]"]' ).fill( '#1d4ed8' );
+	await page.locator( '.lbf-submit' ).click();
 	expect( await stored( 'survey' ) ).toMatchObject( { km: '5', stars: '4', nps: '9', visit: { food: 'good', staff: 'bad' }, order: [ 'speed', 'price', 'care' ], paint: '#1d4ed8' } );
 	expect( told.errors ).toEqual( [] );
 } );
 
 test( 'video and map load after a click', async ( { page } ) => {
 	const told = await open( page, 'survey' );
-	await expect( page.locator( '.opf-facade iframe' ) ).toHaveCount( 0 );
-	await page.locator( '[data-opf-embed="map"]' ).click();
-	await expect( page.locator( '.opf-map iframe' ) ).toHaveCount( 1 );
+	await expect( page.locator( '.lbf-facade iframe' ) ).toHaveCount( 0 );
+	await page.locator( '[data-lbf-embed="map"]' ).click();
+	await expect( page.locator( '.lbf-map iframe' ) ).toHaveCount( 1 );
 	expect( told.outside.length ).toBeGreaterThan( 0 );
 } );
 

@@ -3,12 +3,12 @@
 /**
  * This file is part of FPDI
  *
- * @package   OpenFormsLib\setasign\Fpdi
+ * @package   LiberondaFormsLib\setasign\Fpdi
  * @copyright Copyright (c) 2026 Setasign GmbH & Co. KG (https://www.setasign.com)
  * @license   http://opensource.org/licenses/mit-license The MIT License
  */
 
-namespace OpenFormsLib\setasign\Fpdi\PdfReader;
+namespace LiberondaFormsLib\setasign\Fpdi\PdfReader;
 
 /**
  * An abstract class for page boundary constants and some helper methods

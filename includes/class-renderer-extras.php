@@ -3,10 +3,10 @@
  * Boxes that other plugins add to a form: printing them, and after an error without the script
  * putting back what was typed and saying what is wrong with them.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -30,7 +30,7 @@ trait Renderer_Extras {
 		 * @param array  $context lang (locale), instance (for unique ids), preview.
 		 */
 		$html = Submission::filtered(
-			'openforms_extra_html',
+			'liberonda_forms_extra_html',
 			'',
 			(int) $form['id'],
 			array(
@@ -43,7 +43,7 @@ trait Renderer_Extras {
 			return '';
 		}
 		// Adds to the summary what the server says about these boxes.
-		wp_enqueue_script( 'openforms-extras' );
+		wp_enqueue_script( 'liberonda_forms_extras' );
 		$result = $form['result'];
 		$failed = $result && 'ok' !== $result['status'];
 		$errors = $failed && ! empty( $result['extra'] ) ? (array) $result['extra'] : array();
@@ -53,12 +53,12 @@ trait Renderer_Extras {
 		foreach ( $errors as $id => $message ) {
 			$html = self::extra_error( $html, (string) $id, (string) $message );
 		}
-		return '<div class="opf-extras" data-opf-extras data-opf-form="' . esc_attr( $form['dom'] ) . '">' . $html . '</div>';
+		return '<div class="lbf-extras" data-lbf-extras data-lbf-form="' . esc_attr( $form['dom'] ) . '">' . $html . '</div>';
 	}
 
 	/**
 	 * Ties the controls to their form, which for parts is elsewhere on the page, puts back what
-	 * was posted and marks what is wrong. Controls with data-opf-keep, hidden, password and file
+	 * was posted and marks what is wrong. Controls with data-lbf-keep, hidden, password and file
 	 * inputs stay as their plugin printed them.
 	 */
 	private static function extra_attributes( $html, $dom, array $posted, array $errors ) {
@@ -71,7 +71,7 @@ trait Renderer_Extras {
 			if ( in_array( $tag, array( 'INPUT', 'SELECT', 'TEXTAREA', 'BUTTON' ), true ) && null === $tags->get_attribute( 'form' ) ) {
 				$tags->set_attribute( 'form', $dom );
 			}
-			$keep = null !== $tags->get_attribute( 'data-opf-keep' );
+			$keep = null !== $tags->get_attribute( 'data-lbf-keep' );
 			if ( 'SELECT' === $tag ) {
 				$select = $posted && ! $keep ? (array) self::posted( $posted, $name ) : array();
 			} elseif ( 'OPTION' === $tag && $select && null !== $tags->get_attribute( 'value' ) ) {
@@ -114,7 +114,7 @@ trait Renderer_Extras {
 				// The processor wants the whole element.
 				$tag = new \WP_HTML_Tag_Processor( $found[1] . '</textarea>' );
 				$tag->next_tag();
-				$value = null === $tag->get_attribute( 'data-opf-keep' ) ? self::posted( $posted, (string) $tag->get_attribute( 'name' ) ) : null;
+				$value = null === $tag->get_attribute( 'data-lbf-keep' ) ? self::posted( $posted, (string) $tag->get_attribute( 'name' ) ) : null;
 				// The browser drops a first line break.
 				return is_string( $value ) ? $found[1] . "\n" . esc_textarea( $value ) . $found[3] : $found[0];
 			},
@@ -164,7 +164,7 @@ trait Renderer_Extras {
 				$close = stripos( $html, '</' . $name . '>', $end );
 				$at    = false === $close ? $end : $close + strlen( $name ) + 3;
 			}
-			$said = '<span class="opf-error opf-extra-error" id="' . esc_attr( $id ) . '-error">' . self::text( $message ) . '</span>';
+			$said = '<span class="lbf-error lbf-extra-error" id="' . esc_attr( $id ) . '-error">' . self::text( $message ) . '</span>';
 			return substr( $html, 0, $at ) . $said . substr( $html, $at );
 		}
 		return $html;

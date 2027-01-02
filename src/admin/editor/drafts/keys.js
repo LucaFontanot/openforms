@@ -13,20 +13,20 @@ export const draftsOn = ( settings ) => {
 // What translators find, with the names Options::texts() of the server gives.
 export function draftTexts( doc, add ) {
 	const set = draftsOf( doc.settings );
-	const group = __( 'Save and continue later', 'openforms' );
+	const group = __( 'Save and continue later', 'liberonda-forms' );
 	const one = ( key, what ) => add( `settings.drafts.${ key }`, set[ key ], group, what );
 	if ( set.later ) {
-		one( 'button', __( 'Button', 'openforms' ) );
+		one( 'button', __( 'Button', 'liberonda-forms' ) );
 		if ( set.later_mail ) {
-			one( 'later_subject', sprintf( __( 'E-mail with the link: %s', 'openforms' ), __( 'Subject', 'openforms' ) ) );
-			one( 'later_message', sprintf( __( 'E-mail with the link: %s', 'openforms' ), __( 'Message', 'openforms' ) ) );
+			one( 'later_subject', sprintf( __( 'E-mail with the link: %s', 'liberonda-forms' ), __( 'Subject', 'liberonda-forms' ) ) );
+			one( 'later_message', sprintf( __( 'E-mail with the link: %s', 'liberonda-forms' ), __( 'Message', 'liberonda-forms' ) ) );
 		}
 	}
 	if ( set.unfinished && ! set.consent_field ) {
-		one( 'note', __( 'Text under the form', 'openforms' ) );
+		one( 'note', __( 'Text under the form', 'liberonda-forms' ) );
 	}
 	if ( set.remind ) {
-		one( 'remind_subject', sprintf( __( 'Reminder: %s', 'openforms' ), __( 'Subject', 'openforms' ) ) );
-		one( 'remind_message', sprintf( __( 'Reminder: %s', 'openforms' ), __( 'Message', 'openforms' ) ) );
+		one( 'remind_subject', sprintf( __( 'Reminder: %s', 'liberonda-forms' ), __( 'Subject', 'liberonda-forms' ) ) );
+		one( 'remind_message', sprintf( __( 'Reminder: %s', 'liberonda-forms' ), __( 'Message', 'liberonda-forms' ) ) );
 	}
 }

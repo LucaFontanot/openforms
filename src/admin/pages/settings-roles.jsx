@@ -5,10 +5,10 @@ import { errorText } from '../hooks';
 import { Section, Button, Notice, Loading, toast } from '../ui';
 
 const RIGHTS = () => [
-	{ key: 'manage', label: __( 'Manage forms', 'openforms' ) },
-	{ key: 'read', label: __( 'Read entries', 'openforms' ) },
-	{ key: 'translate', label: __( 'Translate forms', 'openforms' ) },
-	{ key: 'refund', label: __( 'Give money back', 'openforms' ) },
+	{ key: 'manage', label: __( 'Manage forms', 'liberonda-forms' ) },
+	{ key: 'read', label: __( 'Read entries', 'liberonda-forms' ) },
+	{ key: 'translate', label: __( 'Translate forms', 'liberonda-forms' ) },
+	{ key: 'refund', label: __( 'Give money back', 'liberonda-forms' ) },
 ];
 
 export function Roles() {
@@ -29,7 +29,7 @@ export function Roles() {
 		try {
 			setRoles( ( await put( '/roles', { roles: edits } ) ).roles );
 			setEdits( {} );
-			toast( __( 'Settings saved', 'openforms' ) );
+			toast( __( 'Settings saved', 'liberonda-forms' ) );
 		} catch ( e ) {
 			setError( errorText( e ) );
 		} finally {
@@ -48,19 +48,19 @@ export function Roles() {
 		return next;
 	} );
 	return (
-		<Section title={ __( 'Who can do what', 'openforms' ) } intro={ __( 'Administrators can always do everything. Only they, or whoever may change the settings, see this.', 'openforms' ) }>
-			<div className="of-stack">
+		<Section title={ __( 'Who can do what', 'liberonda-forms' ) } intro={ __( 'Administrators can always do everything. Only they, or whoever may change the settings, see this.', 'liberonda-forms' ) }>
+			<div className="lbf-a-stack">
 				{ error && <Notice tone="fail">{ error }</Notice> }
-				<Notice tone="warn">{ __( 'Whoever manages forms chooses where their e-mails go, so can have the answers sent to any address.', 'openforms' ) }</Notice>
-				{ roles && ! may.change && <Notice>{ __( 'You can read this, but changing it needs the right to change the roles of users.', 'openforms' ) }</Notice> }
+				<Notice tone="warn">{ __( 'Whoever manages forms chooses where their e-mails go, so can have the answers sent to any address.', 'liberonda-forms' ) }</Notice>
+				{ roles && ! may.change && <Notice>{ __( 'You can read this, but changing it needs the right to change the roles of users.', 'liberonda-forms' ) }</Notice> }
 				{ ! roles && ! error && <Loading /> }
 				{ roles && (
-					<div className="of-roles">
+					<div className="lbf-a-roles">
 						{ roles.map( ( r ) => (
-							<fieldset key={ r.slug } data-of-role={ r.slug }>
+							<fieldset key={ r.slug } data-lbf-a-role={ r.slug }>
 								<legend>{ r.name }</legend>
 								{ RIGHTS().map( ( right ) => (
-									<label key={ right.key } className="of-check">
+									<label key={ right.key } className="lbf-a-check">
 										<input type="checkbox" disabled={ r.locked || ! may.change || ( ! may[ right.key ] && ! r[ right.key ] ) } checked={ r.locked || !! ( edits[ r.slug ]?.[ right.key ] ?? r[ right.key ] ) } onChange={ ( e ) => toggle( r, right.key, e.target.checked ) } />
 										<span>{ right.label }</span>
 									</label>
@@ -69,7 +69,7 @@ export function Roles() {
 						) ) }
 					</div>
 				) }
-				<div><Button kind="primary" busy={ busy } disabled={ ! Object.keys( edits ).length } onClick={ save }>{ __( 'Save who can do what', 'openforms' ) }</Button></div>
+				<div><Button kind="primary" busy={ busy } disabled={ ! Object.keys( edits ).length } onClick={ save }>{ __( 'Save who can do what', 'liberonda-forms' ) }</Button></div>
 			</div>
 		</Section>
 	);

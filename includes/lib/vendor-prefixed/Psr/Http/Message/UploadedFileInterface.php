@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Psr\Http\Message;
+namespace LiberondaFormsLib\Psr\Http\Message;
 
 /**
  * Value object representing a file uploaded through an HTTP request.

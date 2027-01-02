@@ -1,11 +1,11 @@
 /**
- * OpenForms sliders and quantities: the filled part of the line, the bubble, two handles that
+ * Liberonda Forms sliders and quantities: the filled part of the line, the bubble, two handles that
  * do not cross, and the buttons that add and take one.
  */
 ( function () {
 	'use strict';
 
-	const types = ( window.opfTypes = window.opfTypes || {} );
+	const types = ( window.liberondaFormsTypes = window.liberondaFormsTypes || {} );
 	const PLAIN = /^-?\d+(\.\d+)?$/;
 
 	const ranges = ( { key }, api ) => api.controls( key );
@@ -72,47 +72,47 @@
 	};
 	types.product = types.quantity;
 
-	( window.opfModules = window.opfModules || {} ).slider = ( form, api ) => {
+	( window.liberondaFormsModules = window.liberondaFormsModules || {} ).slider = ( form, api ) => {
 		const fields = Object.fromEntries( api.config.fields.map( ( field ) => [ field.key, field ] ) );
-		const keyOf = ( node ) => node.closest( '[data-opf-field]' )?.dataset.opfField;
-		const mine = ( selector ) => api.all( selector ).filter( ( node ) => node.closest( '[data-opf-form]' )?.dataset.opfForm === form.id && fields[ keyOf( node ) ] );
+		const keyOf = ( node ) => node.closest( '[data-lbf-field]' )?.dataset.lbfField;
+		const mine = ( selector ) => api.all( selector ).filter( ( node ) => node.closest( '[data-lbf-form]' )?.dataset.lbfForm === form.id && fields[ keyOf( node ) ] );
 
-		const slides = mine( '[data-opf-slide]' ).map( ( box ) => ( {
+		const slides = mine( '[data-lbf-slide]' ).map( ( box ) => ( {
 			box,
 			field: fields[ keyOf( box ) ],
 			inputs: [ ...box.querySelectorAll( 'input[type="range"]' ) ],
-			bubbles: [ ...box.querySelectorAll( '.opf-bubble' ) ],
+			bubbles: [ ...box.querySelectorAll( '.lbf-bubble' ) ],
 		} ) );
 
 		const draw = ( { box, field, inputs, bubbles } ) => {
 			const places = inputs.map( ( el ) => ( Number( el.value ) - Number( el.min ) ) / ( Number( el.max ) - Number( el.min ) || 1 ) );
 			// The middle of a handle does not reach the ends of the line.
-			const at = ( share ) => `calc( ${ share * 100 }% + ${ 0.5 - share } * var( --opf-knob ) )`;
-			box.style.setProperty( '--opf-from', places.length > 1 ? at( Math.min( ...places ) ) : '0%' );
-			box.style.setProperty( '--opf-to', at( Math.max( ...places ) ) );
+			const at = ( share ) => `calc( ${ share * 100 }% + ${ 0.5 - share } * var( --lbf-knob ) )`;
+			box.style.setProperty( '--lbf-from', places.length > 1 ? at( Math.min( ...places ) ) : '0%' );
+			box.style.setProperty( '--lbf-to', at( Math.max( ...places ) ) );
 			inputs.forEach( ( el, i ) => {
 				const text = say( field, api, el.value );
 				el.setAttribute( 'aria-valuetext', text );
 				if ( bubbles[ i ] ) {
 					bubbles[ i ].textContent = text;
-					bubbles[ i ].style.setProperty( '--opf-at', places[ i ] * 100 + '%' );
-					bubbles[ i ].style.setProperty( '--opf-at-n', places[ i ] );
+					bubbles[ i ].style.setProperty( '--lbf-at', places[ i ] * 100 + '%' );
+					bubbles[ i ].style.setProperty( '--lbf-at-n', places[ i ] );
 				}
 			} );
-			if ( box.classList.contains( 'opf-slide-side' ) ) {
+			if ( box.classList.contains( 'lbf-slide-side' ) ) {
 				// The line ends where the numbers begin.
-				const line = box.querySelector( '.opf-slide-line' );
+				const line = box.querySelector( '.lbf-slide-line' );
 				const last = inputs[ 0 ].getBoundingClientRect();
 				const whole = line.getBoundingClientRect();
 				if ( whole.width ) {
-					line.style.setProperty( '--opf-aside', Math.max( 0, whole.width - last.width ) + 'px' );
+					line.style.setProperty( '--lbf-aside', Math.max( 0, whole.width - last.width ) + 'px' );
 				}
 			}
 		};
 
 		for ( const slide of slides ) {
 			const { box, inputs, bubbles } = slide;
-			if ( ! box.classList.contains( 'opf-slide-none' ) ) {
+			if ( ! box.classList.contains( 'lbf-slide-none' ) ) {
 				bubbles.forEach( ( bubble ) => ( bubble.hidden = false ) );
 			}
 			inputs.forEach( ( el, i ) =>
@@ -132,10 +132,10 @@
 			}
 		}
 
-		const steps = mine( '.opf-step' ).map( ( button ) => {
+		const steps = mine( '.lbf-step' ).map( ( button ) => {
 			const input = button.parentElement.querySelector( 'input' );
 			const field = fields[ keyOf( button ) ];
-			const by = Number( button.dataset.opfStep );
+			const by = Number( button.dataset.lbfStep );
 			button.hidden = false;
 			button.addEventListener( 'click', () => {
 				const now = api.number( input.value );

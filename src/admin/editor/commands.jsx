@@ -36,19 +36,19 @@ export function Commands( { doc, tabs, go, selected, onClose } ) {
 		};
 		const groups = Object.fromEntries( GROUPS().map( ( g ) => [ g.id, g.label ] ) );
 		return [
-			{ name: __( 'Preview', 'openforms' ), icon: 'preview', run: go.preview },
-			{ name: __( 'Publish', 'openforms' ), icon: 'check', run: go.publish },
-			{ name: __( 'Save', 'openforms' ), icon: 'check', run: go.save },
-			{ name: __( 'Undo', 'openforms' ), icon: 'undo', run: go.undo },
-			{ name: __( 'Redo', 'openforms' ), icon: 'redo', run: go.redo },
-			{ name: __( 'Keyboard shortcuts', 'openforms' ), icon: 'info', run: go.shortcuts },
-			...tabs.map( ( t ) => ( { name: sprintf( __( 'Open: %s', 'openforms' ), t.label ), icon: t.icon, run: () => go.setTab( t.id ) } ) ),
-			...flat( doc.fields ).map( ( f ) => ( { name: fieldLabel( f ), kind: sprintf( __( 'Field: %s', 'openforms' ), fieldType( f.type ).name ), icon: fieldType( f.type ).icon, run: () => {
+			{ name: __( 'Preview', 'liberonda-forms' ), icon: 'preview', run: go.preview },
+			{ name: __( 'Publish', 'liberonda-forms' ), icon: 'check', run: go.publish },
+			{ name: __( 'Save', 'liberonda-forms' ), icon: 'check', run: go.save },
+			{ name: __( 'Undo', 'liberonda-forms' ), icon: 'undo', run: go.undo },
+			{ name: __( 'Redo', 'liberonda-forms' ), icon: 'redo', run: go.redo },
+			{ name: __( 'Keyboard shortcuts', 'liberonda-forms' ), icon: 'info', run: go.shortcuts },
+			...tabs.map( ( t ) => ( { name: sprintf( __( 'Open: %s', 'liberonda-forms' ), t.label ), icon: t.icon, run: () => go.setTab( t.id ) } ) ),
+			...flat( doc.fields ).map( ( f ) => ( { name: fieldLabel( f ), kind: sprintf( __( 'Field: %s', 'liberonda-forms' ), fieldType( f.type ).name ), icon: fieldType( f.type ).icon, run: () => {
 				go.setTab( 'build' );
 				go.setSelected( f.id );
 			} } ) ),
-			...boot().field_types.map( ( t ) => ( { name: sprintf( __( 'Add: %s', 'openforms' ), t.name ), kind: __( 'New field', 'openforms' ), icon: 'plus', deep: true, run: add( t.type ) } ) ),
-			...rows().map( ( r ) => ( { name: `${ groups[ r.group ] || '' }: ${ r.label }`, kind: __( 'Design', 'openforms' ), icon: 'palette', deep: true, run: () => go.setTab( 'look', r.group ) } ) ),
+			...boot().field_types.map( ( t ) => ( { name: sprintf( __( 'Add: %s', 'liberonda-forms' ), t.name ), kind: __( 'New field', 'liberonda-forms' ), icon: 'plus', deep: true, run: add( t.type ) } ) ),
+			...rows().map( ( r ) => ( { name: `${ groups[ r.group ] || '' }: ${ r.label }`, kind: __( 'Design', 'liberonda-forms' ), icon: 'palette', deep: true, run: () => go.setTab( 'look', r.group ) } ) ),
 		];
 	}, [] );
 	const q = plain( text.trim() );
@@ -64,18 +64,18 @@ export function Commands( { doc, tabs, go, selected, onClose } ) {
 		window.setTimeout( c.run, 0 );
 	};
 	return (
-		<Modal title={ __( 'Find anything', 'openforms' ) } size="small" neutral onClose={ onClose }>
-			<div className="of-commands">
+		<Modal title={ __( 'Find anything', 'liberonda-forms' ) } size="small" neutral onClose={ onClose }>
+			<div className="lbf-a-commands">
 				<input
 					type="text"
 					ref={ box }
-					className="of-input"
+					className="lbf-a-input"
 					role="combobox"
 					aria-expanded="true"
 					aria-controls={ id }
 					aria-activedescendant={ found.length ? id + on : undefined }
-					aria-label={ __( 'Field, setting or action', 'openforms' ) }
-					placeholder={ __( 'Field, setting or action', 'openforms' ) }
+					aria-label={ __( 'Field, setting or action', 'liberonda-forms' ) }
+					placeholder={ __( 'Field, setting or action', 'liberonda-forms' ) }
 					value={ text }
 					onChange={ ( e ) => {
 						setText( e.target.value );
@@ -92,14 +92,14 @@ export function Commands( { doc, tabs, go, selected, onClose } ) {
 						}
 					} }
 				/>
-				<ul id={ id } ref={ list } role="listbox" aria-label={ __( 'Results', 'openforms' ) }>
+				<ul id={ id } ref={ list } role="listbox" aria-label={ __( 'Results', 'liberonda-forms' ) }>
 					{ found.map( ( c, i ) => (
 						<li key={ i } id={ id + i } role="option" aria-selected={ i === on } className={ cx( i === on && 'is-on' ) } onClick={ () => run( c ) } onPointerMove={ () => i !== on && setAt( i ) }>
 							<Icon name={ c.icon } size={ 18 } /><span>{ c.name }</span>{ c.kind && <small>{ c.kind }</small> }
 						</li>
 					) ) }
 				</ul>
-				{ ! found.length && <p className="of-muted" role="status">{ __( 'Nothing has that name.', 'openforms' ) }</p> }
+				{ ! found.length && <p className="lbf-a-muted" role="status">{ __( 'Nothing has that name.', 'liberonda-forms' ) }</p> }
 			</div>
 		</Modal>
 	);

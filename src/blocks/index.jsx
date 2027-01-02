@@ -19,9 +19,9 @@ import { EntriesEdit } from './entries';
 function Preview( { name, attributes } ) {
 	return (
 		<Disabled>
-			<div className="opf-editor-preview">
+			<div className="lbf-editor-preview">
 				<ServerSideRender block={ name } attributes={ attributes } skipBlockSupportAttributes
-					EmptyResponsePlaceholder={ () => <p>{ __( 'Nothing to show here yet.', 'openforms' ) }</p> } />
+					EmptyResponsePlaceholder={ () => <p>{ __( 'Nothing to show here yet.', 'liberonda-forms' ) }</p> } />
 			</div>
 		</Disabled>
 	);
@@ -29,9 +29,9 @@ function Preview( { name, attributes } ) {
 
 function Source( { formId, onChange, children } ) {
 	return (
-		<PanelBody title={ __( 'Form', 'openforms' ) }>
+		<PanelBody title={ __( 'Form', 'liberonda-forms' ) }>
 			<FormSelect value={ formId } onChange={ onChange } />
-			{ manageUrl && <ExternalLink href={ manageUrl }>{ __( 'Edit fields and rules', 'openforms' ) }</ExternalLink> }
+			{ manageUrl && <ExternalLink href={ manageUrl }>{ __( 'Edit fields and rules', 'liberonda-forms' ) }</ExternalLink> }
 			{ children }
 		</PanelBody>
 	);
@@ -43,33 +43,33 @@ function FormEdit( { attributes, setAttributes, clientId } ) {
 	const props = useBlockProps();
 	const { replaceBlock } = useDispatch( 'core/block-editor' );
 	// One step, so that one Undo takes it back: the attribute and the parts change together.
-	const doSplit = () => replaceBlock( clientId, createBlock( 'openforms/form', { ...attributes, parts: true }, split( form ) ) );
+	const doSplit = () => replaceBlock( clientId, createBlock( 'liberonda-forms/form', { ...attributes, parts: true }, split( form ) ) );
 
 	if ( ! form ) {
-		return <div { ...props }><Picker label={ __( 'Form', 'openforms' ) } value={ formId } onChange={ ( id ) => setAttributes( { formId: id } ) } /></div>;
+		return <div { ...props }><Picker label={ __( 'Form', 'liberonda-forms' ) } value={ formId } onChange={ ( id ) => setAttributes( { formId: id } ) } /></div>;
 	}
 	return (
 		<div { ...props }>
 			<InspectorControls>
 				<Source formId={ formId } onChange={ ( id ) => setAttributes( { formId: id } ) }>
 					{ ! parts && (
-						<SelectControl __nextHasNoMarginBottom label={ __( 'Show', 'openforms' ) } value={ display } onChange={ ( next ) => setAttributes( { display: next } ) } options={ [
-							{ value: '', label: __( 'The form, here', 'openforms' ) },
-							{ value: 'popup', label: __( 'A button that opens a pop-up', 'openforms' ) },
-							{ value: 'slide', label: __( 'A button that opens a box in the corner', 'openforms' ) },
-							{ value: 'panel', label: __( 'A button that opens a side panel', 'openforms' ) },
-							{ value: 'screen', label: __( 'A button that opens the whole screen', 'openforms' ) },
-							{ value: 'bar', label: __( 'A button that opens a bar', 'openforms' ) },
+						<SelectControl __nextHasNoMarginBottom label={ __( 'Show', 'liberonda-forms' ) } value={ display } onChange={ ( next ) => setAttributes( { display: next } ) } options={ [
+							{ value: '', label: __( 'The form, here', 'liberonda-forms' ) },
+							{ value: 'popup', label: __( 'A button that opens a pop-up', 'liberonda-forms' ) },
+							{ value: 'slide', label: __( 'A button that opens a box in the corner', 'liberonda-forms' ) },
+							{ value: 'panel', label: __( 'A button that opens a side panel', 'liberonda-forms' ) },
+							{ value: 'screen', label: __( 'A button that opens the whole screen', 'liberonda-forms' ) },
+							{ value: 'bar', label: __( 'A button that opens a bar', 'liberonda-forms' ) },
 						] } />
 					) }
 					{ ! parts && display && (
 						<div style={ { marginBlockStart: 12 } }>
-							<TextControl __nextHasNoMarginBottom label={ __( 'Text of the button', 'openforms' ) } placeholder={ __( 'Open the form', 'openforms' ) } value={ button } onChange={ ( next ) => setAttributes( { button: next } ) } />
+							<TextControl __nextHasNoMarginBottom label={ __( 'Text of the button', 'liberonda-forms' ) } placeholder={ __( 'Open the form', 'liberonda-forms' ) } value={ button } onChange={ ( next ) => setAttributes( { button: next } ) } />
 						</div>
 					) }
 					{ ! parts && ! display && (
 						<p style={ { marginBlockStart: 12 } }>
-							<Button variant="secondary" onClick={ doSplit }>{ __( 'Split into blocks', 'openforms' ) }</Button>
+							<Button variant="secondary" onClick={ doSplit }>{ __( 'Split into blocks', 'liberonda-forms' ) }</Button>
 						</p>
 					) }
 				</Source>
@@ -77,7 +77,7 @@ function FormEdit( { attributes, setAttributes, clientId } ) {
 			</InspectorControls>
 			{ ! parts && ! display && (
 				<BlockControls>
-					<ToolbarGroup><ToolbarButton onClick={ doSplit }>{ __( 'Split into blocks', 'openforms' ) }</ToolbarButton></ToolbarGroup>
+					<ToolbarGroup><ToolbarButton onClick={ doSplit }>{ __( 'Split into blocks', 'liberonda-forms' ) }</ToolbarButton></ToolbarGroup>
 				</BlockControls>
 			) }
 			{ parts ? (
@@ -86,7 +86,7 @@ function FormEdit( { attributes, setAttributes, clientId } ) {
 					<InnerBlocks />
 				</div>
 			) : (
-				<Preview name="openforms/form" attributes={ attributes } />
+				<Preview name="liberonda-forms/form" attributes={ attributes } />
 			) }
 		</div>
 	);
@@ -95,7 +95,7 @@ function FormEdit( { attributes, setAttributes, clientId } ) {
 // Shared by all the parts: which form, which field or page.
 function partEdit( name, title, choose ) {
 	return function PartEdit( { attributes, setAttributes, context, clientId } ) {
-		const inside = context[ 'openforms/formId' ];
+		const inside = context[ 'liberonda-forms/formId' ];
 		const formId = inside || attributes.formId;
 		const form = formById( formId );
 		const props = useBlockProps();
@@ -113,37 +113,37 @@ function partEdit( name, title, choose ) {
 		}
 		const list = choose ? choose( form ) : null;
 		const gone = list && attributes.fieldId && ! list.some( ( item ) => item.value === attributes.fieldId );
-		const needs = list && ! attributes.fieldId && 'openforms/step' !== name;
+		const needs = list && ! attributes.fieldId && 'liberonda-forms/step' !== name;
 		const picker = list && (
 			<SelectControl __nextHasNoMarginBottom label={ title() } value={ attributes.fieldId }
-				options={ [ ...( 'openforms/step' === name ? [] : [ { value: '', label: __( 'Choose…', 'openforms' ) } ] ), ...list ] }
+				options={ [ ...( 'liberonda-forms/step' === name ? [] : [ { value: '', label: __( 'Choose…', 'liberonda-forms' ) } ] ), ...list ] }
 				onChange={ ( fieldId ) => setAttributes( { fieldId } ) } />
 		);
 		let body;
 		if ( gone ) {
 			body = (
-				<Problem action={ __( 'Remove this block', 'openforms' ) } onClick={ () => removeBlock( clientId ) }>
-					{ __( 'This was deleted from the form. Visitors see nothing here.', 'openforms' ) }
+				<Problem action={ __( 'Remove this block', 'liberonda-forms' ) } onClick={ () => removeBlock( clientId ) }>
+					{ __( 'This was deleted from the form. Visitors see nothing here.', 'liberonda-forms' ) }
 				</Problem>
 			);
 		} else if ( needs ) {
 			body = picker;
-		} else if ( [ 'openforms/progress', 'openforms/summary', 'openforms/messages', 'openforms/extras' ].includes( name ) ) {
+		} else if ( [ 'liberonda-forms/progress', 'liberonda-forms/summary', 'liberonda-forms/messages', 'liberonda-forms/extras' ].includes( name ) ) {
 			// These are filled while the visitor types, so the editor shows what they are.
-			body = <p style={ { border: '1px dashed currentColor', padding: 8, opacity: 0.7 } }>{ sprintf( /* translators: 1: block name, 2: form title. */ __( '%1$s of “%2$s”', 'openforms' ), title(), form.title ) }</p>;
+			body = <p style={ { border: '1px dashed currentColor', padding: 8, opacity: 0.7 } }>{ sprintf( /* translators: 1: block name, 2: form title. */ __( '%1$s of “%2$s”', 'liberonda-forms' ), title(), form.title ) }</p>;
 		} else {
-			body = <Preview name={ name } attributes={ { ...attributes, formId, design: { ...context[ 'openforms/design' ], ...attributes.design } } } />;
+			body = <Preview name={ name } attributes={ { ...attributes, formId, design: { ...context[ 'liberonda-forms/design' ], ...attributes.design } } } />;
 		}
 		return (
 			<div { ...props }>
 				<InspectorControls>
-					<PanelBody title={ __( 'Form', 'openforms' ) }>
+					<PanelBody title={ __( 'Form', 'liberonda-forms' ) }>
 						{ ! inside && <FormSelect value={ formId } onChange={ ( id ) => setAttributes( { formId: id, fieldId: '' } ) } /> }
 						{ picker }
-						{ 'openforms/field' === name && (
-							<ToggleControl __nextHasNoMarginBottom label={ __( 'Show the label', 'openforms' ) } checked={ attributes.showLabel } onChange={ ( showLabel ) => setAttributes( { showLabel } ) } />
+						{ 'liberonda-forms/field' === name && (
+							<ToggleControl __nextHasNoMarginBottom label={ __( 'Show the label', 'liberonda-forms' ) } checked={ attributes.showLabel } onChange={ ( showLabel ) => setAttributes( { showLabel } ) } />
 						) }
-						{ manageUrl && <ExternalLink href={ manageUrl }>{ __( 'Edit fields and rules', 'openforms' ) }</ExternalLink> }
+						{ manageUrl && <ExternalLink href={ manageUrl }>{ __( 'Edit fields and rules', 'liberonda-forms' ) }</ExternalLink> }
 						<Warnings formId={ formId } />
 					</PanelBody>
 					<DesignPanel design={ attributes.design } onChange={ ( design ) => setAttributes( { design } ) } />
@@ -155,7 +155,7 @@ function partEdit( name, title, choose ) {
 }
 
 function ConditionEdit( { attributes, setAttributes, context } ) {
-	const inside = context[ 'openforms/formId' ];
+	const inside = context[ 'liberonda-forms/formId' ];
 	const formId = inside || attributes.formId;
 	const form = formById( formId );
 	const props = useBlockProps();
@@ -173,32 +173,32 @@ function ConditionEdit( { attributes, setAttributes, context } ) {
 				{ ! inside && <Source formId={ formId } onChange={ ( id ) => setAttributes( { formId: id, when: {} } ) } /> }
 				{ form && <Rules form={ form } when={ attributes.when } onChange={ ( when ) => setAttributes( { when } ) } /> }
 			</InspectorControls>
-			{ ! form && <Picker label={ __( 'Conditional content', 'openforms' ) } value={ formId } onChange={ ( id ) => setAttributes( { formId: id } ) } /> }
-			{ form && ! count && <Problem>{ __( 'Add a rule in the block settings, or this content always shows.', 'openforms' ) }</Problem> }
+			{ ! form && <Picker label={ __( 'Conditional content', 'liberonda-forms' ) } value={ formId } onChange={ ( id ) => setAttributes( { formId: id } ) } /> }
+			{ form && ! count && <Problem>{ __( 'Add a rule in the block settings, or this content always shows.', 'liberonda-forms' ) }</Problem> }
 			<InnerBlocks />
 		</div>
 	);
 }
 
-registerBlockType( 'openforms/form', { edit: FormEdit, save: () => <InnerBlocks.Content /> } );
-registerBlockType( 'openforms/entries', { edit: EntriesEdit, save: () => null } );
-registerBlockType( 'openforms/condition', { edit: ConditionEdit, save: () => <InnerBlocks.Content /> } );
+registerBlockType( 'liberonda-forms/form', { edit: FormEdit, save: () => <InnerBlocks.Content /> } );
+registerBlockType( 'liberonda-forms/entries', { edit: EntriesEdit, save: () => null } );
+registerBlockType( 'liberonda-forms/condition', { edit: ConditionEdit, save: () => <InnerBlocks.Content /> } );
 
 const fieldsOf = ( form ) => form.fields.filter( ( field ) => ! [ 'page', 'section' ].includes( field.type ) ).map( ( field ) => ( { value: field.id, label: field.label } ) );
 const sectionsOf = ( form ) => form.fields.filter( ( field ) => 'section' === field.type ).map( ( field ) => ( { value: field.id, label: field.label } ) );
-const stepsOf = ( form ) => pages( form ).map( ( page, i ) => ( { value: page.id, label: page.label || sprintf( /* translators: %d: page number. */ __( 'Step %d', 'openforms' ), i + 1 ) } ) );
+const stepsOf = ( form ) => pages( form ).map( ( page, i ) => ( { value: page.id, label: page.label || sprintf( /* translators: %d: page number. */ __( 'Step %d', 'liberonda-forms' ), i + 1 ) } ) );
 
 [
-	[ 'field', () => __( 'Field', 'openforms' ), fieldsOf ],
-	[ 'step', () => __( 'Step', 'openforms' ), stepsOf ],
-	[ 'section', () => __( 'Section', 'openforms' ), sectionsOf ],
-	[ 'summary', () => __( 'Answers', 'openforms' ) ],
-	[ 'progress', () => __( 'Progress', 'openforms' ) ],
-	[ 'messages', () => __( 'Messages', 'openforms' ) ],
-	[ 'submit', () => __( 'Button', 'openforms' ) ],
-	[ 'extras', () => __( 'Boxes of other plugins', 'openforms' ) ],
-].forEach( ( [ name, title, choose ] ) => registerBlockType( 'openforms/' + name, {
-	edit: partEdit( 'openforms/' + name, title, choose ),
+	[ 'field', () => __( 'Field', 'liberonda-forms' ), fieldsOf ],
+	[ 'step', () => __( 'Step', 'liberonda-forms' ), stepsOf ],
+	[ 'section', () => __( 'Section', 'liberonda-forms' ), sectionsOf ],
+	[ 'summary', () => __( 'Answers', 'liberonda-forms' ) ],
+	[ 'progress', () => __( 'Progress', 'liberonda-forms' ) ],
+	[ 'messages', () => __( 'Messages', 'liberonda-forms' ) ],
+	[ 'submit', () => __( 'Button', 'liberonda-forms' ) ],
+	[ 'extras', () => __( 'Boxes of other plugins', 'liberonda-forms' ) ],
+].forEach( ( [ name, title, choose ] ) => registerBlockType( 'liberonda-forms/' + name, {
+	edit: partEdit( 'liberonda-forms/' + name, title, choose ),
 	save: () => null,
 	...( 'extras' === name && { supports: { html: false, inserter: hasExtras } } ),
 } ) );

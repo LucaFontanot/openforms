@@ -2,12 +2,12 @@
 /**
  * From 0 to 10.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Fields;
+use Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,23 +23,23 @@ class Scale extends Points {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Scale from 0 to 10', 'openforms' );
+		return __( 'Scale from 0 to 10', 'liberonda-forms' );
 	}
 
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'min', 'type' => 'number', 'label' => __( 'From', 'openforms' ), 'default' => 0, 'min' => 0, 'max' => 1, 'group' => 'limits' ),
-			array( 'key' => 'max', 'type' => 'number', 'label' => __( 'To', 'openforms' ), 'default' => 10, 'min' => 2, 'max' => 20, 'group' => 'limits' ),
-			array( 'key' => 'low_label', 'type' => 'text', 'label' => __( 'Words at the low end', 'openforms' ), 'help' => __( 'For example “Not at all likely”.', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
-			array( 'key' => 'high_label', 'type' => 'text', 'label' => __( 'Words at the high end', 'openforms' ), 'help' => __( 'For example “Extremely likely”.', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
+			array( 'key' => 'min', 'type' => 'number', 'label' => __( 'From', 'liberonda-forms' ), 'default' => 0, 'min' => 0, 'max' => 1, 'group' => 'limits' ),
+			array( 'key' => 'max', 'type' => 'number', 'label' => __( 'To', 'liberonda-forms' ), 'default' => 10, 'min' => 2, 'max' => 20, 'group' => 'limits' ),
+			array( 'key' => 'low_label', 'type' => 'text', 'label' => __( 'Words at the low end', 'liberonda-forms' ), 'help' => __( 'For example “Not at all likely”.', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
+			array( 'key' => 'high_label', 'type' => 'text', 'label' => __( 'Words at the high end', 'liberonda-forms' ), 'help' => __( 'For example “Extremely likely”.', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
 			array(
 				'key'     => 'tones',
 				'type'    => 'select',
-				'label'   => __( 'Colours', 'openforms' ),
+				'label'   => __( 'Colours', 'liberonda-forms' ),
 				'choices' => array(
-					'plain'   => __( 'Those of the form', 'openforms' ),
-					'traffic' => __( 'From red to green', 'openforms' ),
+					'plain'   => __( 'Those of the form', 'liberonda-forms' ),
+					'traffic' => __( 'From red to green', 'liberonda-forms' ),
 				),
 				'default' => 'plain',
 				'group'   => 'look',
@@ -65,7 +65,7 @@ class Scale extends Points {
 		$max = $this->number_setting( $field, 'max', 10 );
 		if ( ! $out && ( $min > 1 || $max < 2 || $max > 20 ) ) {
 			/* translators: %s: field label. */
-			$out['max'] = sprintf( __( 'The scale "%s" must start at 0 or 1 and end between 2 and 20.', 'openforms' ), Fields::called( $field ) );
+			$out['max'] = sprintf( __( 'The scale "%s" must start at 0 or 1 and end between 2 and 20.', 'liberonda-forms' ), Fields::called( $field ) );
 		}
 
 		return $out;
@@ -99,11 +99,11 @@ class Scale extends Points {
 			// Of eleven numbers, the last two are green and the two before yellow, as this question is read everywhere.
 			$share = $n / $max;
 			$tone  = $share > 0.89 ? 'high' : ( $share > 0.69 ? 'middle' : 'low' );
-			$html .= '<label class="opf-point opf-box' . ( 'traffic' === $field['tones'] ? ' opf-tone-' . $tone : '' ) . '">' . $this->point( $field, $n, $value, $ctx, $n === $min, '' === $name ? $n : $n . ', ' . $name ) . '<span aria-hidden="true">' . (int) $n . '</span></label>';
+			$html .= '<label class="lbf-point lbf-box' . ( 'traffic' === $field['tones'] ? ' lbf-tone-' . $tone : '' ) . '">' . $this->point( $field, $n, $value, $ctx, $n === $min, '' === $name ? $n : $n . ', ' . $name ) . '<span aria-hidden="true">' . (int) $n . '</span></label>';
 		}
-		$ends = '' === $field['low_label'] . $field['high_label'] ? '' : '<span class="opf-scale-ends" aria-hidden="true"><span>' . esc_html( $field['low_label'] ) . '</span><span>' . esc_html( $field['high_label'] ) . '</span></span>';
+		$ends = '' === $field['low_label'] . $field['high_label'] ? '' : '<span class="lbf-scale-ends" aria-hidden="true"><span>' . esc_html( $field['low_label'] ) . '</span><span>' . esc_html( $field['high_label'] ) . '</span></span>';
 
-		return '<span class="opf-scale" data-opf-rating style="--opf-points:' . ( $max - $min + 1 ) . '"><span class="opf-scale-points">' . $html . '</span>' . $ends . '</span>';
+		return '<span class="lbf-scale" data-lbf-rating style="--lbf-points:' . ( $max - $min + 1 ) . '"><span class="lbf-scale-points">' . $html . '</span>' . $ends . '</span>';
 	}
 
 	/**

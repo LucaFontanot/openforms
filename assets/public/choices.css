@@ -3,85 +3,85 @@
  * checkbox stays in the page: where it is not shown, the box around it shows the choice and the focus.
  */
 
-.opf .opf-cols-4 { --opf-least: max(7rem, calc(25% - 1.2em)); }
-.opf .opf-cols-5 { --opf-least: max(6rem, calc(20% - 1.3em)); }
-.opf .opf-cols-6 { --opf-least: max(5rem, calc(16.666% - 1.3em)); }
+.lbf .lbf-cols-4 { --lbf-least: max(7rem, calc(25% - 1.2em)); }
+.lbf .lbf-cols-5 { --lbf-least: max(6rem, calc(20% - 1.3em)); }
+.lbf .lbf-cols-6 { --lbf-least: max(5rem, calc(16.666% - 1.3em)); }
 
-.opf :is(.opf-cols-4, .opf-cols-5, .opf-cols-6) {
+.lbf :is(.lbf-cols-4, .lbf-cols-5, .lbf-cols-6) {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--opf-least)), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--lbf-least)), 1fr));
 	column-gap: 1em;
 }
 
-.opf :is(.opf-cols-4, .opf-cols-5, .opf-cols-6, .opf-auto) > input {
+.lbf :is(.lbf-cols-4, .lbf-cols-5, .lbf-cols-6, .lbf-auto) > input {
 	grid-column: 1 / -1;
 }
 
-.opf .opf-choices[class*="opf-as-"] {
-	gap: var(--opf-choice_gap, 0.65em);
+.lbf .lbf-choices[class*="lbf-as-"] {
+	gap: var(--lbf-choice_gap, 0.65em);
 
-	.opf-choice {
+	.lbf-choice {
 		position: relative;
 		align-items: flex-start;
 		padding: 0.7em 1em;
-		border: max(1px, var(--opf-border_width, var(--opf-border-width, 1px))) solid var(--opf-choice_border, var(--opf-border));
-		border-radius: var(--opf-radius);
-		background: var(--opf-choice_background, var(--opf-field_background, transparent));
+		border: max(1px, var(--lbf-border_width, var(--lbf-border-width, 1px))) solid var(--lbf-choice_border, var(--lbf-border));
+		border-radius: var(--lbf-radius);
+		background: var(--lbf-choice_background, var(--lbf-field_background, transparent));
 		cursor: pointer;
 		transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
 	}
 
-	.opf-choice:hover {
-		border-color: var(--opf-accent);
+	.lbf-choice:hover {
+		border-color: var(--lbf-accent);
 	}
 
-	.opf-choice:has(:checked) {
-		border-color: var(--opf-accent);
-		background: var(--opf-choice_checked_background, color-mix(in srgb, var(--opf-accent) 12%, transparent));
-		box-shadow: 0 0 0 1px var(--opf-accent);
+	.lbf-choice:has(:checked) {
+		border-color: var(--lbf-accent);
+		background: var(--lbf-choice_checked_background, color-mix(in srgb, var(--lbf-accent) 12%, transparent));
+		box-shadow: 0 0 0 1px var(--lbf-accent);
 	}
 
-	.opf-choice:has(:focus-visible) {
-		outline: var(--opf-focus_ring_width, 2px) solid var(--opf-focus_ring, var(--opf-accent));
+	.lbf-choice:has(:focus-visible) {
+		outline: var(--lbf-focus_ring_width, 2px) solid var(--lbf-focus_ring, var(--lbf-accent));
 		outline-offset: 3px;
 	}
 
-	.opf-choice input:focus-visible {
+	.lbf-choice input:focus-visible {
 		outline: 0;
 	}
 
-	.opf-choice:has(:disabled) {
+	.lbf-choice:has(:disabled) {
 		opacity: 0.55;
 		cursor: not-allowed;
 	}
 }
 
-.opf :is(.opf-as-buttons, .opf-as-pills):not(.opf-cols-2, .opf-cols-3, .opf-cols-4, .opf-cols-5, .opf-cols-6) {
+.lbf :is(.lbf-as-buttons, .lbf-as-pills):not(.lbf-cols-2, .lbf-cols-3, .lbf-cols-4, .lbf-cols-5, .lbf-cols-6) {
 	flex-flow: row wrap;
 }
 
-.opf :is(.opf-as-buttons, .opf-as-pills) .opf-choice {
+.lbf :is(.lbf-as-buttons, .lbf-as-pills) .lbf-choice {
 	justify-content: center;
 	align-items: center;
 	padding: 0.55em 1.2em;
 	text-align: center;
 }
 
-.opf .opf-as-pills .opf-choice {
+.lbf .lbf-as-pills .lbf-choice {
 	border-radius: 3em;
 }
 
-.opf .opf-auto {
+.lbf .lbf-auto {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
 }
 
-.opf .opf-choices:is(.opf-as-cards, .opf-as-images) .opf-choice {
+.lbf .lbf-choices:is(.lbf-as-cards, .lbf-as-images) .lbf-choice {
 	padding: 1.1em;
 }
 
 /* Not drawn, still there for the keyboard and for screen readers. */
-.opf .opf-choices:is(.opf-as-buttons, .opf-as-pills, .opf-mark-none) .opf-choice > input {
+.lbf .lbf-choices:is(.lbf-as-buttons, .lbf-as-pills, .lbf-mark-none) .lbf-choice > input {
 	position: absolute;
 	inset: 0;
 	inline-size: 100%;
@@ -91,12 +91,12 @@
 	cursor: inherit;
 }
 
-.opf .opf-mark-end .opf-choice > input {
+.lbf .lbf-mark-end .lbf-choice > input {
 	order: 2;
 	margin-inline-start: auto;
 }
 
-.opf .opf-mark-corner .opf-choice > input {
+.lbf .lbf-mark-corner .lbf-choice > input {
 	position: absolute;
 	inset-block-start: 0.7em;
 	inset-inline-end: 0.7em;
@@ -106,12 +106,12 @@
 
 /* What a choice can hold beside its label. */
 
-.opf .opf-choice-text {
+.lbf .lbf-choice-text {
 	display: block;
 	min-inline-size: 0;
 }
 
-.opf .opf-choice-about {
+.lbf .lbf-choice-about {
 	display: block;
 	margin-block-start: 0.15em;
 	font-size: 0.875em;
@@ -119,28 +119,28 @@
 	opacity: 0.85;
 }
 
-.opf .opf-choice-rich:has(.opf-choice-about) .opf-choice-label {
+.lbf .lbf-choice-rich:has(.lbf-choice-about) .lbf-choice-label {
 	font-weight: 600;
 }
 
-.opf .opf-choice-icon {
+.lbf .lbf-choice-icon {
 	flex: none;
 	line-height: 1;
 }
 
-.opf .opf-choice-icon .opf-icon {
+.lbf .lbf-choice-icon .lbf-icon {
 	inline-size: 1.5em;
 	block-size: 1.5em;
 }
 
-.opf .opf-choice-image {
+.lbf .lbf-choice-image {
 	flex: none;
 	inline-size: 3em;
 	overflow: hidden;
-	border-radius: min(var(--opf-radius), 0.6em);
+	border-radius: min(var(--lbf-radius), 0.6em);
 }
 
-.opf .opf-choice-img {
+.lbf .lbf-choice-img {
 	display: block;
 	inline-size: 100%;
 	block-size: 100%;
@@ -149,69 +149,69 @@
 	object-fit: cover;
 }
 
-.opf .opf-as-cards .opf-choice-icon .opf-icon {
+.lbf .lbf-as-cards .lbf-choice-icon .lbf-icon {
 	inline-size: 2em;
 	block-size: 2em;
-	color: var(--opf-icon_color, var(--opf-accent));
+	color: var(--lbf-icon_color, var(--lbf-accent));
 }
 
 /* On the owner's colour for what is chosen, the icon is as readable as the words. */
-:is(.opf, .opf-field):is(.opf-d-choice_checked_background, .opf-d-choice_checked_text) .opf-choices[class*="opf-as-"] .opf-choice:has(:checked) .opf-choice-icon .opf-icon {
+:is(.lbf, .lbf-field):is(.lbf-d-choice_checked_background, .lbf-d-choice_checked_text) .lbf-choices[class*="lbf-as-"] .lbf-choice:has(:checked) .lbf-choice-icon .lbf-icon {
 	color: inherit;
 }
 
-.opf .opf-as-images .opf-choice {
+.lbf .lbf-as-images .lbf-choice {
 	flex-wrap: wrap;
 	padding: 0.6em;
 }
 
-.opf .opf-as-images .opf-choice-image {
+.lbf .lbf-as-images .lbf-choice-image {
 	order: -1;
 	flex: 1 0 100%;
 }
 
-.opf .opf-as-images .opf-choice-img {
-	aspect-ratio: var(--opf-image-ratio, 4/3);
+.lbf .lbf-as-images .lbf-choice-img {
+	aspect-ratio: var(--lbf-image-ratio, 4/3);
 }
 
-.opf .opf-as-images .opf-choice-text {
+.lbf .lbf-as-images .lbf-choice-text {
 	flex: 1;
 	padding: 0.1em 0.3em;
 }
 
 @media (forced-colors: active) {
-	.opf .opf-choices[class*="opf-as-"] .opf-choice:has(:checked) {
+	.lbf .lbf-choices[class*="lbf-as-"] .lbf-choice:has(:checked) {
 		outline: 3px solid Highlight;
 	}
 }
 
 /* The shape of these is what makes them different. */
-.opf .opf-choices.opf-as-pills[class] > .opf-choice {
+.lbf .lbf-choices.lbf-as-pills[class] > .lbf-choice {
 	border-radius: 3em;
 }
 
-.opf .opf-choices:is(.opf-as-buttons, .opf-as-pills)[class] > .opf-choice {
+.lbf .lbf-choices:is(.lbf-as-buttons, .lbf-as-pills)[class] > .lbf-choice {
 	padding: 0.55em 1.2em;
 }
 
 /* Room for the mark in the corner. */
-.opf .opf-choices.opf-mark-corner[class]:not(.opf-as-images) > .opf-choice {
+.lbf .lbf-choices.lbf-mark-corner[class]:not(.lbf-as-images) > .lbf-choice {
 	padding-inline-end: 2.4em;
 }
 
 /* The icon stands beside the mark, the words have the whole line below. */
-.opf .opf-choices.opf-as-cards.opf-mark-corner[class] > .opf-choice:has(> .opf-choice-icon) {
+.lbf .lbf-choices.lbf-as-cards.lbf-mark-corner[class] > .lbf-choice:has(> .lbf-choice-icon) {
 	flex-direction: column;
 	padding-inline-end: 1.1em;
 }
 
-.opf .opf-choices.opf-as-images[class] > .opf-choice {
+.lbf .lbf-choices.lbf-as-images[class] > .lbf-choice {
 	align-content: flex-start;
 	padding: 0.6em;
 }
 
 /* "Select all" stands apart from the choices. */
-.opf .opf-choice-all {
+.lbf .lbf-choice-all {
 	margin-block-end: 0.35em;
 	font-weight: 600;
 }

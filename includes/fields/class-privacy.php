@@ -2,10 +2,10 @@
 /**
  * Consent about personal data.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,11 +21,11 @@ class Privacy extends Consent {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Privacy consent', 'openforms' );
+		return __( 'Privacy consent', 'liberonda-forms' );
 	}
 
 	/** The text when the owner wrote none. */
 	protected function sentence(): string {
-		return __( 'I have read the [privacy policy](privacy).', 'openforms' );
+		return __( 'I have read the [privacy policy](privacy).', 'liberonda-forms' );
 	}
 }

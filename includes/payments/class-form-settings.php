@@ -2,16 +2,16 @@
 /**
  * How a form takes payments.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\After\Clean;
-use OpenForms\Calculations;
-use OpenForms\Cleaner;
-use OpenForms\Mail_Blocks;
-use OpenForms\Money;
+use Liberonda\Forms\After\Clean;
+use Liberonda\Forms\Calculations;
+use Liberonda\Forms\Cleaner;
+use Liberonda\Forms\Mail_Blocks;
+use Liberonda\Forms\Money;
 
 defined( 'ABSPATH' ) || exit;
 

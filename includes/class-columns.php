@@ -2,15 +2,15 @@
 /**
  * Which answers the list of entries shows as columns.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * One choice per person and form, in the user meta "opf_preferences". The answers themselves
+ * One choice per person and form, in the user meta "liberonda_forms_preferences". The answers themselves
  * are already in each entry of the list: no query per row.
  */
 class Columns {
@@ -26,8 +26,8 @@ class Columns {
 
 	/** Registers the routes. */
 	public static function routes() {
-		Rest::route( '/admin/columns/(?P<form>\d+)', 'GET', array( __CLASS__, 'show' ), 'opf_read_entries' );
-		Rest::route( '/admin/columns/(?P<form>\d+)', 'PUT', array( __CLASS__, 'save' ), 'opf_read_entries' );
+		Rest::route( '/admin/columns/(?P<form>\d+)', 'GET', array( __CLASS__, 'show' ), 'liberonda_forms_read_entries' );
+		Rest::route( '/admin/columns/(?P<form>\d+)', 'PUT', array( __CLASS__, 'save' ), 'liberonda_forms_read_entries' );
 	}
 
 	/**
@@ -38,7 +38,7 @@ class Columns {
 	 */
 	public static function show( $request ) {
 		$form = Forms::get( (int) $request['form'] );
-		return $form ? self::answer( $form ) : Rest::error( 'opf_not_found', __( 'This form does not exist.', 'openforms' ), 404 );
+		return $form ? self::answer( $form ) : Rest::error( 'liberonda_forms_not_found', __( 'This form does not exist.', 'liberonda-forms' ), 404 );
 	}
 
 	/**
@@ -62,7 +62,7 @@ class Columns {
 		} else {
 			unset( $all['columns'][ $form['id'] ] );
 		}
-		update_user_meta( get_current_user_id(), 'opf_preferences', $all );
+		update_user_meta( get_current_user_id(), 'liberonda_forms_preferences', $all );
 		return self::answer( $form );
 	}
 
@@ -125,7 +125,7 @@ class Columns {
 
 	/** What the current user has chosen in the panel. */
 	private static function preferences() {
-		$all = get_user_meta( get_current_user_id(), 'opf_preferences', true );
+		$all = get_user_meta( get_current_user_id(), 'liberonda_forms_preferences', true );
 		return is_array( $all ) ? $all : array();
 	}
 }

@@ -2,17 +2,17 @@
 /**
  * Captchas in the forms.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Captcha;
+namespace Liberonda\Forms\Captcha;
 
-use OpenForms\Assets;
-use OpenForms\Cleaner;
-use OpenForms\Entries;
-use OpenForms\Form_Parts;
-use OpenForms\Forms;
-use OpenForms\Services\Library;
+use Liberonda\Forms\Assets;
+use Liberonda\Forms\Cleaner;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Form_Parts;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Services\Library;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,18 +45,18 @@ class Captcha {
 	);
 
 	/** Option with the choices for the whole site. */
-	const OPTION = 'opf_integration_';
+	const OPTION = 'liberonda_forms_integration_';
 
 	const LOADS = array( 'page', 'interaction', 'consent' );
 
-	/** @var \OpenForms\Services\Connection[] */
+	/** @var \Liberonda\Forms\Services\Connection[] */
 	private static $made = array();
 
 	/** Add hooks. */
 	public static function init() {
 		Form_Parts::add( 'captcha', array( self::class, 'clean' ), array( self::class, 'texts' ) );
-		add_filter( 'openforms_extra_html', array( self::class, 'html' ), 5, 3 );
-		add_filter( 'openforms_spam_verdict', array( self::class, 'weigh' ), 10, 4 );
+		add_filter( 'liberonda_forms_extra_html', array( self::class, 'html' ), 5, 3 );
+		add_filter( 'liberonda_forms_spam_verdict', array( self::class, 'weigh' ), 10, 4 );
 	}
 
 	/** One provider, or null. */
@@ -71,7 +71,7 @@ class Captcha {
 		return self::$made[ $id ];
 	}
 
-	/** @return \OpenForms\Services\Connection[] By id. */
+	/** @return \Liberonda\Forms\Services\Connection[] By id. */
 	public static function all() {
 		$out = array();
 		foreach ( array_keys( self::PROVIDERS ) as $id ) {
@@ -145,7 +145,7 @@ class Captcha {
 
 	/** Name of what the visitor does, signed by some services. */
 	private static function action( $form_id ) {
-		return 'openforms_' . (int) $form_id;
+		return 'liberonda_forms_' . (int) $form_id;
 	}
 
 	/** Prints the box above the button of a form. */
@@ -156,14 +156,14 @@ class Captcha {
 		if ( ! $one ) {
 			return $html;
 		}
-		$doc     = \OpenForms\Schema::localize( $doc, $context['lang'] );
+		$doc     = \Liberonda\Forms\Schema::localize( $doc, $context['lang'] );
 		$look    = $doc['settings']['captcha'];
 		$load    = 'site' === $look['load'] ? self::site()['load'] : $look['load'];
 		$name    = $one->name();
 		$consent = '' !== $look['consent']
 			? $look['consent']
 			/* translators: %s: name of a service such as reCAPTCHA. */
-			: sprintf( __( 'To protect this form from programs we use %s. It loads content from another company, which receives your IP address.', 'openforms' ), $name );
+			: sprintf( __( 'To protect this form from programs we use %s. It loads content from another company, which receives your IP address.', 'liberonda-forms' ), $name );
 		$config = $one->front( $look ) + array(
 			'theme'    => $look['theme'],
 			'size'     => $look['size'],
@@ -172,17 +172,17 @@ class Captcha {
 			'action'   => self::action( $form_id ),
 			'load'     => $load,
 		);
-		wp_enqueue_script( 'openforms-captcha' );
-		wp_enqueue_style( 'openforms-captcha', Assets::url( 'captcha', 'css' ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
+		wp_enqueue_script( 'liberonda_forms_captcha' );
+		wp_enqueue_style( 'liberonda_forms_captcha', Assets::url( 'captcha', 'css' ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
 		$id  = $context['instance'] . '-captcha';
-		$out = '<div class="opf-captcha opf-captcha-' . esc_attr( $look['align'] ) . '" id="' . esc_attr( $id ) . '" data-opf-captcha="' . esc_attr( (string) wp_json_encode( $config ) ) . '">';
+		$out = '<div class="lbf-captcha lbf-captcha-' . esc_attr( $look['align'] ) . '" id="' . esc_attr( $id ) . '" data-lbf-captcha="' . esc_attr( (string) wp_json_encode( $config ) ) . '">';
 		if ( 'consent' === $load ) {
-			$out .= '<div class="opf-captcha-ask" hidden><p>' . esc_html( $consent ) . '</p><button type="button" class="opf-button-plain" data-opf-captcha-load>' . esc_html__( 'Allow and load the check', 'openforms' ) . '</button></div>';
+			$out .= '<div class="lbf-captcha-ask" hidden><p>' . esc_html( $consent ) . '</p><button type="button" class="lbf-button-plain" data-lbf-captcha-load>' . esc_html__( 'Allow and load the check', 'liberonda-forms' ) . '</button></div>';
 		}
-		$out .= '<div class="opf-captcha-box"></div>'
-			. '<p class="opf-captcha-blocked" role="status" hidden>' . esc_html__( 'The check could not be loaded. You can send the form anyway: your message will be looked at by a person first.', 'openforms' ) . '</p>'
-			. '<input type="hidden" name="opf_captcha" value=""><input type="hidden" name="opf_captcha_state" value="">'
-			. '<noscript><p>' . esc_html__( 'This form is protected by a check that needs JavaScript. Without it you can still send the form: your message will be looked at by a person first.', 'openforms' ) . '</p></noscript>'
+		$out .= '<div class="lbf-captcha-box"></div>'
+			. '<p class="lbf-captcha-blocked" role="status" hidden>' . esc_html__( 'The check could not be loaded. You can send the form anyway: your message will be looked at by a person first.', 'liberonda-forms' ) . '</p>'
+			. '<input type="hidden" name="liberonda_forms_captcha" value=""><input type="hidden" name="liberonda_forms_captcha_state" value="">'
+			. '<noscript><p>' . esc_html__( 'This form is protected by a check that needs JavaScript. Without it you can still send the form: your message will be looked at by a person first.', 'liberonda-forms' ) . '</p></noscript>'
 			. '</div>';
 		return $html . $out;
 	}
@@ -206,16 +206,16 @@ class Captcha {
 		if ( ! $one && ! $reads ) {
 			return $spam;
 		}
-		$token = isset( $post['opf_captcha'] ) && is_string( $post['opf_captcha'] ) ? $post['opf_captcha'] : '';
+		$token = isset( $post['liberonda_forms_captcha'] ) && is_string( $post['liberonda_forms_captcha'] ) ? $post['liberonda_forms_captcha'] : '';
 		// A token is good for one question, but a message may be sent twice before it is stored:
 		// first without the calculation, then with it. The same message has the same answer.
-		$try   = isset( $post['opf_try'] ) && is_string( $post['opf_try'] ) ? $post['opf_try'] : '';
-		$known = 'opf_cap_' . md5( wp_json_encode( array( $doc['id'], $try, $token, $data ) ) );
+		$try   = isset( $post['liberonda_forms_try'] ) && is_string( $post['liberonda_forms_try'] ) ? $post['liberonda_forms_try'] : '';
+		$known = 'liberonda_forms_cap_' . md5( wp_json_encode( array( $doc['id'], $try, $token, $data ) ) );
 		$found = '' !== $try ? get_transient( $known ) : false;
 		if ( ! is_array( $found ) ) {
 			$found = $one ? self::judge( $one, $doc, $token, $post, $meta ) : array( 'pass', '' );
 			if ( $reads && ! in_array( $found[0], array( 'again', 'quarantine' ), true ) && 'quarantine' !== $spam['action'] && self::provider( 'akismet' )->is_spam( $doc, $data, $meta ) ) {
-				$found = array( 'quarantine', __( 'Akismet takes this entry for spam.', 'openforms' ), 'akismet' );
+				$found = array( 'quarantine', __( 'Akismet takes this entry for spam.', 'liberonda-forms' ), 'akismet' );
 			}
 			if ( '' !== $try && 'again' !== $found[0] ) {
 				set_transient( $known, $found, 5 * MINUTE_IN_SECONDS );
@@ -250,17 +250,17 @@ class Captcha {
 		if ( '' === $token ) {
 			if ( ! $meta['js'] ) {
 				/* translators: %s: name of a service. */
-				return array( 'quarantine', sprintf( __( 'Sent without JavaScript, so %s could not look at it.', 'openforms' ), $name ) );
+				return array( 'quarantine', sprintf( __( 'Sent without JavaScript, so %s could not look at it.', 'liberonda-forms' ), $name ) );
 			}
-			if ( isset( $post['opf_captcha_state'] ) && 'blocked' === $post['opf_captcha_state'] ) {
+			if ( isset( $post['liberonda_forms_captcha_state'] ) && 'blocked' === $post['liberonda_forms_captcha_state'] ) {
 				/* translators: %s: name of a service. */
-				return array( 'quarantine', sprintf( __( 'The browser says that it could not load %s.', 'openforms' ), $name ) );
+				return array( 'quarantine', sprintf( __( 'The browser says that it could not load %s.', 'liberonda-forms' ), $name ) );
 			}
-			return array( 'again', __( 'Please complete the check that you are not a robot.', 'openforms' ) );
+			return array( 'again', __( 'Please complete the check that you are not a robot.', 'liberonda-forms' ) );
 		}
 		if ( ! $one::is_token( $token ) ) {
 			/* translators: %s: name of a service. */
-			return array( 'quarantine', sprintf( __( 'What was sent as the check of %s is not one, so it was not asked.', 'openforms' ), $name ) );
+			return array( 'quarantine', sprintf( __( 'What was sent as the check of %s is not one, so it was not asked.', 'liberonda-forms' ), $name ) );
 		}
 		$result = Library::guarded(
 			static function () use ( $one, $token, $doc ) {
@@ -276,9 +276,9 @@ class Captcha {
 		}
 		if ( 'again' === $result['state'] ) {
 			return $meta['js']
-				? array( 'again', __( 'The check has expired or was not accepted. Please complete it again.', 'openforms' ) )
+				? array( 'again', __( 'The check has expired or was not accepted. Please complete it again.', 'liberonda-forms' ) )
 				/* translators: %s: name of a service. */
-				: array( 'quarantine', sprintf( __( '%s did not accept the check.', 'openforms' ), $name ) );
+				: array( 'quarantine', sprintf( __( '%s did not accept the check.', 'liberonda-forms' ), $name ) );
 		}
 		if ( 'down' === $result['state'] ) {
 			$why = Library::clean_error( $one, $result['why'] );
@@ -287,7 +287,7 @@ class Captcha {
 				$one->remember( array( 'error' => $why ) );
 			}
 			/* translators: 1: name of a service, 2: reason. */
-			return array( self::site()['on_down'], trim( sprintf( __( '%1$s could not be asked. %2$s', 'openforms' ), $name, $why ) ) );
+			return array( self::site()['on_down'], trim( sprintf( __( '%1$s could not be asked. %2$s', 'liberonda-forms' ), $name, $why ) ) );
 		}
 		if ( $one->state( 'error' ) ) {
 			$one->remember( array( 'error' => null ) );
@@ -298,7 +298,7 @@ class Captcha {
 		$least = $doc['settings']['captcha']['score'];
 		if ( null !== $result['score'] && $one::SCORED && $result['score'] < $least ) {
 			/* translators: 1: name of a service, 2: score, 3: least score. */
-			return array( 'quarantine', sprintf( __( '%1$s gave a score of %2$s, and this form asks for %3$s.', 'openforms' ), $name, number_format_i18n( $result['score'], 1 ), number_format_i18n( $least, 1 ) ) );
+			return array( 'quarantine', sprintf( __( '%1$s gave a score of %2$s, and this form asks for %3$s.', 'liberonda-forms' ), $name, number_format_i18n( $result['score'], 1 ), number_format_i18n( $least, 1 ) ) );
 		}
 		return array( 'pass', '' );
 	}

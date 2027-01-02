@@ -1,12 +1,12 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Barcode;
+namespace LiberondaFormsLib\Mpdf\Barcode;
 
 /**
  * CODABAR barcodes.
  * Older code often used in library systems, sometimes in blood banks
  */
-class Codabar extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \OpenFormsLib\Mpdf\Barcode\BarcodeInterface
+class Codabar extends \LiberondaFormsLib\Mpdf\Barcode\AbstractBarcode implements \LiberondaFormsLib\Mpdf\Barcode\BarcodeInterface
 {
 
 	/**
@@ -62,7 +62,7 @@ class Codabar extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \Ope
 		for ($i = 0; $i < $len; ++$i) {
 
 			if (!isset($chr[$code[$i]])) {
-				throw new \OpenFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid character "%s" in CODABAR barcode value "%s"', $code[$i], $code));
+				throw new \LiberondaFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid character "%s" in CODABAR barcode value "%s"', $code[$i], $code));
 			}
 
 			$seq = $chr[$code[$i]];

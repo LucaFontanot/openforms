@@ -1,25 +1,25 @@
 /* Totals. */
 
-.opf .opf-total {
+.lbf .lbf-total {
 	display: block;
 	font-variant-numeric: tabular-nums;
 }
 
-.opf .opf-total-value {
+.lbf .lbf-total-value {
 	font-size: 1.15em;
 	font-weight: 700;
 }
 
-.opf .opf-total-large .opf-total-value {
-	color: var(--opf-accent);
+.lbf .lbf-total-large .lbf-total-value {
+	color: var(--lbf-accent);
 	font-size: clamp(1.8em, 7cqi, 2.8em);
 	line-height: 1.15;
 }
 
-.opf .opf-total-bar {
+.lbf .lbf-total-bar {
 	display: block;
 	padding: 0.8em 1em;
-	background-color: var(--opf-field_background, var(--opf-soft));
-	border-inline-start: 4px solid var(--opf-accent);
+	background-color: var(--lbf-field_background, var(--lbf-soft));
+	border-inline-start: 4px solid var(--lbf-accent);
 	text-align: end;
 }

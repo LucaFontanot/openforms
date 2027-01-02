@@ -2,10 +2,10 @@
 /**
  * A copy of the answers for the person who sent them.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -112,16 +112,16 @@ class Copy {
 				$local = Schema::localize( $doc, $lang );
 				$title = wp_specialchars_decode( (string) $local['title'], ENT_QUOTES );
 				/* translators: %s: form title. */
-				$subject = sprintf( __( 'Copy of your answers: %s', 'openforms' ), $title );
-				$intro   = __( 'Here is what you sent.', 'openforms' );
+				$subject = sprintf( __( 'Copy of your answers: %s', 'liberonda-forms' ), $title );
+				$intro   = __( 'Here is what you sent.', 'liberonda-forms' );
 				if ( 'link' === self::setting( $doc, 'delivery', 'text' ) ) {
 					$days = Cleaner::whole( self::setting( $doc, 'days', 7 ) );
 					$days = max( 1, null === $days ? 7 : $days );
 					$url  = Receipt::url( $entry['id'], $days );
 					/* translators: %d: number of days. */
-					$note = sprintf( _n( 'The link works for %d day.', 'The link works for %d days.', $days, 'openforms' ), $days );
-					$html = '<p><a href="' . esc_url( $url ) . '">' . esc_html__( 'Read your answers', 'openforms' ) . '</a></p><p>' . esc_html( $note ) . '</p>';
-					$text = __( 'Read your answers', 'openforms' ) . ': ' . $url . "\n" . $note;
+					$note = sprintf( _n( 'The link works for %d day.', 'The link works for %d days.', $days, 'liberonda-forms' ), $days );
+					$html = '<p><a href="' . esc_url( $url ) . '">' . esc_html__( 'Read your answers', 'liberonda-forms' ) . '</a></p><p>' . esc_html( $note ) . '</p>';
+					$text = __( 'Read your answers', 'liberonda-forms' ) . ': ' . $url . "\n" . $note;
 				} else {
 					$rows = self::rows( $local, $entry, true );
 					$html = '<p>' . esc_html( $intro ) . '</p>' . Merge_Tags::table( $rows, 'html' );

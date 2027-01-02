@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Exception;
+namespace LiberondaFormsLib\Mpdf\Exception;
 
-class FontException extends \OpenFormsLib\Mpdf\MpdfException
+class FontException extends \LiberondaFormsLib\Mpdf\MpdfException
 {
 
 }

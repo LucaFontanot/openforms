@@ -2,14 +2,14 @@
 /**
  * The filter that learns from the owner's choices.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Spam;
+namespace Liberonda\Forms\Spam;
 
-use OpenForms\Install;
-use OpenForms\Letters;
-use OpenForms\Settings;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Letters;
+use Liberonda\Forms\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -52,12 +52,12 @@ class Words extends Signal {
 	private static function current() {
 		global $wpdb;
 		$mark = self::hash( 'key' );
-		$kept = get_option( 'opf_words_key' );
+		$kept = get_option( 'liberonda_forms_words_key' );
 		if ( $kept !== $mark ) {
 			if ( $kept ) {
 				$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', Install::table( 'words' ) ) );
 			}
-			update_option( 'opf_words_key', $mark, false );
+			update_option( 'liberonda_forms_words_key', $mark, false );
 		}
 	}
 
@@ -144,10 +144,10 @@ class Words extends Signal {
 			return array();
 		}
 		if ( $p >= 0.8 ) {
-			return array( $this->reason( 'words', $p >= 0.95 ? 25 : 20, __( 'It reads like entries you marked as spam.', 'openforms' ) ) );
+			return array( $this->reason( 'words', $p >= 0.95 ? 25 : 20, __( 'It reads like entries you marked as spam.', 'liberonda-forms' ) ) );
 		}
 		if ( $p <= 0.05 ) {
-			return array( $this->reason( 'words_good', -10, __( 'It reads like entries you accepted.', 'openforms' ) ) );
+			return array( $this->reason( 'words_good', -10, __( 'It reads like entries you accepted.', 'liberonda-forms' ) ) );
 		}
 		return array();
 	}

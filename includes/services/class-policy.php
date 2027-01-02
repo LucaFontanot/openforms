@@ -2,13 +2,13 @@
 /**
  * What the privacy policy of the site says about the services in use.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
-use OpenForms\Captcha\Captcha;
-use OpenForms\Install;
+use Liberonda\Forms\Captcha\Captcha;
+use Liberonda\Forms\Install;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,12 +20,12 @@ defined( 'ABSPATH' ) || exit;
 class Policy {
 
 	/** What the published forms use, kept until one of them changes. */
-	const USED = 'opf_policy_used';
+	const USED = 'liberonda_forms_policy_used';
 
 	/** Add hooks. */
 	public static function init() {
 		foreach ( array( 'published', 'status_changed', 'deleted' ) as $what ) {
-			add_action( 'openforms_form_' . $what, array( self::class, 'forget' ) );
+			add_action( 'liberonda_forms_form_' . $what, array( self::class, 'forget' ) );
 		}
 	}
 
@@ -86,7 +86,7 @@ class Policy {
 		$out = array();
 		if ( $names ) {
 			/* translators: %s: names of services. */
-			$out[] = sprintf( __( 'Depending on the form, your answers are passed on to services we use for our work: %s. Each of them keeps the data under its own privacy policy. Deleting a message on this site does not delete the copy there: ask us, and we will have it deleted there too.', 'openforms' ), implode( ', ', $names ) );
+			$out[] = sprintf( __( 'Depending on the form, your answers are passed on to services we use for our work: %s. Each of them keeps the data under its own privacy policy. Deleting a message on this site does not delete the copy there: ask us, and we will have it deleted there too.', 'liberonda-forms' ), implode( ', ', $names ) );
 		}
 		// The choice of the site is named also before a form uses it.
 		foreach ( array_unique( array_merge( array( Captcha::site()['provider'] ), $used['captchas'] ) ) as $id ) {
@@ -95,10 +95,10 @@ class Policy {
 				continue;
 			}
 			/* translators: %s: name of a service. */
-			$out[] = sprintf( __( 'Our forms are protected from programs by %s. Its content is loaded into the page from the servers of that company, which receives your IP address and data about your browser.', 'openforms' ), $one->name() );
+			$out[] = sprintf( __( 'Our forms are protected from programs by %s. Its content is loaded into the page from the servers of that company, which receives your IP address and data about your browser.', 'liberonda-forms' ), $one->name() );
 		}
 		if ( ( Captcha::site()['akismet'] || in_array( 'on', $used['akismet'], true ) ) && Captcha::provider( 'akismet' )->configured() ) {
-			$out[] = __( 'To recognise unwanted messages, the text of your message, your name, your e-mail address, your IP address and data about your browser are checked by Akismet.', 'openforms' );
+			$out[] = __( 'To recognise unwanted messages, the text of your message, your name, your e-mail address, your IP address and data about your browser are checked by Akismet.', 'liberonda-forms' );
 		}
 		return $out;
 	}

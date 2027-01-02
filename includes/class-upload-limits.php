@@ -2,12 +2,12 @@
 /**
  * How much may arrive.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,7 +26,7 @@ class Upload_Limits {
 		 *
 		 * @param array $limits { hour, waiting, form, network }.
 		 */
-		return (array) Submission::filtered( 'openforms_upload_limits', $usual ) + $usual;
+		return (array) Submission::filtered( 'liberonda_forms_upload_limits', $usual ) + $usual;
 	}
 
 	/**

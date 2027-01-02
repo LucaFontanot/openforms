@@ -2,12 +2,12 @@
 /**
  * What surrounds the fields: form element, messages, progress, buttons and page data.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Spam\Guard;
+use Liberonda\Forms\Spam\Guard;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +25,7 @@ trait Renderer_Frame {
 	private static function replacement( array $form ) {
 		$result = $form['result'];
 		if ( self::was_sent( $form ) ) {
-			$copy = empty( $result['copy'] ) ? '' : '<p><button type="button" class="opf-send-copy wp-element-button wp-block-button__link" data-opf-copy="' . esc_attr( $result['copy'] ) . '" hidden>' . esc_html__( 'Send me a copy', 'openforms' ) . '</button></p>';
+			$copy = empty( $result['copy'] ) ? '' : '<p><button type="button" class="lbf-send-copy wp-element-button wp-block-button__link" data-lbf-copy="' . esc_attr( $result['copy'] ) . '" hidden>' . esc_html__( 'Send me a copy', 'liberonda-forms' ) . '</button></p>';
 			return Templates::render(
 				'messages',
 				array(
@@ -44,13 +44,13 @@ trait Renderer_Frame {
 	}
 
 	private static function piece( array $form, $inner ) {
-		return '<div class="' . esc_attr( 'opf opf-piece ' . $form['class'] ) . '" data-opf-form="' . esc_attr( $form['dom'] ) . '"' . $form['wrapper'] . '>' . $inner . '</div>';
+		return '<div class="' . esc_attr( 'lbf lbf-piece ' . $form['class'] ) . '" data-lbf-form="' . esc_attr( $form['dom'] ) . '"' . $form['wrapper'] . '>' . $inner . '</div>';
 	}
 
 	private static function attributes( array $form ) {
 		// A fragment alone posts to the address the page was read at, and is the same for everyone.
 		// The fragment names the messages box, which can take the focus: without JavaScript the browser goes there.
-		return ' class="opf-form" method="post" action="#' . esc_attr( $form['dom'] ) . '-opf-messages" data-opf-form="' . esc_attr( $form['dom'] ) . '"'
+		return ' class="lbf-form" method="post" action="#' . esc_attr( $form['dom'] ) . '-lbf-messages" data-lbf-form="' . esc_attr( $form['dom'] ) . '"'
 			. ( in_array( 'file', array_column( $form['doc']['fields'], 'type' ), true ) ? ' enctype="multipart/form-data"' : '' );
 	}
 
@@ -63,17 +63,17 @@ trait Renderer_Frame {
 	 * script to make another: where the element is kept, a style rule hides this.
 	 */
 	private static function no_script() {
-		return '<noscript class="opf-nojs">' . esc_html__( 'This form cannot be sent here without JavaScript.', 'openforms' ) . '</noscript>';
+		return '<noscript class="lbf-nojs">' . esc_html__( 'This form cannot be sent here without JavaScript.', 'liberonda-forms' ) . '</noscript>';
 	}
 
 	private static function hidden( array $form ) {
 		$dom    = esc_attr( $form['dom'] );
 		$values = array(
-			'opf_form'     => $form['id'],
-			'opf_lang'     => $form['lang'],
-			'opf_source'   => is_singular() ? (int) get_queried_object_id() : 0,
-			'opf_instance' => $form['instance'],
-			'opf_code'     => self::code(),
+			'liberonda_forms_form'     => $form['id'],
+			'liberonda_forms_lang'     => $form['lang'],
+			'liberonda_forms_source'   => is_singular() ? (int) get_queried_object_id() : 0,
+			'liberonda_forms_instance' => $form['instance'],
+			'liberonda_forms_code'     => self::code(),
 		) + Restrictions::inputs( $form );
 		$html   = '';
 		foreach ( $values as $name => $value ) {
@@ -81,8 +81,8 @@ trait Renderer_Frame {
 		}
 		if ( class_exists( Guard::class ) ) {
 			// Out of sight even when the style sheet is off.
-			$html .= '<p class="opf-trap" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0">'
-				. '<label>' . esc_html__( 'Leave this field empty', 'openforms' )
+			$html .= '<p class="lbf-trap" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0">'
+				. '<label>' . esc_html__( 'Leave this field empty', 'liberonda-forms' )
 				. '<input type="text" name="' . esc_attr( Guard::trap( $form['id'] ) ) . '" value="" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" form="' . $dom . '"></label></p>';
 		}
 		return $html;
@@ -99,7 +99,7 @@ trait Renderer_Frame {
 		$title  = '';
 		$errors = array();
 		if ( $result && in_array( $result['status'], array( 'invalid', 'error' ), true ) ) {
-			$title = isset( $result['message'] ) ? $result['message'] : __( 'Please check the fields marked below.', 'openforms' );
+			$title = isset( $result['message'] ) ? $result['message'] : __( 'Please check the fields marked below.', 'liberonda-forms' );
 			foreach ( isset( $result['errors'] ) ? $result['errors'] : array() as $key => $error ) {
 				$found = self::wrong_field( $form, $key );
 				if ( ! $found ) {
@@ -145,7 +145,7 @@ trait Renderer_Frame {
 				'title'        => self::text( $title ),
 				'errors'       => $errors,
 				'confirmation' => '',
-				'note'         => $form['preview'] ? '<p class="opf-preview-note">' . esc_html__( 'This is a preview. Nothing you send is saved.', 'openforms' ) . '</p>' : Drafts::note( $form ),
+				'note'         => $form['preview'] ? '<p class="lbf-preview-note">' . esc_html__( 'This is a preview. Nothing you send is saved.', 'liberonda-forms' ) . '</p>' : Drafts::note( $form ),
 			)
 		);
 	}
@@ -165,7 +165,7 @@ trait Renderer_Frame {
 				'id'     => esc_attr( $form['dom'] ),
 				'type'   => esc_attr( $type ),
 				'titles' => $titles,
-				'label'  => esc_attr__( 'Progress', 'openforms' ),
+				'label'  => esc_attr__( 'Progress', 'liberonda-forms' ),
 			)
 		);
 	}
@@ -174,13 +174,13 @@ trait Renderer_Frame {
 		$settings = $form['doc']['settings'];
 		$copy     = '';
 		if ( 'ask' === $settings['copy']['mode'] ) {
-			$copy = '<label class="opf-choice opf-copy-ask"><input type="checkbox" name="opf_copy" value="1" form="' . esc_attr( $form['dom'] ) . '"> <span>' . esc_html__( 'Send me a copy of my answers', 'openforms' ) . '</span></label>';
+			$copy = '<label class="lbf-choice lbf-copy-ask"><input type="checkbox" name="liberonda_forms_copy" value="1" form="' . esc_attr( $form['dom'] ) . '"> <span>' . esc_html__( 'Send me a copy of my answers', 'liberonda-forms' ) . '</span></label>';
 		}
 		return Templates::render(
 			'submit',
 			array(
 				'id'         => esc_attr( $form['dom'] ),
-				'attributes' => ' data-opf-form="' . esc_attr( $form['dom'] ) . '"',
+				'attributes' => ' data-lbf-form="' . esc_attr( $form['dom'] ) . '"',
 				'copy'       => $copy,
 				'back'       => self::text( $settings['back'] ),
 				'next'       => self::text( $settings['next'] ),
@@ -193,7 +193,7 @@ trait Renderer_Frame {
 	}
 
 	private static function json( array $form, $done = false ) {
-		return '<script type="application/json" id="' . esc_attr( $form['dom'] ) . '-data" data-opf-data="' . esc_attr( $form['dom'] ) . '">'
+		return '<script type="application/json" id="' . esc_attr( $form['dom'] ) . '-data" data-lbf-data="' . esc_attr( $form['dom'] ) . '">'
 			. wp_json_encode( Page_Data::build( $form, $done ), JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>';
 	}
 }

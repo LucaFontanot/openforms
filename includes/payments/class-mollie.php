@@ -2,10 +2,10 @@
 /**
  * Mollie.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -43,22 +43,22 @@ class Mollie extends Gateway {
 		return array(
 			'name'     => 'Mollie',
 			'category' => 'payment',
-			'text'     => __( 'iDEAL, Bancontact, cards, PayPal, SEPA and more, on the payment page of Mollie. Subscriptions too.', 'openforms' ),
+			'text'     => __( 'iDEAL, Bancontact, cards, PayPal, SEPA and more, on the payment page of Mollie. Subscriptions too.', 'liberonda-forms' ),
 			'steps'    => array(
-				__( 'In the Mollie dashboard open Developers, then API keys, and copy the key for tests and the live key.', 'openforms' ),
-				__( 'Switch on the ways to pay you want in the settings of your Mollie profile. Subscriptions need cards or SEPA direct debit.', 'openforms' ),
+				__( 'In the Mollie dashboard open Developers, then API keys, and copy the key for tests and the live key.', 'liberonda-forms' ),
+				__( 'Switch on the ways to pay you want in the settings of your Mollie profile. Subscriptions need cards or SEPA direct debit.', 'liberonda-forms' ),
 			),
 			'link'     => 'https://my.mollie.com/dashboard/developers/api-keys',
 		);
 	}
 
 	public function label(): string {
-		return __( 'Card, bank and other methods', 'openforms' );
+		return __( 'Card, bank and other methods', 'liberonda-forms' );
 	}
 
 	protected function pair(): array {
 		return array(
-			self::secret( __( 'API key', 'openforms' ), 'secret', __( 'Starts with test_ or live_.', 'openforms' ) ),
+			self::secret( __( 'API key', 'liberonda-forms' ), 'secret', __( 'Starts with test_ or live_.', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -72,7 +72,7 @@ class Mollie extends Gateway {
 
 	public function test() {
 		if ( 0 !== strpos( $this->own( 'secret' ), $this->testing() ? 'test_' : 'live_' ) ) {
-			return self::no( $this->testing() ? __( 'This is not a key for tests: those start with test_.', 'openforms' ) : __( 'This is not a live key: those start with live_.', 'openforms' ) );
+			return self::no( $this->testing() ? __( 'This is not a key for tests: those start with test_.', 'liberonda-forms' ) : __( 'This is not a live key: those start with live_.', 'liberonda-forms' ) );
 		}
 		$found = $this->get( '/profiles/me' );
 		if ( is_wp_error( $found ) ) {
@@ -194,7 +194,7 @@ class Mollie extends Gateway {
 		if ( is_wp_error( $out ) ) {
 			return $out;
 		}
-		return in_array( self::at( $out['data'], 'status' ), array( 'failed', 'canceled' ), true ) ? self::no( __( 'Mollie could not make the refund.', 'openforms' ) ) : array( 'ref' => (string) self::at( $out['data'], 'id' ) );
+		return in_array( self::at( $out['data'], 'status' ), array( 'failed', 'canceled' ), true ) ? self::no( __( 'Mollie could not make the refund.', 'liberonda-forms' ) ) : array( 'ref' => (string) self::at( $out['data'], 'id' ) );
 	}
 
 	/** How often the form asked for the money; the first time was the payment itself. */
@@ -262,7 +262,7 @@ class Mollie extends Gateway {
 			return $got;
 		}
 		$id = (string) self::at( $got, 'customerId' );
-		return '' !== $id ? $id : self::no( __( 'Mollie knows no customer for this payment.', 'openforms' ) );
+		return '' !== $id ? $id : self::no( __( 'Mollie knows no customer for this payment.', 'liberonda-forms' ) );
 	}
 
 	/** Address of the subscription of a payment. */

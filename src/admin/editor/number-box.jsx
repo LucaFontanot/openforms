@@ -2,13 +2,13 @@
 import { h, useState, useEffect, __ } from '../wp';
 import { readValue, doubt, written, readingNote } from './number';
 
-const unreadable = () => __( 'Write a number, for example 10 or 2.5.', 'openforms' );
-const oldWriting = () => __( 'This was not stored as a plain number. Type it again.', 'openforms' );
+const unreadable = () => __( 'Write a number, for example 10 or 2.5.', 'liberonda-forms' );
+const oldWriting = () => __( 'This was not stored as a plain number. Type it again.', 'liberonda-forms' );
 function Said( { note, error } ) {
 	return (
 		<span aria-live="polite">
-			{ note && <small className="of-field__help">{ note }</small> }
-			{ error && <small className="of-mailerror">{ error }</small> }
+			{ note && <small className="lbf-a-field__help">{ note }</small> }
+			{ error && <small className="lbf-a-mailerror">{ error }</small> }
 		</span>
 	);
 }
@@ -22,9 +22,9 @@ export function NumberBox( { value, onChange, label } ) {
 	const wrong = doubt( stored );
 	const error = wrong ? ( typed === null ? oldWriting() : unreadable() ) : '';
 	return (
-		<span className="of-draft">
+		<span className="lbf-a-draft">
 			<input
-				className="of-input"
+				className="lbf-a-input"
 				aria-label={ label }
 				aria-invalid={ error ? true : undefined }
 				inputMode="decimal"
@@ -48,10 +48,10 @@ export function NumberList( { value, onChange } ) {
 	const bad = value.some( ( v ) => doubt( v ) );
 	const notes = typed === null ? '' : split( typed ).map( ( v ) => readingNote( v ) ).filter( Boolean ).join( ' ' );
 	return (
-		<span className="of-draft of-draft--list">
+		<span className="lbf-a-draft lbf-a-draft--list">
 			<input
-				className="of-input"
-				aria-label={ __( 'Values, separated by semicolons', 'openforms' ) }
+				className="lbf-a-input"
+				aria-label={ __( 'Values, separated by semicolons', 'liberonda-forms' ) }
 				aria-invalid={ bad ? true : undefined }
 				placeholder="10; 20; 30"
 				dir="ltr"

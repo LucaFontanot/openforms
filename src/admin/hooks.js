@@ -7,9 +7,9 @@ const loggedOut = ( e ) => !! e && ( e.code === 'rest_cookie_invalid_nonce' || e
 
 export const errorText = ( e ) => {
 	if ( loggedOut( e ) ) {
-		return __( 'You have been logged out. Log in again in a new tab, then save.', 'openforms' );
+		return __( 'You have been logged out. Log in again in a new tab, then save.', 'liberonda-forms' );
 	}
-	return ( e && e.message ) || __( 'The site did not answer. Check your connection and try again.', 'openforms' );
+	return ( e && e.message ) || __( 'The site did not answer. Check your connection and try again.', 'liberonda-forms' );
 };
 
 // Ask before leaving the page with something typed and not saved.
@@ -103,7 +103,7 @@ export function useDraft( saved, onSave ) {
 			setBase( stored );
 			// What was typed while the request travelled stays, as unsaved, on top of the answer.
 			setDraft( applyChanges( stored, changes( sent, latest.current ) ) );
-			toast( __( 'Changes saved', 'openforms' ) );
+			toast( __( 'Changes saved', 'liberonda-forms' ) );
 			return true;
 		} catch ( e ) {
 			toast( errorText( e ), 'error' );

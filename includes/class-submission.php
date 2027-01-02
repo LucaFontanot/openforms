@@ -2,14 +2,14 @@
 /**
  * Receiving a form, on both roads.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Spam\Counter;
-use OpenForms\Spam\Guard;
-use OpenForms\Spam\Proof;
+use Liberonda\Forms\Spam\Counter;
+use Liberonda\Forms\Spam\Guard;
+use Liberonda\Forms\Spam\Proof;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -52,7 +52,7 @@ class Submission {
 	/** apply_filters() for which a failing callback changes nothing. */
 	public static function filtered( $name, $value, ...$args ) {
 		try {
-			return apply_filters( $name, $value, ...$args ); // phpcs:ignore WordPress.NamingConventions -- every name starts with openforms_.
+			return apply_filters( $name, $value, ...$args ); // phpcs:ignore WordPress.NamingConventions -- every name starts with liberonda_forms_.
 		} catch ( \Throwable $e ) {
 			self::log( $e );
 			return $value;
@@ -62,14 +62,14 @@ class Submission {
 	/** What is known about the request. */
 	public static function meta( $js, array $post ) {
 		$source = '';
-		$page   = isset( $post['opf_source'] ) && is_scalar( $post['opf_source'] ) ? absint( $post['opf_source'] ) : 0;
+		$page   = isset( $post['liberonda_forms_source'] ) && is_scalar( $post['liberonda_forms_source'] ) ? absint( $post['liberonda_forms_source'] ) : 0;
 		if ( $page && 'publish' === get_post_status( $page ) ) {
 			$source = (string) get_permalink( $page );
 		}
 		if ( ! $source ) {
 			$referer = wp_get_raw_referer();
 			if ( $referer && wp_parse_url( $referer, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST ) ) {
-				$source = remove_query_arg( array( 'opf_done', 'opf_receipt' ), $referer );
+				$source = remove_query_arg( array( 'liberonda_forms_done', 'liberonda_forms_receipt' ), $referer );
 			}
 		}
 		$server = function ( $name ) {
@@ -108,14 +108,14 @@ class Submission {
 		self::$status = 422;
 		$result       = array(
 			'status'  => 'invalid',
-			'message' => __( 'Please check the fields marked below.', 'openforms' ),
+			'message' => __( 'Please check the fields marked below.', 'liberonda-forms' ),
 			'errors'  => $errors,
 		);
 		return $meta['js'] ? $result : $result + array( 'values' => array_diff_key( $values, $secrets ) );
 	}
 
 	private static function not_saved() {
-		return self::error( __( 'Something went wrong and your message was not saved. Please try again.', 'openforms' ), 500 );
+		return self::error( __( 'Something went wrong and your message was not saved. Please try again.', 'liberonda-forms' ), 500 );
 	}
 
 	/**
@@ -153,9 +153,9 @@ class Submission {
 	private static function receive( $form_id, array $post, array $meta ) {
 		$doc = Forms::published( $form_id );
 		if ( ! $doc ) {
-			return self::error( __( 'This form is not available.', 'openforms' ), 404 );
+			return self::error( __( 'This form is not available.', 'liberonda-forms' ), 404 );
 		}
-		$wanted = isset( $post['opf_lang'] ) && is_string( $post['opf_lang'] ) && preg_match( '/^[A-Za-z_-]{2,20}$/', $post['opf_lang'] ) ? $post['opf_lang'] : Languages::current();
+		$wanted = isset( $post['liberonda_forms_lang'] ) && is_string( $post['liberonda_forms_lang'] ) && preg_match( '/^[A-Za-z_-]{2,20}$/', $post['liberonda_forms_lang'] ) ? $post['liberonda_forms_lang'] : Languages::current();
 		$lang   = Languages::pick( $doc, $wanted );
 		return Languages::in(
 			$lang,
@@ -179,7 +179,7 @@ class Submission {
 			self::$status = 422;
 			$result       = array(
 				'status'  => 'invalid',
-				'message' => $blank ? __( 'Fill in at least one field.', 'openforms' ) : __( 'Please check the fields marked below.', 'openforms' ),
+				'message' => $blank ? __( 'Fill in at least one field.', 'liberonda-forms' ) : __( 'Please check the fields marked below.', 'liberonda-forms' ),
 				'errors'  => $errors,
 			);
 			if ( ! $meta['js'] ) {
@@ -216,8 +216,8 @@ class Submission {
 			self::$status = 422;
 			$result       = array(
 				'status'  => 'invalid',
-				'message' => __( 'Please check the fields marked below.', 'openforms' ),
-				'errors'  => array_fill_keys( $gone, array( 'message' => __( 'This file was sent already, or waited too long. Choose it again.', 'openforms' ) ) ),
+				'message' => __( 'Please check the fields marked below.', 'liberonda-forms' ),
+				'errors'  => array_fill_keys( $gone, array( 'message' => __( 'This file was sent already, or waited too long. Choose it again.', 'liberonda-forms' ) ) ),
 			);
 			if ( ! $meta['js'] ) {
 				$result['values'] = array_diff_key( $values, $secrets, array_flip( $gone ) );
@@ -246,14 +246,14 @@ class Submission {
 		 * @param array $data Answers.
 		 * @param array $ctx  post (untrusted) and meta (js, ip, user_agent, source_url, source, trusted).
 		 */
-		$verdict = self::filtered( 'openforms_spam_verdict', $spam, $local, $data, array( 'post' => $post, 'meta' => $meta ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
+		$verdict = self::filtered( 'liberonda_forms_spam_verdict', $spam, $local, $data, array( 'post' => $post, 'meta' => $meta ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
 		$spam    = is_array( $verdict ) && isset( $verdict['score'], $verdict['reasons'], $verdict['action'] ) ? $verdict : $spam;
 		if ( ! empty( $spam['error'] ) ) {
 			self::$status = 422;
-			$box          = isset( $post['opf_instance'] ) && is_string( $post['opf_instance'] ) && preg_match( '/^opf-' . $form_id . '(-\d{1,3})?$/D', $post['opf_instance'] ) ? $post['opf_instance'] : 'opf-' . $form_id;
+			$box          = isset( $post['liberonda_forms_instance'] ) && is_string( $post['liberonda_forms_instance'] ) && preg_match( '/^lbf-' . $form_id . '(-\d{1,3})?$/D', $post['liberonda_forms_instance'] ) ? $post['liberonda_forms_instance'] : 'lbf-' . $form_id;
 			$result       = array(
 				'status'  => 'invalid',
-				'message' => __( 'Please check the fields marked below.', 'openforms' ),
+				'message' => __( 'Please check the fields marked below.', 'liberonda-forms' ),
 				'errors'  => array(),
 				'extra'   => array( $box . '-captcha' => (string) $spam['error'] ),
 			);
@@ -263,7 +263,7 @@ class Submission {
 		if ( 'challenge' === $action ) {
 			if ( ! $meta['js'] ) {
 				$action = 'quarantine';
-			} elseif ( Proof::solve( $form_id, isset( $post['opf_salt'] ) ? $post['opf_salt'] : null, isset( $post['opf_proof'] ) ? $post['opf_proof'] : null ) ) {
+			} elseif ( Proof::solve( $form_id, isset( $post['liberonda_forms_salt'] ) ? $post['liberonda_forms_salt'] : null, isset( $post['liberonda_forms_proof'] ) ? $post['liberonda_forms_proof'] : null ) ) {
 				$action = 'accept';
 			} else {
 				return array( 'status' => 'challenge' ) + Proof::create( $form_id, $spam['score'] );
@@ -284,13 +284,13 @@ class Submission {
 			'js'       => (bool) $meta['js'],
 			'source'   => (string) $meta['source'],
 			// Only what the form prints: other plugins build the ids of their boxes from it.
-			'instance' => isset( $post['opf_instance'] ) && is_string( $post['opf_instance'] ) && preg_match( '/^opf-' . $form_id . '(-\d{1,3})?$/D', $post['opf_instance'] ) ? $post['opf_instance'] : 'opf-' . $form_id,
+			'instance' => isset( $post['liberonda_forms_instance'] ) && is_string( $post['liberonda_forms_instance'] ) && preg_match( '/^lbf-' . $form_id . '(-\d{1,3})?$/D', $post['liberonda_forms_instance'] ) ? $post['liberonda_forms_instance'] : 'lbf-' . $form_id,
 			'user_id'  => (int) $meta['user_id'],
 		);
 		// They are given the request, never a password of it.
 		$request = $post;
-		if ( isset( $request['opf'] ) && is_array( $request['opf'] ) ) {
-			$request['opf'] = array_diff_key( $request['opf'], $secrets );
+		if ( isset( $request['liberonda_forms'] ) && is_array( $request['liberonda_forms'] ) ) {
+			$request['liberonda_forms'] = array_diff_key( $request['liberonda_forms'], $secrets );
 		}
 		$broken = array();
 		$extra  = Extras::errors( $form_id, $request, $extra_context, $broken );
@@ -298,7 +298,7 @@ class Submission {
 			self::$status = 422;
 			$result       = array(
 				'status'  => 'invalid',
-				'message' => __( 'Please check the fields marked below.', 'openforms' ),
+				'message' => __( 'Please check the fields marked below.', 'liberonda-forms' ),
 				'errors'  => array(),
 				'extra'   => $extra,
 			);
@@ -309,11 +309,11 @@ class Submission {
 		}
 		list( $entry_meta, $too_large ) = Extras::meta( $form_id, $request, $extra_context, $broken );
 		if ( $broken ) {
-			$entry_meta['openforms'] = array( 'unchecked' => $broken );
+			$entry_meta['liberonda_forms'] = array( 'unchecked' => $broken );
 		}
 
 		try {
-			do_action( 'openforms_before_save', $data, $doc );
+			do_action( 'liberonda_forms_before_save', $data, $doc );
 		} catch ( \Throwable $e ) {
 			self::log( $e );
 		}
@@ -409,17 +409,17 @@ class Submission {
 				Extras::broke( $broken );
 			}
 			if ( $unfiltered ) {
-				Entries::note( $id, __( 'What another plugin changed with openforms_entry_data could not be saved, so the entry is stored as it was received.', 'openforms' ), 'event', 0 );
+				Entries::note( $id, __( 'What another plugin changed with liberonda_forms_entry_data could not be saved, so the entry is stored as it was received.', 'liberonda-forms' ), 'event', 0 );
 			}
 			if ( $too_large ) {
-				Entries::note( $id, __( 'Data that another plugin wanted to keep with this entry was larger than 16 KB and was not stored.', 'openforms' ), 'event', 0 );
+				Entries::note( $id, __( 'Data that another plugin wanted to keep with this entry was larger than 16 KB and was not stored.', 'liberonda-forms' ), 'event', 0 );
 			}
 		} catch ( \Throwable $e ) {
 			self::log( $e );
 		}
 		try {
 			$mode = isset( $doc['settings']['copy']['mode'] ) ? $doc['settings']['copy']['mode'] : 'off';
-			if ( 'always' === $mode || ( 'ask' === $mode && ! empty( $post['opf_copy'] ) ) ) {
+			if ( 'always' === $mode || ( 'ask' === $mode && ! empty( $post['liberonda_forms_copy'] ) ) ) {
 				Copy::request( $entry, $doc, $meta['ip'] );
 			}
 		} catch ( \Throwable $e ) {
@@ -440,7 +440,7 @@ class Submission {
 		$out = self::answer( $local, $entry );
 		// Code is told which of its values went nowhere: an unknown field, or one that is not shown.
 		if ( $meta['trusted'] ) {
-			$out['_ignored'] = isset( $post['opf'] ) && is_array( $post['opf'] ) ? array_values( array_diff( array_keys( $post['opf'] ), array_keys( $data ) ) ) : array();
+			$out['_ignored'] = isset( $post['liberonda_forms'] ) && is_array( $post['liberonda_forms'] ) ? array_values( array_diff( array_keys( $post['liberonda_forms'] ), array_keys( $data ) ) ) : array();
 		}
 		return $out;
 	}
@@ -450,10 +450,10 @@ class Submission {
 		if ( Submission_Parts::waits( $entry, $doc ) ) {
 			try {
 				/**
-				 * An accepted entry waits for a place or a payment: "openforms_entry_created" follows
+				 * An accepted entry waits for a place or a payment: "liberonda_forms_entry_created" follows
 				 * when that is there, or never. It may fire more than once for the same entry.
 				 */
-				do_action( 'openforms_entry_waits', Entries::shared( $entry ), $doc );
+				do_action( 'liberonda_forms_entry_waits', Entries::shared( $entry ), $doc );
 			} catch ( \Throwable $e ) {
 				self::log( $e );
 			}
@@ -477,7 +477,7 @@ class Submission {
 			self::log( $e );
 		}
 		try {
-			do_action( 'openforms_entry_created', Entries::shared( $entry ), $doc );
+			do_action( 'liberonda_forms_entry_created', Entries::shared( $entry ), $doc );
 		} catch ( \Throwable $e ) {
 			self::log( $e );
 		}
@@ -490,7 +490,7 @@ class Submission {
 			return '' === $refusal ? null : self::error( $refusal, 403 );
 		}
 		$message = isset( $local['settings']['limit']['message'] ) ? (string) $local['settings']['limit']['message'] : '';
-		return self::error( '' !== $message ? Merge_Tags::plain( $message ) : __( 'This form is closed.', 'openforms' ), 403 );
+		return self::error( '' !== $message ? Merge_Tags::plain( $message ) : __( 'This form is closed.', 'liberonda-forms' ), 403 );
 	}
 
 	/** A message that is stored already. The files that came with this copy of it go. */
@@ -512,7 +512,7 @@ class Submission {
 	/** Note a failure in the debug log; visitors never see it. */
 	public static function log( \Throwable $e ) {
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			error_log( 'OpenForms: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			error_log( 'Liberonda Forms: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}
 	}
 }

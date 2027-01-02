@@ -2,10 +2,10 @@
 /**
  * From one number to another.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class Range extends Slider {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Range slider', 'openforms' );
+		return __( 'Range slider', 'liberonda-forms' );
 	}
 
 	/** Two handles. */
@@ -32,8 +32,8 @@ class Range extends Slider {
 	/** The two ends. */
 	public function parts(): array {
 		return array(
-			'from' => __( 'From', 'openforms' ),
-			'to'   => __( 'To', 'openforms' ),
+			'from' => __( 'From', 'liberonda-forms' ),
+			'to'   => __( 'To', 'liberonda-forms' ),
 		);
 	}
 
@@ -109,7 +109,7 @@ class Range extends Slider {
 		$html   = '';
 		foreach ( array( 'from', 'to' ) as $part ) {
 			$one             = is_array( $value ) && isset( $value[ $part ] ) ? (string) $value[ $part ] : '';
-			$values[ $part ] = preg_match( \OpenForms\Logic::DECIMAL, $one ) ? $one : $this->start( $field, $part );
+			$values[ $part ] = preg_match( \Liberonda\Forms\Logic::DECIMAL, $one ) ? $one : $this->start( $field, $part );
 			$html           .= $this->handle( $field, $values[ $part ], $ctx, $part );
 		}
 

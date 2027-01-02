@@ -9,7 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const VERSION = '8.3.3';
-const PREFIX = 'OpenFormsLib';
+const PREFIX = 'LiberondaFormsLib';
 const root = join( dirname( fileURLToPath( import.meta.url ) ), '..' );
 const target = join( root, 'includes/lib/vendor-prefixed' );
 const fonts = join( root, 'includes/lib/fonts' );

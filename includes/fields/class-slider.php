@@ -2,13 +2,13 @@
 /**
  * A number chosen by dragging.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Fields;
-use OpenForms\Logic;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Logic;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -29,7 +29,7 @@ class Slider extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Slider', 'openforms' );
+		return __( 'Slider', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -40,23 +40,23 @@ class Slider extends Input {
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'min', 'type' => 'text', 'label' => __( 'From', 'openforms' ), 'default' => '0', 'group' => 'limits' ),
-			array( 'key' => 'max', 'type' => 'text', 'label' => __( 'To', 'openforms' ), 'default' => '100', 'group' => 'limits' ),
-			array( 'key' => 'step', 'type' => 'text', 'label' => __( 'Step', 'openforms' ), 'default' => '1', 'group' => 'limits' ),
-			array( 'key' => 'prefix', 'type' => 'text', 'label' => __( 'Before the number', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'format' ),
-			array( 'key' => 'suffix', 'type' => 'text', 'label' => __( 'After the number', 'openforms' ), 'help' => __( 'For example km or %.', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'format' ),
+			array( 'key' => 'min', 'type' => 'text', 'label' => __( 'From', 'liberonda-forms' ), 'default' => '0', 'group' => 'limits' ),
+			array( 'key' => 'max', 'type' => 'text', 'label' => __( 'To', 'liberonda-forms' ), 'default' => '100', 'group' => 'limits' ),
+			array( 'key' => 'step', 'type' => 'text', 'label' => __( 'Step', 'liberonda-forms' ), 'default' => '1', 'group' => 'limits' ),
+			array( 'key' => 'prefix', 'type' => 'text', 'label' => __( 'Before the number', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'format' ),
+			array( 'key' => 'suffix', 'type' => 'text', 'label' => __( 'After the number', 'liberonda-forms' ), 'help' => __( 'For example km or %.', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'format' ),
 			array(
 				'key'     => 'bubble',
 				'type'    => 'select',
-				'label'   => __( 'Show the number', 'openforms' ),
+				'label'   => __( 'Show the number', 'liberonda-forms' ),
 				'choices' => array(
-					'bubble' => __( 'Above the handle', 'openforms' ),
-					'side'   => __( 'Beside the line', 'openforms' ),
+					'bubble' => __( 'Above the handle', 'liberonda-forms' ),
+					'side'   => __( 'Beside the line', 'liberonda-forms' ),
 				),
 				'default' => 'bubble',
 				'group'   => 'look',
 			),
-			array( 'key' => 'show_ends', 'type' => 'toggle', 'label' => __( 'Show the smallest and the largest number', 'openforms' ), 'default' => true, 'group' => 'look' ),
+			array( 'key' => 'show_ends', 'type' => 'toggle', 'label' => __( 'Show the smallest and the largest number', 'liberonda-forms' ), 'default' => true, 'group' => 'look' ),
 		);
 	}
 
@@ -95,10 +95,10 @@ class Slider extends Input {
 		$step = $this->number_setting( $field, 'step' );
 		if ( ! $out && $max <= $min ) {
 			/* translators: %s: field label. */
-			$out['max'] = sprintf( __( 'The slider "%s" must end at a larger number than it starts.', 'openforms' ), Fields::called( $field ) );
+			$out['max'] = sprintf( __( 'The slider "%s" must end at a larger number than it starts.', 'liberonda-forms' ), Fields::called( $field ) );
 		} elseif ( ! $out && ( $step <= 0 || ( $max - $min ) / $step > self::STOPS ) ) {
 			/* translators: %s: field label. */
-			$out['step'] = sprintf( __( 'The step of the slider "%s" must be larger than zero, and not so small that nobody could choose.', 'openforms' ), Fields::called( $field ) );
+			$out['step'] = sprintf( __( 'The step of the slider "%s" must be larger than zero, and not so small that nobody could choose.', 'liberonda-forms' ), Fields::called( $field ) );
 		}
 
 		return $out;
@@ -136,7 +136,7 @@ class Slider extends Input {
 			return '' === $text ? '' : '!' . substr( $text, 0, 50 );
 		}
 
-		return \OpenForms\Formula::decimal( (float) $text, $this->bounds( $field )[3] );
+		return \Liberonda\Forms\Formula::decimal( (float) $text, $this->bounds( $field )[3] );
 	}
 
 	/**
@@ -150,7 +150,7 @@ class Slider extends Input {
 		list( $min, $max, $step ) = $this->bounds( $field );
 		$steps                    = is_string( $value ) && preg_match( Logic::DECIMAL, $value ) ? ( (float) $value - $min ) / $step : -1;
 		if ( $steps < -1e-6 || (float) $value > $max + $step * 1e-6 || abs( $steps - round( $steps ) ) > 1e-4 ) {
-			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Choose a number on the line.', 'openforms' ) ) );
+			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Choose a number on the line.', 'liberonda-forms' ) ) );
 		}
 
 		return array();
@@ -165,7 +165,7 @@ class Slider extends Input {
 		}
 		list( $min, $max, $step, $places ) = $this->bounds( $field );
 
-		return \OpenForms\Formula::decimal( 'to' === $part ? $min + floor( ( $max - $min ) / $step + 1e-9 ) * $step : $min, $places );
+		return \Liberonda\Forms\Formula::decimal( 'to' === $part ? $min + floor( ( $max - $min ) / $step + 1e-9 ) * $step : $min, $places );
 	}
 
 	/**
@@ -218,10 +218,10 @@ class Slider extends Input {
 			$value,
 			$ctx,
 			array(
-				'class'          => 'opf-range',
-				'min'            => \OpenForms\Formula::decimal( $min, 6, true ),
-				'max'            => \OpenForms\Formula::decimal( $max, 6, true ),
-				'step'           => \OpenForms\Formula::decimal( $step, 6, true ),
+				'class'          => 'lbf-range',
+				'min'            => \Liberonda\Forms\Formula::decimal( $min, 6, true ),
+				'max'            => \Liberonda\Forms\Formula::decimal( $max, 6, true ),
+				'step'           => \Liberonda\Forms\Formula::decimal( $step, 6, true ),
 				'aria-valuetext' => $text,
 				'aria-label'     => '' === $part ? '' : $this->parts()[ $part ],
 			),
@@ -237,11 +237,11 @@ class Slider extends Input {
 		};
 		$bubbles                      = '';
 		foreach ( $values as $value ) {
-			$bubbles .= '<output class="opf-bubble" aria-hidden="true" hidden>' . $say( $value ) . '</output>';
+			$bubbles .= '<output class="lbf-bubble" aria-hidden="true" hidden>' . $say( $value ) . '</output>';
 		}
-		$html = '<span class="opf-slide opf-slide-' . esc_attr( $field['bubble'] ) . ( count( $values ) > 1 ? ' opf-slide-two' : '' ) . '" data-opf-slide><span class="opf-slide-line">' . $handles . $bubbles . '</span>';
+		$html = '<span class="lbf-slide lbf-slide-' . esc_attr( $field['bubble'] ) . ( count( $values ) > 1 ? ' lbf-slide-two' : '' ) . '" data-lbf-slide><span class="lbf-slide-line">' . $handles . $bubbles . '</span>';
 		if ( $field['show_ends'] ) {
-			$html .= '<span class="opf-slide-ends" aria-hidden="true"><span>' . $say( \OpenForms\Formula::decimal( $min, $places ) ) . '</span><span>' . $say( \OpenForms\Formula::decimal( $max, $places ) ) . '</span></span>';
+			$html .= '<span class="lbf-slide-ends" aria-hidden="true"><span>' . $say( \Liberonda\Forms\Formula::decimal( $min, $places ) ) . '</span><span>' . $say( \Liberonda\Forms\Formula::decimal( $max, $places ) ) . '</span></span>';
 		}
 
 		return $html . '</span>';

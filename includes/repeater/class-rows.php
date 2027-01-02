@@ -2,14 +2,14 @@
 /**
  * The rows of a repeating group: its fields, what was posted, which rows count.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Repeater;
+namespace Liberonda\Forms\Repeater;
 
-use OpenForms\Answers;
-use OpenForms\Cleaner;
-use OpenForms\Fields;
+use Liberonda\Forms\Answers;
+use Liberonda\Forms\Cleaner;
+use Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 

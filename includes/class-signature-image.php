@@ -2,12 +2,12 @@
 /**
  * The picture of a signature.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -152,9 +152,9 @@ class Signature_Image {
 					continue;
 				}
 				if ( ! $trusted && ! self::allowed( $form_id, strlen( self::$held[ $uid ] ), $known ) ) {
-					$errors[ $field['key'] ] = array( 'message' => __( 'Too many files are arriving. Please try again later.', 'openforms' ) );
+					$errors[ $field['key'] ] = array( 'message' => __( 'Too many files are arriving. Please try again later.', 'liberonda-forms' ) );
 				} elseif ( ! self::write( $form_id, $field['key'], $uid ) ) {
-					$errors[ $field['key'] ] = array( 'message' => __( 'The signature did not arrive. Sign again.', 'openforms' ) );
+					$errors[ $field['key'] ] = array( 'message' => __( 'The signature did not arrive. Sign again.', 'liberonda-forms' ) );
 				} else {
 					unset( self::$held[ $uid ] );
 				}

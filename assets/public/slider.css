@@ -1,13 +1,13 @@
 /* Slider. The track is drawn by the line behind it, so that two handles can share it. */
 
-.opf .opf-slide {
-	--opf-knob: 1.4em;
-	--opf-from: 0%;
-	--opf-to: 50%;
+.lbf .lbf-slide {
+	--lbf-knob: 1.4em;
+	--lbf-from: 0%;
+	--lbf-to: 50%;
 	display: block;
 }
 
-.opf .opf-slide-line {
+.lbf .lbf-slide-line {
 	position: relative;
 	display: flex;
 	align-items: center;
@@ -15,26 +15,26 @@
 	min-block-size: 2.75em;
 }
 
-.opf .opf-slide-bubble .opf-slide-line {
+.lbf .lbf-slide-bubble .lbf-slide-line {
 	margin-block-start: 1.9em;
 }
 
-.opf .opf-slide-line::before {
+.lbf .lbf-slide-line::before {
 	content: "";
 	position: absolute;
-	inset-inline: 0 var(--opf-aside, 0);
-	inset-block-start: calc(50% - var(--opf-progress_height, 0.4em) / 2);
-	block-size: var(--opf-progress_height, 0.4em);
-	border-radius: var(--opf-progress_radius, 1em);
-	background: linear-gradient(to right, var(--opf-track) var(--opf-from), var(--opf-chosen) var(--opf-from) var(--opf-to), var(--opf-track) var(--opf-to));
-	--opf-track: var(--opf-progress_track, color-mix(in srgb, currentColor 22%, transparent));
+	inset-inline: 0 var(--lbf-aside, 0);
+	inset-block-start: calc(50% - var(--lbf-progress_height, 0.4em) / 2);
+	block-size: var(--lbf-progress_height, 0.4em);
+	border-radius: var(--lbf-progress_radius, 1em);
+	background: linear-gradient(to right, var(--lbf-track) var(--lbf-from), var(--lbf-chosen) var(--lbf-from) var(--lbf-to), var(--lbf-track) var(--lbf-to));
+	--lbf-track: var(--lbf-progress_track, color-mix(in srgb, currentColor 22%, transparent));
 }
 
-[dir="rtl"] .opf .opf-slide-line::before {
+[dir="rtl"] .lbf .lbf-slide-line::before {
 	scale: -1 1;
 }
 
-.opf.opf.opf .opf-field .opf-slide input.opf-range[type="range"] {
+.lbf.lbf.lbf .lbf-field .lbf-slide input.lbf-range[type="range"] {
 	appearance: none;
 	position: relative;
 	flex: 1;
@@ -51,37 +51,37 @@
 
 	&::-webkit-slider-runnable-track {
 		appearance: none;
-		block-size: var(--opf-knob);
+		block-size: var(--lbf-knob);
 		border: 0;
 		background: transparent;
 	}
 
 	&::-moz-range-track {
-		block-size: var(--opf-knob);
+		block-size: var(--lbf-knob);
 		border: 0;
 		background: transparent;
 	}
 
 	&::-webkit-slider-thumb {
 		appearance: none;
-		inline-size: var(--opf-knob);
-		block-size: var(--opf-knob);
+		inline-size: var(--lbf-knob);
+		block-size: var(--lbf-knob);
 		border: 3px solid Canvas;
 		border-radius: 50%;
-		background: var(--opf-chosen);
-		box-shadow: 0 0 0 1px var(--opf-chosen), 0 2px 6px rgb(0 0 0 / 25%);
+		background: var(--lbf-chosen);
+		box-shadow: 0 0 0 1px var(--lbf-chosen), 0 2px 6px rgb(0 0 0 / 25%);
 		cursor: grab;
 		pointer-events: auto;
 	}
 
 	&::-moz-range-thumb {
 		box-sizing: border-box;
-		inline-size: var(--opf-knob);
-		block-size: var(--opf-knob);
+		inline-size: var(--lbf-knob);
+		block-size: var(--lbf-knob);
 		border: 3px solid Canvas;
 		border-radius: 50%;
-		background: var(--opf-chosen);
-		box-shadow: 0 0 0 1px var(--opf-chosen), 0 2px 6px rgb(0 0 0 / 25%);
+		background: var(--lbf-chosen);
+		box-shadow: 0 0 0 1px var(--lbf-chosen), 0 2px 6px rgb(0 0 0 / 25%);
 		cursor: grab;
 		pointer-events: auto;
 	}
@@ -90,18 +90,18 @@
 	&:active::-moz-range-thumb { cursor: grabbing; }
 }
 
-.opf.opf.opf .opf-field .opf-slide-two input.opf-range[type="range"] + input.opf-range {
+.lbf.lbf.lbf .lbf-field .lbf-slide-two input.lbf-range[type="range"] + input.lbf-range {
 	position: absolute;
-	inset-inline: 0 var(--opf-aside, 0);
+	inset-inline: 0 var(--lbf-aside, 0);
 	inline-size: auto;
 }
 
 /* Two on one line: only the handles take the pointer. */
-.opf.opf.opf .opf-field .opf-slide-two input.opf-range[type="range"] {
+.lbf.lbf.lbf .lbf-field .lbf-slide-two input.lbf-range[type="range"] {
 	pointer-events: none;
 }
 
-.opf .opf-bubble {
+.lbf .lbf-bubble {
 	font-size: 0.875em;
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
@@ -109,34 +109,34 @@
 	pointer-events: none;
 }
 
-.opf .opf-slide-bubble .opf-bubble {
+.lbf .lbf-slide-bubble .lbf-bubble {
 	position: absolute;
 	inset-block-end: calc(100% - 0.4em);
 	/* Over the handle, and never beyond the ends of the line. */
-	inset-inline-start: var(--opf-at, 50%);
-	translate: calc(-100% * var(--opf-at-n, 0.5)) 0;
+	inset-inline-start: var(--lbf-at, 50%);
+	translate: calc(-100% * var(--lbf-at-n, 0.5)) 0;
 	padding: 0.2em 0.6em;
-	border-radius: min(var(--opf-radius), 0.6em);
-	background: var(--opf-tooltip_background, CanvasText);
-	color: var(--opf-tooltip_text, Canvas);
+	border-radius: min(var(--lbf-radius), 0.6em);
+	background: var(--lbf-tooltip_background, CanvasText);
+	color: var(--lbf-tooltip_text, Canvas);
 }
 
-[dir="rtl"] .opf .opf-slide-bubble .opf-bubble {
-	translate: calc(100% * var(--opf-at-n, 0.5)) 0;
+[dir="rtl"] .lbf .lbf-slide-bubble .lbf-bubble {
+	translate: calc(100% * var(--lbf-at-n, 0.5)) 0;
 }
 
-.opf .opf-slide-side .opf-bubble {
+.lbf .lbf-slide-side .lbf-bubble {
 	flex: none;
 	min-inline-size: 3.5em;
 	text-align: end;
 }
 
-.opf .opf-slide-side.opf-slide-two .opf-bubble:last-child::before {
+.lbf .lbf-slide-side.lbf-slide-two .lbf-bubble:last-child::before {
 	content: "\2013";
 	margin-inline-end: 0.5em;
 }
 
-.opf .opf-slide-ends {
+.lbf .lbf-slide-ends {
 	display: flex;
 	justify-content: space-between;
 	gap: 1em;

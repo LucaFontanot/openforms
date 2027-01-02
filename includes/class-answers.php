@@ -2,10 +2,10 @@
 /**
  * From posted data to the answers of a form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -50,7 +50,7 @@ class Answers {
 	 * @return array { values of the visible fields, errors, passwords by key }.
 	 */
 	public static function read( array $doc, array $post, $lang, $trusted = false ) {
-		$posted  = isset( $post['opf'] ) && is_array( $post['opf'] ) ? $post['opf'] : array();
+		$posted  = isset( $post['liberonda_forms'] ) && is_array( $post['liberonda_forms'] ) ? $post['liberonda_forms'] : array();
 		$fields  = array();
 		$values  = array();
 		$confirm = array();
@@ -93,7 +93,7 @@ class Answers {
 			$values[ $key ] = $tables[ $key ]['rows'];
 		}
 
-		Hooks::action( 'openforms_before_validate', array_diff_key( self::without_blanks( $values, $tables ), $secrets ), $doc );
+		Hooks::action( 'liberonda_forms_before_validate', array_diff_key( self::without_blanks( $values, $tables ), $secrets ), $doc );
 
 		list( $values, $states ) = Calculations::resolve( $doc, $values );
 
@@ -164,7 +164,7 @@ class Answers {
 			$errors = $sorted;
 		}
 
-		$filtered = Submission::filtered( 'openforms_validate', $errors, array_diff_key( self::without_blanks( $clean, $tables ), $secrets ), $doc );
+		$filtered = Submission::filtered( 'liberonda_forms_validate', $errors, array_diff_key( self::without_blanks( $clean, $tables ), $secrets ), $doc );
 		$errors   = is_array( $filtered ) ? $filtered : $errors;
 		foreach ( $errors as $key => $error ) {
 			if ( is_string( $error ) ) {
@@ -174,7 +174,7 @@ class Answers {
 		// An unreadable number is marked "!text": no filter can let it be saved.
 		foreach ( $fields as $key => $pair ) {
 			if ( $pair[1] instanceof Fields\Number && isset( $clean[ $key ] ) && is_string( $clean[ $key ] ) && 0 === strpos( $clean[ $key ], '!' ) && ! isset( $errors[ $key ] ) ) {
-				$errors[ $key ] = array( 'message' => __( 'This value is not valid.', 'openforms' ) );
+				$errors[ $key ] = array( 'message' => __( 'This value is not valid.', 'liberonda-forms' ) );
 			}
 		}
 		foreach ( array_intersect_key( $tables, $clean ) as $key => $read ) {
@@ -226,14 +226,14 @@ class Answers {
 			}
 		}
 		if ( $too_long ) {
-			$out['broken'] = __( 'This text is too long.', 'openforms' );
+			$out['broken'] = __( 'This text is too long.', 'liberonda-forms' );
 		}
 		try {
 			$out['value'] = $type->parse( $raw, $field );
 		} catch ( \Throwable $e ) {
 			Submission::log( $e );
 			$out['value']  = '';
-			$out['broken'] = __( 'This value is not valid.', 'openforms' );
+			$out['broken'] = __( 'This value is not valid.', 'liberonda-forms' );
 		}
 		return $out;
 	}
@@ -251,7 +251,7 @@ class Answers {
 	public static function judge( $value, array $field, $type, array $state, array $ctx ): array {
 		$trusted = ! empty( $ctx['trusted'] );
 		if ( 'email' === $field['type'] && is_string( $value ) && strlen( $value ) > 190 ) {
-			return array( 'message' => __( 'This e-mail address is too long.', 'openforms' ) );
+			return array( 'message' => __( 'This e-mail address is too long.', 'liberonda-forms' ) );
 		}
 		if ( ! isset( $field['lang'] ) ) {
 			$field['lang'] = $trusted && $type instanceof Fields\Number ? 'en_US' : $ctx['lang'];
@@ -273,7 +273,7 @@ class Answers {
 			);
 		} catch ( \Throwable $e ) {
 			Submission::log( $e );
-			$found = array( 'invalid' => __( 'This value is not valid.', 'openforms' ) );
+			$found = array( 'invalid' => __( 'This value is not valid.', 'liberonda-forms' ) );
 		}
 		return $found ? self::shape( (array) $found ) : array();
 	}
@@ -324,8 +324,8 @@ class Answers {
 		}
 		if ( $errors ) {
 			return new \WP_Error(
-				'opf_invalid',
-				__( 'Please check the fields marked below.', 'openforms' ),
+				'liberonda_forms_invalid',
+				__( 'Please check the fields marked below.', 'liberonda-forms' ),
 				array(
 					'status' => 422,
 					'errors' => $errors,

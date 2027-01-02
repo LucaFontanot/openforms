@@ -2,13 +2,13 @@
 /**
  * PayPal.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Services\Http;
-use OpenForms\Services\Vault;
+use Liberonda\Forms\Services\Http;
+use Liberonda\Forms\Services\Vault;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,12 +31,12 @@ class Paypal extends Gateway {
 		return array(
 			'name'     => 'PayPal',
 			'category' => 'payment',
-			'text'     => __( 'With a PayPal account, or with a card on the page of PayPal. Subscriptions too.', 'openforms' ),
+			'text'     => __( 'With a PayPal account, or with a card on the page of PayPal. Subscriptions too.', 'liberonda-forms' ),
 			'steps'    => array(
-				__( 'In the PayPal developer dashboard open Apps & Credentials, create an app and copy its client ID and secret. Sandbox and live have an app each.', 'openforms' ),
+				__( 'In the PayPal developer dashboard open Apps & Credentials, create an app and copy its client ID and secret. Sandbox and live have an app each.', 'liberonda-forms' ),
 				/* translators: %s: names of events. */
-				sprintf( __( 'In the same app add a webhook with the address below, for these events: %s.', 'openforms' ), implode( ', ', self::EVENTS ) ),
-				__( 'Copy the ID of that webhook: it proves that notices come from PayPal.', 'openforms' ),
+				sprintf( __( 'In the same app add a webhook with the address below, for these events: %s.', 'liberonda-forms' ), implode( ', ', self::EVENTS ) ),
+				__( 'Copy the ID of that webhook: it proves that notices come from PayPal.', 'liberonda-forms' ),
 			),
 			'link'     => 'https://developer.paypal.com/dashboard/applications',
 		);
@@ -44,9 +44,9 @@ class Paypal extends Gateway {
 
 	protected function pair(): array {
 		return array(
-			self::setting( 'client', __( 'Client ID', 'openforms' ), array( 'required' => true ) ),
-			self::secret( __( 'Client secret', 'openforms' ), 'secret' ),
-			self::setting( 'hook', __( 'Webhook ID', 'openforms' ), array( 'required' => true ) ),
+			self::setting( 'client', __( 'Client ID', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::secret( __( 'Client secret', 'liberonda-forms' ), 'secret' ),
+			self::setting( 'hook', __( 'Webhook ID', 'liberonda-forms' ), array( 'required' => true ) ),
 		);
 	}
 
@@ -72,7 +72,7 @@ class Paypal extends Gateway {
 
 	/** The token PayPal gives for the keys, kept until shortly before it ends. */
 	private function token( $fresh = false ) {
-		$name  = 'opf_paypal_' . md5( $this->own( 'client' ) . $this->own( 'secret' ) );
+		$name  = 'liberonda_forms_paypal_' . md5( $this->own( 'client' ) . $this->own( 'secret' ) );
 		$token = $fresh ? '' : Vault::open( (string) get_transient( $name ) );
 		if ( $token ) {
 			return $token;
@@ -87,7 +87,7 @@ class Paypal extends Gateway {
 		}
 		$token = (string) self::at( $out['data'], 'access_token' );
 		if ( '' === $token ) {
-			return self::no( __( 'PayPal gave no access.', 'openforms' ) );
+			return self::no( __( 'PayPal gave no access.', 'liberonda-forms' ) );
 		}
 		set_transient( $name, Vault::seal( $token ), max( 60, (int) self::at( $out['data'], 'expires_in' ) - 120 ) );
 		return $token;
@@ -116,7 +116,7 @@ class Paypal extends Gateway {
 
 	public function test() {
 		$token = $this->token( true );
-		return is_wp_error( $token ) ? $token : ( $this->testing() ? __( 'PayPal, sandbox', 'openforms' ) : __( 'PayPal, live', 'openforms' ) );
+		return is_wp_error( $token ) ? $token : ( $this->testing() ? __( 'PayPal, sandbox', 'liberonda-forms' ) : __( 'PayPal, live', 'liberonda-forms' ) );
 	}
 
 	/** The link of an answer with a name. */
@@ -245,7 +245,7 @@ class Paypal extends Gateway {
 		$price = self::at( $order, 'purchase_units', 0, 'amount' );
 		if ( 'APPROVED' === self::at( $order, 'status' ) ) {
 			if ( self::units( $price ) !== $payment['amount'] || self::at( $price, 'currency_code' ) !== $payment['currency'] ) {
-				return self::answer( 'failed', array( 'ref' => $payment['ref'], 'error' => __( 'The order at PayPal is for another amount.', 'openforms' ) ) );
+				return self::answer( 'failed', array( 'ref' => $payment['ref'], 'error' => __( 'The order at PayPal is for another amount.', 'liberonda-forms' ) ) );
 			}
 			$done = $this->send( 'POST', $path . '/capture', array(
 				'headers' => array(
@@ -397,14 +397,14 @@ class Paypal extends Gateway {
 
 	public function refund( array $payment, $units, $key ) {
 		if ( '' !== $payment['subscription'] ) {
-			return self::no( __( 'Payments of a subscription are refunded in your PayPal account. Write the refund down here afterwards.', 'openforms' ) );
+			return self::no( __( 'Payments of a subscription are refunded in your PayPal account. Write the refund down here afterwards.', 'liberonda-forms' ) );
 		}
 		$out = $this->send( 'POST', '/v2/payments/captures/' . rawurlencode( $payment['charge'] ) . '/refund', array(
 			'headers' => array( 'PayPal-Request-Id' => $key ),
 			'json'    => array( 'amount' => self::money( $units, $payment['currency'] ) ),
 		) );
 		if ( ! is_wp_error( $out ) && in_array( self::at( $out, 'status' ), array( 'FAILED', 'CANCELLED' ), true ) ) {
-			return self::no( __( 'PayPal could not make the refund.', 'openforms' ) );
+			return self::no( __( 'PayPal could not make the refund.', 'liberonda-forms' ) );
 		}
 		return is_wp_error( $out ) ? $out : array( 'ref' => (string) self::at( $out, 'id' ) );
 	}

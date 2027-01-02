@@ -2,10 +2,10 @@
 /**
  * Panel routes of the e-mail designer and of the mail server.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,8 +21,8 @@ class Rest_Mail {
 
 	/** Register the routes. */
 	public static function routes() {
-		$forms  = 'opf_manage_forms';
-		$manage = 'opf_manage_settings';
+		$forms  = 'liberonda_forms_manage_forms';
+		$manage = 'liberonda_forms_manage_settings';
 		$routes = array(
 			array( '/mail/preview', 'POST', 'preview', $forms ),
 			array( '/mail/send-test', 'POST', 'send_test', $forms ),
@@ -51,7 +51,7 @@ class Rest_Mail {
 	private static function made( \WP_REST_Request $request ) {
 		$raw = $request->get_param( 'doc' );
 		if ( ! is_array( $raw ) ) {
-			return Rest::error( 'opf_invalid', __( 'The form is missing.', 'openforms' ) );
+			return Rest::error( 'liberonda_forms_invalid', __( 'The form is missing.', 'liberonda-forms' ) );
 		}
 		$doc   = Schema::sanitize( $raw );
 		$which = self::text( $request, 'mail' );
@@ -66,9 +66,9 @@ class Rest_Mail {
 		$entry = null;
 		if ( $id ) {
 			// Answers of people are for who may read them, and belong to this form.
-			$entry = current_user_can( 'opf_read_entries' ) ? Entries::get( $id ) : null;
+			$entry = current_user_can( 'liberonda_forms_read_entries' ) ? Entries::get( $id ) : null;
 			if ( ! $entry || (int) $entry['form_id'] !== $form ) {
-				return Rest::error( 'opf_not_found', __( 'Not found.', 'openforms' ), 404 );
+				return Rest::error( 'liberonda_forms_not_found', __( 'Not found.', 'liberonda-forms' ), 404 );
 			}
 		}
 		return Languages::in(
@@ -77,12 +77,12 @@ class Rest_Mail {
 				$entry = $entry ? $entry : Mail_Sample::entry( $doc, $form, $lang );
 				$local = Schema::localize( $doc, $lang );
 				if ( 'optin' === $which ) {
-					$n = Mail_Optin::mail( $local, home_url( '/?opf_confirm=example' ) );
+					$n = Mail_Optin::mail( $local, home_url( '/?liberonda_forms_confirm=example' ) );
 				} else {
 					$n = Cleaner::at( array_column( $local['notifications'], null, 'id' ), $which, null );
 				}
 				if ( ! $n ) {
-					return Rest::error( 'opf_not_found', __( 'Not found.', 'openforms' ), 404 );
+					return Rest::error( 'liberonda_forms_not_found', __( 'Not found.', 'liberonda-forms' ), 404 );
 				}
 				return array(
 					'n'    => $n,
@@ -113,13 +113,13 @@ class Rest_Mail {
 		$to  = self::text( $request, 'to' );
 		$to  = Mailer::address( '' === $to ? $own : $to );
 		if ( '' === $to ) {
-			return Rest::error( 'opf_address', __( 'That is not an e-mail address.', 'openforms' ) );
+			return Rest::error( 'liberonda_forms_address', __( 'That is not an e-mail address.', 'liberonda-forms' ) );
 		}
-		if ( 0 !== strcasecmp( $to, $own ) && ! current_user_can( 'opf_manage_settings' ) ) {
-			return Rest::error( 'opf_own_address', __( 'You can send a test only to your own address.', 'openforms' ), 403 );
+		if ( 0 !== strcasecmp( $to, $own ) && ! current_user_can( 'liberonda_forms_manage_settings' ) ) {
+			return Rest::error( 'liberonda_forms_own_address', __( 'You can send a test only to your own address.', 'liberonda-forms' ), 403 );
 		}
 		if ( ! Spam\Counter::attempt( 'mt' . get_current_user_id(), 40 ) ) {
-			return Rest::error( 'opf_limit', __( 'That was many tests in one hour. Try again later.', 'openforms' ), 429 );
+			return Rest::error( 'liberonda_forms_limit', __( 'That was many tests in one hour. Try again later.', 'liberonda-forms' ), 429 );
 		}
 		$made = self::made( $request );
 		if ( is_wp_error( $made ) ) {
@@ -134,7 +134,7 @@ class Rest_Mail {
 				'kind'      => 'test',
 				'recipient' => $to,
 				/* translators: %s: subject of an e-mail. */
-				'subject'   => sprintf( __( '[Test] %s', 'openforms' ), $made['mail']['subject'] ),
+				'subject'   => sprintf( __( '[Test] %s', 'liberonda-forms' ), $made['mail']['subject'] ),
 				'body_html' => $made['mail']['html'],
 				'body_text' => $made['mail']['text'],
 				'headers'   => $headers,
@@ -142,7 +142,7 @@ class Rest_Mail {
 			)
 		);
 		if ( ! $row ) {
-			return Rest::error( 'opf_not_sent', __( 'The test could not be written to the queue.', 'openforms' ), 500 );
+			return Rest::error( 'liberonda_forms_not_sent', __( 'The test could not be written to the queue.', 'liberonda-forms' ), 500 );
 		}
 		return array(
 			'to'      => $to,
@@ -168,7 +168,7 @@ class Rest_Mail {
 			}
 		}
 		$entries = array();
-		if ( current_user_can( 'opf_read_entries' ) ) {
+		if ( current_user_can( 'liberonda_forms_read_entries' ) ) {
 			$found = Entries::query(
 				array(
 					'form'     => (int) $request['form'],
@@ -194,41 +194,41 @@ class Rest_Mail {
 		$brand  = Mail_Themes::clean( $brand, Mail_Themes::brand_keys() );
 		$doc    = Schema::sanitize(
 			array(
-				'title'         => __( 'Contact', 'openforms' ),
+				'title'         => __( 'Contact', 'liberonda-forms' ),
 				'fields'        => array(
 					array(
 						'type'  => 'name',
 						'key'   => 'name',
-						'label' => __( 'Name', 'openforms' ),
+						'label' => __( 'Name', 'liberonda-forms' ),
 					),
 					array(
 						'type'  => 'email',
 						'key'   => 'email',
-						'label' => __( 'E-mail', 'openforms' ),
+						'label' => __( 'E-mail', 'liberonda-forms' ),
 					),
 					array(
 						'type'  => 'textarea',
 						'key'   => 'message',
-						'label' => __( 'Message', 'openforms' ),
+						'label' => __( 'Message', 'liberonda-forms' ),
 					),
 				),
 				'notifications' => array(
 					array(
-						'subject' => __( 'New message', 'openforms' ),
+						'subject' => __( 'New message', 'liberonda-forms' ),
 						'format'  => 'blocks',
 						'blocks'  => array(
 							array(
 								'type' => 'heading',
-								'text' => __( 'You have a new message', 'openforms' ),
+								'text' => __( 'You have a new message', 'liberonda-forms' ),
 							),
 							array(
 								'type' => 'text',
-								'html' => '<p>' . __( 'This is how the e-mails of your forms look.', 'openforms' ) . '</p>',
+								'html' => '<p>' . __( 'This is how the e-mails of your forms look.', 'liberonda-forms' ) . '</p>',
 							),
 							array( 'type' => 'answers' ),
 							array(
 								'type'  => 'button',
-								'label' => __( 'Open the entry', 'openforms' ),
+								'label' => __( 'Open the entry', 'liberonda-forms' ),
 								'url'   => '{site:url}',
 							),
 						),

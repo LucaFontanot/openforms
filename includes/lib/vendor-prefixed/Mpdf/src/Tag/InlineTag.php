@@ -1,9 +1,9 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Tag;
+namespace LiberondaFormsLib\Mpdf\Tag;
 
-use OpenFormsLib\Mpdf\Mpdf;
-use OpenFormsLib\Mpdf\Utils\UtfString;
+use LiberondaFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Utils\UtfString;
 
 abstract class InlineTag extends Tag
 {

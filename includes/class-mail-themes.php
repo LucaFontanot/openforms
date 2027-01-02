@@ -2,10 +2,10 @@
 /**
  * How e-mails look: ready designs and the colours, fonts and logo laid over them.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -78,18 +78,18 @@ class Mail_Themes {
 			return compact( 'name', 'header', 'accent', 'background', 'card', 'text', 'font', 'button', 'radius', 'heading' ) + array( 'width' => 600 );
 		};
 		return array(
-			'plain'    => $row( __( 'Plain', 'openforms' ), 'none', '#1d5fa8', '#f2f2f2', '#ffffff', '#1d1d1d', 'arial', 'rounded', 6, 22 ),
-			'letter'   => $row( __( 'Letter', 'openforms' ), 'letter', '#7a2e2e', '#ffffff', '#ffffff', '#2b2622', 'georgia', 'square', 0, 26 ),
-			'ribbon'   => $row( __( 'Ribbon', 'openforms' ), 'ribbon', '#0f766e', '#eef3f2', '#ffffff', '#17302d', 'system', 'rounded', 8, 24 ),
-			'banner'   => $row( __( 'Banner', 'openforms' ), 'band', '#3730a3', '#ecebf7', '#ffffff', '#211f3d', 'system', 'pill', 14, 28 ),
-			'lobby'    => $row( __( 'Lobby', 'openforms' ), 'centre', '#b45309', '#f3ece1', '#ffffff', '#33281b', 'palatino', 'pill', 4, 28 ),
-			'ledger'   => $row( __( 'Ledger', 'openforms' ), 'ledger', '#1e3a5f', '#e9edf1', '#ffffff', '#1c2733', 'verdana', 'square', 0, 20 ),
-			'night'    => $row( __( 'Night', 'openforms' ), 'ribbon', '#ffc857', '#0f1626', '#1a2338', '#e9edf6', 'system', 'pill', 12, 26 ),
-			'garden'   => $row( __( 'Garden', 'openforms' ), 'band', '#2f6b3a', '#e3ecd9', '#fbfdf7', '#21331f', 'trebuchet', 'rounded', 18, 26 ),
-			'studio'   => $row( __( 'Studio', 'openforms' ), 'studio', '#e11d48', '#ffffff', '#ffffff', '#101010', 'system', 'square', 0, 36 ),
-			'ticket'   => $row( __( 'Ticket', 'openforms' ), 'ticket', '#c2410c', '#fbe6d4', '#ffffff', '#3a2114', 'trebuchet', 'rounded', 16, 26 ),
-			'margin'   => $row( __( 'Margin', 'openforms' ), 'side', '#0369a1', '#e6eff5', '#ffffff', '#14303f', 'system', 'rounded', 2, 24 ),
-			'bulletin' => $row( __( 'Bulletin', 'openforms' ), 'ink', '#a21caf', '#efe9f0', '#ffffff', '#2a1a2e', 'georgia', 'square', 2, 30 ),
+			'plain'    => $row( __( 'Plain', 'liberonda-forms' ), 'none', '#1d5fa8', '#f2f2f2', '#ffffff', '#1d1d1d', 'arial', 'rounded', 6, 22 ),
+			'letter'   => $row( __( 'Letter', 'liberonda-forms' ), 'letter', '#7a2e2e', '#ffffff', '#ffffff', '#2b2622', 'georgia', 'square', 0, 26 ),
+			'ribbon'   => $row( __( 'Ribbon', 'liberonda-forms' ), 'ribbon', '#0f766e', '#eef3f2', '#ffffff', '#17302d', 'system', 'rounded', 8, 24 ),
+			'banner'   => $row( __( 'Banner', 'liberonda-forms' ), 'band', '#3730a3', '#ecebf7', '#ffffff', '#211f3d', 'system', 'pill', 14, 28 ),
+			'lobby'    => $row( __( 'Lobby', 'liberonda-forms' ), 'centre', '#b45309', '#f3ece1', '#ffffff', '#33281b', 'palatino', 'pill', 4, 28 ),
+			'ledger'   => $row( __( 'Ledger', 'liberonda-forms' ), 'ledger', '#1e3a5f', '#e9edf1', '#ffffff', '#1c2733', 'verdana', 'square', 0, 20 ),
+			'night'    => $row( __( 'Night', 'liberonda-forms' ), 'ribbon', '#ffc857', '#0f1626', '#1a2338', '#e9edf6', 'system', 'pill', 12, 26 ),
+			'garden'   => $row( __( 'Garden', 'liberonda-forms' ), 'band', '#2f6b3a', '#e3ecd9', '#fbfdf7', '#21331f', 'trebuchet', 'rounded', 18, 26 ),
+			'studio'   => $row( __( 'Studio', 'liberonda-forms' ), 'studio', '#e11d48', '#ffffff', '#ffffff', '#101010', 'system', 'square', 0, 36 ),
+			'ticket'   => $row( __( 'Ticket', 'liberonda-forms' ), 'ticket', '#c2410c', '#fbe6d4', '#ffffff', '#3a2114', 'trebuchet', 'rounded', 16, 26 ),
+			'margin'   => $row( __( 'Margin', 'liberonda-forms' ), 'side', '#0369a1', '#e6eff5', '#ffffff', '#14303f', 'system', 'rounded', 2, 24 ),
+			'bulletin' => $row( __( 'Bulletin', 'liberonda-forms' ), 'ink', '#a21caf', '#efe9f0', '#ffffff', '#2a1a2e', 'georgia', 'square', 2, 30 ),
 		);
 	}
 

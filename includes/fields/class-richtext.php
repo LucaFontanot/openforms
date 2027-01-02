@@ -2,10 +2,10 @@
 /**
  * Text with a little formatting.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class Richtext extends Textarea {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Formatted text', 'openforms' );
+		return __( 'Formatted text', 'liberonda-forms' );
 	}
 
 	/** Icon name. */
@@ -32,7 +32,7 @@ class Richtext extends Textarea {
 	/** Extra settings. */
 	public function settings(): array {
 		$settings   = parent::settings();
-		$settings[] = array( 'key' => 'toolbar', 'type' => 'toggle', 'label' => __( 'Buttons for bold, lists and links', 'openforms' ), 'help' => __( 'Without them, or without JavaScript, people can write the tags.', 'openforms' ), 'default' => true, 'group' => 'look' );
+		$settings[] = array( 'key' => 'toolbar', 'type' => 'toggle', 'label' => __( 'Buttons for bold, lists and links', 'liberonda-forms' ), 'help' => __( 'Without them, or without JavaScript, people can write the tags.', 'liberonda-forms' ), 'default' => true, 'group' => 'look' );
 
 		return $settings;
 	}
@@ -59,16 +59,16 @@ class Richtext extends Textarea {
 			$out['data']['toolbar'] = true;
 			$out['words']           = ( isset( $out['words'] ) ? $out['words'] : array() ) + array(
 				'rich' => array(
-					'bar'    => __( 'Formatting', 'openforms' ),
-					'bold'   => __( 'Bold', 'openforms' ),
-					'italic' => __( 'Italic', 'openforms' ),
-					'ul'     => __( 'List', 'openforms' ),
-					'ol'     => __( 'Numbered list', 'openforms' ),
-					'link'   => __( 'Link', 'openforms' ),
-					'clear'  => __( 'Remove the formatting', 'openforms' ),
-					'url'    => __( 'Address of the link', 'openforms' ),
-					'add'    => __( 'Add', 'openforms' ),
-					'unlink' => __( 'Remove the link', 'openforms' ),
+					'bar'    => __( 'Formatting', 'liberonda-forms' ),
+					'bold'   => __( 'Bold', 'liberonda-forms' ),
+					'italic' => __( 'Italic', 'liberonda-forms' ),
+					'ul'     => __( 'List', 'liberonda-forms' ),
+					'ol'     => __( 'Numbered list', 'liberonda-forms' ),
+					'link'   => __( 'Link', 'liberonda-forms' ),
+					'clear'  => __( 'Remove the formatting', 'liberonda-forms' ),
+					'url'    => __( 'Address of the link', 'liberonda-forms' ),
+					'add'    => __( 'Add', 'liberonda-forms' ),
+					'unlink' => __( 'Remove the link', 'liberonda-forms' ),
 				),
 			);
 		}

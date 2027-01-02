@@ -2,16 +2,16 @@
 /**
  * Help Scout.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Support;
+namespace Liberonda\Forms\Services\Support;
 
-use OpenForms\Entries;
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Http;
-use OpenForms\Services\Service;
-use OpenForms\Services\Vault;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Http;
+use Liberonda\Forms\Services\Service;
+use Liberonda\Forms\Services\Vault;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,19 +28,19 @@ class Helpscout extends Service {
 		return array(
 			'name'     => 'Help Scout',
 			'category' => 'support',
-			'text'     => __( 'Starts a conversation in the name of the visitor.', 'openforms' ),
+			'text'     => __( 'Starts a conversation in the name of the visitor.', 'liberonda-forms' ),
 			'link'     => 'https://secure.helpscout.net/',
 			'steps'    => array(
-				__( 'In Help Scout open your profile, My apps, and create an app. As redirect address you can enter the address of your website: it is not used.', 'openforms' ),
-				__( 'Copy the App ID and the App secret here.', 'openforms' ),
+				__( 'In Help Scout open your profile, My apps, and create an app. As redirect address you can enter the address of your website: it is not used.', 'liberonda-forms' ),
+				__( 'Copy the App ID and the App secret here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::setting( 'app_id', __( 'App ID', 'openforms' ), array( 'required' => true ) ),
-			self::secret( __( 'App secret', 'openforms' ), 'app_secret' ),
+			self::setting( 'app_id', __( 'App ID', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::secret( __( 'App secret', 'liberonda-forms' ), 'app_secret' ),
 		);
 	}
 
@@ -49,7 +49,7 @@ class Helpscout extends Service {
 	}
 
 	protected function call( $method, $path, array $args = array() ) {
-		$name  = 'opf_helpscout_' . md5( $this->key( 'app_id' ) . $this->key( 'app_secret' ) );
+		$name  = 'liberonda_forms_helpscout_' . md5( $this->key( 'app_id' ) . $this->key( 'app_secret' ) );
 		$token = Vault::open( get_transient( $name ) );
 		if ( '' === $token ) {
 			$answer = Http::send(
@@ -65,7 +65,7 @@ class Helpscout extends Service {
 			);
 			if ( is_wp_error( $answer ) ) {
 				$data = (array) $answer->get_error_data();
-				return isset( $data['http'] ) && 400 === $data['http'] ? new \WP_Error( 'opf_service_auth', $answer->get_error_message(), $data ) : $answer;
+				return isset( $data['http'] ) && 400 === $data['http'] ? new \WP_Error( 'liberonda_forms_service_auth', $answer->get_error_message(), $data ) : $answer;
 			}
 			$token = self::account( $answer['data'], 'access_token' );
 			if ( '' === $token ) {
@@ -75,7 +75,7 @@ class Helpscout extends Service {
 		}
 		$args['headers'] = array( 'Authorization' => 'Bearer ' . $token );
 		$answer          = parent::call( $method, $path, $args );
-		if ( is_wp_error( $answer ) && 'opf_service_auth' === $answer->get_error_code() ) {
+		if ( is_wp_error( $answer ) && 'liberonda_forms_service_auth' === $answer->get_error_code() ) {
 			delete_transient( $name );
 		}
 		return $answer;
@@ -88,10 +88,10 @@ class Helpscout extends Service {
 	public function actions(): array {
 		return array(
 			'conversation' => array(
-				'label'  => __( 'Start a conversation', 'openforms' ),
+				'label'  => __( 'Start a conversation', 'liberonda-forms' ),
 				'fields' => array(
-					self::pick( 'mailbox', __( 'Inbox', 'openforms' ), 'mailboxes', array( 'required' => true ) ),
-					self::subject( __( 'Subject', 'openforms' ) ),
+					self::pick( 'mailbox', __( 'Inbox', 'liberonda-forms' ), 'mailboxes', array( 'required' => true ) ),
+					self::subject( __( 'Subject', 'liberonda-forms' ) ),
 					self::message(),
 					self::email(),
 					self::whole_name(),

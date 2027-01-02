@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Tag;
+namespace LiberondaFormsLib\Mpdf\Tag;
 
-use OpenFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Mpdf;
 
 class A extends Tag
 {

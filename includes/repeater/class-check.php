@@ -2,13 +2,13 @@
 /**
  * Checks the answers in the rows of a repeating group.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Repeater;
+namespace Liberonda\Forms\Repeater;
 
-use OpenForms\Answers;
-use OpenForms\Fields;
+use Liberonda\Forms\Answers;
+use Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -65,7 +65,7 @@ class Check {
 		}
 		// Where the empty fields of a missing row are pointed at, "fill in at least" says it twice.
 		$found = $read['over']
-			? array( 'message' => __( 'There is too much text here to be sent.', 'openforms' ) )
+			? array( 'message' => __( 'There is too much text here to be sent.', 'liberonda-forms' ) )
 			: Answers::judge( $clean, $field, Fields::get( 'repeater' ), $state, array( 'rows' => true, 'values' => $values, 'confirm' => null ) + $ctx ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
 		if ( $found && ( ! $lacks || $read['over'] ) ) {
 			$errors = array( $field['key'] => $found ) + $errors;
@@ -103,7 +103,7 @@ class Check {
 				$value = isset( $row[ $inner['key'] ] ) ? $row[ $inner['key'] ] : '';
 				$name  = $field['key'] . '.' . $read['ids'][ $n ] . '.' . $inner['key'];
 				if ( is_string( $value ) && 0 === strpos( $value, '!' ) && Fields::get( $inner['type'] ) instanceof Fields\Number && ! isset( $errors[ $name ] ) ) {
-					$out[ $name ] = array( 'message' => __( 'This value is not valid.', 'openforms' ) );
+					$out[ $name ] = array( 'message' => __( 'This value is not valid.', 'liberonda-forms' ) );
 				}
 			}
 		}
@@ -128,7 +128,7 @@ class Check {
 			// Some room is left for the other fields.
 			if ( $most > 0 && $rows * ( $inputs + 1 ) + 100 > $most ) {
 				/* translators: 1: field label, 2: number of rows, 3: number of values. */
-				$add( 'warning', 'many_rows', sprintf( __( 'The group "%1$s" can have %2$d rows, but this server reads only %3$d values of a message: the last rows could be lost. Allow fewer rows, or ask the host to raise "max_input_vars".', 'openforms' ), Fields::called( $field ), $rows, $most ), $field['key'] );
+				$add( 'warning', 'many_rows', sprintf( __( 'The group "%1$s" can have %2$d rows, but this server reads only %3$d values of a message: the last rows could be lost. Allow fewer rows, or ask the host to raise "max_input_vars".', 'liberonda-forms' ), Fields::called( $field ), $rows, $most ), $field['key'] );
 			}
 		}
 	}

@@ -2,10 +2,10 @@
 /**
  * Stored submissions.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -314,7 +314,7 @@ class Entries {
 			if ( in_array( $before, array( 'spam', 'trash' ), true ) && ! in_array( $to, array( 'spam', 'trash' ), true ) ) {
 				Unique::returned( (int) $id );
 			}
-			Hooks::action( 'openforms_entry_status_changed', (int) $id, $to, $before );
+			Hooks::action( 'liberonda_forms_entry_status_changed', (int) $id, $to, $before );
 		}
 		return $done;
 	}
@@ -451,7 +451,7 @@ class Entries {
 		if ( $first ) {
 			Submission::deliver( $entry, $doc, true );
 		}
-		Hooks::action( 'openforms_entry_released', self::shared( $entry ), $doc );
+		Hooks::action( 'liberonda_forms_entry_released', self::shared( $entry ), $doc );
 		return true;
 	}
 
@@ -492,7 +492,7 @@ class Entries {
 			$wpdb->query( 'ROLLBACK' );
 		} else {
 			$wpdb->query( 'COMMIT' );
-			Hooks::action( 'openforms_entry_updated', (int) $id, self::shared( self::get( $id ) ), array_keys( $values ) );
+			Hooks::action( 'liberonda_forms_entry_updated', (int) $id, self::shared( self::get( $id ) ), array_keys( $values ) );
 		}
 		return $ok;
 	}
@@ -505,7 +505,7 @@ class Entries {
 		if ( $entry && ! empty( $entry['submission_key'] ) ) {
 			$left = strtotime( $entry['created_at'] . ' UTC' ) + Submission::TOKEN_AGE - time();
 			if ( $left > 0 ) {
-				set_transient( 'opf_spent_' . $entry['submission_key'], 1, $left );
+				set_transient( 'liberonda_forms_spent_' . $entry['submission_key'], 1, $left );
 			}
 		}
 		foreach ( array( 'values', 'notes', 'mail', 'jobs' ) as $table ) {
@@ -517,7 +517,7 @@ class Entries {
 		Integrations::forget_entry( $id );
 		$done = (bool) $wpdb->delete( Install::table( 'entries' ), array( 'id' => (int) $id ) );
 		if ( $done ) {
-			Hooks::action( 'openforms_entry_deleted', (int) $id, self::shared( $entry ) );
+			Hooks::action( 'liberonda_forms_entry_deleted', (int) $id, self::shared( $entry ) );
 		}
 		return $done;
 	}

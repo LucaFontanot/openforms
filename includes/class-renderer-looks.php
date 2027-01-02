@@ -2,10 +2,10 @@
 /**
  * Icons, tooltips and the look of single fields; style sheets that belong to one form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,7 +37,7 @@ trait Renderer_Looks {
 			$inside = self::icon_inside( $control, $icon, 'end' === $field['icon_position'] ? 'end' : 'start' );
 			if ( null !== $inside ) {
 				$control = $inside;
-				$class  .= ' opf-has-icon-' . $field['icon_position'];
+				$class  .= ' lbf-has-icon-' . $field['icon_position'];
 				$icon    = '';
 			}
 		}
@@ -49,18 +49,18 @@ trait Renderer_Looks {
 		$looks = array_merge( $design, $field['style'] );
 		if ( isset( $looks['choice_variant'] ) && 'plain' !== $looks['choice_variant'] ) {
 			// Cards find their own columns, unless the owner chose how many.
-			$auto    = 'cards' === $looks['choice_variant'] && false === strpos( $control, 'opf-cols-' ) ? ' opf-auto' : '';
-			$control = preg_replace( '/class="opf-choices(?![^"]*opf-as-)([^"]*)"/', 'class="opf-choices$1 opf-as-' . $looks['choice_variant'] . $auto . '"', $control );
+			$auto    = 'cards' === $looks['choice_variant'] && false === strpos( $control, 'lbf-cols-' ) ? ' lbf-auto' : '';
+			$control = preg_replace( '/class="lbf-choices(?![^"]*lbf-as-)([^"]*)"/', 'class="lbf-choices$1 lbf-as-' . $looks['choice_variant'] . $auto . '"', $control );
 		}
 		$tip = '';
 		if ( '' !== $field['tooltip'] ) {
-			$class .= ' opf-has-tip';
-			wp_enqueue_script( 'openforms-tooltip' );
+			$class .= ' lbf-has-tip';
+			wp_enqueue_script( 'liberonda_forms_tooltip' );
 			$name = trim( (string) preg_replace( '/\[([^\[\]]+)\]\([^()\s]+\)/', '$1', $field['label'] ) );
 			/* translators: %s: label of a field. */
-			$name = '' === $name ? __( 'More information', 'openforms' ) : sprintf( __( 'About: %s', 'openforms' ), $name );
-			$tip  = '<span class="opf-tip" data-opf-tip><button type="button" class="opf-tip-button" aria-label="' . esc_attr( $name ) . '" aria-describedby="' . esc_attr( $id ) . '-tip">?</button>'
-				. '<span class="opf-tip-text" role="tooltip" id="' . esc_attr( $id ) . '-tip">' . self::text( $field['tooltip'] ) . '</span></span>';
+			$name = '' === $name ? __( 'More information', 'liberonda-forms' ) : sprintf( __( 'About: %s', 'liberonda-forms' ), $name );
+			$tip  = '<span class="lbf-tip" data-lbf-tip><button type="button" class="lbf-tip-button" aria-label="' . esc_attr( $name ) . '" aria-describedby="' . esc_attr( $id ) . '-tip">?</button>'
+				. '<span class="lbf-tip-text" role="tooltip" id="' . esc_attr( $id ) . '-tip">' . self::text( $field['tooltip'] ) . '</span></span>';
 		}
 		return array(
 			'class'   => $class,
@@ -77,8 +77,8 @@ trait Renderer_Looks {
 		$done = preg_replace_callback(
 			$box,
 			static function ( $m ) use ( $icon, $side ) {
-				$tall = 0 === strpos( $m[0], '<textarea' ) ? ' opf-ico-top' : '';
-				return '<span class="opf-ico opf-ico-' . $side . $tall . '"><span class="opf-ico-mark">' . $icon . '</span>' . $m[0] . '</span>';
+				$tall = 0 === strpos( $m[0], '<textarea' ) ? ' lbf-ico-top' : '';
+				return '<span class="lbf-ico lbf-ico-' . $side . $tall . '"><span class="lbf-ico-mark">' . $icon . '</span>' . $m[0] . '</span>';
 			},
 			(string) $control,
 			1,
@@ -117,7 +117,7 @@ trait Renderer_Looks {
 			if ( $inline ) {
 				$html .= '<link rel="stylesheet" href="' . esc_url( $url ) . '">'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Nothing prints the queue here.
 			} else {
-				wp_enqueue_style( 'openforms-font-' . $slug, $url, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
+				wp_enqueue_style( 'liberonda_forms_font_' . $slug, $url, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
 			}
 		}
 		if ( '' === $css ) {
@@ -126,7 +126,7 @@ trait Renderer_Looks {
 		if ( $inline ) {
 			return $html . '<style>' . $css . '</style>';
 		}
-		$handle = 'openforms-css-' . $id;
+		$handle = 'liberonda_forms_css_' . $id;
 		if ( ! wp_style_is( $handle, 'registered' ) ) {
 			wp_register_style( $handle, false, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- No file.
 			wp_add_inline_style( $handle, $css );

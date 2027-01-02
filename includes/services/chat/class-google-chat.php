@@ -2,13 +2,13 @@
 /**
  * Google Chat.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Chat;
+namespace Liberonda\Forms\Services\Chat;
 
-use OpenForms\Entries;
-use OpenForms\Services\Channels;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Services\Channels;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,12 +27,12 @@ class Google_Chat extends Channels {
 		return array(
 			'name'     => 'Google Chat',
 			'category' => 'chat',
-			'text'     => __( 'Posts each entry in a space.', 'openforms' ),
+			'text'     => __( 'Posts each entry in a space.', 'liberonda-forms' ),
 			'link'     => 'https://chat.google.com/',
 			'steps'    => array(
-				__( 'In Google Chat open the space, its menu, Apps & integrations, and choose Webhooks.', 'openforms' ),
-				__( 'Give the webhook a name, save, and copy its address here. A Google Workspace account is needed.', 'openforms' ),
-				__( 'The test button writes a short greeting in every channel.', 'openforms' ),
+				__( 'In Google Chat open the space, its menu, Apps & integrations, and choose Webhooks.', 'liberonda-forms' ),
+				__( 'Give the webhook a name, save, and copy its address here. A Google Workspace account is needed.', 'liberonda-forms' ),
+				__( 'The test button writes a short greeting in every channel.', 'liberonda-forms' ),
 			),
 		);
 	}

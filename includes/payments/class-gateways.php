@@ -2,10 +2,10 @@
 /**
  * The ways to pay this plugin knows.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -71,14 +71,14 @@ class Gateways {
 	public static function with( array $payment, callable $work ) {
 		$gateway = self::get( $payment['provider'] );
 		if ( ! $gateway ) {
-			return new \WP_Error( 'opf_pay_gone', __( 'This way to pay is not available any more.', 'openforms' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'liberonda_forms_pay_gone', __( 'This way to pay is not available any more.', 'liberonda-forms' ), array( 'status' => 409 ) );
 		}
 		$gateway->in_mode( $payment['mode'] );
 		try {
 			return $work( $gateway );
 		} catch ( \Throwable $e ) {
-			\OpenForms\Submission::log( $e );
-			return new \WP_Error( 'opf_exception', $e->getMessage(), array( 'status' => 500 ) );
+			\Liberonda\Forms\Submission::log( $e );
+			return new \WP_Error( 'liberonda_forms_exception', $e->getMessage(), array( 'status' => 500 ) );
 		} finally {
 			$gateway->in_mode( '' );
 		}
@@ -87,10 +87,10 @@ class Gateways {
 	/** Name of a way to pay, also of one that is not there any more. */
 	public static function name( $id ) {
 		if ( 'free' === $id ) {
-			return __( 'Nothing to pay', 'openforms' );
+			return __( 'Nothing to pay', 'liberonda-forms' );
 		}
 		if ( 'manual' === $id ) {
-			return __( 'Marked as paid by hand', 'openforms' );
+			return __( 'Marked as paid by hand', 'liberonda-forms' );
 		}
 		$gateway = self::get( $id );
 		return $gateway ? $gateway->name() : (string) $id;

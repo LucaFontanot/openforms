@@ -19,7 +19,7 @@
 		};
 
 		// The messages of a field: one at its end, or one under each box it means.
-		const errorsOf = ( key ) => [ document.getElementById( `${ idOf( key ) }-error` ), ...( ( ! groups.has( key ) && wrapper( key )?.querySelectorAll( '[data-opf-part] > .opf-error' ) ) || [] ) ].filter( Boolean );
+		const errorsOf = ( key ) => [ document.getElementById( `${ idOf( key ) }-error` ), ...( ( ! groups.has( key ) && wrapper( key )?.querySelectorAll( '[data-lbf-part] > .lbf-error' ) ) || [] ) ].filter( Boolean );
 
 		const clearError = ( key ) => {
 			const list = marked( key );
@@ -37,11 +37,11 @@
 			const list = group();
 			return list.every( ( field ) => 0 === Number( read( field ) || 0 ) ) ? list[ 0 ] : undefined;
 		};
-		const line = () => all( '.opf-one-of' )[ 0 ];
+		const line = () => all( '.lbf-one-of' )[ 0 ];
 		const markLine = ( on ) => {
 			const said = line()?.firstElementChild;
-			said?.classList.toggle( 'opf-error', on );
-			said?.classList.toggle( 'opf-help', ! on );
+			said?.classList.toggle( 'lbf-error', on );
+			said?.classList.toggle( 'lbf-help', ! on );
 		};
 
 		// Returns the id of the control to go to.
@@ -52,8 +52,8 @@
 				return null;
 			}
 			// Hiding content never skips a required field: with a mistake it shows itself.
-			for ( let node = wrap.closest( '[data-opf-when]' ); node; node = node.parentElement.closest( '[data-opf-when]' ) ) {
-				node.dataset.opfForced = 1;
+			for ( let node = wrap.closest( '[data-lbf-when]' ); node; node = node.parentElement.closest( '[data-lbf-when]' ) ) {
+				node.dataset.lbfForced = 1;
 				node.hidden = false;
 			}
 			const list = marked( key );
@@ -64,15 +64,15 @@
 			const id = `${ idOf( key ) }-error`;
 			const parts = error.part ? { [ error.part ]: error.message } : error.parts || {};
 			// Under the box it means; the boxes of a telephone number are drawn as one.
-			const boxes = [ ...wrap.querySelectorAll( '.opf-parts:not(.opf-phone) > [data-opf-part]' ) ].filter( ( box ) => ! box.hidden && has( parts, box.dataset.opfPart ) );
-			const placed = boxes.map( ( box ) => box.dataset.opfPart );
+			const boxes = [ ...wrap.querySelectorAll( '.lbf-parts:not(.lbf-phone) > [data-lbf-part]' ) ].filter( ( box ) => ! box.hidden && has( parts, box.dataset.lbfPart ) );
+			const placed = boxes.map( ( box ) => box.dataset.lbfPart );
 			for ( const box of boxes ) {
-				box.append( make( 'span', { class: 'opf-error', id: `${ idOf( key ) }-${ box.dataset.opfPart }-error` }, parts[ box.dataset.opfPart ] ) );
+				box.append( make( 'span', { class: 'lbf-error', id: `${ idOf( key ) }-${ box.dataset.lbfPart }-error` }, parts[ box.dataset.lbfPart ] ) );
 			}
 			const elsewhere = placed.map( ( part ) => parts[ part ] );
 			const messages = [ ...new Set( [ error.message, ...Object.keys( parts ).filter( ( part ) => ! placed.includes( part ) ).map( ( part ) => parts[ part ] ) ] ) ].filter( ( text ) => text && ! elsewhere.includes( text ) );
 			if ( messages.length ) {
-				( wrap.querySelector( 'fieldset' ) || wrap ).append( make( 'span', { class: 'opf-error', id }, messages.join( ' ' ) ) );
+				( wrap.querySelector( 'fieldset' ) || wrap ).append( make( 'span', { class: 'lbf-error', id }, messages.join( ' ' ) ) );
 			}
 			const named = list.filter( ( el ) => has( parts, partName( el, key ) ) );
 			const wrong = named.length ? named : list;
@@ -91,7 +91,7 @@
 
 		const goTo = ( id ) => {
 			const el = document.getElementById( id );
-			const page = el?.closest( '.opf-page' );
+			const page = el?.closest( '.lbf-page' );
 			if ( page ) {
 				showPage( pageNodes().filter( pageShown ).indexOf( page ) );
 			}
@@ -115,15 +115,15 @@
 			}
 			const summary = make(
 				'div',
-				{ class: 'opf-summary-errors', role: 'group', tabindex: '-1', 'aria-labelledby': dom + '-errors' },
-				make( 'h2', { class: 'opf-errors-title', id: dom + '-errors' }, message || ui.check )
+				{ class: 'lbf-summary-errors', role: 'group', tabindex: '-1', 'aria-labelledby': dom + '-errors' },
+				make( 'h2', { class: 'lbf-errors-title', id: dom + '-errors' }, message || ui.check )
 			);
 			if ( items.length ) {
 				summary.append( make( 'ul', {}, ...items ) );
 			}
 			const box = messageBox();
 			box.replaceChildren( summary );
-			box.closest( '.opf-piece' )?.removeAttribute( 'hidden' );
+			box.closest( '.lbf-piece' )?.removeAttribute( 'hidden' );
 			summary.focus();
 		};
 
@@ -162,11 +162,11 @@
 		const move = ( by ) => {
 			if ( by > 0 ) {
 				const page = pageNodes().filter( pageShown )[ index ];
-				if ( refused( validate( [ ...page.querySelectorAll( '.opf-field[data-opf-field]' ) ].map( ( el ) => el.dataset.opfField ) ) ) ) {
+				if ( refused( validate( [ ...page.querySelectorAll( '.lbf-field[data-lbf-field]' ) ].map( ( el ) => el.dataset.lbfField ) ) ) ) {
 					return;
 				}
 			}
-			all( '.opf-messages .opf-summary-errors' ).forEach( ( el ) => el.remove() );
+			all( '.lbf-messages .lbf-summary-errors' ).forEach( ( el ) => el.remove() );
 			showPage( index + by, true );
 		};
 

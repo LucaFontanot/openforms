@@ -4,7 +4,7 @@ import { h, useState, __ } from './wp';
 import { Button, Notice } from './ui';
 import { keep, recall, remember } from './ui/memory';
 
-export const examplesText = () => __( 'The legal and health texts of this form are examples. Have a lawyer check them before you publish it.', 'openforms' );
+export const examplesText = () => __( 'The legal and health texts of this form are examples. Have a lawyer check them before you publish it.', 'liberonda-forms' );
 
 const KEY = 'example-texts';
 export const rememberExamples = ( id ) => remember( KEY, Number( id ), 50 );
@@ -15,5 +15,5 @@ export function ExamplesNote( { formId } ) {
 		keep( KEY, recall( KEY ).filter( ( id ) => id !== Number( formId ) ) );
 		setOpen( false );
 	};
-	return open ? <Notice tone="warn" action={ <Button small onClick={ close }>{ __( 'Got it', 'openforms' ) }</Button> }>{ examplesText() }</Notice> : null;
+	return open ? <Notice tone="warn" action={ <Button small onClick={ close }>{ __( 'Got it', 'liberonda-forms' ) }</Button> }>{ examplesText() }</Notice> : null;
 }

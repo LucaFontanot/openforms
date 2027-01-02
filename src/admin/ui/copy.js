@@ -13,5 +13,5 @@ export const copyText = async ( text ) => {
 		document.execCommand( 'copy' );
 		area.remove();
 	}
-	toast( __( 'Copied. Paste it into a page or post.', 'openforms' ) );
+	toast( __( 'Copied. Paste it into a page or post.', 'liberonda-forms' ) );
 };

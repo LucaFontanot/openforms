@@ -2,13 +2,13 @@
 /**
  * Asana.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Work;
+namespace Liberonda\Forms\Services\Work;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,18 +25,18 @@ class Asana extends Service {
 		return array(
 			'name'     => 'Asana',
 			'category' => 'work',
-			'text'     => __( 'Adds a task to a project.', 'openforms' ),
+			'text'     => __( 'Adds a task to a project.', 'liberonda-forms' ),
 			'link'     => 'https://app.asana.com/0/my-apps',
 			'steps'    => array(
-				__( 'In Asana open the developer console and choose Create new token.', 'openforms' ),
-				__( 'Copy the personal access token here.', 'openforms' ),
+				__( 'In Asana open the developer console and choose Create new token.', 'liberonda-forms' ),
+				__( 'Copy the personal access token here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'Personal access token', 'openforms' ) ),
+			self::secret( __( 'Personal access token', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -55,15 +55,15 @@ class Asana extends Service {
 	public function actions(): array {
 		return array(
 			'task' => array(
-				'label'  => __( 'Add a task', 'openforms' ),
+				'label'  => __( 'Add a task', 'liberonda-forms' ),
 				'fields' => array(
-					self::pick( 'workspace', __( 'Workspace', 'openforms' ), 'workspaces', array( 'required' => true ) ),
-					self::pick( 'project', __( 'Project', 'openforms' ), 'projects', array( 'required' => true, 'needs' => array( 'workspace' ) ) ),
-					self::pick( 'section', __( 'Section', 'openforms' ), 'sections', array( 'needs' => array( 'project' ) ) ),
-					self::pick( 'assignee', __( 'Assigned to', 'openforms' ), 'users', array( 'needs' => array( 'workspace' ) ) ),
+					self::pick( 'workspace', __( 'Workspace', 'liberonda-forms' ), 'workspaces', array( 'required' => true ) ),
+					self::pick( 'project', __( 'Project', 'liberonda-forms' ), 'projects', array( 'required' => true, 'needs' => array( 'workspace' ) ) ),
+					self::pick( 'section', __( 'Section', 'liberonda-forms' ), 'sections', array( 'needs' => array( 'project' ) ) ),
+					self::pick( 'assignee', __( 'Assigned to', 'liberonda-forms' ), 'users', array( 'needs' => array( 'workspace' ) ) ),
 					self::subject(),
 					self::message(),
-					self::value( 'due', __( 'Days until it is due', 'openforms' ), 'text', array( 'help' => __( 'Empty: no date.', 'openforms' ) ) ),
+					self::value( 'due', __( 'Days until it is due', 'liberonda-forms' ), 'text', array( 'help' => __( 'Empty: no date.', 'liberonda-forms' ) ) ),
 				),
 			),
 		);

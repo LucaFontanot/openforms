@@ -5,14 +5,14 @@ import { Stage } from '../editor/stage';
 
 const sample = () => ( {
 	schema: 1,
-	title: __( 'Sample', 'openforms' ),
+	title: __( 'Sample', 'liberonda-forms' ),
 	language: boot().site_language,
 	fields: [
-		{ id: 'fsample1', key: 'sample_name', type: 'text', label: __( 'Your name', 'openforms' ), placeholder: 'Ada Lovelace', width: 'full' },
-		{ id: 'fsample2', key: 'sample_mail', type: 'email', label: __( 'E-mail', 'openforms' ), placeholder: 'ada@example.com', width: 'full' },
-		{ id: 'fsample3', key: 'sample_choice', type: 'radio', label: __( 'Plan', 'openforms' ), width: 'full', default: 'a', layout: 'inline', options: [ { value: 'a', label: __( 'Basic', 'openforms' ) }, { value: 'b', label: _x( 'Full', 'name of a sample plan', 'openforms' ) } ] },
+		{ id: 'fsample1', key: 'sample_name', type: 'text', label: __( 'Your name', 'liberonda-forms' ), placeholder: 'Ada Lovelace', width: 'full' },
+		{ id: 'fsample2', key: 'sample_mail', type: 'email', label: __( 'E-mail', 'liberonda-forms' ), placeholder: 'ada@example.com', width: 'full' },
+		{ id: 'fsample3', key: 'sample_choice', type: 'radio', label: __( 'Plan', 'liberonda-forms' ), width: 'full', default: 'a', layout: 'inline', options: [ { value: 'a', label: __( 'Basic', 'liberonda-forms' ) }, { value: 'b', label: _x( 'Full', 'name of a sample plan', 'liberonda-forms' ) } ] },
 	],
-	settings: { submit: __( 'Send', 'openforms' ) },
+	settings: { submit: __( 'Send', 'liberonda-forms' ) },
 	design: {},
 	notifications: [],
 	confirmations: [],
@@ -75,7 +75,7 @@ export function Thumb( { look } ) {
 			gone = true;
 		};
 	}, [ seen ] );
-	return <span ref={ ref } className="of-thumb" aria-hidden="true">{ seen && html && look ? <Stage html={ html } look={ look } air="34px" /> : null }</span>;
+	return <span ref={ ref } className="lbf-a-thumb" aria-hidden="true">{ seen && html && look ? <Stage html={ html } look={ look } air="34px" /> : null }</span>;
 }
 
 // A picture of a whole form: what = { template } or { form }.
@@ -96,5 +96,5 @@ export function FormThumb( { what, stamp = '' } ) {
 			gone = true;
 		};
 	}, [ seen, key ] );
-	return <span ref={ ref } className="of-thumb of-thumb--form" aria-hidden="true">{ out ? <Stage html={ out.html } look={ { class: out.class, style: out.style, fonts: out.fonts } } air="38px" /> : null }</span>;
+	return <span ref={ ref } className="lbf-a-thumb lbf-a-thumb--form" aria-hidden="true">{ out ? <Stage html={ out.html } look={ { class: out.class, style: out.style, fonts: out.fonts } } air="38px" /> : null }</span>;
 }

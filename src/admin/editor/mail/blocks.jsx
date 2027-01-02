@@ -13,9 +13,9 @@ function BlockMenu( { anchor, onPick, onClose, inner } ) {
 	const words = find.trim().toLowerCase();
 	const list = TYPES().filter( ( t ) => ( ! inner || ! [ 'columns', 'social' ].includes( t.type ) ) && ( ! words || ( t.name + ' ' + t.words ).toLowerCase().includes( words ) ) );
 	return (
-		<Popover anchor={ anchor } label={ __( 'Add a block', 'openforms' ) } width={ 320 } onClose={ onClose }>
-			<div className="of-blockmenu">
-				<input className="of-input" type="search" value={ find } placeholder={ __( 'Search blocks', 'openforms' ) } aria-label={ __( 'Search blocks', 'openforms' ) } onChange={ ( e ) => setFind( e.target.value ) } onKeyDown={ ( e ) => {
+		<Popover anchor={ anchor } label={ __( 'Add a block', 'liberonda-forms' ) } width={ 320 } onClose={ onClose }>
+			<div className="lbf-a-blockmenu">
+				<input className="lbf-a-input" type="search" value={ find } placeholder={ __( 'Search blocks', 'liberonda-forms' ) } aria-label={ __( 'Search blocks', 'liberonda-forms' ) } onChange={ ( e ) => setFind( e.target.value ) } onKeyDown={ ( e ) => {
 					if ( e.key === 'Enter' ) {
 						e.preventDefault();
 						if ( list[ 0 ] ) {
@@ -23,10 +23,10 @@ function BlockMenu( { anchor, onPick, onClose, inner } ) {
 						}
 					}
 				} } />
-				<div className="of-blockmenu__grid">
+				<div className="lbf-a-blockmenu__grid">
 					{ list.map( ( t ) => <button key={ t.type } type="button" onClick={ () => onPick( t.type ) }><Glyph type={ t.type } /><span>{ t.name }</span></button> ) }
 				</div>
-				{ ! list.length && <p className="of-muted">{ __( 'No block has that name.', 'openforms' ) }</p> }
+				{ ! list.length && <p className="lbf-a-muted">{ __( 'No block has that name.', 'liberonda-forms' ) }</p> }
 			</div>
 		</Popover>
 	);
@@ -42,56 +42,56 @@ function Inside( { block, set, fields, look, fresh, onSlash, remove } ) {
 	const line = ( key, label, rest ) => <Rich line bare label={ label } placeholder={ label } value={ block[ key ] } fields={ fields } onChange={ ( v ) => set( { [ key ]: v }, key ) } { ...rest } />;
 	switch ( block.type ) {
 		case 'heading':
-			return line( 'text', __( 'Heading', 'openforms' ), { autoFocus: fresh, onEmptyBack: remove, style: { ...place, fontWeight: 700, lineHeight: 1.25, fontSize: HEADING[ block.level ], color: block.color || undefined } } );
+			return line( 'text', __( 'Heading', 'liberonda-forms' ), { autoFocus: fresh, onEmptyBack: remove, style: { ...place, fontWeight: 700, lineHeight: 1.25, fontSize: HEADING[ block.level ], color: block.color || undefined } } );
 		case 'text':
-			return <Rich bare autoFocus={ fresh } label={ __( 'Text', 'openforms' ) } placeholder={ __( 'Write, or type / for a block and { for an answer', 'openforms' ) } value={ block.html } fields={ fields } onSlash={ onSlash } onEmptyBack={ remove } style={ { ...place, fontSize: SIZE[ block.size ] } } onChange={ ( v ) => set( { html: v }, 'html' ) } />;
+			return <Rich bare autoFocus={ fresh } label={ __( 'Text', 'liberonda-forms' ) } placeholder={ __( 'Write, or type / for a block and { for an answer', 'liberonda-forms' ) } value={ block.html } fields={ fields } onSlash={ onSlash } onEmptyBack={ remove } style={ { ...place, fontSize: SIZE[ block.size ] } } onChange={ ( v ) => set( { html: v }, 'html' ) } />;
 		case 'answers': {
 			const all = answerFields( fields );
 			const shown = block.fields.length ? block.fields.map( ( k ) => all.find( ( f ) => f.key === k ) ).filter( Boolean ) : all;
 			return (
-				<div className={ 'of-mailanswers is-' + block.layout }>
+				<div className={ 'lbf-a-mailanswers is-' + block.layout }>
 					{ shown.slice( 0, 4 ).map( ( f ) => <div key={ f.key }><span>{ fieldLabel( f ) }</span><i aria-hidden="true" /></div> ) }
-					{ shown.length > 4 && <p>{ sprintf( __( 'and %d more', 'openforms' ), shown.length - 4 ) }</p> }
-					{ ! shown.length && <p>{ __( 'The form has no questions yet.', 'openforms' ) }</p> }
+					{ shown.length > 4 && <p>{ sprintf( __( 'and %d more', 'liberonda-forms' ), shown.length - 4 ) }</p> }
+					{ ! shown.length && <p>{ __( 'The form has no questions yet.', 'liberonda-forms' ) }</p> }
 				</div>
 			);
 		}
 		case 'button':
 			return (
 				<div style={ place }>
-					<div className={ cx( 'of-mailbtn', block.wide && 'is-wide', block.style === 'outline' && 'is-outline' ) } style={ { '--c': block.color || look.accent, borderRadius: CORNER[ look.button ] ?? 6 } }>
-						{ line( 'label', __( 'Words on the button', 'openforms' ), { autoFocus: fresh } ) }
+					<div className={ cx( 'lbf-a-mailbtn', block.wide && 'is-wide', block.style === 'outline' && 'is-outline' ) } style={ { '--c': block.color || look.accent, borderRadius: CORNER[ look.button ] ?? 6 } }>
+						{ line( 'label', __( 'Words on the button', 'liberonda-forms' ), { autoFocus: fresh } ) }
 					</div>
-					{ ! block.url && <p className="of-mailwarn">{ __( 'Say where the button leads, or it is left out.', 'openforms' ) }</p> }
+					{ ! block.url && <p className="lbf-a-mailwarn">{ __( 'Say where the button leads, or it is left out.', 'liberonda-forms' ) }</p> }
 				</div>
 			);
 		case 'image':
 			return <Picture id={ block.image } onPick={ ( file ) => set( { image: file.id, alt: block.alt || file.alt || '' } ) } onRemove={ () => set( { image: 0 } ) } />;
 		case 'divider':
-			return <hr className={ 'of-maildivider is-' + block.style } style={ { color: block.color || ( block.style === 'thick' ? look.accent : undefined ) } } />;
+			return <hr className={ 'lbf-a-maildivider is-' + block.style } style={ { color: block.color || ( block.style === 'thick' ? look.accent : undefined ) } } />;
 		case 'spacer':
-			return <div className="of-mailspace" style={ { height: Math.min( 120, Math.max( 24, Number( block.height ) || 0 ) ) } }>{ sprintf( __( '%s pixels of space', 'openforms' ), block.height ) }</div>;
+			return <div className="lbf-a-mailspace" style={ { height: Math.min( 120, Math.max( 24, Number( block.height ) || 0 ) ) } }>{ sprintf( __( '%s pixels of space', 'liberonda-forms' ), block.height ) }</div>;
 		case 'signature':
 			return (
-				<div className="of-mailsign">
+				<div className="lbf-a-mailsign">
 					<Picture small id={ block.image } onPick={ ( file ) => set( { image: file.id } ) } onRemove={ () => set( { image: 0 } ) } />
 					<div>
-						{ line( 'name', __( 'Name', 'openforms' ), { style: { fontWeight: 700 } } ) }
-						{ line( 'role', __( 'Role or department', 'openforms' ) ) }
-						{ line( 'details', __( 'Phone, opening hours', 'openforms' ) ) }
+						{ line( 'name', __( 'Name', 'liberonda-forms' ), { style: { fontWeight: 700 } } ) }
+						{ line( 'role', __( 'Role or department', 'liberonda-forms' ) ) }
+						{ line( 'details', __( 'Phone, opening hours', 'liberonda-forms' ) ) }
 					</div>
 				</div>
 			);
 		case 'social': {
 			const names = Object.keys( kit().social ).filter( ( k ) => kit().brand[ k ] );
-			return names.length ? <p className="of-mailsocial" style={ place }>{ names.map( ( k ) => <img key={ k } src={ `${ kit().icons }${ k }.png` } width="32" height="32" alt={ kit().social[ k ] } /> ) }</p> : <p className="of-mailwarn">{ __( 'There are no social links yet. Write them once for the whole site, in Settings under E-mail.', 'openforms' ) }</p>;
+			return names.length ? <p className="lbf-a-mailsocial" style={ place }>{ names.map( ( k ) => <img key={ k } src={ `${ kit().icons }${ k }.png` } width="32" height="32" alt={ kit().social[ k ] } /> ) }</p> : <p className="lbf-a-mailwarn">{ __( 'There are no social links yet. Write them once for the whole site, in Settings under E-mail.', 'liberonda-forms' ) }</p>;
 		}
 		case 'columns': {
 			const last = block.columns.length - 1;
 			const widths = block.columns.map( ( c, i ) => ( ( block.split === 'start' && ! i ) || ( block.split === 'end' && i === last ) ? 'minmax(0,1.7fr)' : 'minmax(0,1fr)' ) );
 			return (
-				<div className="of-mailcols" style={ { gridTemplateColumns: widths.join( ' ' ) } }>
-					{ block.columns.map( ( column, i ) => <BlockList key={ i } inner label={ sprintf( __( 'Column %d', 'openforms' ), i + 1 ) } blocks={ column } fields={ fields } look={ look } onChange={ ( next, tag ) => set( { columns: block.columns.map( ( c, n ) => ( n === i ? next : c ) ) }, tag ) } /> ) }
+				<div className="lbf-a-mailcols" style={ { gridTemplateColumns: widths.join( ' ' ) } }>
+					{ block.columns.map( ( column, i ) => <BlockList key={ i } inner label={ sprintf( __( 'Column %d', 'liberonda-forms' ), i + 1 ) } blocks={ column } fields={ fields } look={ look } onChange={ ( next, tag ) => set( { columns: block.columns.map( ( c, n ) => ( n === i ? next : c ) ) }, tag ) } /> ) }
 				</div>
 			);
 		}
@@ -116,13 +116,13 @@ export function BlockList( { blocks, onChange, fields, look, label, inner } ) {
 		setMenu( null );
 		setFresh( block.id );
 		setOpen( block.id );
-		speak( sprintf( __( '%s added', 'openforms' ), typeName( type ) ) );
+		speak( sprintf( __( '%s added', 'liberonda-forms' ), typeName( type ) ) );
 	};
 	// What has no text of its own takes the focus as a whole.
 	useEffect( () => {
 		const el = fresh && root.current.querySelector( `[data-block="${ fresh }"]` );
 		if ( el && ! el.contains( document.activeElement ) ) {
-			el.querySelector( '.of-mblock__grip' ).focus();
+			el.querySelector( '.lbf-a-mblock__grip' ).focus();
 		}
 	}, [ fresh ] );
 	// A block that moves in the page loses the focus: the next arrow must find it.
@@ -139,14 +139,14 @@ export function BlockList( { blocks, onChange, fields, look, label, inner } ) {
 		const next = blocks.slice();
 		next.splice( to, 0, next.splice( from, 1 )[ 0 ] );
 		onChange( next );
-		speak( sprintf( __( 'Moved to place %1$d of %2$d', 'openforms' ), to + 1, blocks.length ) );
+		speak( sprintf( __( 'Moved to place %1$d of %2$d', 'liberonda-forms' ), to + 1, blocks.length ) );
 	};
 	const remove = ( i ) => {
 		onChange( blocks.filter( ( b, n ) => n !== i ) );
-		speak( __( 'Block removed', 'openforms' ) );
+		speak( __( 'Block removed', 'liberonda-forms' ) );
 		window.requestAnimationFrame( () => {
-			const grips = root.current ? root.current.querySelectorAll( ':scope > .of-mblock > .of-mblock__grip' ) : [];
-			const el = grips[ Math.max( 0, i - 1 ) ] || ( root.current && root.current.querySelector( '.of-madd button' ) );
+			const grips = root.current ? root.current.querySelectorAll( ':scope > .lbf-a-mblock > .lbf-a-mblock__grip' ) : [];
+			const el = grips[ Math.max( 0, i - 1 ) ] || ( root.current && root.current.querySelector( '.lbf-a-madd button' ) );
 			if ( el ) {
 				el.focus();
 			}
@@ -159,15 +159,15 @@ export function BlockList( { blocks, onChange, fields, look, label, inner } ) {
 	const plus = ( at ) => {
 		const last = at === blocks.length;
 		return (
-			<div className={ cx( 'of-madd', last && 'of-madd--last', drag !== null && over === at && 'is-target' ) }>
-				<button type="button" aria-haspopup="dialog" onClick={ ( e ) => setMenu( { at, anchor: e.currentTarget } ) }><Icon name="plus" size={ 16 } /><span className={ last ? '' : 'screen-reader-text' }>{ last ? __( 'Add a block', 'openforms' ) : sprintf( __( 'Add a block before place %d', 'openforms' ), at + 1 ) }</span></button>
+			<div className={ cx( 'lbf-a-madd', last && 'lbf-a-madd--last', drag !== null && over === at && 'is-target' ) }>
+				<button type="button" aria-haspopup="dialog" onClick={ ( e ) => setMenu( { at, anchor: e.currentTarget } ) }><Icon name="plus" size={ 16 } /><span className={ last ? '' : 'screen-reader-text' }>{ last ? __( 'Add a block', 'liberonda-forms' ) : sprintf( __( 'Add a block before place %d', 'liberonda-forms' ), at + 1 ) }</span></button>
 			</div>
 		);
 	};
 	return (
 		<div
 			ref={ root }
-			className={ cx( 'of-mblocks', inner && 'is-inner' ) }
+			className={ cx( 'lbf-a-mblocks', inner && 'is-inner' ) }
 			role="group"
 			aria-label={ label }
 			onDragOver={ ( e ) => drag !== null && e.preventDefault() }
@@ -191,9 +191,9 @@ export function BlockList( { blocks, onChange, fields, look, label, inner } ) {
 						<div
 							data-block={ b.id }
 							data-type={ b.type }
-							className={ cx( 'of-mblock', on && 'is-open', drag === i && 'is-dragged' ) }
+							className={ cx( 'lbf-a-mblock', on && 'is-open', drag === i && 'is-dragged' ) }
 							role="group"
-							aria-label={ sprintf( __( '%1$s, %2$d of %3$d', 'openforms' ), typeName( b.type ), i + 1, blocks.length ) }
+							aria-label={ sprintf( __( '%1$s, %2$d of %3$d', 'liberonda-forms' ), typeName( b.type ), i + 1, blocks.length ) }
 							onFocus={ () => ! on && setOpen( b.id ) }
 							onDragOver={ ( e ) => {
 								if ( drag !== null ) {
@@ -204,9 +204,9 @@ export function BlockList( { blocks, onChange, fields, look, label, inner } ) {
 						>
 							<button
 								type="button"
-								className="of-mblock__grip"
+								className="lbf-a-mblock__grip"
 								draggable
-								aria-label={ sprintf( __( '%s: drag it, or press the up and down arrows to move it', 'openforms' ), typeName( b.type ) ) }
+								aria-label={ sprintf( __( '%s: drag it, or press the up and down arrows to move it', 'liberonda-forms' ), typeName( b.type ) ) }
 								title={ typeName( b.type ) }
 								onDragStart={ ( e ) => {
 									e.stopPropagation();
@@ -227,14 +227,14 @@ export function BlockList( { blocks, onChange, fields, look, label, inner } ) {
 									}
 								} }
 							><Glyph type={ b.type } size={ 18 } /></button>
-							<div className="of-mblock__main">
+							<div className="lbf-a-mblock__main">
 								<Inside block={ b } set={ set } fields={ fields } look={ look } fresh={ fresh === b.id } remove={ () => remove( i ) } onSlash={ ( anchor ) => setMenu( { at: i, anchor, instead: true } ) } />
 								{ on && (
-									<div className="of-mailset">
+									<div className="lbf-a-mailset">
 										<BlockSettings block={ b } set={ set } fields={ fields } />
-										<div className="of-row">
-											<Button small kind="ghost" icon="copy" onClick={ () => onChange( [ ...blocks.slice( 0, i + 1 ), copyBlock( b ), ...blocks.slice( i + 1 ) ] ) }>{ __( 'Duplicate', 'openforms' ) }</Button>
-											<Button small kind="ghost" icon="trash" onClick={ () => remove( i ) }>{ __( 'Remove', 'openforms' ) }</Button>
+										<div className="lbf-a-row">
+											<Button small kind="ghost" icon="copy" onClick={ () => onChange( [ ...blocks.slice( 0, i + 1 ), copyBlock( b ), ...blocks.slice( i + 1 ) ] ) }>{ __( 'Duplicate', 'liberonda-forms' ) }</Button>
+											<Button small kind="ghost" icon="trash" onClick={ () => remove( i ) }>{ __( 'Remove', 'liberonda-forms' ) }</Button>
 										</div>
 									</div>
 								) }

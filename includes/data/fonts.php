@@ -3,7 +3,7 @@
  * Families of Google Fonts offered in the panel: name => kind, weights. Facts from the public list
  * of the service, through google-font-metadata 6.0.8. No letter shapes are shipped: see Fonts.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 defined( 'ABSPATH' ) || exit;

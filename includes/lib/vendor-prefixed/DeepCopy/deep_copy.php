@@ -1,10 +1,10 @@
 <?php
 
-namespace OpenFormsLib\DeepCopy;
+namespace LiberondaFormsLib\DeepCopy;
 
 use function function_exists;
 
-if (false === function_exists('OpenFormsLib\DeepCopy\deep_copy')) {
+if (false === function_exists('LiberondaFormsLib\DeepCopy\deep_copy')) {
     /**
      * Deep copies the given value.
      *

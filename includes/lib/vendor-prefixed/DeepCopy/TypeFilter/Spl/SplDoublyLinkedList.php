@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\DeepCopy\TypeFilter\Spl;
+namespace LiberondaFormsLib\DeepCopy\TypeFilter\Spl;
 
 /**
  * @deprecated Use {@see SplDoublyLinkedListFilter} instead.

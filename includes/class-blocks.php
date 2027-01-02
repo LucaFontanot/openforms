@@ -2,10 +2,10 @@
 /**
  * The blocks: a whole form or its parts.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,24 +25,24 @@ class Blocks {
 
 	/** Register the editor script and the blocks. */
 	public static function register() {
-		$script = OPENFORMS_PATH . 'assets/blocks/index.js';
+		$script = LIBERONDA_FORMS_PATH . 'assets/blocks/index.js';
 		if ( is_readable( $script ) ) {
 			wp_register_script(
-				'openforms-blocks',
-				OPENFORMS_URL . 'assets/blocks/index.js',
+				'liberonda_forms_blocks',
+				LIBERONDA_FORMS_URL . 'assets/blocks/index.js',
 				array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-data', 'wp-server-side-render' ),
-				OPENFORMS_VERSION . '.' . filemtime( $script ),
+				LIBERONDA_FORMS_VERSION . '.' . filemtime( $script ),
 				true
 			);
-			wp_set_script_translations( 'openforms-blocks', 'openforms', OPENFORMS_PATH . 'languages' );
+			wp_set_script_translations( 'liberonda_forms_blocks', 'liberonda-forms', LIBERONDA_FORMS_PATH . 'languages' );
 		}
 		// The preview in the editor cannot be clicked, so it never sends anything.
-		wp_register_style( 'openforms-blocks', false, array(), OPENFORMS_VERSION );
-		wp_add_inline_style( 'openforms-blocks', '.opf-editor-preview{pointer-events:none}.opf-editor-preview [data-opf-next],.opf-editor-preview [data-opf-back]{display:none}' );
+		wp_register_style( 'liberonda_forms_blocks', false, array(), LIBERONDA_FORMS_VERSION );
+		wp_add_inline_style( 'liberonda_forms_blocks', '.lbf-editor-preview{pointer-events:none}.lbf-editor-preview [data-lbf-next],.lbf-editor-preview [data-lbf-back]{display:none}' );
 
 		foreach ( self::NAMES as $name ) {
 			register_block_type(
-				OPENFORMS_PATH . 'blocks/' . $name,
+				LIBERONDA_FORMS_PATH . 'blocks/' . $name,
 				array(
 					'render_callback' => static function ( $attributes, $content, $block ) use ( $name ) {
 						return self::render( $name, (array) $attributes, (string) $content, $block );
@@ -60,8 +60,8 @@ class Blocks {
 	 */
 	public static function category( $categories ) {
 		$categories[] = array(
-			'slug'  => 'openforms',
-			'title' => __( 'Forms', 'openforms' ),
+			'slug'  => 'liberonda-forms',
+			'title' => __( 'Forms', 'liberonda-forms' ),
 		);
 		return $categories;
 	}
@@ -69,14 +69,14 @@ class Blocks {
 	/** Give the editor the forms and their fields. */
 	public static function editor() {
 		wp_add_inline_script(
-			'openforms-blocks',
-			'window.openformsBlocks = ' . wp_json_encode(
+			'liberonda_forms_blocks',
+			'window.liberondaFormsBlocks = ' . wp_json_encode(
 				array(
 					'forms'     => self::forms(),
-					'manage'    => current_user_can( 'opf_manage_forms' ) ? admin_url( 'admin.php?page=openforms' ) : '',
-					'canManage' => current_user_can( 'opf_manage_forms' ),
+					'manage'    => current_user_can( 'liberonda_forms_manage_forms' ) ? admin_url( 'admin.php?page=liberonda-forms' ) : '',
+					'canManage' => current_user_can( 'liberonda_forms_manage_forms' ),
 					// The block for the boxes of other plugins is offered only when one adds some.
-					'extras'    => (bool) has_filter( 'openforms_extra_html' ),
+					'extras'    => (bool) has_filter( 'liberonda_forms_extra_html' ),
 				) + self::looks(),
 				JSON_HEX_TAG | JSON_HEX_AMP
 			) . ';',
@@ -136,7 +136,7 @@ class Blocks {
 	 * @return array[]
 	 */
 	public static function forms() {
-		$manage = current_user_can( 'opf_manage_forms' );
+		$manage = current_user_can( 'liberonda_forms_manage_forms' );
 		$list   = array();
 		foreach ( Forms::all( array() ) as $form ) {
 			$doc = $manage ? $form['doc'] : Forms::published( $form['id'] );
@@ -170,15 +170,15 @@ class Blocks {
 
 	private static function render( $name, array $attributes, $content, $block ) {
 		$context = is_object( $block ) ? (array) $block->context : array();
-		$id      = ! empty( $context['openforms/formId'] ) && 'form' !== $name ? (int) $context['openforms/formId'] : (int) ( isset( $attributes['formId'] ) ? $attributes['formId'] : 0 );
+		$id      = ! empty( $context['liberonda-forms/formId'] ) && 'form' !== $name ? (int) $context['liberonda-forms/formId'] : (int) ( isset( $attributes['formId'] ) ? $attributes['formId'] : 0 );
 		if ( ! $id ) {
 			return in_array( $name, array( 'form', 'condition' ), true ) ? $content : '';
 		}
 		$design = isset( $attributes['design'] ) ? (array) $attributes['design'] : array();
-		if ( 'form' !== $name && ! empty( $context['openforms/design'] ) ) {
-			$design = array_merge( (array) $context['openforms/design'], $design );
+		if ( 'form' !== $name && ! empty( $context['liberonda-forms/design'] ) ) {
+			$design = array_merge( (array) $context['liberonda-forms/design'], $design );
 		}
-		$class = 'wp-block-openforms-' . $name;
+		$class = 'wp-block-liberonda-forms-' . $name;
 		if ( ! empty( $attributes['className'] ) ) {
 			$class .= ' ' . $attributes['className'];
 		}
@@ -197,7 +197,7 @@ class Blocks {
 		$editing = self::editing();
 		if ( $editing ) {
 			// The working copy, so that a form not yet published can be laid out.
-			$form = current_user_can( 'opf_manage_forms' ) ? Forms::get( $id ) : null;
+			$form = current_user_can( 'liberonda_forms_manage_forms' ) ? Forms::get( $id ) : null;
 			if ( $form ) {
 				$args['preview'] = $form['doc'];
 			}

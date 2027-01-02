@@ -1,12 +1,12 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "openforms/entries",
+	"name": "liberonda-forms/entries",
 	"title": "Form entries",
-	"category": "openforms",
+	"category": "liberonda-forms",
 	"icon": "list-view",
 	"description": "What people sent: to each person their own, or to everybody the approved ones.",
-	"textdomain": "openforms",
+	"textdomain": "liberonda-forms",
 	"attributes": {
 		"formId": {
 			"type": "number",
@@ -45,9 +45,9 @@
 			"full"
 		]
 	},
-	"editorScript": "openforms-blocks",
+	"editorScript": "liberonda_forms_blocks",
 	"editorStyle": [
-		"openforms-blocks",
-		"openforms"
+		"liberonda_forms_blocks",
+		"liberonda-forms"
 	]
 }

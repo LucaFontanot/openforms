@@ -2,10 +2,10 @@
 /**
  * What the classes of several providers need in the same way.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
 defined( 'ABSPATH' ) || exit;
 

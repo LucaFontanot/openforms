@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Container;
+namespace LiberondaFormsLib\Mpdf\Container;
 
 interface ContainerInterface
 {

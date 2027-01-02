@@ -2,22 +2,22 @@
 /**
  * Fonts: those every device has, and families of Google Fonts kept on the site.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * A visitor never contacts Google. When the owner chooses a family, the server asks for its files
- * once and serves them from uploads/openforms/fonts. Until then, or when that fails, the letters
+ * once and serves them from uploads/liberonda-forms/fonts. Until then, or when that fails, the letters
  * of the device are used.
  */
 class Fonts {
 
-	const OPTION = 'opf_fonts';
-	const EVENT  = 'opf_fonts_event';
+	const OPTION = 'liberonda_forms_fonts';
+	const EVENT  = 'liberonda_forms_fonts_event';
 
 	/** Alphabets that are kept. */
 	const SUBSETS = array( 'latin', 'latin-ext', 'cyrillic', 'greek' );
@@ -31,24 +31,24 @@ class Fonts {
 	/** Add hooks. */
 	public static function init() {
 		add_action( 'rest_api_init', array( self::class, 'routes' ) );
-		add_action( 'openforms_form_created', array( self::class, 'form_saved' ), 10, 2 );
-		add_action( 'openforms_form_saved', array( self::class, 'form_saved' ), 10, 2 );
-		add_action( 'update_option_opf_settings', array( self::class, 'settings_saved' ), 10, 2 );
+		add_action( 'liberonda_forms_form_created', array( self::class, 'form_saved' ), 10, 2 );
+		add_action( 'liberonda_forms_form_saved', array( self::class, 'form_saved' ), 10, 2 );
+		add_action( 'update_option_liberonda_forms_settings', array( self::class, 'settings_saved' ), 10, 2 );
 		add_action( self::EVENT, array( self::class, 'install_all' ) );
 	}
 
 	/** Routes of the panel. */
 	public static function routes() {
-		Rest::route( '/admin/fonts', 'GET', array( self::class, 'panel_data' ), 'opf_manage_forms' );
-		Rest::route( '/admin/fonts', 'POST', array( self::class, 'rest_install' ), 'opf_manage_forms' );
-		Rest::route( '/admin/fonts', 'DELETE', array( self::class, 'rest_remove' ), 'opf_manage_forms' );
+		Rest::route( '/admin/fonts', 'GET', array( self::class, 'panel_data' ), 'liberonda_forms_manage_forms' );
+		Rest::route( '/admin/fonts', 'POST', array( self::class, 'rest_install' ), 'liberonda_forms_manage_forms' );
+		Rest::route( '/admin/fonts', 'DELETE', array( self::class, 'rest_remove' ), 'liberonda_forms_manage_forms' );
 	}
 
 	/** Family => kind, weights. */
 	public static function catalogue(): array {
 		static $list = null;
 		if ( null === $list ) {
-			$list = require OPENFORMS_PATH . 'includes/data/fonts.php';
+			$list = require LIBERONDA_FORMS_PATH . 'includes/data/fonts.php';
 		}
 		return $list;
 	}
@@ -60,18 +60,18 @@ class Fonts {
 	 */
 	public static function system(): array {
 		$rows = array(
-			array( 'system-ui, sans-serif', __( 'Of the device', 'openforms' ), 'sans' ),
-			array( "Roboto, 'Helvetica Neue', 'Arial Nova', 'Nimbus Sans', Arial, sans-serif", __( 'Plain', 'openforms' ), 'sans' ),
-			array( "Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', sans-serif", __( 'Humanist', 'openforms' ), 'sans' ),
-			array( "Avenir, Montserrat, Corbel, 'URW Gothic', sans-serif", __( 'Geometric', 'openforms' ), 'sans' ),
-			array( "Verdana, 'DejaVu Sans', sans-serif", __( 'Wide and clear', 'openforms' ), 'sans' ),
-			array( "ui-rounded, 'Hiragino Maru Gothic ProN', Quicksand, 'Arial Rounded MT Bold', Calibri, sans-serif", __( 'Rounded', 'openforms' ), 'sans' ),
-			array( "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif", __( 'Book', 'openforms' ), 'serif' ),
-			array( "'Iowan Old Style', 'Palatino Linotype', 'URW Palladio L', P052, serif", __( 'Old style', 'openforms' ), 'serif' ),
-			array( "Didot, 'Bodoni MT', 'Noto Serif Display', 'URW Palladio L', P052, serif", __( 'Fashion', 'openforms' ), 'serif' ),
-			array( "Rockwell, 'Rockwell Nova', 'Roboto Slab', 'DejaVu Serif', 'Sitka Small', serif", __( 'Slab', 'openforms' ), 'serif' ),
-			array( "Georgia, 'Times New Roman', serif", __( 'Classic', 'openforms' ), 'serif' ),
-			array( "ui-monospace, 'Cascadia Code', Menlo, Consolas, 'DejaVu Sans Mono', monospace", __( 'Fixed width', 'openforms' ), 'mono' ),
+			array( 'system-ui, sans-serif', __( 'Of the device', 'liberonda-forms' ), 'sans' ),
+			array( "Roboto, 'Helvetica Neue', 'Arial Nova', 'Nimbus Sans', Arial, sans-serif", __( 'Plain', 'liberonda-forms' ), 'sans' ),
+			array( "Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', sans-serif", __( 'Humanist', 'liberonda-forms' ), 'sans' ),
+			array( "Avenir, Montserrat, Corbel, 'URW Gothic', sans-serif", __( 'Geometric', 'liberonda-forms' ), 'sans' ),
+			array( "Verdana, 'DejaVu Sans', sans-serif", __( 'Wide and clear', 'liberonda-forms' ), 'sans' ),
+			array( "ui-rounded, 'Hiragino Maru Gothic ProN', Quicksand, 'Arial Rounded MT Bold', Calibri, sans-serif", __( 'Rounded', 'liberonda-forms' ), 'sans' ),
+			array( "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif", __( 'Book', 'liberonda-forms' ), 'serif' ),
+			array( "'Iowan Old Style', 'Palatino Linotype', 'URW Palladio L', P052, serif", __( 'Old style', 'liberonda-forms' ), 'serif' ),
+			array( "Didot, 'Bodoni MT', 'Noto Serif Display', 'URW Palladio L', P052, serif", __( 'Fashion', 'liberonda-forms' ), 'serif' ),
+			array( "Rockwell, 'Rockwell Nova', 'Roboto Slab', 'DejaVu Serif', 'Sitka Small', serif", __( 'Slab', 'liberonda-forms' ), 'serif' ),
+			array( "Georgia, 'Times New Roman', serif", __( 'Classic', 'liberonda-forms' ), 'serif' ),
+			array( "ui-monospace, 'Cascadia Code', Menlo, Consolas, 'DejaVu Sans Mono', monospace", __( 'Fixed width', 'liberonda-forms' ), 'mono' ),
 		);
 		$out  = array();
 		foreach ( $rows as $row ) {
@@ -151,8 +151,8 @@ class Fonts {
 	private static function folder() {
 		$uploads = wp_upload_dir( null, false );
 		return array(
-			'path' => $uploads['basedir'] . '/openforms/fonts/',
-			'url'  => set_url_scheme( $uploads['baseurl'] ) . '/openforms/fonts/',
+			'path' => $uploads['basedir'] . '/liberonda-forms/fonts/',
+			'url'  => set_url_scheme( $uploads['baseurl'] ) . '/liberonda-forms/fonts/',
 		);
 	}
 
@@ -321,7 +321,7 @@ class Fonts {
 				$gone[] = $name;
 			} elseif ( is_string( $family ) && '' !== $family ) {
 				/* translators: %s: name of a font. */
-				return Rest::error( 'opf_in_use', sprintf( __( 'The font %s is used by a form or by the settings.', 'openforms' ), $name ), 409 );
+				return Rest::error( 'liberonda_forms_in_use', sprintf( __( 'The font %s is used by a form or by the settings.', 'liberonda-forms' ), $name ), 409 );
 			}
 		}
 		return array( 'removed' => $gone ) + self::panel_data();
@@ -335,7 +335,7 @@ class Fonts {
 	 */
 	public static function install( $family ) {
 		if ( ! isset( self::catalogue()[ $family ] ) ) {
-			return Rest::error( 'opf_unknown_font', __( 'This font is not in the list.', 'openforms' ), 404 );
+			return Rest::error( 'liberonda_forms_unknown_font', __( 'This font is not in the list.', 'liberonda-forms' ), 404 );
 		}
 		if ( isset( self::installed()[ $family ] ) && is_readable( self::folder()['path'] . self::installed()[ $family ]['slug'] . '.css' ) ) {
 			return true;
@@ -389,7 +389,7 @@ class Fonts {
 			if ( false !== strpos( $settings, $needle )
 				|| $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE doc LIKE %s LIMIT 1', Install::table( 'forms' ), $like ) ) // phpcs:ignore WordPress.DB
 				|| $wpdb->get_var( $wpdb->prepare( 'SELECT v.form_id FROM %i v JOIN %i f ON f.id = v.form_id AND f.version = v.version WHERE v.doc LIKE %s LIMIT 1', Install::table( 'versions' ), Install::table( 'forms' ), $like ) ) // phpcs:ignore WordPress.DB
-				|| $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM %i WHERE post_type <> 'revision' AND post_content LIKE %s AND post_content LIKE %s LIMIT 1", $wpdb->posts, '%openforms%', $like ) ) // phpcs:ignore WordPress.DB
+				|| $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM %i WHERE post_type <> 'revision' AND post_content LIKE %s AND post_content LIKE %s LIMIT 1", $wpdb->posts, '%liberonda-forms%', $like ) ) // phpcs:ignore WordPress.DB
 			) {
 				return true;
 			}

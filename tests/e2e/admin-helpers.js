@@ -4,8 +4,8 @@ const { execFileSync } = require( 'child_process' );
 const path = require( 'path' );
 const fs = require( 'fs' );
 
-const BASE = process.env.OPF_BASE || 'http://localhost:8150';
-const SHOTS = process.env.OPF_SHOTS || '';
+const BASE = process.env.LIBERONDA_FORMS_BASE || 'http://localhost:8150';
+const SHOTS = process.env.LIBERONDA_FORMS_SHOTS || '';
 const axeSource = fs.readFileSync( require.resolve( 'axe-core/axe.min.js' ), 'utf8' );
 
 let page;
@@ -17,8 +17,8 @@ const name = 'Panel test ' + Date.now();
 const go = async ( query, hash = '' ) => {
 	await page.goto( 'about:blank' );
 	await page.goto( `${ BASE }/wp-admin/admin.php?page=${ query }${ hash }` );
-	await expect( page.locator( '#openforms-app > *' ).first() ).toBeVisible();
-	await expect( page.locator( '#openforms-app .of-loading' ) ).toHaveCount( 0 );
+	await expect( page.locator( '#lbf-app > *' ).first() ).toBeVisible();
+	await expect( page.locator( '#lbf-app .lbf-a-loading' ) ).toHaveCount( 0 );
 };
 
 const shot = async ( label, on = page ) => {
@@ -34,7 +34,7 @@ const shot = async ( label, on = page ) => {
 	await on.setViewportSize( { width, height: 800 } );
 };
 
-const axe = async ( label, include = '#openforms-app', on = page ) => {
+const axe = async ( label, include = '#lbf-app', on = page ) => {
 	// Entrance animations would be measured half transparent.
 	await on.waitForTimeout( 400 );
 	await on.addScriptTag( { content: axeSource } );
@@ -45,11 +45,11 @@ const axe = async ( label, include = '#openforms-app', on = page ) => {
 	expect( found, `axe on ${ label }` ).toEqual( [] );
 };
 
-const keys = () => page.locator( '.of-canvas__grid > li .of-card__label > span:nth-child(2)' ).allTextContents();
+const keys = () => page.locator( '.lbf-a-canvas__grid > li .lbf-a-card__label > span:nth-child(2)' ).allTextContents();
 
 const wp = ( code ) => execFileSync( 'docker', [ 'compose', '-f', path.join( __dirname, '../env/docker-compose.yml' ), 'exec', '-T', 'cli', 'wp', 'eval', code ], { encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'pipe' ] } ).trim();
 
-const api = ( route, options = {} ) => page.evaluate( ( [ r, o ] ) => window.wp.apiFetch( { path: '/openforms/v1/admin' + r, ...o } ), [ route, options ] );
+const api = ( route, options = {} ) => page.evaluate( ( [ r, o ] ) => window.wp.apiFetch( { path: '/liberonda-forms/v1/admin' + r, ...o } ), [ route, options ] );
 
 const field = ( id, type, key, label, more = {} ) => ( { id, type, key, label, logic: [], ...more } );
 const choice = ( value, label ) => ( { value, label, when: null } );
@@ -60,11 +60,11 @@ const sample = () => [
 ];
 
 const create = async ( title, fields, open = true, extra = {} ) => {
-	await go( 'openforms' );
+	await go( 'liberonda-forms' );
 	const out = await api( '/forms', { method: 'POST', data: { doc: { title, fields, ...extra } } } );
 	made.push( out.id );
 	if ( open ) {
-		await go( 'openforms&form=' + out.id );
+		await go( 'liberonda-forms&form=' + out.id );
 	}
 	return out.id;
 };
@@ -73,7 +73,7 @@ const button = ( label ) => page.getByRole( 'button', { name: label, exact: true
 // The button is off while the form is being sent too: the words beside the title say when it is done.
 const saved = async () => {
 	await expect( button( 'Save' ) ).toBeDisabled();
-	await expect( page.locator( '.of-editor__state', { hasText: /Saving|Not saved/ } ) ).toHaveCount( 0 );
+	await expect( page.locator( '.lbf-a-editor__state', { hasText: /Saving|Not saved/ } ) ).toHaveCount( 0 );
 };
 // The panel may have saved by itself a moment before: then there is nothing left to press.
 const store = async () => {
@@ -81,18 +81,18 @@ const store = async () => {
 	await saved();
 };
 // A tab of the settings of a field: Content, Style, Rules, Advanced.
-const side = ( label ) => page.locator( '.of-inspector' ).getByRole( 'tab', { name: label } ).click();
+const side = ( label ) => page.locator( '.lbf-a-inspector' ).getByRole( 'tab', { name: label } ).click();
 // A closed group of settings, opened.
 const fold = async ( id, on = page ) => {
-	const head = on.locator( `[data-of-fold="${ id }"] > h3 button` );
+	const head = on.locator( `[data-lbf-a-fold="${ id }"] > h3 button` );
 	if ( ( await head.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
 		await head.click();
 	}
 };
 const notBody = () => expect.poll( () => page.evaluate( () => document.activeElement !== document.body ) ).toBe( true );
-const pick = ( label ) => page.locator( '.of-card__pick' ).filter( { has: page.locator( '.of-card__label > span:nth-child(2)' ).getByText( label, { exact: true } ) } ).click();
+const pick = ( label ) => page.locator( '.lbf-a-card__pick' ).filter( { has: page.locator( '.lbf-a-card__label > span:nth-child(2)' ).getByText( label, { exact: true } ) } ).click();
 const more = async () => {
-	const box = page.locator( 'details.of-more' ).filter( { has: page.locator( '> summary', { hasText: 'More options' } ) } ).first();
+	const box = page.locator( 'details.lbf-a-more' ).filter( { has: page.locator( '> summary', { hasText: 'More options' } ) } ).first();
 	if ( ( await box.getAttribute( 'open' ) ) === null ) {
 		await box.locator( '> summary' ).click();
 	}
@@ -117,13 +117,13 @@ const open = async ( browser ) => {
 	page = await browser.newPage( { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' } );
 	page.on( 'pageerror', ( e ) => problems.push( e.message ) );
 	// A draft has no public token; the script of the preview frame asks for one anyway.
-	page.on( 'console', ( m ) => m.type() === 'error' && ! /favicon/.test( m.text() ) && ! /openforms\/v1\/token\//.test( m.location().url ) && problems.push( m.text() ) );
+	page.on( 'console', ( m ) => m.type() === 'error' && ! /favicon/.test( m.text() ) && ! /liberonda-forms\/v1\/token\//.test( m.location().url ) && problems.push( m.text() ) );
 	await signIn( page, 'admin', 'admin' );
 	return page;
 };
 
 const close = async () => {
-	await go( 'openforms' );
+	await go( 'liberonda-forms' );
 	await mine().catch( () => {} );
 	await page.close();
 };

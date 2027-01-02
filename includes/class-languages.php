@@ -2,10 +2,10 @@
 /**
  * Languages of the site, whatever plugin provides them.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,14 +22,14 @@ class Languages {
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'load_textdomain' ) );
 		add_action( 'rest_api_init', array( Rest_Translations::class, 'routes' ) );
-		add_action( 'opentranslate_register_sources', array( Compat\Opentranslate::class, 'register' ) );
+		add_action( 'liberonda_translate_register_sources', array( Compat\Liberonda_Translate::class, 'register' ) );
 	}
 
 	/**
 	 * Loads the translations shipped with the plugin.
 	 */
 	public static function load_textdomain() {
-		load_plugin_textdomain( 'openforms', false, dirname( plugin_basename( OPENFORMS_FILE ) ) . '/languages' );
+		load_plugin_textdomain( 'liberonda-forms', false, dirname( plugin_basename( LIBERONDA_FORMS_FILE ) ) . '/languages' );
 	}
 
 	/**
@@ -41,12 +41,12 @@ class Languages {
 	public static function built_in(): array {
 		$found = array();
 		$files = array_merge(
-			(array) glob( OPENFORMS_PATH . 'languages/openforms-*' ),
-			(array) glob( WP_LANG_DIR . '/plugins/openforms-*' )
+			(array) glob( LIBERONDA_FORMS_PATH . 'languages/liberonda-forms-*' ),
+			(array) glob( WP_LANG_DIR . '/plugins/liberonda-forms-*' )
 		);
 		foreach ( $files as $file ) {
-			// Not the files of the scripts: openforms-{locale}-{handle}.json.
-			if ( preg_match( '/^openforms-([A-Za-z0-9_]+)\.(?:mo|l10n\.php)$/D', basename( $file ), $m ) ) {
+			// Not the files of the scripts: liberonda-forms-{locale}-{handle}.json.
+			if ( preg_match( '/^liberonda-forms-([A-Za-z0-9_]+)\.(?:mo|l10n\.php)$/D', basename( $file ), $m ) ) {
 				$found[] = $m[1];
 			}
 		}
@@ -95,8 +95,8 @@ class Languages {
 	 */
 	public static function current(): string {
 		$code = '';
-		if ( self::opentranslate() ) {
-			$code = (string) \OpenTranslate\API::get_current_language();
+		if ( self::liberonda_translate() ) {
+			$code = (string) \Liberonda\Translate\API::get_current_language();
 		} elseif ( function_exists( 'pll_current_language' ) ) {
 			$code = (string) pll_current_language( 'locale' );
 		} elseif ( defined( 'ICL_SITEPRESS_VERSION' ) ) {
@@ -202,9 +202,9 @@ class Languages {
 		return (string) $code;
 	}
 
-	/** Whether OpenTranslate is there and ready; only its public API is used. */
-	private static function opentranslate() {
-		return did_action( 'opentranslate_loaded' ) && is_callable( array( 'OpenTranslate\\API', 'get_languages' ) );
+	/** Whether Liberonda Translate is there and ready; only its public API is used. */
+	private static function liberonda_translate() {
+		return did_action( 'liberonda_translate_loaded' ) && is_callable( array( 'Liberonda\\Translate\\API', 'get_languages' ) );
 	}
 
 	/**
@@ -214,8 +214,8 @@ class Languages {
 	 */
 	private static function rows() {
 		$rows = array();
-		if ( self::opentranslate() ) {
-			foreach ( (array) \OpenTranslate\API::get_languages() as $code => $row ) {
+		if ( self::liberonda_translate() ) {
+			foreach ( (array) \Liberonda\Translate\API::get_languages() as $code => $row ) {
 				$rows[] = array(
 					'code'   => (string) $code,
 					'locale' => $row['locale'],

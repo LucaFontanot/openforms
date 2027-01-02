@@ -16,20 +16,20 @@ export function Connections( { doc, change } ) {
 	const all = doc.integrations || {};
 	const set = ( id, patch, tag ) => change( { ...doc, integrations: { ...all, [ id ]: { enabled: false, settings: {}, ...all[ id ], ...patch } } }, tag );
 	return (
-		<Section title={ __( 'Other plugins', 'openforms' ) } intro={ __( 'Other plugins can do something with each entry of this form. They run after the visitor has the answer.', 'openforms' ) }>
-			<div className="of-stack">
+		<Section title={ __( 'Other plugins', 'liberonda-forms' ) } intro={ __( 'Other plugins can do something with each entry of this form. They run after the visitor has the answer.', 'liberonda-forms' ) }>
+			<div className="lbf-a-stack">
 				{ list.map( ( i ) => {
 					const own = all[ i.id ] || {};
 					const values = own.settings || {};
 					return (
-						<div key={ i.id } className="of-connection" data-of-integration={ i.id }>
+						<div key={ i.id } className="lbf-a-connection" data-lbf-a-integration={ i.id }>
 							<Switch label={ i.name } help={ i.description } checked={ !! own.enabled } onChange={ ( v ) => set( i.id, { enabled: v } ) } />
 							{ own.enabled && (
-								<div className="of-connection__body">
+								<div className="lbf-a-connection__body">
 									{ ! i.configured && (
 										<Notice tone="warn">
-											{ __( 'This service is not set up yet: it cannot run.', 'openforms' ) }{ ' ' }
-											{ boot().can.manage_settings ? <a href={ screen( 'openforms-integrations', { service: i.id } ) }>{ __( 'Set it up', 'openforms' ) }</a> : __( 'Ask an administrator of the site.', 'openforms' ) }
+											{ __( 'This service is not set up yet: it cannot run.', 'liberonda-forms' ) }{ ' ' }
+											{ boot().can.manage_settings ? <a href={ screen( 'liberonda-forms-integrations', { service: i.id } ) }>{ __( 'Set it up', 'liberonda-forms' ) }</a> : __( 'Ask an administrator of the site.', 'liberonda-forms' ) }
 										</Notice>
 									) }
 									{ i.settings.map( ( item ) => <IntegrationSetting key={ item.key } item={ item } value={ values[ item.key ] } onChange={ ( v ) => set( i.id, { settings: { ...values, [ item.key ]: v } }, 'int' + i.id + item.key ) } /> ) }
@@ -51,11 +51,11 @@ export function History( { formId } ) {
 		setError( '' );
 	}, ( x ) => setError( errorText( x ) ) );
 	return (
-		<details className="of-section of-history-box" onToggle={ load }>
-			<summary>{ __( 'Changes made by AI assistants', 'openforms' ) }</summary>
+		<details className="lbf-a-section lbf-a-history-box" onToggle={ load }>
+			<summary>{ __( 'Changes made by AI assistants', 'liberonda-forms' ) }</summary>
 			{ error && <Notice tone="fail">{ error }</Notice> }
 			{ lines && ( lines.length ? (
-				<ol className="of-history">
+				<ol className="lbf-a-history">
 					{ lines.map( ( l, i ) => (
 						<li key={ i }>
 							<p dir="auto">{ l.text }</p>
@@ -63,7 +63,7 @@ export function History( { formId } ) {
 						</li>
 					) ) }
 				</ol>
-			) : <p className="of-muted">{ __( 'Nothing yet.', 'openforms' ) }</p> ) }
+			) : <p className="lbf-a-muted">{ __( 'Nothing yet.', 'liberonda-forms' ) }</p> ) }
 		</details>
 	);
 }

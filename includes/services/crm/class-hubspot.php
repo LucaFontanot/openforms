@@ -2,13 +2,13 @@
 /**
  * HubSpot.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Crm;
+namespace Liberonda\Forms\Services\Crm;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,19 +25,19 @@ class Hubspot extends Service {
 		return array(
 			'name'     => 'HubSpot',
 			'category' => 'crm',
-			'text'     => __( 'Creates contacts, deals and tickets, with any property.', 'openforms' ),
+			'text'     => __( 'Creates contacts, deals and tickets, with any property.', 'liberonda-forms' ),
 			'link'     => 'https://app.hubspot.com/l/settings/service-keys',
 			'steps'    => array(
-				__( 'In HubSpot open Settings, Integrations, Service Keys and create a key. A private app you already have works too.', 'openforms' ),
-				__( 'Give it the scopes crm.objects.contacts, crm.objects.deals, tickets (read and write) and crm.schemas.contacts.read.', 'openforms' ),
-				__( 'Copy the key here.', 'openforms' ),
+				__( 'In HubSpot open Settings, Integrations, Service Keys and create a key. A private app you already have works too.', 'liberonda-forms' ),
+				__( 'Give it the scopes crm.objects.contacts, crm.objects.deals, tickets (read and write) and crm.schemas.contacts.read.', 'liberonda-forms' ),
+				__( 'Copy the key here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'Service key or access token', 'openforms' ) ),
+			self::secret( __( 'Service key or access token', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -52,13 +52,13 @@ class Hubspot extends Service {
 	public function test() {
 		$data = $this->get( '/account-info/2026-09/details' );
 		/* translators: %s: number of an account. */
-		return is_wp_error( $data ) ? $data : sprintf( __( 'Account %s', 'openforms' ), self::account( $data, 'portalId' ) );
+		return is_wp_error( $data ) ? $data : sprintf( __( 'Account %s', 'liberonda-forms' ), self::account( $data, 'portalId' ) );
 	}
 
 	public function actions(): array {
 		return array(
 			'contact' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
 					self::email(),
 					self::first(),
@@ -69,11 +69,11 @@ class Hubspot extends Service {
 				'more'   => array( 'source' => 'contacts' ),
 			),
 			'deal' => array(
-				'label'  => __( 'Create a contact and a deal', 'openforms' ),
+				'label'  => __( 'Create a contact and a deal', 'liberonda-forms' ),
 				'fields' => array(
-					self::subject( __( 'Name of the deal', 'openforms' ) ),
-					self::pick( 'stage', __( 'Stage', 'openforms' ), 'deals', array( 'required' => true ) ),
-					self::value( 'amount', __( 'Amount', 'openforms' ) ),
+					self::subject( __( 'Name of the deal', 'liberonda-forms' ) ),
+					self::pick( 'stage', __( 'Stage', 'liberonda-forms' ), 'deals', array( 'required' => true ) ),
+					self::value( 'amount', __( 'Amount', 'liberonda-forms' ) ),
 					self::email(),
 					self::first(),
 					self::last(),
@@ -83,11 +83,11 @@ class Hubspot extends Service {
 				'more'   => array( 'source' => 'contacts' ),
 			),
 			'ticket' => array(
-				'label'  => __( 'Create a contact and a ticket', 'openforms' ),
+				'label'  => __( 'Create a contact and a ticket', 'liberonda-forms' ),
 				'fields' => array(
 					self::subject(),
 					self::message(),
-					self::pick( 'stage', __( 'Status', 'openforms' ), 'tickets', array( 'required' => true ) ),
+					self::pick( 'stage', __( 'Status', 'liberonda-forms' ), 'tickets', array( 'required' => true ) ),
 					self::email(),
 					self::first(),
 					self::last(),

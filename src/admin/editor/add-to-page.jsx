@@ -6,11 +6,11 @@ import { Button, Text, Icon, Badge, Notice } from '../ui';
 import { copyText } from '../ui/copy';
 
 const statusName = ( status ) => ( {
-	publish: __( 'Published', 'openforms' ),
-	draft: __( 'Draft', 'openforms' ),
-	pending: __( 'Waiting for review', 'openforms' ),
-	private: __( 'Private', 'openforms' ),
-	future: __( 'Scheduled', 'openforms' ),
+	publish: __( 'Published', 'liberonda-forms' ),
+	draft: __( 'Draft', 'liberonda-forms' ),
+	pending: __( 'Waiting for review', 'liberonda-forms' ),
+	private: __( 'Private', 'liberonda-forms' ),
+	future: __( 'Scheduled', 'liberonda-forms' ),
 }[ status ] || status );
 
 export function AddToPage( { formId } ) {
@@ -41,17 +41,17 @@ export function AddToPage( { formId } ) {
 		}
 	};
 	return (
-		<div className="of-stack of-add-page">
-			<Text label={ __( 'Search pages and posts', 'openforms' ) } type="search" value={ search } onChange={ setSearch } />
+		<div className="lbf-a-stack lbf-a-add-page">
+			<Text label={ __( 'Search pages and posts', 'liberonda-forms' ) } type="search" value={ search } onChange={ setSearch } />
 			{ error && <Notice tone="fail">{ error }</Notice> }
-			{ items && ! items.length && <p className="of-muted" role="status">{ __( 'Nothing found.', 'openforms' ) }</p> }
+			{ items && ! items.length && <p className="lbf-a-muted" role="status">{ __( 'Nothing found.', 'liberonda-forms' ) }</p> }
 			{ items && items.length > 0 && (
-				<ul className="of-pagelist">
+				<ul className="lbf-a-pagelist">
 					{ items.map( ( p ) => (
 						<li key={ p.id }>
 							<button type="button" onClick={ () => pick( p ) }>
 								<span dir="auto">{ p.title }</span>
-								<Badge>{ p.type === 'post' ? __( 'Post', 'openforms' ) : __( 'Page', 'openforms' ) }</Badge>
+								<Badge>{ p.type === 'post' ? __( 'Post', 'liberonda-forms' ) : __( 'Page', 'liberonda-forms' ) }</Badge>
 								<Badge tone={ p.status === 'publish' ? 'ok' : 'neutral' }>{ statusName( p.status ) }</Badge>
 							</button>
 						</li>
@@ -59,10 +59,10 @@ export function AddToPage( { formId } ) {
 				</ul>
 			) }
 			{ chosen && (
-				<div className="of-stack" role="status">
-					<p>{ sprintf( __( '“%s” is not written with blocks. Copy this shortcode and paste it where you want the form.', 'openforms' ), chosen.title ) }</p>
-					<button type="button" className="of-shortcode" onClick={ () => copyText( chosen.shortcode ) }><code dir="ltr">{ chosen.shortcode }</code><Icon name="copy" size={ 16 } /><span className="screen-reader-text">{ __( 'Copy', 'openforms' ) }</span></button>
-					<div><Button small href={ chosen.url }>{ __( 'Edit that page', 'openforms' ) }</Button></div>
+				<div className="lbf-a-stack" role="status">
+					<p>{ sprintf( __( '“%s” is not written with blocks. Copy this shortcode and paste it where you want the form.', 'liberonda-forms' ), chosen.title ) }</p>
+					<button type="button" className="lbf-a-shortcode" onClick={ () => copyText( chosen.shortcode ) }><code dir="ltr">{ chosen.shortcode }</code><Icon name="copy" size={ 16 } /><span className="screen-reader-text">{ __( 'Copy', 'liberonda-forms' ) }</span></button>
+					<div><Button small href={ chosen.url }>{ __( 'Edit that page', 'liberonda-forms' ) }</Button></div>
 				</div>
 			) }
 		</div>

@@ -67,7 +67,7 @@ export function Languages( { doc, change, formId, dirty, onPublish, live } ) {
 			change( { ...doc, languages: [ doc.language, ...others, l ] } );
 			setPicked( l );
 			setWanted( '' );
-			speak( sprintf( __( '%s added', 'openforms' ), languageName( l ) ) );
+			speak( sprintf( __( '%s added', 'liberonda-forms' ), languageName( l ) ) );
 		}
 	};
 	const remove = () => {
@@ -154,13 +154,13 @@ export function Languages( { doc, change, formId, dirty, onPublish, live } ) {
 	} );
 
 	return (
-		<div className="of-page of-languages">
-			<Section title={ __( 'Languages of this form', 'openforms' ) } intro={ sprintf( __( 'The form is written in %s. The language of the page decides which version visitors see: the language of your site, or the one your multilingual plugin gives to that page. Where a translation is missing, they see the original.', 'openforms' ), languageName( doc.language ) ) }>
-				<div className="of-languages__bar">
-					<Select label={ __( 'Add a language', 'openforms' ) } value={ wanted } onChange={ setWanted } options={ [ { value: '', label: __( 'Choose…', 'openforms' ) }, ...all.map( ( l ) => ( { value: l, label: `${ languageName( l ) } (${ l })` } ) ) ] } />
-					<Button disabled={ ! wanted } onClick={ () => add( wanted ) }>{ __( 'Add', 'openforms' ) }</Button>
+		<div className="lbf-a-page lbf-a-languages">
+			<Section title={ __( 'Languages of this form', 'liberonda-forms' ) } intro={ sprintf( __( 'The form is written in %s. The language of the page decides which version visitors see: the language of your site, or the one your multilingual plugin gives to that page. Where a translation is missing, they see the original.', 'liberonda-forms' ), languageName( doc.language ) ) }>
+				<div className="lbf-a-languages__bar">
+					<Select label={ __( 'Add a language', 'liberonda-forms' ) } value={ wanted } onChange={ setWanted } options={ [ { value: '', label: __( 'Choose…', 'liberonda-forms' ) }, ...all.map( ( l ) => ( { value: l, label: `${ languageName( l ) } (${ l })` } ) ) ] } />
+					<Button disabled={ ! wanted } onClick={ () => add( wanted ) }>{ __( 'Add', 'liberonda-forms' ) }</Button>
 					{ others.length > 0 && (
-						<div className="of-languages__list" role="group" aria-label={ __( 'Translate into', 'openforms' ) }>
+						<div className="lbf-a-languages__list" role="group" aria-label={ __( 'Translate into', 'liberonda-forms' ) }>
 							{ others.map( ( l ) => {
 								const n = missing( doc, l ).length;
 								const check = stale( doc, l ).length;
@@ -168,11 +168,11 @@ export function Languages( { doc, change, formId, dirty, onPublish, live } ) {
 								return (
 									<button key={ l } type="button" className={ l === lang ? 'is-on' : '' } aria-pressed={ l === lang } onClick={ () => setPicked( l ) }>
 										<span>{ languageName( l ) }</span>
-										{ n > 0 && <Badge tone="warn">{ sprintf( _n( '%d missing', '%d missing', n, 'openforms' ), n ) }</Badge> }
-										{ check > 0 && <Badge tone="warn">{ sprintf( _n( '%d to check', '%d to check', check, 'openforms' ), check ) }</Badge> }
-										{ read > 0 && <Badge tone="info">{ sprintf( _n( '%d proposed, to read', '%d proposed, to read', read, 'openforms' ), read ) }</Badge> }
-										{ ! n && ! check && ! read && ( hasBuiltIn( l ) ? <Badge tone="ok">{ __( 'Complete', 'openforms' ) }</Badge> : <Badge tone="ok">{ __( 'Form texts complete', 'openforms' ) }</Badge> ) }
-										{ ! hasBuiltIn( l ) && <Badge tone="warn">{ __( 'Built-in texts in English', 'openforms' ) }</Badge> }
+										{ n > 0 && <Badge tone="warn">{ sprintf( _n( '%d missing', '%d missing', n, 'liberonda-forms' ), n ) }</Badge> }
+										{ check > 0 && <Badge tone="warn">{ sprintf( _n( '%d to check', '%d to check', check, 'liberonda-forms' ), check ) }</Badge> }
+										{ read > 0 && <Badge tone="info">{ sprintf( _n( '%d proposed, to read', '%d proposed, to read', read, 'liberonda-forms' ), read ) }</Badge> }
+										{ ! n && ! check && ! read && ( hasBuiltIn( l ) ? <Badge tone="ok">{ __( 'Complete', 'liberonda-forms' ) }</Badge> : <Badge tone="ok">{ __( 'Form texts complete', 'liberonda-forms' ) }</Badge> ) }
+										{ ! hasBuiltIn( l ) && <Badge tone="warn">{ __( 'Built-in texts in English', 'liberonda-forms' ) }</Badge> }
 									</button>
 								);
 							} ) }
@@ -181,22 +181,22 @@ export function Languages( { doc, change, formId, dirty, onPublish, live } ) {
 				</div>
 			</Section>
 			{ ! lang ? (
-				<Empty icon="languages" title={ __( 'One language for now', 'openforms' ) }>{ __( 'Add a language to translate labels, choices, messages and e-mails side by side.', 'openforms' ) }</Empty>
+				<Empty icon="languages" title={ __( 'One language for now', 'liberonda-forms' ) }>{ __( 'Add a language to translate labels, choices, messages and e-mails side by side.', 'liberonda-forms' ) }</Empty>
 			) : (
-				<Section title={ languageName( lang ) } actions={ <Button small kind="ghost" icon="trash" onClick={ remove }>{ __( 'Remove this language', 'openforms' ) }</Button> }>
-					{ ! hasBuiltIn( lang ) && <Notice tone="warn">{ sprintf( __( 'OpenForms has no translation for this language: names of boxes such as “First name” and the error messages are in English until you write them here; the e-mail with the copy stays in English. A language file openforms-%s.mo in wp-content/languages/plugins, with that WordPress language installed, translates the rest.', 'openforms' ), lang ) }</Notice> }
+				<Section title={ languageName( lang ) } actions={ <Button small kind="ghost" icon="trash" onClick={ remove }>{ __( 'Remove this language', 'liberonda-forms' ) }</Button> }>
+					{ ! hasBuiltIn( lang ) && <Notice tone="warn">{ sprintf( __( 'Liberonda Forms has no translation for this language: names of boxes such as “First name” and the error messages are in English until you write them here; the e-mail with the copy stays in English. A language file liberonda-forms-%s.mo in wp-content/languages/plugins, with that WordPress language installed, translates the rest.', 'liberonda-forms' ), lang ) }</Notice> }
 					{ onPublish && (
 						<Notice tone="info">
-							<span>{ live ? __( 'Visitors do not see your latest changes yet, translations included. They will once you publish.', 'openforms' ) : __( 'Visitors see this form and its translations once you publish it.', 'openforms' ) }</span>{ ' ' }
-							<Button small onClick={ onPublish }>{ __( 'Publish', 'openforms' ) }</Button>
+							<span>{ live ? __( 'Visitors do not see your latest changes yet, translations included. They will once you publish.', 'liberonda-forms' ) : __( 'Visitors see this form and its translations once you publish it.', 'liberonda-forms' ) }</span>{ ' ' }
+							<Button small onClick={ onPublish }>{ __( 'Publish', 'liberonda-forms' ) }</Button>
 						</Notice>
 					) }
 					{ canPropose && <Proposer store={ store } state={ proposals } count={ todo.length } onAsk={ ask } /> }
-					<div className="of-row of-spread">
-						<Check label={ __( 'Show only what is missing or to check', 'openforms' ) } checked={ onlyMissing } onChange={ setOnlyMissing } />
-						<p role="status">{ [ sprintf( __( '%1$d of %2$d texts translated', 'openforms' ), rows.length - gaps.length - waiting, rows.length ), waiting > 0 && sprintf( _n( '%d proposed, to read', '%d proposed, to read', waiting, 'openforms' ), waiting ) ].filter( Boolean ).join( ' · ' ) }</p>
+					<div className="lbf-a-row lbf-a-spread">
+						<Check label={ __( 'Show only what is missing or to check', 'liberonda-forms' ) } checked={ onlyMissing } onChange={ setOnlyMissing } />
+						<p role="status">{ [ sprintf( __( '%1$d of %2$d texts translated', 'liberonda-forms' ), rows.length - gaps.length - waiting, rows.length ), waiting > 0 && sprintf( _n( '%d proposed, to read', '%d proposed, to read', waiting, 'liberonda-forms' ), waiting ) ].filter( Boolean ).join( ' · ' ) }</p>
 					</div>
-					{ ! shown.length && <p className="of-muted">{ __( 'Everything is translated.', 'openforms' ) }</p> }
+					{ ! shown.length && <p className="lbf-a-muted">{ __( 'Everything is translated.', 'liberonda-forms' ) }</p> }
 					<TranslateRows rows={ shown } lang={ lang } from={ doc.language } onText={ set } onLook={ look } onConfirm={ ( row ) => set( row, row.text ) } onUse={ ( row ) => set( row, row.suggestion ) } />
 				</Section>
 			) }

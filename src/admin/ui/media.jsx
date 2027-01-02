@@ -27,7 +27,7 @@ export function chooseImage( onPick, title ) {
 	if ( ! window.wp || ! window.wp.media ) {
 		return;
 	}
-	const frame = window.wp.media( { title: title || __( 'Choose a picture', 'openforms' ), library: { type: 'image' }, multiple: false, button: { text: __( 'Use this picture', 'openforms' ) } } );
+	const frame = window.wp.media( { title: title || __( 'Choose a picture', 'liberonda-forms' ), library: { type: 'image' }, multiple: false, button: { text: __( 'Use this picture', 'liberonda-forms' ) } } );
 	frame.on( 'select', () => {
 		const m = frame.state().get( 'selection' ).first().toJSON();
 		known[ m.id ] = { url: ( ( m.sizes || {} ).medium || {} ).url || m.url, alt: m.alt || m.title || '' };
@@ -39,11 +39,11 @@ export function chooseImage( onPick, title ) {
 export function ImagePick( { value, label, onChange } ) {
 	const image = useImage( value );
 	return (
-		<span className="of-imagepick">
-			<button type="button" className="of-imagepick__art" onClick={ () => chooseImage( onChange, label ) } aria-label={ value ? sprintf( __( 'Change the picture: %s', 'openforms' ), label ) : sprintf( __( 'Choose a picture: %s', 'openforms' ), label ) }>
-				{ image && image.url ? <img src={ image.url } alt="" /> : <span>{ value ? __( 'Picture', 'openforms' ) : __( 'Choose', 'openforms' ) }</span> }
+		<span className="lbf-a-imagepick">
+			<button type="button" className="lbf-a-imagepick__art" onClick={ () => chooseImage( onChange, label ) } aria-label={ value ? sprintf( __( 'Change the picture: %s', 'liberonda-forms' ), label ) : sprintf( __( 'Choose a picture: %s', 'liberonda-forms' ), label ) }>
+				{ image && image.url ? <img src={ image.url } alt="" /> : <span>{ value ? __( 'Picture', 'liberonda-forms' ) : __( 'Choose', 'liberonda-forms' ) }</span> }
 			</button>
-			{ value ? <Button small kind="ghost" icon="close" onClick={ () => onChange( '' ) } aria-label={ sprintf( __( 'Remove the picture: %s', 'openforms' ), label ) } /> : null }
+			{ value ? <Button small kind="ghost" icon="close" onClick={ () => onChange( '' ) } aria-label={ sprintf( __( 'Remove the picture: %s', 'liberonda-forms' ), label ) } /> : null }
 		</span>
 	);
 }

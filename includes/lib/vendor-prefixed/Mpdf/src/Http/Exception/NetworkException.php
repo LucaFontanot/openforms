@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Http\Exception;
+namespace LiberondaFormsLib\Mpdf\Http\Exception;
 
-class NetworkException extends \OpenFormsLib\Mpdf\MpdfException
+class NetworkException extends \LiberondaFormsLib\Mpdf\MpdfException
 {
 
 }

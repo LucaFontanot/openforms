@@ -2,12 +2,12 @@
 /**
  * How choices look: a list, buttons, pills or cards, with icons, pictures and descriptions.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Icons;
+use Liberonda\Forms\Icons;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,29 +23,29 @@ trait Choice_Looks {
 	 */
 	protected function look_settings( $images = true ): array {
 		$looks = array(
-			'list'    => __( 'List', 'openforms' ),
-			'buttons' => __( 'Buttons', 'openforms' ),
-			'pills'   => __( 'Pills', 'openforms' ),
-			'cards'   => __( 'Cards', 'openforms' ),
+			'list'    => __( 'List', 'liberonda-forms' ),
+			'buttons' => __( 'Buttons', 'liberonda-forms' ),
+			'pills'   => __( 'Pills', 'liberonda-forms' ),
+			'cards'   => __( 'Cards', 'liberonda-forms' ),
 		);
 		if ( $images ) {
-			$looks['images'] = __( 'Cards with a picture', 'openforms' );
+			$looks['images'] = __( 'Cards with a picture', 'liberonda-forms' );
 		}
 		$settings = array(
-			array( 'key' => 'display', 'type' => 'select', 'label' => __( 'Show the choices as', 'openforms' ), 'choices' => $looks, 'default' => 'list', 'group' => 'look' ),
+			array( 'key' => 'display', 'type' => 'select', 'label' => __( 'Show the choices as', 'liberonda-forms' ), 'choices' => $looks, 'default' => 'list', 'group' => 'look' ),
 			array(
 				'key'     => 'layout',
 				'type'    => 'select',
-				'label'   => __( 'Arrange the choices', 'openforms' ),
-				'help'    => __( 'On a narrow screen there are as many columns as fit.', 'openforms' ),
+				'label'   => __( 'Arrange the choices', 'liberonda-forms' ),
+				'help'    => __( 'On a narrow screen there are as many columns as fit.', 'liberonda-forms' ),
 				'choices' => array(
-					'1'   => __( 'One column', 'openforms' ),
-					'2'   => __( 'Two columns', 'openforms' ),
-					'3'   => __( 'Three columns', 'openforms' ),
-					'4'   => __( 'Four columns', 'openforms' ),
-					'5'   => __( 'Five columns', 'openforms' ),
-					'6'   => __( 'Six columns', 'openforms' ),
-					'row' => __( 'In a row', 'openforms' ),
+					'1'   => __( 'One column', 'liberonda-forms' ),
+					'2'   => __( 'Two columns', 'liberonda-forms' ),
+					'3'   => __( 'Three columns', 'liberonda-forms' ),
+					'4'   => __( 'Four columns', 'liberonda-forms' ),
+					'5'   => __( 'Five columns', 'liberonda-forms' ),
+					'6'   => __( 'Six columns', 'liberonda-forms' ),
+					'row' => __( 'In a row', 'liberonda-forms' ),
 				),
 				'default' => '1',
 				'group'   => 'look',
@@ -53,12 +53,12 @@ trait Choice_Looks {
 			array(
 				'key'     => 'check_mark',
 				'type'    => 'select',
-				'label'   => __( 'Mark of a choice', 'openforms' ),
+				'label'   => __( 'Mark of a choice', 'liberonda-forms' ),
 				'choices' => array(
-					'start'  => __( 'Before the text', 'openforms' ),
-					'end'    => __( 'After the text', 'openforms' ),
-					'corner' => __( 'In the corner', 'openforms' ),
-					'none'   => __( 'Only the colour of the box', 'openforms' ),
+					'start'  => __( 'Before the text', 'liberonda-forms' ),
+					'end'    => __( 'After the text', 'liberonda-forms' ),
+					'corner' => __( 'In the corner', 'liberonda-forms' ),
+					'none'   => __( 'Only the colour of the box', 'liberonda-forms' ),
 				),
 				'default' => 'start',
 				'group'   => 'look',
@@ -69,13 +69,13 @@ trait Choice_Looks {
 			$settings[] = array(
 				'key'     => 'image_ratio',
 				'type'    => 'select',
-				'label'   => __( 'Shape of the pictures', 'openforms' ),
+				'label'   => __( 'Shape of the pictures', 'liberonda-forms' ),
 				'choices' => array(
-					'4-3'  => __( 'Landscape (4:3)', 'openforms' ),
-					'1-1'  => __( 'Square', 'openforms' ),
-					'16-9' => __( 'Wide (16:9)', 'openforms' ),
-					'3-4'  => __( 'Portrait (3:4)', 'openforms' ),
-					'auto' => __( 'As the picture is', 'openforms' ),
+					'4-3'  => __( 'Landscape (4:3)', 'liberonda-forms' ),
+					'1-1'  => __( 'Square', 'liberonda-forms' ),
+					'16-9' => __( 'Wide (16:9)', 'liberonda-forms' ),
+					'3-4'  => __( 'Portrait (3:4)', 'liberonda-forms' ),
+					'auto' => __( 'As the picture is', 'liberonda-forms' ),
 				),
 				'default' => '4-3',
 				'group'   => 'look',
@@ -94,13 +94,13 @@ trait Choice_Looks {
 	protected static function list_class( array $field ): string {
 		$columns = isset( $field['layout'] ) ? (string) $field['layout'] : '1';
 		$display = isset( $field['display'] ) ? $field['display'] : 'list';
-		$class   = 'opf-choices' . ( in_array( $columns, array( '2', '3', '4', '5', '6', 'row' ), true ) ? ' opf-cols-' . $columns : '' );
+		$class   = 'lbf-choices' . ( in_array( $columns, array( '2', '3', '4', '5', '6', 'row' ), true ) ? ' lbf-cols-' . $columns : '' );
 		if ( 'list' === $display ) {
 			return $class;
 		}
-		$class .= ' opf-as-' . $display;
+		$class .= ' lbf-as-' . $display;
 		if ( 'cards' === $display || 'images' === $display ) {
-			$class .= ' opf-mark-' . ( isset( $field['check_mark'] ) ? $field['check_mark'] : 'start' );
+			$class .= ' lbf-mark-' . ( isset( $field['check_mark'] ) ? $field['check_mark'] : 'start' );
 		}
 
 		return $class;
@@ -116,7 +116,7 @@ trait Choice_Looks {
 			return '';
 		}
 
-		return ' style="--opf-image-ratio:' . esc_attr( str_replace( '-', '/', $field['image_ratio'] ) ) . '"';
+		return ' style="--lbf-image-ratio:' . esc_attr( str_replace( '-', '/', $field['image_ratio'] ) ) . '"';
 	}
 
 	/**
@@ -133,12 +133,12 @@ trait Choice_Looks {
 		$about  = isset( $option['description'] ) ? (string) $option['description'] : '';
 		$simple = '' === $image && '' === $icon && '' === $about;
 		if ( $simple ) {
-			return '<label class="opf-choice">' . $input . ' <span>' . esc_html( $label ) . '</span></label>';
+			return '<label class="lbf-choice">' . $input . ' <span>' . esc_html( $label ) . '</span></label>';
 		}
 
-		return '<label class="opf-choice opf-choice-rich' . ( '' === $image ? '' : ' opf-has-image' ) . '">' . $input . ' ' . $image . $icon
-			. '<span class="opf-choice-text"><span class="opf-choice-label">' . esc_html( $label ) . '</span>'
-			. ( '' === $about ? '' : ' <span class="opf-choice-about">' . esc_html( $about ) . '</span>' ) . '</span></label>';
+		return '<label class="lbf-choice lbf-choice-rich' . ( '' === $image ? '' : ' lbf-has-image' ) . '">' . $input . ' ' . $image . $icon
+			. '<span class="lbf-choice-text"><span class="lbf-choice-label">' . esc_html( $label ) . '</span>'
+			. ( '' === $about ? '' : ' <span class="lbf-choice-about">' . esc_html( $about ) . '</span>' ) . '</span></label>';
 	}
 
 	/**
@@ -159,14 +159,14 @@ trait Choice_Looks {
 			$size,
 			false,
 			array(
-				'class'   => 'opf-choice-img',
+				'class'   => 'lbf-choice-img',
 				'alt'     => 0 === strcasecmp( $alt, $label ) ? '' : $alt,
 				'loading' => 'lazy',
 				'sizes'   => 'thumbnail' === $size ? '64px' : '(max-width: 600px) 50vw, 320px',
 			)
 		);
 
-		return '' === $html ? '' : '<span class="opf-choice-image">' . $html . '</span>';
+		return '' === $html ? '' : '<span class="lbf-choice-image">' . $html . '</span>';
 	}
 
 	/**
@@ -177,7 +177,7 @@ trait Choice_Looks {
 	private static function option_icon( array $option ): string {
 		$svg = ! empty( $option['icon'] ) && class_exists( Icons::class ) && method_exists( Icons::class, 'svg' ) ? (string) Icons::svg( $option['icon'] ) : '';
 
-		return '' === $svg ? '' : '<span class="opf-choice-icon" aria-hidden="true">' . $svg . '</span>';
+		return '' === $svg ? '' : '<span class="lbf-choice-icon" aria-hidden="true">' . $svg . '</span>';
 	}
 
 	/**

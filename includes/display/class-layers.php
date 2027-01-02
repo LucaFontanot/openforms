@@ -2,17 +2,17 @@
 /**
  * Forms that open over or beside the page.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Display;
+namespace Liberonda\Forms\Display;
 
-use OpenForms\Forms;
-use OpenForms\Languages;
-use OpenForms\Renderer;
-use OpenForms\Schema;
-use OpenForms\Seal;
-use OpenForms\Templates;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Renderer;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Seal;
+use Liberonda\Forms\Templates;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
 class Layers {
 
 	/** Ids of the forms that open by themselves or with a button, kept to ask nothing on other pages. */
-	const LIST = 'opf_layers';
+	const LIST = 'liberonda_forms_layers';
 
 	/** Form id => the page has a link, a button or a block for it. */
 	private static $asked = array();
@@ -35,7 +35,7 @@ class Layers {
 			add_filter( $hook, array( self::class, 'look' ), 999 );
 		}
 		add_action( 'wp_footer', array( self::class, 'footer' ), 3 );
-		foreach ( array( 'openforms_form_published', 'openforms_form_status_changed', 'openforms_form_deleted' ) as $hook ) {
+		foreach ( array( 'liberonda_forms_form_published', 'liberonda_forms_form_status_changed', 'liberonda_forms_form_deleted' ) as $hook ) {
 			add_action( $hook, array( self::class, 'forget' ) );
 		}
 	}
@@ -45,9 +45,9 @@ class Layers {
 		delete_option( self::LIST );
 	}
 
-	/** Remembers the forms that a text of the page links to: #openforms-12, or the class openforms-12. */
+	/** Remembers the forms that a text of the page links to: #lbf-open-12, or the class lbf-open-12. */
 	public static function look( $html ) {
-		if ( is_string( $html ) && false !== strpos( $html, 'openform' ) && preg_match_all( '/(?<=[#"\'\s])openforms?-(\d{1,10})(?![\w-])/', $html, $found ) ) {
+		if ( is_string( $html ) && false !== strpos( $html, 'lbf-open' ) && preg_match_all( '/(?<=[#"\'\s])lbf-open-(\d{1,10})(?![\w-])/', $html, $found ) ) {
 			foreach ( $found[1] as $id ) {
 				self::$asked[ (int) $id ] = true;
 			}
@@ -67,7 +67,7 @@ class Layers {
 	 */
 	public static function button( $id, $way = '', $text = '', $class = '', $draft = false ): string {
 		$doc = Forms::published( $id );
-		if ( ! $doc && $draft && current_user_can( 'opf_manage_forms' ) ) {
+		if ( ! $doc && $draft && current_user_can( 'liberonda_forms_manage_forms' ) ) {
 			$form = Forms::get( $id );
 			$doc  = $form ? $form['doc'] : null;
 		}
@@ -84,14 +84,14 @@ class Layers {
 			$text = Languages::in(
 				$lang,
 				static function () {
-					return __( 'Open the form', 'openforms' );
+					return __( 'Open the form', 'liberonda-forms' );
 				}
 			);
 		}
-		$names = implode( ' ', array_map( 'sanitize_html_class', preg_split( '/\s+/', 'opf-open-box ' . $class, -1, PREG_SPLIT_NO_EMPTY ) ) );
+		$names = implode( ' ', array_map( 'sanitize_html_class', preg_split( '/\s+/', 'lbf-open-box ' . $class, -1, PREG_SPLIT_NO_EMPTY ) ) );
 		return Seal::html(
-			'<p class="' . esc_attr( $names ) . '"><a class="wp-element-button wp-block-button__link opf-open" href="#openforms-' . (int) $id . '"'
-			. ( in_array( $way, Options::WAYS, true ) && 'none' !== $way ? ' data-opf-way="' . esc_attr( $way ) . '"' : '' ) . '>' . Renderer::text( $text ) . '</a></p>'
+			'<p class="' . esc_attr( $names ) . '"><a class="wp-element-button wp-block-button__link lbf-open" href="#lbf-open-' . (int) $id . '"'
+			. ( in_array( $way, Options::WAYS, true ) && 'none' !== $way ? ' data-lbf-way="' . esc_attr( $way ) . '"' : '' ) . '>' . Renderer::text( $text ) . '</a></p>'
 		);
 	}
 
@@ -116,7 +116,7 @@ class Layers {
 	public static function footer() {
 		$out = array();
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only what is shown.
-		$quiet = isset( $_GET['opf_preview'] ) || isset( $_GET['elementor-preview'] );
+		$quiet = isset( $_GET['liberonda_forms_preview'] ) || isset( $_GET['elementor-preview'] );
 		$ids   = array_keys( self::$asked );
 		foreach ( $quiet ? array() : self::everywhere() as $id ) {
 			$ids[] = $id;
@@ -156,12 +156,12 @@ class Layers {
 			$lang,
 			static function () use ( $id, $doc, $part, $layer, $name, $need, $comes ) {
 				$look = Look::of( $doc );
-				$text = '' !== $part['button_text'] ? $part['button_text'] : __( 'Open the form', 'openforms' );
+				$text = '' !== $part['button_text'] ? $part['button_text'] : __( 'Open the form', 'liberonda-forms' );
 				$html = Templates::render(
 					'layer',
 					array(
 						'id'      => (int) $id,
-						'class'   => esc_attr( trim( $look['class'] . ( 'one' === $part['mode'] ? ' opf-layer-one' : '' ) . ( Screen::questions( $doc ) > 2 ? '' : ' opf-layer-short' ) ) ),
+						'class'   => esc_attr( trim( $look['class'] . ( 'one' === $part['mode'] ? ' lbf-layer-one' : '' ) . ( Screen::questions( $doc ) > 2 ? '' : ' lbf-layer-short' ) ) ),
 						'style'   => '' === $look['style'] ? '' : ' style="' . esc_attr( $look['style'] ) . '"',
 						'name'    => esc_attr( $name ),
 						'title'   => Renderer::text( $part['layer_title'] ),
@@ -171,7 +171,7 @@ class Layers {
 						'text'    => Renderer::text( $text ),
 						'strip'   => Renderer::text( $name ),
 						'button'  => $comes && $layer['button'] ? esc_attr( $layer['button_at'] ) : '',
-						'icon'    => \OpenForms\Icons::svg( $layer['button_icon'] ),
+						'icon'    => \Liberonda\Forms\Icons::svg( $layer['button_icon'] ),
 						'form'    => (string) preg_replace( '#<noscript\b[^>]*>.*?</noscript>#is', '', $need['html'] ),
 					)
 				);
@@ -197,11 +197,11 @@ class Layers {
 		if ( ! $layers ) {
 			return;
 		}
-		wp_enqueue_script( 'openforms-layer' );
-		wp_enqueue_style( 'openforms-layer' );
+		wp_enqueue_script( 'liberonda_forms_layer' );
+		wp_enqueue_style( 'liberonda_forms_layer' );
 		$data = array_column( $layers, 'data' );
 		echo implode( '', array_column( $layers, 'html' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the templates and the renderer.
-			. '<script type="application/json" id="opf-layers">' . wp_json_encode( $now ? array_merge( array( 'now' => true ), $data[0] ) : $data, JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON with tags encoded.
+			. '<script type="application/json" id="lbf-layers">' . wp_json_encode( $now ? array_merge( array( 'now' => true ), $data[0] ) : $data, JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON with tags encoded.
 	}
 
 	/**

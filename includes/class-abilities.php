@@ -1,11 +1,11 @@
 <?php
 /**
- * OpenForms for AI assistants, through the Abilities API of WordPress 6.9 and later.
+ * Liberonda Forms for AI assistants, through the Abilities API of WordPress 6.9 and later.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Abilities {
 
-	const CATEGORY = 'openforms';
+	const CATEGORY = 'liberonda-forms';
 
 	/** Add hooks. */
 	public static function init() {
@@ -33,8 +33,8 @@ class Abilities {
 			wp_register_ability_category(
 				self::CATEGORY,
 				array(
-					'label'       => __( 'OpenForms', 'openforms' ),
-					'description' => __( 'Build forms and read what was sent through them.', 'openforms' ),
+					'label'       => __( 'Liberonda Forms', 'liberonda-forms' ),
+					'description' => __( 'Build forms and read what was sent through them.', 'liberonda-forms' ),
 				)
 			);
 		}
@@ -66,7 +66,7 @@ class Abilities {
 				// The switches are read again: they may have changed since registration.
 				return current_user_can( $definition['capability'] )
 					&& Settings::get( 'ai.enabled' )
-					&& ( 'opf_read_entries' !== $definition['capability'] || Settings::get( 'ai.entries' ) );
+					&& ( 'liberonda_forms_read_entries' !== $definition['capability'] || Settings::get( 'ai.entries' ) );
 			},
 			'meta'                => array(
 				'show_in_rest' => true,
@@ -79,7 +79,7 @@ class Abilities {
 		if ( property_exists( 'WP_Ability', 'required_capabilities' ) ) {
 			$args['required_capabilities'] = array( $definition['capability'] );
 		}
-		wp_register_ability( 'openforms/' . $name, $args );
+		wp_register_ability( 'liberonda-forms/' . $name, $args );
 	}
 
 	/** The annotations of an ability that only reads. */

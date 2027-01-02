@@ -2,17 +2,17 @@
 /**
  * Drafts in the export and the erasure of personal data.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Drafts;
+namespace Liberonda\Forms\Drafts;
 
-use OpenForms\Answers;
-use OpenForms\Entries;
-use OpenForms\Forms;
-use OpenForms\Languages;
-use OpenForms\Merge_Tags;
-use OpenForms\Schema;
+use Liberonda\Forms\Answers;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Merge_Tags;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,8 +34,8 @@ class Personal {
 
 	/** Register the exporter. */
 	public static function exporters( $list ) {
-		$list['openforms-drafts'] = array(
-			'exporter_friendly_name' => __( 'OpenForms answers not sent yet', 'openforms' ),
+		$list['liberonda-forms-drafts'] = array(
+			'exporter_friendly_name' => __( 'Liberonda Forms answers not sent yet', 'liberonda-forms' ),
 			'callback'               => array( self::class, 'export' ),
 		);
 		return $list;
@@ -43,8 +43,8 @@ class Personal {
 
 	/** Register the eraser. */
 	public static function erasers( $list ) {
-		$list['openforms-drafts'] = array(
-			'eraser_friendly_name' => __( 'OpenForms answers not sent yet', 'openforms' ),
+		$list['liberonda-forms-drafts'] = array(
+			'eraser_friendly_name' => __( 'Liberonda Forms answers not sent yet', 'liberonda-forms' ),
 			'callback'             => array( self::class, 'erase' ),
 		);
 		return $list;
@@ -70,7 +70,7 @@ class Personal {
 			$row['lang'],
 			static function () use ( $row, $doc ) {
 				$local = Schema::localize( $doc, $row['lang'] );
-				$found = Answers::read( $local, array( 'opf' => $row['data']['opf'] ), $row['lang'] );
+				$found = Answers::read( $local, array( 'liberonda_forms' => $row['data']['liberonda_forms'] ), $row['lang'] );
 				// An unreadable number is marked "!text".
 				$data = array_map(
 					static function ( $value ) {
@@ -93,21 +93,21 @@ class Personal {
 			$form  = Forms::get( $row['form_id'] );
 			$items = array(
 				array(
-					'name'  => __( 'Form', 'openforms' ),
+					'name'  => __( 'Form', 'liberonda-forms' ),
 					'value' => $form ? $form['title'] : (string) $row['form_id'],
 				),
 				array(
-					'name'  => __( 'Date (UTC)', 'openforms' ),
+					'name'  => __( 'Date (UTC)', 'liberonda-forms' ),
 					'value' => $row['updated_at'],
 				),
 				array(
-					'name'  => __( 'Deleted after (UTC)', 'openforms' ),
+					'name'  => __( 'Deleted after (UTC)', 'liberonda-forms' ),
 					'value' => $row['expires_at'],
 				),
 			);
 			if ( '' !== $row['data']['to'] ) {
 				$items[] = array(
-					'name'  => __( 'The link was sent to', 'openforms' ),
+					'name'  => __( 'The link was sent to', 'liberonda-forms' ),
 					'value' => $row['data']['to'],
 				);
 			}
@@ -122,9 +122,9 @@ class Personal {
 				);
 			}
 			$data[] = array(
-				'group_id'    => 'openforms-drafts',
-				'group_label' => __( 'Answers you have not sent yet', 'openforms' ),
-				'item_id'     => 'openforms-draft-' . $row['id'],
+				'group_id'    => 'liberonda-forms-drafts',
+				'group_label' => __( 'Answers you have not sent yet', 'liberonda-forms' ),
+				'item_id'     => 'liberonda-forms-draft-' . $row['id'],
 				'data'        => $items,
 			);
 		}
@@ -158,11 +158,11 @@ class Personal {
 		// Always the same text: one that followed the settings of every form would tell the owner that
 		// it changed each time, and would read them all on each page of the panel.
 		$texts = array(
-			__( 'Where a form offers it, what you write is kept in your own browser for some days, so that you find it again. It does not leave your device until you send the form.', 'openforms' ),
-			__( 'If you save a form to continue later, your answers are kept on this site until you send the form, delete them or reach the day the page tells you. If you ask for the link by e-mail, we keep your address with them, and we may send you one reminder.', 'openforms' ),
-			__( 'Some forms save what you write as you go, also if you do not send it, and we can read it. The form says so, or asks for your consent.', 'openforms' ),
-			__( 'Passwords, signatures, payments and answers marked as sensitive are never kept this way.', 'openforms' ),
+			__( 'Where a form offers it, what you write is kept in your own browser for some days, so that you find it again. It does not leave your device until you send the form.', 'liberonda-forms' ),
+			__( 'If you save a form to continue later, your answers are kept on this site until you send the form, delete them or reach the day the page tells you. If you ask for the link by e-mail, we keep your address with them, and we may send you one reminder.', 'liberonda-forms' ),
+			__( 'Some forms save what you write as you go, also if you do not send it, and we can read it. The form says so, or asks for your consent.', 'liberonda-forms' ),
+			__( 'Passwords, signatures, payments and answers marked as sensitive are never kept this way.', 'liberonda-forms' ),
 		);
-		wp_add_privacy_policy_content( 'OpenForms: ' . __( 'answers not sent yet', 'openforms' ), wp_kses_post( '<p>' . implode( '</p><p>', $texts ) . '</p>' ) );
+		wp_add_privacy_policy_content( 'Liberonda Forms: ' . __( 'answers not sent yet', 'liberonda-forms' ), wp_kses_post( '<p>' . implode( '</p><p>', $texts ) . '</p>' ) );
 	}
 }

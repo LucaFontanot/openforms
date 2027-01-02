@@ -2,18 +2,18 @@
 /**
  * Payments of a form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\After\Origin;
-use OpenForms\Entries;
-use OpenForms\Form_Parts;
-use OpenForms\Languages;
-use OpenForms\Logic;
-use OpenForms\Merge_Tags;
-use OpenForms\Schema;
+use Liberonda\Forms\After\Origin;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Form_Parts;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Logic;
+use Liberonda\Forms\Merge_Tags;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,7 +37,7 @@ class Payments {
 		Worker::init();
 		Rest_Payments::init();
 		Export::init();
-		add_action( 'openforms_entry_deleted', array( Store::class, 'forget' ), 10, 1 );
+		add_action( 'liberonda_forms_entry_deleted', array( Store::class, 'forget' ), 10, 1 );
 	}
 
 	/** What the panel needs to know. */
@@ -48,7 +48,7 @@ class Payments {
 		}
 		return array(
 			'providers'  => $ways,
-			'currencies' => array_keys( \OpenForms\Money::currencies() ),
+			'currencies' => array_keys( \Liberonda\Forms\Money::currencies() ),
 			'export'     => Export::url(),
 		);
 	}
@@ -89,7 +89,7 @@ class Payments {
 		$part  = $quote['part'];
 		if ( '' === $text && $quote['total'] > 0 && ! Gateways::offered( Form_Settings::of( $local ), $quote['total'], $quote['currency'], $quote['repeat'] ) ) {
 			$part = '';
-			$text = __( 'This amount cannot be paid here right now. Please write to the site.', 'openforms' );
+			$text = __( 'This amount cannot be paid here right now. Please write to the site.', 'liberonda-forms' );
 		}
 		if ( '' === $text ) {
 			return array();
@@ -166,7 +166,7 @@ class Payments {
 			unset( self::$lost[ $id ] );
 			return;
 		}
-		Entries::note( $id, __( 'This entry has to be paid, but the payment could not be written down. Nothing was sent.', 'openforms' ), 'event', 0 );
+		Entries::note( $id, __( 'This entry has to be paid, but the payment could not be written down. Nothing was sent.', 'liberonda-forms' ), 'event', 0 );
 	}
 
 	/** The way the person chose, when the form offers it; the only one; or none yet. */
@@ -198,7 +198,7 @@ class Payments {
 		if ( isset( self::$lost[ $id ] ) ) {
 			$out['confirmation'] = array(
 				'type' => 'message',
-				'html' => '<p>' . esc_html__( 'Your message was saved, but the payment could not be prepared. Please write to the site.', 'openforms' ) . '</p>',
+				'html' => '<p>' . esc_html__( 'Your message was saved, but the payment could not be prepared. Please write to the site.', 'liberonda-forms' ) . '</p>',
 			);
 			return $out;
 		}

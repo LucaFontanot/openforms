@@ -2,15 +2,15 @@
 /**
  * What another plugin may change of an entry before it is stored.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The filter openforms_entry_data, and what stays out of its reach.
+ * The filter liberonda_forms_entry_data, and what stays out of its reach.
  */
 class Submission_Record {
 
@@ -29,7 +29,7 @@ class Submission_Record {
 	public static function filtered( array $record, array $doc, array $secrets ) {
 		try {
 			$key      = $record['submission_key'];
-			$filtered = Submission::filtered( 'openforms_entry_data', array_diff_key( $record, array( 'submission_key' => 1 ) ) );
+			$filtered = Submission::filtered( 'liberonda_forms_entry_data', array_diff_key( $record, array( 'submission_key' => 1 ) ) );
 			if ( is_array( $filtered ) && isset( $filtered['data'] ) && is_array( $filtered['data'] ) ) {
 				if ( ! isset( $filtered['status'] ) || ! in_array( $filtered['status'], Entries::STATUSES, true ) ) {
 					$filtered['status'] = $record['status'];

@@ -2,12 +2,12 @@
 /**
  * A colour.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Fields;
+use Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +25,7 @@ class Color extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Colour', 'openforms' );
+		return __( 'Colour', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -36,8 +36,8 @@ class Color extends Input {
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'swatches', 'type' => 'textarea', 'label' => __( 'Ready colours', 'openforms' ), 'help' => __( 'One on each line, with a name if you like: #1d4ed8 Ocean blue', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
-			array( 'key' => 'only_swatches', 'type' => 'toggle', 'label' => __( 'Only the ready colours can be chosen', 'openforms' ), 'default' => false, 'group' => 'content' ),
+			array( 'key' => 'swatches', 'type' => 'textarea', 'label' => __( 'Ready colours', 'liberonda-forms' ), 'help' => __( 'One on each line, with a name if you like: #1d4ed8 Ocean blue', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
+			array( 'key' => 'only_swatches', 'type' => 'toggle', 'label' => __( 'Only the ready colours can be chosen', 'liberonda-forms' ), 'default' => false, 'group' => 'content' ),
 		);
 	}
 
@@ -68,7 +68,7 @@ class Color extends Input {
 	 */
 	public function problems( array $field ): array {
 		/* translators: %s: field label. */
-		return parent::problems( $field ) + ( $field['only_swatches'] && ! self::swatches( $field ) ? array( 'swatches' => sprintf( __( 'The field "%s" offers only ready colours, but there are none.', 'openforms' ), Fields::called( $field ) ) ) : array() );
+		return parent::problems( $field ) + ( $field['only_swatches'] && ! self::swatches( $field ) ? array( 'swatches' => sprintf( __( 'The field "%s" offers only ready colours, but there are none.', 'liberonda-forms' ), Fields::called( $field ) ) ) : array() );
 	}
 
 	/**
@@ -90,14 +90,14 @@ class Color extends Input {
 	 */
 	protected function check( $value, array $field, array $ctx ): array {
 		if ( ! is_string( $value ) || ! preg_match( '/^#[0-9a-f]{6}$/D', $value ) || ( $field['only_swatches'] && ! isset( self::swatches( $field )[ $value ] ) ) ) {
-			return array( 'invalid' => $this->error( $field, 'invalid', $field['only_swatches'] ? __( 'Choose one of the colours.', 'openforms' ) : __( 'Write a colour like #1d4ed8.', 'openforms' ) ) );
+			return array( 'invalid' => $this->error( $field, 'invalid', $field['only_swatches'] ? __( 'Choose one of the colours.', 'liberonda-forms' ) : __( 'Write a colour like #1d4ed8.', 'liberonda-forms' ) ) );
 		}
 		return array();
 	}
 
 	/** What to say when there is none. */
 	protected function missing(): string {
-		return __( 'Choose a colour.', 'openforms' );
+		return __( 'Choose a colour.', 'liberonda-forms' );
 	}
 
 	/** Errors with a text of the owner's. */
@@ -130,23 +130,23 @@ class Color extends Input {
 		$only     = $field['only_swatches'] && $swatches;
 		foreach ( $swatches as $hex => $name ) {
 			$name = '' === $name ? $hex : $name;
-			$dot  = '<span class="opf-swatch-dot" style="background:' . esc_attr( $hex ) . '"></span>';
+			$dot  = '<span class="lbf-swatch-dot" style="background:' . esc_attr( $hex ) . '"></span>';
 			if ( $only ) {
 				$own       = $ctx;
 				$own['id'] = $i ? $ctx['id'] . '-' . $i : $ctx['id'];
-				$dots     .= '<label class="opf-swatch" title="' . esc_attr( $name ) . '"><input type="radio" ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $own, array( 'aria-label' => $name ) ) )
+				$dots     .= '<label class="lbf-swatch" title="' . esc_attr( $name ) . '"><input type="radio" ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $own, array( 'aria-label' => $name ) ) )
 					. ' value="' . esc_attr( $hex ) . '"' . ( $hex === $value ? ' checked' : '' ) . '>' . $dot . '</label>';
 			} else {
-				$dots .= '<button type="button" class="opf-swatch" data-opf-color="' . esc_attr( $hex ) . '" aria-label="' . esc_attr( $name ) . '" title="' . esc_attr( $name ) . '" hidden>' . $dot . '</button>';
+				$dots .= '<button type="button" class="lbf-swatch" data-lbf-color="' . esc_attr( $hex ) . '" aria-label="' . esc_attr( $name ) . '" title="' . esc_attr( $name ) . '" hidden>' . $dot . '</button>';
 			}
 			++$i;
 		}
-		$dots = '' === $dots ? '' : '<span class="opf-swatches"' . ( $only ? ' role="radiogroup" aria-label="' . esc_attr( '' !== $field['label'] ? $field['label'] : $this->name() ) . '"' : '' ) . '>' . $dots . '</span>';
+		$dots = '' === $dots ? '' : '<span class="lbf-swatches"' . ( $only ? ' role="radiogroup" aria-label="' . esc_attr( '' !== $field['label'] ? $field['label'] : $this->name() ) . '"' : '' ) . '>' . $dots . '</span>';
 		if ( $only ) {
 			return $dots;
 		}
 
-		return '<span class="opf-color" data-opf-colors><span class="opf-color-box"><input type="color" class="opf-color-pick" tabindex="-1" aria-hidden="true" value="' . esc_attr( preg_match( '/^#[0-9a-f]{6}$/D', $value ) ? $value : '#ffffff' ) . '" hidden>'
+		return '<span class="lbf-color" data-lbf-colors><span class="lbf-color-box"><input type="color" class="lbf-color-pick" tabindex="-1" aria-hidden="true" value="' . esc_attr( preg_match( '/^#[0-9a-f]{6}$/D', $value ) ? $value : '#ffffff' ) . '" hidden>'
 			. $this->input( 'text', '' === $field['placeholder'] ? array( 'placeholder' => '#1d4ed8' ) + $field : $field, $value, $ctx, array( 'maxlength' => 7, 'autocomplete' => 'off', 'spellcheck' => 'false' ) ) . '</span>' . $dots . '</span>';
 	}
 

@@ -2,13 +2,13 @@
 /**
  * What the analytics services need to know about a visit.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
-use OpenForms\Entries;
-use OpenForms\Forms;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 class Visit {
 
 	/** Name in the data of an entry. */
-	const META = 'opf-visit';
+	const META = 'lbf-visit';
 
 	/** Adds it to the data that other plugins keep with an entry. */
 	public static function note( $meta, $form_id, $request = null, $context = array() ) {

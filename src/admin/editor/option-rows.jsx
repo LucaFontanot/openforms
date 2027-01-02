@@ -20,9 +20,9 @@ export function Draft( { saved, onCommit, onEnter, check, className, ...rest } )
 		}
 	};
 	return (
-		<span className="of-draft">
+		<span className="lbf-a-draft">
 			<input
-				className={ cx( 'of-input', className ) }
+				className={ cx( 'lbf-a-input', className ) }
 				value={ typed }
 				aria-invalid={ error ? true : undefined }
 				onChange={ ( e ) => setTyped( e.target.value ) }
@@ -36,7 +36,7 @@ export function Draft( { saved, onCommit, onEnter, check, className, ...rest } )
 				} }
 				{ ...rest }
 			/>
-			{ error && <span className="of-mailerror" role="alert">{ error }</span> }
+			{ error && <span className="lbf-a-mailerror" role="alert">{ error }</span> }
 		</span>
 	);
 }
@@ -76,7 +76,7 @@ export function useSort( list, onMove ) {
 
 export function Grip( { index, total, name, sort, onMove } ) {
 	return (
-		<button type="button" className="of-grip" aria-label={ name } title={ __( 'Drag, or use the arrow keys', 'openforms' ) } onPointerDown={ ( e ) => sort.start( e, index ) } onKeyDown={ ( e ) => {
+		<button type="button" className="lbf-a-grip" aria-label={ name } title={ __( 'Drag, or use the arrow keys', 'liberonda-forms' ) } onPointerDown={ ( e ) => sort.start( e, index ) } onKeyDown={ ( e ) => {
 			const to = index + ( { ArrowUp: -1, ArrowDown: 1 }[ e.key ] || 0 );
 			if ( to !== index ) {
 				e.preventDefault();
@@ -95,32 +95,32 @@ export function Rows( { label, value: rows, onChange } ) {
 	} );
 	const move = ( from, to ) => {
 		onChange( moveItem( rows, from, to ) );
-		focus( to, '.of-grip' );
+		focus( to, '.lbf-a-grip' );
 	};
 	const sort = useSort( list, move );
 	const add = ( at ) => {
 		const n = rows.length + 1;
 		const next = rows.slice();
-		next.splice( at, 0, { value: unique( rows, 'row_' + n ), label: sprintf( __( 'Row %d', 'openforms' ), n ) } );
+		next.splice( at, 0, { value: unique( rows, 'row_' + n ), label: sprintf( __( 'Row %d', 'liberonda-forms' ), n ) } );
 		onChange( next );
 		focus( at, 'input' );
 	};
 	const rename = ( i, text ) => onChange( rows.map( ( r, n ) => ( n === i ? { ...r, label: text, value: /^row_\d+$/.test( r.value ) && value( text ) ? unique( rows, value( text ), i ) : r.value } : r ) ) );
 	return (
-		<fieldset className="of-options">
+		<fieldset className="lbf-a-options">
 			<legend>{ label }</legend>
 			<ul ref={ list }>
 				{ rows.map( ( r, i ) => (
 					<li key={ r.value } className={ sort.mark( i ) || undefined }>
-						<div className="of-option">
-							<Grip index={ i } total={ rows.length } sort={ sort } onMove={ move } name={ sprintf( __( 'Move row %d', 'openforms' ), i + 1 ) } />
-							<Draft saved={ r.label } aria-label={ sprintf( __( 'Row %d', 'openforms' ), i + 1 ) } onCommit={ ( text ) => rename( i, text ) } onEnter={ () => add( i + 1 ) } />
-							<Button small kind="ghost" icon="close" onClick={ () => onChange( rows.filter( ( x, n ) => n !== i ) ) } aria-label={ sprintf( __( 'Remove row %d', 'openforms' ), i + 1 ) } />
+						<div className="lbf-a-option">
+							<Grip index={ i } total={ rows.length } sort={ sort } onMove={ move } name={ sprintf( __( 'Move row %d', 'liberonda-forms' ), i + 1 ) } />
+							<Draft saved={ r.label } aria-label={ sprintf( __( 'Row %d', 'liberonda-forms' ), i + 1 ) } onCommit={ ( text ) => rename( i, text ) } onEnter={ () => add( i + 1 ) } />
+							<Button small kind="ghost" icon="close" onClick={ () => onChange( rows.filter( ( x, n ) => n !== i ) ) } aria-label={ sprintf( __( 'Remove row %d', 'liberonda-forms' ), i + 1 ) } />
 						</div>
 					</li>
 				) ) }
 			</ul>
-			<Button small icon="plus" onClick={ () => add( rows.length ) }>{ __( 'Add a row', 'openforms' ) }</Button>
+			<Button small icon="plus" onClick={ () => add( rows.length ) }>{ __( 'Add a row', 'liberonda-forms' ) }</Button>
 		</fieldset>
 	);
 }

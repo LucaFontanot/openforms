@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Fonts;
+namespace LiberondaFormsLib\Mpdf\Fonts;
 
-use OpenFormsLib\Mpdf\Cache;
+use LiberondaFormsLib\Mpdf\Cache;
 
 class FontCache
 {

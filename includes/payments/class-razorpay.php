@@ -2,12 +2,12 @@
 /**
  * Razorpay.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Services\Http;
+use Liberonda\Forms\Services\Http;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -44,27 +44,27 @@ class Razorpay extends Gateway {
 		return array(
 			'name'     => 'Razorpay',
 			'category' => 'payment',
-			'text'     => __( 'UPI, cards, netbanking and wallets on the payment page of Razorpay. Subscriptions too.', 'openforms' ),
+			'text'     => __( 'UPI, cards, netbanking and wallets on the payment page of Razorpay. Subscriptions too.', 'liberonda-forms' ),
 			'steps'    => array(
-				__( 'In the Razorpay dashboard open Account & Settings, then API keys, and create a key. Test mode and live mode have one each.', 'openforms' ),
+				__( 'In the Razorpay dashboard open Account & Settings, then API keys, and create a key. Test mode and live mode have one each.', 'liberonda-forms' ),
 				/* translators: %s: names of events. */
-				sprintf( __( 'Under Webhooks add the address below with a secret of your choice, for these events: %s.', 'openforms' ), implode( ', ', self::EVENTS ) ),
-				__( 'Enter the same secret here.', 'openforms' ),
-				__( 'After a first payment for a subscription people stay on the page of Razorpay: it does not lead back to the site.', 'openforms' ),
+				sprintf( __( 'Under Webhooks add the address below with a secret of your choice, for these events: %s.', 'liberonda-forms' ), implode( ', ', self::EVENTS ) ),
+				__( 'Enter the same secret here.', 'liberonda-forms' ),
+				__( 'After a first payment for a subscription people stay on the page of Razorpay: it does not lead back to the site.', 'liberonda-forms' ),
 			),
 			'link'     => 'https://dashboard.razorpay.com/app/website-app-settings/api-keys',
 		);
 	}
 
 	public function label(): string {
-		return __( 'UPI, card and other methods', 'openforms' );
+		return __( 'UPI, card and other methods', 'liberonda-forms' );
 	}
 
 	protected function pair(): array {
 		return array(
-			self::setting( 'client', __( 'Key ID', 'openforms' ), array( 'required' => true, 'help' => __( 'Starts with rzp_test_ or rzp_live_.', 'openforms' ) ) ),
-			self::secret( __( 'Key secret', 'openforms' ), 'secret' ),
-			self::secret( __( 'Webhook secret', 'openforms' ), 'hook' ),
+			self::setting( 'client', __( 'Key ID', 'liberonda-forms' ), array( 'required' => true, 'help' => __( 'Starts with rzp_test_ or rzp_live_.', 'liberonda-forms' ) ) ),
+			self::secret( __( 'Key secret', 'liberonda-forms' ), 'secret' ),
+			self::secret( __( 'Webhook secret', 'liberonda-forms' ), 'hook' ),
 		);
 	}
 
@@ -85,10 +85,10 @@ class Razorpay extends Gateway {
 
 	public function test() {
 		if ( 0 === strpos( $this->own( 'client' ), $this->testing() ? 'rzp_live_' : 'rzp_test_' ) ) {
-			return self::no( $this->testing() ? __( 'This is a live key: for tests use one that starts with rzp_test_.', 'openforms' ) : __( 'This is a key for tests: real payments need one that starts with rzp_live_.', 'openforms' ) );
+			return self::no( $this->testing() ? __( 'This is a live key: for tests use one that starts with rzp_test_.', 'liberonda-forms' ) : __( 'This is a key for tests: real payments need one that starts with rzp_live_.', 'liberonda-forms' ) );
 		}
 		$found = $this->get( '/payments', array( 'count' => 1 ) );
-		return is_wp_error( $found ) ? $found : ( $this->testing() ? __( 'Razorpay, test mode', 'openforms' ) : __( 'Razorpay, live mode', 'openforms' ) );
+		return is_wp_error( $found ) ? $found : ( $this->testing() ? __( 'Razorpay, test mode', 'liberonda-forms' ) : __( 'Razorpay, live mode', 'liberonda-forms' ) );
 	}
 
 	public function start( array $payment, array $order ) {
@@ -173,7 +173,7 @@ class Razorpay extends Gateway {
 		}
 		$id = (string) self::at( $out['data'], 'id' );
 		if ( '' === $id ) {
-			return self::no( __( 'Razorpay did not make the plan of the subscription.', 'openforms' ) );
+			return self::no( __( 'Razorpay did not make the plan of the subscription.', 'liberonda-forms' ) );
 		}
 		$plans[ $mark ] = $id;
 		$this->remember( array( 'plans' => array_slice( $plans, -100, null, true ) ) );
@@ -300,7 +300,7 @@ class Razorpay extends Gateway {
 
 	public function refund( array $payment, $units, $key ) {
 		if ( '' === $payment['charge'] ) {
-			return self::no( __( 'Razorpay does not say which payment to refund. Do it in its dashboard.', 'openforms' ) );
+			return self::no( __( 'Razorpay does not say which payment to refund. Do it in its dashboard.', 'liberonda-forms' ) );
 		}
 		$out = $this->call( 'POST', '/payments/' . rawurlencode( $payment['charge'] ) . '/refund', array(
 			'json'    => array(
@@ -312,7 +312,7 @@ class Razorpay extends Gateway {
 		if ( is_wp_error( $out ) ) {
 			return $out;
 		}
-		return 'failed' === self::at( $out['data'], 'status' ) ? self::no( __( 'Razorpay could not make the refund.', 'openforms' ) ) : array( 'ref' => (string) self::at( $out['data'], 'id' ) );
+		return 'failed' === self::at( $out['data'], 'status' ) ? self::no( __( 'Razorpay could not make the refund.', 'liberonda-forms' ) ) : array( 'ref' => (string) self::at( $out['data'], 'id' ) );
 	}
 
 	public function subscription( array $payment ) {

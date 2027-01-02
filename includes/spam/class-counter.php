@@ -2,14 +2,14 @@
 /**
  * Short-lived counters and database locks.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Spam;
+namespace Liberonda\Forms\Spam;
 
-use OpenForms\Email_Address;
-use OpenForms\Settings;
-use OpenForms\Submission;
+use Liberonda\Forms\Email_Address;
+use Liberonda\Forms\Settings;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,7 +37,7 @@ class Counter {
 	private static function lock_name( $name ) {
 		global $wpdb;
 		// Lock names are shared by all sites of a database server.
-		return 'opf_' . md5( DB_NAME . $wpdb->prefix . $name );
+		return 'liberonda_forms_' . md5( DB_NAME . $wpdb->prefix . $name );
 	}
 
 	/** Keyed hash that changes every day, so counters cannot be traced back to an address. */
@@ -57,11 +57,11 @@ class Counter {
 	/**
 	 * The address of the visitor. Forwarded headers are never read: anybody can write them.
 	 * A site behind a proxy says where its proxy puts the address with the filter
-	 * openforms_client_ip( $ip ), which receives REMOTE_ADDR and returns the visitor's.
+	 * liberonda_forms_client_ip( $ip ), which receives REMOTE_ADDR and returns the visitor's.
 	 */
 	public static function client_ip() {
 		$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		$ip     = Submission::filtered( 'openforms_client_ip', $remote );
+		$ip     = Submission::filtered( 'liberonda_forms_client_ip', $remote );
 		// Some proxies give a list: the first address in it that is one.
 		if ( is_string( $ip ) && false !== strpos( $ip, ',' ) ) {
 			foreach ( explode( ',', $ip ) as $part ) {
@@ -126,7 +126,7 @@ class Counter {
 		$times         = self::times( $key, $window );
 		$times[]       = time();
 		$times         = array_slice( $times, -self::KEEP );
-		set_transient( 'opf_r_' . $key, $times, $window );
+		set_transient( 'liberonda_forms_r_' . $key, $times, $window );
 		if ( $locked ) {
 			self::unlock( 'c' . $key );
 		}
@@ -142,7 +142,7 @@ class Counter {
 		$free  = count( $times ) < $max;
 		if ( $free ) {
 			$times[] = time();
-			set_transient( 'opf_r_' . $key, $times, $window );
+			set_transient( 'liberonda_forms_r_' . $key, $times, $window );
 		}
 		self::unlock( 'c' . $key );
 		return $free;
@@ -150,9 +150,9 @@ class Counter {
 
 	private static function times( $key, $window ) {
 		// Another request may have written since this one first read the value.
-		wp_cache_delete( '_transient_opf_r_' . $key, 'options' );
+		wp_cache_delete( '_transient_liberonda_forms_r_' . $key, 'options' );
 		wp_cache_delete( 'notoptions', 'options' );
-		$times = get_transient( 'opf_r_' . $key );
+		$times = get_transient( 'liberonda_forms_r_' . $key );
 		$from  = time() - $window;
 		return is_array( $times ) ? array_values(
 			array_filter(

@@ -2,10 +2,10 @@
 /**
  * What other plugins add to a submission: their errors and the data they keep with the entry.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,7 +18,7 @@ class Extras {
 	const MAX_BYTES = 16384;
 
 	/** When a check of another plugin last broke: { time, hooks }. */
-	const BROKEN = 'opf_unchecked';
+	const BROKEN = 'liberonda_forms_unchecked';
 
 	/**
 	 * apply_filters() in which every listener is asked by itself: one that throws or answers
@@ -63,7 +63,7 @@ class Extras {
 			}
 		}
 		try {
-			$last = apply_filters( $hook, array(), (int) $form_id, $request, $context ); // phpcs:ignore WordPress.NamingConventions -- every name starts with openforms_.
+			$last = apply_filters( $hook, array(), (int) $form_id, $request, $context ); // phpcs:ignore WordPress.NamingConventions -- every name starts with liberonda_forms_.
 			// Also for a listener that was added while the others were asked.
 			if ( is_array( $last ) ) {
 				$found += $last;
@@ -89,13 +89,13 @@ class Extras {
 
 	/** Hooks whose listeners failed when the entry was received. */
 	public static function unchecked( array $entry ) {
-		return isset( $entry['meta']['openforms']['unchecked'] ) ? (array) $entry['meta']['openforms']['unchecked'] : array();
+		return isset( $entry['meta']['liberonda_forms']['unchecked'] ) ? (array) $entry['meta']['liberonda_forms']['unchecked'] : array();
 	}
 
 	/** One sentence about a check that broke, for the history and the notification. */
 	public static function warning( array $hooks ) {
 		/* translators: %s: names of hooks. */
-		return sprintf( __( 'A check of another plugin failed when this entry was received (%s), so it may not have taken place. What that plugin records, such as a consent of OpenGDPR, can be missing for this entry.', 'openforms' ), implode( ', ', $hooks ) );
+		return sprintf( __( 'A check of another plugin failed when this entry was received (%s), so it may not have taken place. What that plugin records, such as a consent of Liberonda Privacy, can be missing for this entry.', 'liberonda-forms' ), implode( ', ', $hooks ) );
 	}
 
 	/** Remember it for Site Health. */
@@ -119,7 +119,7 @@ class Extras {
 	 * @return array Id of the element => message, plain text.
 	 */
 	public static function errors( $form_id, array $request, array $context, array &$broken = array() ) {
-		$found = self::ask( 'openforms_extra_errors', $form_id, $request, $context, $broken );
+		$found = self::ask( 'liberonda_forms_extra_errors', $form_id, $request, $context, $broken );
 		$out   = array();
 		$whole = 0;
 		foreach ( $found as $id => $message ) {
@@ -130,7 +130,7 @@ class Extras {
 			}
 			if ( ! preg_match( '/^[A-Za-z][A-Za-z0-9_:.\-]{0,127}$/D', (string) $id ) ) {
 				// An error stops the message whatever its id: it is said of the form as a whole.
-				$id = 'opf-' . (int) $form_id . '-form' . ( ++$whole > 1 ? "-$whole" : '' );
+				$id = 'lbf-' . (int) $form_id . '-form' . ( ++$whole > 1 ? "-$whole" : '' );
 			}
 			$out[ $id ] = $message;
 		}
@@ -143,11 +143,11 @@ class Extras {
 	 * @return array { data, whether it was refused for its size }.
 	 */
 	public static function meta( $form_id, array $request, array $context, array &$broken = array() ) {
-		$found = self::ask( 'openforms_entry_meta', $form_id, $request, $context, $broken );
+		$found = self::ask( 'liberonda_forms_entry_meta', $form_id, $request, $context, $broken );
 		$out   = array();
 		foreach ( $found as $name => $data ) {
-			// "openforms" is what this plugin says itself.
-			if ( is_array( $data ) && $data && 'openforms' !== $name && preg_match( '/^[a-z0-9_-]{1,64}$/iD', (string) $name ) ) {
+			// "liberonda_forms" is what this plugin says itself.
+			if ( is_array( $data ) && $data && 'liberonda_forms' !== $name && preg_match( '/^[a-z0-9_-]{1,64}$/iD', (string) $name ) ) {
 				$out[ $name ] = $data;
 			}
 		}
@@ -156,7 +156,7 @@ class Extras {
 		}
 		$json = wp_json_encode( $out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 		if ( ! is_string( $json ) ) {
-			Submission::log( new \RuntimeException( 'openforms_entry_meta cannot be written as JSON' ) );
+			Submission::log( new \RuntimeException( 'liberonda_forms_entry_meta cannot be written as JSON' ) );
 			return array( array(), false );
 		}
 		// Never cut: half a record of what somebody saw would be a false one.

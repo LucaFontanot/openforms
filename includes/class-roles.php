@@ -2,10 +2,10 @@
 /**
  * Which roles may manage forms, read entries and translate forms.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,10 +17,10 @@ class Roles {
 
 	/** Name in the panel => capability. Managing the settings is never offered. */
 	const RIGHTS = array(
-		'manage'    => 'opf_manage_forms',
-		'read'      => 'opf_read_entries',
-		'translate' => 'opf_translate_forms',
-		'refund'    => 'opf_refund_payments',
+		'manage'    => 'liberonda_forms_manage_forms',
+		'read'      => 'liberonda_forms_read_entries',
+		'translate' => 'liberonda_forms_translate_forms',
+		'refund'    => 'liberonda_forms_refund_payments',
 	);
 
 	/** Adds the hooks. */
@@ -30,8 +30,8 @@ class Roles {
 
 	/** Registers the routes. */
 	public static function routes() {
-		Rest::route( '/admin/roles', 'GET', array( __CLASS__, 'all' ), 'opf_manage_settings' );
-		Rest::route( '/admin/roles', 'PUT', array( __CLASS__, 'save' ), 'opf_manage_settings' );
+		Rest::route( '/admin/roles', 'GET', array( __CLASS__, 'all' ), 'liberonda_forms_manage_settings' );
+		Rest::route( '/admin/roles', 'PUT', array( __CLASS__, 'save' ), 'liberonda_forms_manage_settings' );
 	}
 
 	/**
@@ -72,17 +72,17 @@ class Roles {
 	public static function save( $request ) {
 		$roles = $request['roles'];
 		if ( ! is_array( $roles ) ) {
-			return Rest::error( 'opf_roles', __( 'The roles are missing.', 'openforms' ) );
+			return Rest::error( 'liberonda_forms_roles', __( 'The roles are missing.', 'liberonda-forms' ) );
 		}
 		if ( ! current_user_can( 'promote_users' ) ) {
-			return Rest::error( 'opf_right', __( 'Changing what a role may do needs the right to change the roles of users.', 'openforms' ), 403 );
+			return Rest::error( 'liberonda_forms_right', __( 'Changing what a role may do needs the right to change the roles of users.', 'liberonda-forms' ), 403 );
 		}
 		// Judged before anything is written: all of it is saved, or nothing.
 		foreach ( $roles as $slug => $rights ) {
 			$role = is_string( $slug ) && 'administrator' !== $slug && is_array( $rights ) ? get_role( $slug ) : null;
 			foreach ( $role ? self::RIGHTS : array() as $name => $capability ) {
 				if ( isset( $rights[ $name ] ) && rest_sanitize_boolean( $rights[ $name ] ) && ! $role->has_cap( $capability ) && ! current_user_can( $capability ) ) {
-					return Rest::error( 'opf_right', __( 'You can give only the rights you have yourself.', 'openforms' ), 403 );
+					return Rest::error( 'liberonda_forms_right', __( 'You can give only the rights you have yourself.', 'liberonda-forms' ), 403 );
 				}
 			}
 		}

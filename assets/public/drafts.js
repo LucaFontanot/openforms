@@ -1,5 +1,5 @@
 /**
- * OpenForms answers that are not sent yet: kept in this browser, saved on the site to continue
+ * Liberonda Forms answers that are not sent yet: kept in this browser, saved on the site to continue
  * later with a link, saved as they are written where the owner may read them. Each part works only
  * when the form asks for it. Fields that must never be kept are named by the server, which checks
  * again what it gets.
@@ -7,7 +7,7 @@
 ( function () {
 	'use strict';
 
-	const LINK = /^#opf-draft=(\d+)\.([0-9a-f]{64})$/;
+	const LINK = /^#lbf-draft=(\d+)\.([0-9a-f]{64})$/;
 	const DAY = 86400000;
 	const WRITTEN = /^(number|currency|quantity|product)$/;
 	const CONSENT = /^(privacy|terms)$/;
@@ -37,14 +37,14 @@
 		}
 		return null;
 	};
-	const nameOf = ( id ) => 'opf-draft-' + id;
+	const nameOf = ( id ) => 'lbf-draft-' + id;
 	const forget = ( id ) => {
 		store( 'localStorage', nameOf( id ), null );
 		store( 'sessionStorage', nameOf( id ), null );
 	};
 
-	// "opf[key][a][]" is [ "key", "a", "" ].
-	const pathOf = ( name ) => [ ...name.slice( 3 ).matchAll( /\[([^\]]*)\]/g ) ].map( ( found ) => found[ 1 ] );
+	// "liberonda_forms[key][a][]" is [ "key", "a", "" ].
+	const pathOf = ( name ) => [ ...name.slice( 15 ).matchAll( /\[([^\]]*)\]/g ) ].map( ( found ) => found[ 1 ] );
 
 	// Names and values as PHP reads them: { key: text, list or parts }. The rows of a group get names
 	// that are no numbers: an object puts those in order, and a row that was moved would go back.
@@ -90,7 +90,7 @@
 		return found[ 2 ];
 	};
 
-	( window.opfModules = window.opfModules || {} ).drafts = function ( form, api ) {
+	( window.liberondaFormsModules = window.liberondaFormsModules || {} ).drafts = function ( form, api ) {
 		const { config } = api;
 		const set = config.drafts;
 		if ( ! set ) {
@@ -101,10 +101,10 @@
 		const types = new Map( config.fields.map( ( field ) => [ field.key, field.type ] ) );
 		const preview = !! config.preview;
 		const dom = form.id;
-		const piece = document.querySelector( `.opf-piece[data-opf-form="${ dom }"]` );
+		const piece = document.querySelector( `.lbf-piece[data-lbf-form="${ dom }"]` );
 		const root = piece || form.parentElement;
-		const foot = document.querySelector( `[data-opf-draft][data-opf-form="${ dom }"]` );
-		const hidden = [ ...form.elements ].find( ( el ) => 'opf_draft_token' === el.name );
+		const foot = document.querySelector( `[data-lbf-draft][data-lbf-form="${ dom }"]` );
+		const hidden = [ ...form.elements ].find( ( el ) => 'liberonda_forms_draft_token' === el.name );
 
 		let token = '';
 		// The visitor did something: what scripts fill in by themselves is no reason to keep anything.
@@ -129,26 +129,26 @@
 
 		const collect = ( files ) =>
 			[ ...new FormData( form ) ].filter( ( [ name, value ] ) => {
-				if ( ! name.startsWith( 'opf[' ) || 'string' !== typeof value ) {
+				if ( ! name.startsWith( 'liberonda_forms[' ) || 'string' !== typeof value ) {
 					return false;
 				}
 				const path = pathOf( name );
 				return ! set.never.includes( path[ 0 ] ) && ! ( set.inside[ path[ 0 ] ] || [] ).includes( path[ 2 ] ) && ( files || 'file' !== types.get( path[ 0 ] ) );
 			} );
 		const pageNow = () => {
-			const open = [ ...document.querySelectorAll( `.opf-page[data-opf-form="${ dom }"]` ) ].find( ( page ) => ! page.hidden );
-			return open ? Math.max( 0, config.pages.findIndex( ( page ) => page.key === open.dataset.opfPage ) ) : 0;
+			const open = [ ...document.querySelectorAll( `.lbf-page[data-lbf-form="${ dom }"]` ) ].find( ( page ) => ! page.hidden );
+			return open ? Math.max( 0, config.pages.findIndex( ( page ) => page.key === open.dataset.lbfPage ) ) : 0;
 		};
 
 		const body = ( fields ) => {
 			const data = new FormData();
-			for ( const [ name, value ] of Object.entries( { opf_lang: config.lang, opf_draft_token: token, ...fields } ) ) {
+			for ( const [ name, value ] of Object.entries( { liberonda_forms_lang: config.lang, liberonda_forms_draft_token: token, ...fields } ) ) {
 				data.append( name, value );
 			}
 			return data;
 		};
 		const packed = ( way ) => {
-			const data = body( { opf_draft: way, opf_draft_page: pageNow(), opf_address: window.location.href.split( '#' )[ 0 ], opf_source: form.elements.opf_source?.value || '' } );
+			const data = body( { liberonda_forms_draft: way, liberonda_forms_draft_page: pageNow(), liberonda_forms_address: window.location.href.split( '#' )[ 0 ], liberonda_forms_source: form.elements.liberonda_forms_source?.value || '' } );
 			collect( true ).forEach( ( [ name, value ] ) => data.append( name, value ) );
 			return data;
 		};
@@ -192,7 +192,7 @@
 			api.rows( key, rows.length );
 			const groups = new Map();
 			// The form gives no controls for a group as a whole: they are found by their names.
-			for ( const el of [ ...form.elements ].filter( ( one ) => ( one.name || '' ).startsWith( `opf[${ key }][` ) ) ) {
+			for ( const el of [ ...form.elements ].filter( ( one ) => ( one.name || '' ).startsWith( `liberonda_forms[${ key }][` ) ) ) {
 				const [ , row, inner ] = pathOf( el.name );
 				if ( row && inner && '_' !== inner ) {
 					groups.set( row, [ ...( groups.get( row ) || [] ), el ] );
@@ -204,12 +204,12 @@
 		};
 
 		const fillFiles = ( key, value ) => {
-			const box = api.field( key )?.querySelector( '[data-opf-files]' );
-			box?.querySelectorAll( '.opf-file-kept[data-opf-back]' ).forEach( ( el ) => el.remove() );
+			const box = api.field( key )?.querySelector( '[data-lbf-files]' );
+			box?.querySelectorAll( '.lbf-file-kept[data-lbf-back]' ).forEach( ( el ) => el.remove() );
 			for ( const one of box ? listOf( value ) : [] ) {
-				const input = make( 'input', { type: 'checkbox', form: dom, name: box.dataset.opfFiles, value: one } );
+				const input = make( 'input', { type: 'checkbox', form: dom, name: box.dataset.lbfFiles, value: one } );
 				input.checked = true;
-				box.prepend( make( 'label', { class: 'opf-choice opf-file-kept', 'data-opf-back': '' }, input, ' ', make( 'span', {}, one.slice( 33 ) ) ) );
+				box.prepend( make( 'label', { class: 'lbf-choice lbf-file-kept', 'data-lbf-back': '' }, input, ' ', make( 'span', {}, one.slice( 33 ) ) ) );
 			}
 		};
 
@@ -225,7 +225,7 @@
 					if ( ! given ) {
 						// Nothing was ticked. Or the field was out of sight, and then it stays as it is.
 						if ( same && second && api.state( key )?.visible && ! CONSENT.test( type ) ) {
-							api.controls( key ).forEach( ( el ) => /^(checkbox|radio)$/.test( el.type ) && ! el.closest( '.opf-file-kept' ) && ( el.checked = false ) );
+							api.controls( key ).forEach( ( el ) => /^(checkbox|radio)$/.test( el.type ) && ! el.closest( '.lbf-file-kept' ) && ( el.checked = false ) );
 							api.changed( key );
 						}
 						continue;
@@ -250,12 +250,12 @@
 
 		// Where the visitor was: the page, or the question after the last answer.
 		const goBack = ( answers, page ) => {
-			const start = root.querySelector( '[data-opf-welcome]:not([hidden]) [data-opf-start]' );
+			const start = root.querySelector( '[data-lbf-welcome]:not([hidden]) [data-lbf-start]' );
 			start?.click();
 			const asked = config.fields.filter( ( field ) => config.texts.fields[ field.key ] && ! field.silent && 'calculation' !== field.type && api.state( field.key )?.visible );
 			const last = asked.reduce( ( found, field, n ) => ( isEmpty( answers[ field.key ] ) ? found : n ), -1 );
 			const next = asked[ Math.min( last + 1, asked.length - 1 ) ];
-			if ( next && ! form.dispatchEvent( new CustomEvent( 'opf:goto', { detail: { key: next.key }, cancelable: true } ) ) ) {
+			if ( next && ! form.dispatchEvent( new CustomEvent( 'liberonda_forms:goto', { detail: { key: next.key }, cancelable: true } ) ) ) {
 				return;
 			}
 			if ( page > 0 && config.pages[ page ] ) {
@@ -265,9 +265,9 @@
 
 		/* The quiet bar above the form. */
 
-		const bar = make( 'div', { class: 'opf-draft-bar', 'data-opf-form': dom } );
-		const said = make( 'div', { role: 'status', class: 'opf-draft-text' } );
-		const buttons = make( 'div', { class: 'opf-draft-buttons' } );
+		const bar = make( 'div', { class: 'lbf-draft-bar', 'data-lbf-form': dom } );
+		const said = make( 'div', { role: 'status', class: 'lbf-draft-text' } );
+		const buttons = make( 'div', { class: 'lbf-draft-buttons' } );
 		bar.append( said, buttons );
 		bar.hidden = true;
 		if ( piece ) {
@@ -421,12 +421,12 @@
 
 		/* "Save and continue later". */
 
-		const line = make( 'p', { class: 'opf-draft-status', role: 'status' } );
+		const line = make( 'p', { class: 'lbf-draft-status', role: 'status' } );
 		const dialog = ( answer ) => {
 			const name = dom + '-draft';
 			// Outside of every form: Enter in these boxes sends nothing.
-			const link = make( 'input', { type: 'text', readonly: '', id: name + '-link', form: 'opf-none', value: answer.link } );
-			const status = make( 'p', { class: 'opf-draft-status', role: 'status' } );
+			const link = make( 'input', { type: 'text', readonly: '', id: name + '-link', form: 'lbf-none', value: answer.link } );
+			const status = make( 'p', { class: 'lbf-draft-status', role: 'status' } );
 			const copy = button( words.copy, async () => {
 				link.select();
 				try {
@@ -440,10 +440,10 @@
 				make( 'h2', { id: name + '-title', tabindex: '-1' }, words.title ),
 				make( 'p', {}, words.until.replace( '%s', () => answer.until ) ),
 				make( 'label', { for: link.id }, words.link ),
-				make( 'div', { class: 'opf-draft-row' }, link, copy ),
+				make( 'div', { class: 'lbf-draft-row' }, link, copy ),
 			];
 			if ( set.mail ) {
-				const mail = make( 'input', { type: 'email', id: name + '-mail', form: 'opf-none', autocomplete: 'email', 'aria-describedby': name + '-said' } );
+				const mail = make( 'input', { type: 'email', id: name + '-mail', form: 'lbf-none', autocomplete: 'email', 'aria-describedby': name + '-said' } );
 				const first = config.fields.find( ( field ) => 'email' === field.type );
 				const typed = first && api.get( first.key );
 				mail.value = 'string' === typeof typed ? typed : '';
@@ -476,17 +476,17 @@
 						send.click();
 					}
 				} );
-				parts.push( make( 'label', { for: mail.id }, words.email ), make( 'div', { class: 'opf-draft-row' }, mail, send ) );
+				parts.push( make( 'label', { for: mail.id }, words.email ), make( 'div', { class: 'lbf-draft-row' }, mail, send ) );
 			}
 			parts.push( status );
 			if ( set.forgotten.length ) {
 				parts.push( make( 'p', {}, words.never.replace( '%s', () => set.forgotten.join( ', ' ) ) ) );
 			}
-			const box = make( 'dialog', { class: 'opf-draft-dialog', 'aria-labelledby': name + '-title' }, ...parts );
+			const box = make( 'dialog', { class: 'lbf-draft-dialog', 'aria-labelledby': name + '-title' }, ...parts );
 			box.append( button( words.close, () => box.close() ) );
 			box.addEventListener( 'close', () => {
 				box.remove();
-				foot?.querySelector( '.opf-draft-save' )?.focus();
+				foot?.querySelector( '.lbf-draft-save' )?.focus();
 			} );
 			// Keys meant for this box are not for the form below it, nor for the window it may be in.
 			box.addEventListener( 'keydown', ( event ) => event.stopPropagation() );
@@ -507,7 +507,7 @@
 				return;
 			}
 			const files = config.fields.filter( ( field ) => 'file' === field.type );
-			if ( files.some( ( field ) => window.opfTypes?.file?.check( field, api, {} )?.message === config.texts.ui.fileWait ) ) {
+			if ( files.some( ( field ) => window.liberondaFormsTypes?.file?.check( field, api, {} )?.message === config.texts.ui.fileWait ) ) {
 				line.textContent = words.wait;
 				return;
 			}
@@ -542,7 +542,7 @@
 			}
 			dialog( answer );
 		};
-		const saver = foot?.querySelector( '.opf-draft-save' );
+		const saver = foot?.querySelector( '.lbf-draft-save' );
 		if ( saver ) {
 			saver.type = 'button';
 			saver.addEventListener( 'click', save );
@@ -552,7 +552,7 @@
 		/* Listening. */
 
 		const mine = ( event ) => {
-			if ( event.isTrusted && ( event.target.form === form || event.target.closest?.( `[data-opf-form="${ dom }"]` ) ) ) {
+			if ( event.isTrusted && ( event.target.form === form || event.target.closest?.( `[data-lbf-form="${ dom }"]` ) ) ) {
 				touched = true;
 			}
 		};
@@ -578,7 +578,7 @@
 		api.on( 'success', finished );
 		api.on( 'thanks', () => {
 			// The same form may stay, empty and ready for another answer.
-			document.querySelectorAll( `.opf-file-kept[data-opf-back] [form="${ dom }"]` ).forEach( ( el ) => el.closest( '.opf-file-kept' ).remove() );
+			document.querySelectorAll( `.lbf-file-kept[data-lbf-back] [form="${ dom }"]` ).forEach( ( el ) => el.closest( '.lbf-file-kept' ).remove() );
 			before = JSON.stringify( collect( true ) );
 			touched = false;
 			shown = false;
@@ -608,7 +608,7 @@
 				return;
 			}
 			// Without JavaScript until a moment ago, or an answer with errors: what stands there is newer.
-			if ( hidden?.value || document.querySelector( `.opf-messages[data-opf-form="${ dom }"] .opf-summary-errors` ) ) {
+			if ( hidden?.value || document.querySelector( `.lbf-messages[data-lbf-form="${ dom }"] .lbf-summary-errors` ) ) {
 				token = hidden?.value || '';
 				return;
 			}
@@ -628,7 +628,7 @@
 				}
 				// The button that had the focus is gone.
 				if ( [ null, document.body ].includes( document.activeElement ) ) {
-					[ ...form.querySelectorAll( '.opf-field :is(input:not([type="hidden"]), select, textarea)' ) ].find( ( el ) => el.offsetParent )?.focus();
+					[ ...form.querySelectorAll( '.lbf-field :is(input:not([type="hidden"]), select, textarea)' ) ].find( ( el ) => el.offsetParent )?.focus();
 				}
 			} );
 			say( [ words.found ], go, again() );
@@ -645,7 +645,7 @@
 
 	// After the road without the script, the page shows only the thanks: nothing is left to keep.
 	const sent = () => {
-		for ( const script of document.querySelectorAll( 'script[data-opf-data]' ) ) {
+		for ( const script of document.querySelectorAll( 'script[data-lbf-data]' ) ) {
 			try {
 				const data = JSON.parse( script.textContent );
 				if ( data.done ) {

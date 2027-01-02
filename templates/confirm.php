@@ -4,7 +4,7 @@
  *
  * $data: state (ask, done or gone), title, address, button, message (HTML), look, lang, rtl.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  * @version 1.0.0
  */
 
@@ -31,16 +31,16 @@ $show = static function ( $text ) {
 	a { color: <?php echo esc_attr( $look['link'] ); ?>; }
 	img { max-width: 100%; height: auto; }
 	h3 { margin: 1.5rem 0 .5rem; font-size: 1.125rem; }
-	.opf-after-files { margin: 1.5rem 0; }
-	.opf-after-files ul { list-style: none; margin: 0; padding: 0; }
-	.opf-after-files li { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1rem; margin: 0 0 .75rem; padding: 1rem 1.15rem; border-radius: <?php echo (int) min( 10, $look['radius'] ); ?>px; background: <?php echo esc_attr( $look['tint'] ); ?>; }
-	.opf-after-kind { flex: none; display: flex; align-items: end; justify-content: center; box-sizing: border-box; width: 3rem; height: 3.6rem; padding: 0 0 .6rem; background: <?php echo esc_attr( $look['card'] ); ?>; clip-path: polygon(0 0, 68% 0, 100% 27%, 100% 100%, 0 100%); font-size: .75rem; font-weight: 700; line-height: 1; }
-	.opf-after-file { flex: 1 1 0; min-width: 8rem; line-height: 1.35; }
-	.opf-after-file strong { display: block; font-size: 1.125rem; }
-	.opf-after-file small, .opf-after-until { color: <?php echo esc_attr( $look['soft'] ); ?>; font-size: .9375rem; }
-	.opf-after-until { margin: 0; }
-	.opf-after-button { flex: 1 1 100%; box-sizing: border-box; padding: .8rem 1.4rem; border-radius: <?php echo esc_attr( $look['corner'] ); ?>; background: <?php echo esc_attr( $look['accent'] ); ?>; color: <?php echo esc_attr( $look['on'] ); ?>; font-weight: 700; text-align: center; text-decoration: none; }
-	.opf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	.lbf-after-files { margin: 1.5rem 0; }
+	.lbf-after-files ul { list-style: none; margin: 0; padding: 0; }
+	.lbf-after-files li { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1rem; margin: 0 0 .75rem; padding: 1rem 1.15rem; border-radius: <?php echo (int) min( 10, $look['radius'] ); ?>px; background: <?php echo esc_attr( $look['tint'] ); ?>; }
+	.lbf-after-kind { flex: none; display: flex; align-items: end; justify-content: center; box-sizing: border-box; width: 3rem; height: 3.6rem; padding: 0 0 .6rem; background: <?php echo esc_attr( $look['card'] ); ?>; clip-path: polygon(0 0, 68% 0, 100% 27%, 100% 100%, 0 100%); font-size: .75rem; font-weight: 700; line-height: 1; }
+	.lbf-after-file { flex: 1 1 0; min-width: 8rem; line-height: 1.35; }
+	.lbf-after-file strong { display: block; font-size: 1.125rem; }
+	.lbf-after-file small, .lbf-after-until { color: <?php echo esc_attr( $look['soft'] ); ?>; font-size: .9375rem; }
+	.lbf-after-until { margin: 0; }
+	.lbf-after-button { flex: 1 1 100%; box-sizing: border-box; padding: .8rem 1.4rem; border-radius: <?php echo esc_attr( $look['corner'] ); ?>; background: <?php echo esc_attr( $look['accent'] ); ?>; color: <?php echo esc_attr( $look['on'] ); ?>; font-weight: 700; text-align: center; text-decoration: none; }
+	.lbf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>

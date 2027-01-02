@@ -2,10 +2,10 @@
 /**
  * What a line of text may be asked to hold.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -54,14 +54,14 @@ class Text_Kinds {
 	/** Kind => name. */
 	public static function names(): array {
 		return array(
-			''        => __( 'Anything', 'openforms' ),
-			'letters' => __( 'Letters only', 'openforms' ),
-			'digits'  => __( 'Digits only', 'openforms' ),
-			'alnum'   => __( 'Letters and digits only', 'openforms' ),
-			'iban'    => __( 'Bank account (IBAN)', 'openforms' ),
-			'vat'     => __( 'VAT number', 'openforms' ),
-			'tax'     => __( 'Tax code of a person', 'openforms' ),
-			'pattern' => __( 'My own pattern', 'openforms' ),
+			''        => __( 'Anything', 'liberonda-forms' ),
+			'letters' => __( 'Letters only', 'liberonda-forms' ),
+			'digits'  => __( 'Digits only', 'liberonda-forms' ),
+			'alnum'   => __( 'Letters and digits only', 'liberonda-forms' ),
+			'iban'    => __( 'Bank account (IBAN)', 'liberonda-forms' ),
+			'vat'     => __( 'VAT number', 'liberonda-forms' ),
+			'tax'     => __( 'Tax code of a person', 'liberonda-forms' ),
+			'pattern' => __( 'My own pattern', 'liberonda-forms' ),
 		);
 	}
 
@@ -119,20 +119,20 @@ class Text_Kinds {
 	public static function message( $kind ): string {
 		switch ( $kind ) {
 			case 'letters':
-				return __( 'Use letters only.', 'openforms' );
+				return __( 'Use letters only.', 'liberonda-forms' );
 			case 'digits':
-				return __( 'Use digits only.', 'openforms' );
+				return __( 'Use digits only.', 'liberonda-forms' );
 			case 'alnum':
-				return __( 'Use letters and digits only, without spaces.', 'openforms' );
+				return __( 'Use letters and digits only, without spaces.', 'liberonda-forms' );
 			case 'iban':
-				return __( 'Check the IBAN: a letter or a digit is wrong.', 'openforms' );
+				return __( 'Check the IBAN: a letter or a digit is wrong.', 'liberonda-forms' );
 			case 'vat':
-				return __( 'Check the VAT number.', 'openforms' );
+				return __( 'Check the VAT number.', 'liberonda-forms' );
 			case 'tax':
-				return __( 'Check the tax code.', 'openforms' );
+				return __( 'Check the tax code.', 'liberonda-forms' );
 		}
 
-		return __( 'Write it in the form that is asked.', 'openforms' );
+		return __( 'Write it in the form that is asked.', 'liberonda-forms' );
 	}
 
 	/** Whether an expression of the owner can be used. */

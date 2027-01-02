@@ -36,35 +36,35 @@ export function Gallery( { value, onPick } ) {
 	const remove = async ( p ) => {
 		try {
 			setSaved( ( await del( `/designs/${ p.own }` ) ).saved );
-			toast( sprintf( __( 'Design “%s” deleted. Forms that use it keep it.', 'openforms' ), p.label ) );
+			toast( sprintf( __( 'Design “%s” deleted. Forms that use it keep it.', 'liberonda-forms' ), p.label ) );
 			again( ( n ) => n + 1 );
 		} catch ( e ) {
 			toast( errorText( e ), 'error' );
 		}
 	};
 	return (
-		<div className="of-gallery">
-			<div className="of-chips" role="group" aria-label={ __( 'Kinds of designs', 'openforms' ) }>
-				{ [ [ '', __( 'All', 'openforms' ) ], ...( own.length ? [ [ 'own', __( 'Mine', 'openforms' ) ] ] : [] ), ...( liked.length ? [ [ 'liked', __( 'Favourites', 'openforms' ) ] ] : [] ), ...groups ].map( ( [ id, label ] ) => <button key={ id } type="button" aria-pressed={ group === id } className={ cx( group === id && 'is-on' ) } onClick={ () => setGroup( id ) }>{ label }</button> ) }
+		<div className="lbf-a-gallery">
+			<div className="lbf-a-chips" role="group" aria-label={ __( 'Kinds of designs', 'liberonda-forms' ) }>
+				{ [ [ '', __( 'All', 'liberonda-forms' ) ], ...( own.length ? [ [ 'own', __( 'Mine', 'liberonda-forms' ) ] ] : [] ), ...( liked.length ? [ [ 'liked', __( 'Favourites', 'liberonda-forms' ) ] ] : [] ), ...groups ].map( ( [ id, label ] ) => <button key={ id } type="button" aria-pressed={ group === id } className={ cx( group === id && 'is-on' ) } onClick={ () => setGroup( id ) }>{ label }</button> ) }
 			</div>
-			<fieldset className="of-presets">
-				<legend className="screen-reader-text">{ __( 'Ready designs', 'openforms' ) }</legend>
+			<fieldset className="lbf-a-presets">
+				<legend className="screen-reader-text">{ __( 'Ready designs', 'liberonda-forms' ) }</legend>
 				{ list.map( ( p ) => (
-					<div key={ p.id } className={ cx( 'of-preset', on === p.id && 'is-on' ) }>
+					<div key={ p.id } className={ cx( 'lbf-a-preset', on === p.id && 'is-on' ) }>
 						<label title={ p.description }>
-							<input type="radio" name="of-preset" checked={ on === p.id } onChange={ () => onPick( p ) } />
+							<input type="radio" name="lbf-a-preset" checked={ on === p.id } onChange={ () => onPick( p ) } />
 							<Thumb look={ looks[ p.id ] } />
-							<span className="of-preset__name">{ p.label }</span>
+							<span className="lbf-a-preset__name">{ p.label }</span>
 						</label>
 						{ p.own ? (
-							<button type="button" className="of-icobtn of-preset__do" aria-label={ sprintf( __( 'Delete the design %s', 'openforms' ), p.label ) } title={ __( 'Delete', 'openforms' ) } onClick={ () => remove( p ) }><Icon name="trash" size={ 14 } /></button>
+							<button type="button" className="lbf-a-icobtn lbf-a-preset__do" aria-label={ sprintf( __( 'Delete the design %s', 'liberonda-forms' ), p.label ) } title={ __( 'Delete', 'liberonda-forms' ) } onClick={ () => remove( p ) }><Icon name="trash" size={ 14 } /></button>
 						) : (
-							<button type="button" className={ cx( 'of-icobtn of-preset__do', liked.includes( p.id ) && 'is-liked' ) } aria-pressed={ liked.includes( p.id ) } aria-label={ sprintf( __( 'Favourite: %s', 'openforms' ), p.label ) } title={ __( 'Favourite', 'openforms' ) } onClick={ () => heart( p.id ) }><Icon name="star" size={ 14 } /></button>
+							<button type="button" className={ cx( 'lbf-a-icobtn lbf-a-preset__do', liked.includes( p.id ) && 'is-liked' ) } aria-pressed={ liked.includes( p.id ) } aria-label={ sprintf( __( 'Favourite: %s', 'liberonda-forms' ), p.label ) } title={ __( 'Favourite', 'liberonda-forms' ) } onClick={ () => heart( p.id ) }><Icon name="star" size={ 14 } /></button>
 						) }
 					</div>
 				) ) }
 			</fieldset>
-			{ ! list.length && <p className="of-muted">{ __( 'Nothing here yet.', 'openforms' ) }</p> }
+			{ ! list.length && <p className="lbf-a-muted">{ __( 'Nothing here yet.', 'liberonda-forms' ) }</p> }
 		</div>
 	);
 }

@@ -3,20 +3,20 @@
  * What services must not do: call private hosts, carry a key to a new place, send paid texts
  * without end, or let a value change a path.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 require __DIR__ . '/helpers.php';
 
-use OpenForms\Integrations;
-use OpenForms\Services\Address;
-use OpenForms\Services\Connection;
-use OpenForms\Services\Feeds;
-use OpenForms\Services\Http;
-use OpenForms\Services\Library;
-use OpenForms\Services\OAuth;
-use OpenForms\Services\Places;
-use OpenForms\Services\Rest_Services;
+use Liberonda\Forms\Integrations;
+use Liberonda\Forms\Services\Address;
+use Liberonda\Forms\Services\Connection;
+use Liberonda\Forms\Services\Feeds;
+use Liberonda\Forms\Services\Http;
+use Liberonda\Forms\Services\Library;
+use Liberonda\Forms\Services\OAuth;
+use Liberonda\Forms\Services\Places;
+use Liberonda\Forms\Services\Rest_Services;
 
 wp_set_current_user( 1 );
 $ids    = array_keys( Library::SERVICES );
@@ -36,34 +36,34 @@ $fake = static function ( $done, $args, $url ) use ( $net ) {
 // Addresses.
 $closed = array( '0.0.0.0', '10.1.2.3', '100.64.0.1', '100.127.255.255', '127.0.0.1', '169.254.169.254', '172.16.0.1', '172.31.255.255', '192.0.0.8', '192.0.2.1', '192.168.1.1', '198.18.0.1', '198.19.255.255', '198.51.100.7', '203.0.113.7', '224.0.0.1', '239.1.1.1', '240.0.0.1', '255.255.255.255', '::', '::1', '::ffff:127.0.0.1', '::ffff:a9fe:a9fe', '::127.0.0.1', '64:ff9b::a9fe:a9fe', '64:ff9b:1::1', 'fe80::1', 'fc00::1', 'fd12:3456::1', 'ff02::1', '2001:db8::1', '2001::1', '2002:7f00:1::1', '100::1', '', 'example.org' );
 foreach ( $closed as $ip ) {
-	opf_ok( ! Address::is_public( $ip ), "closed: $ip" );
+	liberonda_forms_ok( ! Address::is_public( $ip ), "closed: $ip" );
 }
 foreach ( array( '1.1.1.1', '100.63.255.255', '100.128.0.1', '172.15.0.1', '172.32.0.1', '192.0.1.1', '198.17.255.255', '198.20.0.1', '223.255.255.255', '::ffff:8.8.8.8', '64:ff9b::808:808', '2606:4700:4700::1111', '2001:4860:4860::8888' ) as $ip ) {
-	opf_ok( Address::is_public( $ip ), "open: $ip" );
+	liberonda_forms_ok( Address::is_public( $ip ), "open: $ip" );
 }
-opf_eq( 'a.example:443:1.1.1.1,[2606:4700::1]', Address::pin( 'https://a.example/x', array( '1.1.1.1', '2606:4700::1' ), '8.0.0' ), 'the connection is told where to go' );
-opf_eq( 'a.example:8443:1.1.1.1', Address::pin( 'https://a.example:8443/x', array( '1.1.1.1', '1.0.0.1' ), '7.52.1' ), 'an old curl knows one address' );
+liberonda_forms_eq( 'a.example:443:1.1.1.1,[2606:4700::1]', Address::pin( 'https://a.example/x', array( '1.1.1.1', '2606:4700::1' ), '8.0.0' ), 'the connection is told where to go' );
+liberonda_forms_eq( 'a.example:8443:1.1.1.1', Address::pin( 'https://a.example:8443/x', array( '1.1.1.1', '1.0.0.1' ), '7.52.1' ), 'an old curl knows one address' );
 
 // The real transport, with addresses that it must not reach.
 foreach ( array( 'http://169.254.169.254/latest/', 'http://100.64.0.1/', 'http://127.1/', 'http://2130706433/', 'http://0x7f.1/', 'http://localhost:5678/', 'https://[::1]/', 'ftp://1.1.1.1/', 'http://1.1.1.1:22/', 'https://user:word@1.1.1.1/' ) as $url ) {
 	$error = Http::send( 'GET', $url );
-	opf_ok( is_wp_error( $error ) && 'opf_service_address' === $error->get_error_code() && ! $error->get_error_data()['retry'], "refused: $url" );
+	liberonda_forms_ok( is_wp_error( $error ) && 'liberonda_forms_service_address' === $error->get_error_code() && ! $error->get_error_data()['retry'], "refused: $url" );
 }
 foreach ( array( 'http://10.0.0.1/', 'http://localhost:5678/webhook/a', 'http://1.1.1.1:1880/hook' ) as $url ) {
 	$said = Http::send( 'GET', $url )->get_error_message();
-	opf_ok( false !== strpos( $said, 'openforms_allow_private_hosts' ) && false !== strpos( $said, Address::DOCS ), "it says what to do: $url" );
+	liberonda_forms_ok( false !== strpos( $said, 'liberonda_forms_allow_private_hosts' ) && false !== strpos( $said, Address::DOCS ), "it says what to do: $url" );
 }
 $error = Http::send( 'GET', 'https://nobody.invalid/' );
-opf_ok( is_wp_error( $error ) && $error->get_error_data()['retry'], 'a name that is not found now may be found later' );
+liberonda_forms_ok( is_wp_error( $error ) && $error->get_error_data()['retry'], 'a name that is not found now may be found later' );
 $open = static function ( $allowed, $host ) {
 	return '127.0.0.1' === $host;
 };
-add_filter( 'openforms_allow_private_hosts', $open, 10, 2 );
+add_filter( 'liberonda_forms_allow_private_hosts', $open, 10, 2 );
 $error = Http::send( 'GET', 'http://127.0.0.1:9/' );
-opf_ok( is_wp_error( $error ) && 'opf_service_unreachable' === $error->get_error_code(), 'the filter of the owner lets a request out' );
-opf_eq( 'opf_service_address', Http::send( 'GET', 'http://10.0.0.1/' )->get_error_code(), 'only to the host he named' );
-remove_filter( 'openforms_allow_private_hosts', $open, 10 );
-opf_ok( ! has_filter( 'pre_http_request' ) || ! has_action( 'http_api_curl' ), 'nothing stays behind' );
+liberonda_forms_ok( is_wp_error( $error ) && 'liberonda_forms_service_unreachable' === $error->get_error_code(), 'the filter of the owner lets a request out' );
+liberonda_forms_eq( 'liberonda_forms_service_address', Http::send( 'GET', 'http://10.0.0.1/' )->get_error_code(), 'only to the host he named' );
+remove_filter( 'liberonda_forms_allow_private_hosts', $open, 10 );
+liberonda_forms_ok( ! has_filter( 'pre_http_request' ) || ! has_action( 'http_api_curl' ), 'nothing stays behind' );
 
 add_filter( 'pre_http_request', $fake, 1, 3 );
 
@@ -83,9 +83,9 @@ foreach ( $ids as $id ) {
 		$other                 = $values;
 		$other[ $item['key'] ] = 'two.' . ( isset( $item['hosts'] ) ? $item['hosts'][0] : 'example.org' );
 		$net->asked            = array();
-		update_option( Integrations::OPTION . $id, OpenForms\Integration_Settings::sealed( $schema, $other ), false );
+		update_option( Integrations::OPTION . $id, Liberonda\Forms\Integration_Settings::sealed( $schema, $other ), false );
 		if ( $service instanceof OAuth ) {
-			$service->remember( array( 'access' => OpenForms\Services\Vault::seal( 'acce55' ), 'until' => time() + 3000 ) );
+			$service->remember( array( 'access' => Liberonda\Forms\Services\Vault::seal( 'acce55' ), 'until' => time() + 3000 ) );
 		}
 		Library::guarded(
 			static function () use ( $service ) {
@@ -96,7 +96,7 @@ foreach ( $ids as $id ) {
 		foreach ( $net->asked as $asked ) {
 			$leads = $leads || false !== strpos( (string) wp_parse_url( $asked['url'], PHP_URL_HOST ), 'two.' );
 		}
-		opf_ok( ! $leads || (bool) array_diff( $service->places( $other ), $service->places( $values ) ), "$id {$item['key']}: a setting that leads elsewhere is known to do so" );
+		liberonda_forms_ok( ! $leads || (bool) array_diff( $service->places( $other ), $service->places( $values ) ), "$id {$item['key']}: a setting that leads elsewhere is known to do so" );
 		delete_option( Integrations::OPTION . $id );
 		delete_option( Integrations::OPTION . '@' . $id );
 	}
@@ -113,18 +113,18 @@ $moves = array(
 foreach ( $moves as $id => list( $setting, $one, $two, $more ) ) {
 	$service = Library::get( $id );
 	$secret  = array_values( wp_list_filter( $service->site_settings(), array( 'type' => 'secret' ) ) )[0]['key'];
-	opf_eq( true, Integrations::save_site( $service, array( $setting => $one, $secret => 'the-key' ) + $more ), "$id: saved" );
-	list( $code, $said ) = opf_rest( 'PUT', "/admin/integrations/$id/settings", array( 'values' => array( $setting => $two, $secret => '' ) ) );
-	opf_eq( array( 422, 'opf_secret_again' ), array( $code, $said['code'] ), "$id: another host needs the key again" );
-	opf_eq( array( $one, 'the-key' ), array( $service->key( $setting ), $service->key( $secret ) ), "$id: and nothing has changed" );
-	opf_eq( true, Integrations::save_site( $service, array( $setting => $one . '/' ) ), "$id: the same host written in another way does not" );
-	opf_eq( true, Integrations::save_site( $service, array( $setting => '' ) ), "$id: an address can be taken away" );
-	opf_ok( is_wp_error( Integrations::save_site( $service, array( $setting => $two ) ) ), "$id: which is no way around it" );
-	opf_eq( true, Integrations::save_site( $service, array( $setting => $two, $secret => 'new-key' ) ), "$id: with its key it is saved" );
-	opf_eq( true, Integrations::save_site( $service, array( $setting => $one, $secret => null ) ), "$id: or without any" );
+	liberonda_forms_eq( true, Integrations::save_site( $service, array( $setting => $one, $secret => 'the-key' ) + $more ), "$id: saved" );
+	list( $code, $said ) = liberonda_forms_rest( 'PUT', "/admin/integrations/$id/settings", array( 'values' => array( $setting => $two, $secret => '' ) ) );
+	liberonda_forms_eq( array( 422, 'liberonda_forms_secret_again' ), array( $code, $said['code'] ), "$id: another host needs the key again" );
+	liberonda_forms_eq( array( $one, 'the-key' ), array( $service->key( $setting ), $service->key( $secret ) ), "$id: and nothing has changed" );
+	liberonda_forms_eq( true, Integrations::save_site( $service, array( $setting => $one . '/' ) ), "$id: the same host written in another way does not" );
+	liberonda_forms_eq( true, Integrations::save_site( $service, array( $setting => '' ) ), "$id: an address can be taken away" );
+	liberonda_forms_ok( is_wp_error( Integrations::save_site( $service, array( $setting => $two ) ) ), "$id: which is no way around it" );
+	liberonda_forms_eq( true, Integrations::save_site( $service, array( $setting => $two, $secret => 'new-key' ) ), "$id: with its key it is saved" );
+	liberonda_forms_eq( true, Integrations::save_site( $service, array( $setting => $one, $secret => null ) ), "$id: or without any" );
 	if ( 'activecampaign' !== $id ) {
 		foreach ( array( 'evil.example', 'evil.example?.zendesk.com', 'one.zendesk.com.evil.example', 'evil' . $one . '@evil.example', 'evil.example#' . $one ) as $bad ) {
-			opf_ok( is_wp_error( Integrations::save_site( $service, array( $setting => $bad, $secret => 'k' ) ) ), "$id: not an address of the service: $bad" );
+			liberonda_forms_ok( is_wp_error( Integrations::save_site( $service, array( $setting => $bad, $secret => 'k' ) ) ), "$id: not an address of the service: $bad" );
 		}
 	}
 }
@@ -133,38 +133,38 @@ foreach ( array( 'salesforce' => array( 'one--test.sandbox.my.salesforce.com', '
 		$service = Library::get( $id );
 		$setting = $moves[ $id ][0];
 		$secret  = array_values( wp_list_filter( $service->site_settings(), array( 'type' => 'secret' ) ) )[0]['key'];
-		opf_eq( true, Integrations::save_site( $service, array( $setting => $host, $secret => 'k' ) ), "$id: $host is an address of a customer" );
+		liberonda_forms_eq( true, Integrations::save_site( $service, array( $setting => $host, $secret => 'k' ) ), "$id: $host is an address of a customer" );
 	}
 }
 $jira = Library::get( 'jira' );
 $said = Integrations::save_site( $jira, array( 'site' => 'jira.agency.example', 'api_key' => 'k' ) );
-opf_ok( is_wp_error( $said ) && false !== strpos( $said->get_error_message(), 'openforms_service_hosts' ), 'a refused address says how to add it' );
+liberonda_forms_ok( is_wp_error( $said ) && false !== strpos( $said->get_error_message(), 'liberonda_forms_service_hosts' ), 'a refused address says how to add it' );
 $more = static function ( $hosts, $id ) {
 	return 'jira' === $id ? array_merge( $hosts, array( 'agency.example' ) ) : $hosts;
 };
-add_filter( 'openforms_service_hosts', $more, 10, 2 );
-opf_eq( true, Integrations::save_site( $jira, array( 'site' => 'jira.agency.example', 'api_key' => 'k' ) ), 'and then it is taken' );
-remove_filter( 'openforms_service_hosts', $more, 10 );
+add_filter( 'liberonda_forms_service_hosts', $more, 10, 2 );
+liberonda_forms_eq( true, Integrations::save_site( $jira, array( 'site' => 'jira.agency.example', 'api_key' => 'k' ) ), 'and then it is taken' );
+remove_filter( 'liberonda_forms_service_hosts', $more, 10 );
 foreach ( array( 'evil.example?.a.com', 'a.com@evil.example', 'a.com:99', 'a b.com', '//a.com', '' ) as $bad ) {
-	opf_eq( '', Places::host( $bad ), "no host in: $bad" );
+	liberonda_forms_eq( '', Places::host( $bad ), "no host in: $bad" );
 }
-opf_eq( 'a.example.com', Places::host( ' HTTPS://A.example.com/api/3/ ' ), 'a host is read out of an address' );
+liberonda_forms_eq( 'a.example.com', Places::host( ' HTTPS://A.example.com/api/3/ ' ), 'a host is read out of an address' );
 
 $webhook = Library::get( 'webhook' );
 $first   = array( 'name' => 'A', 'url' => 'https://shared.example.org/one' );
-opf_eq( true, Integrations::save_site( $webhook, array( 'channels' => array( $first ), 'authorization' => 'Bearer abc', 'signing' => 'sign' ) ), 'webhook: saved' );
+liberonda_forms_eq( true, Integrations::save_site( $webhook, array( 'channels' => array( $first ), 'authorization' => 'Bearer abc', 'signing' => 'sign' ) ), 'webhook: saved' );
 $first['id'] = Integrations::site_values( $webhook )['channels'][0]['id'];
 $kept        = array( 'id' => $first['id'], 'name' => 'Renamed', 'url' => '' );
-opf_eq( true, Integrations::save_site( $webhook, array( 'channels' => array( $kept ) ) ), 'webhook: a new name changes no address' );
+liberonda_forms_eq( true, Integrations::save_site( $webhook, array( 'channels' => array( $kept ) ) ), 'webhook: a new name changes no address' );
 $more = array( $kept, array( 'name' => 'B', 'url' => 'https://shared.example.org/two' ) );
 $said = Integrations::save_site( $webhook, array( 'channels' => $more ) );
-opf_ok( is_wp_error( $said ) && 'opf_secret_again' === $said->get_error_code(), 'webhook: the header does not go to an address added later, also on the same server' );
-opf_ok( is_wp_error( $said ) && false === strpos( $said->get_error_message(), 'Signing' ), 'webhook: the signing secret never leaves the site and may stay' );
-opf_eq( true, Integrations::save_site( $webhook, array( 'channels' => $more, 'authorization' => 'Bearer abc' ) ), 'webhook: entered again it does' );
-opf_eq( 'sign', $webhook->key( 'signing' ), 'webhook: and the signing secret is still there' );
+liberonda_forms_ok( is_wp_error( $said ) && 'liberonda_forms_secret_again' === $said->get_error_code(), 'webhook: the header does not go to an address added later, also on the same server' );
+liberonda_forms_ok( is_wp_error( $said ) && false === strpos( $said->get_error_message(), 'Signing' ), 'webhook: the signing secret never leaves the site and may stay' );
+liberonda_forms_eq( true, Integrations::save_site( $webhook, array( 'channels' => $more, 'authorization' => 'Bearer abc' ) ), 'webhook: entered again it does' );
+liberonda_forms_eq( 'sign', $webhook->key( 'signing' ), 'webhook: and the signing secret is still there' );
 
 // Values in a path.
-$doc       = OpenForms\Schema::sanitize( array( 'title' => 'Paths', 'fields' => array( array( 'id' => 'f1', 'type' => 'email', 'key' => 'email', 'label' => 'Email' ) ) ) );
+$doc       = Liberonda\Forms\Schema::sanitize( array( 'title' => 'Paths', 'fields' => array( array( 'id' => 'f1', 'type' => 'email', 'key' => 'email', 'label' => 'Email' ) ) ) );
 $doc['id'] = 5;
 $entry     = array( 'id' => 7, 'form_id' => 5, 'status' => 'new', 'lang' => '', 'created_at' => '2026-12-30 10:00:00', 'source_url' => home_url( '/' ), 'meta' => array(), 'data' => array( 'email' => 'anna@example.test' ) );
 $pem       = '';
@@ -185,7 +185,7 @@ foreach ( $ids as $id ) {
 	}
 	Integrations::save_site( $service, $keys );
 	if ( $service instanceof OAuth ) {
-		$service->remember( array( 'access' => OpenForms\Services\Vault::seal( 'acce55' ), 'until' => time() + 3000 ) );
+		$service->remember( array( 'access' => Liberonda\Forms\Services\Vault::seal( 'acce55' ), 'until' => time() + 3000 ) );
 	}
 	foreach ( $service->actions() as $name => $action ) {
 		foreach ( $odd as $value ) {
@@ -212,7 +212,7 @@ foreach ( $ids as $id ) {
 				$path = (string) wp_parse_url( $asked['url'], PHP_URL_PATH );
 				$bad  = $bad || preg_match( '~(^|/)\.\.?(/|$)' . ( 'storage' === $service->about()['category'] ? '' : '|a/b' ) . '~', $path ) || false !== strpos( $asked['url'], '#' ) || false !== strpos( $asked['url'], 'c=d' ) ? $asked['url'] : $bad;
 			}
-			opf_eq( '', $bad, "$id $name: a value stays inside its place in the path" );
+			liberonda_forms_eq( '', $bad, "$id $name: a value stays inside its place in the path" );
 		}
 	}
 	$service->disconnect();
@@ -248,7 +248,7 @@ foreach ( $ids as $id ) {
 	}
 	Integrations::save_site( $service, $keys );
 	if ( $service instanceof OAuth ) {
-		$service->remember( array( 'access' => OpenForms\Services\Vault::seal( 'acce55' ), 'until' => time() + 3000 ) );
+		$service->remember( array( 'access' => Liberonda\Forms\Services\Vault::seal( 'acce55' ), 'until' => time() + 3000 ) );
 	}
 	foreach ( $bodies as $body ) {
 		$net->body = $body;
@@ -268,7 +268,7 @@ foreach ( $ids as $id ) {
 		}
 	}
 	$service->disconnect();
-	opf_eq( array(), array_values( array_unique( $warned ) ), "$id: an answer with gaps gives no warning" );
+	liberonda_forms_eq( array(), array_values( array_unique( $warned ) ), "$id: an answer with gaps gives no warning" );
 	$warned = array();
 }
 restore_error_handler();
@@ -280,8 +280,8 @@ if ( PHP_VERSION_ID < 80100 ) {
 	$put->setAccessible( true );
 }
 $feed  = Feeds::clean( array( array( 'action' => 'save', 'values' => array( 'folder' => 'abcdefghijkl' ) ) ), $drive )[0];
-$error = $put->invoke( $drive, 'a.txt', 'a', 'text/plain', new OpenForms\Services\Delivery( $drive, $entry, $doc, $feed ) );
-opf_ok( is_wp_error( $error ) && $error->get_error_data()['retry'], 'Google Drive without an address for the file is tried again' );
+$error = $put->invoke( $drive, 'a.txt', 'a', 'text/plain', new Liberonda\Forms\Services\Delivery( $drive, $entry, $doc, $feed ) );
+liberonda_forms_ok( is_wp_error( $error ) && $error->get_error_data()['retry'], 'Google Drive without an address for the file is tried again' );
 $drive->disconnect();
 $net->body = '{"id":"1"}';
 
@@ -296,7 +296,7 @@ $sms  = array(
 $most = static function () {
 	return 1;
 };
-add_filter( 'openforms_texts_per_number', $most );
+add_filter( 'liberonda_forms_texts_per_number', $most );
 foreach ( $sms as $id => list( $name, $keys ) ) {
 	$service = Library::get( $id );
 	foreach ( $service->site_settings() as $item ) {
@@ -313,21 +313,21 @@ foreach ( $sms as $id => list( $name, $keys ) ) {
 			}
 		);
 	}
-	opf_ok( ! is_wp_error( $results[0] ) || 'opf_phone_limit' !== $results[0]->get_error_code(), "$id: the first text goes" );
-	opf_ok( is_wp_error( $results[1] ) && 'opf_phone_limit' === $results[1]->get_error_code(), "$id: a test counts for the limit of a number" );
+	liberonda_forms_ok( ! is_wp_error( $results[0] ) || 'liberonda_forms_phone_limit' !== $results[0]->get_error_code(), "$id: the first text goes" );
+	liberonda_forms_ok( is_wp_error( $results[1] ) && 'liberonda_forms_phone_limit' === $results[1]->get_error_code(), "$id: a test counts for the limit of a number" );
 	$service->disconnect();
 }
-remove_filter( 'openforms_texts_per_number', $most );
+remove_filter( 'liberonda_forms_texts_per_number', $most );
 
-$count = 'opf_r_try' . get_current_user_id();
+$count = 'liberonda_forms_r_try' . get_current_user_id();
 $tries = get_transient( $count );
 set_transient( $count, array_fill( 0, Rest_Services::TESTS - 1, time() ), HOUR_IN_SECONDS );
 Integrations::save_site( $webhook, array( 'channels' => array( $first ), 'authorization' => null ) );
 $body = array( 'service' => 'webhook', 'doc' => $doc, 'feed' => array( 'action' => 'send', 'values' => array( 'channel' => $first['id'] ) ) );
-opf_eq( 200, opf_rest( 'POST', '/admin/forms/5/integrations/test', $body )[0], 'the last test of the hour' );
+liberonda_forms_eq( 200, liberonda_forms_rest( 'POST', '/admin/forms/5/integrations/test', $body )[0], 'the last test of the hour' );
 $net->asked = array();
-opf_eq( 429, opf_rest( 'POST', '/admin/forms/5/integrations/test', $body )[0], 'and one too many' );
-opf_eq( array(), $net->asked, 'which sends nothing' );
+liberonda_forms_eq( 429, liberonda_forms_rest( 'POST', '/admin/forms/5/integrations/test', $body )[0], 'and one too many' );
+liberonda_forms_eq( array(), $net->asked, 'which sends nothing' );
 delete_transient( $count );
 if ( is_array( $tries ) ) {
 	set_transient( $count, $tries, HOUR_IN_SECONDS );
@@ -341,4 +341,4 @@ foreach ( $before as $name => $value ) {
 		update_option( Integrations::OPTION . $name, $value, false );
 	}
 }
-opf_done();
+liberonda_forms_done();

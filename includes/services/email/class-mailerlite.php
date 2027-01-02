@@ -2,13 +2,13 @@
 /**
  * MailerLite.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,18 +25,18 @@ class Mailerlite extends Service {
 		return array(
 			'name'     => 'MailerLite',
 			'category' => 'email',
-			'text'     => __( 'Adds subscribers to groups, with your own fields.', 'openforms' ),
+			'text'     => __( 'Adds subscribers to groups, with your own fields.', 'liberonda-forms' ),
 			'link'     => 'https://dashboard.mailerlite.com/integrations/api',
 			'steps'    => array(
-				__( 'In MailerLite open Integrations and choose MailerLite API.', 'openforms' ),
-				__( 'Choose Generate new token, give it a name and copy it here.', 'openforms' ),
+				__( 'In MailerLite open Integrations and choose MailerLite API.', 'liberonda-forms' ),
+				__( 'Choose Generate new token, give it a name and copy it here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'API token', 'openforms' ) ),
+			self::secret( __( 'API token', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -55,12 +55,12 @@ class Mailerlite extends Service {
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
-					self::value( 'groups', __( 'Groups', 'openforms' ), 'many', array( 'source' => 'groups' ) ),
+					self::value( 'groups', __( 'Groups', 'liberonda-forms' ), 'many', array( 'source' => 'groups' ) ),
 					self::email(),
-					self::flag( 'double', __( 'Ask the person to confirm by e-mail (double opt-in)', 'openforms' ), array( 'help' => __( 'Double opt-in for API must also be on in the settings of MailerLite.', 'openforms' ) ) ),
-					self::flag( 'again', __( 'Subscribe people again who had left', 'openforms' ) ),
+					self::flag( 'double', __( 'Ask the person to confirm by e-mail (double opt-in)', 'liberonda-forms' ), array( 'help' => __( 'Double opt-in for API must also be on in the settings of MailerLite.', 'liberonda-forms' ) ) ),
+					self::flag( 'again', __( 'Subscribe people again who had left', 'liberonda-forms' ) ),
 				),
 				'more'   => array( 'source' => 'fields' ),
 			),

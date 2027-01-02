@@ -2,15 +2,15 @@
 /**
  * A form as a file, and a form from a file.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The file is { openforms: 1, version, form }. A file from anywhere is not trusted: it is
+ * The file is { liberonda-forms: 1, version, form }. A file from anywhere is not trusted: it is
  * limited in size and depth, goes through Schema::sanitize() like every document, becomes a
  * draft, and what could send answers or visitors elsewhere is left out or named.
  */
@@ -36,8 +36,8 @@ class Transfer {
 
 	/** Registers the routes. */
 	public static function routes() {
-		Rest::route( '/admin/forms/(?P<id>\d+)/export', 'GET', array( __CLASS__, 'download' ), 'opf_manage_forms' );
-		Rest::route( '/admin/forms/import', 'POST', array( __CLASS__, 'upload' ), 'opf_manage_forms' );
+		Rest::route( '/admin/forms/(?P<id>\d+)/export', 'GET', array( __CLASS__, 'download' ), 'liberonda_forms_manage_forms' );
+		Rest::route( '/admin/forms/import', 'POST', array( __CLASS__, 'upload' ), 'liberonda_forms_manage_forms' );
 	}
 
 	/**
@@ -48,7 +48,7 @@ class Transfer {
 	 */
 	public static function download( $request ) {
 		$file = self::export( (int) $request['id'], rest_sanitize_boolean( $request['addresses'] ) );
-		return $file ? $file : Rest::error( 'opf_not_found', __( 'This form does not exist.', 'openforms' ), 404 );
+		return $file ? $file : Rest::error( 'liberonda_forms_not_found', __( 'This form does not exist.', 'liberonda-forms' ), 404 );
 	}
 
 	/**
@@ -88,8 +88,8 @@ class Transfer {
 			$doc     = self::without_addresses( $doc, $dropped );
 		}
 		return array(
-			'openforms' => self::FORMAT,
-			'version'   => OPENFORMS_VERSION,
+			'liberonda_forms' => self::FORMAT,
+			'version'   => LIBERONDA_FORMS_VERSION,
 			'form'      => $doc,
 		);
 	}
@@ -114,10 +114,10 @@ class Transfer {
 		$unknown = array_diff( array_keys( $doc ), array_keys( Schema::sanitize( array() ) ) );
 		if ( $unknown ) {
 			/* translators: %s: names. */
-			$say( 'unknown_keys', sprintf( __( 'Parts of the file that OpenForms does not know were left out: %s.', 'openforms' ), Schema::line( implode( ', ', array_slice( $unknown, 0, 20 ) ) ) ) );
+			$say( 'unknown_keys', sprintf( __( 'Parts of the file that Liberonda Forms does not know were left out: %s.', 'liberonda-forms' ), Schema::line( implode( ', ', array_slice( $unknown, 0, 20 ) ) ) ) );
 		}
 		if ( ! empty( $doc['integrations'] ) ) {
-			$say( 'integrations', __( 'The connections to other services were left out: set them up again.', 'openforms' ) );
+			$say( 'integrations', __( 'The connections to other services were left out: set them up again.', 'liberonda-forms' ) );
 		}
 		unset( $doc['integrations'], $doc['translation_sources'] );
 		$doc = Schema::sanitize( $doc );
@@ -133,11 +133,11 @@ class Transfer {
 			}
 		}
 		if ( $paged ) {
-			$say( 'page_redirect', __( 'The pages shown after sending were left out: choose them again.', 'openforms' ) );
+			$say( 'page_redirect', __( 'The pages shown after sending were left out: choose them again.', 'liberonda-forms' ) );
 		}
 		if ( $urls ) {
 			/* translators: %s: web addresses. */
-			$say( 'url_redirect', sprintf( __( 'After sending, visitors are sent to these addresses. Check them before publishing: %s', 'openforms' ), implode( ' ', array_unique( $urls ) ) ) );
+			$say( 'url_redirect', sprintf( __( 'After sending, visitors are sent to these addresses. Check them before publishing: %s', 'liberonda-forms' ), implode( ' ', array_unique( $urls ) ) ) );
 		}
 
 		$found   = array();
@@ -146,17 +146,17 @@ class Transfer {
 			$list = Schema::line( implode( ', ', array_slice( array_unique( $found ), 0, 50 ) ) );
 			if ( $addresses ) {
 				/* translators: %s: e-mail addresses. */
-				$say( 'recipients_kept', sprintf( __( 'The answers of this form will be sent to these addresses. Check them before publishing: %s', 'openforms' ), $list ) );
+				$say( 'recipients_kept', sprintf( __( 'The answers of this form will be sent to these addresses. Check them before publishing: %s', 'liberonda-forms' ), $list ) );
 			} else {
 				$doc = $cleaned;
 				/* translators: %s: e-mail addresses. */
-				$say( 'recipients', sprintf( __( 'These e-mail addresses were left out: %s', 'openforms' ), $list ) );
+				$say( 'recipients', sprintf( __( 'These e-mail addresses were left out: %s', 'liberonda-forms' ), $list ) );
 			}
 		}
 		foreach ( Repeater\Rows::flat( $doc['fields'] ) as $field ) {
 			if ( ! Fields::get( $field['type'] ) ) {
 				/* translators: %s: field key. */
-				$say( 'unknown_type', sprintf( __( 'The field "%s" needs a plugin that is not active. Visitors do not see it.', 'openforms' ), $field['key'] ) );
+				$say( 'unknown_type', sprintf( __( 'The field "%s" needs a plugin that is not active. Visitors do not see it.', 'liberonda-forms' ), $field['key'] ) );
 			}
 		}
 
@@ -164,25 +164,25 @@ class Transfer {
 		$settings = $doc['settings'];
 		if ( $settings['privacy']['retention_days'] ) {
 			/* translators: %s: number of days. */
-			$say( 'retention', sprintf( __( 'Entries of this form are deleted after %s days. Check it before publishing.', 'openforms' ), $settings['privacy']['retention_days'] ) );
+			$say( 'retention', sprintf( __( 'Entries of this form are deleted after %s days. Check it before publishing.', 'liberonda-forms' ), $settings['privacy']['retention_days'] ) );
 		}
 		if ( $settings['privacy']['store_ip'] ) {
-			$say( 'store_ip', __( 'This form stores the IP address of the visitor. Check it before publishing.', 'openforms' ) );
+			$say( 'store_ip', __( 'This form stores the IP address of the visitor. Check it before publishing.', 'liberonda-forms' ) );
 		}
 		if ( 'off' !== $settings['copy']['mode'] ) {
-			$say( 'copy', __( 'This form sends a copy of the answers to the person who fills it in. Check it before publishing.', 'openforms' ) );
+			$say( 'copy', __( 'This form sends a copy of the answers to the person who fills it in. Check it before publishing.', 'liberonda-forms' ) );
 		}
 		if ( ! $settings['spam']['enabled'] ) {
-			$say( 'spam_off', __( 'The anti-bot protection of this form is off. Check it before publishing.', 'openforms' ) );
+			$say( 'spam_off', __( 'The anti-bot protection of this form is off. Check it before publishing.', 'liberonda-forms' ) );
 		}
 
 		// CSS can hide what a visitor agrees to, or put other words over it.
 		if ( ! empty( $doc['settings']['css']['code'] ) ) {
 			if ( $css && Custom_Css::allowed() ) {
-				$say( 'css_kept', __( 'The CSS in the file was kept. It can hide or cover parts of the form: read it before publishing.', 'openforms' ) );
+				$say( 'css_kept', __( 'The CSS in the file was kept. It can hide or cover parts of the form: read it before publishing.', 'liberonda-forms' ) );
 			} else {
 				$doc['settings']['css'] = Custom_Css::clean( array() );
-				$say( 'css', __( 'The CSS in the file was left out, because it can hide or cover parts of the form. Whoever may write CSS can keep it while importing.', 'openforms' ) );
+				$say( 'css', __( 'The CSS in the file was left out, because it can hide or cover parts of the form. Whoever may write CSS can keep it while importing.', 'liberonda-forms' ) );
 			}
 		}
 
@@ -190,25 +190,25 @@ class Transfer {
 		$doc = After\Parts::portable( $doc, $off );
 		if ( $off ) {
 			/* translators: %s: names of the parts. */
-			$say( 'after', sprintf( __( 'These parts of the tab "After sending" were turned off or lost their files. Look at them again: %s.', 'openforms' ), implode( ', ', array_intersect_key( After\Parts::names(), array_flip( $off ) ) ) ) );
+			$say( 'after', sprintf( __( 'These parts of the tab "After sending" were turned off or lost their files. Look at them again: %s.', 'liberonda-forms' ), implode( ', ', array_intersect_key( After\Parts::names(), array_flip( $off ) ) ) ) );
 		}
 		$limits = array();
 		$doc    = Restrictions::portable( $doc, 'import', $limits );
 		if ( isset( $limits['password'] ) ) {
-			$say( 'limits_password', __( 'The form asks for a password, which is never in the file. Write a new one before publishing.', 'openforms' ) );
+			$say( 'limits_password', __( 'The form asks for a password, which is never in the file. Write a new one before publishing.', 'liberonda-forms' ) );
 		}
 		if ( isset( $limits['links'] ) ) {
-			$say( 'limits_links', __( 'The forms to show when this one is closed were left out, because their numbers mean other forms here. Choose them again.', 'openforms' ) );
+			$say( 'limits_links', __( 'The forms to show when this one is closed were left out, because their numbers mean other forms here. Choose them again.', 'liberonda-forms' ) );
 		}
 		$media = array();
 		$doc   = Media_Check::portable( $doc, $media );
 		if ( $media ) {
 			/* translators: %s: names of parts of the form. */
-			$say( 'media', sprintf( __( 'Pictures and files of the media library were left out, because their numbers mean other files on another site. Choose them again: %s.', 'openforms' ), implode( ', ', $media ) ) );
+			$say( 'media', sprintf( __( 'Pictures and files of the media library were left out, because their numbers mean other files on another site. Choose them again: %s.', 'liberonda-forms' ), implode( ', ', $media ) ) );
 		}
 		$id = Forms::create( $doc );
 		if ( ! $id ) {
-			return Rest::error( 'opf_save', __( 'The form could not be saved.', 'openforms' ), 500 );
+			return Rest::error( 'liberonda_forms_save', __( 'The form could not be saved.', 'liberonda-forms' ), 500 );
 		}
 		return array(
 			'id'       => $id,
@@ -224,20 +224,20 @@ class Transfer {
 	 */
 	private static function read( $content ) {
 		$refuse = static function ( $message, $status = 400 ) {
-			return Rest::error( 'opf_import', $message, $status );
+			return Rest::error( 'liberonda_forms_import', $message, $status );
 		};
 		if ( ! is_string( $content ) ) {
-			return $refuse( __( 'The file is missing.', 'openforms' ) );
+			return $refuse( __( 'The file is missing.', 'liberonda-forms' ) );
 		}
 		if ( strlen( $content ) > self::MAX_BYTES ) {
-			return $refuse( __( 'The file is too large.', 'openforms' ), 413 );
+			return $refuse( __( 'The file is too large.', 'liberonda-forms' ), 413 );
 		}
 		$file = json_decode( 0 === strpos( $content, "\xEF\xBB\xBF" ) ? substr( $content, 3 ) : $content, true, self::MAX_DEPTH );
-		if ( ! is_array( $file ) || ! isset( $file['openforms'], $file['form'] ) || ! is_array( $file['form'] ) ) {
-			return $refuse( __( 'This is not a form saved by OpenForms.', 'openforms' ) );
+		if ( ! is_array( $file ) || ! isset( $file['liberonda_forms'], $file['form'] ) || ! is_array( $file['form'] ) ) {
+			return $refuse( __( 'This is not a form saved by Liberonda Forms.', 'liberonda-forms' ) );
 		}
-		if ( self::FORMAT !== $file['openforms'] ) {
-			return $refuse( __( 'This file was saved by a newer version of OpenForms.', 'openforms' ) );
+		if ( self::FORMAT !== $file['liberonda_forms'] ) {
+			return $refuse( __( 'This file was saved by a newer version of Liberonda Forms.', 'liberonda-forms' ) );
 		}
 		$fields  = isset( $file['form']['fields'] ) ? (array) $file['form']['fields'] : array();
 		foreach ( $fields as $field ) {
@@ -248,7 +248,7 @@ class Transfer {
 			$options += isset( $field['options'] ) && is_array( $field['options'] ) ? count( $field['options'] ) : 0;
 		}
 		if ( count( $fields ) > self::MAX_FIELDS || $options > self::MAX_OPTIONS ) {
-			return $refuse( __( 'The form in this file has too many fields or choices.', 'openforms' ), 413 );
+			return $refuse( __( 'The form in this file has too many fields or choices.', 'liberonda-forms' ), 413 );
 		}
 		return $file['form'];
 	}

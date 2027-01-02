@@ -1,9 +1,9 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Writer;
+namespace LiberondaFormsLib\Mpdf\Writer;
 
-use OpenFormsLib\Mpdf\Strict;
-use OpenFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Strict;
+use LiberondaFormsLib\Mpdf\Mpdf;
 
 final class BackgroundWriter
 {
@@ -11,12 +11,12 @@ final class BackgroundWriter
 	use Strict;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	private $mpdf;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\BaseWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\BaseWriter
 	 */
 	private $writer;
 
@@ -121,7 +121,7 @@ final class BackgroundWriter
 			}
 
 			if (!$img_obj) {
-				throw new \OpenFormsLib\Mpdf\MpdfException('Problem: Image object not found for background pattern ' . $img['i']);
+				throw new \LiberondaFormsLib\Mpdf\MpdfException('Problem: Image object not found for background pattern ' . $img['i']);
 			}
 
 			$this->writer->object();

@@ -24,17 +24,17 @@ function Value( { field } ) {
 	const [ shown, setShown ] = useState( false );
 	const text = field.text || asText( field.value );
 	if ( ! text ) {
-		return <span className="of-muted">{ __( 'No answer', 'openforms' ) }</span>;
+		return <span className="lbf-a-muted">{ __( 'No answer', 'liberonda-forms' ) }</span>;
 	}
 	// A password is stored as bullets: there is nothing to show.
 	if ( field.type === 'password' ) {
-		return <span aria-label={ __( 'Hidden', 'openforms' ) }>••••••</span>;
+		return <span aria-label={ __( 'Hidden', 'liberonda-forms' ) }>••••••</span>;
 	}
 	if ( field.sensitive && ! shown ) {
 		return (
-			<span className="of-row">
-				<span aria-label={ __( 'Hidden', 'openforms' ) }>••••••</span>
-				<Button small onClick={ () => setShown( true ) }>{ __( 'Show', 'openforms' ) }<span className="screen-reader-text"> { field.label }</span></Button>
+			<span className="lbf-a-row">
+				<span aria-label={ __( 'Hidden', 'liberonda-forms' ) }>••••••</span>
+				<Button small onClick={ () => setShown( true ) }>{ __( 'Show', 'liberonda-forms' ) }<span className="screen-reader-text"> { field.label }</span></Button>
 			</span>
 		);
 	}
@@ -42,27 +42,27 @@ function Value( { field } ) {
 		return (
 			<Fragment>
 				<RowTable table={ field.table } label={ field.label || field.key } />
-				{ field.sensitive && <Button small kind="ghost" onClick={ () => setShown( false ) }>{ __( 'Hide', 'openforms' ) }<span className="screen-reader-text"> { field.label }</span></Button> }
+				{ field.sensitive && <Button small kind="ghost" onClick={ () => setShown( false ) }>{ __( 'Hide', 'liberonda-forms' ) }<span className="screen-reader-text"> { field.label }</span></Button> }
 			</Fragment>
 		);
 	}
 	const href = target( field, text );
 	const web = field.type === 'url';
 	return (
-		<span className="of-answer" dir="auto">
+		<span className="lbf-a-answer" dir="auto">
 			{ field.files ? <EntryFiles files={ field.files } signature={ field.type === 'signature' } /> : href ? <a href={ href } target={ web ? '_blank' : undefined } rel={ web ? 'noreferrer' : undefined }>{ text }</a> : (
 				<Fragment>
-					{ field.type === 'color' && <i className="of-swatch" style={ { background: text } } aria-hidden="true" /> }
+					{ field.type === 'color' && <i className="lbf-a-swatch" style={ { background: text } } aria-hidden="true" /> }
 					{ text }
 				</Fragment>
 			) }
-			{ field.sensitive && <Button small kind="ghost" onClick={ () => setShown( false ) }>{ __( 'Hide', 'openforms' ) }<span className="screen-reader-text"> { field.label }</span></Button> }
+			{ field.sensitive && <Button small kind="ghost" onClick={ () => setShown( false ) }>{ __( 'Hide', 'liberonda-forms' ) }<span className="screen-reader-text"> { field.label }</span></Button> }
 		</span>
 	);
 }
 
 export const Answers = ( { fields } ) => (
-	<dl className="of-answers">
+	<dl className="lbf-a-answers">
 		{ fields.map( ( f ) => {
 			const tick = isTick( f ) && ! f.sensitive;
 			const yes = tick && !! f.value && f.value !== '0';

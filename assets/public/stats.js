@@ -1,9 +1,9 @@
 /**
- * OpenForms statistics: tells the site that a form was seen, that somebody began to fill it in,
+ * Liberonda Forms statistics: tells the site that a form was seen, that somebody began to fill it in,
  * and which field or page they touched last before they left. Numbers only: no cookie, nothing
  * that names a person, and never what was written. The message itself is counted by the server.
  */
-( window.opfModules = window.opfModules || {} ).stats = function ( form, api ) {
+( window.liberondaFormsModules = window.liberondaFormsModules || {} ).stats = function ( form, api ) {
 	'use strict';
 
 	const { config } = api;
@@ -80,7 +80,7 @@
 		seen = true;
 		tell( {
 			view: 1,
-			post: Number( form.elements.opf_source?.value ) || 0,
+			post: Number( form.elements.liberonda_forms_source?.value ) || 0,
 			path: location.pathname,
 			ref: host(),
 			lang: config.lang,
@@ -90,17 +90,17 @@
 
 	// What the server cannot know when the message arrives: how long it took and where people came from.
 	const note = () => {
-		let input = form.querySelector( 'input[name="opf_stats"]' );
+		let input = form.querySelector( 'input[name="liberonda_forms_stats"]' );
 		if ( ! input ) {
 			input = document.createElement( 'input' );
 			input.type = 'hidden';
-			input.name = 'opf_stats';
+			input.name = 'liberonda_forms_stats';
 			form.append( input );
 		}
 		input.value = JSON.stringify( { ...( started ? { t: Math.round( ( Date.now() - started ) / 1000 ) } : {} ), r: host() } );
 	};
 
-	const keyOf = ( el ) => /^opf\[([a-z0-9_]+)\]/.exec( el.name || '' )?.[ 1 ];
+	const keyOf = ( el ) => /^liberonda_forms\[([a-z0-9_]+)\]/.exec( el.name || '' )?.[ 1 ];
 
 	const begin = ( event ) => {
 		const el = event.target;
@@ -126,10 +126,10 @@
 			field = keyOf( event.target ) || field;
 		}
 	} );
-	const roots = () => document.querySelectorAll( `[data-opf-form="${ form.id }"]` );
+	const roots = () => document.querySelectorAll( `[data-lbf-form="${ form.id }"]` );
 	for ( const name of [ 'pointerdown', 'keydown' ] ) {
 		document.addEventListener( name, ( event ) => {
-			touched = touched || ( event.isTrusted && !! event.target.closest?.( `[data-opf-form="${ form.id }"]` ) );
+			touched = touched || ( event.isTrusted && !! event.target.closest?.( `[data-lbf-form="${ form.id }"]` ) );
 		}, { capture: true, passive: true } );
 	}
 

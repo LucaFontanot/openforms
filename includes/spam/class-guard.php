@@ -2,13 +2,13 @@
 /**
  * Adds up the signals and decides.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Spam;
+namespace Liberonda\Forms\Spam;
 
-use OpenForms\Settings;
-use OpenForms\Submission;
+use Liberonda\Forms\Settings;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,13 +27,13 @@ class Guard {
 
 	/** The guard runs inside Submission; only the slow check of a domain waits for WP-Cron. */
 	public static function init() {
-		add_action( 'opf_domain_event', array( Email_Domain::class, 'batch' ) );
+		add_action( 'liberonda_forms_domain_event', array( Email_Domain::class, 'batch' ) );
 	}
 
 	/** Name of the trap field of a form. It must not change, because pages are cached. */
 	public static function trap( $form_id ) {
 		// A name no password manager or browser takes for something to fill in.
-		return 'opfz_' . substr( hash_hmac( 'sha256', 'trap|' . (int) $form_id, Settings::secret() ), 0, 8 );
+		return 'liberonda_forms_z_' . substr( hash_hmac( 'sha256', 'trap|' . (int) $form_id, Settings::secret() ), 0, 8 );
 	}
 
 	/**
@@ -62,7 +62,7 @@ class Guard {
 				}
 			}
 			$reasons = array_filter(
-				(array) Submission::filtered( 'openforms_spam_reasons', self::soften( $reasons, $ctx ), $doc, $values, $meta ),
+				(array) Submission::filtered( 'liberonda_forms_spam_reasons', self::soften( $reasons, $ctx ), $doc, $values, $meta ),
 				function ( $reason ) {
 					return is_array( $reason ) && isset( $reason['code'], $reason['points'], $reason['text'] );
 				}
@@ -139,7 +139,7 @@ class Guard {
 		$emails = array();
 		$links  = 0;
 		$named  = false;
-		foreach ( \OpenForms\Repeater\Rows::answers( $doc, $values ) as $answer ) {
+		foreach ( \Liberonda\Forms\Repeater\Rows::answers( $doc, $values ) as $answer ) {
 			list( $field, $value ) = $answer;
 			if ( 'email' === $field['type'] && is_string( $value ) && is_email( $value ) ) {
 				$emails[] = $value;
@@ -162,7 +162,7 @@ class Guard {
 			$links  += $count;
 			$named   = $named || ( $count && 'name' === $field['type'] );
 		}
-		$signals = isset( $post['opf_signals'] ) && is_string( $post['opf_signals'] ) && strlen( $post['opf_signals'] ) < 2000 ? json_decode( $post['opf_signals'], true ) : null;
+		$signals = isset( $post['liberonda_forms_signals'] ) && is_string( $post['liberonda_forms_signals'] ) && strlen( $post['liberonda_forms_signals'] ) < 2000 ? json_decode( $post['liberonda_forms_signals'], true ) : null;
 		return array(
 			'form_id'       => isset( $meta['form_id'] ) ? (int) $meta['form_id'] : 0,
 			'doc'           => $doc,
@@ -186,7 +186,7 @@ class Guard {
 
 	private static function log( $message ) {
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			error_log( 'OpenForms anti-bot: ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			error_log( 'Liberonda Forms anti-bot: ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}
 	}
 }

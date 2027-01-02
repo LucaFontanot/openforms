@@ -2,16 +2,16 @@
 /**
  * Amazon S3.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Storage;
+namespace Liberonda\Forms\Services\Storage;
 
-use OpenForms\Services\Aws_Signature;
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Files;
-use OpenForms\Services\Service;
-use OpenForms\Services\Stores_Files;
+use Liberonda\Forms\Services\Aws_Signature;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Files;
+use Liberonda\Forms\Services\Service;
+use Liberonda\Forms\Services\Stores_Files;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -30,31 +30,31 @@ class S3 extends Service {
 		return array(
 			'name'     => 'Amazon S3',
 			'category' => 'storage',
-			'text'     => __( 'Saves files in Amazon S3 or in any storage that speaks its language: Cloudflare R2, Backblaze B2, Wasabi, MinIO, DigitalOcean Spaces.', 'openforms' ),
+			'text'     => __( 'Saves files in Amazon S3 or in any storage that speaks its language: Cloudflare R2, Backblaze B2, Wasabi, MinIO, DigitalOcean Spaces.', 'liberonda-forms' ),
 			'link'     => 'https://console.aws.amazon.com/iam/',
 			'steps'    => array(
-				__( 'Create a bucket. Keep it closed to the public.', 'openforms' ),
-				__( 'Create an access key that may only write to this bucket (s3:PutObject), and copy its two parts here.', 'openforms' ),
-				__( 'For a storage other than Amazon also enter its endpoint, such as https://ACCOUNT.r2.cloudflarestorage.com, and the region it names.', 'openforms' ),
+				__( 'Create a bucket. Keep it closed to the public.', 'liberonda-forms' ),
+				__( 'Create an access key that may only write to this bucket (s3:PutObject), and copy its two parts here.', 'liberonda-forms' ),
+				__( 'For a storage other than Amazon also enter its endpoint, such as https://ACCOUNT.r2.cloudflarestorage.com, and the region it names.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::setting( 'access_key', __( 'Access key ID', 'openforms' ), array( 'required' => true ) ),
-			array( 'stays' => true ) + self::secret( __( 'Secret access key', 'openforms' ), 'secret_key' ),
-			self::setting( 'bucket', __( 'Bucket', 'openforms' ), array( 'required' => true ) ),
+			self::setting( 'access_key', __( 'Access key ID', 'liberonda-forms' ), array( 'required' => true ) ),
+			array( 'stays' => true ) + self::secret( __( 'Secret access key', 'liberonda-forms' ), 'secret_key' ),
+			self::setting( 'bucket', __( 'Bucket', 'liberonda-forms' ), array( 'required' => true ) ),
 			self::setting(
 				'region',
-				__( 'Region', 'openforms' ),
+				__( 'Region', 'liberonda-forms' ),
 				array(
 					'required' => true,
 					'default'  => 'eu-central-1',
-					'help'     => __( 'For Cloudflare R2: auto.', 'openforms' ),
+					'help'     => __( 'For Cloudflare R2: auto.', 'liberonda-forms' ),
 				)
 			),
-			self::setting( 'endpoint', __( 'Endpoint', 'openforms' ), array( 'help' => __( 'Leave empty for Amazon.', 'openforms' ) ) ),
+			self::setting( 'endpoint', __( 'Endpoint', 'liberonda-forms' ), array( 'help' => __( 'Leave empty for Amazon.', 'liberonda-forms' ) ) ),
 		);
 	}
 
@@ -72,14 +72,14 @@ class S3 extends Service {
 
 	/** Writes a small file: a key that may only write cannot do anything else. */
 	public function test() {
-		$answer = $this->store( 'openforms-test.txt', 'OpenForms', 'text/plain' );
+		$answer = $this->store( 'liberonda-forms-test.txt', 'Liberonda Forms', 'text/plain' );
 		/* translators: %s: name of a bucket. */
-		return is_wp_error( $answer ) ? $answer : sprintf( __( 'Bucket %s, a small test file was saved', 'openforms' ), $this->key( 'bucket' ) );
+		return is_wp_error( $answer ) ? $answer : sprintf( __( 'Bucket %s, a small test file was saved', 'liberonda-forms' ), $this->key( 'bucket' ) );
 	}
 
 	protected function place(): array {
 		return array(
-			self::value( 'folder', __( 'Folder', 'openforms' ), 'text', array( 'default' => '{form:title}', 'help' => __( 'Folders are parted by / and made when they are missing.', 'openforms' ) ) ),
+			self::value( 'folder', __( 'Folder', 'liberonda-forms' ), 'text', array( 'default' => '{form:title}', 'help' => __( 'Folders are parted by / and made when they are missing.', 'liberonda-forms' ) ) ),
 		);
 	}
 
@@ -90,7 +90,7 @@ class S3 extends Service {
 	private function store( $path, $bytes, $type ) {
 		$url = $this->base() . '/' . $path;
 		if ( 0 !== strpos( $url, 'https://' ) ) {
-			return self::no( __( 'The endpoint must begin with https://.', 'openforms' ) );
+			return self::no( __( 'The endpoint must begin with https://.', 'liberonda-forms' ) );
 		}
 		$who = array(
 			'key'     => trim( $this->key( 'access_key' ) ),

@@ -2,13 +2,13 @@
 /**
  * Connecting by signing in, with an app that belongs to the owner of the site.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
-use OpenForms\Settings;
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Settings;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,12 +28,12 @@ abstract class OAuth extends Service {
 
 	/** The address the service sends the owner back to: without a query, which some do not allow. */
 	public static function callback() {
-		return rest_url( 'openforms/v1/connected' );
+		return rest_url( 'liberonda-forms/v1/connected' );
 	}
 
 	/** The REST API does not know who came back; the panel does. Nothing is done here. */
 	public static function pass_on( \WP_REST_Request $request ) {
-		$query = array( 'action' => 'openforms_oauth' );
+		$query = array( 'action' => 'liberonda_forms_oauth' );
 		foreach ( array( 'code', 'state', 'error', 'error_description', 'location', 'accounts-server' ) as $name ) {
 			if ( is_string( $request->get_param( $name ) ) ) {
 				$query[ $name ] = $request->get_param( $name );
@@ -45,8 +45,8 @@ abstract class OAuth extends Service {
 	/** Id and secret of the app. */
 	protected static function app_keys( $id = '', $secret = '' ) {
 		return array(
-			self::setting( 'client_id', $id ? $id : __( 'Client ID', 'openforms' ), array( 'required' => true ) ),
-			self::secret( $secret ? $secret : __( 'Client secret', 'openforms' ), 'client_secret' ),
+			self::setting( 'client_id', $id ? $id : __( 'Client ID', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::secret( $secret ? $secret : __( 'Client secret', 'liberonda-forms' ), 'client_secret' ),
 		);
 	}
 
@@ -152,7 +152,7 @@ abstract class OAuth extends Service {
 	}
 
 	private static function expired( $said = '' ) {
-		return new \WP_Error( 'opf_service_auth', trim( __( 'The connection has expired. Connect again in Integrations.', 'openforms' ) . ' ' . $said ), array( 'retry' => false ) );
+		return new \WP_Error( 'liberonda_forms_service_auth', trim( __( 'The connection has expired. Connect again in Integrations.', 'liberonda-forms' ) . ' ' . $said ), array( 'retry' => false ) );
 	}
 
 	/** A token that is still good, renewed when needed. */
@@ -164,7 +164,7 @@ abstract class OAuth extends Service {
 		// Two runs that renew at once would each throw the token of the other away.
 		$held = Counter::lock( 'oauth' . static::ID, 10 );
 		try {
-			wp_cache_delete( \OpenForms\Integrations::OPTION . '@' . static::ID, 'options' );
+			wp_cache_delete( \Liberonda\Forms\Integrations::OPTION . '@' . static::ID, 'options' );
 			if ( (int) $this->state( 'until' ) <= time() && $this->state( 'refresh' ) ) {
 				$answer = $this->token(
 					array(
@@ -202,8 +202,8 @@ abstract class OAuth extends Service {
 
 	/** Where every service sends the owner back. */
 	public static function callback_page() {
-		if ( ! current_user_can( 'opf_manage_settings' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'openforms' ), '', array( 'response' => 403 ) );
+		if ( ! current_user_can( 'liberonda_forms_manage_settings' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'liberonda-forms' ), '', array( 'response' => 403 ) );
 		}
 		// phpcs:disable WordPress.Security.NonceVerification -- the signed state is the nonce, and names the user it was made for.
 		$query   = array_map( 'sanitize_text_field', array_filter( wp_unslash( $_GET ), 'is_string' ) );
@@ -215,7 +215,7 @@ abstract class OAuth extends Service {
 		if ( $service instanceof self ) {
 			$id   = $service->id();
 			$done = empty( $query['code'] )
-				? self::no( isset( $query['error_description'] ) ? $query['error_description'] : ( isset( $query['error'] ) ? $query['error'] : __( 'The service sent no code.', 'openforms' ) ) )
+				? self::no( isset( $query['error_description'] ) ? $query['error_description'] : ( isset( $query['error'] ) ? $query['error'] : __( 'The service sent no code.', 'liberonda-forms' ) ) )
 				: $service->finish( $query['code'], $query );
 			if ( ! is_wp_error( $done ) ) {
 				$result = 'connected';
@@ -227,7 +227,7 @@ abstract class OAuth extends Service {
 				$service->remember( array( 'error' => Library::clean_error( $service, $done->get_error_message() ) ) );
 			}
 		}
-		wp_safe_redirect( admin_url( 'admin.php?page=openforms-integrations&' . Http::query( array_filter( array( 'signed' => $result, 'service' => $id ) ) ) ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=liberonda-forms-integrations&' . Http::query( array_filter( array( 'signed' => $result, 'service' => $id ) ) ) ) );
 		exit;
 	}
 }

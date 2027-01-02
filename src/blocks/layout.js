@@ -8,13 +8,13 @@ export function placed( blocks, formId, inside = 0, out = [] ) {
 	for ( const block of blocks ) {
 		const [ space, name ] = block.name.split( '/' );
 		let own = inside;
-		if ( 'openforms' === space ) {
+		if ( 'liberonda-forms' === space ) {
 			own = inside || block.attributes.formId;
 			if ( own === formId && PARTS.includes( name ) ) {
 				out.push( { name, clientId: block.clientId, fieldId: block.attributes.fieldId || '' } );
 			}
 		}
-		placed( block.innerBlocks, formId, 'openforms' === space && 'form' === name ? block.attributes.formId : inside, out );
+		placed( block.innerBlocks, formId, 'liberonda-forms' === space && 'form' === name ? block.attributes.formId : inside, out );
 	}
 	return out;
 }
@@ -35,7 +35,7 @@ export function shownFields( form, parts ) {
 	return ids;
 }
 
-export const fieldBlock = ( formId, field ) => createBlock( 'openforms/field', { formId, fieldId: field.id } );
+export const fieldBlock = ( formId, field ) => createBlock( 'liberonda-forms/field', { formId, fieldId: field.id } );
 
 const WIDTHS = { half: 6, third: 4, 'two-thirds': 8, quarter: 3, 'three-quarters': 9, sixth: 2, 'five-sixths': 10 };
 
@@ -70,7 +70,7 @@ function rows( formId, fields ) {
 // The whole form as blocks that can be moved about.
 export function split( form ) {
 	const formId = form.id;
-	const part = ( name, more = {} ) => createBlock( 'openforms/' + name, { formId, ...more } );
+	const part = ( name, more = {} ) => createBlock( 'liberonda-forms/' + name, { formId, ...more } );
 	const list = pages( form );
 	const blocks = [ part( 'messages' ) ];
 	if ( list.length > 1 ) {

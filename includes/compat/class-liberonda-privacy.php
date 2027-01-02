@@ -1,39 +1,39 @@
 <?php
 /**
- * Proof of consent in OpenGDPR.
+ * Proof of consent in Liberonda Privacy.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Compat;
+namespace Liberonda\Forms\Compat;
 
-use OpenForms\Fields;
-use OpenForms\Forms;
-use OpenForms\Install;
-use OpenForms\Languages;
-use OpenForms\Privacy;
-use OpenForms\Schema;
-use OpenForms\Settings;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Privacy;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * When OpenGDPR is active, every privacy, terms and consent answer of an
+ * When Liberonda Privacy is active, every privacy, terms and consent answer of an
  * accepted entry goes into its register. Without it nothing happens.
  */
-class Opengdpr {
+class Liberonda_Privacy {
 
 	/** Add hooks. */
 	public static function init() {
-		add_action( 'openforms_entry_created', array( self::class, 'record' ), 10, 2 );
+		add_action( 'liberonda_forms_entry_created', array( self::class, 'record' ), 10, 2 );
 		// The consent was given when the box was ticked, also by who never pays.
-		add_action( 'openforms_entry_waits', array( self::class, 'record' ), 10, 2 );
-		add_filter( 'wpog_document_sections', array( self::class, 'section' ), 10, 3 );
+		add_action( 'liberonda_forms_entry_waits', array( self::class, 'record' ), 10, 2 );
+		add_filter( 'liberonda_privacy_document_sections', array( self::class, 'section' ), 10, 3 );
 	}
 
 	/** Whether the register is there. */
 	public static function active() {
-		return class_exists( 'WPOG_Records' ) && is_callable( array( 'WPOG_Records', 'log' ) );
+		return class_exists( 'Liberonda_Privacy_Records' ) && is_callable( array( 'Liberonda_Privacy_Records', 'log' ) );
 	}
 
 	/** Write the consents of an entry. */
@@ -55,11 +55,11 @@ class Opengdpr {
 			if ( ! $type || 'consent' !== $type->group() || null === $value ) {
 				continue;
 			}
-			$id      = substr( 'openforms_' . $entry['form_id'] . '_' . $key, 0, 64 );
+			$id      = substr( 'liberonda_forms_' . $entry['form_id'] . '_' . $key, 0, 64 );
 			$terms   = 'terms' === $field['type'];
 			$lang    = $entry['lang'] ? $entry['lang'] : get_locale();
 			// The sentence a box shows when the owner wrote none.
-			$sentence = $terms ? __( 'I accept the [terms](terms).', 'openforms' ) : __( 'I have read the [privacy policy](privacy).', 'openforms' );
+			$sentence = $terms ? __( 'I accept the [terms](terms).', 'liberonda-forms' ) : __( 'I have read the [privacy policy](privacy).', 'liberonda-forms' );
 			$label    = '' !== (string) $field['label'] ? $field['label'] : $sentence;
 			$items[]  = array(
 				'id'        => $id,
@@ -80,11 +80,11 @@ class Opengdpr {
 		if ( ! $items || ! self::first( $entry ) ) {
 			return;
 		}
-		\WPOG_Records::log(
+		\Liberonda_Privacy_Records::log(
 			$items,
 			$ticked,
 			array(
-				'source'       => 'openforms',
+				'source'       => 'liberonda-forms',
 				'source_id'    => (string) $entry['form_id'],
 				'source_title' => isset( $doc['title'] ) ? (string) $doc['title'] : '',
 				'object_id'    => $entry['id'],
@@ -95,7 +95,7 @@ class Opengdpr {
 				// When the person ticked, also for a message released days later.
 				'given_at'     => $entry['created_at'],
 				// A release from quarantine is done by staff: their device is not the person's.
-				'by_staff'     => current_user_can( 'opf_read_entries' ),
+				'by_staff'     => current_user_can( 'liberonda_forms_read_entries' ),
 			)
 		);
 	}
@@ -121,7 +121,7 @@ class Opengdpr {
 	}
 
 	/**
-	 * The section of the privacy policy of OpenGDPR about the published forms.
+	 * The section of the privacy policy of Liberonda Privacy about the published forms.
 	 *
 	 * @param array  $sections Sections.
 	 * @param string $type     Document.
@@ -139,8 +139,8 @@ class Opengdpr {
 				$body = self::body( $locale );
 				if ( '' !== $body ) {
 					$sections[] = array(
-						'id'       => 'openforms',
-						'title'    => __( 'Forms on this site', 'openforms' ),
+						'id'       => 'liberonda-forms',
+						'title'    => __( 'Forms on this site', 'liberonda-forms' ),
 						'body'     => $body,
 						'required' => true,
 						'enabled'  => true,
@@ -167,8 +167,8 @@ class Opengdpr {
 				$label = trim( wp_strip_all_tags( isset( $field['label'] ) ? (string) $field['label'] : '' ) );
 				if ( $kind && $kind->is_input() && 'consent' !== $kind->group() && '' !== $label ) {
 					$inside = array();
-					foreach ( \OpenForms\Repeater\View::inputs( $field ) as $inner ) {
-						$inside[] = \OpenForms\Repeater\View::label( $inner );
+					foreach ( \Liberonda\Forms\Repeater\View::inputs( $field ) as $inner ) {
+						$inside[] = \Liberonda\Forms\Repeater\View::label( $inner );
 					}
 					$asked[] = $label . ( $inside ? ' (' . implode( ', ', $inside ) . ')' : '' );
 				}
@@ -176,8 +176,8 @@ class Opengdpr {
 			$days  = Privacy::retention( $form['id'] );
 			$kept  = $days
 				/* translators: %d: number of days. */
-				? sprintf( _n( 'Kept for %d day, then deleted.', 'Kept for %d days, then deleted.', $days, 'openforms' ), $days )
-				: __( 'Kept until the owner of the site deletes it.', 'openforms' );
+				? sprintf( _n( 'Kept for %d day, then deleted.', 'Kept for %d days, then deleted.', $days, 'liberonda-forms' ), $days )
+				: __( 'Kept until the owner of the site deletes it.', 'liberonda-forms' );
 			$list .= '<li><strong>' . esc_html( $doc['title'] ) . '</strong>: ' . esc_html( $asked ? implode( ', ', $asked ) . '. ' . $kept : $kept ) . '</li>';
 			$ip    = $ip || ! empty( $doc['settings']['privacy']['store_ip'] ) || Settings::get( 'privacy.store_ip' );
 		}
@@ -185,9 +185,9 @@ class Opengdpr {
 			return '';
 		}
 		$texts = array(
-			__( 'What you write in a form is stored on this site and used to answer you and to do what the form is for. It is sent by e-mail to the people who handle it.', 'openforms' ),
-			__( 'To stop unwanted messages, each one is checked on the server itself, without outside services.', 'openforms' ),
-			$ip ? __( 'Your IP address is stored with the message.', 'openforms' ) : __( 'Your IP address is not stored.', 'openforms' ),
+			__( 'What you write in a form is stored on this site and used to answer you and to do what the form is for. It is sent by e-mail to the people who handle it.', 'liberonda-forms' ),
+			__( 'To stop unwanted messages, each one is checked on the server itself, without outside services.', 'liberonda-forms' ),
+			$ip ? __( 'Your IP address is stored with the message.', 'liberonda-forms' ) : __( 'Your IP address is not stored.', 'liberonda-forms' ),
 		);
 		return '<p>' . implode( '</p><p>', array_map( 'esc_html', $texts ) ) . '</p><ul>' . $list . '</ul>';
 	}

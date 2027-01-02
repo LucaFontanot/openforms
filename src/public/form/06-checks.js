@@ -68,8 +68,8 @@
 					// With one of the two names enough, the first is asked for when both are missing.
 					needed = s.required && ! ( field.any && ( trim( value.first || '' ) || trim( value.last || '' ) ) ) ? Object.keys( says.parts || {} ) : [];
 				} else if ( 'address' === type ) {
-					const box = wrapper( key )?.querySelector( '[data-opf-address]' );
-					needed = value.country || ! has( value, 'country' ) ? box?.dataset.opfNeeds?.split( ' ' ) || field.needs || [ 'line1' ] : [ 'country' ];
+					const box = wrapper( key )?.querySelector( '[data-lbf-address]' );
+					needed = value.country || ! has( value, 'country' ) ? box?.dataset.lbfNeeds?.split( ' ' ) || field.needs || [ 'line1' ] : [ 'country' ];
 				}
 				const missing = needed.filter( ( part ) => list.some( ( el ) => part === partName( el, key ) && ! el.disabled && ! trim( el.value ) ) );
 				if ( missing.length ) {

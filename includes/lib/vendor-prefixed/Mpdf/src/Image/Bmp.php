@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Image;
+namespace LiberondaFormsLib\Mpdf\Image;
 
-use OpenFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Mpdf;
 
 class Bmp
 {

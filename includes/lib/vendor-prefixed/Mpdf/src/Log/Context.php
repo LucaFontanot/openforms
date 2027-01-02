@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Log;
+namespace LiberondaFormsLib\Mpdf\Log;
 
 class Context
 {

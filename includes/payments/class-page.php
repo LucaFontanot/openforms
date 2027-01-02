@@ -2,19 +2,19 @@
 /**
  * The page of a payment.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\After\File_Server;
-use OpenForms\After\Page as Message;
-use OpenForms\Confirmation;
-use OpenForms\Entries;
-use OpenForms\Languages;
-use OpenForms\Schema;
-use OpenForms\Spam\Counter;
-use OpenForms\Templates;
+use Liberonda\Forms\After\File_Server;
+use Liberonda\Forms\After\Page as Message;
+use Liberonda\Forms\Confirmation;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Spam\Counter;
+use Liberonda\Forms\Templates;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,7 +45,7 @@ class Page {
 
 	/** The address of a payment. */
 	public static function url( array $row, $word = '' ) {
-		$args = array( 'opf_pay' => $row['uid'] );
+		$args = array( 'liberonda_forms_pay' => $row['uid'] );
 		if ( '' !== $word ) {
 			$args[ $word ] = '1';
 		}
@@ -55,20 +55,20 @@ class Page {
 	/** Answer an address of a payment. */
 	public static function serve() {
 		// phpcs:disable WordPress.Security.NonceVerification -- the name of the payment is the key, and cached pages have no nonce.
-		if ( ! isset( $_GET['opf_pay'] ) ) {
+		if ( ! isset( $_GET['liberonda_forms_pay'] ) ) {
 			return;
 		}
-		$uid = is_string( $_GET['opf_pay'] ) ? sanitize_text_field( wp_unslash( $_GET['opf_pay'] ) ) : '';
+		$uid = is_string( $_GET['liberonda_forms_pay'] ) ? sanitize_text_field( wp_unslash( $_GET['liberonda_forms_pay'] ) ) : '';
 		$row = Store::find( $uid );
 		$row = $row && $row['parent_id'] ? Store::get( $row['parent_id'] ) : $row;
 		if ( ! $row || ! $row['entry_id'] || $row['amount'] <= 0 ) {
-			Message::show( __( 'Nothing to pay here', 'openforms' ), __( 'This payment does not exist, or its entry was deleted.', 'openforms' ), 404, get_locale() );
+			Message::show( __( 'Nothing to pay here', 'liberonda-forms' ), __( 'This payment does not exist, or its entry was deleted.', 'liberonda-forms' ), 404, get_locale() );
 		}
 		$word = '';
 		foreach ( self::WORDS as $one ) {
 			$word = '' === $word && isset( $_GET[ $one ] ) ? $one : $word;
 		}
-		$way   = isset( $_POST['opf_way'] ) && is_string( $_POST['opf_way'] ) ? sanitize_key( wp_unslash( $_POST['opf_way'] ) ) : '';
+		$way   = isset( $_POST['liberonda_forms_way'] ) && is_string( $_POST['liberonda_forms_way'] ) ? sanitize_key( wp_unslash( $_POST['liberonda_forms_way'] ) ) : '';
 		$round = isset( $_GET['round'] ) && is_string( $_GET['round'] ) ? absint( $_GET['round'] ) : 0;
 		// phpcs:enable
 		if ( '' === $way && self::ahead() ) {
@@ -84,7 +84,7 @@ class Page {
 		);
 		File_Server::own_headers();
 		if ( isset( $view['to'] ) ) {
-			wp_redirect( $view['to'], 303, 'OpenForms' ); // phpcs:ignore WordPress.Security.SafeRedirect -- the page of the provider, or the one the owner chose.
+			wp_redirect( $view['to'], 303, 'Liberonda Forms' ); // phpcs:ignore WordPress.Security.SafeRedirect -- the page of the provider, or the one the owner chose.
 			exit;
 		}
 		header( 'Content-Type: text/html; charset=UTF-8' );
@@ -121,8 +121,8 @@ class Page {
 			return self::paid( $row, $entry, $data, $word );
 		}
 		if ( 'processing' === $row['state'] || 'review' === $row['state'] ) {
-			$data['heading'] = __( 'Your payment is being checked', 'openforms' );
-			$data['text']    = __( 'You do not have to do anything, and you do not have to pay again. You can close this page.', 'openforms' );
+			$data['heading'] = __( 'Your payment is being checked', 'liberonda-forms' );
+			$data['text']    = __( 'You do not have to do anything, and you do not have to pay again. You can close this page.', 'liberonda-forms' );
 			if ( 'processing' === $row['state'] && $round < self::ROUNDS ) {
 				$data['refresh'] = add_query_arg( 'round', $round + 1, self::url( $row, 'done' ) );
 			}
@@ -130,8 +130,8 @@ class Page {
 		}
 		$gone = ! $entry || in_array( $entry['status'], array( 'spam', 'trash' ), true );
 		if ( $gone || 'expired' === $row['state'] ) {
-			$data['heading'] = __( 'This payment has expired', 'openforms' );
-			$data['text']    = __( 'The time to pay is over. If you still want to, please fill in the form again.', 'openforms' );
+			$data['heading'] = __( 'This payment has expired', 'liberonda-forms' );
+			$data['text']    = __( 'The time to pay is over. If you still want to, please fill in the form again.', 'liberonda-forms' );
 			return $data;
 		}
 		$doc     = Entries::doc( $entry );
@@ -151,8 +151,8 @@ class Page {
 				}
 				$row = $begun['row'];
 				if ( isset( $begun['form'] ) ) {
-					$data['heading'] = __( 'To the payment page', 'openforms' );
-					$data['text']    = __( 'You are taken to the secure page of the provider. If nothing happens, press the button.', 'openforms' );
+					$data['heading'] = __( 'To the payment page', 'liberonda-forms' );
+					$data['text']    = __( 'You are taken to the secure page of the provider. If nothing happens, press the button.', 'liberonda-forms' );
 					$data['form']    = $begun['form'];
 					return $data;
 				}
@@ -170,7 +170,7 @@ class Page {
 		}
 		$last = Gateways::get( $row['provider'] );
 		if ( '' === $failed && $last && $last::OFFLINE && Flow::attempts( $row ) ) {
-			$data['heading'] = __( 'How to pay', 'openforms' );
+			$data['heading'] = __( 'How to pay', 'liberonda-forms' );
 			$data['text']    = self::until( $row );
 			$data['html']    = self::instructions( $row, $last, $lang );
 			$data['other']   = true;
@@ -184,18 +184,18 @@ class Page {
 			);
 			return $data;
 		}
-		$data['heading'] = __( 'Payment', 'openforms' );
-		$data['text']    = __( 'Your answers were saved. Now choose how to pay.', 'openforms' );
+		$data['heading'] = __( 'Payment', 'liberonda-forms' );
+		$data['text']    = __( 'Your answers were saved. Now choose how to pay.', 'liberonda-forms' );
 		if ( '' !== $failed ) {
 			$data['alert'] = $failed;
 		} elseif ( 'failed' === $row['state'] ) {
-			$data['alert'] = __( 'The payment did not succeed and no money was taken. You can try again.', 'openforms' );
+			$data['alert'] = __( 'The payment did not succeed and no money was taken. You can try again.', 'liberonda-forms' );
 		} elseif ( 'stop' === $word ) {
-			$data['alert'] = __( 'You did not finish the payment. Your answers are safe: you can pay now.', 'openforms' );
+			$data['alert'] = __( 'You did not finish the payment. Your answers are safe: you can pay now.', 'liberonda-forms' );
 		}
 		if ( ! $data['ways'] ) {
 			$data['text']  = '';
-			$data['alert'] = __( 'This amount cannot be paid here right now. Please write to the site.', 'openforms' );
+			$data['alert'] = __( 'This amount cannot be paid here right now. Please write to the site.', 'liberonda-forms' );
 		}
 		return $data;
 	}
@@ -226,7 +226,7 @@ class Page {
 
 	/** The thanks: in the words of the form for a while, so that the address says nothing later. */
 	private static function paid( array $row, $entry, array $data, $word ) {
-		$data['heading'] = 'refunded' === $row['state'] ? __( 'This payment was given back', 'openforms' ) : __( 'Paid, thank you', 'openforms' );
+		$data['heading'] = 'refunded' === $row['state'] ? __( 'This payment was given back', 'liberonda-forms' ) : __( 'Paid, thank you', 'liberonda-forms' );
 		if ( 'refunded' === $row['state'] || ! $entry || in_array( $entry['status'], array( 'spam', 'trash' ), true ) || (int) strtotime( $row['paid_at'] . ' UTC' ) < time() - self::WARM ) {
 			return $data;
 		}
@@ -247,7 +247,7 @@ class Page {
 			return '';
 		}
 		/* translators: %s: date. */
-		return sprintf( __( 'Your answers were saved. Please pay by %s.', 'openforms' ), wp_date( get_option( 'date_format' ), (int) strtotime( $row['expires_at'] . ' UTC' ) ) );
+		return sprintf( __( 'Your answers were saved. Please pay by %s.', 'liberonda-forms' ), wp_date( get_option( 'date_format' ), (int) strtotime( $row['expires_at'] . ' UTC' ) ) );
 	}
 
 	/** What the owner wrote about a bank transfer or about paying in person. HTML. */
@@ -259,6 +259,6 @@ class Page {
 			return wp_kses_post( $row['details']['text'] );
 		}
 		/* translators: 1: name of a way to pay, 2: reference. */
-		return '<p>' . esc_html( sprintf( __( 'You chose: %1$s. Please give this reference: %2$s', 'openforms' ), $gateway->label(), Flow::reference( $row ) ) ) . '</p>';
+		return '<p>' . esc_html( sprintf( __( 'You chose: %1$s. Please give this reference: %2$s', 'liberonda-forms' ), $gateway->label(), Flow::reference( $row ) ) ) . '</p>';
 	}
 }

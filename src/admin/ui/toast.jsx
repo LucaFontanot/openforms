@@ -18,16 +18,16 @@ export function Toasts() {
 		};
 	}, [] );
 	return (
-		<div className="of-toasts" role="status" aria-live="polite">
+		<div className="lbf-a-toasts" role="status" aria-live="polite">
 			{ item && (
-				<div key={ item.id } className={ `of-toast of-toast--${ item.kind }` }>
+				<div key={ item.id } className={ `lbf-a-toast lbf-a-toast--${ item.kind }` }>
 					<Icon name={ item.kind === 'error' ? 'warning' : 'check' } />
 					<span>{ item.text }</span>
-					{ item.action && <button type="button" className="of-toast__do" onClick={ () => {
+					{ item.action && <button type="button" className="lbf-a-toast__do" onClick={ () => {
 						item.action.run();
 						setItem( null );
 					} }>{ item.action.label }</button> }
-					{ item.kind === 'error' && <button type="button" onClick={ () => setItem( null ) } aria-label={ __( 'Close', 'openforms' ) }><Icon name="close" size={ 16 } /></button> }
+					{ item.kind === 'error' && <button type="button" onClick={ () => setItem( null ) } aria-label={ __( 'Close', 'liberonda-forms' ) }><Icon name="close" size={ 16 } /></button> }
 				</div>
 			) }
 		</div>

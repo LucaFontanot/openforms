@@ -2,17 +2,17 @@
 /**
  * Country data: names, addresses, postcodes and telephone numbers.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 require __DIR__ . '/helpers.php';
 
-use OpenForms\Countries;
-use OpenForms\Fields\Phone;
+use Liberonda\Forms\Countries;
+use Liberonda\Forms\Fields\Phone;
 
 // Every country.
 $codes = array_keys( Countries::index() );
-opf_ok( count( $codes ) >= 249, 'at least 249 territories' );
+liberonda_forms_ok( count( $codes ) >= 249, 'at least 249 territories' );
 foreach ( $codes as $code ) {
 	$data = Countries::get( $code );
 	$bad  = array();
@@ -40,30 +40,30 @@ foreach ( $codes as $code ) {
 	if ( Countries::name( $code, 'en_US' ) === $code ) {
 		$bad[] = 'no name';
 	}
-	opf_eq( array(), $bad, "data of $code" );
+	liberonda_forms_eq( array(), $bad, "data of $code" );
 }
 
 // Names and fallback.
-opf_eq( 'Italia', Countries::name( 'IT', 'it_IT' ), 'Italian name' );
-opf_eq( 'Germania', Countries::name( 'DE', 'it_CH' ), 'base language' );
-opf_eq( 'Deutschland', Countries::name( 'DE', 'de_DE_formal' ), 'formal locale' );
-opf_eq( 'Germany', Countries::name( 'DE', 'xx_XX' ), 'English fallback' );
-opf_eq( 'Germany', Countries::name( 'DE', '../../x' ), 'hostile locale' );
-opf_eq( 'ZZ', Countries::name( 'ZZ', 'en_US' ), 'unknown code' );
+liberonda_forms_eq( 'Italia', Countries::name( 'IT', 'it_IT' ), 'Italian name' );
+liberonda_forms_eq( 'Germania', Countries::name( 'DE', 'it_CH' ), 'base language' );
+liberonda_forms_eq( 'Deutschland', Countries::name( 'DE', 'de_DE_formal' ), 'formal locale' );
+liberonda_forms_eq( 'Germany', Countries::name( 'DE', 'xx_XX' ), 'English fallback' );
+liberonda_forms_eq( 'Germany', Countries::name( 'DE', '../../x' ), 'hostile locale' );
+liberonda_forms_eq( 'ZZ', Countries::name( 'ZZ', 'en_US' ), 'unknown code' );
 $all = Countries::all( 'it_IT' );
-opf_eq( count( $codes ), count( $all ), 'all countries' );
+liberonda_forms_eq( count( $codes ), count( $all ), 'all countries' );
 $names = array_values( $all );
-opf_ok( array_search( 'Albania', $names, true ) < array_search( 'Zimbabwe', $names, true ), 'sorted' );
-opf_ok( array_search( 'Åland', Countries::all( 'en_US' ), true ) !== false || in_array( 'Åland Islands', Countries::all( 'en_US' ), true ), 'Aland there' );
-opf_eq( array(), Countries::get( 'ZZ' ), 'unknown is empty' );
-opf_eq( array(), Countries::get( '../x' ), 'path is empty' );
-opf_ok( ! Countries::exists( array( 'IT' ) ), 'array is no country' );
+liberonda_forms_ok( array_search( 'Albania', $names, true ) < array_search( 'Zimbabwe', $names, true ), 'sorted' );
+liberonda_forms_ok( array_search( 'Åland', Countries::all( 'en_US' ), true ) !== false || in_array( 'Åland Islands', Countries::all( 'en_US' ), true ), 'Aland there' );
+liberonda_forms_eq( array(), Countries::get( 'ZZ' ), 'unknown is empty' );
+liberonda_forms_eq( array(), Countries::get( '../x' ), 'path is empty' );
+liberonda_forms_ok( ! Countries::exists( array( 'IT' ) ), 'array is no country' );
 
 // States.
-opf_eq( 'MI', Countries::find_state( 'IT', 'milano' ), 'province by name' );
-opf_eq( 'CA', Countries::find_state( 'US', ' ca ' ), 'state by code' );
-opf_eq( 'CA', Countries::find_state( 'US', 'California' ), 'state by name' );
-opf_eq( '', Countries::find_state( 'US', 'Narnia' ), 'unknown state' );
+liberonda_forms_eq( 'MI', Countries::find_state( 'IT', 'milano' ), 'province by name' );
+liberonda_forms_eq( 'CA', Countries::find_state( 'US', ' ca ' ), 'state by code' );
+liberonda_forms_eq( 'CA', Countries::find_state( 'US', 'California' ), 'state by name' );
+liberonda_forms_eq( '', Countries::find_state( 'US', 'Narnia' ), 'unknown state' );
 // I1: states as people say them.
 foreach ( array(
 	array( 'EG', 'Cairo', 'القاهرة' ),
@@ -78,11 +78,11 @@ foreach ( array(
 	array( 'US', 'State of New York', 'NY' ),
 	array( 'US', 'Washington', 'WA' ),
 ) as $row ) {
-	opf_eq( $row[2], Countries::find_state( $row[0], $row[1] ), "{$row[0]} knows {$row[1]}" );
+	liberonda_forms_eq( $row[2], Countries::find_state( $row[0], $row[1] ), "{$row[0]} knows {$row[1]}" );
 }
-opf_eq( '東京都', Countries::find_state( 'JP', 'Tokyo' ), 'Latin name' );
-opf_eq( 'Tokyo', Countries::states( 'JP', 'it_IT' )['東京都'], 'Latin for others' );
-opf_eq( '東京都', Countries::states( 'JP', 'ja' )['東京都'], 'local for locals' );
+liberonda_forms_eq( '東京都', Countries::find_state( 'JP', 'Tokyo' ), 'Latin name' );
+liberonda_forms_eq( 'Tokyo', Countries::states( 'JP', 'it_IT' )['東京都'], 'Latin for others' );
+liberonda_forms_eq( '東京都', Countries::states( 'JP', 'ja' )['東京都'], 'local for locals' );
 
 // Postcodes: valid, invalid.
 $postcodes = array(
@@ -137,12 +137,12 @@ $postcodes = array(
 	'NZ' => array( '6011', '601' ),
 	'PG' => array( '111', '11' ),
 );
-opf_ok( count( $postcodes ) >= 40, '40 countries of postcodes' );
+liberonda_forms_ok( count( $postcodes ) >= 40, '40 countries of postcodes' );
 foreach ( $postcodes as $code => $pair ) {
-	opf_ok( '' !== Countries::postcode( $code, $pair[0] ), "$code accepts {$pair[0]}" );
-	opf_eq( '', Countries::postcode( $code, $pair[1] ), "$code refuses {$pair[1]}" );
+	liberonda_forms_ok( '' !== Countries::postcode( $code, $pair[0] ), "$code accepts {$pair[0]}" );
+	liberonda_forms_eq( '', Countries::postcode( $code, $pair[1] ), "$code refuses {$pair[1]}" );
 }
-opf_eq( 'K1A 0B1', Countries::postcode( 'CA', 'k1a0b1' ), 'space and case forgiven' );
+liberonda_forms_eq( 'K1A 0B1', Countries::postcode( 'CA', 'k1a0b1' ), 'space and case forgiven' );
 // C4, C5, ZIP+4.
 foreach ( array(
 	array( 'LV', '1050', 'LV-1050' ),
@@ -160,12 +160,12 @@ foreach ( array(
 	array( 'US', '941031234', '94103-1234' ),
 	array( 'US', '94103 1234', '94103 1234' ),
 ) as $row ) {
-	opf_eq( $row[2], Countries::postcode( $row[0], $row[1] ), "{$row[0]} writes {$row[1]}" );
+	liberonda_forms_eq( $row[2], Countries::postcode( $row[0], $row[1] ), "{$row[0]} writes {$row[1]}" );
 }
-opf_eq( '', Countries::postcode( 'LV', '105' ), 'still refuses a short one' );
-opf_eq( '00-950', Countries::postcode( 'PL', '00950' ), 'dash added' );
-opf_eq( '1100-148', Countries::postcode( 'PT', '1100 148' ), 'space for dash' );
-opf_eq( '', Countries::postcode( 'IT', str_repeat( '1', 100 ) ), 'huge postcode' );
+liberonda_forms_eq( '', Countries::postcode( 'LV', '105' ), 'still refuses a short one' );
+liberonda_forms_eq( '00-950', Countries::postcode( 'PL', '00950' ), 'dash added' );
+liberonda_forms_eq( '1100-148', Countries::postcode( 'PT', '1100 148' ), 'space for dash' );
+liberonda_forms_eq( '', Countries::postcode( 'IT', str_repeat( '1', 100 ) ), 'huge postcode' );
 
 // Telephones: country, as typed, E.164, a wrong one.
 $phones = array(
@@ -225,16 +225,16 @@ $phones = array(
 	array( 'NZ', '021 123 4567', '+64211234567', '021' ),
 	array( 'FJ', '701 2345', '+6797012345', '701' ),
 );
-opf_ok( count( array_unique( array_column( $phones, 0 ) ) ) >= 40, '40 countries of telephones' );
+liberonda_forms_ok( count( array_unique( array_column( $phones, 0 ) ) ) >= 40, '40 countries of telephones' );
 foreach ( $phones as $row ) {
 	list( $code, $typed, $e164, $wrong ) = $row;
-	opf_eq( $e164, Phone::e164( $typed, $code ), "$code reads $typed" );
-	opf_ok( in_array( $code, Phone::countries_of( $e164 ), true ), "$code accepts $e164" );
-	opf_ok( ! in_array( $code, Phone::countries_of( Phone::e164( $wrong, $code ) ), true ), "$code refuses $wrong" );
+	liberonda_forms_eq( $e164, Phone::e164( $typed, $code ), "$code reads $typed" );
+	liberonda_forms_ok( in_array( $code, Phone::countries_of( $e164 ), true ), "$code accepts $e164" );
+	liberonda_forms_ok( ! in_array( $code, Phone::countries_of( Phone::e164( $wrong, $code ) ), true ), "$code refuses $wrong" );
 }
 // The same cases hold the script of the field: tests/e2e/phone.test.mjs.
 $vectors = json_decode( file_get_contents( __DIR__ . '/../vectors/phone.json' ), true );
-opf_eq( array(), array_diff( array_keys( Countries::index() ), array_keys( $vectors ) ), 'every country has cases' );
+liberonda_forms_eq( array(), array_diff( array_keys( Countries::index() ), array_keys( $vectors ) ), 'every country has cases' );
 foreach ( $vectors as $code => $cases ) {
 	$bad = array();
 	foreach ( $cases as $typed => $expected ) {
@@ -242,30 +242,30 @@ foreach ( $vectors as $code => $cases ) {
 			$bad[] = $typed;
 		}
 	}
-	opf_eq( array(), $bad, "shared cases of $code" );
+	liberonda_forms_eq( array(), $bad, "shared cases of $code" );
 }
 // The script carries the rules of its own: the table and the usual numbers are those of the server.
-$script = file_get_contents( OPENFORMS_PATH . 'assets/public/phone.js' );
+$script = file_get_contents( LIBERONDA_FORMS_PATH . 'assets/public/phone.js' );
 $table  = array();
 foreach ( array_keys( Countries::index() ) as $code ) {
 	$rule    = Countries::get( $code );
 	$table[] = $code . implode( ',', array( $rule['phone'], $rule['phone_min'], $rule['phone_max'], $rule['phone_usual'], $rule['phone_trunk'], strlen( $rule['phone_example'] ) ) );
 }
-opf_ok( false !== strpos( $script, "const COUNTRIES = '" . implode( ' ', $table ) . "';" ), 'the table of the script is current' );
-opf_ok( false !== strpos( $script, "const MAIN = [ '" . implode( "', '", Phone::MAIN ) . "' ];" ), 'so are the main countries' );
+liberonda_forms_ok( false !== strpos( $script, "const COUNTRIES = '" . implode( ' ', $table ) . "';" ), 'the table of the script is current' );
+liberonda_forms_ok( false !== strpos( $script, "const MAIN = [ '" . implode( "', '", Phone::MAIN ) . "' ];" ), 'so are the main countries' );
 foreach ( Phone::USUAL as $code => $pattern ) {
-	opf_ok( false !== strpos( $script, "\t\t$code: '" . str_replace( '\\', '\\\\', $pattern ) . "',\n" ), "and the usual numbers of $code" );
+	liberonda_forms_ok( false !== strpos( $script, "\t\t$code: '" . str_replace( '\\', '\\\\', $pattern ) . "',\n" ), "and the usual numbers of $code" );
 }
-opf_eq( '+442079460958', Phone::e164( '+44 (0) 20 7946 0958', '' ), 'bracketed zero' );
-opf_eq( '+390669812345', Phone::e164( '+39 (0)6 698 12345', '' ), 'bracketed zero kept in Italy' );
-opf_eq( '+393331234567', Phone::e164( '0039 333 1234567', '' ), '00 prefix' );
-opf_eq( '+12015550123', Phone::e164( '+1 201.555.0123', 'IT' ), 'prefix wins over the country' );
-opf_eq( 'call me', Phone::e164( 'call me', 'IT' ), 'words stay' );
-opf_eq( '333', Phone::e164( '333', '' ), 'no country stays' );
-opf_eq( 'US', Phone::countries_of( '+12015550123' )[0], 'main country of a shared code' );
-opf_eq( 'IT', Phone::countries_of( '+393331234567' )[0], 'Italy before the Vatican' );
-opf_eq( array(), Phone::countries_of( '+999999999' ), 'no such prefix' );
-opf_eq( array(), Phone::countries_of( '+4912345678901234567' ), 'too long' );
+liberonda_forms_eq( '+442079460958', Phone::e164( '+44 (0) 20 7946 0958', '' ), 'bracketed zero' );
+liberonda_forms_eq( '+390669812345', Phone::e164( '+39 (0)6 698 12345', '' ), 'bracketed zero kept in Italy' );
+liberonda_forms_eq( '+393331234567', Phone::e164( '0039 333 1234567', '' ), '00 prefix' );
+liberonda_forms_eq( '+12015550123', Phone::e164( '+1 201.555.0123', 'IT' ), 'prefix wins over the country' );
+liberonda_forms_eq( 'call me', Phone::e164( 'call me', 'IT' ), 'words stay' );
+liberonda_forms_eq( '333', Phone::e164( '333', '' ), 'no country stays' );
+liberonda_forms_eq( 'US', Phone::countries_of( '+12015550123' )[0], 'main country of a shared code' );
+liberonda_forms_eq( 'IT', Phone::countries_of( '+393331234567' )[0], 'Italy before the Vatican' );
+liberonda_forms_eq( array(), Phone::countries_of( '+999999999' ), 'no such prefix' );
+liberonda_forms_eq( array(), Phone::countries_of( '+4912345678901234567' ), 'too long' );
 
 // C3: a real number is never refused. Fixed and mobile numbers of every length.
 $real = array(
@@ -292,7 +292,7 @@ $real = array(
 foreach ( $real as $code => $numbers ) {
 	foreach ( $numbers as $typed ) {
 		$e164 = Phone::e164( $typed, $code );
-		opf_ok( in_array( $code, Phone::countries_of( $e164 ), true ), "$code accepts $typed ($e164)" );
+		liberonda_forms_ok( in_array( $code, Phone::countries_of( $e164 ), true ), "$code accepts $typed ($e164)" );
 	}
 }
 foreach ( array(
@@ -335,7 +335,7 @@ foreach ( array(
 	array( 'IT', '(0039) 06 1234 5678', '+390612345678' ),
 	array( 'IT', "06\xe2\x80\x931234.56/78", '+390612345678' ),
 ) as $row ) {
-	opf_eq( $row[2], Phone::e164( $row[1], $row[0] ), "{$row[0]} reads {$row[1]}" );
+	liberonda_forms_eq( $row[2], Phone::e164( $row[1], $row[0] ), "{$row[0]} reads {$row[1]}" );
 }
 
 // The filter corrects a country.
@@ -345,31 +345,31 @@ $fix = static function ( $data, $code ) {
 	}
 	return $data;
 };
-add_filter( 'openforms_country', $fix, 10, 2 );
-opf_eq( 13, Countries::get( 'DK' )['phone_max'], 'filtered' );
-opf_ok( in_array( 'DK', Phone::countries_of( '+451234567890123' ), true ), 'filter used by the check' );
-remove_filter( 'openforms_country', $fix, 10 );
+add_filter( 'liberonda_forms_country', $fix, 10, 2 );
+liberonda_forms_eq( 13, Countries::get( 'DK' )['phone_max'], 'filtered' );
+liberonda_forms_ok( in_array( 'DK', Phone::countries_of( '+451234567890123' ), true ), 'filter used by the check' );
+remove_filter( 'liberonda_forms_country', $fix, 10 );
 
 // What the browser gets, and the route.
 Countries::init();
 $browser = Countries::for_browser( array( 'IT', 'ZZ' ), 'it_IT' );
-opf_eq( array( 'IT' ), array_keys( $browser ), 'known only' );
-opf_eq( 'Italia', $browser['IT']['name'], 'name for browser' );
-opf_eq( array( 'AG', 'Agrigento' ), $browser['IT']['states'][0], 'state pairs' );
+liberonda_forms_eq( array( 'IT' ), array_keys( $browser ), 'known only' );
+liberonda_forms_eq( 'Italia', $browser['IT']['name'], 'name for browser' );
+liberonda_forms_eq( array( 'AG', 'Agrigento' ), $browser['IT']['states'][0], 'state pairs' );
 do_action( 'rest_api_init', rest_get_server() );
-list( $status, $data ) = opf_rest( 'GET', '/country/de' );
-opf_eq( 200, $status, 'route answers' );
-opf_eq( 'DE', isset( $data['code'] ) ? $data['code'] : '', 'route code' );
-$response = rest_do_request( new WP_REST_Request( 'GET', '/openforms/v1/country/IT' ) );
-opf_eq( 'public, max-age=86400', $response->get_headers()['Cache-Control'], 'cacheable' );
-list( $status ) = opf_rest( 'GET', '/country/ZZ' );
-opf_eq( 404, $status, 'unknown country' );
+list( $status, $data ) = liberonda_forms_rest( 'GET', '/country/de' );
+liberonda_forms_eq( 200, $status, 'route answers' );
+liberonda_forms_eq( 'DE', isset( $data['code'] ) ? $data['code'] : '', 'route code' );
+$response = rest_do_request( new WP_REST_Request( 'GET', '/liberonda-forms/v1/country/IT' ) );
+liberonda_forms_eq( 'public, max-age=86400', $response->get_headers()['Cache-Control'], 'cacheable' );
+list( $status ) = liberonda_forms_rest( 'GET', '/country/ZZ' );
+liberonda_forms_eq( 404, $status, 'unknown country' );
 
 $size = 0;
-foreach ( array_merge( glob( WP_PLUGIN_DIR . '/openforms/includes/data/countries/*.php' ), glob( WP_PLUGIN_DIR . '/openforms/includes/data/countries/names/*.php' ) ) as $file ) {
+foreach ( array_merge( glob( WP_PLUGIN_DIR . '/liberonda-forms/includes/data/countries/*.php' ), glob( WP_PLUGIN_DIR . '/liberonda-forms/includes/data/countries/names/*.php' ) ) as $file ) {
 	$size += filesize( $file );
 }
-opf_ok( $size > 0 && $size < 2 * MB_IN_BYTES, "data under 2 MB ($size)" );
+liberonda_forms_ok( $size > 0 && $size < 2 * MB_IN_BYTES, "data under 2 MB ($size)" );
 
 /* N8: names, short forms, apostrophes and country prefixes. */
 foreach ( array(
@@ -383,12 +383,12 @@ foreach ( array(
 	'CL' => array( 'O’Higgins' => "O'Higgins" ),
 ) as $code => $cases ) {
 	foreach ( $cases as $typed => $want ) {
-		opf_eq( $want, OpenForms\Countries::find_state( $code, $typed ), "$code $typed" );
+		liberonda_forms_eq( $want, Liberonda\Forms\Countries::find_state( $code, $typed ), "$code $typed" );
 	}
 }
-foreach ( OpenForms\Countries::ALIASES as $code => $list ) {
+foreach ( Liberonda\Forms\Countries::ALIASES as $code => $list ) {
 	foreach ( $list as $alias => $key ) {
-		opf_eq( (string) $key, OpenForms\Countries::find_state( $code, $alias ), "alias $code $alias" );
+		liberonda_forms_eq( (string) $key, Liberonda\Forms\Countries::find_state( $code, $alias ), "alias $code $alias" );
 	}
 }
 foreach ( array(
@@ -405,7 +405,7 @@ foreach ( array(
 	array( 'LV', 'LV-1073', 'LV-1073' ),
 	array( 'DE', 'F-10115', '' ),
 ) as $case ) {
-	opf_eq( $case[2], OpenForms\Countries::postcode( $case[0], $case[1] ), $case[0] . ' ' . $case[1] );
+	liberonda_forms_eq( $case[2], Liberonda\Forms\Countries::postcode( $case[0], $case[1] ), $case[0] . ' ' . $case[1] );
 }
 
-opf_done();
+liberonda_forms_done();

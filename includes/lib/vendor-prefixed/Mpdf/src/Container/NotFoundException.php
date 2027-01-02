@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Container;
+namespace LiberondaFormsLib\Mpdf\Container;
 
-class NotFoundException extends \OpenFormsLib\Mpdf\MpdfException
+class NotFoundException extends \LiberondaFormsLib\Mpdf\MpdfException
 {
 
 }

@@ -32,7 +32,7 @@ function warningOf( key, design, under ) {
 		return '';
 	}
 	const found = ratio( a, b );
-	return found < pair[ 1 ] ? sprintf( __( 'Hard to read: contrast is %1$s to 1, it should be at least %2$s to 1.', 'openforms' ), found.toFixed( 1 ), pair[ 1 ] ) : '';
+	return found < pair[ 1 ] ? sprintf( __( 'Hard to read: contrast is %1$s to 1, it should be at least %2$s to 1.', 'liberonda-forms' ), found.toFixed( 1 ), pair[ 1 ] ) : '';
 }
 
 // design: what is chosen here. under: what holds when nothing is. scope 'field' leaves out what only a form has.
@@ -43,7 +43,7 @@ export function TokenGroups( { design, under, scope = 'form', only, open = [], n
 		const mine = list.filter( ( r ) => r.group === g.id );
 		const changed = mine.filter( ( r ) => design[ r.key ] !== undefined && design[ r.key ] !== '' ).length;
 		return mine.length > 0 && (
-			<Fold key={ g.id } id={ name + '-' + g.id } title={ g.label } icon={ g.icon } note={ changed ? <span className="of-fold__count" title={ __( 'Changed here', 'openforms' ) }>{ changed }</span> : null } open={ open.includes( g.id ) }>
+			<Fold key={ g.id } id={ name + '-' + g.id } title={ g.label } icon={ g.icon } note={ changed ? <span className="lbf-a-fold__count" title={ __( 'Changed here', 'liberonda-forms' ) }>{ changed }</span> : null } open={ open.includes( g.id ) }>
 				{ mine.map( ( r ) => (
 					<Item key={ r.key } words={ g.label + ' ' + r.label }>
 						<TokenControl row={ r } value={ design[ r.key ] } fallback={ inherited( r.key, under ) } warning={ warningOf( r.key, design, under ) } onChange={ write( r.key ) } />

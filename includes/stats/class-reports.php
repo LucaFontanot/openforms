@@ -2,16 +2,16 @@
 /**
  * Summary of the answers to a form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Stats;
+namespace Liberonda\Forms\Stats;
 
-use OpenForms\Entries;
-use OpenForms\Entry_Search;
-use OpenForms\Forms;
-use OpenForms\Install;
-use OpenForms\Rest;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Entry_Search;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Rest;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -44,14 +44,14 @@ class Reports {
 		}
 		$form = empty( $args['form'] ) ? null : Forms::get( (int) $args['form'] );
 		if ( ! $form ) {
-			return Rest::error( 'opf_not_found', __( 'This form does not exist.', 'openforms' ), 404 );
+			return Rest::error( 'liberonda_forms_not_found', __( 'This form does not exist.', 'liberonda-forms' ), 404 );
 		}
 		$questions = Questions::of( $form );
 		if ( isset( $args['field'] ) ) {
 			$allowed = array_filter( $questions['list'], array( self::class, 'can_filter' ) );
 			if ( ! in_array( $args['field'], array_column( $allowed, 'key' ), true ) ) {
 				// Also for a sensitive one: how many gave an answer would tell what it was.
-				return Rest::error( 'opf_bad_filter', __( 'The answers cannot be filtered by this field.', 'openforms' ) );
+				return Rest::error( 'liberonda_forms_bad_filter', __( 'The answers cannot be filtered by this field.', 'liberonda-forms' ) );
 			}
 		}
 		return Store::cached(

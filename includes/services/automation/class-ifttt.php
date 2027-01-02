@@ -2,12 +2,12 @@
 /**
  * IFTTT.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Automation;
+namespace Liberonda\Forms\Services\Automation;
 
-use OpenForms\Services\Delivery;
+use Liberonda\Forms\Services\Delivery;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,11 +24,11 @@ class Ifttt extends Preset {
 		return array(
 			'name'     => 'IFTTT',
 			'category' => 'automation',
-			'text'     => __( 'Starts an applet of IFTTT with each entry.', 'openforms' ),
+			'text'     => __( 'Starts an applet of IFTTT with each entry.', 'liberonda-forms' ),
 			'link'     => 'https://ifttt.com/maker_webhooks/settings',
 			'steps'    => array(
-				__( 'Create an applet that begins with Webhooks. "Receive a web request with a JSON payload" gets every answer; "Receive a web request" only gets three values.', 'openforms' ),
-				__( 'The address is https://maker.ifttt.com/trigger/EVENT/json/with/key/KEY, or without /json for three values. Put in the name of your event and the key from the settings of Webhooks.', 'openforms' ),
+				__( 'Create an applet that begins with Webhooks. "Receive a web request with a JSON payload" gets every answer; "Receive a web request" only gets three values.', 'liberonda-forms' ),
+				__( 'The address is https://maker.ifttt.com/trigger/EVENT/json/with/key/KEY, or without /json for three values. Put in the name of your event and the key from the settings of Webhooks.', 'liberonda-forms' ),
 			),
 		);
 	}

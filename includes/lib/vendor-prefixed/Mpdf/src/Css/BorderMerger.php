@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Css;
+namespace LiberondaFormsLib\Mpdf\Css;
 
-use OpenFormsLib\Mpdf\Exception\InvalidArgumentException;
+use LiberondaFormsLib\Mpdf\Exception\InvalidArgumentException;
 
 class BorderMerger
 {

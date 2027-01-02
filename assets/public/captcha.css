@@ -1,36 +1,36 @@
 /* The box of a captcha, above the button. */
-.opf-captcha {
-	--opf-captcha-side: flex-start;
+.lbf-captcha {
+	--lbf-captcha-side: flex-start;
 	display: flex;
 	flex-direction: column;
-	align-items: var(--opf-captcha-side);
+	align-items: var(--lbf-captcha-side);
 	gap: .5em;
 	max-width: 100%;
 	margin-block: 1em;
 }
-.opf-captcha-center { --opf-captcha-side: center; }
-.opf-captcha-end { --opf-captcha-side: flex-end; }
-.opf-captcha:focus { outline: none; }
+.lbf-captcha-center { --lbf-captcha-side: center; }
+.lbf-captcha-end { --lbf-captcha-side: flex-end; }
+.lbf-captcha:focus { outline: none; }
 /* The frame of a mistake goes around the box, not across the form. */
-.opf-captcha[aria-invalid="true"] { width: fit-content; box-shadow: none; outline: 2px solid var(--opf-error, currentcolor); outline-offset: 6px; }
-.opf-captcha:focus-visible { outline: 2px solid currentcolor; outline-offset: 4px; }
+.lbf-captcha[aria-invalid="true"] { width: fit-content; box-shadow: none; outline: 2px solid var(--lbf-error, currentcolor); outline-offset: 6px; }
+.lbf-captcha:focus-visible { outline: 2px solid currentcolor; outline-offset: 4px; }
 /* Nothing to see yet, or a check that works unseen: no gap either. */
-.opf-captcha:not(:has(> .opf-captcha-ask:not([hidden]), > .opf-captcha-blocked:not([hidden]), > noscript > *, > .opf-captcha-box > *, > .opf-extra-error)) { margin-block: 0; }
-.opf-captcha-box { max-width: 100%; }
-.opf-captcha-box.opf-captcha-wide { align-self: stretch; }
-.opf-captcha p { margin: 0; font-size: .9em; }
-.opf-captcha-ask {
+.lbf-captcha:not(:has(> .lbf-captcha-ask:not([hidden]), > .lbf-captcha-blocked:not([hidden]), > noscript > *, > .lbf-captcha-box > *, > .lbf-extra-error)) { margin-block: 0; }
+.lbf-captcha-box { max-width: 100%; }
+.lbf-captcha-box.lbf-captcha-wide { align-self: stretch; }
+.lbf-captcha p { margin: 0; font-size: .9em; }
+.lbf-captcha-ask {
 	display: grid;
 	gap: .75em;
 	justify-items: start;
 	padding: 1em;
 	border: 1px solid currentcolor;
 	border-color: color-mix(in srgb, currentcolor 25%, transparent);
-	border-radius: var(--opf-field-radius, 6px);
+	border-radius: var(--lbf-field-radius, 6px);
 	max-width: 32em;
 }
-.opf-captcha-ask[hidden] { display: none; }
-.opf-captcha-ask button {
+.lbf-captcha-ask[hidden] { display: none; }
+.lbf-captcha-ask button {
 	font: inherit;
 	font-size: .9em;
 	min-height: 44px;
@@ -38,11 +38,11 @@
 	color: inherit;
 	background: transparent;
 	border: 1px solid currentcolor;
-	border-radius: var(--opf-field-radius, 6px);
+	border-radius: var(--lbf-field-radius, 6px);
 	cursor: pointer;
 }
 /* A box of Google is 304 pixels wide, some phones have less room for it. */
 @media (max-width: 340px) {
-	.opf-captcha-box > div { transform: scale(.88); transform-origin: 0 0; }
-	[dir="rtl"] .opf-captcha-box > div { transform-origin: 100% 0; }
+	.lbf-captcha-box > div { transform: scale(.88); transform-origin: 0 0; }
+	[dir="rtl"] .lbf-captcha-box > div { transform-origin: 100% 0; }
 }

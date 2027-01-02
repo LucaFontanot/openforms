@@ -25,9 +25,9 @@ function KeyInput( { doc, field, change } ) {
 	};
 	return (
 		<Text
-			label={ __( 'Field name in exports and e-mails', 'openforms' ) }
-			help={ __( 'Lowercase letters, numbers and _. It starts with a letter.', 'openforms' ) }
-			error={ bad ? __( 'This name is not valid or another field already uses it.', 'openforms' ) : '' }
+			label={ __( 'Field name in exports and e-mails', 'liberonda-forms' ) }
+			help={ __( 'Lowercase letters, numbers and _. It starts with a letter.', 'liberonda-forms' ) }
+			error={ bad ? __( 'This name is not valid or another field already uses it.', 'liberonda-forms' ) : '' }
 			value={ typed }
 			onChange={ ( v ) => setTyped( v.toLowerCase() ) }
 			onBlur={ commit }
@@ -46,23 +46,23 @@ export function Advanced( { doc, change, field, issues, set } ) {
 	return (
 		<Fragment>
 			{ ( t.starts || prefill ) && (
-				<Fold id="field-start" title={ __( 'Starting value', 'openforms' ) } icon="reset">
-					{ t.starts && <Item words={ __( 'Starting value default', 'openforms' ) }><DefaultValue field={ field } label={ __( 'Starting value', 'openforms' ) } onChange={ ( v ) => set( { default: v }, 'def' ) } /></Item> }
-					{ prefill && <Item words={ __( 'Start value from the address prefill', 'openforms' ) }><StartFromAddress problem={ reserved && reserved.message } field={ field } onChange={ ( v ) => set( { prefill: v }, 'prefill' ) } /></Item> }
+				<Fold id="field-start" title={ __( 'Starting value', 'liberonda-forms' ) } icon="reset">
+					{ t.starts && <Item words={ __( 'Starting value default', 'liberonda-forms' ) }><DefaultValue field={ field } label={ __( 'Starting value', 'liberonda-forms' ) } onChange={ ( v ) => set( { default: v }, 'def' ) } /></Item> }
+					{ prefill && <Item words={ __( 'Start value from the address prefill', 'liberonda-forms' ) }><StartFromAddress problem={ reserved && reserved.message } field={ field } onChange={ ( v ) => set( { prefill: v }, 'prefill' ) } /></Item> }
 				</Fold>
 			) }
 			{ t.asks && (
-				<Fold id="field-errors" title={ __( 'Error messages', 'openforms' ) } icon="warning">
-					<Item words={ __( 'Error messages when left empty', 'openforms' ) }>
-						<Text label={ __( 'Message when left empty', 'openforms' ) } placeholder={ __( 'The standard message', 'openforms' ) } value={ ( field.errors || {} ).required || '' } onChange={ ( v ) => set( { errors: { ...( field.errors || {} ), required: v } }, 'err' ) } />
+				<Fold id="field-errors" title={ __( 'Error messages', 'liberonda-forms' ) } icon="warning">
+					<Item words={ __( 'Error messages when left empty', 'liberonda-forms' ) }>
+						<Text label={ __( 'Message when left empty', 'liberonda-forms' ) } placeholder={ __( 'The standard message', 'liberonda-forms' ) } value={ ( field.errors || {} ).required || '' } onChange={ ( v ) => set( { errors: { ...( field.errors || {} ), required: v } }, 'err' ) } />
 						<ErrorTexts field={ field } codes={ type.errors } onChange={ ( errors, tag ) => set( { errors }, tag ) } />
 					</Item>
 				</Fold>
 			) }
-			<Fold id="field-names" title={ __( 'Names and data', 'openforms' ) } icon="settings">
-				<Item words={ __( 'Field name key in exports and e-mails', 'openforms' ) }><KeyInput doc={ doc } field={ field } change={ change } /></Item>
-				<Item words={ __( 'CSS class', 'openforms' ) }><Text label={ __( 'CSS class', 'openforms' ) } value={ field.class } onChange={ ( v ) => set( { class: v }, 'class' ) } /></Item>
-				{ t.input && <Item words={ __( 'Sensitive answer private', 'openforms' ) }><Switch label={ __( 'Sensitive answer', 'openforms' ) } help={ __( 'Hidden in lists until clicked, and shown as dots in e-mails.', 'openforms' ) } checked={ field.sensitive } onChange={ ( v ) => set( { sensitive: v } ) } /></Item> }
+			<Fold id="field-names" title={ __( 'Names and data', 'liberonda-forms' ) } icon="settings">
+				<Item words={ __( 'Field name key in exports and e-mails', 'liberonda-forms' ) }><KeyInput doc={ doc } field={ field } change={ change } /></Item>
+				<Item words={ __( 'CSS class', 'liberonda-forms' ) }><Text label={ __( 'CSS class', 'liberonda-forms' ) } value={ field.class } onChange={ ( v ) => set( { class: v }, 'class' ) } /></Item>
+				{ t.input && <Item words={ __( 'Sensitive answer private', 'liberonda-forms' ) }><Switch label={ __( 'Sensitive answer', 'liberonda-forms' ) } help={ __( 'Hidden in lists until clicked, and shown as dots in e-mails.', 'liberonda-forms' ) } checked={ field.sensitive } onChange={ ( v ) => set( { sensitive: v } ) } /></Item> }
 				<Settings list={ more } field={ field } doc={ doc } set={ set } issues={ issues } />
 			</Fold>
 		</Fragment>

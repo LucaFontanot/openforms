@@ -1,18 +1,18 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Image;
+namespace LiberondaFormsLib\Mpdf\Image;
 
-use OpenFormsLib\Mpdf\Color\ColorConverter;
-use OpenFormsLib\Mpdf\Css\TextVars;
-use OpenFormsLib\Mpdf\CssManager;
-use OpenFormsLib\Mpdf\Language\LanguageToFontInterface;
-use OpenFormsLib\Mpdf\Language\ScriptToLanguageInterface;
-use OpenFormsLib\Mpdf\Mpdf;
-use OpenFormsLib\Mpdf\Otl;
-use OpenFormsLib\Mpdf\SizeConverter;
-use OpenFormsLib\Mpdf\Ucdn;
-use OpenFormsLib\Mpdf\Utils\Arrays;
-use OpenFormsLib\Mpdf\Utils\UtfString;
+use LiberondaFormsLib\Mpdf\Color\ColorConverter;
+use LiberondaFormsLib\Mpdf\Css\TextVars;
+use LiberondaFormsLib\Mpdf\CssManager;
+use LiberondaFormsLib\Mpdf\Language\LanguageToFontInterface;
+use LiberondaFormsLib\Mpdf\Language\ScriptToLanguageInterface;
+use LiberondaFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Otl;
+use LiberondaFormsLib\Mpdf\SizeConverter;
+use LiberondaFormsLib\Mpdf\Ucdn;
+use LiberondaFormsLib\Mpdf\Utils\Arrays;
+use LiberondaFormsLib\Mpdf\Utils\UtfString;
 
 /**
  * SVG class modified for mPDF version >= 6.0
@@ -31,42 +31,42 @@ class Svg
 	/**
 	 * ATM marked as public in spite of xml handling callbacks
 	 *
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	public $mpdf;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Otl
+	 * @var \LiberondaFormsLib\Mpdf\Otl
 	 */
 	public $otl;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\CssManager
+	 * @var \LiberondaFormsLib\Mpdf\CssManager
 	 */
 	public $cssManager;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\SizeConverter
+	 * @var \LiberondaFormsLib\Mpdf\SizeConverter
 	 */
 	public $sizeConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Color\ColorConverter
+	 * @var \LiberondaFormsLib\Mpdf\Color\ColorConverter
 	 */
 	public $colorConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Language\LanguageToFontInterface
+	 * @var \LiberondaFormsLib\Mpdf\Language\LanguageToFontInterface
 	 */
 	public $languageToFont;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Language\ScriptToLanguageInterface
+	 * @var \LiberondaFormsLib\Mpdf\Language\ScriptToLanguageInterface
 	 */
 	public $scriptToLanguage;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Image\ImageProcessor
+	 * @var \LiberondaFormsLib\Mpdf\Image\ImageProcessor
 	 */
 	private $imageProcessor;
 

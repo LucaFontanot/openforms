@@ -2,7 +2,7 @@
 /**
  * What counts as a web address in the words of a form: everyday words are not, hidden ones are.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 require __DIR__ . '/helpers.php';
@@ -16,16 +16,16 @@ $bad   = array( 'evil.example/pay','EVIL.example/pay','evil.Example/pay','evil.E
 $flagged = array();
 foreach ( $words as $list ) {
 	foreach ( $list as $text ) {
-		if ( OpenForms\Abilities_Text::addresses( $text ) ) {
+		if ( Liberonda\Forms\Abilities_Text::addresses( $text ) ) {
 			$flagged[] = $text;
 		}
 	}
 }
 // A slash or capitals after what ends like a domain read as an address.
-opf_eq( array( 'Sig.ra/Sig.', 'ASP.NET' ), array_values( array_intersect( $flagged, array( 'Sig.ra/Sig.', 'ASP.NET' ) ) ), 'the two known false refusals' );
-opf_eq( array(), array_values( array_diff( $flagged, array( 'Sig.ra/Sig.', 'ASP.NET' ) ) ), 'everyday words are no addresses' );
+liberonda_forms_eq( array( 'Sig.ra/Sig.', 'ASP.NET' ), array_values( array_intersect( $flagged, array( 'Sig.ra/Sig.', 'ASP.NET' ) ) ), 'the two known false refusals' );
+liberonda_forms_eq( array(), array_values( array_diff( $flagged, array( 'Sig.ra/Sig.', 'ASP.NET' ) ) ), 'everyday words are no addresses' );
 foreach ( $bad as $text ) {
-	opf_ok( (bool) OpenForms\Abilities_Text::addresses( $text ), "an address: $text" );
+	liberonda_forms_ok( (bool) Liberonda\Forms\Abilities_Text::addresses( $text ), "an address: $text" );
 }
 
-opf_done();
+liberonda_forms_done();

@@ -1,21 +1,21 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
-use OpenFormsLib\Mpdf\Css\CssMerger;
-use OpenFormsLib\Mpdf\Exception\InvalidArgumentException;
-use OpenFormsLib\Mpdf\Utils\Arrays;
-use OpenFormsLib\Mpdf\Css\CssParser;
+use LiberondaFormsLib\Mpdf\Css\CssMerger;
+use LiberondaFormsLib\Mpdf\Exception\InvalidArgumentException;
+use LiberondaFormsLib\Mpdf\Utils\Arrays;
+use LiberondaFormsLib\Mpdf\Css\CssParser;
 
 class CssManager
 {
 	/**
-	 * @var \OpenFormsLib\Mpdf\Css\CssParser
+	 * @var \LiberondaFormsLib\Mpdf\Css\CssParser
 	 */
 	private $cssParser;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Css\CssMerger
+	 * @var \LiberondaFormsLib\Mpdf\Css\CssMerger
 	 */
 	private $cssMerger;
 

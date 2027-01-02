@@ -2,13 +2,13 @@
 /**
  * FluentCRM.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,10 +25,10 @@ class Fluentcrm extends Service {
 		return array(
 			'name'     => 'FluentCRM',
 			'category' => 'email',
-			'text'     => __( 'Adds contacts to the lists and tags of the FluentCRM plugin on this site.', 'openforms' ),
+			'text'     => __( 'Adds contacts to the lists and tags of the FluentCRM plugin on this site.', 'liberonda-forms' ),
 			'link'     => '',
 			'steps'    => array(
-				__( 'Install and activate the plugin on this site: there is no key to enter.', 'openforms' ),
+				__( 'Install and activate the plugin on this site: there is no key to enter.', 'liberonda-forms' ),
 			),
 		);
 	}
@@ -47,21 +47,21 @@ class Fluentcrm extends Service {
 	}
 
 	public function test() {
-		return $this->configured() ? __( 'Installed on this site', 'openforms' ) : self::no( __( 'The plugin is not active on this site.', 'openforms' ) );
+		return $this->configured() ? __( 'Installed on this site', 'liberonda-forms' ) : self::no( __( 'The plugin is not active on this site.', 'liberonda-forms' ) );
 	}
 
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
-					self::value( 'lists', __( 'Lists', 'openforms' ), 'many', array( 'source' => 'lists' ) ),
-					self::value( 'tags', __( 'Tags', 'openforms' ), 'many', array( 'source' => 'tags' ) ),
+					self::value( 'lists', __( 'Lists', 'liberonda-forms' ), 'many', array( 'source' => 'lists' ) ),
+					self::value( 'tags', __( 'Tags', 'liberonda-forms' ), 'many', array( 'source' => 'tags' ) ),
 					self::email(),
 					self::first(),
 					self::last(),
 					self::phone(),
-					self::flag( 'double', __( 'Ask the person to confirm by e-mail (double opt-in)', 'openforms' ), array( 'default' => true ) ),
+					self::flag( 'double', __( 'Ask the person to confirm by e-mail (double opt-in)', 'liberonda-forms' ), array( 'default' => true ) ),
 				),
 				'more'   => array( 'source' => 'fields' ),
 			),
@@ -102,7 +102,7 @@ class Fluentcrm extends Service {
 			)
 		);
 		if ( ! $contact ) {
-			return self::no( __( 'FluentCRM did not accept this contact.', 'openforms' ) );
+			return self::no( __( 'FluentCRM did not accept this contact.', 'liberonda-forms' ) );
 		}
 		if ( 'pending' === $contact->status ) {
 			$contact->sendDoubleOptinEmail();

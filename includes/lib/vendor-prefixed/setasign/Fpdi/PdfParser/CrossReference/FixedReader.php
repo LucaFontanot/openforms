@@ -3,15 +3,15 @@
 /**
  * This file is part of FPDI
  *
- * @package   OpenFormsLib\setasign\Fpdi
+ * @package   LiberondaFormsLib\setasign\Fpdi
  * @copyright Copyright (c) 2026 Setasign GmbH & Co. KG (https://www.setasign.com)
  * @license   http://opensource.org/licenses/mit-license The MIT License
  */
 
-namespace OpenFormsLib\setasign\Fpdi\PdfParser\CrossReference;
+namespace LiberondaFormsLib\setasign\Fpdi\PdfParser\CrossReference;
 
-use OpenFormsLib\setasign\Fpdi\PdfParser\PdfParser;
-use OpenFormsLib\setasign\Fpdi\PdfParser\StreamReader;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\PdfParser;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\StreamReader;
 
 /**
  * Class FixedReader

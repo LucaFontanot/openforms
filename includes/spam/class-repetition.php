@@ -2,12 +2,12 @@
 /**
  * The same thing written over and over.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Spam;
+namespace Liberonda\Forms\Spam;
 
-use OpenForms\Letters;
+use Liberonda\Forms\Letters;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,10 +22,10 @@ class Repetition extends Signal {
 		foreach ( $ctx['long'] as $text ) {
 			$text = mb_substr( $text, 0, 20000 );
 			if ( ! isset( $out['chars'] ) && preg_match( '/([^\s\-_=.*#])\1{29,}/u', $text ) ) {
-				$out['chars'] = $this->reason( 'repeated_chars', 15, __( 'The same character is repeated many times.', 'openforms' ) );
+				$out['chars'] = $this->reason( 'repeated_chars', 15, __( 'The same character is repeated many times.', 'liberonda-forms' ) );
 			}
 			if ( ! isset( $out['words'] ) && self::repeats( $text ) ) {
-				$out['words'] = $this->reason( 'repeated_words', 25, __( 'The same words are repeated many times.', 'openforms' ) );
+				$out['words'] = $this->reason( 'repeated_words', 25, __( 'The same words are repeated many times.', 'liberonda-forms' ) );
 			}
 		}
 		return array_values( $out );

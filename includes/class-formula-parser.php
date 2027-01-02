@@ -2,10 +2,10 @@
 /**
  * Reads the formulas of calculations.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -312,32 +312,32 @@ class Formula_Parser {
 		$what = $error['what'];
 		switch ( $error['code'] ) {
 			case 'empty':
-				return __( 'Write a formula.', 'openforms' );
+				return __( 'Write a formula.', 'liberonda-forms' );
 			case 'long':
-				return __( 'The formula is too long. Split it over two calculations.', 'openforms' );
+				return __( 'The formula is too long. Split it over two calculations.', 'liberonda-forms' );
 			case 'deep':
-				return __( 'There are too many brackets inside each other. Split the formula over two calculations.', 'openforms' );
+				return __( 'There are too many brackets inside each other. Split the formula over two calculations.', 'liberonda-forms' );
 			case 'brace':
-				return __( 'A field is not written well. Pick it from the list, so it reads like {price}.', 'openforms' );
+				return __( 'A field is not written well. Pick it from the list, so it reads like {price}.', 'liberonda-forms' );
 			case 'quote':
-				return __( 'A text is opened with a quotation mark that is never closed.', 'openforms' );
+				return __( 'A text is opened with a quotation mark that is never closed.', 'liberonda-forms' );
 			case 'comma':
-				return __( 'There is a comma where none belongs. Write decimals with a point, like 1.5.', 'openforms' );
+				return __( 'There is a comma where none belongs. Write decimals with a point, like 1.5.', 'liberonda-forms' );
 			case 'end':
-				return __( 'The formula stops too early: something is missing at the end.', 'openforms' );
+				return __( 'The formula stops too early: something is missing at the end.', 'liberonda-forms' );
 			case 'close':
-				return __( 'A bracket is opened and never closed.', 'openforms' );
+				return __( 'A bracket is opened and never closed.', 'liberonda-forms' );
 			case 'open':
 				/* translators: %s: name of a function. */
-				return sprintf( __( 'Write brackets after "%s".', 'openforms' ), $what );
+				return sprintf( __( 'Write brackets after "%s".', 'liberonda-forms' ), $what );
 			case 'function':
 				/* translators: %s: a word. */
-				return sprintf( __( 'There is no function "%s". Texts go between quotation marks, fields between { and }.', 'openforms' ), $what );
+				return sprintf( __( 'There is no function "%s". Texts go between quotation marks, fields between { and }.', 'liberonda-forms' ), $what );
 			case 'arguments':
 				/* translators: %s: name of a function. */
-				return sprintf( __( '"%s" has too few or too many values between its brackets.', 'openforms' ), $what );
+				return sprintf( __( '"%s" has too few or too many values between its brackets.', 'liberonda-forms' ), $what );
 		}
 		/* translators: %s: a character or word. */
-		return sprintf( __( '"%s" cannot stand where it is.', 'openforms' ), $what );
+		return sprintf( __( '"%s" cannot stand where it is.', 'liberonda-forms' ), $what );
 	}
 }

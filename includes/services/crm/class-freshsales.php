@@ -2,13 +2,13 @@
 /**
  * Freshsales.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Crm;
+namespace Liberonda\Forms\Services\Crm;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,19 +33,19 @@ class Freshsales extends Service {
 		return array(
 			'name'     => 'Freshsales',
 			'category' => 'crm',
-			'text'     => __( 'Creates or updates contacts of Freshsales or Freshworks CRM.', 'openforms' ),
+			'text'     => __( 'Creates or updates contacts of Freshsales or Freshworks CRM.', 'liberonda-forms' ),
 			'link'     => 'https://www.freshworks.com/crm/login/',
 			'steps'    => array(
-				__( 'In Freshsales open your profile, Settings, API Settings.', 'openforms' ),
-				__( 'Copy the API key and the address of your account (the bundle alias, such as example.myfreshworks.com) here.', 'openforms' ),
+				__( 'In Freshsales open your profile, Settings, API Settings.', 'liberonda-forms' ),
+				__( 'Copy the API key and the address of your account (the bundle alias, such as example.myfreshworks.com) here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::setting( 'domain', __( 'Address of the account', 'openforms' ), array( 'required' => true, 'placeholder' => 'example.myfreshworks.com', 'hosts' => self::HOSTS ) ),
-			self::secret( __( 'API key', 'openforms' ) ),
+			self::setting( 'domain', __( 'Address of the account', 'liberonda-forms' ), array( 'required' => true, 'placeholder' => 'example.myfreshworks.com', 'hosts' => self::HOSTS ) ),
+			self::secret( __( 'API key', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -65,7 +65,7 @@ class Freshsales extends Service {
 	public function actions(): array {
 		return array(
 			'contact' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
 					self::email(),
 					self::first(),

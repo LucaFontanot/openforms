@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
 class Barcode
 {
@@ -22,7 +22,7 @@ class Barcode
 	 * @param string $type
 	 * @param float $pr
 	 *
-	 * @return \OpenFormsLib\Mpdf\Barcode\BarcodeInterface
+	 * @return \LiberondaFormsLib\Mpdf\Barcode\BarcodeInterface
 	 */
 	public function getBarcode($code, $type, $pr = 0.0, $quiet_zone_left = null, $quiet_zone_right = null)
 	{

@@ -2,13 +2,13 @@
 /**
  * Amounts as whole numbers.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Languages;
-use OpenForms\Money;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Money;
 
 defined( 'ABSPATH' ) || exit;
 

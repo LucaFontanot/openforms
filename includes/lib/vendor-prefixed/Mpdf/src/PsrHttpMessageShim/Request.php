@@ -1,18 +1,18 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\PsrHttpMessageShim;
+namespace LiberondaFormsLib\Mpdf\PsrHttpMessageShim;
 
-use OpenFormsLib\Psr\Http\Message\MessageInterface;
-use OpenFormsLib\Psr\Http\Message\RequestInterface;
-use OpenFormsLib\Psr\Http\Message\StreamInterface;
-use OpenFormsLib\Psr\Http\Message\UriInterface;
+use LiberondaFormsLib\Psr\Http\Message\MessageInterface;
+use LiberondaFormsLib\Psr\Http\Message\RequestInterface;
+use LiberondaFormsLib\Psr\Http\Message\StreamInterface;
+use LiberondaFormsLib\Psr\Http\Message\UriInterface;
 
 /**
  * PSR-7 URI implementation ported from nyholm/psr7 and adapted for PHP 5.6
  *
  * @link https://github.com/Nyholm/psr7/blob/master/src/Uri.php
  */
-class Request implements \OpenFormsLib\Psr\Http\Message\RequestInterface
+class Request implements \LiberondaFormsLib\Psr\Http\Message\RequestInterface
 {
 
 	/** @var string */

@@ -29,16 +29,16 @@ export function useDrag( canvas, onDrop, kindOf ) {
 		const type = source.type || kind.current( source.id );
 		// What may not repeat goes before or after a whole group.
 		const enters = allowed( type );
-		const cards = [ ...box.querySelectorAll( '[data-of-index]' ) ].filter( ( c ) => enters || ! c.dataset.ofGroup );
-		const endOf = ( card, r ) => r.top + Number( card.dataset.ofWhole );
+		const cards = [ ...box.querySelectorAll( '[data-lbf-a-index]' ) ].filter( ( c ) => enters || ! c.dataset.lbfAGroup );
+		const endOf = ( card, r ) => r.top + Number( card.dataset.lbfAWhole );
 		let best = null;
 		let distance = Infinity;
 		cards.forEach( ( card ) => {
 			const r = card.getBoundingClientRect();
 			const dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
 			let dy = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
-			if ( dy && card.dataset.ofWhole && y > r.bottom ) {
-				const filled = enters && cards.some( ( c ) => c.dataset.ofGroup === card.dataset.ofId );
+			if ( dy && card.dataset.lbfAWhole && y > r.bottom ) {
+				const filled = enters && cards.some( ( c ) => c.dataset.lbfAGroup === card.dataset.lbfAId );
 				dy = y > endOf( card, r ) ? y - endOf( card, r ) : filled ? Infinity : 0;
 			}
 			const d = dy * 4 + dx;
@@ -51,10 +51,10 @@ export function useDrag( canvas, onDrop, kindOf ) {
 			return { at: 0, id: null, edge: '', group: '' };
 		}
 		const r = best.getBoundingClientRect();
-		const index = Number( best.dataset.ofIndex );
-		const id = best.dataset.ofId;
-		const group = best.dataset.ofGroup || '';
-		if ( best.dataset.ofWhole ) {
+		const index = Number( best.dataset.lbfAIndex );
+		const id = best.dataset.lbfAId;
+		const group = best.dataset.lbfAGroup || '';
+		if ( best.dataset.lbfAWhole ) {
 			const end = endOf( best, r );
 			if ( y > end || ( ! enters && y > ( r.top + end ) / 2 ) ) {
 				return { at: index + 1, id, edge: 'after', group };
@@ -63,7 +63,7 @@ export function useDrag( canvas, onDrop, kindOf ) {
 		}
 		const rtl = document.documentElement.dir === 'rtl';
 		const across = ( rtl ? r.right - x : x - r.left ) / r.width;
-		const whole = best.classList.contains( 'of-card--break' );
+		const whole = best.classList.contains( 'lbf-a-card--break' );
 		const sides = ! whole && y > r.top && y < r.bottom && ! /^(page|section)$/.test( type );
 		// The outer part of a field means "beside it", the rest above or below.
 		const shared = r.width < area.width * 0.6;

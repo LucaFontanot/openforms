@@ -6,13 +6,13 @@ const panel = require( './admin-helpers' );
 
 let site;
 const address = ( name ) => `/?page_id=${ site.pages[ name ] }`;
-const rows = ( page ) => page.locator( '[data-opf-rows] > [data-opf-row]' );
-const titles = ( page ) => rows( page ).locator( '.opf-row-title' ).allTextContents();
+const rows = ( page ) => page.locator( '[data-lbf-rows] > [data-lbf-row]' );
+const titles = ( page ) => rows( page ).locator( '.lbf-row-title' ).allTextContents();
 const name = ( page, n ) => rows( page ).nth( n ).getByLabel( /^Name/ );
-const names = ( page ) => page.evaluate( () => [ ...document.querySelectorAll( '[data-opf-rows] > [data-opf-row] input[name$="[name]"]' ) ].map( ( el ) => el.value ) );
+const names = ( page ) => page.evaluate( () => [ ...document.querySelectorAll( '[data-lbf-rows] > [data-lbf-row] input[name$="[name]"]' ) ].map( ( el ) => el.value ) );
 const send = async ( page ) => {
 	await page.waitForTimeout( 2000 );
-	await page.locator( '.opf-submit' ).click();
+	await page.locator( '.lbf-submit' ).click();
 };
 
 test.beforeAll( () => {
@@ -42,7 +42,7 @@ test.beforeAll( () => {
 			$f( 'select', 'city', 'City', array( 'searchable' => true, 'options' => array( array( 'label' => 'Rome', 'value' => 'rome' ), array( 'label' => 'Milan', 'value' => 'milan' ) ) ) ),
 		) ) ) ), 'confirmations' => $thanks ) );
 		foreach ( $forms as $name => $id ) {
-			$pages[ $name ] = $page( 'rows-' . $name, '[openforms id="' . $id . '"]' );
+			$pages[ $name ] = $page( 'rows-' . $name, '[liberonda_forms id="' . $id . '"]' );
 		}
 	` );
 } );
@@ -63,14 +63,14 @@ test( 'rows are added, duplicated, moved and removed, with a way back', async ( 
 	await page.getByRole( 'button', { name: 'Move Person 3 up' } ).click();
 	expect( await names( page ) ).toEqual( [ 'Ada', 'Cleo', 'Bob' ] );
 	expect( await titles( page ) ).toEqual( [ 'Person 1', 'Person 2', 'Person 3' ] );
-	await expect( page.locator( '.opf-t-repeater [role="status"]' ).first() ).toContainText( 'now number 2 of 3' );
+	await expect( page.locator( '.lbf-t-repeater [role="status"]' ).first() ).toContainText( 'now number 2 of 3' );
 	await page.getByRole( 'button', { name: 'Remove Person 1' } ).click();
 	expect( await names( page ) ).toEqual( [ 'Cleo', 'Bob' ] );
 	await page.getByRole( 'button', { name: 'Undo' } ).click();
 	expect( await names( page ) ).toEqual( [ 'Ada', 'Cleo', 'Bob' ] );
 	await page.getByRole( 'button', { name: 'Add a person' } ).click();
 	await expect( page.getByRole( 'button', { name: 'Add a person' } ) ).toBeDisabled();
-	await panel.axe( 'rows', '.opf', page );
+	await panel.axe( 'rows', '.lbf', page );
 } );
 
 test( 'a row is dragged to another place', async ( { page } ) => {
@@ -78,7 +78,7 @@ test( 'a row is dragged to another place', async ( { page } ) => {
 	await name( page, 0 ).fill( 'Ada' );
 	await page.getByRole( 'button', { name: 'Add a person' } ).click();
 	await name( page, 1 ).fill( 'Bob' );
-	const grip = rows( page ).nth( 1 ).locator( '.opf-row-grip' );
+	const grip = rows( page ).nth( 1 ).locator( '.lbf-row-grip' );
 	await grip.scrollIntoViewIfNeeded();
 	const from = await grip.boundingBox();
 	const to = await rows( page ).nth( 0 ).boundingBox();
@@ -101,7 +101,7 @@ test( 'rules and totals follow the rows, and the filled ones are kept', async ( 
 	await rows( page ).nth( 1 ).getByLabel( 'Price' ).fill( '30' );
 	await expect( rows( page ).nth( 1 ).getByLabel( 'Reason' ) ).toBeHidden();
 	await expect( page.getByLabel( 'Group name' ) ).toBeVisible();
-	await expect( page.locator( '.opf-t-calculation' ) ).toContainText( '152' );
+	await expect( page.locator( '.lbf-t-calculation' ) ).toContainText( '152' );
 	// Nobody fills in the third: it is not sent.
 	await page.getByRole( 'button', { name: 'Add a person' } ).click();
 	await send( page );
@@ -117,7 +117,7 @@ test( 'an error stands at its field, in its row', async ( { page } ) => {
 	await page.getByRole( 'button', { name: 'Add a person' } ).click();
 	await rows( page ).nth( 1 ).getByLabel( 'Price' ).fill( '5' );
 	await send( page );
-	await expect( rows( page ).nth( 1 ).locator( '.opf-error' ).first() ).toBeVisible();
+	await expect( rows( page ).nth( 1 ).locator( '.lbf-error' ).first() ).toBeVisible();
 	await expect( name( page, 1 ) ).toHaveAttribute( 'aria-invalid', 'true' );
 	await expect( name( page, 0 ) ).not.toHaveAttribute( 'aria-invalid', 'true' );
 } );
@@ -133,7 +133,7 @@ test( 'as many rows as another answer says', async ( { page } ) => {
 	await page.getByLabel( 'How many' ).fill( '3' );
 	await expect( rows( page ) ).toHaveCount( 3 );
 	expect( await names( page ) ).toEqual( [ '', '', 'Cleo' ] );
-	await expect( page.locator( '[data-opf-row-add]' ) ).toHaveCount( 0 );
+	await expect( page.locator( '[data-lbf-row-add]' ) ).toHaveCount( 0 );
 } );
 
 test( 'the controls of a new row work like any other', async ( { page } ) => {
@@ -145,13 +145,13 @@ test( 'the controls of a new row work like any other', async ( { page } ) => {
 	await page.getByRole( 'button', { name: 'Add a person' } ).click();
 	for ( const n of [ 0, 1 ] ) {
 		const row = rows( page ).nth( n );
-		await expect( row.locator( '.opf-dial' ).first() ).toHaveText( '+39' );
-		await expect( row.locator( '.opf-step:not([hidden])' ) ).toHaveCount( 2 );
-		await expect( row.locator( '.opf-t-select .opf-combo-face' ) ).toHaveCount( 1 );
+		await expect( row.locator( '.lbf-dial' ).first() ).toHaveText( '+39' );
+		await expect( row.locator( '.lbf-step:not([hidden])' ) ).toHaveCount( 2 );
+		await expect( row.locator( '.lbf-t-select .lbf-combo-face' ) ).toHaveCount( 1 );
 	}
 	// Names and ids are of one row only.
 	expect( await page.evaluate( () => {
-		const ids = [ ...document.querySelectorAll( '.opf [id]' ) ].map( ( el ) => el.id );
+		const ids = [ ...document.querySelectorAll( '.lbf [id]' ) ].map( ( el ) => el.id );
 		return ids.filter( ( id, n ) => ids.indexOf( id ) !== n );
 	} ) ).toEqual( [] );
 	expect( wrong ).toEqual( [] );
@@ -160,8 +160,8 @@ test( 'the controls of a new row work like any other', async ( { page } ) => {
 test( 'others can ask for a number of rows, and hear of each change', async ( { page } ) => {
 	await page.addInitScript( () => {
 		window.heard = [];
-		document.addEventListener( 'opf:rows', ( event ) => window.heard.push( event.detail ) );
-		window.opfModules = { ...window.opfModules, probe: ( form, api ) => ( window.probe = window.probe || api ) };
+		document.addEventListener( 'liberonda_forms:rows', ( event ) => window.heard.push( event.detail ) );
+		window.liberondaFormsModules = { ...window.liberondaFormsModules, probe: ( form, api ) => ( window.probe = window.probe || api ) };
 	} );
 	await page.goto( address( 'people' ) );
 	await page.waitForFunction( () => window.probe );
@@ -175,18 +175,18 @@ test( 'without JavaScript there are spare rows, and mistakes come back in place'
 	const context = await browser.newContext( { javaScriptEnabled: false } );
 	const page = await context.newPage();
 	await page.goto( address( 'people' ) );
-	const all = page.locator( '[data-opf-rows] [data-opf-row]' );
+	const all = page.locator( '[data-lbf-rows] [data-lbf-row]' );
 	await expect( all ).toHaveCount( 4 );
 	await all.nth( 0 ).getByLabel( /^Name/ ).fill( 'Ada' );
 	await all.nth( 2 ).getByLabel( 'Price' ).fill( '7' );
 	await page.waitForTimeout( 3500 );
-	await page.locator( '.opf-submit' ).click();
-	const wrong = page.locator( '[data-opf-rows] [data-opf-row]' ).filter( { has: page.locator( '[aria-invalid="true"]' ) } );
+	await page.locator( '.lbf-submit' ).click();
+	const wrong = page.locator( '[data-lbf-rows] [data-lbf-row]' ).filter( { has: page.locator( '[aria-invalid="true"]' ) } );
 	await expect( wrong ).toHaveCount( 1 );
 	await expect( wrong.getByLabel( 'Price' ) ).toHaveValue( /^7/ );
 	await wrong.getByLabel( /^Name/ ).fill( 'Bob' );
 	await page.waitForTimeout( 3500 );
-	await page.locator( '.opf-submit' ).click();
+	await page.locator( '.lbf-submit' ).click();
 	await expect( page.getByText( 'Thank you.' ) ).toBeVisible();
 	expect( entries( site.forms.people )[ 0 ].people.map( ( row ) => row.name ) ).toEqual( [ 'Ada', 'Bob' ] );
 	await context.close();
@@ -206,7 +206,7 @@ test.describe( 'the editor', () => {
 			panel.field( 'f2', 'repeater', 'people', 'People', { fields: [ panel.field( 'f3', 'text', 'name', 'Name' ) ] } ),
 		] );
 		await panel.pick( 'People' );
-		const list = page.locator( '.of-groupfields' );
+		const list = page.locator( '.lbf-a-groupfields' );
 		await expect( list.locator( 'li' ) ).toHaveCount( 1 );
 		await panel.axe( 'fields of a group' );
 		await list.getByLabel( 'Or bring in one that is in the form' ).selectOption( { label: 'City' } );
@@ -227,10 +227,10 @@ test.describe( 'the editor', () => {
 		await panel.create( `${ panel.name } drawn`, [
 			panel.field( 'g1', 'repeater', 'people', 'People', { start_rows: 2, fields: [ panel.field( 'g2', 'text', 'name', 'Name' ), panel.field( 'g3', 'number', 'age', 'Age' ) ] } ),
 		] );
-		const drawn = page.locator( '.of-stagehost' );
-		await expect( drawn.locator( '.opf-row' ) ).toHaveCount( 2 );
-		await expect( drawn.locator( '.of-stub' ) ).toHaveCount( 0 );
-		const box = await drawn.locator( '.opf-row' ).first().locator( '.opf-field' ).nth( 1 ).boundingBox();
+		const drawn = page.locator( '.lbf-a-stagehost' );
+		await expect( drawn.locator( '.lbf-row' ) ).toHaveCount( 2 );
+		await expect( drawn.locator( '.lbf-a-stub' ) ).toHaveCount( 0 );
+		const box = await drawn.locator( '.lbf-row' ).first().locator( '.lbf-field' ).nth( 1 ).boundingBox();
 		await page.mouse.click( box.x + box.width / 2, box.y + box.height - 8 );
 		await expect( page.getByRole( 'textbox', { name: 'Label', exact: true } ) ).toHaveValue( 'Age' );
 	} );

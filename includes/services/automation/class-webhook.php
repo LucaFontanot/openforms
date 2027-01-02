@@ -2,14 +2,14 @@
 /**
  * Webhook.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Automation;
+namespace Liberonda\Forms\Services\Automation;
 
-use OpenForms\Services\Channels;
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Payload;
+use Liberonda\Forms\Services\Channels;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Payload;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,42 +27,42 @@ class Webhook extends Channels {
 
 	public function about(): array {
 		return array(
-			'name'     => __( 'Webhook', 'openforms' ),
+			'name'     => __( 'Webhook', 'liberonda-forms' ),
 			'category' => 'automation',
-			'text'     => __( 'Sends each entry to any address, in the shape you want.', 'openforms' ),
+			'text'     => __( 'Sends each entry to any address, in the shape you want.', 'liberonda-forms' ),
 			'link'     => '',
 			'steps'    => array(
-				__( 'Enter the address of the program that receives the entries.', 'openforms' ),
-				__( 'With a signing secret every request carries the header X-OpenForms-Signature: "t=time,v1=signature". The signature is the HMAC SHA-256 of the time, a full stop and the body.', 'openforms' ),
-				__( 'The test button sends a small request to every address.', 'openforms' ),
+				__( 'Enter the address of the program that receives the entries.', 'liberonda-forms' ),
+				__( 'With a signing secret every request carries the header X-Liberonda-Forms-Signature: "t=time,v1=signature". The signature is the HMAC SHA-256 of the time, a full stop and the body.', 'liberonda-forms' ),
+				__( 'The test button sends a small request to every address.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		$keys             = parent::keys();
-		$keys[0]['label'] = __( 'Addresses', 'openforms' );
-		$keys[0]['help']  = __( 'Give each address the name you want to see in the forms.', 'openforms' );
+		$keys[0]['label'] = __( 'Addresses', 'liberonda-forms' );
+		$keys[0]['help']  = __( 'Give each address the name you want to see in the forms.', 'liberonda-forms' );
 		return array_merge( $keys, $this->more_keys() );
 	}
 
 	/** Settings besides the addresses. */
 	protected function more_keys() {
 		return array(
-			array( 'required' => false, 'stays' => true ) + self::secret( __( 'Signing secret', 'openforms' ), 'signing', __( 'Lets the receiver check that a request comes from this site.', 'openforms' ) ),
-			array( 'required' => false ) + self::secret( __( 'Authorization header', 'openforms' ), 'authorization', __( 'For example: Bearer and a token. Sent to every address.', 'openforms' ) ),
+			array( 'required' => false, 'stays' => true ) + self::secret( __( 'Signing secret', 'liberonda-forms' ), 'signing', __( 'Lets the receiver check that a request comes from this site.', 'liberonda-forms' ) ),
+			array( 'required' => false ) + self::secret( __( 'Authorization header', 'liberonda-forms' ), 'authorization', __( 'For example: Bearer and a token. Sent to every address.', 'liberonda-forms' ) ),
 		);
 	}
 
 	public function actions(): array {
 		return array(
 			'send' => array(
-				'label'  => __( 'Send a request', 'openforms' ),
+				'label'  => __( 'Send a request', 'liberonda-forms' ),
 				'fields' => array(
-					self::pick( 'channel', __( 'Address', 'openforms' ), 'channels', array( 'required' => true ) ),
+					self::pick( 'channel', __( 'Address', 'liberonda-forms' ), 'channels', array( 'required' => true ) ),
 					self::value(
 						'method',
-						__( 'Method', 'openforms' ),
+						__( 'Method', 'liberonda-forms' ),
 						'pick',
 						array(
 							'choices' => array_combine( array( 'POST', 'PUT', 'PATCH', 'GET', 'DELETE' ), array( 'POST', 'PUT', 'PATCH', 'GET', 'DELETE' ) ),
@@ -71,40 +71,40 @@ class Webhook extends Channels {
 					),
 					self::content(
 						array(
-							'body' => __( 'A body of my own', 'openforms' ),
+							'body' => __( 'A body of my own', 'liberonda-forms' ),
 						)
 					),
 					self::value(
 						'format',
-						__( 'Format', 'openforms' ),
+						__( 'Format', 'liberonda-forms' ),
 						'pick',
 						array(
 							'choices' => array(
 								'json' => 'JSON',
-								'form' => __( 'Form fields', 'openforms' ),
+								'form' => __( 'Form fields', 'liberonda-forms' ),
 							),
 							'default' => 'json',
 						)
 					),
 					self::value(
 						'body',
-						__( 'Body', 'openforms' ),
+						__( 'Body', 'liberonda-forms' ),
 						'area',
 						array(
-							'help' => __( 'Tags are filled in. In JSON write them between quotes: "name": "{field:name}".', 'openforms' ),
+							'help' => __( 'Tags are filled in. In JSON write them between quotes: "name": "{field:name}".', 'liberonda-forms' ),
 							'when' => array( 'content' => 'body' ),
 						)
 					),
 					self::value(
 						'headers',
-						__( 'More headers', 'openforms' ),
+						__( 'More headers', 'liberonda-forms' ),
 						'area',
-						array( 'help' => __( 'One on each line, such as X-Source: website. Secrets belong in the settings of the integration, not here.', 'openforms' ) )
+						array( 'help' => __( 'One on each line, such as X-Source: website. Secrets belong in the settings of the integration, not here.', 'liberonda-forms' ) )
 					),
 				),
 				'more'   => array(
 					'free' => true,
-					'help' => __( 'Used when the content is "Only the values below".', 'openforms' ),
+					'help' => __( 'Used when the content is "Only the values below".', 'liberonda-forms' ),
 					'when' => array( 'content' => 'fields' ),
 				),
 			),
@@ -115,13 +115,13 @@ class Webhook extends Channels {
 	protected static function content( array $more = array() ) {
 		return self::value(
 			'content',
-			__( 'Content', 'openforms' ),
+			__( 'Content', 'liberonda-forms' ),
 			'pick',
 			array(
 				'choices' => array(
-					'flat'   => __( 'Every answer, one value each', 'openforms' ),
-					'full'   => __( 'Everything, with labels and types', 'openforms' ),
-					'fields' => __( 'Only the values below', 'openforms' ),
+					'flat'   => __( 'Every answer, one value each', 'liberonda-forms' ),
+					'full'   => __( 'Everything, with labels and types', 'liberonda-forms' ),
+					'fields' => __( 'Only the values below', 'liberonda-forms' ),
 				) + $more,
 				'default' => 'flat',
 			)
@@ -152,7 +152,7 @@ class Webhook extends Channels {
 		}
 		if ( in_array( 'signing', $keys, true ) && '' !== (string) $this->key( 'signing' ) ) {
 			$time                              = time();
-			$headers['X-OpenForms-Signature'] = "t=$time,v1=" . hash_hmac( 'sha256', $time . '.' . $body, $this->key( 'signing' ) );
+			$headers['X-Liberonda-Forms-Signature'] = "t=$time,v1=" . hash_hmac( 'sha256', $time . '.' . $body, $this->key( 'signing' ) );
 		}
 		$args = array( 'headers' => $headers );
 		if ( 'GET' !== $method ) {
@@ -190,15 +190,15 @@ class Webhook extends Channels {
 				$custom[ $name ] = self::one_line( $value );
 			}
 		}
-		$custom['X-OpenForms-Delivery'] = $d->once();
+		$custom['X-Liberonda-Forms-Delivery'] = $d->once();
 		if ( 'body' === $d->get( 'content' ) ) {
 			if ( 'GET' === $method ) {
-				return self::no( __( 'A GET request has no body. Choose another method or another content.', 'openforms' ) );
+				return self::no( __( 'A GET request has no body. Choose another method or another content.', 'liberonda-forms' ) );
 			}
 			$text = isset( $d->feed['values']['body'] ) ? (string) $d->feed['values']['body'] : '';
 			$body = self::filled( $d, $text, $form );
 			if ( ! $form && null === json_decode( $body, true ) && 'null' !== trim( $body ) ) {
-				return self::no( __( 'The body is not valid JSON. Check commas and quotes.', 'openforms' ) );
+				return self::no( __( 'The body is not valid JSON. Check commas and quotes.', 'liberonda-forms' ) );
 			}
 		} else {
 			$data = self::data( $d );
@@ -219,12 +219,12 @@ class Webhook extends Channels {
 				return $this->checked( $channel['url'] );
 			}
 		}
-		return self::no( __( 'The address chosen in the form no longer exists.', 'openforms' ) );
+		return self::no( __( 'The address chosen in the form no longer exists.', 'liberonda-forms' ) );
 	}
 
 	/** Only http and https; whether the host may be asked is decided by Http. */
 	protected function checked( $url ) {
-		return preg_match( '~^https?://~i', $url ) ? $url : self::no( __( 'An address begins with https://.', 'openforms' ) );
+		return preg_match( '~^https?://~i', $url ) ? $url : self::no( __( 'An address begins with https://.', 'liberonda-forms' ) );
 	}
 
 	protected static function data( Delivery $d ) {

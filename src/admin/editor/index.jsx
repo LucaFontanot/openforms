@@ -26,19 +26,19 @@ import { Commands } from './commands';
 import { ExamplesNote } from '../examples-note';
 
 export const STATUS = () => ( {
-	draft: { tone: 'neutral', label: __( 'Draft', 'openforms' ) },
-	published: { tone: 'ok', label: __( 'Published', 'openforms' ) },
-	closed: { tone: 'warn', label: __( 'Closed', 'openforms' ) },
+	draft: { tone: 'neutral', label: __( 'Draft', 'liberonda-forms' ) },
+	published: { tone: 'ok', label: __( 'Published', 'liberonda-forms' ) },
+	closed: { tone: 'warn', label: __( 'Closed', 'liberonda-forms' ) },
 } );
 
 const stateText = ( dirty, auto, meta ) => {
 	if ( auto === 'saving' ) {
-		return __( 'Saving…', 'openforms' );
+		return __( 'Saving…', 'liberonda-forms' );
 	}
 	if ( dirty ) {
-		return { stopped: __( 'Not saved: the form was changed elsewhere', 'openforms' ), failed: __( 'Not saved: the site did not answer', 'openforms' ) }[ auto ] || __( 'Not saved', 'openforms' );
+		return { stopped: __( 'Not saved: the form was changed elsewhere', 'liberonda-forms' ), failed: __( 'Not saved: the site did not answer', 'liberonda-forms' ) }[ auto ] || __( 'Not saved', 'liberonda-forms' );
 	}
-	return meta.changed && meta.status === 'published' ? __( 'Saved, not published', 'openforms' ) : auto === 'saved' ? __( 'Saved', 'openforms' ) : '';
+	return meta.changed && meta.status === 'published' ? __( 'Saved, not published', 'liberonda-forms' ) : auto === 'saved' ? __( 'Saved', 'liberonda-forms' ) : '';
 };
 
 export function Editor( { id } ) {
@@ -126,7 +126,7 @@ function Workspace( { form } ) {
 		} else if ( field ) {
 			setSelected( field.id );
 			setTab( /circular|missing_field/.test( issue.code ) ? 'logic' : 'build' );
-			speak( sprintf( __( 'Showing the field %s', 'openforms' ), field.label || field.key ) );
+			speak( sprintf( __( 'Showing the field %s', 'liberonda-forms' ), field.label || field.key ) );
 		} else if ( issue.code === 'missing_translations' ) {
 			setTab( 'languages' );
 		} else if ( where === 'settings.copy' ) {
@@ -138,16 +138,16 @@ function Workspace( { form } ) {
 	const untranslated = ( doc.languages || [] ).filter( ( l ) => l !== doc.language ).reduce( ( n, l ) => n + missing( doc, l ).length, 0 );
 	const status = STATUS()[ meta.status ] || STATUS().draft;
 	const tabs = [
-		{ id: 'build', label: __( 'Build', 'openforms' ), icon: 'forms' },
-		{ id: 'logic', label: __( 'Logic', 'openforms' ), icon: 'logic' },
-		{ id: 'messages', label: __( 'E-mails', 'openforms' ), icon: 'mail' },
-		{ id: 'after', label: __( 'After sending', 'openforms' ), icon: 'check' },
-		{ id: 'payment', label: __( 'Payments', 'openforms' ), icon: 'payment' },
-		{ id: 'integrations', label: __( 'Integrations', 'openforms' ), icon: 'split' },
-		{ id: 'languages', label: __( 'Languages', 'openforms' ), icon: 'languages', count: untranslated },
-		{ id: 'look', label: __( 'Design', 'openforms' ), icon: 'palette' },
-		{ id: 'display', label: __( 'Display', 'openforms' ), icon: 'display' },
-		{ id: 'settings', label: __( 'Settings', 'openforms' ), icon: 'settings' },
+		{ id: 'build', label: __( 'Build', 'liberonda-forms' ), icon: 'forms' },
+		{ id: 'logic', label: __( 'Logic', 'liberonda-forms' ), icon: 'logic' },
+		{ id: 'messages', label: __( 'E-mails', 'liberonda-forms' ), icon: 'mail' },
+		{ id: 'after', label: __( 'After sending', 'liberonda-forms' ), icon: 'check' },
+		{ id: 'payment', label: __( 'Payments', 'liberonda-forms' ), icon: 'payment' },
+		{ id: 'integrations', label: __( 'Integrations', 'liberonda-forms' ), icon: 'split' },
+		{ id: 'languages', label: __( 'Languages', 'liberonda-forms' ), icon: 'languages', count: untranslated },
+		{ id: 'look', label: __( 'Design', 'liberonda-forms' ), icon: 'palette' },
+		{ id: 'display', label: __( 'Display', 'liberonda-forms' ), icon: 'display' },
+		{ id: 'settings', label: __( 'Settings', 'liberonda-forms' ), icon: 'settings' },
 	];
 	const Panel = { build: Build, logic: Logic, messages: Messages, after: After, payment: PaymentTab, display: DisplayTab, integrations: FormIntegrations, languages: Languages, look: Look, settings: FormSettings }[ tab ] || Build;
 	const unpublished = dirty || meta.status !== 'published' || meta.changed;
@@ -163,37 +163,37 @@ function Workspace( { form } ) {
 	const look = async () => ( await state.beforePreview() ) && setPreview( true );
 	// On a phone the small actions of the bar are here too.
 	const more = [
-		{ icon: 'preview', label: __( 'Preview', 'openforms' ), run: look, narrow: true },
-		{ icon: 'undo', label: __( 'Undo', 'openforms' ), run: history.undo, off: ! history.canUndo, narrow: true },
-		{ icon: 'redo', label: __( 'Redo', 'openforms' ), run: history.redo, off: ! history.canRedo, narrow: true },
-		{ icon: 'search', label: __( 'Find anything', 'openforms' ), run: () => setFinding( true ), narrow: true },
-		{ icon: 'check', label: __( 'Next steps', 'openforms' ), run: () => setSteps( true ), show: meta.status === 'published' },
-		{ icon: 'chart', label: __( 'Statistics', 'openforms' ), run: () => window.location.assign( screen( 'openforms-statistics', { form_id: form.id } ) ), show: boot().can.read_entries },
-		{ icon: 'info', label: __( 'Keyboard shortcuts', 'openforms' ), run: () => setSheet( true ), wide: true },
+		{ icon: 'preview', label: __( 'Preview', 'liberonda-forms' ), run: look, narrow: true },
+		{ icon: 'undo', label: __( 'Undo', 'liberonda-forms' ), run: history.undo, off: ! history.canUndo, narrow: true },
+		{ icon: 'redo', label: __( 'Redo', 'liberonda-forms' ), run: history.redo, off: ! history.canRedo, narrow: true },
+		{ icon: 'search', label: __( 'Find anything', 'liberonda-forms' ), run: () => setFinding( true ), narrow: true },
+		{ icon: 'check', label: __( 'Next steps', 'liberonda-forms' ), run: () => setSteps( true ), show: meta.status === 'published' },
+		{ icon: 'chart', label: __( 'Statistics', 'liberonda-forms' ), run: () => window.location.assign( screen( 'liberonda-forms-statistics', { form_id: form.id } ) ), show: boot().can.read_entries },
+		{ icon: 'info', label: __( 'Keyboard shortcuts', 'liberonda-forms' ), run: () => setSheet( true ), wide: true },
 	];
 
 	return (
-		<div className={ `of-editor of-editor--${ tab }` }>
-			<div className="of-editor__bar">
-				<Button kind="ghost" icon="back" className="of-flip" href={ screen( 'openforms' ) } aria-label={ __( 'Back to all forms', 'openforms' ) } />
-				<h1 className="screen-reader-text">{ __( 'Edit form', 'openforms' ) }</h1>
-				<span className="of-editor__name" data-text={ doc.title || '' }><input className="of-editor__title" size="1" value={ doc.title || '' } aria-label={ __( 'Form name', 'openforms' ) } onChange={ ( e ) => change( { ...doc, title: e.target.value }, 'title' ) } /></span>
-				<div className="of-editor__status">
+		<div className={ `lbf-a-editor lbf-a-editor--${ tab }` }>
+			<div className="lbf-a-editor__bar">
+				<Button kind="ghost" icon="back" className="lbf-a-flip" href={ screen( 'liberonda-forms' ) } aria-label={ __( 'Back to all forms', 'liberonda-forms' ) } />
+				<h1 className="screen-reader-text">{ __( 'Edit form', 'liberonda-forms' ) }</h1>
+				<span className="lbf-a-editor__name" data-text={ doc.title || '' }><input className="lbf-a-editor__title" size="1" value={ doc.title || '' } aria-label={ __( 'Form name', 'liberonda-forms' ) } onChange={ ( e ) => change( { ...doc, title: e.target.value }, 'title' ) } /></span>
+				<div className="lbf-a-editor__status">
 					<Badge tone={ status.tone }>{ status.label }</Badge>
 					<Issues issues={ quiet ? [] : issues } open={ listed } setOpen={ setListed } onGo={ goTo } />
-					<span className={ cx( 'of-editor__state', ! dirty && 'is-saved' ) } role="status">
+					<span className={ cx( 'lbf-a-editor__state', ! dirty && 'is-saved' ) } role="status">
 						{ stateText( dirty, state.auto, meta ) }
 					</span>
 				</div>
-				<div className="of-editor__actions">
-					<Button kind="ghost" icon="undo" className="of-flip of-editor__wide" disabled={ ! history.canUndo } onClick={ history.undo } aria-label={ __( 'Undo', 'openforms' ) } title={ __( 'Undo', 'openforms' ) } />
-					<Button kind="ghost" icon="redo" className="of-flip of-editor__wide" disabled={ ! history.canRedo } onClick={ history.redo } aria-label={ __( 'Redo', 'openforms' ) } title={ __( 'Redo', 'openforms' ) } />
-					<Button kind="ghost" icon="search" className="of-editor__wide" onClick={ () => setFinding( true ) } aria-keyshortcuts="Control+/ Meta+/" aria-label={ __( 'Find anything in the editor', 'openforms' ) } title={ __( 'Find anything (Ctrl+/)', 'openforms' ) } />
-					<Drop label={ _x( 'More', 'button with more actions', 'openforms' ) } width={ 240 } button={ ( p ) => <Button kind="ghost" icon="more" aria-label={ _x( 'More', 'button with more actions', 'openforms' ) } title={ _x( 'More', 'button with more actions', 'openforms' ) } { ...p } /> }>
+				<div className="lbf-a-editor__actions">
+					<Button kind="ghost" icon="undo" className="lbf-a-flip lbf-a-editor__wide" disabled={ ! history.canUndo } onClick={ history.undo } aria-label={ __( 'Undo', 'liberonda-forms' ) } title={ __( 'Undo', 'liberonda-forms' ) } />
+					<Button kind="ghost" icon="redo" className="lbf-a-flip lbf-a-editor__wide" disabled={ ! history.canRedo } onClick={ history.redo } aria-label={ __( 'Redo', 'liberonda-forms' ) } title={ __( 'Redo', 'liberonda-forms' ) } />
+					<Button kind="ghost" icon="search" className="lbf-a-editor__wide" onClick={ () => setFinding( true ) } aria-keyshortcuts="Control+/ Meta+/" aria-label={ __( 'Find anything in the editor', 'liberonda-forms' ) } title={ __( 'Find anything (Ctrl+/)', 'liberonda-forms' ) } />
+					<Drop label={ _x( 'More', 'button with more actions', 'liberonda-forms' ) } width={ 240 } button={ ( p ) => <Button kind="ghost" icon="more" aria-label={ _x( 'More', 'button with more actions', 'liberonda-forms' ) } title={ _x( 'More', 'button with more actions', 'liberonda-forms' ) } { ...p } /> }>
 						{ ( close ) => (
-							<ul className="of-ready of-ready--icons">
+							<ul className="lbf-a-ready lbf-a-ready--icons">
 								{ more.filter( ( m ) => m.show !== false ).map( ( m ) => (
-									<li key={ m.icon } className={ m.narrow ? 'of-editor__narrow' : m.wide ? 'of-editor__wide' : undefined }><button type="button" disabled={ m.off } onClick={ () => {
+									<li key={ m.icon } className={ m.narrow ? 'lbf-a-editor__narrow' : m.wide ? 'lbf-a-editor__wide' : undefined }><button type="button" disabled={ m.off } onClick={ () => {
 										close();
 										m.run();
 									} }><Icon name={ m.icon } size={ 18 } />{ m.label }</button></li>
@@ -201,14 +201,14 @@ function Workspace( { form } ) {
 							</ul>
 						) }
 					</Drop>
-					<Button icon="preview" className="of-editor__wide" onClick={ look } title={ __( 'Preview', 'openforms' ) }><span className="of-editor__word">{ __( 'Preview', 'openforms' ) }</span></Button>
-					<Button title={ __( 'Save (Ctrl+S)', 'openforms' ) } aria-keyshortcuts="Control+S Meta+S" onClick={ save } busy={ busy === 'save' } disabled={ ! dirty && ! waiting }>{ __( 'Save', 'openforms' ) }</Button>
-					<Button kind="primary" onClick={ goLive } busy={ busy === 'publish' } disabled={ ! unpublished && ! waiting }>{ __( 'Publish', 'openforms' ) }</Button>
+					<Button icon="preview" className="lbf-a-editor__wide" onClick={ look } title={ __( 'Preview', 'liberonda-forms' ) }><span className="lbf-a-editor__word">{ __( 'Preview', 'liberonda-forms' ) }</span></Button>
+					<Button title={ __( 'Save (Ctrl+S)', 'liberonda-forms' ) } aria-keyshortcuts="Control+S Meta+S" onClick={ save } busy={ busy === 'save' } disabled={ ! dirty && ! waiting }>{ __( 'Save', 'liberonda-forms' ) }</Button>
+					<Button kind="primary" onClick={ goLive } busy={ busy === 'publish' } disabled={ ! unpublished && ! waiting }>{ __( 'Publish', 'liberonda-forms' ) }</Button>
 				</div>
 			</div>
-			<Tabs tabs={ tabs } value={ tab } onChange={ setTab } label={ __( 'Parts of the form', 'openforms' ) } />
+			<Tabs tabs={ tabs } value={ tab } onChange={ setTab } label={ __( 'Parts of the form', 'liberonda-forms' ) } />
 			<ExamplesNote formId={ form.id } />
-			<div className="of-editor__body" role="tabpanel" aria-label={ ( tabs.find( ( t ) => t.id === tab ) || tabs[ 0 ] ).label }>
+			<div className="lbf-a-editor__body" role="tabpanel" aria-label={ ( tabs.find( ( t ) => t.id === tab ) || tabs[ 0 ] ).label }>
 				<Panel doc={ doc } change={ change } selected={ selected } setSelected={ setSelected } formId={ form.id } setTab={ setTab } published={ meta.version > 0 } dirty={ dirty } issues={ issues } focus={ focus } onPublish={ unpublished ? goLive : undefined } live={ meta.status === 'published' } />
 			</div>
 			{ preview && <Preview formId={ form.id } title={ doc.title } onClose={ () => setPreview( false ) } /> }
@@ -219,13 +219,13 @@ function Workspace( { form } ) {
 			{ finding && <Commands doc={ doc } tabs={ tabs } onClose={ () => setFinding( false ) } go={ { setTab, setSelected, change, save, publish, undo: history.undo, redo: history.redo, preview: look, shortcuts: () => setSheet( true ) } } selected={ selected } /> }
 			{ sheet && <Shortcuts onClose={ () => setSheet( false ) } /> }
 			{ state.conflict && (
-				<Modal title={ __( 'This form was changed elsewhere', 'openforms' ) } size="small" neutral onClose={ state.closeConflict } error={ state.conflict.error } footer={ (
+				<Modal title={ __( 'This form was changed elsewhere', 'liberonda-forms' ) } size="small" neutral onClose={ state.closeConflict } error={ state.conflict.error } footer={ (
 					<Fragment>
-						<Button onClick={ state.loadTheirs }>{ __( 'Load that version', 'openforms' ) }</Button>
-						<Button onClick={ state.keepMine }>{ __( 'Keep mine', 'openforms' ) }</Button>
+						<Button onClick={ state.loadTheirs }>{ __( 'Load that version', 'liberonda-forms' ) }</Button>
+						<Button onClick={ state.keepMine }>{ __( 'Keep mine', 'liberonda-forms' ) }</Button>
 					</Fragment>
 				) }>
-					<p>{ __( 'Someone saved it after you opened it, perhaps in another tab. Loading that version can be undone with Undo; keeping yours overwrites theirs.', 'openforms' ) }</p>
+					<p>{ __( 'Someone saved it after you opened it, perhaps in another tab. Loading that version can be undone with Undo; keeping yours overwrites theirs.', 'liberonda-forms' ) }</p>
 				</Modal>
 			) }
 		</div>

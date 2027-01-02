@@ -1,46 +1,46 @@
 /* Telephone in one box. */
 
-.opf .opf-parts.opf-phone-one {
+.lbf .lbf-parts.lbf-phone-one {
 	position: relative;
 	display: flex;
 	gap: 0;
 }
 
-.opf .opf-phone-one > .opf-part-country {
+.lbf .lbf-phone-one > .lbf-part-country {
 	flex: 0 1 11em;
 	border-inline-end: 1px solid color-mix(in srgb, currentColor 18%, transparent);
 }
 
-.opf .opf-phone-one.opf-ready > .opf-part-country {
+.lbf .lbf-phone-one.lbf-ready > .lbf-part-country {
 	flex: none;
 }
 
-.opf .opf-phone-one > .opf-part-number {
+.lbf .lbf-phone-one > .lbf-part-number {
 	flex: 1;
 }
 
 /* As tall as the other inputs: the border is that of the box. */
-.opf.opf.opf .opf-field .opf-phone-one :is(input, select) {
-	min-block-size: calc(var(--opf-field_height, 2.75em) - 2 * var(--opf-border_width, var(--opf-border-width, 1px)));
+.lbf.lbf.lbf .lbf-field .lbf-phone-one :is(input, select) {
+	min-block-size: calc(var(--lbf-field_height, 2.75em) - 2 * var(--lbf-border_width, var(--lbf-border-width, 1px)));
 }
 
-.opf .opf-combo.opf-dials {
+.lbf .lbf-combo.lbf-dials {
 	position: static;
 }
 
-.opf .opf-field .opf-dials > button.opf-combo-button {
+.lbf .lbf-field .lbf-dials > button.lbf-combo-button {
 	block-size: 100%;
 	inline-size: auto;
 }
 
-.opf .opf-dials .opf-combo-face {
+.lbf .lbf-dials .lbf-combo-face {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5em;
 	opacity: 1;
 }
 
-.opf .opf-flag {
+.lbf .lbf-flag {
 	flex: none;
 	display: inline-block;
 	inline-size: 20px;
@@ -51,11 +51,11 @@
 }
 
 /* The sheet of all the flags is asked for when the list opens: the closed box has two letters. */
-.opf .opf-combo-pop:not([hidden]) .opf-flag:not(.opf-flag-none) {
+.lbf .lbf-combo-pop:not([hidden]) .lbf-flag:not(.lbf-flag-none) {
 	background-image: url("flags.webp");
 }
 
-.opf .opf-iso {
+.lbf .lbf-iso {
 	flex: none;
 	padding: 0.2em 0.4em;
 	border-radius: 0.3em;
@@ -66,6 +66,6 @@
 	line-height: 1.2;
 }
 
-.opf .opf-combo-text .opf-dial {
+.lbf .lbf-combo-text .lbf-dial {
 	opacity: 0.75;
 }

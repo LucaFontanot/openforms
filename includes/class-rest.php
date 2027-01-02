@@ -2,10 +2,10 @@
 /**
  * Registration of REST routes.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -14,12 +14,12 @@ defined( 'ABSPATH' ) || exit;
  */
 class Rest {
 
-	const NS = 'openforms/v1';
+	const NS = 'liberonda-forms/v1';
 
 	/**
 	 * Adds a route. Call it on rest_api_init.
 	 *
-	 * @param string          $path       Path after openforms/v1, such as "/admin/forms".
+	 * @param string          $path       Path after liberonda-forms/v1, such as "/admin/forms".
 	 * @param string          $methods    Methods, such as "GET" or "PUT, PATCH".
 	 * @param callable        $callback   Gets the WP_REST_Request.
 	 * @param string|callable $capability Capability needed, a permission callback, or "" for everyone.

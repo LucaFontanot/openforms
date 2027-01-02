@@ -2,10 +2,10 @@
 /**
  * Stripe.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
 
 defined( 'ABSPATH' ) || exit;
@@ -39,26 +39,26 @@ class Stripe extends Gateway {
 		return array(
 			'name'     => 'Stripe',
 			'category' => 'payment',
-			'text'     => __( 'Cards, Apple Pay, Google Pay, SEPA debit, Klarna and more, on the payment page of Stripe. Subscriptions too.', 'openforms' ),
+			'text'     => __( 'Cards, Apple Pay, Google Pay, SEPA debit, Klarna and more, on the payment page of Stripe. Subscriptions too.', 'liberonda-forms' ),
 			'steps'    => array(
-				__( 'In the Stripe dashboard open Developers, then API keys, and copy the secret key. A restricted key works too, with the right to write Checkout Sessions, Refunds and Subscriptions and to read Payment Intents and Invoices.', 'openforms' ),
+				__( 'In the Stripe dashboard open Developers, then API keys, and copy the secret key. A restricted key works too, with the right to write Checkout Sessions, Refunds and Subscriptions and to read Payment Intents and Invoices.', 'liberonda-forms' ),
 				/* translators: %s: names of events. */
-				sprintf( __( 'Open Webhooks and add an endpoint with the address below, for these events: %s.', 'openforms' ), implode( ', ', self::EVENTS ) ),
-				__( 'Copy the signing secret of that endpoint, which starts with whsec_.', 'openforms' ),
-				__( 'Choose which ways to pay people see under Settings, Payment methods, in Stripe.', 'openforms' ),
+				sprintf( __( 'Open Webhooks and add an endpoint with the address below, for these events: %s.', 'liberonda-forms' ), implode( ', ', self::EVENTS ) ),
+				__( 'Copy the signing secret of that endpoint, which starts with whsec_.', 'liberonda-forms' ),
+				__( 'Choose which ways to pay people see under Settings, Payment methods, in Stripe.', 'liberonda-forms' ),
 			),
 			'link'     => 'https://dashboard.stripe.com/apikeys',
 		);
 	}
 
 	public function label(): string {
-		return __( 'Card and other methods', 'openforms' );
+		return __( 'Card and other methods', 'liberonda-forms' );
 	}
 
 	protected function pair(): array {
 		return array(
-			self::secret( __( 'Secret key', 'openforms' ), 'secret', __( 'Starts with sk_ or rk_.', 'openforms' ) ),
-			self::secret( __( 'Webhook signing secret', 'openforms' ), 'hook', __( 'Starts with whsec_.', 'openforms' ) ),
+			self::secret( __( 'Secret key', 'liberonda-forms' ), 'secret', __( 'Starts with sk_ or rk_.', 'liberonda-forms' ) ),
+			self::secret( __( 'Webhook signing secret', 'liberonda-forms' ), 'hook', __( 'Starts with whsec_.', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -76,10 +76,10 @@ class Stripe extends Gateway {
 	public function test() {
 		$key = $this->own( 'secret' );
 		if ( ! preg_match( $this->testing() ? '/^(sk|rk)_test_/' : '/^(sk|rk)_live_/', $key ) ) {
-			return self::no( $this->testing() ? __( 'This is not a key for tests: those start with sk_test_ or rk_test_.', 'openforms' ) : __( 'This is not a live key: those start with sk_live_ or rk_live_.', 'openforms' ) );
+			return self::no( $this->testing() ? __( 'This is not a key for tests: those start with sk_test_ or rk_test_.', 'liberonda-forms' ) : __( 'This is not a live key: those start with sk_live_ or rk_live_.', 'liberonda-forms' ) );
 		}
 		$found = $this->get( '/checkout/sessions', array( 'limit' => 1 ) );
-		return is_wp_error( $found ) ? $found : ( $this->testing() ? __( 'Stripe, test mode', 'openforms' ) : __( 'Stripe, live mode', 'openforms' ) );
+		return is_wp_error( $found ) ? $found : ( $this->testing() ? __( 'Stripe, test mode', 'liberonda-forms' ) : __( 'Stripe, live mode', 'liberonda-forms' ) );
 	}
 
 	/** Units as Stripe counts them, and back. */
@@ -250,7 +250,7 @@ class Stripe extends Gateway {
 			$intent = self::at( $list, 'data', 0, 'payment', 'payment_intent' );
 		}
 		if ( ! is_string( $intent ) || '' === $intent ) {
-			return self::no( __( 'Stripe does not say which charge to refund. Do it in its dashboard.', 'openforms' ) );
+			return self::no( __( 'Stripe does not say which charge to refund. Do it in its dashboard.', 'liberonda-forms' ) );
 		}
 		$out = $this->call( 'POST', '/refunds', array(
 			'form'    => array(
@@ -260,7 +260,7 @@ class Stripe extends Gateway {
 			'headers' => array( 'Idempotency-Key' => $key ),
 		) );
 		if ( ! is_wp_error( $out ) && in_array( self::at( $out['data'], 'status' ), array( 'failed', 'canceled' ), true ) ) {
-			return self::no( __( 'Stripe could not make the refund.', 'openforms' ) );
+			return self::no( __( 'Stripe could not make the refund.', 'liberonda-forms' ) );
 		}
 		return is_wp_error( $out ) ? $out : array( 'ref' => (string) self::at( $out['data'], 'id' ) );
 	}

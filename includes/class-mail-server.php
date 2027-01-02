@@ -2,10 +2,10 @@
 /**
  * A mail server of the owner, instead of the one of the site.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Mail_Server {
 
-	const OPTION = 'opf_mail_server';
+	const OPTION = 'liberonda_forms_mail_server';
 
 	/** Add hooks. */
 	public static function init() {
@@ -29,22 +29,22 @@ class Mail_Server {
 			return compact( 'name', 'host', 'port', 'encryption', 'user', 'note' );
 		};
 		return array(
-			'gmail'     => $row( 'Gmail, Google Workspace', 'smtp.gmail.com', 587, 'tls', '', __( 'Use your full address and an app password, not the password of your account. App passwords need two-step verification.', 'openforms' ) ),
-			'microsoft' => $row( 'Microsoft 365', 'smtp.office365.com', 587, 'tls', '', __( 'Microsoft switches off sending with a password unless your administrator allows it. In the Microsoft 365 admin centre, turn on "Authenticated SMTP" for this mailbox.', 'openforms' ) ),
-			'brevo'     => $row( 'Brevo', 'smtp-relay.brevo.com', 587, 'tls', '', __( 'Take the login and the SMTP key from "SMTP and API" in Brevo.', 'openforms' ) ),
-			'mailgun'   => $row( 'Mailgun', 'smtp.mailgun.org', 587, 'tls', '', __( 'Use the SMTP credentials of your domain. For a domain in the EU region the server is smtp.eu.mailgun.org.', 'openforms' ) ),
-			'sendgrid'  => $row( 'SendGrid', 'smtp.sendgrid.net', 587, 'tls', 'apikey', __( 'The user is the word "apikey"; the password is an API key that may send mail.', 'openforms' ) ),
-			'ses'       => $row( 'Amazon SES', 'email-smtp.eu-west-1.amazonaws.com', 587, 'tls', '', __( 'Put your region in the name of the server. Use SMTP credentials made in SES, not the keys of your AWS account.', 'openforms' ) ), // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- the name of a mail server.
-			'aruba'     => $row( 'Aruba', 'smtps.aruba.it', 465, 'ssl', '', __( 'The user is the full address of the mailbox.', 'openforms' ) ),
-			'register'  => $row( 'Register.it', 'authsmtp.securemail.pro', 465, 'ssl', '', __( 'The user is the full address of the mailbox. If it does not connect, compare the server with the one in your control panel.', 'openforms' ) ),
-			'ovh'       => $row( 'OVHcloud', 'ssl0.ovh.net', 465, 'ssl', '', __( 'For MX Plan mailboxes. The user is the full address. Exchange and Pro mailboxes have another server, shown in your control panel.', 'openforms' ) ),
+			'gmail'     => $row( 'Gmail, Google Workspace', 'smtp.gmail.com', 587, 'tls', '', __( 'Use your full address and an app password, not the password of your account. App passwords need two-step verification.', 'liberonda-forms' ) ),
+			'microsoft' => $row( 'Microsoft 365', 'smtp.office365.com', 587, 'tls', '', __( 'Microsoft switches off sending with a password unless your administrator allows it. In the Microsoft 365 admin centre, turn on "Authenticated SMTP" for this mailbox.', 'liberonda-forms' ) ),
+			'brevo'     => $row( 'Brevo', 'smtp-relay.brevo.com', 587, 'tls', '', __( 'Take the login and the SMTP key from "SMTP and API" in Brevo.', 'liberonda-forms' ) ),
+			'mailgun'   => $row( 'Mailgun', 'smtp.mailgun.org', 587, 'tls', '', __( 'Use the SMTP credentials of your domain. For a domain in the EU region the server is smtp.eu.mailgun.org.', 'liberonda-forms' ) ),
+			'sendgrid'  => $row( 'SendGrid', 'smtp.sendgrid.net', 587, 'tls', 'apikey', __( 'The user is the word "apikey"; the password is an API key that may send mail.', 'liberonda-forms' ) ),
+			'ses'       => $row( 'Amazon SES', 'email-smtp.eu-west-1.amazonaws.com', 587, 'tls', '', __( 'Put your region in the name of the server. Use SMTP credentials made in SES, not the keys of your AWS account.', 'liberonda-forms' ) ), // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- the name of a mail server.
+			'aruba'     => $row( 'Aruba', 'smtps.aruba.it', 465, 'ssl', '', __( 'The user is the full address of the mailbox.', 'liberonda-forms' ) ),
+			'register'  => $row( 'Register.it', 'authsmtp.securemail.pro', 465, 'ssl', '', __( 'The user is the full address of the mailbox. If it does not connect, compare the server with the one in your control panel.', 'liberonda-forms' ) ),
+			'ovh'       => $row( 'OVHcloud', 'ssl0.ovh.net', 465, 'ssl', '', __( 'For MX Plan mailboxes. The user is the full address. Exchange and Pro mailboxes have another server, shown in your control panel.', 'liberonda-forms' ) ),
 		);
 	}
 
 	private static function defaults() {
 		return array(
 			'enabled'    => false,
-			'scope'      => 'openforms',
+			'scope'      => 'liberonda_forms',
 			'preset'     => '',
 			'host'       => '',
 			'port'       => 587,
@@ -81,7 +81,7 @@ class Mail_Server {
 		};
 		$out  = array(
 			'enabled'    => isset( $new['enabled'] ) ? rest_sanitize_boolean( $new['enabled'] ) : $old['enabled'],
-			'scope'      => Cleaner::choice( $text( 'scope' ), array( 'openforms', 'site' ) ),
+			'scope'      => Cleaner::choice( $text( 'scope' ), array( 'liberonda_forms', 'site' ) ),
 			'preset'     => isset( self::presets()[ $text( 'preset' ) ] ) ? $text( 'preset' ) : '',
 			'host'       => strtolower( $text( 'host' ) ),
 			'port'       => Cleaner::whole( $text( 'port' ) ),
@@ -90,13 +90,13 @@ class Mail_Server {
 			'password'   => $old['password'],
 		);
 		if ( '' !== $out['host'] && ! preg_match( '/^[a-z0-9](?:[a-z0-9.-]{0,250}[a-z0-9])?$/D', $out['host'] ) ) {
-			return Rest::error( 'opf_host', __( 'Write only the name of the server, such as smtp.example.com.', 'openforms' ), 422 );
+			return Rest::error( 'liberonda_forms_host', __( 'Write only the name of the server, such as smtp.example.com.', 'liberonda-forms' ), 422 );
 		}
 		if ( ! $out['port'] || $out['port'] > 65535 ) {
-			return Rest::error( 'opf_port', __( 'The port is a number, most often 587 or 465.', 'openforms' ), 422 );
+			return Rest::error( 'liberonda_forms_port', __( 'The port is a number, most often 587 or 465.', 'liberonda-forms' ), 422 );
 		}
 		if ( $out['enabled'] && '' === $out['host'] ) {
-			return Rest::error( 'opf_host', __( 'Write the name of the server before you switch it on.', 'openforms' ), 422 );
+			return Rest::error( 'liberonda_forms_host', __( 'Write the name of the server before you switch it on.', 'liberonda-forms' ), 422 );
 		}
 		if ( isset( $new['password'] ) && is_string( $new['password'] ) ) {
 			$out['password'] = '' === $new['password'] ? '' : self::lock( $new['password'] );

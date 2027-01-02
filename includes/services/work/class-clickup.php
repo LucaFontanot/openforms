@@ -2,13 +2,13 @@
 /**
  * ClickUp.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Work;
+namespace Liberonda\Forms\Services\Work;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,18 +25,18 @@ class Clickup extends Service {
 		return array(
 			'name'     => 'ClickUp',
 			'category' => 'work',
-			'text'     => __( 'Adds a task to a list, with custom fields.', 'openforms' ),
+			'text'     => __( 'Adds a task to a list, with custom fields.', 'liberonda-forms' ),
 			'link'     => 'https://app.clickup.com/settings/apps',
 			'steps'    => array(
-				__( 'In ClickUp open your settings, then ClickUp API.', 'openforms' ),
-				__( 'Generate the personal API token (it begins with pk_) and copy it here.', 'openforms' ),
+				__( 'In ClickUp open your settings, then ClickUp API.', 'liberonda-forms' ),
+				__( 'Generate the personal API token (it begins with pk_) and copy it here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'API token', 'openforms' ) ),
+			self::secret( __( 'API token', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -55,15 +55,15 @@ class Clickup extends Service {
 	public function actions(): array {
 		return array(
 			'task' => array(
-				'label'  => __( 'Add a task', 'openforms' ),
+				'label'  => __( 'Add a task', 'liberonda-forms' ),
 				'fields' => array(
-					self::pick( 'team', __( 'Workspace', 'openforms' ), 'teams', array( 'required' => true ) ),
-					self::pick( 'space', __( 'Space', 'openforms' ), 'spaces', array( 'required' => true, 'needs' => array( 'team' ) ) ),
-					self::pick( 'list', __( 'List', 'openforms' ), 'lists', array( 'required' => true, 'needs' => array( 'space' ) ) ),
+					self::pick( 'team', __( 'Workspace', 'liberonda-forms' ), 'teams', array( 'required' => true ) ),
+					self::pick( 'space', __( 'Space', 'liberonda-forms' ), 'spaces', array( 'required' => true, 'needs' => array( 'team' ) ) ),
+					self::pick( 'list', __( 'List', 'liberonda-forms' ), 'lists', array( 'required' => true, 'needs' => array( 'space' ) ) ),
 					self::subject(),
 					self::message(),
 					self::tag_names(),
-					self::value( 'priority', __( 'Priority', 'openforms' ), 'pick', array( 'choices' => array( '' => __( 'None', 'openforms' ), '1' => __( 'Urgent', 'openforms' ), '2' => __( 'High', 'openforms' ), '3' => __( 'Normal', 'openforms' ), '4' => __( 'Low', 'openforms' ) ), 'default' => '' ) ),
+					self::value( 'priority', __( 'Priority', 'liberonda-forms' ), 'pick', array( 'choices' => array( '' => __( 'None', 'liberonda-forms' ), '1' => __( 'Urgent', 'liberonda-forms' ), '2' => __( 'High', 'liberonda-forms' ), '3' => __( 'Normal', 'liberonda-forms' ), '4' => __( 'Low', 'liberonda-forms' ) ), 'default' => '' ) ),
 				),
 				'more'   => array( 'source' => 'fields', 'needs' => array( 'list' ) ),
 			),

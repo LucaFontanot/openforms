@@ -1,13 +1,13 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Barcode;
+namespace LiberondaFormsLib\Mpdf\Barcode;
 
 /**
  * UPC-Based Extentions
  * 2-Digit Ext.: Used to indicate magazines and newspaper issue numbers
  * 5-Digit Ext.: Used to mark suggested retail price of books
  */
-class EanExt extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \OpenFormsLib\Mpdf\Barcode\BarcodeInterface
+class EanExt extends \LiberondaFormsLib\Mpdf\Barcode\AbstractBarcode implements \LiberondaFormsLib\Mpdf\Barcode\BarcodeInterface
 {
 
 	/**
@@ -46,7 +46,7 @@ class EanExt extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \Open
 			$r = (3 * ($code[0] + $code[2] + $code[4])) + (9 * ($code[1] + $code[3]));
 			$r %= 10;
 		} else {
-			throw new \OpenFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid EAN barcode value "%s"', $code));
+			throw new \LiberondaFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid EAN barcode value "%s"', $code));
 		}
 
 		// Convert digits to bars

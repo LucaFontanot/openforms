@@ -2,10 +2,10 @@
 /**
  * Capital and small letters, and cutting between letters, also on a server without mbstring.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 

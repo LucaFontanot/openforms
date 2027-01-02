@@ -7,7 +7,7 @@
 					return;
 				}
 				// "Save and continue later", when its own script did not take the click: the browser posts it.
-				if ( 'opf_draft' === event.submitter?.name ) {
+				if ( 'liberonda_forms_draft' === event.submitter?.name ) {
 					return;
 				}
 				update();
@@ -27,7 +27,7 @@
 					event.preventDefault();
 					const chosen = data.confirmations.find( ( item ) => test( item.when, current.values, numericKeys( data.fields ) ) );
 					finish( { confirmation: { html: chosen?.html || ui.thanks } } );
-					all( '.opf-messages .opf-confirmation' )[ 0 ].append( make( 'p', { class: 'opf-preview-note' }, ui.preview ) );
+					all( '.lbf-messages .lbf-confirmation' )[ 0 ].append( make( 'p', { class: 'lbf-preview-note' }, ui.preview ) );
 					return;
 				}
 				if ( ! emit( 'submit', { values: current.values } ) ) {
@@ -67,7 +67,7 @@
 			if ( el.form !== form ) {
 				return;
 			}
-			const [ , first, row, sub ] = /^opf\[([a-z0-9_]+)\](?:\[(\d+)\]\[([a-z][a-z0-9_]*)\])?/.exec( el.name ) || [];
+			const [ , first, row, sub ] = /^liberonda_forms\[([a-z0-9_]+)\](?:\[(\d+)\]\[([a-z][a-z0-9_]*)\])?/.exec( el.name ) || [];
 			const key = groups.has( first ) && sub ? `${ first }][${ row }][${ sub }` : first;
 			// Out of sight once "Other" is no longer chosen: its words would be sent all the same.
 			const own = key && 'change' === event.type && /^(checkbox|radio|select)/.test( el.type ) && controls( key );
@@ -119,9 +119,9 @@
 			document.addEventListener( name, ( event ) => event.target.form === form && signals[ signal ]++, true );
 		}
 		document.addEventListener( 'click', ( event ) => {
-			const button = event.target.closest?.( '[data-opf-back], [data-opf-next]' );
-			if ( button && button.closest( `[data-opf-form="${ dom }"]` ) ) {
-				move( button.hasAttribute( 'data-opf-next' ) ? 1 : -1 );
+			const button = event.target.closest?.( '[data-lbf-back], [data-lbf-next]' );
+			if ( button && button.closest( `[data-lbf-form="${ dom }"]` ) ) {
+				move( button.hasAttribute( 'data-lbf-next' ) ? 1 : -1 );
 			}
 		} );
 		// Coming back, the browser fills the fields again: show what those answers ask for.
@@ -168,15 +168,15 @@
 			},
 			check: ( keys ) => Object.entries( validate( keys ) ).map( ( [ key, error ] ) => showError( inner( key ), error ) ).length < 1,
 			go: ( key ) => {
-				const page = wrapper( key )?.closest( '.opf-page' ) || pageNodes().find( ( node ) => node.dataset.opfPage === key );
+				const page = wrapper( key )?.closest( '.lbf-page' ) || pageNodes().find( ( node ) => node.dataset.lbfPage === key );
 				if ( page ) {
 					showPage( pageNodes().filter( pageShown ).indexOf( page ), true );
 				}
 			},
-			on: ( name, fn ) => form.addEventListener( 'opf:' + name.replace( /^opf:/, '' ), fn ),
+			on: ( name, fn ) => form.addEventListener( 'liberonda_forms:' + name.replace( /^liberonda_forms:/, '' ), fn ),
 			// What a module starts on: all of the page but the rows of repeating groups, in which
 			// repeater.js starts it again with these narrowed to one row.
-			all: ( selector ) => [ ...document.querySelectorAll( selector ) ].filter( ( el ) => ! el.closest( '[data-opf-row]' ) ),
+			all: ( selector ) => [ ...document.querySelectorAll( selector ) ].filter( ( el ) => ! el.closest( '[data-lbf-row]' ) ),
 			// Repeating groups: as many rows as asked for (gives how many there are), and what is in them.
 			rows: ( key, count ) => {
 				if ( undefined !== count && groups.has( key ) ) {
@@ -185,7 +185,7 @@
 				return rowsOf( key ).length;
 			},
 			// What another module may watch for its controls: the same as all().
-			holds: ( el ) => ! el.closest( '[data-opf-row]' ),
+			holds: ( el ) => ! el.closest( '[data-lbf-row]' ),
 			rowsOf: ( key ) => rowsOf( key ).map( ( row, n ) => ( { ...row, blank: !! current.raw?.[ key ]?.[ n ]?._blank } ) ),
 			rowLimits: ( key ) => bounds( groups.get( key ), current.state?.[ key ] ),
 			write,
@@ -195,9 +195,9 @@
 
 		// A page put together by a script may hold what only a browser without one should see.
 		groups.forEach( ( field, key ) => wrapper( key )?.querySelectorAll( 'noscript' ).forEach( ( el ) => el.remove() ) );
-		form.classList.add( 'opf-js' );
+		form.classList.add( 'lbf-js' );
 		update();
-		for ( const module of Object.values( window.opfModules || {} ) ) {
+		for ( const module of Object.values( window.liberondaFormsModules || {} ) ) {
 			try {
 				module( form, api );
 			} catch ( error ) {
@@ -208,11 +208,11 @@
 		form.noValidate = true;
 		// Open where the server found the first mistake.
 		const invalid = [ ...form.elements ].find( ( el ) => 'true' === el.getAttribute( 'aria-invalid' ) );
-		const page = invalid?.closest( '.opf-page' );
+		const page = invalid?.closest( '.lbf-page' );
 		if ( page ) {
 			showPage( pageNodes().filter( pageShown ).indexOf( page ) );
 		}
-		all( '.opf-messages .opf-summary-errors' )[ 0 ]?.focus();
+		all( '.lbf-messages .lbf-summary-errors' )[ 0 ]?.focus();
 		// A preview saves nothing, and a draft has no token to give.
 		if ( ! data.preview ) {
 			fetchToken();
@@ -228,8 +228,8 @@
 		if ( document.getElementById( dom ) || ! wrap.querySelector( `[form="${ dom }"]` ) ) {
 			return;
 		}
-		const form = make( 'form', { id: dom, class: 'opf-form', method: 'post', action: `#${ dom }-opf-messages`, 'data-opf-form': dom } );
-		if ( wrap.classList.contains( 'opf-piece' ) ) {
+		const form = make( 'form', { id: dom, class: 'lbf-form', method: 'post', action: `#${ dom }-lbf-messages`, 'data-lbf-form': dom } );
+		if ( wrap.classList.contains( 'lbf-piece' ) ) {
 			// Parts: an element of its own, outside whatever surrounds them.
 			document.body.append( form );
 			return;
@@ -241,16 +241,16 @@
 	// A page cached by 0.1.0 has the colours of the owner in its HTML and asks for form.css only,
 	// which held their rules then. Both sheets set the property, so their addresses do not matter.
 	const dress = ( { challenge } ) => {
-		const old = document.querySelector( '.opf[class*="opf-d-"]:not([class*="opf-f-"])' );
-		const id = 'openforms-design-css';
-		if ( old && challenge && ! document.getElementById( id ) && '0' === window.getComputedStyle( old ).getPropertyValue( '--opf-dressed' ).trim() ) {
+		const old = document.querySelector( '.liberonda_forms[class*="lbf-d-"]:not([class*="lbf-f-"])' );
+		const id = 'liberonda_forms_design-css';
+		if ( old && challenge && ! document.getElementById( id ) && '0' === window.getComputedStyle( old ).getPropertyValue( '--lbf-dressed' ).trim() ) {
 			document.head.append( make( 'link', { id, rel: 'stylesheet', href: challenge.replace( /challenge(\.min)?\.js/, 'design.min.css' ) } ) );
 		}
 	};
 
 	const boot = () => {
-		for ( const script of document.querySelectorAll( 'script[data-opf-data]' ) ) {
-			const dom = script.dataset.opfData;
+		for ( const script of document.querySelectorAll( 'script[data-lbf-data]' ) ) {
+			const dom = script.dataset.lbfData;
 			if ( started.has( dom ) ) {
 				continue;
 			}
@@ -262,8 +262,8 @@
 				start( data, dom );
 			} catch ( error ) {
 				// Nothing may stay hidden in a form the script could not take over.
-				document.querySelectorAll( `[data-opf-form="${ dom }"]` ).forEach( ( root ) => {
-					root.querySelectorAll( '.opf-page, .opf-field:not(.opf-t-hidden), .opf-section, .opf-submit' ).forEach( ( el ) => ( el.hidden = false ) );
+				document.querySelectorAll( `[data-lbf-form="${ dom }"]` ).forEach( ( root ) => {
+					root.querySelectorAll( '.lbf-page, .lbf-field:not(.lbf-t-hidden), .lbf-section, .lbf-submit' ).forEach( ( el ) => ( el.hidden = false ) );
 				} );
 				window.console?.error( error );
 			}
@@ -271,7 +271,7 @@
 	};
 
 	// A form that opens over the page arrives when the others have long started.
-	document.addEventListener( 'opf:boot', boot );
+	document.addEventListener( 'liberonda_forms:boot', boot );
 
 	// Deferred scripts that add modules run before DOMContentLoaded. A script added after it
 	// finds only "load" still to come; each form starts once.

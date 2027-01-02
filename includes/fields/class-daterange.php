@@ -2,10 +2,10 @@
 /**
  * From one date to another.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class Daterange extends Date {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Date range', 'openforms' );
+		return __( 'Date range', 'liberonda-forms' );
 	}
 
 	/** Icon name. */
@@ -39,8 +39,8 @@ class Daterange extends Date {
 	/** Parts of the value. */
 	public function parts(): array {
 		return array(
-			'from' => __( 'From', 'openforms' ),
-			'to'   => __( 'To', 'openforms' ),
+			'from' => __( 'From', 'liberonda-forms' ),
+			'to'   => __( 'To', 'liberonda-forms' ),
 		);
 	}
 
@@ -48,8 +48,8 @@ class Daterange extends Date {
 	public function settings(): array {
 		return array_merge(
 			array(
-				array( 'key' => 'min_days', 'type' => 'number', 'label' => __( 'Fewest days', 'openforms' ), 'help' => __( 'First and last day included. 0 means no limit.', 'openforms' ), 'default' => 0, 'group' => 'limits' ),
-				array( 'key' => 'max_days', 'type' => 'number', 'label' => __( 'Most days', 'openforms' ), 'help' => __( 'First and last day included. 0 means no limit.', 'openforms' ), 'default' => 0, 'group' => 'limits' ),
+				array( 'key' => 'min_days', 'type' => 'number', 'label' => __( 'Fewest days', 'liberonda-forms' ), 'help' => __( 'First and last day included. 0 means no limit.', 'liberonda-forms' ), 'default' => 0, 'group' => 'limits' ),
+				array( 'key' => 'max_days', 'type' => 'number', 'label' => __( 'Most days', 'liberonda-forms' ), 'help' => __( 'First and last day included. 0 means no limit.', 'liberonda-forms' ), 'default' => 0, 'group' => 'limits' ),
 			),
 			$this->day_settings(),
 			$this->box_settings()
@@ -59,9 +59,9 @@ class Daterange extends Date {
 	/** Errors whose text the owner may rewrite. */
 	public function error_codes(): array {
 		return array_diff_key( parent::error_codes(), array( 'time' => '' ) ) + array(
-			'order'    => __( 'Message when the last day comes before the first', 'openforms' ),
-			'min_days' => __( 'Message when the period is too short', 'openforms' ),
-			'max_days' => __( 'Message when the period is too long', 'openforms' ),
+			'order'    => __( 'Message when the last day comes before the first', 'liberonda-forms' ),
+			'min_days' => __( 'Message when the period is too short', 'liberonda-forms' ),
+			'max_days' => __( 'Message when the period is too long', 'liberonda-forms' ),
 		);
 	}
 
@@ -105,7 +105,7 @@ class Daterange extends Date {
 		foreach ( array( 'from', 'to' ) as $part ) {
 			$date = isset( $value[ $part ] ) ? $value[ $part ] : '';
 			if ( '' === $date ) {
-				$errors[ $part . ':required' ] = $this->error( $field, 'required', __( 'Choose a date.', 'openforms' ) );
+				$errors[ $part . ':required' ] = $this->error( $field, 'required', __( 'Choose a date.', 'liberonda-forms' ) );
 				continue;
 			}
 			foreach ( $this->check( $date, $field, $ctx ) as $code => $message ) {
@@ -114,7 +114,7 @@ class Daterange extends Date {
 		}
 
 		if ( ! $errors && $value['from'] > $value['to'] ) {
-			$errors['to:order'] = $this->error( $field, 'order', __( 'The end date cannot be before the start date.', 'openforms' ) );
+			$errors['to:order'] = $this->error( $field, 'order', __( 'The end date cannot be before the start date.', 'liberonda-forms' ) );
 		}
 
 		return $errors ? $errors : $this->check_period( $value['from'], $value['to'], $field );
@@ -143,7 +143,7 @@ class Daterange extends Date {
 		$day     = new \DateTimeImmutable( $from, new \DateTimeZone( 'UTC' ) );
 		for ( $n = 0; $periods && $n < min( $days, 3660 ); $n++ ) {
 			if ( self::is_blocked( $day->format( 'Y-m-d' ), $periods ) ) {
-				return array( 'to:blocked' => $this->error( $field, 'blocked', __( 'Some days of this period are not available.', 'openforms' ) ) );
+				return array( 'to:blocked' => $this->error( $field, 'blocked', __( 'Some days of this period are not available.', 'liberonda-forms' ) ) );
 			}
 			$day = $day->modify( '+1 day' );
 		}
@@ -160,7 +160,7 @@ class Daterange extends Date {
 	private function length_error( array $field, $limit ): string {
 		$days = $this->number_setting( $field, $limit, 0 );
 		/* translators: %d: number of days. */
-		$text = 'min_days' === $limit ? _n( 'Choose at least %d day.', 'Choose at least %d days.', $days, 'openforms' ) : _n( 'Choose no more than %d day.', 'Choose no more than %d days.', $days, 'openforms' );
+		$text = 'min_days' === $limit ? _n( 'Choose at least %d day.', 'Choose at least %d days.', $days, 'liberonda-forms' ) : _n( 'Choose no more than %d day.', 'Choose no more than %d days.', $days, 'liberonda-forms' );
 
 		return $this->error( $field, $limit, sprintf( $text, $days ) );
 	}
@@ -192,7 +192,7 @@ class Daterange extends Date {
 	 * @param array $ctx   Context.
 	 */
 	public function control( array $field, $value, array $ctx ): string {
-		$html = '<span class="' . self::boxes_class( $field, 'opf-range' ) . '">';
+		$html = '<span class="' . self::boxes_class( $field, 'lbf-range' ) . '">';
 		foreach ( $this->parts() as $part => $label ) {
 			$text  = is_array( $value ) && isset( $value[ $part ] ) ? $value[ $part ] : '';
 			$html .= self::box( $field, $ctx, $part, $label, $this->input( 'date', array_merge( $field, array( 'part_placeholders' => array() ) ), $text, $ctx, self::limits( $field ), $part ) );

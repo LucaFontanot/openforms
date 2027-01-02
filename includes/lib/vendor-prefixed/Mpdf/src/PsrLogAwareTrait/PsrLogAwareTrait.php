@@ -1,14 +1,14 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\PsrLogAwareTrait;
+namespace LiberondaFormsLib\Mpdf\PsrLogAwareTrait;
 
-use OpenFormsLib\Psr\Log\LoggerInterface;
+use LiberondaFormsLib\Psr\Log\LoggerInterface;
 
 trait PsrLogAwareTrait 
 {
 
 	/**
-	 * @var \OpenFormsLib\Psr\Log\LoggerInterface
+	 * @var \LiberondaFormsLib\Psr\Log\LoggerInterface
 	 */
 	protected $logger;
 

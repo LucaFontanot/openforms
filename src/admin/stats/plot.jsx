@@ -20,8 +20,8 @@ function useWidth( ref ) {
 
 // The same numbers as text, for who does not see or does not want a picture.
 export const AsTable = ( { caption, head, rows } ) => (
-	<details className="of-chart-table">
-		<summary>{ __( 'Show as a table', 'openforms' ) }</summary>
+	<details className="lbf-a-chart-table">
+		<summary>{ __( 'Show as a table', 'liberonda-forms' ) }</summary>
 		<div tabIndex={ 0 } role="region" aria-label={ caption }>
 			<table>
 				<caption className="screen-reader-text">{ caption }</caption>
@@ -73,7 +73,7 @@ function Plot( { label, points, most, height, short, columns, draw } ) {
 	const left = shown ? x( Math.min( at, count - 1 ) ) : 0;
 	return (
 		<div
-			className="of-plot"
+			className="lbf-a-plot"
 			ref={ box }
 			role="slider"
 			tabIndex={ 0 }
@@ -93,8 +93,8 @@ function Plot( { label, points, most, height, short, columns, draw } ) {
 			<svg width={ width } height={ height } viewBox={ `0 0 ${ width } ${ height }` } aria-hidden="true" focusable="false">
 				{ marks.map( ( m ) => (
 					<g key={ m }>
-						<line className={ m ? 'of-plot__grid' : 'of-plot__base' } x1={ flip ? 8 : side } x2={ flip ? width - side : width - 8 } y1={ y( m ) } y2={ y( m ) } />
-						<text className="of-plot__text" x={ flip ? width - side + 8 : side - 8 } y={ y( m ) + 4 } textAnchor={ flip ? 'start' : 'end' } direction="ltr">{ num( m ) }</text>
+						<line className={ m ? 'lbf-a-plot__grid' : 'lbf-a-plot__base' } x1={ flip ? 8 : side } x2={ flip ? width - side : width - 8 } y1={ y( m ) } y2={ y( m ) } />
+						<text className="lbf-a-plot__text" x={ flip ? width - side + 8 : side - 8 } y={ y( m ) + 4 } textAnchor={ flip ? 'start' : 'end' } direction="ltr">{ num( m ) }</text>
 					</g>
 				) ) }
 				{ points.map( ( p, i ) => {
@@ -103,13 +103,13 @@ function Plot( { label, points, most, height, short, columns, draw } ) {
 					}
 					const edge = ! columns && i === 0;
 					const end = ! columns && count > 1 && i === count - 1;
-					return <text key={ i } className="of-plot__text" x={ x( i ) } y={ height - 8 } textAnchor={ edge ? ( flip ? 'end' : 'start' ) : end ? ( flip ? 'start' : 'end' ) : 'middle' } direction="ltr">{ p.tick || p.label }</text>;
+					return <text key={ i } className="lbf-a-plot__text" x={ x( i ) } y={ height - 8 } textAnchor={ edge ? ( flip ? 'end' : 'start' ) : end ? ( flip ? 'start' : 'end' ) : 'middle' } direction="ltr">{ p.tick || p.label }</text>;
 				} ) }
-				{ shown && ! columns && <line className="of-plot__cross" x1={ left } x2={ left } y1={ 10 } y2={ height - 30 } /> }
+				{ shown && ! columns && <line className="lbf-a-plot__cross" x1={ left } x2={ left } y1={ 10 } y2={ height - 30 } /> }
 				{ draw( { x, y, slot, at } ) }
 			</svg>
 			{ shown && (
-				<div className="of-plot__tip" aria-hidden="true" style={ { left: Math.max( 0, Math.min( width - 200, left > width / 2 ? left - 212 : left + 12 ) ) } }>
+				<div className="lbf-a-plot__tip" aria-hidden="true" style={ { left: Math.max( 0, Math.min( width - 200, left > width / 2 ? left - 212 : left + 12 ) ) } }>
 					<strong>{ shown.label }</strong>
 					{ shown.lines.map( ( l, i ) => <span key={ i }>{ ! short && <i style={ { background: l.tone } } /> }<b>{ num( l.value ) }</b> { l.name }{ l.note && <small>{ l.note }</small> }</span> ) }
 				</div>
@@ -129,9 +129,9 @@ export function Lines( { label, days, series, before } ) {
 	return (
 		<Plot label={ label } points={ points } most={ most } height={ 280 } draw={ ( { x, y, at } ) => (
 			<Fragment>
-				{ before && series.map( ( s ) => <path key={ s.id } className="of-plot__before" d={ path( s.before, x, y ) } stroke={ s.tone } /> ) }
-				{ series.map( ( s ) => <path key={ s.id } className="of-plot__line" d={ path( s.values, x, y ) } stroke={ s.tone } /> ) }
-				{ series.map( ( s ) => ( days.length === 1 || at !== null ) && <circle key={ s.id } className="of-plot__dot" cx={ x( at ?? 0 ) } cy={ y( s.values[ at ?? 0 ] ?? 0 ) } r="5" fill={ s.tone } /> ) }
+				{ before && series.map( ( s ) => <path key={ s.id } className="lbf-a-plot__before" d={ path( s.before, x, y ) } stroke={ s.tone } /> ) }
+				{ series.map( ( s ) => <path key={ s.id } className="lbf-a-plot__line" d={ path( s.values, x, y ) } stroke={ s.tone } /> ) }
+				{ series.map( ( s ) => ( days.length === 1 || at !== null ) && <circle key={ s.id } className="lbf-a-plot__dot" cx={ x( at ?? 0 ) } cy={ y( s.values[ at ?? 0 ] ?? 0 ) } r="5" fill={ s.tone } /> ) }
 			</Fragment>
 		) } />
 	);
@@ -148,7 +148,7 @@ export function Columns( { label, bars, name } ) {
 			const r = Math.min( 4, wide / 2, high );
 			const l = x( i ) - wide / 2;
 			// Round above, square where it stands.
-			return b.n ? <path key={ i } className={ i === at ? 'of-plot__bar is-on' : 'of-plot__bar' } d={ `M${ l } ${ y( 0 ) }v${ -( high - r ) }q0 ${ -r } ${ r } ${ -r }h${ wide - 2 * r }q${ r } 0 ${ r } ${ r }v${ high - r }z` } /> : null;
+			return b.n ? <path key={ i } className={ i === at ? 'lbf-a-plot__bar is-on' : 'lbf-a-plot__bar' } d={ `M${ l } ${ y( 0 ) }v${ -( high - r ) }q0 ${ -r } ${ r } ${ -r }h${ wide - 2 * r }q${ r } 0 ${ r } ${ r }v${ high - r }z` } /> : null;
 		} ) } />
 	);
 }

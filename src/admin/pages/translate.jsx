@@ -10,15 +10,15 @@ import { TranslateRows, Proposer } from '../editor/translate-rows';
 export function TranslateList() {
 	const state = useLoad( () => translations( '/translations' ) );
 	return (
-		<Page title={ __( 'Translate forms', 'openforms' ) } intro={ __( 'Choose a form and a language.', 'openforms' ) }>
+		<Page title={ __( 'Translate forms', 'liberonda-forms' ) } intro={ __( 'Choose a form and a language.', 'liberonda-forms' ) }>
 			<Loaded state={ state }>{ ( data ) => ( data.forms.length ? (
 				<Section>
-					<Table label={ __( 'Forms', 'openforms' ) } columns={ [
-						{ key: 'title', label: __( 'Form', 'openforms' ), render: ( f ) => <a href={ screen( 'openforms', { form: f.id } ) }>{ f.title || __( 'Untitled', 'openforms' ) }</a> },
-						{ key: 'languages', label: __( 'Languages', 'openforms' ), render: ( f ) => <Progress id={ f.id } languages={ f.languages } /> },
+					<Table label={ __( 'Forms', 'liberonda-forms' ) } columns={ [
+						{ key: 'title', label: __( 'Form', 'liberonda-forms' ), render: ( f ) => <a href={ screen( 'liberonda-forms', { form: f.id } ) }>{ f.title || __( 'Untitled', 'liberonda-forms' ) }</a> },
+						{ key: 'languages', label: __( 'Languages', 'liberonda-forms' ), render: ( f ) => <Progress id={ f.id } languages={ f.languages } /> },
 					] } rows={ data.forms } />
 				</Section>
-			) : <Empty icon="languages" title={ __( 'No forms yet', 'openforms' ) }>{ __( 'There is nothing to translate.', 'openforms' ) }</Empty> ) }</Loaded>
+			) : <Empty icon="languages" title={ __( 'No forms yet', 'liberonda-forms' ) }>{ __( 'There is nothing to translate.', 'liberonda-forms' ) }</Empty> ) }</Loaded>
 		</Page>
 	);
 }
@@ -26,21 +26,21 @@ export function TranslateList() {
 function Progress( { id, languages } ) {
 	const list = Object.entries( languages || {} );
 	if ( ! list.length ) {
-		return <span className="of-muted">{ __( 'No other language yet', 'openforms' ) }</span>;
+		return <span className="lbf-a-muted">{ __( 'No other language yet', 'liberonda-forms' ) }</span>;
 	}
 	return (
-		<span className="of-row">
+		<span className="lbf-a-row">
 			{ list.map( ( [ l, n ] ) => (
-				<a key={ l } href={ screen( 'openforms', { form: id, lang: l } ) }>
+				<a key={ l } href={ screen( 'liberonda-forms', { form: id, lang: l } ) }>
 					{ languageName( l ) }{ ' ' }
-					<Badge tone={ n.missing || n.pending ? 'warn' : 'ok' }>{ n.missing ? sprintf( _n( '%d missing', '%d missing', n.missing, 'openforms' ), n.missing ) : n.pending ? sprintf( _n( '%d to check', '%d to check', n.pending, 'openforms' ), n.pending ) : hasBuiltIn( l ) ? __( 'Complete', 'openforms' ) : __( 'Form texts complete', 'openforms' ) }</Badge>
+					<Badge tone={ n.missing || n.pending ? 'warn' : 'ok' }>{ n.missing ? sprintf( _n( '%d missing', '%d missing', n.missing, 'liberonda-forms' ), n.missing ) : n.pending ? sprintf( _n( '%d to check', '%d to check', n.pending, 'liberonda-forms' ), n.pending ) : hasBuiltIn( l ) ? __( 'Complete', 'liberonda-forms' ) : __( 'Form texts complete', 'liberonda-forms' ) }</Badge>
 				</a>
 			) ) }
 		</span>
 	);
 }
 
-const leave = () => window.confirm( __( 'Your translations are not saved. Leave them behind?', 'openforms' ) );
+const leave = () => window.confirm( __( 'Your translations are not saved. Leave them behind?', 'liberonda-forms' ) );
 
 // The plugin's own words are written and saved like the others, but are never missing.
 const withStandard = ( out ) => ( {
@@ -81,7 +81,7 @@ export function TranslateForm( { id } ) {
 			setConflict( null );
 			setData( out );
 			setLang( out.lang );
-			window.history.replaceState( null, '', screen( 'openforms', { form: id, lang: out.lang } ) );
+			window.history.replaceState( null, '', screen( 'liberonda-forms', { form: id, lang: out.lang } ) );
 		} catch ( e ) {
 			toast( errorText( e ), 'error' );
 		}
@@ -101,9 +101,9 @@ export function TranslateForm( { id } ) {
 			setConflict( null );
 			setRefused( {} );
 			update( store, { marks: {}, notice: null } );
-			toast( __( 'Translation saved', 'openforms' ) );
+			toast( __( 'Translation saved', 'liberonda-forms' ) );
 		} catch ( e ) {
-			if ( e && ( e.code === 'opf_conflict' || e.code === 'opf_source_changed' ) ) {
+			if ( e && ( e.code === 'liberonda_forms_conflict' || e.code === 'liberonda_forms_source_changed' ) ) {
 				// Read the form again and keep what was typed, to be saved after a look.
 				const out = await load( lang ).catch( () => null );
 				if ( out ) {
@@ -134,9 +134,9 @@ export function TranslateForm( { id } ) {
 	} );
 
 	if ( error || ! data ) {
-		return <Page title={ __( 'Translate forms', 'openforms' ) }>{ error ? <Notice tone="fail">{ error }</Notice> : <p className="of-loading" role="status">{ __( 'Loading…', 'openforms' ) }</p> }</Page>;
+		return <Page title={ __( 'Translate forms', 'liberonda-forms' ) }>{ error ? <Notice tone="fail">{ error }</Notice> : <p className="lbf-a-loading" role="status">{ __( 'Loading…', 'liberonda-forms' ) }</p> }</Page>;
 	}
-	const general = __( 'General', 'openforms' );
+	const general = __( 'General', 'liberonda-forms' );
 	const targets = Object.keys( data.languages || {} );
 	const rows = Object.entries( data.texts || {} ).map( ( [ path, t ] ) => {
 		// The name of the field may hold a colon, what the text is does not.
@@ -183,20 +183,20 @@ export function TranslateForm( { id } ) {
 	} );
 
 	return (
-		<Page title={ data.title || __( 'Untitled', 'openforms' ) } intro={ <a href={ screen( 'openforms' ) }>{ __( 'All forms', 'openforms' ) }</a> }>
+		<Page title={ data.title || __( 'Untitled', 'liberonda-forms' ) } intro={ <a href={ screen( 'liberonda-forms' ) }>{ __( 'All forms', 'liberonda-forms' ) }</a> }>
 			{ ! targets.length ? (
-				<Empty icon="languages" title={ __( 'No other language yet', 'openforms' ) }>{ __( 'Ask the owner of the form to add a language.', 'openforms' ) }</Empty>
+				<Empty icon="languages" title={ __( 'No other language yet', 'liberonda-forms' ) }>{ __( 'Ask the owner of the form to add a language.', 'liberonda-forms' ) }</Empty>
 			) : (
-				<div className="of-languages">
+				<div className="lbf-a-languages">
 					<Section>
-						<Select label={ __( 'Translate into', 'openforms' ) } value={ lang } onChange={ choose } options={ targets.map( ( l ) => ( { value: l, label: `${ languageName( l ) } (${ l })` } ) ) } />
-						{ conflict && <Notice tone="warn">{ __( 'The form was changed while you were translating. What you typed is still here: read the originals again, then save.', 'openforms' ) }</Notice> }
+						<Select label={ __( 'Translate into', 'liberonda-forms' ) } value={ lang } onChange={ choose } options={ targets.map( ( l ) => ( { value: l, label: `${ languageName( l ) } (${ l })` } ) ) } />
+						{ conflict && <Notice tone="warn">{ __( 'The form was changed while you were translating. What you typed is still here: read the originals again, then save.', 'liberonda-forms' ) }</Notice> }
 						{ data.can_propose && <Proposer store={ store } state={ proposals } count={ todo.length } onAsk={ ask } /> }
-						<div className="of-row of-spread">
-							<Check label={ __( 'Show only what is missing or to check', 'openforms' ) } checked={ onlyTodo } onChange={ setOnlyTodo } />
-							<p role="status">{ [ sprintf( __( '%1$d of %2$d texts translated', 'openforms' ), own.filter( ( r ) => r.text && ! r.proposed ).length, own.length ), rows.some( ( r ) => r.proposed ) && sprintf( _n( '%d proposed, to read', '%d proposed, to read', rows.filter( ( r ) => r.proposed ).length, 'openforms' ), rows.filter( ( r ) => r.proposed ).length ) ].filter( Boolean ).join( ' · ' ) }</p>
+						<div className="lbf-a-row lbf-a-spread">
+							<Check label={ __( 'Show only what is missing or to check', 'liberonda-forms' ) } checked={ onlyTodo } onChange={ setOnlyTodo } />
+							<p role="status">{ [ sprintf( __( '%1$d of %2$d texts translated', 'liberonda-forms' ), own.filter( ( r ) => r.text && ! r.proposed ).length, own.length ), rows.some( ( r ) => r.proposed ) && sprintf( _n( '%d proposed, to read', '%d proposed, to read', rows.filter( ( r ) => r.proposed ).length, 'liberonda-forms' ), rows.filter( ( r ) => r.proposed ).length ) ].filter( Boolean ).join( ' · ' ) }</p>
 						</div>
-						{ ! shown.length && <p className="of-muted">{ __( 'Everything is translated.', 'openforms' ) }</p> }
+						{ ! shown.length && <p className="lbf-a-muted">{ __( 'Everything is translated.', 'liberonda-forms' ) }</p> }
 						<TranslateRows rows={ shown } lang={ lang } from={ data.language || 'en_US' } onText={ set } onLook={ look } onConfirm={ ( row ) => set( row, row.text ) } onUse={ ( row ) => set( row, row.suggestion ) } />
 					</Section>
 				</div>

@@ -2,14 +2,14 @@
 /**
  * What happens to drafts by itself: one reminder, and the end.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Drafts;
+namespace Liberonda\Forms\Drafts;
 
-use OpenForms\Forms;
-use OpenForms\Hooks;
-use OpenForms\Submission;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Hooks;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Clock {
 
-	const EVENT = 'opf_drafts_event';
+	const EVENT = 'liberonda_forms_drafts_event';
 
 	/** Drafts looked at in one go, and seconds a run may take. */
 	const BATCH  = 50;
@@ -74,7 +74,7 @@ class Clock {
 		 * @param int  $id      Number of the draft.
 		 * @param int  $form_id Form.
 		 */
-		if ( ! Submission::filtered( 'openforms_draft_reminder', true, $row['id'], $row['form_id'] ) ) {
+		if ( ! Submission::filtered( 'liberonda_forms_draft_reminder', true, $row['id'], $row['form_id'] ) ) {
 			return;
 		}
 		$token = Store::token();

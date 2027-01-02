@@ -1,25 +1,25 @@
 /* Lists that can be searched. */
 
-.opf .opf-combo {
+.lbf .lbf-combo {
 	position: relative;
 	display: block;
 	min-inline-size: 0;
 }
 
-.opf .opf-combo.opf-off {
+.lbf .lbf-combo.lbf-off {
 	opacity: 0.55;
 }
 
-.opf .opf-field button.opf-combo-button {
+.lbf .lbf-field button.lbf-combo-button {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.6em;
 	inline-size: 100%;
 	/* The height of an input counts its border; here the box has it. */
-	min-block-size: calc(var(--opf-field_height, 2.75em) - 2 * var(--opf-border_width, var(--opf-border-width, 1px)));
+	min-block-size: calc(var(--lbf-field_height, 2.75em) - 2 * var(--lbf-border_width, var(--lbf-border-width, 1px)));
 	margin: 0;
-	padding: var(--opf-field_padding_y, var(--opf-field_padding, 0.6em)) var(--opf-field_padding_x, var(--opf-field_padding, 0.75em));
+	padding: var(--lbf-field_padding_y, var(--lbf-field_padding, 0.6em)) var(--lbf-field_padding_x, var(--lbf-field_padding, 0.75em));
 	font-weight: inherit;
 	line-height: 1.4;
 	letter-spacing: normal;
@@ -28,7 +28,7 @@
 	cursor: pointer;
 }
 
-.opf .opf-combo-button::after {
+.lbf .lbf-combo-button::after {
 	content: "";
 	flex: none;
 	inline-size: 0.5em;
@@ -40,36 +40,36 @@
 	rotate: 45deg;
 }
 
-.opf .opf-combo-face {
+.lbf .lbf-combo-face {
 	min-inline-size: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.opf .opf-combo-face.opf-hint {
-	color: var(--opf-placeholder_color, inherit);
+.lbf .lbf-combo-face.lbf-hint {
+	color: var(--lbf-placeholder_color, inherit);
 	opacity: 0.75;
 }
 
-.opf .opf-combo-pop {
+.lbf .lbf-combo-pop {
 	inline-size: 100%;
 	min-inline-size: min(14rem, 80vi);
 	padding: 0.4em;
 }
 
-.opf .opf-field .opf-combo-pop.opf-combo-pop.opf-combo-pop > input {
+.lbf .lbf-field .lbf-combo-pop.lbf-combo-pop.lbf-combo-pop > input {
 	min-block-size: 2.6em;
 	margin-block-end: 0.4em;
 	padding: 0.5em 0.7em;
 	border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-	border-radius: min(var(--opf-radius), 0.6rem);
+	border-radius: min(var(--lbf-radius), 0.6rem);
 	background: transparent;
 	box-shadow: none;
 	color: inherit;
 }
 
-.opf .opf-combo-list {
+.lbf .lbf-combo-list {
 	position: relative;
 	display: block;
 	max-block-size: 17rem;
@@ -80,46 +80,46 @@
 	list-style: none;
 }
 
-.opf .opf-combo-list li {
+.lbf .lbf-combo-list li {
 	display: flex;
 	align-items: center;
 	gap: 0.65em;
 	margin: 0;
 	padding: 0.5em 0.65em;
-	border-radius: min(var(--opf-radius), 0.5rem);
+	border-radius: min(var(--lbf-radius), 0.5rem);
 	cursor: pointer;
 }
 
-.opf .opf-combo-list li::before,
-.opf .opf-combo-list li::marker {
+.lbf .lbf-combo-list li::before,
+.lbf .lbf-combo-list li::marker {
 	content: none;
 }
 
-.opf .opf-combo-list li.opf-on {
-	background: color-mix(in srgb, var(--opf-accent) 13%, transparent);
+.lbf .lbf-combo-list li.lbf-on {
+	background: color-mix(in srgb, var(--lbf-accent) 13%, transparent);
 }
 
-.opf .opf-combo-list li[aria-selected="true"] {
+.lbf .lbf-combo-list li[aria-selected="true"] {
 	font-weight: 600;
 }
 
-.opf .opf-combo-list li[aria-selected="true"]::after {
+.lbf .lbf-combo-list li[aria-selected="true"]::after {
 	content: "";
 	flex: none;
 	inline-size: 0.35em;
 	block-size: 0.7em;
 	margin-inline: auto 0.3em;
-	border: solid var(--opf-accent);
+	border: solid var(--lbf-accent);
 	border-width: 0 2px 2px 0;
 	rotate: 45deg;
 }
 
-.opf .opf-combo-text {
+.lbf .lbf-combo-text {
 	flex: 1;
 	min-inline-size: 0;
 }
 
-.opf .opf-combo-image {
+.lbf .lbf-combo-image {
 	flex: none;
 	inline-size: 2.2em;
 	block-size: 2.2em;
@@ -127,7 +127,7 @@
 	object-fit: cover;
 }
 
-.opf .opf-combo-none {
+.lbf .lbf-combo-none {
 	display: block;
 	padding: 0.6em 0.7em;
 	opacity: 0.8;
@@ -135,17 +135,17 @@
 
 /* Several choices, as tags. */
 
-.opf .opf-tags {
+.lbf .lbf-tags {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.35em;
-	min-block-size: calc(var(--opf-field_height, 2.75em) - 2 * var(--opf-border_width, var(--opf-border-width, 1px)));
-	padding: 0.35em var(--opf-field_padding_x, var(--opf-field_padding, 0.45em));
+	min-block-size: calc(var(--lbf-field_height, 2.75em) - 2 * var(--lbf-border_width, var(--lbf-border-width, 1px)));
+	padding: 0.35em var(--lbf-field_padding_x, var(--lbf-field_padding, 0.45em));
 	cursor: text;
 }
 
-.opf .opf-field .opf-tags.opf-tags.opf-tags > input {
+.lbf .lbf-field .lbf-tags.lbf-tags.lbf-tags > input {
 	flex: 1 1 3em;
 	inline-size: auto;
 	min-inline-size: 3em;
@@ -153,18 +153,18 @@
 	padding: 0.1em 0.3em;
 }
 
-.opf .opf-tag {
+.lbf .lbf-tag {
 	display: inline-flex;
 	align-items: center;
 	max-inline-size: 100%;
 	padding-inline-start: 0.65em;
-	border-radius: min(var(--opf-radius), 1em);
-	background: color-mix(in srgb, var(--opf-accent) 14%, transparent);
+	border-radius: min(var(--lbf-radius), 1em);
+	background: color-mix(in srgb, var(--lbf-accent) 14%, transparent);
 	font-size: 0.925em;
 	line-height: 1.35;
 }
 
-.opf .opf-field .opf-tag > button {
+.lbf .lbf-field .lbf-tag > button {
 	inline-size: 1.9em;
 	min-block-size: 1.9em;
 	margin: 0;
@@ -180,6 +180,6 @@
 	cursor: pointer;
 }
 
-.opf .opf-tag > button:hover {
+.lbf .lbf-tag > button:hover {
 	background: color-mix(in srgb, currentColor 15%, transparent);
 }

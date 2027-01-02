@@ -2,10 +2,10 @@
 /**
  * Zapier.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Automation;
+namespace Liberonda\Forms\Services\Automation;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,12 +22,12 @@ class Zapier extends Preset {
 		return array(
 			'name'     => 'Zapier',
 			'category' => 'automation',
-			'text'     => __( 'Starts a Zap with each entry, and so reaches thousands of apps.', 'openforms' ),
+			'text'     => __( 'Starts a Zap with each entry, and so reaches thousands of apps.', 'liberonda-forms' ),
 			'link'     => 'https://zapier.com/app/zaps',
 			'steps'    => array(
-				__( 'Create a Zap and choose "Webhooks by Zapier" with the event "Catch Hook" as its trigger.', 'openforms' ),
-				__( 'Copy the address it shows and paste it here.', 'openforms' ),
-				__( 'Press the test button here so that the service sees an example, then choose what happens next.', 'openforms' ),
+				__( 'Create a Zap and choose "Webhooks by Zapier" with the event "Catch Hook" as its trigger.', 'liberonda-forms' ),
+				__( 'Copy the address it shows and paste it here.', 'liberonda-forms' ),
+				__( 'Press the test button here so that the service sees an example, then choose what happens next.', 'liberonda-forms' ),
 			),
 		);
 	}

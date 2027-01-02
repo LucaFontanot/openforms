@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\DeepCopy\Exception;
+namespace LiberondaFormsLib\DeepCopy\Exception;
 
 use UnexpectedValueException;
 

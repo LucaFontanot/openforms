@@ -2,19 +2,19 @@
 /**
  * Files given to who sends the form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Cleaner;
-use OpenForms\Entries;
-use OpenForms\Install;
-use OpenForms\Languages;
-use OpenForms\Mail_Optin;
-use OpenForms\Schema;
-use OpenForms\Settings;
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Cleaner;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Mail_Optin;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Settings;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Downloads {
 
-	const ARG = 'opf_download';
+	const ARG = 'liberonda_forms_download';
 
 	const MOST = 20;
 
@@ -83,12 +83,12 @@ class Downloads {
 	/** The words used where the owner wrote none. */
 	public static function words() {
 		return array(
-			'title'        => __( 'Your download', 'openforms' ),
-			'button'       => __( 'Download', 'openforms' ),
-			'subject'      => __( 'Your download from {site:name}', 'openforms' ),
-			'mail_message' => __( "Hello,\n\nthank you. Here is what we promised:\n\n{download}", 'openforms' ),
-			'wait_confirmed' => __( 'Open the link in the e-mail we have just sent you: your download follows at once.', 'openforms' ),
-			'wait_approved'  => __( 'We check every request. Your download follows by e-mail.', 'openforms' ),
+			'title'        => __( 'Your download', 'liberonda-forms' ),
+			'button'       => __( 'Download', 'liberonda-forms' ),
+			'subject'      => __( 'Your download from {site:name}', 'liberonda-forms' ),
+			'mail_message' => __( "Hello,\n\nthank you. Here is what we promised:\n\n{download}", 'liberonda-forms' ),
+			'wait_confirmed' => __( 'Open the link in the e-mail we have just sent you: your download follows at once.', 'liberonda-forms' ),
+			'wait_approved'  => __( 'We check every request. Your download follows by e-mail.', 'liberonda-forms' ),
 		);
 	}
 
@@ -105,7 +105,7 @@ class Downloads {
 			if ( ( 'link' === $file['kind'] ? '' !== $file['url'] : ! in_array( $file['ref'], array( '', '0' ), true ) ) && After::fits( $file['when'], $doc, $entry ) ) {
 				$said         = 'name_' . $file['id'];
 				$file['name'] = isset( $part[ $said ] ) && '' !== $part[ $said ] ? $part[ $said ] : $file['name'];
-				$file['name'] = '' !== $file['name'] ? $file['name'] : ( '' !== $file['file'] ? $file['file'] : __( 'File', 'openforms' ) );
+				$file['name'] = '' !== $file['name'] ? $file['name'] : ( '' !== $file['file'] ? $file['file'] : __( 'File', 'liberonda-forms' ) );
 				$out[]        = $file;
 			}
 		}
@@ -176,13 +176,13 @@ class Downloads {
 		if ( ! $part['on_screen'] || ! self::files( $doc, $entry ) ) {
 			return '';
 		}
-		$html = '<h3 class="opf-after-title">' . esc_html( self::word( $part, 'title' ) ) . '</h3>';
+		$html = '<h3 class="lbf-after-title">' . esc_html( self::word( $part, 'title' ) ) . '</h3>';
 		if ( 'none' !== $part['wait'] && ( ! empty( $entry['sample'] ) || self::waiting( $doc, $entry ) ) ) {
 			$words = self::words();
-			return '<div class="opf-after-files">' . $html . wpautop( '' !== $part['wait_message'] ? wp_kses_post( $part['wait_message'] ) : esc_html( $words[ 'wait_' . $part['wait'] ] ) ) . '</div>';
+			return '<div class="lbf-after-files">' . $html . wpautop( '' !== $part['wait_message'] ? wp_kses_post( $part['wait_message'] ) : esc_html( $words[ 'wait_' . $part['wait'] ] ) ) . '</div>';
 		}
 		$links = self::links( $doc, $entry );
-		return $links ? '<div class="opf-after-files">' . $html . File_Card::screen( $links, $links[0]['button'], $links[0]['until'] ) . '</div>' : '';
+		return $links ? '<div class="lbf-after-files">' . $html . File_Card::screen( $links, $links[0]['button'], $links[0]['until'] ) . '</div>' : '';
 	}
 
 	/** Sends the files at once, or waits. */
@@ -323,7 +323,7 @@ class Downloads {
 		}
 		if ( isset( $found['url'] ) ) {
 			File_Server::own_headers();
-			wp_redirect( $found['url'], 302, 'OpenForms' ); // phpcs:ignore WordPress.Security.SafeRedirect -- an address the owner wrote in the form.
+			wp_redirect( $found['url'], 302, 'Liberonda Forms' ); // phpcs:ignore WordPress.Security.SafeRedirect -- an address the owner wrote in the form.
 			exit;
 		}
 		Page::show( $found['title'], $found['text'], $found['status'], $found['lang'] );
@@ -346,12 +346,12 @@ class Downloads {
 				$no  = static function ( $title, $text, $status ) use ( $lang ) {
 					return compact( 'title', 'text', 'status', 'lang' );
 				};
-				$old = $no( __( 'This link is no longer valid.', 'openforms' ), __( 'It has expired or was already used. Ask the site for a new one, or fill in the form again.', 'openforms' ), 410 );
+				$old = $no( __( 'This link is no longer valid.', 'liberonda-forms' ), __( 'It has expired or was already used. Ask the site for a new one, or fill in the form again.', 'liberonda-forms' ), 410 );
 				if ( ! $entry || in_array( $entry['status'], array( 'spam', 'trash' ), true ) ) {
 					return array( 'status' => 404 ) + $old;
 				}
 				if ( 'quarantine' === $entry['status'] ) {
-					return $no( __( 'Almost there', 'openforms' ), __( 'Your request is being checked. Try this link again later.', 'openforms' ), 403 );
+					return $no( __( 'Almost there', 'liberonda-forms' ), __( 'Your request is being checked. Try this link again later.', 'liberonda-forms' ), 403 );
 				}
 				$doc  = Schema::localize( Entries::doc( $entry ), $lang );
 				$file = null;
@@ -364,7 +364,7 @@ class Downloads {
 				$wait = self::waiting( $doc, $entry );
 				if ( $wait ) {
 					$words = self::words();
-					return $no( __( 'Almost there', 'openforms' ), $words[ 'wait_' . $wait ], 403 );
+					return $no( __( 'Almost there', 'liberonda-forms' ), $words[ 'wait_' . $wait ], 403 );
 				}
 				// The token may be older than days that were made fewer.
 				$until = self::until( $doc['settings']['download'], $entry );
@@ -373,7 +373,7 @@ class Downloads {
 				}
 				$found = self::source( $file );
 				if ( ! $found ) {
-					return $no( __( 'The file is not there.', 'openforms' ), __( 'It was moved or deleted. Please tell the site.', 'openforms' ), 404 );
+					return $no( __( 'The file is not there.', 'liberonda-forms' ), __( 'It was moved or deleted. Please tell the site.', 'liberonda-forms' ), 404 );
 				}
 				if ( null !== $who && ! self::count( $entry['id'], $file['id'], $doc['settings']['download']['limit'], $who ) ) {
 					return $old;

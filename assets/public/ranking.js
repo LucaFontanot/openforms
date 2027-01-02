@@ -1,19 +1,19 @@
 /**
- * OpenForms order: items are dragged, or moved with buttons and arrow keys. Without this script
+ * Liberonda Forms order: items are dragged, or moved with buttons and arrow keys. Without this script
  * each has a list to choose its place from.
  */
 ( function () {
 	'use strict';
 
-	const box = ( { key }, api ) => api.field( key )?.querySelector( '[data-opf-ranks]' );
-	const items = ( list ) => [ ...list.querySelectorAll( '.opf-rank' ) ];
-	const offered = ( list, options ) => items( list ).filter( ( item ) => ! options || options.includes( item.dataset.opfValue ) );
+	const box = ( { key }, api ) => api.field( key )?.querySelector( '[data-lbf-ranks]' );
+	const items = ( list ) => [ ...list.querySelectorAll( '.lbf-rank' ) ];
+	const offered = ( list, options ) => items( list ).filter( ( item ) => ! options || options.includes( item.dataset.lbfValue ) );
 
-	const types = ( window.opfTypes = window.opfTypes || {} );
+	const types = ( window.liberondaFormsTypes = window.liberondaFormsTypes || {} );
 	types.ranking = {
 		read: ( field, api ) => {
 			const list = box( field, api );
-			return list && 'opfOrdered' in list.dataset ? items( list ).filter( ( item ) => ! item.hidden ).map( ( item ) => item.dataset.opfValue ) : [];
+			return list && 'lbfOrdered' in list.dataset ? items( list ).filter( ( item ) => ! item.hidden ).map( ( item ) => item.dataset.lbfValue ) : [];
 		},
 		write: ( field, api, value ) => {
 			const list = box( field, api );
@@ -21,16 +21,16 @@
 			if ( ! list ) {
 				return;
 			}
-			const place = ( item ) => ( wanted.includes( item.dataset.opfValue ) ? wanted.indexOf( item.dataset.opfValue ) : wanted.length );
+			const place = ( item ) => ( wanted.includes( item.dataset.lbfValue ) ? wanted.indexOf( item.dataset.lbfValue ) : wanted.length );
 			list.append( ...items( list ).sort( ( a, b ) => place( a ) - place( b ) ) );
-			list.toggleAttribute( 'data-opf-ordered', wanted.length > 0 );
+			list.toggleAttribute( 'data-lbf-ordered', wanted.length > 0 );
 		},
 		check: ( field, api, state ) => ( state.required && ! types.ranking.read( field, api ).length ? [ 'required' ] : null ),
 		shown: ( field, api ) => {
 			const list = box( field, api );
 			return types.ranking
 				.read( field, api )
-				.map( ( value, i ) => `${ i + 1 }. ${ items( list ).find( ( item ) => item.dataset.opfValue === value ).querySelector( '.opf-rank-label' ).textContent }` )
+				.map( ( value, i ) => `${ i + 1 }. ${ items( list ).find( ( item ) => item.dataset.lbfValue === value ).querySelector( '.lbf-rank-label' ).textContent }` )
 				.join( ', ' );
 		},
 	};
@@ -44,22 +44,22 @@
 		return node;
 	};
 
-	( window.opfModules = window.opfModules || {} ).ranking = ( form, api ) => {
+	( window.liberondaFormsModules = window.liberondaFormsModules || {} ).ranking = ( form, api ) => {
 		const words = api.config.texts.ui;
 		for ( const field of api.config.fields ) {
 			const list = 'ranking' === field.type ? box( field, api ) : null;
 			if ( ! list ) {
 				continue;
 			}
-			const name = list.dataset.opfRanks;
+			const name = list.dataset.lbfRanks;
 			const id = list.querySelector( 'select' )?.id;
-			const live = make( 'span', { class: 'opf-sr', 'aria-live': 'assertive' } );
-			const keep = make( 'button', { type: 'button', class: 'opf-rank-keep' }, words.rankKeep );
-			const how = make( 'span', { class: 'opf-rank-how' }, make( 'span', {}, words.rankHow ), keep );
+			const live = make( 'span', { class: 'lbf-sr', 'aria-live': 'assertive' } );
+			const keep = make( 'button', { type: 'button', class: 'lbf-rank-keep' }, words.rankKeep );
+			const how = make( 'span', { class: 'lbf-rank-how' }, make( 'span', {}, words.rankHow ), keep );
 
 			// Hidden inputs carry the order, whatever moves the items.
 			const sync = () => {
-				const on = 'opfOrdered' in list.dataset;
+				const on = 'lbfOrdered' in list.dataset;
 				const off = api.state( field.key )?.disabled;
 				const options = api.state( field.key )?.options;
 				keep.hidden = on;
@@ -68,17 +68,17 @@
 					item.hidden = ! shown.includes( item );
 					const input = item.querySelector( 'input' );
 					input.disabled = ! on || item.hidden || !! off;
-					const [ up, down ] = item.querySelectorAll( '.opf-rank-move' );
+					const [ up, down ] = item.querySelectorAll( '.lbf-rank-move' );
 					up.disabled = !! off || item === shown[ 0 ];
 					down.disabled = !! off || item === shown[ shown.length - 1 ];
 				}
 			};
 			const done = () => {
-				list.dataset.opfOrdered = '';
+				list.dataset.lbfOrdered = '';
 				sync();
 				api.changed( field.key );
 			};
-			const label = ( item ) => item.querySelector( '.opf-rank-label' ).textContent;
+			const label = ( item ) => item.querySelector( '.lbf-rank-label' ).textContent;
 			const tell = ( item ) => {
 				const shown = offered( list, api.state( field.key )?.options );
 				live.textContent = words.rankAt.replace( '%1$s', () => label( item ) ).replace( '%2$s', shown.indexOf( item ) + 1 ).replace( '%3$s', shown.length );
@@ -98,10 +98,10 @@
 			for ( const item of items( list ) ) {
 				const text = label( item );
 				item.querySelector( 'select' ).remove();
-				item.querySelector( 'label' ).replaceWith( make( 'span', { class: 'opf-rank-label' }, text ) );
-				const grip = make( 'span', { class: 'opf-rank-grip', 'aria-hidden': 'true' }, ...Array.from( { length: 6 }, () => make( 'i' ) ) );
+				item.querySelector( 'label' ).replaceWith( make( 'span', { class: 'lbf-rank-label' }, text ) );
+				const grip = make( 'span', { class: 'lbf-rank-grip', 'aria-hidden': 'true' }, ...Array.from( { length: 6 }, () => make( 'i' ) ) );
 				const buttons = [ [ -1, '\u2191', words.rankUp ], [ 1, '\u2193', words.rankDown ] ].map( ( [ by, sign, says ] ) => {
-					const button = make( 'button', { type: 'button', class: 'opf-rank-move', 'aria-label': says.replace( '%s', () => text ) }, sign );
+					const button = make( 'button', { type: 'button', class: 'lbf-rank-move', 'aria-label': says.replace( '%s', () => text ) }, sign );
 					button.addEventListener( 'click', () => {
 						move( item, by );
 						// At the end the button is switched off: the other one keeps the keyboard here.
@@ -109,7 +109,7 @@
 					} );
 					return button;
 				} );
-				item.append( ...buttons, make( 'input', { type: 'hidden', name: name + '[]', value: item.dataset.opfValue, form: form.id } ) );
+				item.append( ...buttons, make( 'input', { type: 'hidden', name: name + '[]', value: item.dataset.lbfValue, form: form.id } ) );
 				item.prepend( grip );
 				item.addEventListener( 'keydown', ( event ) => {
 					const by = { ArrowUp: -1, ArrowDown: 1 }[ event.key ];
@@ -123,12 +123,12 @@
 
 				item.addEventListener( 'pointerdown', ( event ) => {
 					// A finger on the text scrolls the page: it drags by the handle.
-					if ( event.button || event.target.closest( 'button' ) || api.state( field.key )?.disabled || ( 'mouse' !== event.pointerType && ! event.target.closest( '.opf-rank-grip' ) ) ) {
+					if ( event.button || event.target.closest( 'button' ) || api.state( field.key )?.disabled || ( 'mouse' !== event.pointerType && ! event.target.closest( '.lbf-rank-grip' ) ) ) {
 						return;
 					}
 					event.preventDefault();
 					item.setPointerCapture( event.pointerId );
-					item.classList.add( 'opf-rank-held' );
+					item.classList.add( 'lbf-rank-held' );
 					let start = event.clientY;
 					let moved = false;
 					const drag = ( at ) => {
@@ -156,7 +156,7 @@
 						item.removeEventListener( 'pointermove', drag );
 						item.removeEventListener( 'pointerup', end );
 						item.removeEventListener( 'pointercancel', end );
-						item.classList.remove( 'opf-rank-held' );
+						item.classList.remove( 'lbf-rank-held' );
 						item.style.translate = '';
 						if ( moved ) {
 							done();
@@ -170,14 +170,14 @@
 			}
 			keep.addEventListener( 'click', () => {
 				done();
-				list.querySelector( '.opf-rank-move:not(:disabled)' )?.focus();
+				list.querySelector( '.lbf-rank-move:not(:disabled)' )?.focus();
 			} );
 			list.before( how );
 			list.after( live );
 			list.id = id || '';
 			list.tabIndex = -1;
 			list.setAttribute( 'aria-label', api.config.texts.fields[ field.key ].label );
-			list.classList.add( 'opf-ranks-live' );
+			list.classList.add( 'lbf-ranks-live' );
 			sync();
 			api.on( 'change', sync );
 		}

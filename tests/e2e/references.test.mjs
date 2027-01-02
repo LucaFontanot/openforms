@@ -24,7 +24,7 @@ const words = ( text ) => text;
 const window = {
 	TextEncoder,
 	wp: { element: {}, i18n: { __: words, _x: words, _n: words, sprintf: ( text, ...all ) => text.replace( /%(?:\d\$)?[sd]/g, () => all.shift() ) } },
-	openformsAdmin: { field_types: [ { type: 'quantity', name: 'Quantity', settings: [ { key: 'product_field', type: 'field' } ] }, { type: 'repeater', name: 'Repeating group', settings: [ { key: 'rows_from', type: 'field' } ] }, ...[ 'radio', 'text', 'select', 'calculation', 'address', 'state', 'postcode' ].map( ( type ) => ( { type, name: type, settings: [] } ) ) ] },
+	liberondaFormsAdmin: { field_types: [ { type: 'quantity', name: 'Quantity', settings: [ { key: 'product_field', type: 'field' } ] }, { type: 'repeater', name: 'Repeating group', settings: [ { key: 'rows_from', type: 'field' } ] }, ...[ 'radio', 'text', 'select', 'calculation', 'address', 'state', 'postcode' ].map( ( type ) => ( { type, name: type, settings: [] } ) ) ] },
 };
 const sandbox = { window };
 vm.runInNewContext( outputFiles[ 0 ].text + ';window.editor = editor;', sandbox );

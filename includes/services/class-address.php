@@ -2,12 +2,12 @@
 /**
  * Where a request may go.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 class Address {
 
 	/** What an owner reads about servers of his own. */
-	const DOCS = 'https://github.com/LucaFontanot/openforms#services-on-your-own-network';
+	const DOCS = 'https://github.com/LucaFontanot/liberonda-forms#services-on-your-own-network';
 
 	/** IPv4 that is not the public internet: IANA special purpose registry, multicast, reserved. */
 	const CLOSED4 = array( '0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12', '192.0.0.0/24', '192.0.2.0/24', '192.88.99.0/24', '192.168.0.0/16', '198.18.0.0/15', '198.51.100.0/24', '203.0.113.0/24', '224.0.0.0/4', '240.0.0.0/4' );
@@ -112,7 +112,7 @@ class Address {
 		$ips = self::lookup( $host );
 		if ( ! $ips ) {
 			/* translators: %s: name of a host. */
-			return new \WP_Error( 'opf_service_unknown', sprintf( __( 'The name %s could not be found.', 'openforms' ), $host ) );
+			return new \WP_Error( 'liberonda_forms_service_unknown', sprintf( __( 'The name %s could not be found.', 'liberonda-forms' ), $host ) );
 		}
 		foreach ( $ips as $ip ) {
 			if ( ! self::is_public( $ip ) ) {
@@ -123,11 +123,11 @@ class Address {
 	}
 
 	private static function refused( $text ) {
-		return new \WP_Error( 'opf_service_address', $text );
+		return new \WP_Error( 'liberonda_forms_service_address', $text );
 	}
 
 	private static function invalid() {
-		return self::refused( __( 'This address is not valid. It begins with http:// or https:// and has no user name or password in it.', 'openforms' ) );
+		return self::refused( __( 'This address is not valid. It begins with http:// or https:// and has no user name or password in it.', 'liberonda-forms' ) );
 	}
 
 	/** Says what the owner can do: the service is often his own. */
@@ -135,9 +135,9 @@ class Address {
 		return self::refused(
 			sprintf(
 				/* translators: 1: name of a host, 2: name of a filter, 3: web address. */
-				__( '%1$s is on this server or in a private network. OpenForms does not send there by itself, so that nobody can use a form to reach what is inside. If the program is yours, allow it with the filter %2$s. An example: %3$s', 'openforms' ),
+				__( '%1$s is on this server or in a private network. Liberonda Forms does not send there by itself, so that nobody can use a form to reach what is inside. If the program is yours, allow it with the filter %2$s. An example: %3$s', 'liberonda-forms' ),
 				$host,
-				'openforms_allow_private_hosts',
+				'liberonda_forms_allow_private_hosts',
 				self::DOCS
 			)
 		);
@@ -152,9 +152,9 @@ class Address {
 		return self::refused(
 			sprintf(
 				/* translators: 1: number of a port, 2: name of a filter, 3: web address. */
-				__( 'OpenForms does not send to port %1$d by itself: it is not a usual one for web services. If the program is yours, allow its host with the filter %2$s. An example: %3$s', 'openforms' ),
+				__( 'Liberonda Forms does not send to port %1$d by itself: it is not a usual one for web services. If the program is yours, allow its host with the filter %2$s. An example: %3$s', 'liberonda-forms' ),
 				$port,
-				'openforms_allow_private_hosts',
+				'liberonda_forms_allow_private_hosts',
 				self::DOCS
 			)
 		);

@@ -2,12 +2,12 @@
 /**
  * Many messages from the same place in a short time.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Spam;
+namespace Liberonda\Forms\Spam;
 
-use OpenForms\Submission;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,15 +37,15 @@ class Rate extends Signal {
 			$count = Counter::count( $key );
 			if ( 'network' === $kind ) {
 				// A flood: nothing more from this address is let in, whatever else it does.
-				if ( $count >= max( 1, (int) Submission::filtered( 'openforms_network_flood', 300 ) ) ) {
+				if ( $count >= max( 1, (int) Submission::filtered( 'liberonda_forms_network_flood', 300 ) ) ) {
 					/* translators: %d: number of messages. */
-					$out[] = $this->reason( 'rate_flood', 100, sprintf( __( '%d entries came from the same network in the last hour.', 'openforms' ), $count ) );
+					$out[] = $this->reason( 'rate_flood', 100, sprintf( __( '%d entries came from the same network in the last hour.', 'liberonda-forms' ), $count ) );
 					continue;
 				}
 				$points = $count >= 100 ? 60 : ( $count >= 30 ? 35 : ( $count >= 10 ? 15 : 0 ) );
 				if ( $points ) {
 					/* translators: %d: number of messages. */
-					$out[] = $this->reason( 'rate_network', $points, sprintf( __( '%d entries came from the same network in the last hour.', 'openforms' ), $count ) );
+					$out[] = $this->reason( 'rate_network', $points, sprintf( __( '%d entries came from the same network in the last hour.', 'liberonda-forms' ), $count ) );
 				}
 			} elseif ( $count >= 3 ) {
 				$email = max( $email, $count );
@@ -53,7 +53,7 @@ class Rate extends Signal {
 		}
 		if ( $email ) {
 			/* translators: %d: number of messages. */
-			$out[] = $this->reason( 'rate_email', $email >= 10 ? 40 : 20, sprintf( __( '%d entries used the same e-mail address in the last hour.', 'openforms' ), $email ) );
+			$out[] = $this->reason( 'rate_email', $email >= 10 ? 40 : 20, sprintf( __( '%d entries used the same e-mail address in the last hour.', 'liberonda-forms' ), $email ) );
 		}
 		return $out;
 	}

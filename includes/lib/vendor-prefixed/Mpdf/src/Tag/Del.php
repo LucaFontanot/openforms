@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Tag;
+namespace LiberondaFormsLib\Mpdf\Tag;
 
 class Del extends InlineTag
 {

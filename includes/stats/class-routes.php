@@ -2,17 +2,17 @@
 /**
  * Routes of the statistics.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Stats;
+namespace Liberonda\Forms\Stats;
 
-use OpenForms\Forms;
-use OpenForms\Languages;
-use OpenForms\Logic;
-use OpenForms\Rest;
-use OpenForms\Settings;
-use OpenForms\Stats;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Logic;
+use Liberonda\Forms\Rest;
+use Liberonda\Forms\Settings;
+use Liberonda\Forms\Stats;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -35,7 +35,7 @@ class Routes {
 			'/admin/statistics',
 			'GET',
 			array( self::class, 'figures' ),
-			'opf_read_entries',
+			'liberonda_forms_read_entries',
 			array(
 				'form' => $form,
 				'from' => $day,
@@ -46,7 +46,7 @@ class Routes {
 			'/admin/statistics/answers',
 			'GET',
 			array( self::class, 'answers' ),
-			'opf_read_entries',
+			'liberonda_forms_read_entries',
 			array(
 				'form'   => $form,
 				'from'   => $day,

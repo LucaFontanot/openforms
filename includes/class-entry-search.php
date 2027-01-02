@@ -2,10 +2,10 @@
 /**
  * Finding and counting entries.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -73,7 +73,7 @@ class Entry_Search {
 
 	private static function refuse( $name ) {
 		/* translators: %s: name of a filter. */
-		return new \WP_Error( 'opf_bad_filter', sprintf( __( 'This filter is not understood: %s.', 'openforms' ), $name ), array( 'status' => 400 ) );
+		return new \WP_Error( 'liberonda_forms_bad_filter', sprintf( __( 'This filter is not understood: %s.', 'liberonda-forms' ), $name ), array( 'status' => 400 ) );
 	}
 
 	/**

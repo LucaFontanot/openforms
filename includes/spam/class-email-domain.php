@@ -2,14 +2,14 @@
 /**
  * Where the e-mail address leads.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Spam;
+namespace Liberonda\Forms\Spam;
 
-use OpenForms\Entries;
-use OpenForms\Mailer;
-use OpenForms\Submission;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Mailer;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,7 +26,7 @@ class Email_Domain extends Signal {
 	}
 
 	private static function disposable( $domain ) {
-		return in_array( $domain, (array) Submission::filtered( 'openforms_disposable_domains', self::DISPOSABLE ), true );
+		return in_array( $domain, (array) Submission::filtered( 'liberonda_forms_disposable_domains', self::DISPOSABLE ), true );
 	}
 
 	/** {@inheritDoc} */
@@ -38,9 +38,9 @@ class Email_Domain extends Signal {
 			}
 			if ( self::disposable( $domain ) ) {
 				/* translators: %s: domain name. */
-				return array( $this->reason( 'disposable', 20, sprintf( __( 'The e-mail address is a throwaway one (%s).', 'openforms' ), $domain ) ) );
+				return array( $this->reason( 'disposable', 20, sprintf( __( 'The e-mail address is a throwaway one (%s).', 'liberonda-forms' ), $domain ) ) );
 			}
-			if ( 'no' === get_transient( 'opf_mx_' . md5( $domain ) ) ) {
+			if ( 'no' === get_transient( 'liberonda_forms_mx_' . md5( $domain ) ) ) {
 				// Without script a mistyped address must not be what tips the balance.
 				return array( $this->reason( 'no_mail', $ctx['js'] ? 10 : 0, self::no_mail( $domain ) ) );
 			}
@@ -50,18 +50,18 @@ class Email_Domain extends Signal {
 
 	private static function no_mail( $domain ) {
 		/* translators: %s: domain name. */
-		return sprintf( __( 'The domain %s cannot receive e-mail.', 'openforms' ), $domain );
+		return sprintf( __( 'The domain %s cannot receive e-mail.', 'liberonda-forms' ), $domain );
 	}
 
 	/** Entries whose domains wait to be looked up. */
-	const QUEUE = 'opf_domain_queue';
+	const QUEUE = 'liberonda_forms_domain_queue';
 
 	/** Entries looked at by one run. */
 	const BATCH = 50;
 
 	/** Whether the site may ask its DNS resolver; false from the filter means never. */
 	private static function allowed( $domain ) {
-		return (bool) Submission::filtered( 'openforms_dns_check', true, $domain );
+		return (bool) Submission::filtered( 'liberonda_forms_dns_check', true, $domain );
 	}
 
 	/** After an entry is stored: plan the lookup of the domains nobody has asked about. */
@@ -71,7 +71,7 @@ class Email_Domain extends Signal {
 		}
 		foreach ( Entries::emails( $entry, $doc ) as $email ) {
 			$domain = self::domain( $email );
-			if ( ! self::reserved( $domain ) && ! self::disposable( $domain ) && self::allowed( $domain ) && false === get_transient( 'opf_mx_' . md5( $domain ) ) ) {
+			if ( ! self::reserved( $domain ) && ! self::disposable( $domain ) && self::allowed( $domain ) && false === get_transient( 'liberonda_forms_mx_' . md5( $domain ) ) ) {
 				self::wait( (int) $entry['id'] );
 				return;
 			}
@@ -87,8 +87,8 @@ class Email_Domain extends Signal {
 			$ids[] = $entry_id;
 			update_option( self::QUEUE, array_slice( $ids, -500 ), false );
 		}
-		if ( ! wp_next_scheduled( 'opf_domain_event' ) ) {
-			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'opf_domain_event' );
+		if ( ! wp_next_scheduled( 'liberonda_forms_domain_event' ) ) {
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'liberonda_forms_domain_event' );
 		}
 		if ( $locked ) {
 			Counter::unlock( 'domains' );
@@ -146,7 +146,7 @@ class Email_Domain extends Signal {
 		if ( self::reserved( $domain ) || ! self::allowed( $domain ) ) {
 			return null;
 		}
-		$key    = 'opf_mx_' . md5( $domain );
+		$key    = 'liberonda_forms_mx_' . md5( $domain );
 		$cached = get_transient( $key );
 		if ( false !== $cached ) {
 			return 'yes' === $cached ? true : ( 'no' === $cached ? false : null );
@@ -159,7 +159,7 @@ class Email_Domain extends Signal {
 	private static function lookup( $domain ) {
 		try {
 			// For a site, or a test, that knows the answer without asking.
-			$answer = Submission::filtered( 'openforms_dns_answer', null, $domain );
+			$answer = Submission::filtered( 'liberonda_forms_dns_answer', null, $domain );
 			if ( null !== $answer ) {
 				return (bool) $answer;
 			}

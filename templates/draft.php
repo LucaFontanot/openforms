@@ -5,7 +5,7 @@
  * $data, not escaped: form, title, site, text, said, link, token, until, back (address of the form),
  * mail (bool), never (names of fields that are not kept), code (locale), lang, rtl.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  * @version 1.0.0
  */
 
@@ -36,35 +36,35 @@ defined( 'ABSPATH' ) || exit;
 	<?php endif; ?>
 	<?php if ( '' !== $data['text'] ) : ?>
 		<p><?php echo esc_html( $data['text'] ); ?></p>
-		<p><?php esc_html_e( 'Go back with your browser: what you wrote is still there.', 'openforms' ); ?></p>
+		<p><?php esc_html_e( 'Go back with your browser: what you wrote is still there.', 'liberonda-forms' ); ?></p>
 	<?php endif; ?>
 	<?php if ( '' !== $data['link'] ) : ?>
 		<p><?php
 			/* translators: %s: date. */
-			echo esc_html( sprintf( __( 'Use this link to continue on any device, until %s. Whoever has it can read your answers.', 'openforms' ), $data['until'] ) );
+			echo esc_html( sprintf( __( 'Use this link to continue on any device, until %s. Whoever has it can read your answers.', 'liberonda-forms' ), $data['until'] ) );
 		?></p>
-		<p><label><?php esc_html_e( 'Your link', 'openforms' ); ?> <input type="text" readonly value="<?php echo esc_attr( $data['link'] ); ?>"></label></p>
-		<p><?php esc_html_e( 'In a browser without JavaScript, open the page of the form and paste the link under it.', 'openforms' ); ?></p>
+		<p><label><?php esc_html_e( 'Your link', 'liberonda-forms' ); ?> <input type="text" readonly value="<?php echo esc_attr( $data['link'] ); ?>"></label></p>
+		<p><?php esc_html_e( 'In a browser without JavaScript, open the page of the form and paste the link under it.', 'liberonda-forms' ); ?></p>
 		<?php if ( $data['never'] ) : ?>
 			<p><?php
 				/* translators: %s: names of fields. */
-				echo esc_html( sprintf( __( 'These are never kept, please fill them in again: %s.', 'openforms' ), implode( ', ', $data['never'] ) ) );
+				echo esc_html( sprintf( __( 'These are never kept, please fill them in again: %s.', 'liberonda-forms' ), implode( ', ', $data['never'] ) ) );
 			?></p>
 		<?php endif; ?>
 		<?php if ( $data['mail'] ) : ?>
 			<form method="post" action="<?php echo esc_url( $data['back'] ); ?>">
-				<input type="hidden" name="opf_form" value="<?php echo (int) $data['form']; ?>">
-				<input type="hidden" name="opf_lang" value="<?php echo esc_attr( $data['code'] ); ?>">
-				<input type="hidden" name="opf_draft_token" value="<?php echo esc_attr( $data['token'] ); ?>">
-				<label><?php esc_html_e( 'Or send it to this e-mail address', 'openforms' ); ?> <input type="email" name="opf_draft_email" autocomplete="email" required></label>
-				<button type="submit" name="opf_draft" value="mail"><?php esc_html_e( 'Send', 'openforms' ); ?></button>
+				<input type="hidden" name="liberonda_forms_form" value="<?php echo (int) $data['form']; ?>">
+				<input type="hidden" name="liberonda_forms_lang" value="<?php echo esc_attr( $data['code'] ); ?>">
+				<input type="hidden" name="liberonda_forms_draft_token" value="<?php echo esc_attr( $data['token'] ); ?>">
+				<label><?php esc_html_e( 'Or send it to this e-mail address', 'liberonda-forms' ); ?> <input type="email" name="liberonda_forms_draft_email" autocomplete="email" required></label>
+				<button type="submit" name="liberonda_forms_draft" value="mail"><?php esc_html_e( 'Send', 'liberonda-forms' ); ?></button>
 			</form>
 		<?php endif; ?>
 		<form method="post" action="<?php echo esc_url( $data['back'] ); ?>">
-			<input type="hidden" name="opf_form" value="<?php echo (int) $data['form']; ?>">
-			<input type="hidden" name="opf_lang" value="<?php echo esc_attr( $data['code'] ); ?>">
-			<input type="hidden" name="opf_draft_token" value="<?php echo esc_attr( $data['token'] ); ?>">
-			<button type="submit" name="opf_draft" value="open"><?php esc_html_e( 'Continue now', 'openforms' ); ?></button>
+			<input type="hidden" name="liberonda_forms_form" value="<?php echo (int) $data['form']; ?>">
+			<input type="hidden" name="liberonda_forms_lang" value="<?php echo esc_attr( $data['code'] ); ?>">
+			<input type="hidden" name="liberonda_forms_draft_token" value="<?php echo esc_attr( $data['token'] ); ?>">
+			<button type="submit" name="liberonda_forms_draft" value="open"><?php esc_html_e( 'Continue now', 'liberonda-forms' ); ?></button>
 		</form>
 	<?php endif; ?>
 </main>

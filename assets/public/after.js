@@ -13,7 +13,7 @@
 		document.body.append( frame );
 		const page = frame.contentDocument;
 		const copy = box.cloneNode( true );
-		copy.querySelectorAll( '.opf-after-buttons, .opf-after-go, .opf-after-files, .opf-after-pdf, .opf-after-calendar, button' ).forEach( ( el ) => el.remove() );
+		copy.querySelectorAll( '.lbf-after-buttons, .lbf-after-go, .lbf-after-files, .lbf-after-pdf, .lbf-after-calendar, button' ).forEach( ( el ) => el.remove() );
 		page.documentElement.lang = document.documentElement.lang;
 		page.documentElement.dir = getComputedStyle( box ).direction;
 		page.title = document.title;
@@ -31,7 +31,7 @@
 			return;
 		}
 		const canvas = document.createElement( 'canvas' );
-		canvas.className = 'opf-confetti';
+		canvas.className = 'lbf-confetti';
 		canvas.setAttribute( 'aria-hidden', 'true' );
 		document.body.append( canvas );
 		const width = canvas.width = window.innerWidth;
@@ -74,21 +74,21 @@
 
 	// Counts down to the next page. "Stay here" ends it, and so does leaving the page.
 	const countdown = ( box ) => {
-		const text = box.querySelector( '[data-opf-count]' );
-		const stay = box.querySelector( '[data-opf-stay]' );
-		let left = Number( box.dataset.opfDelay ) || 0;
+		const text = box.querySelector( '[data-lbf-count]' );
+		const stay = box.querySelector( '[data-lbf-stay]' );
+		let left = Number( box.dataset.lbfDelay ) || 0;
 		if ( ! text || ! stay || ! left ) {
 			return;
 		}
 		const write = () => {
-			text.textContent = text.dataset.opfCount.replace( '%s', left );
+			text.textContent = text.dataset.lbfCount.replace( '%s', left );
 		};
 		const timer = setInterval( () => {
 			left -= 1;
 			write();
 			if ( left <= 0 ) {
 				clearInterval( timer );
-				window.location.assign( box.dataset.opfGo );
+				window.location.assign( box.dataset.lbfGo );
 			}
 		}, 1000 );
 		stay.hidden = false;
@@ -102,23 +102,23 @@
 	};
 
 	const wire = ( box, fresh ) => {
-		if ( box.dataset.opfWired ) {
+		if ( box.dataset.lbfWired ) {
 			return;
 		}
-		box.dataset.opfWired = '1';
-		box.querySelectorAll( '[data-opf-print]' ).forEach( ( button ) => {
+		box.dataset.lbfWired = '1';
+		box.querySelectorAll( '[data-lbf-print]' ).forEach( ( button ) => {
 			button.hidden = false;
 			button.addEventListener( 'click', () => print( box ) );
 		} );
-		if ( box.dataset.opfGo ) {
+		if ( box.dataset.lbfGo ) {
 			countdown( box );
 		}
-		if ( fresh && box.dataset.opfConfetti ) {
+		if ( fresh && box.dataset.lbfConfetti ) {
 			confetti();
 		}
 	};
 
 	// The message has just been put on the page, by a sending or by a preview.
-	document.addEventListener( 'opf:thanks', () => document.querySelectorAll( '.opf-after' ).forEach( ( box ) => wire( box, true ) ) );
-	document.querySelectorAll( '.opf-after' ).forEach( ( box ) => wire( box, false ) );
+	document.addEventListener( 'liberonda_forms:thanks', () => document.querySelectorAll( '.lbf-after' ).forEach( ( box ) => wire( box, true ) ) );
+	document.querySelectorAll( '.lbf-after' ).forEach( ( box ) => wire( box, false ) );
 } )();

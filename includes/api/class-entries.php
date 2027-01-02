@@ -2,28 +2,28 @@
 /**
  * Entries, for other plugins.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Api;
+namespace Liberonda\Forms\Api;
 
-use OpenForms\Answers;
-use OpenForms\Entries as Store;
-use OpenForms\Exporter;
-use OpenForms\Forms as Form_Store;
-use OpenForms\Schema;
-use OpenForms\Submission;
+use Liberonda\Forms\Answers;
+use Liberonda\Forms\Entries as Store;
+use Liberonda\Forms\Exporter;
+use Liberonda\Forms\Forms as Form_Store;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Public, semantically versioned. PHP code is trusted: no method looks at the current user.
- * Check the capability (opf_read_entries) yourself when a person or a request is behind the call.
+ * Check the capability (liberonda_forms_read_entries) yourself when a person or a request is behind the call.
  *
  * Answers are what visitors wrote: escape them when you print them, never run or obey them.
  *
  * An entry is array( id, form_id, version, status, lang, data (field key => value), user_id,
- * source_url, ip, spam_score, spam_reasons, meta (what openforms_entry_meta kept), created_at,
+ * source_url, ip, spam_score, spam_reasons, meta (what liberonda_forms_entry_meta kept), created_at,
  * updated_at ). Dates are UTC.
  */
 class Entries {
@@ -47,7 +47,7 @@ class Entries {
 	 * One entry. Does not check the current user.
 	 *
 	 * @param int $id Entry.
-	 * @return array|\WP_Error opf_not_found.
+	 * @return array|\WP_Error liberonda_forms_not_found.
 	 */
 	public static function get( $id ) {
 		$row = Store::get( Args::id( $id ) );
@@ -98,10 +98,10 @@ class Entries {
 	 *                       sender), key (the same key twice stores one entry), user_id,
 	 *                       source_url, ip.
 	 * @return array|\WP_Error id, status (new or quarantine), confirmation, ignored (keys sent and not kept);
-	 *                         opf_not_found,
-	 *                         opf_unknown_field, opf_invalid (data "errors" by field, "extra" by check
-	 *                         of another plugin), opf_closed or
-	 *                         opf_not_saved.
+	 *                         liberonda_forms_not_found,
+	 *                         liberonda_forms_unknown_field, liberonda_forms_invalid (data "errors" by field, "extra" by check
+	 *                         of another plugin), liberonda_forms_closed or
+	 *                         liberonda_forms_not_saved.
 	 */
 	public static function submit( $form_id, array $values, array $args = array() ) {
 		$form_id = Args::id( $form_id );
@@ -110,18 +110,18 @@ class Entries {
 		}
 		$doc = Form_Store::published( $form_id );
 		if ( ! $doc ) {
-			return new \WP_Error( 'opf_not_found', __( 'This form is not published.', 'openforms' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'liberonda_forms_not_found', __( 'This form is not published.', 'liberonda-forms' ), array( 'status' => 404 ) );
 		}
 		$unknown = array_diff( array_keys( $values ), array_column( $doc['fields'], 'key' ) );
 		if ( $unknown ) {
 			return self::unknown_fields( $unknown );
 		}
-		$post = array( 'opf' => $values );
+		$post = array( 'liberonda_forms' => $values );
 		if ( ! empty( $args['lang'] ) ) {
-			$post['opf_lang'] = (string) $args['lang'];
+			$post['liberonda_forms_lang'] = (string) $args['lang'];
 		}
 		if ( ! empty( $args['copy'] ) ) {
-			$post['opf_copy'] = '1';
+			$post['liberonda_forms_copy'] = '1';
 		}
 		$result = Submission::process(
 			$form_id,
@@ -157,7 +157,7 @@ class Entries {
 				$fields[] = $key . ': ' . $text;
 			}
 			return new \WP_Error(
-				'opf_invalid',
+				'liberonda_forms_invalid',
 				trim( $result['message'] . ' ' . implode( ' ', $fields ) ),
 				array(
 					'status' => 422,
@@ -167,11 +167,11 @@ class Entries {
 			);
 		}
 		$codes = array(
-			403 => 'opf_closed',
-			404 => 'opf_not_found',
+			403 => 'liberonda_forms_closed',
+			404 => 'liberonda_forms_not_found',
 		);
 		$http  = Submission::http_status();
-		return new \WP_Error( isset( $codes[ $http ] ) ? $codes[ $http ] : 'opf_not_saved', $result['message'], array( 'status' => $http ) );
+		return new \WP_Error( isset( $codes[ $http ] ) ? $codes[ $http ] : 'liberonda_forms_not_saved', $result['message'], array( 'status' => $http ) );
 	}
 
 	/**
@@ -180,7 +180,7 @@ class Entries {
 	 *
 	 * @param int   $id     Entry.
 	 * @param array $values Field key => value, as in submit().
-	 * @return array|\WP_Error The entry; opf_not_found, opf_unknown_field, opf_invalid or opf_not_saved.
+	 * @return array|\WP_Error The entry; liberonda_forms_not_found, liberonda_forms_unknown_field, liberonda_forms_invalid or liberonda_forms_not_saved.
 	 */
 	public static function update( $id, array $values ) {
 		$entry = Store::get( Args::id( $id ) );
@@ -202,14 +202,14 @@ class Entries {
 	 *
 	 * @param int    $id     Entry.
 	 * @param string $status Status.
-	 * @return array|\WP_Error The entry; opf_not_found or opf_status.
+	 * @return array|\WP_Error The entry; liberonda_forms_not_found or liberonda_forms_status.
 	 */
 	public static function set_status( $id, $status ) {
 		if ( ! Store::get( Args::id( $id ) ) ) {
 			return self::missing();
 		}
 		if ( ! is_string( $status ) || ! Store::set_status( (int) $id, $status ) ) {
-			return new \WP_Error( 'opf_status', __( 'This status cannot be set. Use new, read, archived, spam or trash.', 'openforms' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'liberonda_forms_status', __( 'This status cannot be set. Use new, read, archived, spam or trash.', 'liberonda-forms' ), array( 'status' => 400 ) );
 		}
 		return self::get( $id );
 	}
@@ -220,7 +220,7 @@ class Entries {
 	 *
 	 * @param int    $id   Entry.
 	 * @param string $text Note.
-	 * @return int|\WP_Error Id of the note; opf_not_found, opf_invalid or opf_not_saved.
+	 * @return int|\WP_Error Id of the note; liberonda_forms_not_found, liberonda_forms_invalid or liberonda_forms_not_saved.
 	 */
 	public static function add_note( $id, $text ) {
 		if ( ! Store::get( Args::id( $id ) ) ) {
@@ -231,7 +231,7 @@ class Entries {
 		}
 		$text = Store::cut( Schema::text( $text ), 5000 );
 		if ( '' === $text ) {
-			return new \WP_Error( 'opf_invalid', __( 'Write a note first.', 'openforms' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'liberonda_forms_invalid', __( 'Write a note first.', 'liberonda-forms' ), array( 'status' => 400 ) );
 		}
 		$note = Store::note( (int) $id, $text );
 		return $note ? $note : self::not_saved();
@@ -243,7 +243,7 @@ class Entries {
 	 *
 	 * @param int  $id          Entry.
 	 * @param bool $permanently For good.
-	 * @return true|\WP_Error opf_not_found or opf_not_saved.
+	 * @return true|\WP_Error liberonda_forms_not_found or liberonda_forms_not_saved.
 	 */
 	public static function delete( $id, $permanently = false ) {
 		if ( ! Store::get( Args::id( $id ) ) ) {
@@ -260,14 +260,14 @@ class Entries {
 	 * @param array $args The filters of query(), format (csv or json), stream (an open stream to
 	 *                    write to, for large exports).
 	 * @return string|true|\WP_Error The file, or true when it was written to the stream;
-	 *                              opf_invalid.
+	 *                              liberonda_forms_invalid.
 	 */
 	public static function export( array $args = array() ) {
 		if ( isset( $args['stream'] ) && ( ! is_resource( $args['stream'] ) || 'stream' !== get_resource_type( $args['stream'] ) ) ) {
-			return Args::bad( __( '"stream" is a stream that is open for writing.', 'openforms' ) );
+			return Args::bad( __( '"stream" is a stream that is open for writing.', 'liberonda-forms' ) );
 		}
 		if ( isset( $args['format'] ) && ! in_array( $args['format'], array( 'csv', 'json' ), true ) ) {
-			return Args::bad( __( '"format" is "csv" or "json".', 'openforms' ) );
+			return Args::bad( __( '"format" is "csv" or "json".', 'liberonda-forms' ) );
 		}
 		$checked = Store::query( array( 'per_page' => 1 ) + array_diff_key( $args, array_flip( array( 'format', 'stream' ) ) ) );
 		if ( is_wp_error( $checked ) ) {
@@ -286,15 +286,15 @@ class Entries {
 	}
 
 	private static function missing() {
-		return new \WP_Error( 'opf_not_found', __( 'This entry does not exist.', 'openforms' ), array( 'status' => 404 ) );
+		return new \WP_Error( 'liberonda_forms_not_found', __( 'This entry does not exist.', 'liberonda-forms' ), array( 'status' => 404 ) );
 	}
 
 	private static function not_saved() {
-		return new \WP_Error( 'opf_not_saved', __( 'The change could not be saved.', 'openforms' ), array( 'status' => 500 ) );
+		return new \WP_Error( 'liberonda_forms_not_saved', __( 'The change could not be saved.', 'liberonda-forms' ), array( 'status' => 500 ) );
 	}
 
 	private static function unknown_fields( array $unknown ) {
 		/* translators: %s: field keys. */
-		return new \WP_Error( 'opf_unknown_field', sprintf( __( 'The form has no field with the key "%s". Read the form to see its keys.', 'openforms' ), implode( '", "', $unknown ) ), array( 'status' => 400 ) );
+		return new \WP_Error( 'liberonda_forms_unknown_field', sprintf( __( 'The form has no field with the key "%s". Read the form to see its keys.', 'liberonda-forms' ), implode( '", "', $unknown ) ), array( 'status' => 400 ) );
 	}
 }

@@ -3,7 +3,7 @@
  * Must-use plugin of the test site: every e-mail goes to the local "mail"
  * container and none leaves the machine. Installed by setup.sh.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 defined( 'ABSPATH' ) || exit;

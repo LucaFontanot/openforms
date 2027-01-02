@@ -2,15 +2,15 @@
 /**
  * What happens after a form is sent.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Entries;
-use OpenForms\Form_Parts;
-use OpenForms\Logic;
-use OpenForms\Submission;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Form_Parts;
+use Liberonda\Forms\Logic;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -42,17 +42,17 @@ class After {
 		}
 		Vault::init();
 		Rest_After::init();
-		add_action( 'openforms_entry_created', array( self::class, 'created' ), 5, 2 );
-		add_action( 'openforms_entry_confirmed', array( self::class, 'confirmed' ), 10, 1 );
-		add_action( 'openforms_entry_approved', array( self::class, 'approved' ), 5, 1 );
+		add_action( 'liberonda_forms_entry_created', array( self::class, 'created' ), 5, 2 );
+		add_action( 'liberonda_forms_entry_confirmed', array( self::class, 'confirmed' ), 10, 1 );
+		add_action( 'liberonda_forms_entry_approved', array( self::class, 'approved' ), 5, 1 );
 		add_action( 'init', array( self::class, 'script' ), 6 );
 	}
 
 	/** The script of the thank-you screen and of the tables, queued only where it is used. */
 	public static function script() {
-		$url = \OpenForms\Assets::url( 'after' );
+		$url = \Liberonda\Forms\Assets::url( 'after' );
 		if ( $url ) {
-			wp_register_script( 'openforms-after', $url, array(), null, array( 'strategy' => 'defer', 'in_footer' => true ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion, WordPress.Arrays.ArrayDeclarationSpacing
+			wp_register_script( 'liberonda_forms_after', $url, array(), null, array( 'strategy' => 'defer', 'in_footer' => true ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion, WordPress.Arrays.ArrayDeclarationSpacing
 		}
 	}
 
@@ -128,17 +128,17 @@ class After {
 			Submission::log( $e );
 			State::failed( $entry['id'], $name );
 			/* translators: %s: what was being done, for example "download". */
-			Entries::note( $entry['id'], sprintf( __( 'After sending: "%s" did not work because of an error on the site.', 'openforms' ), $name ), 'event', 0 );
+			Entries::note( $entry['id'], sprintf( __( 'After sending: "%s" did not work because of an error on the site.', 'liberonda-forms' ), $name ), 'event', 0 );
 		}
 	}
 
 	/** What the editor needs to know. */
 	public static function panel_data() {
-		if ( ! current_user_can( 'opf_manage_forms' ) ) {
+		if ( ! current_user_can( 'liberonda_forms_manage_forms' ) ) {
 			// The list of entries offers the PDFs to those who read them.
-			return current_user_can( 'opf_read_entries' ) ? array(
+			return current_user_can( 'liberonda_forms_read_entries' ) ? array(
 				'pdf' => array(
-					'nonce' => wp_create_nonce( 'opf_pdf' ),
+					'nonce' => wp_create_nonce( 'liberonda_forms_pdf' ),
 					'post'  => admin_url( 'admin-post.php' ),
 				),
 			) : array();

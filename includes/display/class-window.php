@@ -2,26 +2,26 @@
 /**
  * An address that shows one form and nothing else, to share in a message or behind a QR code.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Display;
+namespace Liberonda\Forms\Display;
 
-use OpenForms\Forms;
-use OpenForms\Languages;
-use OpenForms\Preview;
-use OpenForms\Renderer;
-use OpenForms\Schema;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Preview;
+use Liberonda\Forms\Renderer;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Address: /?openform={id}. It answers only for a published form whose owner switched it on.
+ * Address: /?liberonda_form={id}. It answers only for a published form whose owner switched it on.
  */
 class Window {
 
 	/** Name in the address. */
-	const QUERY = 'openform';
+	const QUERY = 'liberonda_form';
 
 	/**
 	 * The address of a form.
@@ -64,8 +64,8 @@ class Window {
 		$html  = Renderer::form( $id );
 		$quiet = 'one' === $part['mode'] ? ' style="position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)"' : '';
 
-		$opf_html = '<h1 class="opf-window-title"' . $quiet . '>' . Renderer::text( $title ) . '</h1>' . $html;
-		require OPENFORMS_PATH . 'includes/display/window.php';
+		$liberonda_forms_html = '<h1 class="lbf-window-title"' . $quiet . '>' . Renderer::text( $title ) . '</h1>' . $html;
+		require LIBERONDA_FORMS_PATH . 'includes/display/window.php';
 		exit;
 	}
 }

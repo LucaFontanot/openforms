@@ -13,7 +13,7 @@ export function Look( { doc, change, formId, focus } ) {
 	}, [ focus ] );
 	const css = ( doc.settings.css || {} ).code || '';
 	return (
-		<div className="of-look">
+		<div className="lbf-a-look">
 			<DesignEditor
 				formId={ formId }
 				value={ doc.design }
@@ -22,7 +22,7 @@ export function Look( { doc, change, formId, focus } ) {
 				onCss={ ( code ) => change( ( now ) => ( { ...now, settings: { ...now.settings, css: { code } } } ), 'css' ) }
 				jump={ jump }
 			/>
-			<Live address={ ( alone ) => previewUrl( formId, alone ) } doc={ doc } design={ doc.design || {} } title={ __( 'Your form with this look', 'openforms' ) } onPick={ ( group ) => setJump( ( j ) => ( { id: 'look-' + group, n: ( ( j && j.n ) || 0 ) + 1 } ) ) } />
+			<Live address={ ( alone ) => previewUrl( formId, alone ) } doc={ doc } design={ doc.design || {} } title={ __( 'Your form with this look', 'liberonda-forms' ) } onPick={ ( group ) => setJump( ( j ) => ( { id: 'look-' + group, n: ( ( j && j.n ) || 0 ) + 1 } ) ) } />
 		</div>
 	);
 }

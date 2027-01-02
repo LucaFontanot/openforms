@@ -2,10 +2,10 @@
 /**
  * Routes used by the script of a form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -40,7 +40,7 @@ class Rest_Public {
 			return self::respond(
 				array(
 					'status'  => 'error',
-					'message' => __( 'This form is not available.', 'openforms' ),
+					'message' => __( 'This form is not available.', 'liberonda-forms' ),
 				),
 				404
 			);
@@ -76,8 +76,8 @@ class Rest_Public {
 	 * says nothing, and does something only when due, at most once in 10 seconds for the site.
 	 */
 	public static function queue() {
-		if ( ! get_transient( 'opf_queue_ran' ) && Mail_Cron::due() ) {
-			set_transient( 'opf_queue_ran', 1, 10 );
+		if ( ! get_transient( 'liberonda_forms_queue_ran' ) && Mail_Cron::due() ) {
+			set_transient( 'liberonda_forms_queue_ran', 1, 10 );
 			Mail_Cron::work();
 		}
 		return new \WP_REST_Response( null, 204 );
@@ -92,7 +92,7 @@ class Rest_Public {
 			return self::respond(
 				array(
 					'status'  => 'error',
-					'message' => __( 'The copy can no longer be sent.', 'openforms' ),
+					'message' => __( 'The copy can no longer be sent.', 'liberonda-forms' ),
 				),
 				403
 			);
@@ -106,7 +106,7 @@ class Rest_Public {
 					return self::respond(
 						array(
 							'status'  => 'error',
-							'message' => __( 'Too many copies were asked for. Please try again later.', 'openforms' ),
+							'message' => __( 'Too many copies were asked for. Please try again later.', 'liberonda-forms' ),
 						),
 						429
 					);
@@ -114,7 +114,7 @@ class Rest_Public {
 				return self::respond(
 					array(
 						'status'  => 'ok',
-						'message' => __( 'The copy is on its way.', 'openforms' ),
+						'message' => __( 'The copy is on its way.', 'liberonda-forms' ),
 					)
 				);
 			}

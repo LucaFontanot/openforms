@@ -9,14 +9,14 @@ const COPIED = [ 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpa
 const nameOf = ( field, path ) => {
 	const [ key ] = path.split( '.' );
 	const what = {
-		label: __( 'Label of %s', 'openforms' ),
-		help: __( 'Help text of %s', 'openforms' ),
-		placeholder: __( 'Example text of %s', 'openforms' ),
-		options: __( 'Choice of %s', 'openforms' ),
-		part_labels: __( 'Label of a part of %s', 'openforms' ),
-		part_placeholders: __( 'Example text of a part of %s', 'openforms' ),
+		label: __( 'Label of %s', 'liberonda-forms' ),
+		help: __( 'Help text of %s', 'liberonda-forms' ),
+		placeholder: __( 'Example text of %s', 'liberonda-forms' ),
+		options: __( 'Choice of %s', 'liberonda-forms' ),
+		part_labels: __( 'Label of a part of %s', 'liberonda-forms' ),
+		part_placeholders: __( 'Example text of a part of %s', 'liberonda-forms' ),
 	}[ key ];
-	return what ? sprintf( what, fieldLabel( field ) ) : __( 'Text of the button', 'openforms' );
+	return what ? sprintf( what, fieldLabel( field ) ) : __( 'Text of the button', 'liberonda-forms' );
 };
 
 export function Inline( { id, mark, rect, sheet, zoom = 1, doc, onWrite, onDone, onTab } ) {
@@ -69,7 +69,7 @@ export function Inline( { id, mark, rect, sheet, zoom = 1, doc, onWrite, onDone,
 	return (
 		<input
 			ref={ input }
-			className="of-inline"
+			className="lbf-a-inline"
 			style={ style || { opacity: 0 } }
 			value={ text }
 			dir="auto"

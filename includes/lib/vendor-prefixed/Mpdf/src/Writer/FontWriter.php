@@ -1,11 +1,11 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Writer;
+namespace LiberondaFormsLib\Mpdf\Writer;
 
-use OpenFormsLib\Mpdf\Strict;
-use OpenFormsLib\Mpdf\Fonts\FontCache;
-use OpenFormsLib\Mpdf\Mpdf;
-use OpenFormsLib\Mpdf\TTFontFile;
+use LiberondaFormsLib\Mpdf\Strict;
+use LiberondaFormsLib\Mpdf\Fonts\FontCache;
+use LiberondaFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\TTFontFile;
 
 class FontWriter
 {
@@ -13,17 +13,17 @@ class FontWriter
 	use Strict;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	private $mpdf;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\BaseWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\BaseWriter
 	 */
 	private $writer;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Fonts\FontCache
+	 * @var \LiberondaFormsLib\Mpdf\Fonts\FontCache
 	 */
 	private $fontCache;
 
@@ -135,7 +135,7 @@ class FontWriter
 				$this->mpdf->fonts[$k]['n'] = $this->mpdf->n + 1;
 
 				if ($this->mpdf->PDFA || $this->mpdf->PDFX) {
-					throw new \OpenFormsLib\Mpdf\MpdfException('Core fonts are not allowed in PDF/A1-b or PDFX/1-a files (Times, Helvetica, Courier etc.)');
+					throw new \LiberondaFormsLib\Mpdf\MpdfException('Core fonts are not allowed in PDF/A1-b or PDFX/1-a files (Times, Helvetica, Courier etc.)');
 				}
 
 				$this->writer->object();
@@ -438,7 +438,7 @@ class FontWriter
 					unset($ttf);
 				}
 			} else {
-				throw new \OpenFormsLib\Mpdf\MpdfException(sprintf('Unsupported font type: %s (%s)', $type, $name));
+				throw new \LiberondaFormsLib\Mpdf\MpdfException(sprintf('Unsupported font type: %s (%s)', $type, $name));
 			}
 		}
 	}

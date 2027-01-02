@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 
 const read = ( name ) => readFileSync( new URL( '../' + name, import.meta.url ), 'utf8' );
-const plugin = read( 'openforms.php' );
+const plugin = read( 'liberonda-forms.php' );
 const readme = read( 'readme.txt' );
 const tag = process.argv[ 2 ];
 
@@ -15,7 +15,7 @@ const section = ( title ) => {
 	return at < 0 ? '' : text[ at + 1 ].trim();
 };
 const found = {
-	'OPENFORMS_VERSION in openforms.php': plugin.match( /'OPENFORMS_VERSION', '([^']+)'/ )?.[ 1 ],
+	'LIBERONDA_FORMS_VERSION in liberonda-forms.php': plugin.match( /'LIBERONDA_FORMS_VERSION', '([^']+)'/ )?.[ 1 ],
 	'Stable tag in readme.txt': readme.match( /^Stable tag:\s+(\S+)$/m )?.[ 1 ],
 	...( tag ? { 'the tag': tag.replace( /^v/, '' ) } : {} ),
 };

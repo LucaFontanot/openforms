@@ -2,15 +2,15 @@
 /**
  * Public values of a form for the paragraph, heading and button blocks.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Block bindings source "openforms/form" with the keys title, left and status.
+ * Block bindings source "liberonda-forms/form" with the keys title, left and status.
  */
 class Bindings {
 
@@ -25,11 +25,11 @@ class Bindings {
 			return;
 		}
 		register_block_bindings_source(
-			'openforms/form',
+			'liberonda-forms/form',
 			array(
-				'label'              => __( 'Form', 'openforms' ),
+				'label'              => __( 'Form', 'liberonda-forms' ),
 				'get_value_callback' => array( __CLASS__, 'value' ),
-				'uses_context'       => array( 'openforms/formId' ),
+				'uses_context'       => array( 'liberonda-forms/formId' ),
 			)
 		);
 	}
@@ -44,8 +44,8 @@ class Bindings {
 	 */
 	public static function value( $args, $block = null, $attribute = 'content' ) {
 		$id = isset( $args['formId'] ) ? absint( $args['formId'] ) : 0;
-		if ( ! $id && $block && ! empty( $block->context['openforms/formId'] ) ) {
-			$id = absint( $block->context['openforms/formId'] );
+		if ( ! $id && $block && ! empty( $block->context['liberonda-forms/formId'] ) ) {
+			$id = absint( $block->context['liberonda-forms/formId'] );
 		}
 		$doc = $id ? Forms::published( $id ) : null;
 		if ( ! $doc ) {
@@ -69,7 +69,7 @@ class Bindings {
 					return null === $open['left'] ? null : esc_html( number_format_i18n( $open['left'] ) );
 				}
 				if ( 'status' === $key ) {
-					return esc_html( $open['open'] ? __( 'Open', 'openforms' ) : __( 'Closed', 'openforms' ) );
+					return esc_html( $open['open'] ? __( 'Open', 'liberonda-forms' ) : __( 'Closed', 'liberonda-forms' ) );
 				}
 				return null;
 			}

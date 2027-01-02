@@ -2,15 +2,15 @@
 /**
  * OneDrive.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Storage;
+namespace Liberonda\Forms\Services\Storage;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Files;
-use OpenForms\Services\OAuth;
-use OpenForms\Services\Stores_Files;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Files;
+use Liberonda\Forms\Services\OAuth;
+use Liberonda\Forms\Services\Stores_Files;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -29,28 +29,28 @@ class Onedrive extends OAuth {
 		return array(
 			'name'     => 'OneDrive',
 			'category' => 'storage',
-			'text'     => __( 'Saves files and entries in OneDrive, personal or of a company.', 'openforms' ),
+			'text'     => __( 'Saves files and entries in OneDrive, personal or of a company.', 'liberonda-forms' ),
 			'link'     => 'https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade',
 			'steps'    => array(
-				__( 'In the Microsoft Entra admin center open App registrations and choose New registration.', 'openforms' ),
-				__( 'As the redirect address, of the type Web, enter the address shown here.', 'openforms' ),
-				__( 'Under API permissions add the delegated permissions Files.ReadWrite and User.Read of Microsoft Graph.', 'openforms' ),
-				__( 'Copy the Application (client) ID, and under Certificates & secrets make a client secret and copy its value.', 'openforms' ),
-				__( 'Save, then sign in below.', 'openforms' ),
+				__( 'In the Microsoft Entra admin center open App registrations and choose New registration.', 'liberonda-forms' ),
+				__( 'As the redirect address, of the type Web, enter the address shown here.', 'liberonda-forms' ),
+				__( 'Under API permissions add the delegated permissions Files.ReadWrite and User.Read of Microsoft Graph.', 'liberonda-forms' ),
+				__( 'Copy the Application (client) ID, and under Certificates & secrets make a client secret and copy its value.', 'liberonda-forms' ),
+				__( 'Save, then sign in below.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array_merge(
-			self::app_keys( __( 'Application (client) ID', 'openforms' ) ),
+			self::app_keys( __( 'Application (client) ID', 'liberonda-forms' ) ),
 			array(
 				self::setting(
 					'tenant',
-					__( 'Directory (tenant) ID', 'openforms' ),
+					__( 'Directory (tenant) ID', 'liberonda-forms' ),
 					array(
 						'default' => 'common',
-						'help'    => __( 'Leave "common" unless the app is only for one organisation.', 'openforms' ),
+						'help'    => __( 'Leave "common" unless the app is only for one organisation.', 'liberonda-forms' ),
 					)
 				),
 			)
@@ -77,7 +77,7 @@ class Onedrive extends OAuth {
 
 	protected function place(): array {
 		return array(
-			self::value( 'folder', __( 'Folder', 'openforms' ), 'text', array( 'default' => 'OpenForms/{form:title}', 'help' => __( 'Folders are parted by / and made when they are missing.', 'openforms' ) ) ),
+			self::value( 'folder', __( 'Folder', 'liberonda-forms' ), 'text', array( 'default' => 'Liberonda Forms/{form:title}', 'help' => __( 'Folders are parted by / and made when they are missing.', 'liberonda-forms' ) ) ),
 		);
 	}
 

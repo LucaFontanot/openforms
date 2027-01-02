@@ -2,10 +2,10 @@
 /**
  * Ready forms.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,12 +17,12 @@ class Ready_Forms {
 
 	/** What a file says of its forms, id => description of the form, see Ready_Parts::doc(). */
 	private static function read( $category ) {
-		return require OPENFORMS_PATH . 'includes/data/templates/' . $category . '.php';
+		return require LIBERONDA_FORMS_PATH . 'includes/data/templates/' . $category . '.php';
 	}
 
 	/** Category => name. */
 	private static function categories() {
-		return require OPENFORMS_PATH . 'includes/data/ready-categories.php';
+		return require LIBERONDA_FORMS_PATH . 'includes/data/ready-categories.php';
 	}
 
 	/**

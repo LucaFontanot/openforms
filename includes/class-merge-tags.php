@@ -2,10 +2,10 @@
 /**
  * Placeholders such as {field:email} in mails and confirmations.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -174,7 +174,7 @@ class Merge_Tags {
 			$out .= '<tr><th style="text-align:start;vertical-align:top;padding:6px 12px 6px 0;font-weight:600">' . self::inert( $row['label'] ) . '</th>'
 				. '<td style="vertical-align:top;padding:6px 0">' . self::answer( $row ) . '</td></tr>';
 		}
-		return $out ? self::seal( '<table class="opf-answers" role="presentation" style="border-collapse:collapse">' . $out . '</table>' ) : '';
+		return $out ? self::seal( '<table class="lbf-answers" role="presentation" style="border-collapse:collapse">' . $out . '</table>' ) : '';
 	}
 
 	/**
@@ -194,7 +194,7 @@ class Merge_Tags {
 	 * or an address could carry them away.
 	 */
 	private static function markup( $html, array $ctx, $kses ) {
-		$mark = 'opfm' . strtolower( wp_generate_password( 12, false ) ) . 'x';
+		$mark = 'lbfm' . strtolower( wp_generate_password( 12, false ) ) . 'x';
 		$held = array();
 		$html = (string) preg_replace_callback(
 			self::PATTERN,
@@ -338,7 +338,7 @@ class Merge_Tags {
 			case 'entry:day':
 				return isset( $entry['created_at'] ) ? (string) wp_date( get_option( 'date_format' ), strtotime( $entry['created_at'] . ' UTC' ) ) : '';
 			case 'entry:link':
-				return admin_url( 'admin.php?page=openforms-entries&entry=' . $id );
+				return admin_url( 'admin.php?page=liberonda-forms-entries&entry=' . $id );
 			case 'site:name':
 				return wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
 			case 'site:url':
@@ -367,49 +367,49 @@ class Merge_Tags {
 	 * @return array[] { group, tag, label, message: works in mails and confirmations, start: a field may start with it }.
 	 */
 	public static function catalog(): array {
-		$form = __( 'Form and site', 'openforms' );
-		$page = __( 'Page', 'openforms' );
-		$user = __( 'Who is logged in', 'openforms' );
-		$date = __( 'Date', 'openforms' );
-		$from = __( 'Where the visitor comes from', 'openforms' );
-		$paid = __( 'Payment', 'openforms' );
+		$form = __( 'Form and site', 'liberonda-forms' );
+		$page = __( 'Page', 'liberonda-forms' );
+		$user = __( 'Who is logged in', 'liberonda-forms' );
+		$date = __( 'Date', 'liberonda-forms' );
+		$from = __( 'Where the visitor comes from', 'liberonda-forms' );
+		$paid = __( 'Payment', 'liberonda-forms' );
 		$rows = array(
-			array( $form, '{form:title}', __( 'Form name', 'openforms' ), true, true ),
-			array( $form, '{entry:id}', __( 'Entry number', 'openforms' ), true, false ),
-			array( $form, '{entry:date}', __( 'Date sent', 'openforms' ), true, false ),
-			array( $form, '{entry:day}', __( 'Day sent, without the time', 'openforms' ), true, false ),
-			array( $form, '{download}', __( 'Files to download', 'openforms' ), true, false ),
-			array( $form, '{pdf}', __( 'Link to the PDF', 'openforms' ), true, false ),
-			array( $form, '{calendar}', __( 'Links for the calendar', 'openforms' ), true, false ),
-			array( $form, '{entry:link}', __( 'Link to the entry (needs login)', 'openforms' ), true, false ),
-			array( $form, '{site:name}', __( 'Site name', 'openforms' ), true, true ),
-			array( $form, '{site:url}', __( 'Site address', 'openforms' ), true, true ),
-			array( $form, '{site:email}', __( 'Site e-mail address', 'openforms' ), true, false ),
-			array( $paid, '{payment:amount}', __( 'Amount to pay', 'openforms' ), true, false ),
-			array( $paid, '{payment:status}', __( 'Whether it is paid', 'openforms' ), true, false ),
-			array( $paid, '{payment:method}', __( 'How it was paid', 'openforms' ), true, false ),
-			array( $paid, '{payment:reference}', __( 'Payment reference', 'openforms' ), true, false ),
-			array( $paid, '{payment:link}', __( 'Link to the page of the payment', 'openforms' ), true, false ),
-			array( $page, '{page:title}', __( 'Title of the page', 'openforms' ), true, true ),
-			array( $page, '{page:url}', __( 'Address of the page', 'openforms' ), true, true ),
-			array( $page, '{page:id}', __( 'Number (ID) of the page', 'openforms' ), true, true ),
-			array( $user, '{user:name}', __( 'Full name', 'openforms' ), true, true ),
-			array( $user, '{user:first_name}', __( 'First name', 'openforms' ), true, true ),
-			array( $user, '{user:last_name}', __( 'Last name', 'openforms' ), true, true ),
-			array( $user, '{user:email}', __( 'E-mail address', 'openforms' ), true, true ),
-			array( $user, '{user:login}', __( 'User name', 'openforms' ), true, true ),
-			array( $user, '{user:website}', __( 'Website', 'openforms' ), true, true ),
-			array( $user, '{user:id}', __( 'Number (ID) of the user', 'openforms' ), true, true ),
-			array( $user, '{user:meta.billing_phone}', __( 'Another detail of the profile, by its key', 'openforms' ), true, true ),
-			array( $date, '{date:today}', __( 'Today', 'openforms' ), true, true ),
-			array( $date, '{date:+7 days}', __( 'A distance from today', 'openforms' ), false, true ),
-			array( $from, '{query:name}', __( 'Something in the address of the page, by its name', 'openforms' ), false, true ),
-			array( $from, '{utm:source}', __( 'Campaign: source', 'openforms' ), false, true ),
-			array( $from, '{utm:medium}', __( 'Campaign: medium', 'openforms' ), false, true ),
-			array( $from, '{utm:campaign}', __( 'Campaign: name', 'openforms' ), false, true ),
-			array( $from, '{utm:term}', __( 'Campaign: word searched', 'openforms' ), false, true ),
-			array( $from, '{utm:content}', __( 'Campaign: content', 'openforms' ), false, true ),
-			array( $from, '{referrer}', __( 'Page visited before', 'openforms' ), false, true ),
+			array( $form, '{form:title}', __( 'Form name', 'liberonda-forms' ), true, true ),
+			array( $form, '{entry:id}', __( 'Entry number', 'liberonda-forms' ), true, false ),
+			array( $form, '{entry:date}', __( 'Date sent', 'liberonda-forms' ), true, false ),
+			array( $form, '{entry:day}', __( 'Day sent, without the time', 'liberonda-forms' ), true, false ),
+			array( $form, '{download}', __( 'Files to download', 'liberonda-forms' ), true, false ),
+			array( $form, '{pdf}', __( 'Link to the PDF', 'liberonda-forms' ), true, false ),
+			array( $form, '{calendar}', __( 'Links for the calendar', 'liberonda-forms' ), true, false ),
+			array( $form, '{entry:link}', __( 'Link to the entry (needs login)', 'liberonda-forms' ), true, false ),
+			array( $form, '{site:name}', __( 'Site name', 'liberonda-forms' ), true, true ),
+			array( $form, '{site:url}', __( 'Site address', 'liberonda-forms' ), true, true ),
+			array( $form, '{site:email}', __( 'Site e-mail address', 'liberonda-forms' ), true, false ),
+			array( $paid, '{payment:amount}', __( 'Amount to pay', 'liberonda-forms' ), true, false ),
+			array( $paid, '{payment:status}', __( 'Whether it is paid', 'liberonda-forms' ), true, false ),
+			array( $paid, '{payment:method}', __( 'How it was paid', 'liberonda-forms' ), true, false ),
+			array( $paid, '{payment:reference}', __( 'Payment reference', 'liberonda-forms' ), true, false ),
+			array( $paid, '{payment:link}', __( 'Link to the page of the payment', 'liberonda-forms' ), true, false ),
+			array( $page, '{page:title}', __( 'Title of the page', 'liberonda-forms' ), true, true ),
+			array( $page, '{page:url}', __( 'Address of the page', 'liberonda-forms' ), true, true ),
+			array( $page, '{page:id}', __( 'Number (ID) of the page', 'liberonda-forms' ), true, true ),
+			array( $user, '{user:name}', __( 'Full name', 'liberonda-forms' ), true, true ),
+			array( $user, '{user:first_name}', __( 'First name', 'liberonda-forms' ), true, true ),
+			array( $user, '{user:last_name}', __( 'Last name', 'liberonda-forms' ), true, true ),
+			array( $user, '{user:email}', __( 'E-mail address', 'liberonda-forms' ), true, true ),
+			array( $user, '{user:login}', __( 'User name', 'liberonda-forms' ), true, true ),
+			array( $user, '{user:website}', __( 'Website', 'liberonda-forms' ), true, true ),
+			array( $user, '{user:id}', __( 'Number (ID) of the user', 'liberonda-forms' ), true, true ),
+			array( $user, '{user:meta.billing_phone}', __( 'Another detail of the profile, by its key', 'liberonda-forms' ), true, true ),
+			array( $date, '{date:today}', __( 'Today', 'liberonda-forms' ), true, true ),
+			array( $date, '{date:+7 days}', __( 'A distance from today', 'liberonda-forms' ), false, true ),
+			array( $from, '{query:name}', __( 'Something in the address of the page, by its name', 'liberonda-forms' ), false, true ),
+			array( $from, '{utm:source}', __( 'Campaign: source', 'liberonda-forms' ), false, true ),
+			array( $from, '{utm:medium}', __( 'Campaign: medium', 'liberonda-forms' ), false, true ),
+			array( $from, '{utm:campaign}', __( 'Campaign: name', 'liberonda-forms' ), false, true ),
+			array( $from, '{utm:term}', __( 'Campaign: word searched', 'liberonda-forms' ), false, true ),
+			array( $from, '{utm:content}', __( 'Campaign: content', 'liberonda-forms' ), false, true ),
+			array( $from, '{referrer}', __( 'Page visited before', 'liberonda-forms' ), false, true ),
 		);
 
 		return array_map(

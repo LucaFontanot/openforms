@@ -2,10 +2,10 @@
 /**
  * Keeps WordPress from running what a form prints as shortcodes.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 

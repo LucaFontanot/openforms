@@ -2,12 +2,12 @@
 /**
  * Panel routes for payments.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Rest;
+use Liberonda\Forms\Rest;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,10 +25,10 @@ class Rest_Payments {
 
 	/** Register the routes. */
 	public static function routes() {
-		$read  = 'opf_read_entries';
+		$read  = 'liberonda_forms_read_entries';
 		$one   = '/admin/payments/(?P<id>\d+)';
 		$money = static function () {
-			return current_user_can( 'opf_read_entries' ) && current_user_can( 'opf_refund_payments' );
+			return current_user_can( 'liberonda_forms_read_entries' ) && current_user_can( 'liberonda_forms_refund_payments' );
 		};
 		Rest::route( '/admin/payments', 'GET', array( self::class, 'index' ), $read );
 		Rest::route( $one, 'GET', array( self::class, 'show' ), $read );
@@ -42,7 +42,7 @@ class Rest_Payments {
 	private static function of( \WP_REST_Request $request, callable $work ) {
 		$row = Store::get( (int) $request->get_url_params()['id'] );
 		if ( ! $row ) {
-			return Rest::error( 'opf_not_found', __( 'Not found.', 'openforms' ), 404 );
+			return Rest::error( 'liberonda_forms_not_found', __( 'Not found.', 'liberonda-forms' ), 404 );
 		}
 		$done = $work( $row );
 		if ( is_wp_error( $done ) ) {
@@ -94,7 +94,7 @@ class Rest_Payments {
 				$units  = Units::of( is_scalar( $typed ) ? str_replace( ',', '.', (string) $typed ) : null, $row['currency'] );
 				$before = $request->get_param( 'before' );
 				if ( null === $units || ! is_numeric( $before ) ) {
-					return Rest::error( 'opf_pay_amount', __( 'Write the amount as a number.', 'openforms' ) );
+					return Rest::error( 'liberonda_forms_pay_amount', __( 'Write the amount as a number.', 'liberonda-forms' ) );
 				}
 				return Desk::refund( $row, $units, (int) $before, rest_sanitize_boolean( $request->get_param( 'manual' ) ) );
 			}

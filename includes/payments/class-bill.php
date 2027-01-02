@@ -2,18 +2,18 @@
 /**
  * The bill in the page of a form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Calculations;
-use OpenForms\Fields\Number;
-use OpenForms\Logic;
-use OpenForms\Merge_Tags;
-use OpenForms\Money;
-use OpenForms\Repeater\Rows;
-use OpenForms\Repeater\View;
+use Liberonda\Forms\Calculations;
+use Liberonda\Forms\Fields\Number;
+use Liberonda\Forms\Logic;
+use Liberonda\Forms\Merge_Tags;
+use Liberonda\Forms\Money;
+use Liberonda\Forms\Repeater\Rows;
+use Liberonda\Forms\Repeater\View;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -52,7 +52,7 @@ class Bill {
 			}
 		}
 		$tax  = ! empty( $set['tax'] ) && '' !== $set['tax_rate'];
-		$name = '' !== $set['tax_label'] ? $set['tax_label'] : __( 'VAT', 'openforms' );
+		$name = '' !== $set['tax_label'] ? $set['tax_label'] : __( 'VAT', 'liberonda-forms' );
 		return array(
 			'key'      => $field['key'],
 			'source'   => $set['source'],
@@ -117,26 +117,26 @@ class Bill {
 
 	private static function words() {
 		return array(
-			'total'    => __( 'Total', 'openforms' ),
+			'total'    => __( 'Total', 'liberonda-forms' ),
 			/* translators: %s: discount code. */
-			'discount' => __( 'Discount %s', 'openforms' ),
+			'discount' => __( 'Discount %s', 'liberonda-forms' ),
 			/* translators: %s: name and rate of a tax. */
-			'includes' => __( 'Includes %s', 'openforms' ),
+			'includes' => __( 'Includes %s', 'liberonda-forms' ),
 			/* translators: 1: name of a product, 2: how many, 3: price of one. */
-			'many'     => __( '%1$s, %2$s at %3$s', 'openforms' ),
-			'nothing'  => __( 'Nothing to pay.', 'openforms' ),
-			'choose'   => __( 'Choose an amount.', 'openforms' ),
-			'number'   => __( 'Write the amount as a number.', 'openforms' ),
-			'listed'   => __( 'Choose one of the amounts.', 'openforms' ),
+			'many'     => __( '%1$s, %2$s at %3$s', 'liberonda-forms' ),
+			'nothing'  => __( 'Nothing to pay.', 'liberonda-forms' ),
+			'choose'   => __( 'Choose an amount.', 'liberonda-forms' ),
+			'number'   => __( 'Write the amount as a number.', 'liberonda-forms' ),
+			'listed'   => __( 'Choose one of the amounts.', 'liberonda-forms' ),
 			/* translators: %s: amount. */
-			'least'    => __( 'Choose at least %s.', 'openforms' ),
+			'least'    => __( 'Choose at least %s.', 'liberonda-forms' ),
 			/* translators: %s: amount. */
-			'most'     => __( 'Choose %s at most.', 'openforms' ),
+			'most'     => __( 'Choose %s at most.', 'liberonda-forms' ),
 			/* translators: %s: discount code. */
-			'applied'  => __( 'The code %s is in the total.', 'openforms' ),
-			'checking' => __( 'Checking the code…', 'openforms' ),
-			'offline'  => __( 'The code could not be checked now. It is checked when you send the form.', 'openforms' ),
-			'preview'  => __( 'Codes can be tried in the published form.', 'openforms' ),
+			'applied'  => __( 'The code %s is in the total.', 'liberonda-forms' ),
+			'checking' => __( 'Checking the code…', 'liberonda-forms' ),
+			'offline'  => __( 'The code could not be checked now. It is checked when you send the form.', 'liberonda-forms' ),
+			'preview'  => __( 'Codes can be tried in the published form.', 'liberonda-forms' ),
 		);
 	}
 }

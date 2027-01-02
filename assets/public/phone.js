@@ -1,8 +1,8 @@
 /**
- * OpenForms telephone: a number typed with its prefix selects the country. As one box, the country
+ * Liberonda Forms telephone: a number typed with its prefix selects the country. As one box, the country
  * is a button with its letters and code, and the number is spaced while it is typed.
  */
-( window.opfModules = window.opfModules || {} ).phone = function ( form, api ) {
+( window.liberondaFormsModules = window.liberondaFormsModules || {} ).phone = function ( form, api ) {
 	const words = api.config.texts.ui;
 
 	// How the digits after the calling code are grouped where the habit is known; elsewhere in
@@ -58,7 +58,7 @@
 		// Countries that share a prefix: the one already chosen stays.
 		if ( found.length && ! found.some( ( option ) => option.selected ) ) {
 			select.value = ( found.find( ( option ) => 'main' in option.dataset ) || found[ 0 ] ).value;
-			select.dispatchEvent( new Event( 'opf-follow' ) );
+			select.dispatchEvent( new Event( 'lbf-follow' ) );
 		}
 	};
 
@@ -91,26 +91,26 @@
 		return node;
 	};
 	const flag = ( option ) => {
-		const node = span( 'opf-flag', '' );
+		const node = span( 'lbf-flag', '' );
 		node.setAttribute( 'aria-hidden', 'true' );
 		if ( option ) {
 			// The sheet has a row for the first letter and a column for the second.
 			const [ row, column ] = [ ...option.value ].map( ( letter ) => letter.charCodeAt( 0 ) - 65 );
 			node.style.backgroundPosition = `${ -20 * column }px ${ -15 * row }px`;
 		} else {
-			node.classList.add( 'opf-flag-none' );
+			node.classList.add( 'lbf-flag-none' );
 		}
 		return node;
 	};
 	// The closed box says the country in two letters: the sheet of flags is for the open list.
 	const iso = ( option ) => {
-		const node = span( 'opf-iso', option.value );
+		const node = span( 'lbf-iso', option.value );
 		node.setAttribute( 'aria-hidden', 'true' );
 		return node;
 	};
 	// The code is a number: it reads from the left in every language.
 	const dial = ( option ) => {
-		const node = span( 'opf-dial', '+' + option.dataset.code );
+		const node = span( 'lbf-dial', '+' + option.dataset.code );
 		node.dir = 'ltr';
 		return node;
 	};
@@ -133,21 +133,21 @@
 	};
 
 	const combos = [];
-	for ( const box of api.all( '.opf-phone' ) ) {
-		const select = box.querySelector( 'select[data-opf-phone-country]' );
+	for ( const box of api.all( '.lbf-phone' ) ) {
+		const select = box.querySelector( 'select[data-lbf-phone-country]' );
 		const input = box.querySelector( 'input[type="tel"]' );
 		if ( input?.form !== form || ! select ) {
 			continue;
 		}
-		if ( select.hasAttribute( 'data-opf-detect' ) && ! select.value && ! input.value ) {
+		if ( select.hasAttribute( 'data-lbf-detect' ) && ! select.value && ! input.value ) {
 			select.value = guess( select );
 		}
-		if ( ! box.classList.contains( 'opf-phone-one' ) || ! window.opfCombo ) {
+		if ( ! box.classList.contains( 'lbf-phone-one' ) || ! window.liberondaFormsCombo ) {
 			continue;
 		}
-		const combo = window.opfCombo( select, {
+		const combo = window.liberondaFormsCombo( select, {
 			words,
-			className: 'opf-dials',
+			className: 'lbf-dials',
 			face: flag,
 			text: ( option ) => {
 				const row = document.createDocumentFragment();
@@ -157,10 +157,10 @@
 			button: ( option ) => ( option ? [ iso( option ), dial( option ) ] : [ flag() ] ),
 			name: ( option ) => ( option ? words.telCountry.replace( '%s', option.text ) : words.telNone ),
 		} );
-		box.classList.add( 'opf-ready' );
+		box.classList.add( 'lbf-ready' );
 		combos.push( combo );
 		let before = codeOf( select );
-		select.addEventListener( 'opf-follow', () => {
+		select.addEventListener( 'lbf-follow', () => {
 			before = codeOf( select );
 			combo.sync();
 		} );
@@ -184,13 +184,13 @@
 	// Controls may sit anywhere on the page, so the document is watched.
 	document.addEventListener( 'input', ( event ) => {
 		const input = event.target;
-		const box = input.form === form && 'tel' === input.type && api.holds( input ) && input.closest( '.opf-phone' );
+		const box = input.form === form && 'tel' === input.type && api.holds( input ) && input.closest( '.lbf-phone' );
 		if ( ! box ) {
 			return;
 		}
-		const select = box.querySelector( 'select[data-opf-phone-country]' );
+		const select = box.querySelector( 'select[data-lbf-phone-country]' );
 		follow( input, select );
-		if ( box.classList.contains( 'opf-ready' ) && 'deleteContentBackward' !== event.inputType ) {
+		if ( box.classList.contains( 'lbf-ready' ) && 'deleteContentBackward' !== event.inputType ) {
 			tidy( input, select );
 		}
 	} );
@@ -337,7 +337,7 @@
 		return '+' + code + national( rest, rules, true );
 	};
 
-	( window.opfTypes = window.opfTypes || {} ).phone = {
+	( window.liberondaFormsTypes = window.liberondaFormsTypes || {} ).phone = {
 		read: ( field, api ) => {
 			const part = ( name ) => api.controls( field.key ).find( ( el ) => name === api.part( el, field.key ) )?.value || '';
 			return e164( part( 'number' ).replace( /^[ \t]+|[ \t]+$/g, '' ), part( 'country' ) || field.home, api.figures );

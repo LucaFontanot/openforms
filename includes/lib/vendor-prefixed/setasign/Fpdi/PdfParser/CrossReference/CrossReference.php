@@ -3,20 +3,20 @@
 /**
  * This file is part of FPDI
  *
- * @package   OpenFormsLib\setasign\Fpdi
+ * @package   LiberondaFormsLib\setasign\Fpdi
  * @copyright Copyright (c) 2026 Setasign GmbH & Co. KG (https://www.setasign.com)
  * @license   http://opensource.org/licenses/mit-license The MIT License
  */
 
-namespace OpenFormsLib\setasign\Fpdi\PdfParser\CrossReference;
+namespace LiberondaFormsLib\setasign\Fpdi\PdfParser\CrossReference;
 
-use OpenFormsLib\setasign\Fpdi\PdfParser\PdfParser;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfDictionary;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfIndirectObject;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfNumeric;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfStream;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfToken;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfTypeException;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\PdfParser;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfDictionary;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfIndirectObject;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfNumeric;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfStream;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfToken;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfTypeException;
 
 /**
  * Class CrossReference

@@ -2,10 +2,10 @@
 /**
  * Which place a stored secret was entered for.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,7 +34,7 @@ class Places {
 			 * @param string[] $hosts   Ends without a leading full stop, or whole hosts.
 			 * @param string   $service Id of the service.
 			 */
-			$hosts = (array) apply_filters( 'openforms_service_hosts', $item['hosts'], $service->id() );
+			$hosts = (array) apply_filters( 'liberonda_forms_service_hosts', $item['hosts'], $service->id() );
 			$host  = self::host( $after[ $item['key'] ] );
 			foreach ( $hosts as $end ) {
 				if ( '' !== $host && ( $host === $end || substr( $host, -strlen( ".$end" ) ) === ".$end" ) ) {
@@ -43,14 +43,14 @@ class Places {
 			}
 			$text = sprintf(
 				/* translators: 1: name of a setting, 2: name of a service, 3: ends of addresses, 4: name of a filter, 5: web address. */
-				__( '%1$s: the addresses of %2$s that this plugin knows end in %3$s. If yours is another one and is right, it can be added with the filter %4$s: %5$s', 'openforms' ),
+				__( '%1$s: the addresses of %2$s that this plugin knows end in %3$s. If yours is another one and is right, it can be added with the filter %4$s: %5$s', 'liberonda-forms' ),
 				$item['label'],
 				$service->name(),
 				implode( ', ', $item['hosts'] ),
-				'openforms_service_hosts',
+				'liberonda_forms_service_hosts',
 				Address::DOCS
 			);
-			return new \WP_Error( 'opf_host', $text, array( 'status' => 422 ) );
+			return new \WP_Error( 'liberonda_forms_host', $text, array( 'status' => 422 ) );
 		}
 		return true;
 	}
@@ -88,6 +88,6 @@ class Places {
 			}
 		}
 		/* translators: %s: names of settings. */
-		return $again ? new \WP_Error( 'opf_secret_again', sprintf( __( 'The address is new. What is secret is only sent to the place it was entered for, so enter it again or remove it: %s.', 'openforms' ), implode( ', ', $again ) ), array( 'status' => 422 ) ) : true;
+		return $again ? new \WP_Error( 'liberonda_forms_secret_again', sprintf( __( 'The address is new. What is secret is only sent to the place it was entered for, so enter it again or remove it: %s.', 'liberonda-forms' ), implode( ', ', $again ) ), array( 'status' => 422 ) ) : true;
 	}
 }

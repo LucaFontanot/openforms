@@ -5,7 +5,7 @@
  * Tables and floats only: the library knows neither flex nor grid. $data: title, body, logo,
  * color, ink (read on color), tint, soft, site, number, date, landscape, paper, margin, rtl, base.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  * @version 1.0.0
  */
 

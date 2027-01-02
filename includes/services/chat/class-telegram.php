@@ -2,14 +2,14 @@
 /**
  * Telegram.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Chat;
+namespace Liberonda\Forms\Services\Chat;
 
-use OpenForms\Entries;
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,18 +26,18 @@ class Telegram extends Service {
 		return array(
 			'name'     => 'Telegram',
 			'category' => 'chat',
-			'text'     => __( 'Writes to a person, a group or a channel through your own bot.', 'openforms' ),
+			'text'     => __( 'Writes to a person, a group or a channel through your own bot.', 'liberonda-forms' ),
 			'link'     => 'https://t.me/BotFather',
 			'steps'    => array(
-				__( 'In Telegram write to @BotFather, send /newbot and follow the steps. Copy the token it gives you here.', 'openforms' ),
-				__( 'Write anything to the new bot, or add it to your group and write there: the chat then appears in the list of the form.', 'openforms' ),
+				__( 'In Telegram write to @BotFather, send /newbot and follow the steps. Copy the token it gives you here.', 'liberonda-forms' ),
+				__( 'Write anything to the new bot, or add it to your group and write there: the chat then appears in the list of the form.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'Token of the bot', 'openforms' ), 'token' ),
+			self::secret( __( 'Token of the bot', 'liberonda-forms' ), 'token' ),
 		);
 	}
 
@@ -51,7 +51,7 @@ class Telegram extends Service {
 			$data = (array) $answer->get_error_data();
 			if ( isset( $data['http'] ) && 404 === $data['http'] ) {
 				// The token is part of the address, so a wrong one is "not found".
-				return new \WP_Error( 'opf_service_auth', __( 'Telegram does not know this token.', 'openforms' ), array( 'retry' => false ) );
+				return new \WP_Error( 'liberonda_forms_service_auth', __( 'Telegram does not know this token.', 'liberonda-forms' ), array( 'retry' => false ) );
 			}
 			if ( isset( $data['http'] ) && 403 === $data['http'] ) {
 				// The bot was blocked or removed from one chat; the token is fine.
@@ -69,12 +69,12 @@ class Telegram extends Service {
 	public function actions(): array {
 		return array(
 			'post' => array(
-				'label'  => __( 'Send a message', 'openforms' ),
+				'label'  => __( 'Send a message', 'liberonda-forms' ),
 				'fields' => array(
-					self::value( 'chat', __( 'Chat', 'openforms' ), 'text', array( 'required' => true, 'source' => 'chats', 'help' => __( 'Choose a chat that wrote to the bot, or enter its number or the @name of a public channel.', 'openforms' ) ) ),
-					self::value( 'topic', __( 'Number of the topic', 'openforms' ), 'text', array( 'help' => __( 'Only for groups with topics.', 'openforms' ) ) ),
+					self::value( 'chat', __( 'Chat', 'liberonda-forms' ), 'text', array( 'required' => true, 'source' => 'chats', 'help' => __( 'Choose a chat that wrote to the bot, or enter its number or the @name of a public channel.', 'liberonda-forms' ) ) ),
+					self::value( 'topic', __( 'Number of the topic', 'liberonda-forms' ), 'text', array( 'help' => __( 'Only for groups with topics.', 'liberonda-forms' ) ) ),
 					self::message(),
-					self::flag( 'silent', __( 'Without a sound', 'openforms' ) ),
+					self::flag( 'silent', __( 'Without a sound', 'liberonda-forms' ) ),
 				),
 			),
 		);

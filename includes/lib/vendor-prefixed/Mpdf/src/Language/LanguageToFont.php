@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Language;
+namespace LiberondaFormsLib\Mpdf\Language;
 
-class LanguageToFont implements \OpenFormsLib\Mpdf\Language\LanguageToFontInterface
+class LanguageToFont implements \LiberondaFormsLib\Mpdf\Language\LanguageToFontInterface
 {
 
 	public function getLanguageOptions($llcc, $adobeCJK)

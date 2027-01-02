@@ -2,10 +2,10 @@
 /**
  * Tries a formula while it is written.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,7 +22,7 @@ class Rest_Calculations {
 
 	/** Register the route. */
 	public static function routes() {
-		Rest::route( '/admin/formula', 'POST', array( self::class, 'attempt' ), 'opf_manage_forms' );
+		Rest::route( '/admin/formula', 'POST', array( self::class, 'attempt' ), 'liberonda_forms_manage_forms' );
 	}
 
 	/** POST admin/formula: { fields, key, values } => { error, at, issues, result, shown }. */
@@ -51,7 +51,7 @@ class Rest_Calculations {
 			}
 		}
 		if ( ! $field ) {
-			return Rest::error( 'opf_not_found', __( 'Not found.', 'openforms' ), 404 );
+			return Rest::error( 'liberonda_forms_not_found', __( 'Not found.', 'liberonda-forms' ), 404 );
 		}
 		$read   = Formula_Parser::read( $field['formula'] );
 		$issues = array();

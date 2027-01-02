@@ -2,14 +2,14 @@
 /**
  * Drip.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Http;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Http;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,17 +26,17 @@ class Drip extends Service {
 		return array(
 			'name'     => 'Drip',
 			'category' => 'email',
-			'text'     => __( 'Creates or updates subscribers, with tags and custom fields.', 'openforms' ),
+			'text'     => __( 'Creates or updates subscribers, with tags and custom fields.', 'liberonda-forms' ),
 			'link'     => 'https://www.getdrip.com/user/edit',
 			'steps'    => array(
-				__( 'In Drip open your user settings: the API token is at the bottom of the page.', 'openforms' ),
+				__( 'In Drip open your user settings: the API token is at the bottom of the page.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'API token', 'openforms' ) ),
+			self::secret( __( 'API token', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -51,16 +51,16 @@ class Drip extends Service {
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
-					self::pick( 'account', __( 'Account', 'openforms' ), 'accounts', array( 'required' => true ) ),
+					self::pick( 'account', __( 'Account', 'liberonda-forms' ), 'accounts', array( 'required' => true ) ),
 					self::email(),
 					self::first(),
 					self::last(),
 					self::phone(),
 					self::tag_names(),
-					self::pick( 'campaign', __( 'E-mail series', 'openforms' ), 'campaigns', array( 'needs' => array( 'account' ) ) ),
-					self::flag( 'double', __( 'Ask the person to confirm by e-mail (double opt-in)', 'openforms' ), array( 'help' => __( 'Only for an e-mail series.', 'openforms' ) ) ),
+					self::pick( 'campaign', __( 'E-mail series', 'liberonda-forms' ), 'campaigns', array( 'needs' => array( 'account' ) ) ),
+					self::flag( 'double', __( 'Ask the person to confirm by e-mail (double opt-in)', 'liberonda-forms' ), array( 'help' => __( 'Only for an e-mail series.', 'liberonda-forms' ) ) ),
 				),
 				'more'   => array( 'source' => 'fields', 'needs' => array( 'account' ) ),
 			),

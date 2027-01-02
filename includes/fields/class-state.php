@@ -2,12 +2,12 @@
 /**
  * State, province or region.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Countries;
+use Liberonda\Forms\Countries;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class State extends Regional {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'State or province', 'openforms' );
+		return __( 'State or province', 'liberonda-forms' );
 	}
 
 	/** Icon name. */
@@ -59,7 +59,7 @@ class State extends Regional {
 			return array();
 		}
 
-		return array( 'invalid' => $this->error( $field, 'invalid', __( 'Choose one from the list, or write its full name.', 'openforms' ) ) );
+		return array( 'invalid' => $this->error( $field, 'invalid', __( 'Choose one from the list, or write its full name.', 'liberonda-forms' ) ) );
 	}
 
 	/**
@@ -78,7 +78,7 @@ class State extends Regional {
 		}
 
 		return $this->select_state(
-			trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $ctx, array( 'class' => 'opf-input', 'autocomplete' => 'address-level1' ) ) ),
+			trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $ctx, array( 'class' => 'lbf-input', 'autocomplete' => 'address-level1' ) ) ),
 			$field['country'],
 			$states,
 			$value

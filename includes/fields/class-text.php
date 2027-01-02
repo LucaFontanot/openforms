@@ -2,16 +2,16 @@
 /**
  * Single line of text.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Countries;
-use OpenForms\Entries;
-use OpenForms\Fields;
-use OpenForms\Letters;
-use OpenForms\Schema;
+use Liberonda\Forms\Countries;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Letters;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,7 +33,7 @@ class Text extends Field {
 	 * Translated name.
 	 */
 	public function name(): string {
-		return __( 'Text', 'openforms' );
+		return __( 'Text', 'liberonda-forms' );
 	}
 
 	/**
@@ -42,18 +42,18 @@ class Text extends Field {
 	public function settings(): array {
 		return array_merge(
 			array(
-				array( 'key' => 'text_kind', 'type' => 'select', 'label' => __( 'What can be written', 'openforms' ), 'choices' => Text_Kinds::names(), 'default' => '', 'group' => 'format' ),
-				array( 'key' => 'code_country', 'type' => 'select', 'label' => __( 'Country of the code', 'openforms' ), 'help' => __( 'With a country the code is checked by its own rule.', 'openforms' ), 'choices' => self::countries(), 'default' => '', 'group' => 'format', 'show_if' => array( 'text_kind' => array( 'vat', 'tax' ) ) ),
-				array( 'key' => 'pattern', 'type' => 'text', 'label' => __( 'Pattern', 'openforms' ), 'help' => __( 'A regular expression for the whole text, such as [A-Z]{2}[0-9]{4}. Write below what to tell people who get it wrong.', 'openforms' ), 'default' => '', 'group' => 'format', 'show_if' => array( 'text_kind' => 'pattern' ) ),
+				array( 'key' => 'text_kind', 'type' => 'select', 'label' => __( 'What can be written', 'liberonda-forms' ), 'choices' => Text_Kinds::names(), 'default' => '', 'group' => 'format' ),
+				array( 'key' => 'code_country', 'type' => 'select', 'label' => __( 'Country of the code', 'liberonda-forms' ), 'help' => __( 'With a country the code is checked by its own rule.', 'liberonda-forms' ), 'choices' => self::countries(), 'default' => '', 'group' => 'format', 'show_if' => array( 'text_kind' => array( 'vat', 'tax' ) ) ),
+				array( 'key' => 'pattern', 'type' => 'text', 'label' => __( 'Pattern', 'liberonda-forms' ), 'help' => __( 'A regular expression for the whole text, such as [A-Z]{2}[0-9]{4}. Write below what to tell people who get it wrong.', 'liberonda-forms' ), 'default' => '', 'group' => 'format', 'show_if' => array( 'text_kind' => 'pattern' ) ),
 				array(
 					'key'     => 'transform',
 					'type'    => 'select',
-					'label'   => __( 'Capital letters', 'openforms' ),
+					'label'   => __( 'Capital letters', 'liberonda-forms' ),
 					'choices' => array(
-						''      => __( 'As written', 'openforms' ),
-						'upper' => __( 'ALL CAPITALS', 'openforms' ),
-						'lower' => __( 'all small letters', 'openforms' ),
-						'title' => __( 'First Letter Of Each Word', 'openforms' ),
+						''      => __( 'As written', 'liberonda-forms' ),
+						'upper' => __( 'ALL CAPITALS', 'liberonda-forms' ),
+						'lower' => __( 'all small letters', 'liberonda-forms' ),
+						'title' => __( 'First Letter Of Each Word', 'liberonda-forms' ),
 					),
 					'default' => '',
 					'group'   => 'format',
@@ -61,30 +61,30 @@ class Text extends Field {
 				array(
 					'key'     => 'minlength',
 					'type'    => 'number',
-					'label'   => __( 'Minimum length', 'openforms' ),
-					'help'    => __( '0 means no minimum.', 'openforms' ),
+					'label'   => __( 'Minimum length', 'liberonda-forms' ),
+					'help'    => __( '0 means no minimum.', 'liberonda-forms' ),
 					'default' => 0,
 					'group'   => 'limits',
 				),
 				array(
 					'key'     => 'maxlength',
 					'type'    => 'number',
-					'label'   => __( 'Maximum length', 'openforms' ),
-					'help'    => __( '0 means no maximum.', 'openforms' ),
+					'label'   => __( 'Maximum length', 'liberonda-forms' ),
+					'help'    => __( '0 means no maximum.', 'liberonda-forms' ),
 					'default' => 0,
 					'group'   => 'limits',
 				),
 				self::unique_setting(),
-				array( 'key' => 'refuse_cards', 'type' => 'toggle', 'label' => __( 'Refuse numbers of payment cards', 'openforms' ), 'default' => false, 'group' => 'limits' ),
-				array( 'key' => 'suggestions', 'type' => 'textarea', 'label' => __( 'Suggestions', 'openforms' ), 'help' => __( 'One in each line. They appear while people type, who can still write something else.', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
+				array( 'key' => 'refuse_cards', 'type' => 'toggle', 'label' => __( 'Refuse numbers of payment cards', 'liberonda-forms' ), 'default' => false, 'group' => 'limits' ),
+				array( 'key' => 'suggestions', 'type' => 'textarea', 'label' => __( 'Suggestions', 'liberonda-forms' ), 'help' => __( 'One in each line. They appear while people type, who can still write something else.', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
 			),
 			self::affix_settings(),
 			array(
 				array(
 					'key'      => 'autocomplete',
 					'type'     => 'text',
-					'label'    => __( 'Autofill', 'openforms' ),
-					'help'     => __( 'What the browser may fill in, for example organization.', 'openforms' ),
+					'label'    => __( 'Autofill', 'liberonda-forms' ),
+					'help'     => __( 'What the browser may fill in, for example organization.', 'liberonda-forms' ),
 					'default'  => '',
 					'advanced' => true,
 					'group'    => 'advanced',
@@ -96,7 +96,7 @@ class Text extends Field {
 	/** Countries of the codes. */
 	private static function countries(): array {
 		$all = Countries::all( get_locale() );
-		$out = array( '' => __( 'Any', 'openforms' ) );
+		$out = array( '' => __( 'Any', 'liberonda-forms' ) );
 		foreach ( array_keys( Text_Kinds::VAT ) as $code ) {
 			$real         = 'EL' === $code ? 'GR' : $code;
 			$out[ $code ] = isset( $all[ $real ] ) ? $all[ $real ] : $code;
@@ -130,7 +130,7 @@ class Text extends Field {
 		$out = parent::problems( $field );
 		if ( 'pattern' === $field['text_kind'] && ( '' === $field['pattern'] || ! Text_Kinds::usable( $field['pattern'] ) ) ) {
 			/* translators: %s: field label. */
-			$out['pattern'] = sprintf( __( 'The field "%s": the pattern is empty or cannot be read.', 'openforms' ), Fields::called( $field ) );
+			$out['pattern'] = sprintf( __( 'The field "%s": the pattern is empty or cannot be read.', 'liberonda-forms' ), Fields::called( $field ) );
 		}
 
 		return $out;
@@ -139,8 +139,8 @@ class Text extends Field {
 	/** Errors the owner may rewrite. */
 	public function error_codes(): array {
 		return parent::error_codes() + array(
-			'format' => __( 'Message when the answer is not in the right form', 'openforms' ),
-			'card'   => __( 'Message when it holds the number of a payment card', 'openforms' ),
+			'format' => __( 'Message when the answer is not in the right form', 'liberonda-forms' ),
+			'card'   => __( 'Message when it holds the number of a payment card', 'liberonda-forms' ),
 		) + self::unique_error();
 	}
 
@@ -210,12 +210,12 @@ class Text extends Field {
 		$min    = $this->number_setting( $field, 'minlength', 0 );
 		if ( $min && $length < $min ) {
 			/* translators: %d: number of characters. */
-			$errors['minlength'] = $this->error( $field, 'minlength', sprintf( __( 'Enter at least %d characters.', 'openforms' ), $min ) );
+			$errors['minlength'] = $this->error( $field, 'minlength', sprintf( __( 'Enter at least %d characters.', 'liberonda-forms' ), $min ) );
 		}
 		$max = $this->number_setting( $field, 'maxlength', 0 );
 		if ( $max && $length > $max ) {
 			/* translators: %d: number of characters. */
-			$errors['maxlength'] = $this->error( $field, 'maxlength', sprintf( __( 'Enter no more than %d characters.', 'openforms' ), $max ) );
+			$errors['maxlength'] = $this->error( $field, 'maxlength', sprintf( __( 'Enter no more than %d characters.', 'liberonda-forms' ), $max ) );
 		}
 		if ( $errors ) {
 			return $errors;
@@ -227,7 +227,7 @@ class Text extends Field {
 		if ( '' !== $wrong ) {
 			$errors['format'] = $this->error( $field, 'format', $wrong );
 		} elseif ( ! empty( $field['refuse_cards'] ) && Text_Kinds::has_card( (string) $value ) ) {
-			$errors['card'] = $this->error( $field, 'card', __( 'For your safety, do not write the number of a payment card here.', 'openforms' ) );
+			$errors['card'] = $this->error( $field, 'card', __( 'For your safety, do not write the number of a payment card here.', 'liberonda-forms' ) );
 		}
 		return $errors;
 	}
@@ -271,7 +271,7 @@ class Text extends Field {
 		$kind  = self::kind( $field );
 		$extra = array(
 			'type'           => 'text',
-			'class'          => 'opf-input',
+			'class'          => 'lbf-input',
 			'value'          => is_scalar( $value ) ? (string) $value : '',
 			'minlength'      => $this->number_setting( $field, 'minlength' ) ? $this->number_setting( $field, 'minlength' ) : null,
 			'maxlength'      => $this->number_setting( $field, 'maxlength' ) ? $this->number_setting( $field, 'maxlength' ) : null,

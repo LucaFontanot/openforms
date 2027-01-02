@@ -1,10 +1,10 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Language;
+namespace LiberondaFormsLib\Mpdf\Language;
 
-use OpenFormsLib\Mpdf\Ucdn;
+use LiberondaFormsLib\Mpdf\Ucdn;
 
-class ScriptToLanguage implements \OpenFormsLib\Mpdf\Language\ScriptToLanguageInterface
+class ScriptToLanguage implements \LiberondaFormsLib\Mpdf\Language\ScriptToLanguageInterface
 {
 
 	private $scriptDelimiterMap = [

@@ -2,10 +2,10 @@
 /**
  * Discount codes.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,22 +45,22 @@ class Codes {
 	 */
 	public static function refusal( $item, $form_id, $units, $code, $lang = '' ) {
 		if ( ! $item || '' === $item['value'] ) {
-			return __( 'This discount code does not exist.', 'openforms' );
+			return __( 'This discount code does not exist.', 'liberonda-forms' );
 		}
 		$today = wp_date( 'Y-m-d' );
 		if ( '' !== $item['from'] && $today < $item['from'] ) {
-			return __( 'This discount code cannot be used yet.', 'openforms' );
+			return __( 'This discount code cannot be used yet.', 'liberonda-forms' );
 		}
 		if ( '' !== $item['until'] && $today > $item['until'] ) {
-			return __( 'This discount code has expired.', 'openforms' );
+			return __( 'This discount code has expired.', 'liberonda-forms' );
 		}
 		$least = '' === $item['minimum'] ? 0 : (int) Units::of( $item['minimum'], $code );
 		if ( $units < $least ) {
 			/* translators: %s: amount. */
-			return sprintf( __( 'This discount code needs a total of at least %s.', 'openforms' ), Units::show( $least, $code, $lang ) );
+			return sprintf( __( 'This discount code needs a total of at least %s.', 'liberonda-forms' ), Units::show( $least, $code, $lang ) );
 		}
 		if ( $item['limit'] && $form_id && Store::used( $form_id, $item['code'] ) >= $item['limit'] ) {
-			return __( 'This discount code has been used up.', 'openforms' );
+			return __( 'This discount code has been used up.', 'liberonda-forms' );
 		}
 		return '';
 	}

@@ -18,85 +18,85 @@ export function FormSettings( { doc, change, formId } ) {
 	const pages = doc.fields.some( ( f ) => f.type === 'page' );
 	const [ at, setAt ] = useState( 'words' );
 	const parts = [
-		{ id: 'words', icon: 'forms', label: __( 'Buttons and pages', 'openforms' ) },
-		{ id: 'labels', icon: 'text', label: __( 'Labels', 'openforms' ) },
-		{ id: 'limits', icon: 'time', label: __( 'Opening and limits', 'openforms' ), on: limited || limitsOn( s ) },
-		{ id: 'drafts', icon: 'save', label: __( 'Save and continue later', 'openforms' ), on: draftsOn( s ) },
-		{ id: 'privacy', icon: 'privacy', label: __( 'Privacy', 'openforms' ), on: privacy.store_ip || Number( privacy.retention_days ) > 0 },
-		{ id: 'spam', icon: 'shield', label: __( 'Spam', 'openforms' ) },
-		{ id: 'data', icon: 'split', label: __( 'History', 'openforms' ) },
+		{ id: 'words', icon: 'forms', label: __( 'Buttons and pages', 'liberonda-forms' ) },
+		{ id: 'labels', icon: 'text', label: __( 'Labels', 'liberonda-forms' ) },
+		{ id: 'limits', icon: 'time', label: __( 'Opening and limits', 'liberonda-forms' ), on: limited || limitsOn( s ) },
+		{ id: 'drafts', icon: 'save', label: __( 'Save and continue later', 'liberonda-forms' ), on: draftsOn( s ) },
+		{ id: 'privacy', icon: 'privacy', label: __( 'Privacy', 'liberonda-forms' ), on: privacy.store_ip || Number( privacy.retention_days ) > 0 },
+		{ id: 'spam', icon: 'shield', label: __( 'Spam', 'liberonda-forms' ) },
+		{ id: 'data', icon: 'split', label: __( 'History', 'liberonda-forms' ) },
 	];
 	const go = ( id ) => {
 		setAt( id );
-		const el = document.getElementById( 'of-set-' + id );
+		const el = document.getElementById( 'lbf-a-set-' + id );
 		el.scrollIntoView( { block: 'start', behavior: window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
 		el.focus( { preventScroll: true } );
 	};
-	const box = ( id, children ) => <div id={ 'of-set-' + id } tabIndex={ -1 } className="of-formsettings__part">{ children }</div>;
+	const box = ( id, children ) => <div id={ 'lbf-a-set-' + id } tabIndex={ -1 } className="lbf-a-formsettings__part">{ children }</div>;
 	return (
-		<div className="of-page of-formsettings">
-			<nav aria-label={ __( 'Form settings', 'openforms' ) }>
-				<ul>{ parts.map( ( p ) => <li key={ p.id }><button type="button" className={ cx( at === p.id && 'is-on' ) } aria-current={ at === p.id || undefined } onClick={ () => go( p.id ) }><Icon name={ p.icon } size={ 18 } /><span>{ p.label }</span>{ p.on && <i title={ __( 'In use', 'openforms' ) } /> }</button></li> ) }</ul>
+		<div className="lbf-a-page lbf-a-formsettings">
+			<nav aria-label={ __( 'Form settings', 'liberonda-forms' ) }>
+				<ul>{ parts.map( ( p ) => <li key={ p.id }><button type="button" className={ cx( at === p.id && 'is-on' ) } aria-current={ at === p.id || undefined } onClick={ () => go( p.id ) }><Icon name={ p.icon } size={ 18 } /><span>{ p.label }</span>{ p.on && <i title={ __( 'In use', 'liberonda-forms' ) } /> }</button></li> ) }</ul>
 			</nav>
-			<div className="of-formsettings__main">
+			<div className="lbf-a-formsettings__main">
 				{ box( 'words', (
-					<Section title={ __( 'Buttons and pages', 'openforms' ) } intro={ __( 'You can also click a button on the form and rewrite it there.', 'openforms' ) }>
-						<div className="of-grid">
-							<Text label={ __( 'Send button', 'openforms' ) } value={ s.submit } onChange={ ( v ) => set( { submit: v }, 'submit' ) } />
-							<Text label={ __( 'Next button', 'openforms' ) } help={ pages ? undefined : __( 'Used when the form has more pages.', 'openforms' ) } value={ s.next } onChange={ ( v ) => set( { next: v }, 'next' ) } />
-							<Text label={ __( 'Back button', 'openforms' ) } value={ s.back } onChange={ ( v ) => set( { back: v }, 'back' ) } />
+					<Section title={ __( 'Buttons and pages', 'liberonda-forms' ) } intro={ __( 'You can also click a button on the form and rewrite it there.', 'liberonda-forms' ) }>
+						<div className="lbf-a-grid">
+							<Text label={ __( 'Send button', 'liberonda-forms' ) } value={ s.submit } onChange={ ( v ) => set( { submit: v }, 'submit' ) } />
+							<Text label={ __( 'Next button', 'liberonda-forms' ) } help={ pages ? undefined : __( 'Used when the form has more pages.', 'liberonda-forms' ) } value={ s.next } onChange={ ( v ) => set( { next: v }, 'next' ) } />
+							<Text label={ __( 'Back button', 'liberonda-forms' ) } value={ s.back } onChange={ ( v ) => set( { back: v }, 'back' ) } />
 						</div>
-						<div className="of-stack of-mt">
-							<Choice tiles label={ __( 'Progress between pages', 'openforms' ) } value={ s.progress } onChange={ ( v ) => set( { progress: v } ) } options={ [
-								[ 'none', __( 'None', 'openforms' ) ],
-								[ 'bar', __( 'Bar', 'openforms' ) ],
-								[ 'percent', __( 'Percent', 'openforms' ) ],
-								[ 'steps', __( 'Numbered steps', 'openforms' ) ],
-								[ 'dots', __( 'Dots', 'openforms' ) ],
-								[ 'tabs', __( 'Tabs', 'openforms' ) ],
+						<div className="lbf-a-stack lbf-a-mt">
+							<Choice tiles label={ __( 'Progress between pages', 'liberonda-forms' ) } value={ s.progress } onChange={ ( v ) => set( { progress: v } ) } options={ [
+								[ 'none', __( 'None', 'liberonda-forms' ) ],
+								[ 'bar', __( 'Bar', 'liberonda-forms' ) ],
+								[ 'percent', __( 'Percent', 'liberonda-forms' ) ],
+								[ 'steps', __( 'Numbered steps', 'liberonda-forms' ) ],
+								[ 'dots', __( 'Dots', 'liberonda-forms' ) ],
+								[ 'tabs', __( 'Tabs', 'liberonda-forms' ) ],
 							].map( ( [ value, label ] ) => ( { value, label, art: <ProgressSketch name={ value } /> } ) ) } />
 						</div>
 					</Section>
 				) ) }
 				{ box( 'labels', (
-					<Section title={ __( 'Labels', 'openforms' ) } intro={ __( 'Each field can do otherwise, under Style.', 'openforms' ) }>
-						<div className="of-stack">
-							<Choice label={ __( 'Label position', 'openforms' ) } value={ s.label_position } onChange={ ( v ) => set( { label_position: v } ) } options={ [ { value: 'top', label: __( 'Above', 'openforms' ) }, { value: 'side', label: __( 'Beside', 'openforms' ) }, { value: 'inside', label: __( 'Inside the box', 'openforms' ) }, { value: 'hidden', label: __( 'Hidden', 'openforms' ) } ] } />
-							<Switch label={ __( 'Mark required fields with an asterisk', 'openforms' ) } checked={ s.required_mark } onChange={ ( v ) => set( { required_mark: v } ) } />
+					<Section title={ __( 'Labels', 'liberonda-forms' ) } intro={ __( 'Each field can do otherwise, under Style.', 'liberonda-forms' ) }>
+						<div className="lbf-a-stack">
+							<Choice label={ __( 'Label position', 'liberonda-forms' ) } value={ s.label_position } onChange={ ( v ) => set( { label_position: v } ) } options={ [ { value: 'top', label: __( 'Above', 'liberonda-forms' ) }, { value: 'side', label: __( 'Beside', 'liberonda-forms' ) }, { value: 'inside', label: __( 'Inside the box', 'liberonda-forms' ) }, { value: 'hidden', label: __( 'Hidden', 'liberonda-forms' ) } ] } />
+							<Switch label={ __( 'Mark required fields with an asterisk', 'liberonda-forms' ) } checked={ s.required_mark } onChange={ ( v ) => set( { required_mark: v } ) } />
 						</div>
 					</Section>
 				) ) }
 				{ box( 'limits', (
-					<Section title={ __( 'Opening and limits', 'openforms' ) } actions={ limited ? <Badge tone="warn">{ __( 'In use', 'openforms' ) }</Badge> : null } intro={ __( 'Close the form by itself after a date or a number of entries.', 'openforms' ) }>
-						<div className="of-stack">
-							<div className="of-grid">
-								<Moment label={ __( 'Open from', 'openforms' ) } timeLabel={ __( 'Opening time', 'openforms' ) } value={ limit.from } onChange={ ( v ) => set( { limit: { ...limit, from: v } } ) } />
-								<Moment label={ __( 'Open until', 'openforms' ) } timeLabel={ __( 'Closing time', 'openforms' ) } value={ limit.until } onChange={ ( v ) => set( { limit: { ...limit, until: v } } ) } />
+					<Section title={ __( 'Opening and limits', 'liberonda-forms' ) } actions={ limited ? <Badge tone="warn">{ __( 'In use', 'liberonda-forms' ) }</Badge> : null } intro={ __( 'Close the form by itself after a date or a number of entries.', 'liberonda-forms' ) }>
+						<div className="lbf-a-stack">
+							<div className="lbf-a-grid">
+								<Moment label={ __( 'Open from', 'liberonda-forms' ) } timeLabel={ __( 'Opening time', 'liberonda-forms' ) } value={ limit.from } onChange={ ( v ) => set( { limit: { ...limit, from: v } } ) } />
+								<Moment label={ __( 'Open until', 'liberonda-forms' ) } timeLabel={ __( 'Closing time', 'liberonda-forms' ) } value={ limit.until } onChange={ ( v ) => set( { limit: { ...limit, until: v } } ) } />
 							</div>
-							<Num label={ __( 'Stop after this many entries', 'openforms' ) } help={ __( '0 means no limit.', 'openforms' ) } min="0" value={ limit.entries } onChange={ ( v ) => set( { limit: { ...limit, entries: v } }, 'lim' ) } />
-							<Area label={ __( 'Message when the form is closed', 'openforms' ) } value={ limit.message } onChange={ ( v ) => set( { limit: { ...limit, message: v } }, 'limmsg' ) } />
+							<Num label={ __( 'Stop after this many entries', 'liberonda-forms' ) } help={ __( '0 means no limit.', 'liberonda-forms' ) } min="0" value={ limit.entries } onChange={ ( v ) => set( { limit: { ...limit, entries: v } }, 'lim' ) } />
+							<Area label={ __( 'Message when the form is closed', 'liberonda-forms' ) } value={ limit.message } onChange={ ( v ) => set( { limit: { ...limit, message: v } }, 'limmsg' ) } />
 						</div>
 					</Section>
 				) ) }
 				<LimitSettings doc={ doc } change={ change } formId={ formId } />
 				{ box( 'drafts', <DraftSettings doc={ doc } change={ change } formId={ formId } /> ) }
 				{ box( 'privacy', (
-					<Section title={ __( 'Privacy', 'openforms' ) }>
-						<div className="of-stack">
-							<Num label={ __( 'Delete entries after this many days', 'openforms' ) } help={ __( '0 means the rule of the site, set under OpenForms, Settings.', 'openforms' ) } min="0" value={ privacy.retention_days } onChange={ ( v ) => set( { privacy: { ...privacy, retention_days: v } }, 'ret' ) } />
+					<Section title={ __( 'Privacy', 'liberonda-forms' ) }>
+						<div className="lbf-a-stack">
+							<Num label={ __( 'Delete entries after this many days', 'liberonda-forms' ) } help={ __( '0 means the rule of the site, set under Liberonda Forms, Settings.', 'liberonda-forms' ) } min="0" value={ privacy.retention_days } onChange={ ( v ) => set( { privacy: { ...privacy, retention_days: v } }, 'ret' ) } />
 							{ formId && <RetentionWarning days={ privacy.retention_days } form={ formId } /> }
-							<Switch label={ __( 'Keep the IP address with each entry', 'openforms' ) } help={ __( 'Off unless you need it. An IP address is personal data: say so in your privacy policy.', 'openforms' ) } checked={ privacy.store_ip } onChange={ ( v ) => set( { privacy: { ...privacy, store_ip: v } } ) } />
-							<Switch label={ __( 'Count views, starts and sent forms', 'openforms' ) } help={ ( ( boot().modules || {} ).stats || {} ).enabled === false ? __( 'The statistics are off for the whole site: switch them on under OpenForms, Settings.', 'openforms' ) : __( 'Anonymous numbers for each day, without cookies.', 'openforms' ) } checked={ ( s.stats || {} ).enabled ?? true } onChange={ ( v ) => set( { stats: { ...s.stats, enabled: v } } ) } />
+							<Switch label={ __( 'Keep the IP address with each entry', 'liberonda-forms' ) } help={ __( 'Off unless you need it. An IP address is personal data: say so in your privacy policy.', 'liberonda-forms' ) } checked={ privacy.store_ip } onChange={ ( v ) => set( { privacy: { ...privacy, store_ip: v } } ) } />
+							<Switch label={ __( 'Count views, starts and sent forms', 'liberonda-forms' ) } help={ ( ( boot().modules || {} ).stats || {} ).enabled === false ? __( 'The statistics are off for the whole site: switch them on under Liberonda Forms, Settings.', 'liberonda-forms' ) : __( 'Anonymous numbers for each day, without cookies.', 'liberonda-forms' ) } checked={ ( s.stats || {} ).enabled ?? true } onChange={ ( v ) => set( { stats: { ...s.stats, enabled: v } } ) } />
 						</div>
 					</Section>
 				) ) }
 				{ box( 'spam', (
-					<Section title={ __( 'Spam', 'openforms' ) }>
-						<Switch label={ __( 'Check entries for spam', 'openforms' ) } help={ __( 'Suspicious entries wait in quarantine. Nothing is thrown away.', 'openforms' ) } checked={ spam.enabled } onChange={ ( v ) => set( { spam: { ...spam, enabled: v } } ) } />
+					<Section title={ __( 'Spam', 'liberonda-forms' ) }>
+						<Switch label={ __( 'Check entries for spam', 'liberonda-forms' ) } help={ __( 'Suspicious entries wait in quarantine. Nothing is thrown away.', 'liberonda-forms' ) } checked={ spam.enabled } onChange={ ( v ) => set( { spam: { ...spam, enabled: v } } ) } />
 					</Section>
 				) ) }
 				{ box( 'data', (
-					<div className="of-stack">
+					<div className="lbf-a-stack">
 						{ formId && <History formId={ formId } /> }
 					</div>
 				) ) }

@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Image;
+namespace LiberondaFormsLib\Mpdf\Image;
 
 class ImageTypeGuesser
 {

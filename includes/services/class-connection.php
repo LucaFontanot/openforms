@@ -2,13 +2,13 @@
 /**
  * Base of every outside service this plugin knows.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
-use OpenForms\Api\Integration;
-use OpenForms\Integrations;
+use Liberonda\Forms\Api\Integration;
+use Liberonda\Forms\Integrations;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,7 +26,7 @@ abstract class Connection extends Integration {
 	const KIND = 'service';
 
 	/** Start of the option with what happened to a connection; "@" and the id follow. */
-	const STATE = 'opf_integration_';
+	const STATE = 'liberonda_forms_integration_';
 
 	/** @var array|null Settings that are not saved, while somebody asks where they lead. */
 	private $tried = null;
@@ -128,7 +128,7 @@ abstract class Connection extends Integration {
 	protected function call( $method, $path, array $args = array() ) {
 		if ( preg_match( '~(^|/)\.\.?(/|$)|[\x00-\x20\\\\]~', (string) strtok( $path, '?' ) ) ) {
 			// A value in a path must not lead to another one; encoding leaves full stops as they are.
-			return self::no( __( 'A value chosen in the form is not valid for this service.', 'openforms' ) );
+			return self::no( __( 'A value chosen in the form is not valid for this service.', 'liberonda-forms' ) );
 		}
 		$args['headers'] = ( isset( $args['headers'] ) ? $args['headers'] : array() ) + $this->auth();
 		return Http::send( $method, preg_match( '~^https?://~', $path ) ? $path : $this->base() . $path, $args );
@@ -203,7 +203,7 @@ abstract class Connection extends Integration {
 			return '';
 		}
 		$error = $this->state( 'error' );
-		return $error ? (string) $error : __( 'The stored key can no longer be read, usually because the security keys in wp-config.php were changed. Enter it again.', 'openforms' );
+		return $error ? (string) $error : __( 'The stored key can no longer be read, usually because the security keys in wp-config.php were changed. Enter it again.', 'liberonda-forms' );
 	}
 
 	/** A key field, the usual one. */
@@ -227,6 +227,6 @@ abstract class Connection extends Integration {
 
 	/** An error that trying again does not mend. */
 	protected static function no( $message ) {
-		return new \WP_Error( 'opf_service_refused', $message, array( 'retry' => false ) );
+		return new \WP_Error( 'liberonda_forms_service_refused', $message, array( 'retry' => false ) );
 	}
 }

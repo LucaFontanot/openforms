@@ -2,10 +2,10 @@
 /**
  * A person's name.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,7 +26,7 @@ class Name extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Name', 'openforms' );
+		return __( 'Name', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -47,11 +47,11 @@ class Name extends Input {
 	/** Parts of the value. The full name in one box is kept as "first". */
 	public function parts(): array {
 		return array(
-			'prefix' => __( 'Title', 'openforms' ),
-			'first'  => __( 'First name', 'openforms' ),
-			'middle' => __( 'Middle name', 'openforms' ),
-			'last'   => __( 'Last name', 'openforms' ),
-			'suffix' => __( 'Suffix', 'openforms' ),
+			'prefix' => __( 'Title', 'liberonda-forms' ),
+			'first'  => __( 'First name', 'liberonda-forms' ),
+			'middle' => __( 'Middle name', 'liberonda-forms' ),
+			'last'   => __( 'Last name', 'liberonda-forms' ),
+			'suffix' => __( 'Suffix', 'liberonda-forms' ),
 		);
 	}
 
@@ -65,29 +65,29 @@ class Name extends Input {
 				array(
 					'key'     => 'name_format',
 					'type'    => 'select',
-					'label'   => __( 'How to ask for the name', 'openforms' ),
+					'label'   => __( 'How to ask for the name', 'liberonda-forms' ),
 					'choices' => array(
-						'first_last' => __( 'First name and last name', 'openforms' ),
-						'full'       => __( 'One box for the full name', 'openforms' ),
-						'extended'   => __( 'With title, middle name or suffix', 'openforms' ),
+						'first_last' => __( 'First name and last name', 'liberonda-forms' ),
+						'full'       => __( 'One box for the full name', 'liberonda-forms' ),
+						'extended'   => __( 'With title, middle name or suffix', 'liberonda-forms' ),
 					),
 					'default' => 'first_last',
 					'group'   => 'content',
 				),
-				array( 'key' => 'show_prefix', 'type' => 'toggle', 'label' => __( 'Ask for a title', 'openforms' ), 'default' => false, 'group' => 'content', 'show_if' => $more ),
-				array( 'key' => 'titles', 'type' => 'text', 'label' => __( 'Titles to choose from', 'openforms' ), 'help' => __( 'Separated by commas, for example Ms, Mr, Dr. Leave empty to let people write their own.', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'content', 'show_if' => $more + array( 'show_prefix' => true ) ),
-				array( 'key' => 'show_middle', 'type' => 'toggle', 'label' => __( 'Ask for a middle name', 'openforms' ), 'default' => false, 'group' => 'content', 'show_if' => $more ),
-				array( 'key' => 'show_suffix', 'type' => 'toggle', 'label' => __( 'Ask for a suffix, such as Jr. or PhD', 'openforms' ), 'default' => false, 'group' => 'content', 'show_if' => $more ),
+				array( 'key' => 'show_prefix', 'type' => 'toggle', 'label' => __( 'Ask for a title', 'liberonda-forms' ), 'default' => false, 'group' => 'content', 'show_if' => $more ),
+				array( 'key' => 'titles', 'type' => 'text', 'label' => __( 'Titles to choose from', 'liberonda-forms' ), 'help' => __( 'Separated by commas, for example Ms, Mr, Dr. Leave empty to let people write their own.', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'content', 'show_if' => $more + array( 'show_prefix' => true ) ),
+				array( 'key' => 'show_middle', 'type' => 'toggle', 'label' => __( 'Ask for a middle name', 'liberonda-forms' ), 'default' => false, 'group' => 'content', 'show_if' => $more ),
+				array( 'key' => 'show_suffix', 'type' => 'toggle', 'label' => __( 'Ask for a suffix, such as Jr. or PhD', 'liberonda-forms' ), 'default' => false, 'group' => 'content', 'show_if' => $more ),
 				array(
 					'key'     => 'name_required',
 					'type'    => 'select',
-					'label'   => __( 'When the field is required, ask for', 'openforms' ),
-					'help'    => __( 'Many people have one name only.', 'openforms' ),
+					'label'   => __( 'When the field is required, ask for', 'liberonda-forms' ),
+					'help'    => __( 'Many people have one name only.', 'liberonda-forms' ),
 					'choices' => array(
-						'any'   => __( 'At least one of the two names', 'openforms' ),
-						'both'  => __( 'First and last name', 'openforms' ),
-						'first' => __( 'The first name', 'openforms' ),
-						'last'  => __( 'The last name', 'openforms' ),
+						'any'   => __( 'At least one of the two names', 'liberonda-forms' ),
+						'both'  => __( 'First and last name', 'liberonda-forms' ),
+						'first' => __( 'The first name', 'liberonda-forms' ),
+						'last'  => __( 'The last name', 'liberonda-forms' ),
 					),
 					'default' => 'any',
 					'group'   => 'content',
@@ -96,10 +96,10 @@ class Name extends Input {
 				array(
 					'key'     => 'name_order',
 					'type'    => 'select',
-					'label'   => __( 'Order', 'openforms' ),
+					'label'   => __( 'Order', 'liberonda-forms' ),
 					'choices' => array(
-						'first_last' => __( 'First name, then last name', 'openforms' ),
-						'last_first' => __( 'Last name, then first name', 'openforms' ),
+						'first_last' => __( 'First name, then last name', 'liberonda-forms' ),
+						'last_first' => __( 'Last name, then first name', 'liberonda-forms' ),
 					),
 					'default' => 'first_last',
 					'group'   => 'look',
@@ -108,7 +108,7 @@ class Name extends Input {
 			),
 			$this->box_settings(),
 			array(
-				array( 'key' => 'from_user', 'type' => 'toggle', 'label' => __( 'Start with the name of who is logged in', 'openforms' ), 'default' => false, 'group' => 'advanced' ),
+				array( 'key' => 'from_user', 'type' => 'toggle', 'label' => __( 'Start with the name of who is logged in', 'liberonda-forms' ), 'default' => false, 'group' => 'advanced' ),
 			)
 		);
 	}
@@ -167,7 +167,7 @@ class Name extends Input {
 		$names  = $this->parts();
 		$format = isset( $field['name_format'] ) ? $field['name_format'] : 'first_last';
 		if ( 'full' === $format ) {
-			return array( 'first' => __( 'Full name', 'openforms' ) );
+			return array( 'first' => __( 'Full name', 'liberonda-forms' ) );
 		}
 		foreach ( self::MORE as $part ) {
 			if ( 'extended' !== $format || empty( $field[ 'show_' . $part ] ) ) {
@@ -240,8 +240,8 @@ class Name extends Input {
 
 		if ( ! empty( $ctx['required'] ) && $needed ) {
 			$messages = array(
-				'first' => __( 'Write your first name.', 'openforms' ),
-				'last'  => __( 'Write your last name.', 'openforms' ),
+				'first' => __( 'Write your first name.', 'liberonda-forms' ),
+				'last'  => __( 'Write your last name.', 'liberonda-forms' ),
 			);
 			foreach ( $needed as $part ) {
 				if ( empty( $value[ $part ] ) ) {
@@ -250,17 +250,17 @@ class Name extends Input {
 			}
 		} elseif ( ! empty( $ctx['required'] ) && empty( $value['first'] ) && empty( $value['last'] ) ) {
 			// The first name carries the mark, so it is the one asked for.
-			$errors['first:required'] = $this->error( $field, 'required', __( 'Write your name.', 'openforms' ) );
+			$errors['first:required'] = $this->error( $field, 'required', __( 'Write your name.', 'liberonda-forms' ) );
 		}
 		foreach ( (array) $value as $part => $text ) {
 			if ( self::length( $text ) > 100 ) {
-				$errors[ $part . ':maxlength' ] = $this->error( $field, 'maxlength', __( 'Write at most 100 characters.', 'openforms' ) );
+				$errors[ $part . ':maxlength' ] = $this->error( $field, 'maxlength', __( 'Write at most 100 characters.', 'liberonda-forms' ) );
 			}
 		}
 		$titles = self::titles( $field );
 		$shown  = $this->shown( $field );
 		if ( $titles && isset( $shown['prefix'] ) && ! empty( $value['prefix'] ) && ! in_array( $value['prefix'], $titles, true ) ) {
-			$errors['prefix:invalid'] = $this->error( $field, 'invalid', __( 'Choose a title from the list.', 'openforms' ) );
+			$errors['prefix:invalid'] = $this->error( $field, 'invalid', __( 'Choose a title from the list.', 'liberonda-forms' ) );
 		}
 
 		return $errors;
@@ -307,7 +307,7 @@ class Name extends Input {
 			$box             = array_merge( $field, array( 'part_placeholders' => array( $part => self::box_hint( $field, $part, $label ) ) ) );
 
 			if ( 'prefix' === $part && $titles ) {
-				$control = '<select ' . trim( $this->attrs( array_merge( $box, array( 'part_placeholders' => array() ) ), $own, array( 'class' => 'opf-input', 'autocomplete' => $auto[ $part ] ), $part ) )
+				$control = '<select ' . trim( $this->attrs( array_merge( $box, array( 'part_placeholders' => array() ) ), $own, array( 'class' => 'lbf-input', 'autocomplete' => $auto[ $part ] ), $part ) )
 					. '><option value="">' . esc_html( self::box_hint( $field, $part, $label ) ) . '</option>';
 				foreach ( $titles as $title ) {
 					$control .= '<option value="' . self::val( $title ) . '"' . ( $title === $text ? ' selected' : '' ) . '>' . esc_html( $title ) . '</option>';

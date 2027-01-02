@@ -5,7 +5,7 @@ const lang = () => document.documentElement.lang || undefined;
 
 export const num = ( n, digits = 0 ) => Number( n ).toLocaleString( lang(), { maximumFractionDigits: digits } );
 
-export const percent = ( n, of ) => ( of ? sprintf( __( '%s%%', 'openforms' ), num( ( 100 * n ) / of, ( 100 * n ) / of < 10 ? 1 : 0 ) ) : '–' );
+export const percent = ( n, of ) => ( of ? sprintf( __( '%s%%', 'liberonda-forms' ), num( ( 100 * n ) / of, ( 100 * n ) / of < 10 ? 1 : 0 ) ) : '–' );
 
 // A day has no time zone: it is written as it stands.
 export const dayText = ( day, style = { day: 'numeric', month: 'short' } ) => new Date( day + 'T00:00:00Z' ).toLocaleDateString( lang(), { ...style, timeZone: 'UTC' } );
@@ -23,13 +23,13 @@ export const duration = ( seconds ) => {
 		return '–';
 	}
 	if ( seconds < 60 ) {
-		return sprintf( __( '%d s', 'openforms' ), seconds );
+		return sprintf( __( '%d s', 'liberonda-forms' ), seconds );
 	}
 	const minutes = Math.floor( seconds / 60 );
 	if ( minutes < 60 ) {
-		return seconds % 60 && minutes < 10 ? sprintf( __( '%1$d min %2$d s', 'openforms' ), minutes, seconds % 60 ) : sprintf( __( '%d min', 'openforms' ), Math.round( seconds / 60 ) );
+		return seconds % 60 && minutes < 10 ? sprintf( __( '%1$d min %2$d s', 'liberonda-forms' ), minutes, seconds % 60 ) : sprintf( __( '%d min', 'liberonda-forms' ), Math.round( seconds / 60 ) );
 	}
-	return sprintf( __( '%1$d h %2$d min', 'openforms' ), Math.floor( minutes / 60 ), minutes % 60 );
+	return sprintf( __( '%1$d h %2$d min', 'liberonda-forms' ), Math.floor( minutes / 60 ), minutes % 60 );
 };
 
 // Round steps for an axis that begins at zero.

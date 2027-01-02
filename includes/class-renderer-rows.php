@@ -2,25 +2,25 @@
 /**
  * The rows of a repeating group on the page.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Repeater\Rows;
-use OpenForms\Repeater\View;
+use Liberonda\Forms\Repeater\Rows;
+use Liberonda\Forms\Repeater\View;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Part of Renderer. Each row holds fields drawn as any other, with names such as
- * "opf[people][3][name]". A <template> has one more, from which the script makes new ones. Without
+ * "liberonda_forms[people][3][name]". A <template> has one more, from which the script makes new ones. Without
  * the script some spare rows follow, and what stays empty is not sent on.
  */
 trait Renderer_Rows {
 
 	/** What stands for the number of a row in the template. */
-	private static $row_mark = '__opf_row__';
+	private static $row_mark = '__liberonda_forms_row__';
 
 	/** Spare rows for a browser without JavaScript. */
 	private static $spare_rows = 5;
@@ -52,14 +52,14 @@ trait Renderer_Rows {
 			$spare .= self::row( $form, $field, (string) $next++, $n + 1, null, false, true );
 		}
 		if ( '' !== $spare ) {
-			$html .= '<noscript><p class="opf-help">' . esc_html__( 'Fill in only as many as you need and leave the others empty.', 'openforms' ) . '</p>' . $spare . '</noscript>';
+			$html .= '<noscript><p class="lbf-help">' . esc_html__( 'Fill in only as many as you need and leave the others empty.', 'liberonda-forms' ) . '</p>' . $spare . '</noscript>';
 		}
-		$text = '' !== $field['add_text'] ? $field['add_text'] : __( 'Add another', 'openforms' );
-		$add  = '' !== $field['rows_from'] ? '' : '<p class="opf-row-actions"><button type="button" class="opf-row-add" data-opf-row-add hidden>' . self::text( $text ) . '</button></p>';
+		$text = '' !== $field['add_text'] ? $field['add_text'] : __( 'Add another', 'liberonda-forms' );
+		$add  = '' !== $field['rows_from'] ? '' : '<p class="lbf-row-actions"><button type="button" class="lbf-row-add" data-lbf-row-add hidden>' . self::text( $text ) . '</button></p>';
 
-		return '<div class="' . esc_attr( 'opf-rows opf-rows-' . $field['layout'] ) . '" id="' . esc_attr( $ctx['id'] ) . '" tabindex="-1" data-opf-rows' . ( '' === $ctx['describedby'] ? '' : ' role="group" aria-label="' . esc_attr( wp_strip_all_tags( $field['label'] ) ) . '" aria-describedby="' . esc_attr( $ctx['describedby'] ) . '"' ) . '>' . $html . '</div>'
+		return '<div class="' . esc_attr( 'lbf-rows lbf-rows-' . $field['layout'] ) . '" id="' . esc_attr( $ctx['id'] ) . '" tabindex="-1" data-lbf-rows' . ( '' === $ctx['describedby'] ? '' : ' role="group" aria-label="' . esc_attr( wp_strip_all_tags( $field['label'] ) ) . '" aria-describedby="' . esc_attr( $ctx['describedby'] ) . '"' ) . '>' . $html . '</div>'
 			. $add
-			. '<template data-opf-row-template>' . self::row( array( 'result' => null ) + $form, $field, self::$row_mark, 0, null, false ) . '</template>';
+			. '<template data-lbf-row-template>' . self::row( array( 'result' => null ) + $form, $field, self::$row_mark, 0, null, false ) . '</template>';
 	}
 
 	/**
@@ -107,10 +107,10 @@ trait Renderer_Rows {
 			}
 			$html .= self::field( $row, $inner );
 		}
-		return '<div class="opf-row" role="group" aria-labelledby="' . esc_attr( $dom ) . '-title" data-opf-row="' . esc_attr( $id ) . '">'
-			. '<input type="hidden" name="' . esc_attr( 'opf[' . $field['key'] . '][' . $id . '][' . Rows::SENT . ']' ) . '" value="' . ( $spare ? '0' : '1' ) . '" form="' . esc_attr( $form['dom'] ) . '">'
-			. '<div class="opf-row-head"><span class="opf-row-title" id="' . esc_attr( $dom ) . '-title">' . self::text( $n ? View::title( $field, $n ) : View::title_pattern( $field ) ) . '</span></div>'
-			. '<div class="opf-fields opf-row-fields">' . $html . '</div></div>';
+		return '<div class="lbf-row" role="group" aria-labelledby="' . esc_attr( $dom ) . '-title" data-lbf-row="' . esc_attr( $id ) . '">'
+			. '<input type="hidden" name="' . esc_attr( 'liberonda_forms[' . $field['key'] . '][' . $id . '][' . Rows::SENT . ']' ) . '" value="' . ( $spare ? '0' : '1' ) . '" form="' . esc_attr( $form['dom'] ) . '">'
+			. '<div class="lbf-row-head"><span class="lbf-row-title" id="' . esc_attr( $dom ) . '-title">' . self::text( $n ? View::title( $field, $n ) : View::title_pattern( $field ) ) . '</span></div>'
+			. '<div class="lbf-fields lbf-row-fields">' . $html . '</div></div>';
 	}
 
 	/**

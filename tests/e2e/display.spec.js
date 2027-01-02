@@ -15,8 +15,8 @@ test.beforeAll( () => {
 		);
 		$forms['one'] = $make( array( 'title' => 'E2E one', 'fields' => $fields, 'settings' => array( 'display' => array( 'mode' => 'one', 'review' => true, 'page' => true, 'one' => array( 'welcome' => true ), 'welcome_title' => 'A few questions' ) ) ) );
 		$forms['popup'] = $make( array( 'title' => 'E2E popup', 'fields' => array( $fields[0] ), 'settings' => array( 'display' => array( 'layer' => array( 'way' => 'popup' ), 'layer_title' => 'Write to us' ) ) ) );
-		$pages['one'] = $page( 'display-one', '[openforms id="' . $forms['one'] . '"]' );
-		$pages['popup'] = $page( 'display-popup', '[openforms id="' . $forms['popup'] . '" display="popup" button="Open it"]' );
+		$pages['one'] = $page( 'display-one', '[liberonda_forms id="' . $forms['one'] . '"]' );
+		$pages['popup'] = $page( 'display-popup', '[liberonda_forms id="' . $forms['popup'] . '" display="popup" button="Open it"]' );
 		$pages['auto'] = $page( 'display-auto', 'Nothing here' );
 		$forms['auto'] = $make( array( 'title' => 'E2E auto', 'fields' => array( $fields[0] ), 'settings' => array( 'display' => array(
 			'layer' => array( 'way' => 'slide' ), 'layer_title' => 'By itself',
@@ -40,7 +40,7 @@ test( 'asks one question at a time, with the keyboard, and shows the answers bef
 	await expect( who ).toBeFocused();
 	await expect( page.getByText( 'On the web' ) ).toBeHidden();
 	await page.keyboard.press( 'Enter' );
-	await expect( page.locator( '.opf-error' ) ).toBeVisible();
+	await expect( page.locator( '.lbf-error' ) ).toBeVisible();
 	await expect( who ).toBeFocused();
 	await who.fill( 'Ada' );
 	await page.keyboard.press( 'Enter' );
@@ -57,17 +57,17 @@ test( 'asks one question at a time, with the keyboard, and shows the answers bef
 	await page.keyboard.press( 'Control+Enter' );
 
 	await expect( page.getByRole( 'heading', { name: 'Check your answers' } ) ).toBeVisible();
-	await expect( page.locator( '[data-opf-page="opf_review"]' ) ).toContainText( 'Grace' );
+	await expect( page.locator( '[data-lbf-page="liberonda_forms_review"]' ) ).toContainText( 'Grace' );
 	await page.getByRole( 'button', { name: /Change: Your name/ } ).click();
 	await expect( who ).toBeFocused();
 	await who.fill( 'Ada L' );
 	await page.keyboard.press( 'Enter' );
-	await expect( page.locator( '[data-opf-page="opf_review"]' ) ).toContainText( 'Ada L' );
+	await expect( page.locator( '[data-lbf-page="liberonda_forms_review"]' ) ).toContainText( 'Ada L' );
 
 	await page.waitForTimeout( 2000 );
-	await page.locator( '.opf-submit' ).click();
-	await expect( page.locator( '.opf-confirmation' ) ).toBeVisible();
-	await expect( page.locator( '.opf-one-bar' ) ).toBeHidden();
+	await page.locator( '.lbf-submit' ).click();
+	await expect( page.locator( '.lbf-confirmation' ) ).toBeVisible();
+	await expect( page.locator( '.lbf-one-bar' ) ).toBeHidden();
 } );
 
 test( 'without JavaScript the whole form is there', async ( { browser } ) => {
@@ -105,8 +105,8 @@ test( 'the pop-up is a dialog, loads the form when it opens and gives the focus 
 	await button.click();
 	await box.getByLabel( /^Your name/ ).fill( 'Ada' );
 	await page.waitForTimeout( 3000 );
-	await box.locator( '.opf-submit' ).click();
-	await expect( box.locator( '.opf-confirmation' ) ).toBeVisible();
+	await box.locator( '.lbf-submit' ).click();
+	await expect( box.locator( '.lbf-confirmation' ) ).toBeVisible();
 	expect( await page.context().cookies() ).toEqual( [] );
 } );
 
@@ -120,13 +120,13 @@ test( 'opens by itself once per visit, only on its page', async ( { page } ) => 
 	await page.waitForTimeout( 2500 );
 	await expect( box ).toBeHidden();
 	await open( page, 'popup' );
-	await expect( page.locator( `[data-opf-layer="${ site.forms.auto }"]` ) ).toHaveCount( 0 );
+	await expect( page.locator( `[data-lbf-layer="${ site.forms.auto }"]` ) ).toHaveCount( 0 );
 } );
 
 test( 'on a phone a strip comes first', async ( { page } ) => {
 	await page.setViewportSize( { width: 375, height: 700 } );
 	await open( page, 'auto' );
-	const strip = page.locator( '.opf-layer-strip' );
+	const strip = page.locator( '.lbf-layer-strip' );
 	await expect( strip ).toBeVisible();
 	expect( ( await strip.boundingBox() ).height ).toBeLessThan( 120 );
 	await strip.getByRole( 'button', { name: 'Open the form' } ).click();
@@ -135,19 +135,19 @@ test( 'on a phone a strip comes first', async ( { page } ) => {
 } );
 
 test( 'has an address of its own only when the owner wants one', async ( { page } ) => {
-	expect( ( await page.goto( `/?openform=${ site.forms.one }` ) ).status() ).toBe( 200 );
+	expect( ( await page.goto( `/?liberonda_form=${ site.forms.one }` ) ).status() ).toBe( 200 );
 	await expect( page.getByRole( 'button', { name: 'Start' } ) ).toBeVisible();
 	await expect( page.locator( 'header, footer' ) ).toHaveCount( 0 );
-	expect( ( await page.goto( `/?openform=${ site.forms.popup }` ) ).status() ).toBe( 404 );
+	expect( ( await page.goto( `/?liberonda_form=${ site.forms.popup }` ) ).status() ).toBe( 404 );
 } );
 
 test( 'the panel offers the ways and shows a sample', async ( { page } ) => {
 	await signIn( page, 'admin', 'admin' );
-	await page.goto( `/wp-admin/admin.php?page=openforms&form=${ site.forms.popup }` );
+	await page.goto( `/wp-admin/admin.php?page=liberonda-forms&form=${ site.forms.popup }` );
 	await page.getByRole( 'tab', { name: 'Display' } ).click();
 	await expect( page.getByRole( 'radio', { name: /Pop-up/ } ) ).toBeChecked();
-	await expect( page.frameLocator( 'iframe[name="of-show"]' ).getByRole( 'dialog' ) ).toBeVisible();
+	await expect( page.frameLocator( 'iframe[name="lbf-a-show"]' ).getByRole( 'dialog' ) ).toBeVisible();
 	await page.getByText( 'Side panel', { exact: true } ).click();
 	await expect( page.getByText( /display="panel"/ ) ).toBeVisible();
-	await expect( page.frameLocator( 'iframe[name="of-show"]' ).locator( '.opf-layer-way-panel' ) ).toBeVisible();
+	await expect( page.frameLocator( 'iframe[name="lbf-a-show"]' ).locator( '.lbf-layer-way-panel' ) ).toBeVisible();
 } );

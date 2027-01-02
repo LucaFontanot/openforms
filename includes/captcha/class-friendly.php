@@ -2,12 +2,12 @@
 /**
  * Friendly Captcha.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Captcha;
+namespace Liberonda\Forms\Captcha;
 
-use OpenForms\Services\Http;
+use Liberonda\Forms\Services\Http;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,21 +31,21 @@ class Friendly extends Provider {
 		return array(
 			'name'     => 'Friendly Captcha',
 			'category' => 'spam',
-			'text'     => __( 'A European service: a calculation in the background, without cookies and without puzzles.', 'openforms' ),
+			'text'     => __( 'A European service: a calculation in the background, without cookies and without puzzles.', 'liberonda-forms' ),
 			'link'     => 'https://app.friendlycaptcha.com/',
 			'steps'    => array(
-				__( 'Create an application for your website and copy its site key here.', 'openforms' ),
-				__( 'Create an API key and copy it here.', 'openforms' ),
-				__( 'For the servers in the European Union the application needs a plan that has them.', 'openforms' ),
+				__( 'Create an application for your website and copy its site key here.', 'liberonda-forms' ),
+				__( 'Create an API key and copy it here.', 'liberonda-forms' ),
+				__( 'For the servers in the European Union the application needs a plan that has them.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::setting( 'site_key', __( 'Site key', 'openforms' ), array( 'required' => true ) ),
-			self::secret( __( 'API key', 'openforms' ), 'secret_key' ),
-			self::setting( 'eu', __( 'Only use servers in the European Union', 'openforms' ), array( 'type' => 'toggle' ) ),
+			self::setting( 'site_key', __( 'Site key', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::secret( __( 'API key', 'liberonda-forms' ), 'secret_key' ),
+			self::setting( 'eu', __( 'Only use servers in the European Union', 'liberonda-forms' ), array( 'type' => 'toggle' ) ),
 		);
 	}
 
@@ -53,7 +53,7 @@ class Friendly extends Provider {
 		return parent::front( $look ) + array(
 			'endpoint' => $this->key( 'eu' ) ? 'eu' : 'global',
 			// The service offers its script only on a network of others: ours comes with the plugin.
-			'script'   => OPENFORMS_URL . 'assets/public/vendor/friendly-captcha/site.min.js?ver=' . self::SDK,
+			'script'   => LIBERONDA_FORMS_URL . 'assets/public/vendor/friendly-captcha/site.min.js?ver=' . self::SDK,
 		);
 	}
 

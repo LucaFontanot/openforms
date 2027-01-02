@@ -1,17 +1,17 @@
 /**
- * OpenForms videos and maps: loaded from their site only after a click. Without this script the
+ * Liberonda Forms videos and maps: loaded from their site only after a click. Without this script the
  * click opens them there.
  */
-( window.opfModules = window.opfModules || {} ).embed = function ( form ) {
+( window.liberondaFormsModules = window.liberondaFormsModules || {} ).embed = function ( form ) {
 	'use strict';
 
 	document.addEventListener( 'click', ( event ) => {
-		const link = event.target.closest?.( '[data-opf-embed]' );
-		if ( ! link || link.closest( '[data-opf-form]' )?.dataset.opfForm !== form.id || event.ctrlKey || event.metaKey || event.shiftKey ) {
+		const link = event.target.closest?.( '[data-lbf-embed]' );
+		if ( ! link || link.closest( '[data-lbf-form]' )?.dataset.lbfForm !== form.id || event.ctrlKey || event.metaKey || event.shiftKey ) {
 			return;
 		}
 		event.preventDefault();
-		const { opfEmbed: kind, opfSrc: src, opfTitle: title } = link.dataset;
+		const { lbfEmbed: kind, lbfSrc: src, lbfTitle: title } = link.dataset;
 		const file = 'file' === kind;
 		const node = document.createElement( file ? 'video' : 'iframe' );
 		node.src = src;

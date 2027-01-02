@@ -2,15 +2,15 @@
 /**
  * A person changes or withdraws what they sent.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Answers;
-use OpenForms\Entries;
-use OpenForms\Languages;
-use OpenForms\Merge_Tags;
+use Liberonda\Forms\Answers;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Merge_Tags;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -51,30 +51,30 @@ class Front_Actions {
 
 	/** Answers a form of ours. */
 	public static function handle() {
-		if ( empty( $_POST['opf_entry_action'] ) || empty( $_POST['opf_entry'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked below.
+		if ( empty( $_POST['liberonda_forms_entry_action'] ) || empty( $_POST['liberonda_forms_entry'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked below.
 			return;
 		}
-		$id    = absint( $_POST['opf_entry'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$nonce = isset( $_POST['opf_entry_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['opf_entry_nonce'] ) ) : '';
-		$entry = wp_verify_nonce( $nonce, 'opf_entry_' . $id ) ? self::mine( $id ) : null;
+		$id    = absint( $_POST['liberonda_forms_entry'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$nonce = isset( $_POST['liberonda_forms_entry_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['liberonda_forms_entry_nonce'] ) ) : '';
+		$entry = wp_verify_nonce( $nonce, 'liberonda_forms_entry_' . $id ) ? self::mine( $id ) : null;
 		$set   = $entry ? Front_Entries::allowed( $entry['form_id'] ) : null;
-		$back  = remove_query_arg( array( 'opf_edit', 'opf_done' ) );
+		$back  = remove_query_arg( array( 'liberonda_forms_edit', 'liberonda_forms_done' ) );
 		if ( ! $set || ! $set['part']['own'] ) {
-			wp_safe_redirect( add_query_arg( 'opf_done', 'no', $back ), 303, 'OpenForms' );
+			wp_safe_redirect( add_query_arg( 'liberonda_forms_done', 'no', $back ), 303, 'Liberonda Forms' );
 			exit;
 		}
 		$done = 'no';
-		if ( 'withdraw' === $_POST['opf_entry_action'] && $set['part']['withdraw'] ) {
+		if ( 'withdraw' === $_POST['liberonda_forms_entry_action'] && $set['part']['withdraw'] ) {
 			if ( Entries::set_status( $id, 'trash' ) ) {
-				Entries::note( $id, __( 'Withdrawn by the person who sent it.', 'openforms' ), 'event' );
+				Entries::note( $id, __( 'Withdrawn by the person who sent it.', 'liberonda-forms' ), 'event' );
 				$done = 'gone';
 			}
-		} elseif ( 'edit' === $_POST['opf_entry_action'] && $set['part']['edit'] ) {
-			$raw  = isset( $_POST['opf_value'] ) && is_array( $_POST['opf_value'] ) ? wp_unslash( $_POST['opf_value'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field type cleans its own.
+		} elseif ( 'edit' === $_POST['liberonda_forms_entry_action'] && $set['part']['edit'] ) {
+			$raw  = isset( $_POST['liberonda_forms_value'] ) && is_array( $_POST['liberonda_forms_value'] ) ? wp_unslash( $_POST['liberonda_forms_value'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field type cleans its own.
 			$done = self::save( $entry, $set, $raw ) ? 'saved' : '';
 		}
 		if ( '' !== $done ) {
-			wp_safe_redirect( add_query_arg( 'opf_done', $done, $back ), 303, 'OpenForms' );
+			wp_safe_redirect( add_query_arg( 'liberonda_forms_done', $done, $back ), 303, 'Liberonda Forms' );
 			exit;
 		}
 	}
@@ -89,7 +89,7 @@ class Front_Actions {
 			$value          = $many ? array_values( array_filter( (array) $value, 'is_string' ) ) : ( is_scalar( $value ) ? trim( (string) $value ) : '' );
 			$values[ $key ] = $value;
 			if ( ! empty( $field['required'] ) && in_array( $value, array( '', array() ), true ) ) {
-				self::$errors[ $key ] = __( 'Please fill in this field.', 'openforms' );
+				self::$errors[ $key ] = __( 'Please fill in this field.', 'liberonda-forms' );
 			}
 		}
 		self::$typed = $values;
@@ -120,36 +120,36 @@ class Front_Actions {
 	/** What the last action did. */
 	public static function message() {
 		$words = array(
-			'saved' => __( 'Your changes are saved.', 'openforms' ),
-			'gone'  => __( 'Your entry was withdrawn.', 'openforms' ),
-			'no'    => __( 'This cannot be done any more. Reload the page and try again.', 'openforms' ),
+			'saved' => __( 'Your changes are saved.', 'liberonda-forms' ),
+			'gone'  => __( 'Your entry was withdrawn.', 'liberonda-forms' ),
+			'no'    => __( 'This cannot be done any more. Reload the page and try again.', 'liberonda-forms' ),
 		);
-		$done  = isset( $_GET['opf_done'] ) ? sanitize_key( wp_unslash( $_GET['opf_done'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		return isset( $words[ $done ] ) ? '<p class="opf-entries-said" role="status">' . esc_html( $words[ $done ] ) . '</p>' : '';
+		$done  = isset( $_GET['liberonda_forms_done'] ) ? sanitize_key( wp_unslash( $_GET['liberonda_forms_done'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return isset( $words[ $done ] ) ? '<p class="lbf-entries-said" role="status">' . esc_html( $words[ $done ] ) . '</p>' : '';
 	}
 
 	/** The buttons of one entry. */
 	public static function buttons( array $entry, array $part ) {
 		$out = '';
 		if ( $part['edit'] && $part['edit_fields'] ) {
-			$out .= '<a href="' . esc_url( add_query_arg( 'opf_edit', (int) $entry['id'], remove_query_arg( 'opf_done' ) ) ) . '">' . esc_html__( 'Change', 'openforms' ) . '</a> ';
+			$out .= '<a href="' . esc_url( add_query_arg( 'liberonda_forms_edit', (int) $entry['id'], remove_query_arg( 'liberonda_forms_done' ) ) ) . '">' . esc_html__( 'Change', 'liberonda-forms' ) . '</a> ';
 		}
 		if ( $part['withdraw'] ) {
 			// Asks first without a script: the button is inside a fold.
-			$out .= '<details><summary>' . esc_html__( 'Withdraw', 'openforms' ) . '</summary><form method="post">' . self::hidden( $entry['id'], 'withdraw' )
-				. '<button class="opf-after-button wp-element-button">' . esc_html__( 'Yes, withdraw it', 'openforms' ) . '</button></form></details>';
+			$out .= '<details><summary>' . esc_html__( 'Withdraw', 'liberonda-forms' ) . '</summary><form method="post">' . self::hidden( $entry['id'], 'withdraw' )
+				. '<button class="lbf-after-button wp-element-button">' . esc_html__( 'Yes, withdraw it', 'liberonda-forms' ) . '</button></form></details>';
 		}
 		return $out;
 	}
 
 	private static function hidden( $id, $action ) {
-		return '<input type="hidden" name="opf_entry_action" value="' . esc_attr( $action ) . '"><input type="hidden" name="opf_entry" value="' . (int) $id . '">'
-			. '<input type="hidden" name="opf_entry_nonce" value="' . esc_attr( wp_create_nonce( 'opf_entry_' . (int) $id ) ) . '">';
+		return '<input type="hidden" name="liberonda_forms_entry_action" value="' . esc_attr( $action ) . '"><input type="hidden" name="liberonda_forms_entry" value="' . (int) $id . '">'
+			. '<input type="hidden" name="liberonda_forms_entry_nonce" value="' . esc_attr( wp_create_nonce( 'liberonda_forms_entry_' . (int) $id ) ) . '">';
 	}
 
 	/** The form to change an entry, or '' when none was asked for. */
 	public static function form( $form_id, array $set ) {
-		$id    = isset( $_GET['opf_edit'] ) ? absint( $_GET['opf_edit'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$id    = isset( $_GET['liberonda_forms_edit'] ) ? absint( $_GET['liberonda_forms_edit'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$entry = $id && $set['part']['edit'] ? self::mine( $id ) : null;
 		if ( ! $entry || (int) $entry['form_id'] !== (int) $form_id ) {
 			return '';
@@ -162,17 +162,17 @@ class Front_Actions {
 		if ( ! $out ) {
 			return '';
 		}
-		$fail = self::$errors ? '<p class="opf-entries-said is-wrong" role="alert">' . esc_html( isset( self::$errors[''] ) ? self::$errors[''] : __( 'Please check the fields marked below.', 'openforms' ) ) . '</p>' : '';
-		return '<div class="opf-entries" dir="' . ( Languages::is_rtl( get_locale() ) ? 'rtl' : 'ltr' ) . '">' . $fail . '<form class="opf-entries-edit" method="post">' . self::hidden( $id, 'edit' ) . $out
-			. '<p class="opf-after-buttons"><button class="opf-after-button wp-element-button">' . esc_html__( 'Save changes', 'openforms' ) . '</button> <a href="' . esc_url( remove_query_arg( array( 'opf_edit', 'opf_done' ) ) ) . '">' . esc_html__( 'Cancel', 'openforms' ) . '</a></p></form></div>';
+		$fail = self::$errors ? '<p class="lbf-entries-said is-wrong" role="alert">' . esc_html( isset( self::$errors[''] ) ? self::$errors[''] : __( 'Please check the fields marked below.', 'liberonda-forms' ) ) . '</p>' : '';
+		return '<div class="lbf-entries" dir="' . ( Languages::is_rtl( get_locale() ) ? 'rtl' : 'ltr' ) . '">' . $fail . '<form class="lbf-entries-edit" method="post">' . self::hidden( $id, 'edit' ) . $out
+			. '<p class="lbf-after-buttons"><button class="lbf-after-button wp-element-button">' . esc_html__( 'Save changes', 'liberonda-forms' ) . '</button> <a href="' . esc_url( remove_query_arg( array( 'liberonda_forms_edit', 'liberonda_forms_done' ) ) ) . '">' . esc_html__( 'Cancel', 'liberonda-forms' ) . '</a></p></form></div>';
 	}
 
 	private static function control( $key, array $field, $value ) {
-		$id    = 'opf-edit-' . $key;
-		$name  = 'opf_value[' . $key . ']';
+		$id    = 'lbf-edit-' . $key;
+		$name  = 'liberonda_forms_value[' . $key . ']';
 		$label = Merge_Tags::safe( Merge_Tags::label( $field['label'] ) );
-		$wrong = isset( self::$errors[ $key ] ) ? '<p class="opf-error" id="' . $id . '-e">' . esc_html( self::$errors[ $key ] ) . '</p>' : '';
-		$attr  = ' id="' . $id . '" class="opf-control"' . ( $wrong ? ' aria-invalid="true" aria-describedby="' . $id . '-e"' : '' ) . ( ! empty( $field['required'] ) ? ' required' : '' );
+		$wrong = isset( self::$errors[ $key ] ) ? '<p class="lbf-error" id="' . $id . '-e">' . esc_html( self::$errors[ $key ] ) . '</p>' : '';
+		$attr  = ' id="' . $id . '" class="lbf-control"' . ( $wrong ? ' aria-invalid="true" aria-describedby="' . $id . '-e"' : '' ) . ( ! empty( $field['required'] ) ? ' required' : '' );
 		$list  = isset( $field['options'] ) ? $field['options'] : array();
 		$many  = in_array( $field['type'], array( 'checkboxes', 'multiselect' ), true );
 		if ( $many || 'radio' === $field['type'] ) {

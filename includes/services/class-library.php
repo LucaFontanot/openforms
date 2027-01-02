@@ -2,17 +2,17 @@
 /**
  * The services this plugin knows.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
-use OpenForms\Captcha\Captcha;
-use OpenForms\Hooks;
-use OpenForms\Integrations;
-use OpenForms\Payments\Gateways;
-use OpenForms\Redactor;
-use OpenForms\Submission;
+use Liberonda\Forms\Captcha\Captcha;
+use Liberonda\Forms\Hooks;
+use Liberonda\Forms\Integrations;
+use Liberonda\Forms\Payments\Gateways;
+use Liberonda\Forms\Redactor;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -99,8 +99,8 @@ class Library {
 	/** Add hooks. */
 	public static function init() {
 		add_action( 'rest_api_init', array( Rest_Services::class, 'routes' ) );
-		add_action( 'admin_post_openforms_oauth', array( OAuth::class, 'callback_page' ) );
-		add_filter( 'openforms_entry_meta', array( Visit::class, 'note' ), 5, 4 );
+		add_action( 'admin_post_liberonda_forms_oauth', array( OAuth::class, 'callback_page' ) );
+		add_filter( 'liberonda_forms_entry_meta', array( Visit::class, 'note' ), 5, 4 );
 	}
 
 	/** What the panel needs before it asks for anything. */
@@ -111,18 +111,18 @@ class Library {
 	/** Names of the groups, in the order of the page. */
 	public static function categories() {
 		return array(
-			'payment'    => __( 'Payments', 'openforms' ),
-			'spam'       => __( 'Anti-spam', 'openforms' ),
-			'email'      => __( 'E-mail marketing', 'openforms' ),
-			'crm'        => __( 'CRM', 'openforms' ),
-			'chat'       => __( 'Chat', 'openforms' ),
-			'sms'        => __( 'SMS and WhatsApp', 'openforms' ),
-			'automation' => __( 'Automation', 'openforms' ),
-			'storage'    => __( 'Sheets and storage', 'openforms' ),
-			'work'       => __( 'Projects and calendar', 'openforms' ),
-			'support'    => __( 'Customer support', 'openforms' ),
-			'analytics'  => __( 'Analytics and ads', 'openforms' ),
-			'other'      => __( 'Other plugins', 'openforms' ),
+			'payment'    => __( 'Payments', 'liberonda-forms' ),
+			'spam'       => __( 'Anti-spam', 'liberonda-forms' ),
+			'email'      => __( 'E-mail marketing', 'liberonda-forms' ),
+			'crm'        => __( 'CRM', 'liberonda-forms' ),
+			'chat'       => __( 'Chat', 'liberonda-forms' ),
+			'sms'        => __( 'SMS and WhatsApp', 'liberonda-forms' ),
+			'automation' => __( 'Automation', 'liberonda-forms' ),
+			'storage'    => __( 'Sheets and storage', 'liberonda-forms' ),
+			'work'       => __( 'Projects and calendar', 'liberonda-forms' ),
+			'support'    => __( 'Customer support', 'liberonda-forms' ),
+			'analytics'  => __( 'Analytics and ads', 'liberonda-forms' ),
+			'other'      => __( 'Other plugins', 'liberonda-forms' ),
 		);
 	}
 
@@ -179,7 +179,7 @@ class Library {
 		$values = array_filter( $values, 'is_scalar' );
 		ksort( $values );
 		// The time of the last change of the keys: another account has other lists.
-		$name = 'opf_svc_' . md5( wp_json_encode( array( $service->id(), $source, $values, $service->state( 'changed' ), determine_locale() ) ) );
+		$name = 'liberonda_forms_svc_' . md5( wp_json_encode( array( $service->id(), $source, $values, $service->state( 'changed' ), determine_locale() ) ) );
 		$list = $fresh ? false : get_transient( $name );
 		if ( ! is_array( $list ) ) {
 			$list = self::guarded(
@@ -210,7 +210,7 @@ class Library {
 			);
 			return new \WP_Error( $answer->get_error_code(), $text, array( 'status' => 400 ) );
 		}
-		$account = \OpenForms\Entries::cut( self::clean_error( $service, $answer ), 200 );
+		$account = \Liberonda\Forms\Entries::cut( self::clean_error( $service, $answer ), 200 );
 		$service->remember(
 			array(
 				'account' => $account,
@@ -228,7 +228,7 @@ class Library {
 		try {
 			return $work();
 		} catch ( \Throwable $e ) {
-			return new \WP_Error( 'opf_exception', $e->getMessage() );
+			return new \WP_Error( 'liberonda_forms_exception', $e->getMessage() );
 		} finally {
 			while ( ob_get_level() > $level ) {
 				ob_end_clean();
@@ -238,6 +238,6 @@ class Library {
 
 	/** An error without keys, tokens and markup. */
 	public static function clean_error( Connection $service, $text ) {
-		return \OpenForms\Entries::cut( trim( wp_strip_all_tags( Redactor::redact( (string) $text, $service->hidden() ) ) ), 500 );
+		return \Liberonda\Forms\Entries::cut( trim( wp_strip_all_tags( Redactor::redact( (string) $text, $service->hidden() ) ) ), 500 );
 	}
 }

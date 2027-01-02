@@ -1,12 +1,12 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Barcode;
+namespace LiberondaFormsLib\Mpdf\Barcode;
 
 /**
  * CODE11 barcodes.
  * Used primarily for labeling telecommunications equipment
  */
-class Code11 extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \OpenFormsLib\Mpdf\Barcode\BarcodeInterface
+class Code11 extends \LiberondaFormsLib\Mpdf\Barcode\AbstractBarcode implements \LiberondaFormsLib\Mpdf\Barcode\BarcodeInterface
 {
 
 	/**
@@ -107,7 +107,7 @@ class Code11 extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \Open
 		for ($i = 0; $i < $len; ++$i) {
 
 			if (!isset($chr[$code[$i]])) {
-				throw new \OpenFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid character "%s" in CODE11 barcode value "%s"', $code[$i], $code));
+				throw new \LiberondaFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid character "%s" in CODE11 barcode value "%s"', $code[$i], $code));
 			}
 
 			$seq = $chr[$code[$i]];

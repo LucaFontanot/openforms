@@ -3,23 +3,23 @@
 /**
  * This file is part of FPDI
  *
- * @package   OpenFormsLib\setasign\Fpdi
+ * @package   LiberondaFormsLib\setasign\Fpdi
  * @copyright Copyright (c) 2026 Setasign GmbH & Co. KG (https://www.setasign.com)
  * @license   http://opensource.org/licenses/mit-license The MIT License
  */
 
-namespace OpenFormsLib\setasign\Fpdi\PdfParser\Type;
+namespace LiberondaFormsLib\setasign\Fpdi\PdfParser\Type;
 
-use OpenFormsLib\setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Filter\Ascii85;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Filter\AsciiHex;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Filter\FilterException;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Filter\Flate;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Filter\Lzw;
-use OpenFormsLib\setasign\Fpdi\PdfParser\PdfParser;
-use OpenFormsLib\setasign\Fpdi\PdfParser\PdfParserException;
-use OpenFormsLib\setasign\Fpdi\PdfParser\StreamReader;
-use OpenFormsLib\setasign\FpdiPdfParser\PdfParser\Filter\Predictor;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Filter\Ascii85;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Filter\AsciiHex;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Filter\FilterException;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Filter\Flate;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Filter\Lzw;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\PdfParser;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\PdfParserException;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\StreamReader;
+use LiberondaFormsLib\setasign\FpdiPdfParser\PdfParser\Filter\Predictor;
 
 /**
  * Class representing a PDF stream object

@@ -2,14 +2,14 @@
 /**
  * A number the form works out.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Formula_Parser;
-use OpenForms\Money;
-use OpenForms\Schema;
+use Liberonda\Forms\Formula_Parser;
+use Liberonda\Forms\Money;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,7 +26,7 @@ class Calculation extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Calculation', 'openforms' );
+		return __( 'Calculation', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -63,32 +63,32 @@ class Calculation extends Input {
 		$number = array( 'format' => 'number' );
 
 		return array(
-			array( 'key' => 'formula', 'type' => 'formula', 'label' => __( 'Formula', 'openforms' ), 'default' => '', 'group' => 'content' ),
-			array( 'key' => 'hide', 'type' => 'toggle', 'label' => __( 'Do not show it to visitors', 'openforms' ), 'help' => __( 'It is worked out and kept with the entry. Conditions can use it. A careful visitor can still find it in the page.', 'openforms' ), 'default' => false, 'group' => 'content' ),
-			array( 'key' => 'total', 'type' => 'toggle', 'label' => __( 'This is the total to pay', 'openforms' ), 'default' => false, 'group' => 'content' ),
+			array( 'key' => 'formula', 'type' => 'formula', 'label' => __( 'Formula', 'liberonda-forms' ), 'default' => '', 'group' => 'content' ),
+			array( 'key' => 'hide', 'type' => 'toggle', 'label' => __( 'Do not show it to visitors', 'liberonda-forms' ), 'help' => __( 'It is worked out and kept with the entry. Conditions can use it. A careful visitor can still find it in the page.', 'liberonda-forms' ), 'default' => false, 'group' => 'content' ),
+			array( 'key' => 'total', 'type' => 'toggle', 'label' => __( 'This is the total to pay', 'liberonda-forms' ), 'default' => false, 'group' => 'content' ),
 			array(
 				'key'     => 'format',
 				'type'    => 'select',
-				'label'   => __( 'Write it as', 'openforms' ),
+				'label'   => __( 'Write it as', 'liberonda-forms' ),
 				'choices' => array(
-					'number'   => __( 'Number', 'openforms' ),
-					'currency' => __( 'Amount of money', 'openforms' ),
+					'number'   => __( 'Number', 'liberonda-forms' ),
+					'currency' => __( 'Amount of money', 'liberonda-forms' ),
 				),
 				'default' => 'number',
 				'group'   => 'format',
 			),
-			array( 'key' => 'currency', 'type' => 'select', 'label' => __( 'Currency', 'openforms' ), 'choices' => Money::currencies(), 'default' => 'EUR', 'group' => 'format', 'show_if' => array( 'format' => 'currency' ) ),
-			array( 'key' => 'decimals', 'type' => 'number', 'label' => __( 'Decimal places', 'openforms' ), 'default' => 2, 'min' => 0, 'max' => 6, 'group' => 'format' ),
-			array( 'key' => 'prefix', 'type' => 'text', 'label' => __( 'Before the number', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'format', 'show_if' => $number ),
-			array( 'key' => 'suffix', 'type' => 'text', 'label' => __( 'After the number', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'format', 'show_if' => $number ),
+			array( 'key' => 'currency', 'type' => 'select', 'label' => __( 'Currency', 'liberonda-forms' ), 'choices' => Money::currencies(), 'default' => 'EUR', 'group' => 'format', 'show_if' => array( 'format' => 'currency' ) ),
+			array( 'key' => 'decimals', 'type' => 'number', 'label' => __( 'Decimal places', 'liberonda-forms' ), 'default' => 2, 'min' => 0, 'max' => 6, 'group' => 'format' ),
+			array( 'key' => 'prefix', 'type' => 'text', 'label' => __( 'Before the number', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'format', 'show_if' => $number ),
+			array( 'key' => 'suffix', 'type' => 'text', 'label' => __( 'After the number', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'format', 'show_if' => $number ),
 			array(
 				'key'     => 'total_look',
 				'type'    => 'select',
-				'label'   => __( 'Look', 'openforms' ),
+				'label'   => __( 'Look', 'liberonda-forms' ),
 				'choices' => array(
-					'plain' => __( 'Plain', 'openforms' ),
-					'large' => __( 'Large number', 'openforms' ),
-					'bar'   => __( 'Bar with the name on one side', 'openforms' ),
+					'plain' => __( 'Plain', 'liberonda-forms' ),
+					'large' => __( 'Large number', 'liberonda-forms' ),
+					'bar'   => __( 'Bar with the name on one side', 'liberonda-forms' ),
 				),
 				'default' => 'plain',
 				'group'   => 'look',
@@ -160,9 +160,9 @@ class Calculation extends Input {
 			return '';
 		}
 
-		return '<output class="opf-total opf-total-' . esc_attr( $field['total_look'] ) . ( 'bar' === $field['total_look'] ? ' opf-box' : '' ) . '" id="' . esc_attr( $ctx['id'] ) . '" data-opf-total aria-live="off">'
-			. '<span class="opf-total-later">' . esc_html__( 'Worked out when you send the form.', 'openforms' ) . '</span>'
-			. '<span class="opf-total-value" hidden>&ndash;</span><span class="opf-sr" aria-live="polite" aria-atomic="true"></span></output>';
+		return '<output class="lbf-total lbf-total-' . esc_attr( $field['total_look'] ) . ( 'bar' === $field['total_look'] ? ' lbf-box' : '' ) . '" id="' . esc_attr( $ctx['id'] ) . '" data-lbf-total aria-live="off">'
+			. '<span class="lbf-total-later">' . esc_html__( 'Worked out when you send the form.', 'liberonda-forms' ) . '</span>'
+			. '<span class="lbf-total-value" hidden>&ndash;</span><span class="lbf-sr" aria-live="polite" aria-atomic="true"></span></output>';
 	}
 
 	/**
@@ -175,7 +175,7 @@ class Calculation extends Input {
 	public function format( $value, array $field, string $lang ): string {
 		$value = is_scalar( $value ) ? (string) $value : '';
 
-		return preg_match( \OpenForms\Logic::DECIMAL, $value ) ? Money::put( self::pattern( $field, $lang ), $value, $lang ) : $value;
+		return preg_match( \Liberonda\Forms\Logic::DECIMAL, $value ) ? Money::put( self::pattern( $field, $lang ), $value, $lang ) : $value;
 	}
 
 	/**

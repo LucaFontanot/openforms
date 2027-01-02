@@ -2,14 +2,14 @@
 /**
  * AWeber.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Entries;
-use OpenForms\Services\Delivery;
-use OpenForms\Services\OAuth;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\OAuth;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,12 +26,12 @@ class Aweber extends OAuth {
 		return array(
 			'name'     => 'AWeber',
 			'category' => 'email',
-			'text'     => __( 'Adds subscribers to a list, with tags and custom fields.', 'openforms' ),
+			'text'     => __( 'Adds subscribers to a list, with tags and custom fields.', 'liberonda-forms' ),
 			'link'     => 'https://labs.aweber.com/apps',
 			'steps'    => array(
-				__( 'Create a free developer account at AWeber Labs and add an app there.', 'openforms' ),
-				__( 'As the redirect address of the app enter the address shown here.', 'openforms' ),
-				__( 'Copy the client ID and the client secret here, save, then sign in below.', 'openforms' ),
+				__( 'Create a free developer account at AWeber Labs and add an app there.', 'liberonda-forms' ),
+				__( 'As the redirect address of the app enter the address shown here.', 'liberonda-forms' ),
+				__( 'Copy the client ID and the client secret here, save, then sign in below.', 'liberonda-forms' ),
 			),
 		);
 	}
@@ -60,7 +60,7 @@ class Aweber extends OAuth {
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
 					self::mailing_list(),
 					self::email(),
@@ -93,7 +93,7 @@ class Aweber extends OAuth {
 	public function send( Delivery $d ) {
 		$list = self::path_of( $d->get( 'list' ) );
 		if ( '' === $list ) {
-			return self::no( __( 'The list chosen in the form is not valid. Choose it again.', 'openforms' ) );
+			return self::no( __( 'The list chosen in the form is not valid. Choose it again.', 'liberonda-forms' ) );
 		}
 		$body = array_filter(
 			array(

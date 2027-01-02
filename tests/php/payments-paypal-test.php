@@ -2,17 +2,17 @@
 /**
  * PayPal against an invented PayPal: orders, notices, refunds and subscriptions.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 require __DIR__ . '/helpers.php';
 require __DIR__ . '/isolate.php';
 require __DIR__ . '/payments-kit.php';
 
-use OpenForms\Integrations;
-use OpenForms\Payments\Flow;
-use OpenForms\Payments\Gateways;
-use OpenForms\Payments\Store;
+use Liberonda\Forms\Integrations;
+use Liberonda\Forms\Payments\Flow;
+use Liberonda\Forms\Payments\Gateways;
+use Liberonda\Forms\Payments\Store;
 
 update_option( Integrations::OPTION . 'paypal', array( 'mode' => 'test', 'test_client' => 'client', 'test_secret' => 'shh', 'test_hook' => 'WH-1' ), false );
 
@@ -82,7 +82,7 @@ add_filter(
 	3
 );
 $notice = static function ( $type, array $about, $whole = true ) {
-	$request = new WP_REST_Request( 'POST', '/openforms/v1/pay/hook/paypal' );
+	$request = new WP_REST_Request( 'POST', '/liberonda-forms/v1/pay/hook/paypal' );
 	$request->set_header( 'content-type', 'application/json' );
 	foreach ( array( 'auth-algo' => 'SHA256withRSA', 'cert-url' => 'https://api.sandbox.paypal.com/c', 'transmission-id' => 't', 'transmission-sig' => $whole ? 's' : '', 'transmission-time' => 'now' ) as $name => $value ) {
 		$request->set_header( 'paypal-' . $name, $value );
@@ -98,30 +98,30 @@ $id                    = $form( array( 'providers' => array( 'paypal' ) ) );
 list( , $entry, $pay ) = $send( $id, $by );
 $go                    = Flow::begin( $pay, 'paypal' );
 $pay                   = Store::get( $pay['id'] );
-opf_eq( array( 'https://www.sandbox.paypal.com/checkoutnow?token=ORDER1', 'ORDER1' ), array( $go['url'], $pay['ref'] ), 'the page of PayPal' );
-opf_eq( array( array( 'currency_code' => 'EUR', 'value' => '49.00' ), $pay['uid'] ), array( $pp->body['purchase_units'][0]['amount'], $pp->body['purchase_units'][0]['custom_id'] ), 'the amount is the one written down' );
-opf_ok( ! empty( $pp->head['paypal-request-id'] ), 'the request can be repeated' );
-opf_eq( 'waiting', Flow::look( $pay )['state'], 'not approved is not paid' );
-opf_eq( array(), $left( $entry ), 'and nothing leaves' );
+liberonda_forms_eq( array( 'https://www.sandbox.paypal.com/checkoutnow?token=ORDER1', 'ORDER1' ), array( $go['url'], $pay['ref'] ), 'the page of PayPal' );
+liberonda_forms_eq( array( array( 'currency_code' => 'EUR', 'value' => '49.00' ), $pay['uid'] ), array( $pp->body['purchase_units'][0]['amount'], $pp->body['purchase_units'][0]['custom_id'] ), 'the amount is the one written down' );
+liberonda_forms_ok( ! empty( $pp->head['paypal-request-id'] ), 'the request can be repeated' );
+liberonda_forms_eq( 'waiting', Flow::look( $pay )['state'], 'not approved is not paid' );
+liberonda_forms_eq( array(), $left( $entry ), 'and nothing leaves' );
 
 $pp->orders['ORDER1']['status'] = 'APPROVED';
 $about                          = array( 'id' => 'ORDER1', 'purchase_units' => array( array( 'custom_id' => $pay['uid'] ) ) );
 $pp->signed                     = 'FAILURE';
-opf_eq( 401, $notice( 'CHECKOUT.ORDER.APPROVED', $about ), 'a notice PayPal does not know' );
-opf_eq( 401, $notice( 'CHECKOUT.ORDER.APPROVED', $about, false ), 'a notice without a signature' );
-opf_eq( 'waiting', Store::get( $pay['id'] )['state'], 'change nothing' );
+liberonda_forms_eq( 401, $notice( 'CHECKOUT.ORDER.APPROVED', $about ), 'a notice PayPal does not know' );
+liberonda_forms_eq( 401, $notice( 'CHECKOUT.ORDER.APPROVED', $about, false ), 'a notice without a signature' );
+liberonda_forms_eq( 'waiting', Store::get( $pay['id'] )['state'], 'change nothing' );
 $pp->signed = 'SUCCESS';
-opf_eq( 200, $notice( 'CHECKOUT.ORDER.APPROVED', $about ), 'a good notice' );
+liberonda_forms_eq( 200, $notice( 'CHECKOUT.ORDER.APPROVED', $about ), 'a good notice' );
 $now = Store::get( $pay['id'] );
-opf_eq( array( 'paid', 'CAPORDER1' ), array( $now['state'], $now['charge'] ), 'takes the money of an approved order' );
-opf_eq( array( 'n0000a1', 'n0000c1' ), $left( $entry ), 'and the e-mails leave' );
+liberonda_forms_eq( array( 'paid', 'CAPORDER1' ), array( $now['state'], $now['charge'] ), 'takes the money of an approved order' );
+liberonda_forms_eq( array( 'n0000a1', 'n0000c1' ), $left( $entry ), 'and the e-mails leave' );
 $notice( 'PAYMENT.CAPTURE.COMPLETED', array( 'custom_id' => $pay['uid'], 'supplementary_data' => array( 'related_ids' => array( 'order_id' => 'ORDER1' ) ) ) );
-opf_eq( 1, count( array_keys( $pp->asked, 'POST /v2/checkout/orders/ORDER1/capture', true ) ), 'the money is taken once' );
-opf_eq( array( 'n0000a1', 'n0000c1' ), $left( $entry ), 'the e-mails leave once' );
+liberonda_forms_eq( 1, count( array_keys( $pp->asked, 'POST /v2/checkout/orders/ORDER1/capture', true ) ), 'the money is taken once' );
+liberonda_forms_eq( array( 'n0000a1', 'n0000c1' ), $left( $entry ), 'the e-mails leave once' );
 
 $paypal = Gateways::get( 'paypal' );
 $back   = $paypal->refund( $now, 1050, 'key' );
-opf_eq( array( array( 'ref' => 'REF1' ), array( 'currency_code' => 'EUR', 'value' => '10.50' ), 'key' ), array( $back, $pp->body['amount'], $pp->head['paypal-request-id'] ), 'a part is given back' );
+liberonda_forms_eq( array( array( 'ref' => 'REF1' ), array( 'currency_code' => 'EUR', 'value' => '10.50' ), 'key' ), array( $back, $pp->body['amount'], $pp->head['paypal-request-id'] ), 'a part is given back' );
 
 /* An order for another amount is never taken. */
 
@@ -130,37 +130,37 @@ Flow::begin( $pay, 'paypal' );
 $pp->orders['ORDER2']['status']                               = 'APPROVED';
 $pp->orders['ORDER2']['purchase_units'][0]['amount']['value'] = '0.49';
 Flow::look( Store::get( $pay['id'] ) );
-opf_ok( 'paid' !== Store::get( $pay['id'] )['state'] && ! in_array( 'POST /v2/checkout/orders/ORDER2/capture', $pp->asked, true ), 'another amount is not taken' );
+liberonda_forms_ok( 'paid' !== Store::get( $pay['id'] )['state'] && ! in_array( 'POST /v2/checkout/orders/ORDER2/capture', $pp->asked, true ), 'another amount is not taken' );
 
 /* A token that is refused is asked again, once. */
 
 $pp->old = 'T' . $pp->tokens;
 $before  = $pp->tokens;
 list( , , $pay ) = $send( $id, $by );
-opf_ok( ! is_wp_error( Flow::begin( $pay, 'paypal' ) ), 'the payment starts with a new token' );
-opf_eq( $before + 1, $pp->tokens, 'asked once' );
+liberonda_forms_ok( ! is_wp_error( Flow::begin( $pay, 'paypal' ) ), 'the payment starts with a new token' );
+liberonda_forms_eq( $before + 1, $pp->tokens, 'asked once' );
 
 /* A subscription. */
 
 $sub = array( 'amount' => array( 'currency_code' => 'EUR', 'value' => '49.00' ) );
 $row = array_merge( Store::get( $pay['id'] ), array( 'uid' => 'u1', 'ref' => '', 'parent_id' => 0, 'subscription' => '' ) );
 $out = $paypal->start( $row, array( 'title' => 'Club', 'lang' => 'it_IT', 'back' => 'https://a.example/', 'cancel' => 'https://a.example/', 'reference' => 'r', 'fresh' => 1, 'repeat' => array( 'unit' => 'month', 'every' => 1, 'times' => 0 ) ) );
-opf_eq( array( 'I-SUB1', 'https://www.sandbox.paypal.com/sub', 'it-IT' ), array( $out['ref'], $out['url'], $pp->body['application_context']['locale'] ), 'a subscription begins' );
+liberonda_forms_eq( array( 'I-SUB1', 'https://www.sandbox.paypal.com/sub', 'it-IT' ), array( $out['ref'], $out['url'], $pp->body['application_context']['locale'] ), 'a subscription begins' );
 $row['ref'] = 'I-SUB1';
-opf_eq( 'waiting', $paypal->ask( $row )['state'], 'not approved yet' );
+liberonda_forms_eq( 'waiting', $paypal->ask( $row )['state'], 'not approved yet' );
 $pp->sub   = 'ACTIVE';
-opf_eq( 'processing', $paypal->ask( $row )['state'], 'approved, the money is on its way' );
+liberonda_forms_eq( 'processing', $paypal->ask( $row )['state'], 'approved, the money is on its way' );
 $pp->sales = array( array( 'id' => 'S2', 'status' => 'COMPLETED', 'time' => '2027-02-01T10:00:00Z', 'amount_with_breakdown' => array( 'gross_amount' => $sub['amount'] ) ), array( 'id' => 'S1', 'status' => 'COMPLETED', 'time' => '2027-01-01T10:00:00Z', 'amount_with_breakdown' => array( 'gross_amount' => $sub['amount'] ) ) );
 $first     = $paypal->ask( $row );
-opf_eq( array( 'paid', 4900, 'S1', 'I-SUB1', 'u1' ), array( $first['state'], $first['amount'], $first['charge'], $first['subscription'], $first['uid'] ), 'the first payment is the oldest' );
+liberonda_forms_eq( array( 'paid', 4900, 'S1', 'I-SUB1', 'u1' ), array( $first['state'], $first['amount'], $first['charge'], $first['subscription'], $first['uid'] ), 'the first payment is the oldest' );
 $row['subscription'] = 'I-SUB1';
-opf_eq( array( 'S1', 'S2' ), array_column( $paypal->renewals( $row ), 'charge' ), 'the renewals, in order' );
-opf_ok( is_wp_error( $paypal->refund( $row, 100, 'k' ) ), 'a payment of a subscription is refunded at PayPal' );
-opf_eq( array( 'active', true, 'ended' ), array( $paypal->subscription( $row ), $paypal->cancel( $row ), $paypal->subscription( $row ) ), 'ended by the owner' );
+liberonda_forms_eq( array( 'S1', 'S2' ), array_column( $paypal->renewals( $row ), 'charge' ), 'the renewals, in order' );
+liberonda_forms_ok( is_wp_error( $paypal->refund( $row, 100, 'k' ) ), 'a payment of a subscription is refunded at PayPal' );
+liberonda_forms_eq( array( 'active', true, 'ended' ), array( $paypal->subscription( $row ), $paypal->cancel( $row ), $paypal->subscription( $row ) ), 'ended by the owner' );
 
 /* Currencies. */
 
-opf_eq( array( true, false, false ), array( $paypal->takes( 100000, 'HUF' ), $paypal->takes( 100050, 'HUF' ), $paypal->takes( 100, 'XOF' ) ), 'whole forints, and only known currencies' );
+liberonda_forms_eq( array( true, false, false ), array( $paypal->takes( 100000, 'HUF' ), $paypal->takes( 100050, 'HUF' ), $paypal->takes( 100, 'XOF' ) ), 'whole forints, and only known currencies' );
 
 $clean();
-opf_done();
+liberonda_forms_done();

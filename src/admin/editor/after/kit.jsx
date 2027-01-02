@@ -25,8 +25,8 @@ export const ofType = ( doc, ...types ) => doc.fields.filter( ( f ) => types.inc
 export function FieldSelect( { label, help, value, onChange, fields, none } ) {
 	const lost = value && ! fields.some( ( f ) => f.key === value );
 	return <Select label={ label } help={ help } value={ value } onChange={ onChange } options={ [
-		{ value: '', label: none || __( 'None', 'openforms' ) },
-		...( lost ? [ { value, label: sprintf( __( 'A field that is gone (%s)', 'openforms' ), value ) } ] : [] ),
+		{ value: '', label: none || __( 'None', 'liberonda-forms' ) },
+		...( lost ? [ { value, label: sprintf( __( 'A field that is gone (%s)', 'liberonda-forms' ), value ) } ] : [] ),
 		...fields.map( ( f ) => ( { value: f.key, label: fieldLabel( f ) } ) ),
 	] } />;
 }
@@ -34,17 +34,17 @@ export function FieldSelect( { label, help, value, onChange, fields, none } ) {
 // Several fields, as small boxes to tick.
 export function FieldTicks( { label, help, value, onChange, fields } ) {
 	return (
-		<fieldset className="of-ticks">
+		<fieldset className="lbf-a-ticks">
 			<legend>{ label }</legend>
-			{ help && <p className="of-field__help">{ help }</p> }
+			{ help && <p className="lbf-a-field__help">{ help }</p> }
 			<div>
 				{ fields.map( ( f ) => (
-					<label key={ f.key } className="of-check">
+					<label key={ f.key } className="lbf-a-check">
 						<input type="checkbox" checked={ value.includes( f.key ) } onChange={ ( e ) => onChange( e.target.checked ? [ ...value, f.key ] : value.filter( ( k ) => k !== f.key ) ) } />
 						<span>{ fieldLabel( f ) }</span>
 					</label>
 				) ) }
-				{ ! fields.length && <p className="of-muted">{ __( 'There is no field for this yet.', 'openforms' ) }</p> }
+				{ ! fields.length && <p className="lbf-a-muted">{ __( 'There is no field for this yet.', 'liberonda-forms' ) }</p> }
 			</div>
 		</fieldset>
 	);
@@ -62,4 +62,4 @@ const DRAWN = {
 	approval: ( <g><path d="M9 7h26v22H18l-9 8z" fill="#8fbfa8" stroke="#0f4a3c" strokeWidth="2" strokeLinejoin="round" /><path d="m16 18 4 4 8-9" fill="none" stroke="#0f4a3c" strokeWidth="2.500" strokeLinecap="round" strokeLinejoin="round" /><circle cx="41" cy="37" r="10" fill="#ff6b4a" /><path d="m37.500 33.500 7 7m0-7-7 7" stroke="#fff" strokeWidth="2.500" strokeLinecap="round" /></g> ),
 	front: ( <g><rect x="6" y="8" width="44" height="38" rx="3" fill="#fff" stroke="#0f4a3c" strokeWidth="2" /><path d="M6 18h44" stroke="#0f4a3c" strokeWidth="2" /><path d="M6 11a3 3 0 0 1 3-3h38a3 3 0 0 1 3 3v7H6z" fill="#0f4a3c" /><rect x="11" y="23" width="15" height="7" fill="#ffc145" /><rect x="30" y="23" width="15" height="7" fill="#8fbfa8" /><rect x="11" y="34" width="15" height="7" fill="#8fbfa8" /><rect x="30" y="34" width="15" height="7" fill="#ff6b4a" /></g> ),
 };
-export const Drawing = ( { name, size = 56 } ) => <svg className="of-after__art" width={ size } height={ size * 52 / 56 } viewBox="0 0 56 52" aria-hidden="true">{ DRAWN[ name ] }</svg>;
+export const Drawing = ( { name, size = 56 } ) => <svg className="lbf-a-after__art" width={ size } height={ size * 52 / 56 } viewBox="0 0 56 52" aria-hidden="true">{ DRAWN[ name ] }</svg>;

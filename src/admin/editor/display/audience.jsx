@@ -19,7 +19,7 @@ function PagePick( { value, onChange } ) {
 	useEffect( () => {
 		if ( value && ! titles[ value ] ) {
 			ask( 'include=' + Number( value ) ).then( ( list ) => {
-				titles[ value ] = list[ 0 ] ? plain( list[ 0 ].title ) : sprintf( __( 'Page %s', 'openforms' ), value );
+				titles[ value ] = list[ 0 ] ? plain( list[ 0 ].title ) : sprintf( __( 'Page %s', 'liberonda-forms' ), value );
 				setLoaded( ( n ) => n + 1 );
 			}, () => {} );
 		}
@@ -37,13 +37,13 @@ function PagePick( { value, onChange } ) {
 		};
 	}, [ text ] );
 	if ( value ) {
-		return <span className="of-show__page"><strong>{ titles[ value ] || sprintf( __( 'Page %s', 'openforms' ), value ) }</strong><Button small kind="ghost" onClick={ () => onChange( '' ) }>{ __( 'Change', 'openforms' ) }</Button></span>;
+		return <span className="lbf-a-show__page"><strong>{ titles[ value ] || sprintf( __( 'Page %s', 'liberonda-forms' ), value ) }</strong><Button small kind="ghost" onClick={ () => onChange( '' ) }>{ __( 'Change', 'liberonda-forms' ) }</Button></span>;
 	}
 	return (
-		<div className="of-show__find">
-			<input id={ id } type="search" className="of-input" value={ text } placeholder={ __( 'Search by title', 'openforms' ) } aria-label={ __( 'Search a page by its title', 'openforms' ) } onChange={ ( e ) => setText( e.target.value ) } />
+		<div className="lbf-a-show__find">
+			<input id={ id } type="search" className="lbf-a-input" value={ text } placeholder={ __( 'Search by title', 'liberonda-forms' ) } aria-label={ __( 'Search a page by its title', 'liberonda-forms' ) } onChange={ ( e ) => setText( e.target.value ) } />
 			<div role="status">
-				{ found && ! found.length && <p className="of-muted">{ __( 'No published page has this title.', 'openforms' ) }</p> }
+				{ found && ! found.length && <p className="lbf-a-muted">{ __( 'No published page has this title.', 'liberonda-forms' ) }</p> }
 				{ found && found.length > 0 && <ul>{ found.map( ( p ) => <li key={ p.id }><button type="button" onClick={ () => {
 					titles[ p.id ] = plain( p.title );
 					onChange( String( p.id ) );
@@ -54,40 +54,40 @@ function PagePick( { value, onChange } ) {
 }
 
 const kinds = () => [
-	{ value: 'post', label: __( 'This page', 'openforms' ) },
-	{ value: 'front', label: __( 'The home page', 'openforms' ) },
-	{ value: 'type', label: __( 'Every page of a kind', 'openforms' ) },
-	{ value: 'term', label: __( 'What is in a category', 'openforms' ) },
-	{ value: 'address', label: __( 'Addresses that match', 'openforms' ) },
+	{ value: 'post', label: __( 'This page', 'liberonda-forms' ) },
+	{ value: 'front', label: __( 'The home page', 'liberonda-forms' ) },
+	{ value: 'type', label: __( 'Every page of a kind', 'liberonda-forms' ) },
+	{ value: 'term', label: __( 'What is in a category', 'liberonda-forms' ) },
+	{ value: 'address', label: __( 'Addresses that match', 'liberonda-forms' ) },
 ];
 
 function Places( { rows, onChange, label } ) {
-	const list = ( options ) => [ { value: '', label: __( 'Choose…', 'openforms' ) }, ...options.map( ( [ value, name ] ) => ( { value, label: name } ) ) ];
+	const list = ( options ) => [ { value: '', label: __( 'Choose…', 'liberonda-forms' ) }, ...options.map( ( [ value, name ] ) => ( { value, label: name } ) ) ];
 	const set = ( i, patch ) => onChange( rows.map( ( row, n ) => ( n === i ? { ...row, ...patch } : row ) ) );
 	return (
-		<fieldset className="of-show__places">
+		<fieldset className="lbf-a-show__places">
 			<legend>{ label }</legend>
 			{ rows.map( ( row, i ) => (
-				<div key={ i } className="of-show__place">
-					<select className="of-input of-select" aria-label={ __( 'Kind', 'openforms' ) } value={ row.kind } onChange={ ( e ) => set( i, { kind: e.target.value, value: '' } ) }>{ kinds().map( ( k ) => <option key={ k.value } value={ k.value }>{ k.label }</option> ) }</select>
+				<div key={ i } className="lbf-a-show__place">
+					<select className="lbf-a-input lbf-a-select" aria-label={ __( 'Kind', 'liberonda-forms' ) } value={ row.kind } onChange={ ( e ) => set( i, { kind: e.target.value, value: '' } ) }>{ kinds().map( ( k ) => <option key={ k.value } value={ k.value }>{ k.label }</option> ) }</select>
 					{ row.kind === 'post' && <PagePick value={ row.value } onChange={ ( value ) => set( i, { value } ) } /> }
-					{ ( row.kind === 'type' || row.kind === 'term' ) && <select className="of-input of-select" aria-label={ row.kind === 'type' ? __( 'Kind of page', 'openforms' ) : __( 'Category', 'openforms' ) } value={ row.value } onChange={ ( e ) => set( i, { value: e.target.value } ) }>{ list( row.kind === 'type' ? given().types : given().terms ).map( ( o ) => <option key={ o.value } value={ o.value }>{ o.label }</option> ) }</select> }
-					{ row.kind === 'address' && <input className="of-input" dir="ltr" placeholder="/shop/*" aria-label={ __( 'Address; * stands for anything', 'openforms' ) } title={ __( 'Address; * stands for anything', 'openforms' ) } value={ row.value } onChange={ ( e ) => set( i, { value: e.target.value } ) } /> }
+					{ ( row.kind === 'type' || row.kind === 'term' ) && <select className="lbf-a-input lbf-a-select" aria-label={ row.kind === 'type' ? __( 'Kind of page', 'liberonda-forms' ) : __( 'Category', 'liberonda-forms' ) } value={ row.value } onChange={ ( e ) => set( i, { value: e.target.value } ) }>{ list( row.kind === 'type' ? given().types : given().terms ).map( ( o ) => <option key={ o.value } value={ o.value }>{ o.label }</option> ) }</select> }
+					{ row.kind === 'address' && <input className="lbf-a-input" dir="ltr" placeholder="/shop/*" aria-label={ __( 'Address; * stands for anything', 'liberonda-forms' ) } title={ __( 'Address; * stands for anything', 'liberonda-forms' ) } value={ row.value } onChange={ ( e ) => set( i, { value: e.target.value } ) } /> }
 					{ row.kind === 'front' && <span /> }
-					<Button small kind="ghost" icon="close" aria-label={ __( 'Remove', 'openforms' ) } onClick={ () => onChange( rows.filter( ( _, n ) => n !== i ) ) } />
+					<Button small kind="ghost" icon="close" aria-label={ __( 'Remove', 'liberonda-forms' ) } onClick={ () => onChange( rows.filter( ( _, n ) => n !== i ) ) } />
 				</div>
 			) ) }
-			<Button small icon="plus" onClick={ () => onChange( [ ...rows, { kind: 'post', value: '' } ] ) }>{ __( 'Add pages', 'openforms' ) }</Button>
+			<Button small icon="plus" onClick={ () => onChange( [ ...rows, { kind: 'post', value: '' } ] ) }>{ __( 'Add pages', 'liberonda-forms' ) }</Button>
 		</fieldset>
 	);
 }
 
 export function Pages( { where, put } ) {
 	return (
-		<div className="of-stack">
-			{ where.pages === 'some' && <Places label={ __( 'It opens on', 'openforms' ) } rows={ where.only } onChange={ ( only ) => put( 'where', { only }, 'only' ) } /> }
-			<Fold id="show-not" title={ __( 'Except on some pages', 'openforms' ) } note={ where.not.length ? String( where.not.length ) : undefined } open={ where.not.length > 0 }>
-				<Places label={ __( 'It never opens on', 'openforms' ) } rows={ where.not } onChange={ ( not ) => put( 'where', { not }, 'not' ) } />
+		<div className="lbf-a-stack">
+			{ where.pages === 'some' && <Places label={ __( 'It opens on', 'liberonda-forms' ) } rows={ where.only } onChange={ ( only ) => put( 'where', { only }, 'only' ) } /> }
+			<Fold id="show-not" title={ __( 'Except on some pages', 'liberonda-forms' ) } note={ where.not.length ? String( where.not.length ) : undefined } open={ where.not.length > 0 }>
+				<Places label={ __( 'It never opens on', 'liberonda-forms' ) } rows={ where.not } onChange={ ( not ) => put( 'where', { not }, 'not' ) } />
 			</Fold>
 		</div>
 	);
@@ -96,15 +96,15 @@ export function Pages( { where, put } ) {
 export function Often( { stops, put } ) {
 	const set = ( patch, tag ) => put( 'stops', patch, tag );
 	return (
-		<div className="of-stack">
-			<Choice label={ __( 'To the same visitor it opens by itself', 'openforms' ) } value={ stops.again } onChange={ ( again ) => set( { again } ) } options={ [
-				{ value: 'days', label: __( 'Once in some days', 'openforms' ) },
-				{ value: 'visit', label: __( 'Once per visit', 'openforms' ) },
-				{ value: 'always', label: __( 'Every time', 'openforms' ) },
+		<div className="lbf-a-stack">
+			<Choice label={ __( 'To the same visitor it opens by itself', 'liberonda-forms' ) } value={ stops.again } onChange={ ( again ) => set( { again } ) } options={ [
+				{ value: 'days', label: __( 'Once in some days', 'liberonda-forms' ) },
+				{ value: 'visit', label: __( 'Once per visit', 'liberonda-forms' ) },
+				{ value: 'always', label: __( 'Every time', 'liberonda-forms' ) },
 			] } />
-			{ stops.again === 'days' && <Num label={ __( 'Days', 'openforms' ) } inline value={ stops.days } onChange={ ( v ) => set( { days: v }, 'days' ) } /> }
-			<Switch label={ __( 'Never again after sending', 'openforms' ) } checked={ stops.sent } onChange={ ( sent ) => set( { sent } ) } />
-			<Num label={ __( 'Stop after it was closed this many times', 'openforms' ) } help={ __( '0 means no limit. The browser of the visitor remembers this; no cookie is used.', 'openforms' ) } value={ stops.closed } onChange={ ( v ) => set( { closed: v }, 'closed' ) } />
+			{ stops.again === 'days' && <Num label={ __( 'Days', 'liberonda-forms' ) } inline value={ stops.days } onChange={ ( v ) => set( { days: v }, 'days' ) } /> }
+			<Switch label={ __( 'Never again after sending', 'liberonda-forms' ) } checked={ stops.sent } onChange={ ( sent ) => set( { sent } ) } />
+			<Num label={ __( 'Stop after it was closed this many times', 'liberonda-forms' ) } help={ __( '0 means no limit. The browser of the visitor remembers this; no cookie is used.', 'liberonda-forms' ) } value={ stops.closed } onChange={ ( v ) => set( { closed: v }, 'closed' ) } />
 		</div>
 	);
 }
@@ -120,36 +120,36 @@ export function People( { who, stops, put } ) {
 	const row = ( i, patch ) => set( { from: rows.map( ( r, n ) => ( n === i ? { ...r, ...patch } : r ) ) }, 'from' );
 	const chosen = who.people !== 'all' || who.devices.length < 3 || rows.length > 0 || stops.from || stops.until;
 	return (
-		<Fold id="show-people" title={ __( 'To whom and when', 'openforms' ) } note={ chosen ? __( 'In use', 'openforms' ) : __( 'Everybody, always', 'openforms' ) } open={ false }>
-			<div className="of-stack">
-				<Choice label={ __( 'Visitors', 'openforms' ) } value={ who.people } onChange={ ( people ) => set( { people } ) } options={ [
-					{ value: 'all', label: __( 'Everybody', 'openforms' ) },
-					{ value: 'out', label: __( 'Not logged in', 'openforms' ) },
-					{ value: 'in', label: __( 'Logged in', 'openforms' ) },
+		<Fold id="show-people" title={ __( 'To whom and when', 'liberonda-forms' ) } note={ chosen ? __( 'In use', 'liberonda-forms' ) : __( 'Everybody, always', 'liberonda-forms' ) } open={ false }>
+			<div className="lbf-a-stack">
+				<Choice label={ __( 'Visitors', 'liberonda-forms' ) } value={ who.people } onChange={ ( people ) => set( { people } ) } options={ [
+					{ value: 'all', label: __( 'Everybody', 'liberonda-forms' ) },
+					{ value: 'out', label: __( 'Not logged in', 'liberonda-forms' ) },
+					{ value: 'in', label: __( 'Logged in', 'liberonda-forms' ) },
 				] } />
-				<fieldset className="of-show__places">
-					<legend>{ __( 'Devices', 'openforms' ) }</legend>
-					<div className="of-row">{ device( 'desktop', __( 'Computer', 'openforms' ) ) }{ device( 'tablet', __( 'Tablet', 'openforms' ) ) }{ device( 'phone', __( 'Phone', 'openforms' ) ) }</div>
+				<fieldset className="lbf-a-show__places">
+					<legend>{ __( 'Devices', 'liberonda-forms' ) }</legend>
+					<div className="lbf-a-row">{ device( 'desktop', __( 'Computer', 'liberonda-forms' ) ) }{ device( 'tablet', __( 'Tablet', 'liberonda-forms' ) ) }{ device( 'phone', __( 'Phone', 'liberonda-forms' ) ) }</div>
 				</fieldset>
-				<div className="of-show__pair">
-					<Text label={ __( 'From', 'openforms' ) } optional type="datetime-local" value={ when( stops.from ) } onChange={ ( from ) => put( 'stops', { from } ) } />
-					<Text label={ __( 'Until', 'openforms' ) } optional type="datetime-local" value={ when( stops.until, '23:59' ) } onChange={ ( until ) => put( 'stops', { until } ) } />
+				<div className="lbf-a-show__pair">
+					<Text label={ __( 'From', 'liberonda-forms' ) } optional type="datetime-local" value={ when( stops.from ) } onChange={ ( from ) => put( 'stops', { from } ) } />
+					<Text label={ __( 'Until', 'liberonda-forms' ) } optional type="datetime-local" value={ when( stops.until, '23:59' ) } onChange={ ( until ) => put( 'stops', { until } ) } />
 				</div>
-				<fieldset className="of-show__places">
-					<legend>{ __( 'Only who arrives from', 'openforms' ) }</legend>
+				<fieldset className="lbf-a-show__places">
+					<legend>{ __( 'Only who arrives from', 'liberonda-forms' ) }</legend>
 					{ rows.map( ( r, i ) => (
-						<div key={ i } className="of-show__place">
-							<select className="of-input of-select" aria-label={ __( 'Kind', 'openforms' ) } value={ r.kind } onChange={ ( e ) => row( i, { kind: e.target.value } ) }>
-								<option value="site">{ __( 'A site', 'openforms' ) }</option>
-								<option value="utm_source">{ __( 'Campaign: source', 'openforms' ) }</option>
-								<option value="utm_medium">{ __( 'Campaign: medium', 'openforms' ) }</option>
-								<option value="utm_campaign">{ __( 'Campaign: name', 'openforms' ) }</option>
+						<div key={ i } className="lbf-a-show__place">
+							<select className="lbf-a-input lbf-a-select" aria-label={ __( 'Kind', 'liberonda-forms' ) } value={ r.kind } onChange={ ( e ) => row( i, { kind: e.target.value } ) }>
+								<option value="site">{ __( 'A site', 'liberonda-forms' ) }</option>
+								<option value="utm_source">{ __( 'Campaign: source', 'liberonda-forms' ) }</option>
+								<option value="utm_medium">{ __( 'Campaign: medium', 'liberonda-forms' ) }</option>
+								<option value="utm_campaign">{ __( 'Campaign: name', 'liberonda-forms' ) }</option>
 							</select>
-							<input className="of-input" dir="ltr" placeholder={ r.kind === 'site' ? 'google' : 'newsletter' } aria-label={ __( 'Value', 'openforms' ) } value={ r.value } onChange={ ( e ) => row( i, { value: e.target.value } ) } />
-							<Button small kind="ghost" icon="close" aria-label={ __( 'Remove', 'openforms' ) } onClick={ () => set( { from: rows.filter( ( _, n ) => n !== i ) } ) } />
+							<input className="lbf-a-input" dir="ltr" placeholder={ r.kind === 'site' ? 'google' : 'newsletter' } aria-label={ __( 'Value', 'liberonda-forms' ) } value={ r.value } onChange={ ( e ) => row( i, { value: e.target.value } ) } />
+							<Button small kind="ghost" icon="close" aria-label={ __( 'Remove', 'liberonda-forms' ) } onClick={ () => set( { from: rows.filter( ( _, n ) => n !== i ) } ) } />
 						</div>
 					) ) }
-					<Button small icon="plus" onClick={ () => set( { from: [ ...rows, { kind: 'site', value: '' } ] } ) }>{ __( 'Add a site or a campaign', 'openforms' ) }</Button>
+					<Button small icon="plus" onClick={ () => set( { from: [ ...rows, { kind: 'site', value: '' } ] } ) }>{ __( 'Add a site or a campaign', 'liberonda-forms' ) }</Button>
 				</fieldset>
 			</div>
 		</Fold>

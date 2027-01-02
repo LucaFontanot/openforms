@@ -45,7 +45,7 @@ export function Thumb( { look } ) {
 	}[ look.header ];
 	const button = { square: 0, rounded: 2, pill: 5 }[ look.button ] ?? 2;
 	return (
-		<svg viewBox="0 0 120 84" aria-hidden="true" className="of-mailthumb">
+		<svg viewBox="0 0 120 84" aria-hidden="true" className="lbf-a-mailthumb">
 			<rect width="120" height="84" fill={ look.background } />
 			<rect x="22" y="10" width="76" height="64" rx={ Math.min( 5, ( look.radius || 0 ) / 3 ) } fill={ c } />
 			{ top }
@@ -69,29 +69,29 @@ export function LookControls( { value, above = [], onChange, inherit } ) {
 	const pick = ( theme ) => set( { theme, background: '', card: '', text: '', font: '', button: '', width: 0 } );
 	const base = resolve( ...above );
 	return (
-		<div className="of-stack">
-			<Choice tiles label={ __( 'Design', 'openforms' ) } value={ value.theme || ( inherit ? '' : 'plain' ) } onChange={ pick } options={ [
+		<div className="lbf-a-stack">
+			<Choice tiles label={ __( 'Design', 'liberonda-forms' ) } value={ value.theme || ( inherit ? '' : 'plain' ) } onChange={ pick } options={ [
 				...( inherit ? [ { value: '', label: inherit, art: <Thumb look={ base } /> } ] : [] ),
 				...kit().themes.map( ( t ) => ( { value: t.id, label: t.name, art: <Thumb look={ { ...t, accent: value.accent || t.accent } } /> } ) ),
 			] } />
-			<div className="of-mailtints">
-				<Tint label={ __( 'Main colour', 'openforms' ) } value={ value.accent } fallback={ under.accent } onChange={ ( v ) => set( { accent: v }, 'accent' ) } />
-				<Tint label={ __( 'Around the message', 'openforms' ) } value={ value.background } fallback={ under.background } onChange={ ( v ) => set( { background: v }, 'background' ) } />
-				<Tint label={ __( 'Paper', 'openforms' ) } value={ value.card } fallback={ under.card } onChange={ ( v ) => set( { card: v }, 'card' ) } />
-				<Tint label={ __( 'Text', 'openforms' ) } value={ value.text } fallback={ under.text } onChange={ ( v ) => set( { text: v }, 'text' ) } />
+			<div className="lbf-a-mailtints">
+				<Tint label={ __( 'Main colour', 'liberonda-forms' ) } value={ value.accent } fallback={ under.accent } onChange={ ( v ) => set( { accent: v }, 'accent' ) } />
+				<Tint label={ __( 'Around the message', 'liberonda-forms' ) } value={ value.background } fallback={ under.background } onChange={ ( v ) => set( { background: v }, 'background' ) } />
+				<Tint label={ __( 'Paper', 'liberonda-forms' ) } value={ value.card } fallback={ under.card } onChange={ ( v ) => set( { card: v }, 'card' ) } />
+				<Tint label={ __( 'Text', 'liberonda-forms' ) } value={ value.text } fallback={ under.text } onChange={ ( v ) => set( { text: v }, 'text' ) } />
 			</div>
-			<div className="of-grid">
-				<Select label={ __( 'Letters', 'openforms' ) } value={ value.font } onChange={ ( font ) => set( { font } ) } options={ [ { value: '', label: __( 'As in the design', 'openforms' ) }, ...Object.keys( kit().fonts ).map( ( f ) => ( { value: f, label: FONT_NAMES[ f ] || __( 'Letters of the device', 'openforms' ) } ) ) ] } />
-				<Choice label={ __( 'Buttons', 'openforms' ) } value={ value.button } onChange={ ( button ) => set( { button } ) } options={ [ { value: '', label: __( 'Design', 'openforms' ) }, { value: 'square', label: __( 'Square', 'openforms' ) }, { value: 'rounded', label: __( 'Rounded', 'openforms' ) }, { value: 'pill', label: __( 'Pill', 'openforms' ) } ] } />
+			<div className="lbf-a-grid">
+				<Select label={ __( 'Letters', 'liberonda-forms' ) } value={ value.font } onChange={ ( font ) => set( { font } ) } options={ [ { value: '', label: __( 'As in the design', 'liberonda-forms' ) }, ...Object.keys( kit().fonts ).map( ( f ) => ( { value: f, label: FONT_NAMES[ f ] || __( 'Letters of the device', 'liberonda-forms' ) } ) ) ] } />
+				<Choice label={ __( 'Buttons', 'liberonda-forms' ) } value={ value.button } onChange={ ( button ) => set( { button } ) } options={ [ { value: '', label: __( 'Design', 'liberonda-forms' ) }, { value: 'square', label: __( 'Square', 'liberonda-forms' ) }, { value: 'rounded', label: __( 'Rounded', 'liberonda-forms' ) }, { value: 'pill', label: __( 'Pill', 'liberonda-forms' ) } ] } />
 			</div>
-			<Range label={ __( 'Width of the message', 'openforms' ) } min={ 480 } max={ 720 } value={ seen.width || 600 } onChange={ ( width ) => set( { width }, 'width' ) } />
-			<div className="of-maillogo">
-				<p className="of-label">{ __( 'Logo', 'openforms' ) }</p>
-				{ above.length > 0 && <Choice label={ __( 'Logo of this message', 'openforms' ) } value={ value.logo > 0 ? 'own' : value.logo === -1 ? 'none' : '' } onChange={ ( v ) => set( { logo: v === 'none' ? -1 : 0 } ) } options={ [ { value: '', label: __( 'As above', 'openforms' ), title: __( 'The logo of the site', 'openforms' ) }, { value: 'none', label: __( 'None', 'openforms' ) }, ...( value.logo > 0 ? [ { value: 'own', label: __( 'My own', 'openforms' ) } ] : [] ) ] } /> }
+			<Range label={ __( 'Width of the message', 'liberonda-forms' ) } min={ 480 } max={ 720 } value={ seen.width || 600 } onChange={ ( width ) => set( { width }, 'width' ) } />
+			<div className="lbf-a-maillogo">
+				<p className="lbf-a-label">{ __( 'Logo', 'liberonda-forms' ) }</p>
+				{ above.length > 0 && <Choice label={ __( 'Logo of this message', 'liberonda-forms' ) } value={ value.logo > 0 ? 'own' : value.logo === -1 ? 'none' : '' } onChange={ ( v ) => set( { logo: v === 'none' ? -1 : 0 } ) } options={ [ { value: '', label: __( 'As above', 'liberonda-forms' ), title: __( 'The logo of the site', 'liberonda-forms' ) }, { value: 'none', label: __( 'None', 'liberonda-forms' ) }, ...( value.logo > 0 ? [ { value: 'own', label: __( 'My own', 'liberonda-forms' ) } ] : [] ) ] } /> }
 				{ value.logo !== -1 && <Picture id={ value.logo } onPick={ ( file ) => set( { logo: file.id } ) } onRemove={ () => set( { logo: 0 } ) } /> }
-				{ ( value.logo > 0 || ( value.logo === 0 && base.logo > 0 && above.length > 0 ) ) && <Range label={ __( 'Width of the logo', 'openforms' ) } min={ 40 } max={ 400 } value={ seen.logo_width || 140 } onChange={ ( v ) => set( { logo_width: v }, 'logo_width' ) } /> }
+				{ ( value.logo > 0 || ( value.logo === 0 && base.logo > 0 && above.length > 0 ) ) && <Range label={ __( 'Width of the logo', 'liberonda-forms' ) } min={ 40 } max={ 400 } value={ seen.logo_width || 140 } onChange={ ( v ) => set( { logo_width: v }, 'logo_width' ) } /> }
 			</div>
-			<p className="of-muted">{ sprintf( __( 'On a phone in dark mode the message turns dark by itself; the main colour stays %s where it can be read.', 'openforms' ), seen.accent ) }</p>
+			<p className="lbf-a-muted">{ sprintf( __( 'On a phone in dark mode the message turns dark by itself; the main colour stays %s where it can be read.', 'liberonda-forms' ), seen.accent ) }</p>
 		</div>
 	);
 }

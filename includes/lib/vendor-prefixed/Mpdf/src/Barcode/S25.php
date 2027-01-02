@@ -1,13 +1,13 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Barcode;
+namespace LiberondaFormsLib\Mpdf\Barcode;
 
 /**
  * Standard 2 of 5 barcodes.
  * Used in airline ticket marking, photofinishing
  * Contains digits (0 to 9) and encodes the data only in the width of bars.
  */
-class S25 extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \OpenFormsLib\Mpdf\Barcode\BarcodeInterface
+class S25 extends \LiberondaFormsLib\Mpdf\Barcode\AbstractBarcode implements \LiberondaFormsLib\Mpdf\Barcode\BarcodeInterface
 {
 
 	/**
@@ -63,7 +63,7 @@ class S25 extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \OpenFor
 			$digit = $code[$i];
 			if (!isset($chr[$digit])) {
 				// invalid character
-				throw new \OpenFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid character "%s" in S25 barcode value "%s"', $digit, $code));
+				throw new \LiberondaFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid character "%s" in S25 barcode value "%s"', $digit, $code));
 			}
 			$seq .= $chr[$digit];
 		}

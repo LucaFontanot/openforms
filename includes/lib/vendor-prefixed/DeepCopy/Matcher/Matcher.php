@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\DeepCopy\Matcher;
+namespace LiberondaFormsLib\DeepCopy\Matcher;
 
 interface Matcher
 {

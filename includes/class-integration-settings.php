@@ -2,13 +2,13 @@
 /**
  * The settings an integration declares, and values cleaned by them.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Api\Integration;
-use OpenForms\Services\Vault;
+use Liberonda\Forms\Api\Integration;
+use Liberonda\Forms\Services\Vault;
 
 defined( 'ABSPATH' ) || exit;
 

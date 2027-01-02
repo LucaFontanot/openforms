@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Utils;
+namespace LiberondaFormsLib\Mpdf\Utils;
 
 class Path
 {

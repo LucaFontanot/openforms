@@ -2,10 +2,10 @@
 /**
  * Make.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Automation;
+namespace Liberonda\Forms\Services\Automation;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,12 +22,12 @@ class Make extends Preset {
 		return array(
 			'name'     => 'Make',
 			'category' => 'automation',
-			'text'     => __( 'Starts a scenario of Make with each entry.', 'openforms' ),
+			'text'     => __( 'Starts a scenario of Make with each entry.', 'liberonda-forms' ),
 			'link'     => 'https://www.make.com/en/login',
 			'steps'    => array(
-				__( 'Create a scenario that begins with the module "Webhooks: Custom webhook" and add a webhook.', 'openforms' ),
-				__( 'Copy its address and paste it here.', 'openforms' ),
-				__( 'Press the test button here so that the service sees an example, then choose what happens next.', 'openforms' ),
+				__( 'Create a scenario that begins with the module "Webhooks: Custom webhook" and add a webhook.', 'liberonda-forms' ),
+				__( 'Copy its address and paste it here.', 'liberonda-forms' ),
+				__( 'Press the test button here so that the service sees an example, then choose what happens next.', 'liberonda-forms' ),
 			),
 		);
 	}

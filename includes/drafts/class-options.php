@@ -2,14 +2,14 @@
 /**
  * What the owner of a form chooses about answers that are not sent yet.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Drafts;
+namespace Liberonda\Forms\Drafts;
 
-use OpenForms\After\Clean;
-use OpenForms\Cleaner;
-use OpenForms\Mail_Blocks;
+use Liberonda\Forms\After\Clean;
+use Liberonda\Forms\Cleaner;
+use Liberonda\Forms\Mail_Blocks;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -72,12 +72,12 @@ class Options {
 	/** The words used where the owner wrote none, in the current language. */
 	public static function words() {
 		return array(
-			'button'         => __( 'Save and continue later', 'openforms' ),
-			'later_subject'  => __( 'Continue your form: {form:title}', 'openforms' ),
-			'later_message'  => '<p>' . __( 'We kept what you wrote so far. Use the button to continue where you left off, on any device.', 'openforms' ) . '</p>',
-			'note'           => __( 'What you write is saved on this site as you go, also if you do not send it.', 'openforms' ),
-			'remind_subject' => __( 'You have not sent it yet: {form:title}', 'openforms' ),
-			'remind_message' => '<p>' . __( 'You started to fill in our form and did not send it. Your answers are still here: use the button to finish.', 'openforms' ) . '</p>',
+			'button'         => __( 'Save and continue later', 'liberonda-forms' ),
+			'later_subject'  => __( 'Continue your form: {form:title}', 'liberonda-forms' ),
+			'later_message'  => '<p>' . __( 'We kept what you wrote so far. Use the button to continue where you left off, on any device.', 'liberonda-forms' ) . '</p>',
+			'note'           => __( 'What you write is saved on this site as you go, also if you do not send it.', 'liberonda-forms' ),
+			'remind_subject' => __( 'You have not sent it yet: {form:title}', 'liberonda-forms' ),
+			'remind_message' => '<p>' . __( 'You started to fill in our form and did not send it. Your answers are still here: use the button to finish.', 'liberonda-forms' ) . '</p>',
 		);
 	}
 
@@ -103,19 +103,19 @@ class Options {
 		if ( $set['unfinished'] && '' !== $set['consent_field'] ) {
 			if ( ! isset( $types[ $set['consent_field'] ] ) ) {
 				/* translators: %s: field key. */
-				$add( 'error', 'drafts_consent', sprintf( __( 'Unfinished entries wait for the consent in the field "%s", which is not in the form any more: none is kept.', 'openforms' ), $set['consent_field'] ), '' );
+				$add( 'error', 'drafts_consent', sprintf( __( 'Unfinished entries wait for the consent in the field "%s", which is not in the form any more: none is kept.', 'liberonda-forms' ), $set['consent_field'] ), '' );
 			} elseif ( ! in_array( $types[ $set['consent_field'] ], self::CONSENTS, true ) ) {
-				$add( 'error', 'drafts_consent', __( 'The consent to unfinished entries must be a box to tick.', 'openforms' ), $set['consent_field'] );
+				$add( 'error', 'drafts_consent', __( 'The consent to unfinished entries must be a box to tick.', 'liberonda-forms' ), $set['consent_field'] );
 			}
 		}
 		if ( '' !== $set['email_field'] && ( $set['unfinished'] || $set['later'] ) && ! isset( $types[ $set['email_field'] ] ) ) {
 			/* translators: %s: field key. */
-			$add( 'warning', 'drafts_email', sprintf( __( 'Save and continue later uses the address in the field "%s", which is not in the form any more.', 'openforms' ), $set['email_field'] ), '' );
+			$add( 'warning', 'drafts_email', sprintf( __( 'Save and continue later uses the address in the field "%s", which is not in the form any more.', 'liberonda-forms' ), $set['email_field'] ), '' );
 		}
 		$asked     = $set['later'] && $set['later_mail'];
 		$consented = $set['unfinished'] && '' !== $set['consent_field'] && in_array( 'email', $types, true );
 		if ( $set['remind'] && ! $asked && ! $consented ) {
-			$add( 'warning', 'drafts_reminder', __( 'The reminder reaches nobody: it goes to people who ask for the link by e-mail, or who tick the consent to unfinished entries and write their address.', 'openforms' ), '' );
+			$add( 'warning', 'drafts_reminder', __( 'The reminder reaches nobody: it goes to people who ask for the link by e-mail, or who tick the consent to unfinished entries and write their address.', 'liberonda-forms' ), '' );
 		}
 	}
 }

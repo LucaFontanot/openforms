@@ -24,7 +24,7 @@ export function Modal( { title, onClose, children, footer, size, error, neutral 
 	return createPortal(
 		<dialog
 			ref={ ref }
-			className={ cx( 'of-app of-modal', size && `of-modal--${ size }` ) }
+			className={ cx( 'lbf-a-app lbf-a-modal', size && `lbf-a-modal--${ size }` ) }
 			aria-label={ title }
 			onCancel={ ( e ) => {
 				e.preventDefault();
@@ -32,14 +32,14 @@ export function Modal( { title, onClose, children, footer, size, error, neutral 
 			} }
 			onMouseDown={ ( e ) => e.target === ref.current && onClose() }
 		>
-			<div className="of-modal__in">
-				<div className="of-modal__head">
+			<div className="lbf-a-modal__in">
+				<div className="lbf-a-modal__head">
 					<h2>{ title }</h2>
-					<Button kind="ghost" icon="close" onClick={ onClose } aria-label={ __( 'Close', 'openforms' ) } />
+					<Button kind="ghost" icon="close" onClick={ onClose } aria-label={ __( 'Close', 'liberonda-forms' ) } />
 				</div>
-				<div className="of-modal__body">
+				<div className="lbf-a-modal__body">
 					{ children }
-					{ error && <p className="of-modal__error" role="alert">{ error }</p> }
+					{ error && <p className="lbf-a-modal__error" role="alert">{ error }</p> }
 				</div>
 				{ footer && <footer>{ footer }</footer> }
 			</div>
@@ -56,7 +56,7 @@ export const Confirm = ( { title, children, action, onConfirm, onClose, busy, er
 		size="small"
 		footer={
 			<Fragment>
-				<Button onClick={ onClose }>{ __( 'Cancel', 'openforms' ) }</Button>
+				<Button onClick={ onClose }>{ __( 'Cancel', 'liberonda-forms' ) }</Button>
 				<Button kind="danger" busy={ busy } onClick={ onConfirm }>{ action }</Button>
 			</Fragment>
 		}
@@ -70,13 +70,13 @@ export function Table( { columns, rows, getKey, onRow, empty, className } ) {
 		return empty || null;
 	}
 	return (
-		<div className={ cx( 'of-table', className ) }>
+		<div className={ cx( 'lbf-a-table', className ) }>
 			<table>
 				<thead><tr>{ columns.map( ( c ) => <th key={ c.key } scope="col" style={ c.width ? { width: c.width } : null }>{ c.head || c.label }</th> ) }</tr></thead>
 				<tbody>
 					{ rows.map( ( r, i ) => (
 						<tr key={ getKey ? getKey( r ) : i } className={ onRow ? 'is-link' : '' } onClick={ onRow ? ( e ) => ! e.target.closest( 'a,button,input,label,select' ) && onRow( r ) : undefined }>
-							{ columns.map( ( c ) => <td key={ c.key } className={ `of-col-${ c.key }` } data-label={ c.label }>{ c.render ? c.render( r ) : r[ c.key ] }</td> ) }
+							{ columns.map( ( c ) => <td key={ c.key } className={ `lbf-a-col-${ c.key }` } data-label={ c.label }>{ c.render ? c.render( r ) : r[ c.key ] }</td> ) }
 						</tr>
 					) ) }
 				</tbody>
@@ -91,10 +91,10 @@ export function Pager( { page, total, perPage, onChange } ) {
 		return null;
 	}
 	return (
-		<nav className="of-pager" aria-label={ __( 'Pages', 'openforms' ) }>
-			<Button small icon="chevron" className="of-prev" disabled={ page <= 1 } onClick={ () => onChange( page - 1 ) } aria-label={ __( 'Previous page', 'openforms' ) } />
-			<span>{ sprintf( __( 'Page %1$d of %2$d', 'openforms' ), page, pages ) }</span>
-			<Button small icon="chevron" className="of-next" disabled={ page >= pages } onClick={ () => onChange( page + 1 ) } aria-label={ __( 'Next page', 'openforms' ) } />
+		<nav className="lbf-a-pager" aria-label={ __( 'Pages', 'liberonda-forms' ) }>
+			<Button small icon="chevron" className="lbf-a-prev" disabled={ page <= 1 } onClick={ () => onChange( page - 1 ) } aria-label={ __( 'Previous page', 'liberonda-forms' ) } />
+			<span>{ sprintf( __( 'Page %1$d of %2$d', 'liberonda-forms' ), page, pages ) }</span>
+			<Button small icon="chevron" className="lbf-a-next" disabled={ page >= pages } onClick={ () => onChange( page + 1 ) } aria-label={ __( 'Next page', 'liberonda-forms' ) } />
 		</nav>
 	);
 }

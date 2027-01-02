@@ -2,21 +2,21 @@
 /**
  * Who may send a form, when, how many times and for which places.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Restrictions\Addresses;
-use OpenForms\Restrictions\Checks;
-use OpenForms\Restrictions\Clock;
-use OpenForms\Restrictions\Group;
-use OpenForms\Restrictions\Live;
-use OpenForms\Restrictions\Password;
-use OpenForms\Restrictions\Places;
-use OpenForms\Restrictions\Rules;
-use OpenForms\Restrictions\Screen;
-use OpenForms\Restrictions\Waiting;
+use Liberonda\Forms\Restrictions\Addresses;
+use Liberonda\Forms\Restrictions\Checks;
+use Liberonda\Forms\Restrictions\Clock;
+use Liberonda\Forms\Restrictions\Group;
+use Liberonda\Forms\Restrictions\Live;
+use Liberonda\Forms\Restrictions\Password;
+use Liberonda\Forms\Restrictions\Places;
+use Liberonda\Forms\Restrictions\Rules;
+use Liberonda\Forms\Restrictions\Screen;
+use Liberonda\Forms\Restrictions\Waiting;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -32,14 +32,14 @@ class Restrictions {
 		Password::init();
 		Waiting::init();
 		add_action( 'rest_api_init', array( Live::class, 'routes' ) );
-		add_filter( 'openforms_field_html', array( self::class, 'numbers' ), 5, 3 );
+		add_filter( 'liberonda_forms_field_html', array( self::class, 'numbers' ), 5, 3 );
 	}
 
 	/** Who sends, as the rules want to know it. */
 	private static function who( array $post, array $meta ): array {
 		return array(
 			'user_id' => isset( $meta['user_id'] ) ? (int) $meta['user_id'] : 0,
-			'browser' => isset( $post['opf_browser'] ) ? $post['opf_browser'] : '',
+			'browser' => isset( $post['liberonda_forms_browser'] ) ? $post['liberonda_forms_browser'] : '',
 			'ip'      => isset( $meta['ip'] ) ? (string) $meta['ip'] : '',
 			'trusted' => ! empty( $meta['trusted'] ),
 		);
@@ -61,8 +61,8 @@ class Restrictions {
 		if ( '' !== $state['reason'] ) {
 			return Screen::plain( $local, $state['reason'], $state['at'] );
 		}
-		if ( $group['password']['enabled'] && ! $who['trusted'] && ! Password::good( $form_id, $group['password']['hash'], isset( $post['opf_pass'] ) ? $post['opf_pass'] : '' ) ) {
-			return __( 'The password has to be written again. Copy what you need, reload the page and write the password.', 'openforms' );
+		if ( $group['password']['enabled'] && ! $who['trusted'] && ! Password::good( $form_id, $group['password']['hash'], isset( $post['liberonda_forms_pass'] ) ? $post['liberonda_forms_pass'] : '' ) ) {
+			return __( 'The password has to be written again. Copy what you need, reload the page and write the password.', 'liberonda-forms' );
 		}
 
 		return '';
@@ -122,7 +122,7 @@ class Restrictions {
 	 * @param array $meta  As in Submission::process().
 	 */
 	public static function stored( array $entry, array $doc, array $post, array $meta ) {
-		$browser = isset( $post['opf_browser'] ) ? $post['opf_browser'] : '';
+		$browser = isset( $post['liberonda_forms_browser'] ) ? $post['liberonda_forms_browser'] : '';
 		if ( 'browser' === Group::of( $doc )['person']['by'] && Rules::is_browser( $browser ) ) {
 			Waiting::mark( $entry, 'browser', Rules::browser_mark( $entry['form_id'], $browser ) );
 		}
@@ -192,7 +192,7 @@ class Restrictions {
 	 */
 	public static function inputs( array $form ): array {
 		$lock = Group::of( $form['doc'] )['password'];
-		return $lock['enabled'] && ! $form['preview'] ? array( 'opf_pass' => Password::given( $form['id'], $lock['hash'] ) ) : array();
+		return $lock['enabled'] && ! $form['preview'] ? array( 'liberonda_forms_pass' => Password::given( $form['id'], $lock['hash'] ) ) : array();
 	}
 
 	/** Whether the page of a form may be out of date, or differ from one person to the next. */
@@ -221,7 +221,7 @@ class Restrictions {
 	 */
 	public static function enqueue( array $doc, $preview ) {
 		if ( ! $preview && self::moves( $doc ) ) {
-			wp_enqueue_script( 'openforms-limits' );
+			wp_enqueue_script( 'liberonda_forms_limits' );
 		}
 	}
 
@@ -271,7 +271,7 @@ class Restrictions {
 			}
 		}
 
-		return $lines ? $html . '<noscript><p class="opf-help opf-places-list">' . implode( '<br>', $lines ) . '</p></noscript>' : $html;
+		return $lines ? $html . '<noscript><p class="lbf-help lbf-places-list">' . implode( '<br>', $lines ) . '</p></noscript>' : $html;
 	}
 
 	/**
@@ -330,7 +330,7 @@ class Restrictions {
 			'zone'      => wp_timezone_string(),
 			// Days of the week in the order of the site.
 			'start'     => (int) get_option( 'start_of_week', 1 ),
-			'countries' => (bool) has_filter( 'openforms_visitor_country' ),
+			'countries' => (bool) has_filter( 'liberonda_forms_visitor_country' ),
 		);
 	}
 }

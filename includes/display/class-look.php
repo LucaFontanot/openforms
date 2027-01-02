@@ -2,13 +2,13 @@
 /**
  * The colours of a layer, from the design of its form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Display;
+namespace Liberonda\Forms\Display;
 
-use OpenForms\Design;
-use OpenForms\Settings;
+use Liberonda\Forms\Design;
+use Liberonda\Forms\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -39,17 +39,17 @@ class Look {
 			foreach ( $keys as $key ) {
 				// The table of the design let the value in: a colour or a name of the palette.
 				if ( ! empty( $design[ $key ] ) && is_string( $design[ $key ] ) ) {
-					$style .= '--opf-l-' . $name . ':' . $design[ $key ] . ';';
+					$style .= '--lbf-l-' . $name . ':' . $design[ $key ] . ';';
 					break;
 				}
 			}
 		}
-		if ( false !== strpos( $style, '--opf-l-button:#' ) && false === strpos( $style, '--opf-l-words' ) ) {
-			preg_match( '/--opf-l-button:(#[0-9a-f]{6})/i', $style, $color );
-			$style .= $color ? '--opf-l-words:' . Design::readable( $color[1] ) . ';' : '';
+		if ( false !== strpos( $style, '--lbf-l-button:#' ) && false === strpos( $style, '--lbf-l-words' ) ) {
+			preg_match( '/--lbf-l-button:(#[0-9a-f]{6})/i', $style, $color );
+			$style .= $color ? '--lbf-l-words:' . Design::readable( $color[1] ) . ';' : '';
 		}
 		return array(
-			'class' => $own ? 'opf-layer-own' : '',
+			'class' => $own ? 'lbf-layer-own' : '',
 			'style' => $style,
 		);
 	}

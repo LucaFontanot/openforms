@@ -2,14 +2,14 @@
 /**
  * A password before the form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Restrictions;
+namespace Liberonda\Forms\Restrictions;
 
-use OpenForms\Forms;
-use OpenForms\Settings;
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Settings;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -64,12 +64,12 @@ class Password {
 	/** A password sent by the box. */
 	public static function read() {
 		// phpcs:disable WordPress.Security.NonceVerification -- pages are cached, so there is no nonce; a right password changes nothing on the site.
-		if ( ! isset( $_POST['opf_word_form'], $_POST['opf_word'] ) || ! is_scalar( $_POST['opf_word_form'] ) || ! is_string( $_POST['opf_word'] ) ) {
+		if ( ! isset( $_POST['liberonda_forms_word_form'], $_POST['liberonda_forms_word'] ) || ! is_scalar( $_POST['liberonda_forms_word_form'] ) || ! is_string( $_POST['liberonda_forms_word'] ) ) {
 			return;
 		}
 		nocache_headers();
-		$id   = absint( $_POST['opf_word_form'] );
-		$word = substr( wp_unslash( $_POST['opf_word'] ), 0, 1000 ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- compared with a hash, never stored or printed.
+		$id   = absint( $_POST['liberonda_forms_word_form'] );
+		$word = substr( wp_unslash( $_POST['liberonda_forms_word'] ), 0, 1000 ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- compared with a hash, never stored or printed.
 		// phpcs:enable
 		$doc  = Forms::published( $id );
 		$hash = $doc ? Group::of( $doc )['password']['hash'] : '';
@@ -97,7 +97,7 @@ class Password {
 			return 'wait';
 		}
 		if ( password_verify( self::short( $word ), $hash ) ) {
-			delete_transient( 'opf_r_' . $mine );
+			delete_transient( 'liberonda_forms_r_' . $mine );
 			return 'ok';
 		}
 		Counter::add( $all, self::WINDOW );
@@ -138,7 +138,7 @@ class Password {
 			return 'ok' === self::$posted[ $id ] ? self::token( $id, $hash ) : '';
 		}
 		// The form itself came back with mistakes.
-		$token = isset( $_POST['opf_pass'] ) && is_string( $_POST['opf_pass'] ) ? sanitize_text_field( wp_unslash( $_POST['opf_pass'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- signed.
+		$token = isset( $_POST['liberonda_forms_pass'] ) && is_string( $_POST['liberonda_forms_pass'] ) ? sanitize_text_field( wp_unslash( $_POST['liberonda_forms_pass'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- signed.
 		return '' !== $token && self::good( $id, $hash, $token ) ? $token : '';
 	}
 

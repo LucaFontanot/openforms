@@ -2,14 +2,14 @@
 /**
  * monday.com.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Work;
+namespace Liberonda\Forms\Services\Work;
 
-use OpenForms\Entries;
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,18 +26,18 @@ class Monday extends Service {
 		return array(
 			'name'     => 'monday.com',
 			'category' => 'work',
-			'text'     => __( 'Adds an item to a board, with its columns.', 'openforms' ),
+			'text'     => __( 'Adds an item to a board, with its columns.', 'liberonda-forms' ),
 			'link'     => 'https://auth.monday.com/',
 			'steps'    => array(
-				__( 'In monday.com open your profile picture, Developers, then API token.', 'openforms' ),
-				__( 'Copy your personal token here.', 'openforms' ),
+				__( 'In monday.com open your profile picture, Developers, then API token.', 'liberonda-forms' ),
+				__( 'Copy your personal token here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'API token', 'openforms' ) ),
+			self::secret( __( 'API token', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -77,12 +77,12 @@ class Monday extends Service {
 	public function actions(): array {
 		return array(
 			'item' => array(
-				'label'  => __( 'Add an item', 'openforms' ),
+				'label'  => __( 'Add an item', 'liberonda-forms' ),
 				'fields' => array(
-					self::pick( 'board', __( 'Board', 'openforms' ), 'boards', array( 'required' => true ) ),
-					self::pick( 'group', __( 'Group', 'openforms' ), 'groups', array( 'needs' => array( 'board' ) ) ),
+					self::pick( 'board', __( 'Board', 'liberonda-forms' ), 'boards', array( 'required' => true ) ),
+					self::pick( 'group', __( 'Group', 'liberonda-forms' ), 'groups', array( 'needs' => array( 'board' ) ) ),
 					self::subject(),
-					self::message( __( 'Update under the item', 'openforms' ), array( 'required' => false, 'default' => '{all_fields}' ) ),
+					self::message( __( 'Update under the item', 'liberonda-forms' ), array( 'required' => false, 'default' => '{all_fields}' ) ),
 				),
 				'more'   => array( 'source' => 'columns', 'needs' => array( 'board' ) ),
 			),

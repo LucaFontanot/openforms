@@ -2,13 +2,13 @@
 /**
  * SendGrid Marketing.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,18 +25,18 @@ class Sendgrid extends Service {
 		return array(
 			'name'     => 'SendGrid Marketing',
 			'category' => 'email',
-			'text'     => __( 'Adds contacts to lists of Twilio SendGrid, with custom fields.', 'openforms' ),
+			'text'     => __( 'Adds contacts to lists of Twilio SendGrid, with custom fields.', 'liberonda-forms' ),
 			'link'     => 'https://app.sendgrid.com/settings/api_keys',
 			'steps'    => array(
-				__( 'In SendGrid open Settings, then API Keys, and choose Create API Key.', 'openforms' ),
-				__( 'Give it full access to Marketing and copy it here.', 'openforms' ),
+				__( 'In SendGrid open Settings, then API Keys, and choose Create API Key.', 'liberonda-forms' ),
+				__( 'Give it full access to Marketing and copy it here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'API key', 'openforms' ) ),
+			self::secret( __( 'API key', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -55,9 +55,9 @@ class Sendgrid extends Service {
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
-					self::value( 'lists', __( 'Lists', 'openforms' ), 'many', array( 'source' => 'lists' ) ),
+					self::value( 'lists', __( 'Lists', 'liberonda-forms' ), 'many', array( 'source' => 'lists' ) ),
 					self::email(),
 					self::first(),
 					self::last(),
@@ -90,6 +90,6 @@ class Sendgrid extends Service {
 		if ( $d->many( 'lists' ) ) {
 			$body['list_ids'] = $d->many( 'lists' );
 		}
-		return self::done( $this->call( 'PUT', '/marketing/contacts', array( 'json' => $body ) ), __( 'Accepted. SendGrid adds contacts within a few minutes.', 'openforms' ) );
+		return self::done( $this->call( 'PUT', '/marketing/contacts', array( 'json' => $body ) ), __( 'Accepted. SendGrid adds contacts within a few minutes.', 'liberonda-forms' ) );
 	}
 }

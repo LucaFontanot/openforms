@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\PsrHttpMessageShim;
+namespace LiberondaFormsLib\Mpdf\PsrHttpMessageShim;
 
-use OpenFormsLib\Psr\Http\Message\UriInterface;
+use LiberondaFormsLib\Psr\Http\Message\UriInterface;
 
 /**
  * PSR-7 URI implementation ported from nyholm/psr7 and adapted for PHP 5.6

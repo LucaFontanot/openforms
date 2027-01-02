@@ -2,13 +2,13 @@
 /**
  * Base of every way to pay.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Integrations;
-use OpenForms\Services\Connection;
+use Liberonda\Forms\Integrations;
+use Liberonda\Forms\Services\Connection;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -112,12 +112,12 @@ abstract class Gateway extends Connection {
 	 * @return array|\WP_Error { ref }.
 	 */
 	public function refund( array $payment, $units, $key ) {
-		return self::no( __( 'This provider gives money back from its own site only.', 'openforms' ) );
+		return self::no( __( 'This provider gives money back from its own site only.', 'liberonda-forms' ) );
 	}
 
 	/** End a subscription. */
 	public function cancel( array $payment ) {
-		return self::no( __( 'This provider has no subscriptions.', 'openforms' ) );
+		return self::no( __( 'This provider has no subscriptions.', 'liberonda-forms' ) );
 	}
 
 	/**
@@ -187,12 +187,12 @@ abstract class Gateway extends Connection {
 			$mode  = $this->mode();
 			$out[] = self::setting(
 				'mode',
-				__( 'Mode', 'openforms' ),
+				__( 'Mode', 'liberonda-forms' ),
 				array(
 					'type'    => 'select',
 					'choices' => array(
-						'test' => __( 'Test: no money moves', 'openforms' ),
-						'live' => __( 'Live: real payments', 'openforms' ),
+						'test' => __( 'Test: no money moves', 'liberonda-forms' ),
+						'live' => __( 'Live: real payments', 'liberonda-forms' ),
 					),
 					'default' => 'test',
 				)
@@ -211,7 +211,7 @@ abstract class Gateway extends Connection {
 
 	/** Address where the provider tells what happened. */
 	public function hook_url(): string {
-		return rest_url( 'openforms/v1/pay/hook/' . static::ID );
+		return rest_url( 'liberonda-forms/v1/pay/hook/' . static::ID );
 	}
 
 	/** Whether an amount can be paid here. */
@@ -253,12 +253,12 @@ abstract class Gateway extends Connection {
 
 	/** A text no longer than a provider takes. */
 	protected static function cut( $text, $length ) {
-		return \OpenForms\Entries::cut( trim( wp_strip_all_tags( (string) $text ) ), $length );
+		return \Liberonda\Forms\Entries::cut( trim( wp_strip_all_tags( (string) $text ) ), $length );
 	}
 
 	/** Not from the provider. */
 	protected static function forged() {
-		return new \WP_Error( 'opf_pay_forged', 'The signature is not valid.', array( 'status' => 401 ) );
+		return new \WP_Error( 'liberonda_forms_pay_forged', 'The signature is not valid.', array( 'status' => 401 ) );
 	}
 
 	/** "it-IT" of a language, or the first of a list that fits. */
@@ -302,7 +302,7 @@ abstract class Gateway extends Connection {
 	public function copies(): array {
 		return static::HOOK ? array(
 			array(
-				'label' => __( 'Webhook address to enter in your account', 'openforms' ),
+				'label' => __( 'Webhook address to enter in your account', 'liberonda-forms' ),
 				'text'  => $this->hook_url(),
 			),
 		) : array();

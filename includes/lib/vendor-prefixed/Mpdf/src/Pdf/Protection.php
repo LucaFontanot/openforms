@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Pdf;
+namespace LiberondaFormsLib\Mpdf\Pdf;
 
-use OpenFormsLib\Mpdf\Pdf\Protection\UniqidGenerator;
+use LiberondaFormsLib\Mpdf\Pdf\Protection\UniqidGenerator;
 
 class Protection
 {
@@ -58,14 +58,14 @@ class Protection
 	private $options;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Pdf\Protection\UniqidGenerator
+	 * @var \LiberondaFormsLib\Mpdf\Pdf\Protection\UniqidGenerator
 	 */
 	private $uniqidGenerator;
 
 	public function __construct(UniqidGenerator $uniqidGenerator)
 	{
 		if (!function_exists('random_int') || !function_exists('random_bytes')) {
-			throw new \OpenFormsLib\Mpdf\MpdfException(
+			throw new \LiberondaFormsLib\Mpdf\MpdfException(
 				'Unable to set PDF file protection, CSPRNG Functions are not available. '
 				. 'Use paragonie/random_compat polyfill or upgrade to PHP 7.'
 			);
@@ -113,7 +113,7 @@ class Protection
 		if ($length === 128) {
 			$this->useRC128Encryption = true;
 		} elseif ($length !== 40) {
-			throw new \OpenFormsLib\Mpdf\MpdfException('PDF protection only allows lenghts of 40 or 128');
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('PDF protection only allows lenghts of 40 or 128');
 		}
 
 		if ($owner_pass === null) {
@@ -237,7 +237,7 @@ class Protection
 
 		foreach ($permissions as $permission) {
 			if (!isset($this->options[$permission])) {
-				throw new \OpenFormsLib\Mpdf\MpdfException(sprintf('Invalid permission type "%s"', $permission));
+				throw new \LiberondaFormsLib\Mpdf\MpdfException(sprintf('Invalid permission type "%s"', $permission));
 			}
 			if ($this->options[$permission] > 32) {
 				$this->useRC128Encryption = true;

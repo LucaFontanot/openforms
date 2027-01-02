@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Container;
+namespace LiberondaFormsLib\Mpdf\Container;
 
-class SimpleContainer implements \OpenFormsLib\Mpdf\Container\ContainerInterface
+class SimpleContainer implements \LiberondaFormsLib\Mpdf\Container\ContainerInterface
 {
 
 	private $services;
@@ -15,7 +15,7 @@ class SimpleContainer implements \OpenFormsLib\Mpdf\Container\ContainerInterface
 	public function get($id)
 	{
 		if (!$this->has($id)) {
-			throw new \OpenFormsLib\Mpdf\Container\NotFoundException(sprintf('Unable to find service of key "%s"', $id));
+			throw new \LiberondaFormsLib\Mpdf\Container\NotFoundException(sprintf('Unable to find service of key "%s"', $id));
 		}
 
 		return $this->services[$id];

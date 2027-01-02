@@ -2,12 +2,12 @@
 /**
  * Amounts of money in words and signs.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Fields\Number;
+use Liberonda\Forms\Fields\Number;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -50,49 +50,49 @@ class Money {
 	 */
 	public static function currencies() {
 		return array(
-			'EUR' => __( 'Euro (EUR)', 'openforms' ),
-			'USD' => __( 'US dollar (USD)', 'openforms' ),
-			'GBP' => __( 'British pound (GBP)', 'openforms' ),
-			'CHF' => __( 'Swiss franc (CHF)', 'openforms' ),
-			'AED' => __( 'Emirati dirham (AED)', 'openforms' ),
-			'ARS' => __( 'Argentine peso (ARS)', 'openforms' ),
-			'AUD' => __( 'Australian dollar (AUD)', 'openforms' ),
-			'BGN' => __( 'Bulgarian lev (BGN)', 'openforms' ),
-			'BRL' => __( 'Brazilian real (BRL)', 'openforms' ),
-			'CAD' => __( 'Canadian dollar (CAD)', 'openforms' ),
-			'CLP' => __( 'Chilean peso (CLP)', 'openforms' ),
-			'CNY' => __( 'Chinese yuan (CNY)', 'openforms' ),
-			'COP' => __( 'Colombian peso (COP)', 'openforms' ),
-			'CZK' => __( 'Czech koruna (CZK)', 'openforms' ),
-			'DKK' => __( 'Danish krone (DKK)', 'openforms' ),
-			'EGP' => __( 'Egyptian pound (EGP)', 'openforms' ),
-			'HKD' => __( 'Hong Kong dollar (HKD)', 'openforms' ),
-			'HUF' => __( 'Hungarian forint (HUF)', 'openforms' ),
-			'IDR' => __( 'Indonesian rupiah (IDR)', 'openforms' ),
-			'ILS' => __( 'Israeli shekel (ILS)', 'openforms' ),
-			'INR' => __( 'Indian rupee (INR)', 'openforms' ),
-			'ISK' => __( 'Icelandic krona (ISK)', 'openforms' ),
-			'JPY' => __( 'Japanese yen (JPY)', 'openforms' ),
-			'KRW' => __( 'South Korean won (KRW)', 'openforms' ),
-			'MAD' => __( 'Moroccan dirham (MAD)', 'openforms' ),
-			'MXN' => __( 'Mexican peso (MXN)', 'openforms' ),
-			'MYR' => __( 'Malaysian ringgit (MYR)', 'openforms' ),
-			'NGN' => __( 'Nigerian naira (NGN)', 'openforms' ),
-			'NOK' => __( 'Norwegian krone (NOK)', 'openforms' ),
-			'NZD' => __( 'New Zealand dollar (NZD)', 'openforms' ),
-			'PEN' => __( 'Peruvian sol (PEN)', 'openforms' ),
-			'PHP' => __( 'Philippine peso (PHP)', 'openforms' ),
-			'PLN' => __( 'Polish zloty (PLN)', 'openforms' ),
-			'RON' => __( 'Romanian leu (RON)', 'openforms' ),
-			'RSD' => __( 'Serbian dinar (RSD)', 'openforms' ),
-			'SAR' => __( 'Saudi riyal (SAR)', 'openforms' ),
-			'SEK' => __( 'Swedish krona (SEK)', 'openforms' ),
-			'SGD' => __( 'Singapore dollar (SGD)', 'openforms' ),
-			'THB' => __( 'Thai baht (THB)', 'openforms' ),
-			'TRY' => __( 'Turkish lira (TRY)', 'openforms' ),
-			'UAH' => __( 'Ukrainian hryvnia (UAH)', 'openforms' ),
-			'VND' => __( 'Vietnamese dong (VND)', 'openforms' ),
-			'ZAR' => __( 'South African rand (ZAR)', 'openforms' ),
+			'EUR' => __( 'Euro (EUR)', 'liberonda-forms' ),
+			'USD' => __( 'US dollar (USD)', 'liberonda-forms' ),
+			'GBP' => __( 'British pound (GBP)', 'liberonda-forms' ),
+			'CHF' => __( 'Swiss franc (CHF)', 'liberonda-forms' ),
+			'AED' => __( 'Emirati dirham (AED)', 'liberonda-forms' ),
+			'ARS' => __( 'Argentine peso (ARS)', 'liberonda-forms' ),
+			'AUD' => __( 'Australian dollar (AUD)', 'liberonda-forms' ),
+			'BGN' => __( 'Bulgarian lev (BGN)', 'liberonda-forms' ),
+			'BRL' => __( 'Brazilian real (BRL)', 'liberonda-forms' ),
+			'CAD' => __( 'Canadian dollar (CAD)', 'liberonda-forms' ),
+			'CLP' => __( 'Chilean peso (CLP)', 'liberonda-forms' ),
+			'CNY' => __( 'Chinese yuan (CNY)', 'liberonda-forms' ),
+			'COP' => __( 'Colombian peso (COP)', 'liberonda-forms' ),
+			'CZK' => __( 'Czech koruna (CZK)', 'liberonda-forms' ),
+			'DKK' => __( 'Danish krone (DKK)', 'liberonda-forms' ),
+			'EGP' => __( 'Egyptian pound (EGP)', 'liberonda-forms' ),
+			'HKD' => __( 'Hong Kong dollar (HKD)', 'liberonda-forms' ),
+			'HUF' => __( 'Hungarian forint (HUF)', 'liberonda-forms' ),
+			'IDR' => __( 'Indonesian rupiah (IDR)', 'liberonda-forms' ),
+			'ILS' => __( 'Israeli shekel (ILS)', 'liberonda-forms' ),
+			'INR' => __( 'Indian rupee (INR)', 'liberonda-forms' ),
+			'ISK' => __( 'Icelandic krona (ISK)', 'liberonda-forms' ),
+			'JPY' => __( 'Japanese yen (JPY)', 'liberonda-forms' ),
+			'KRW' => __( 'South Korean won (KRW)', 'liberonda-forms' ),
+			'MAD' => __( 'Moroccan dirham (MAD)', 'liberonda-forms' ),
+			'MXN' => __( 'Mexican peso (MXN)', 'liberonda-forms' ),
+			'MYR' => __( 'Malaysian ringgit (MYR)', 'liberonda-forms' ),
+			'NGN' => __( 'Nigerian naira (NGN)', 'liberonda-forms' ),
+			'NOK' => __( 'Norwegian krone (NOK)', 'liberonda-forms' ),
+			'NZD' => __( 'New Zealand dollar (NZD)', 'liberonda-forms' ),
+			'PEN' => __( 'Peruvian sol (PEN)', 'liberonda-forms' ),
+			'PHP' => __( 'Philippine peso (PHP)', 'liberonda-forms' ),
+			'PLN' => __( 'Polish zloty (PLN)', 'liberonda-forms' ),
+			'RON' => __( 'Romanian leu (RON)', 'liberonda-forms' ),
+			'RSD' => __( 'Serbian dinar (RSD)', 'liberonda-forms' ),
+			'SAR' => __( 'Saudi riyal (SAR)', 'liberonda-forms' ),
+			'SEK' => __( 'Swedish krona (SEK)', 'liberonda-forms' ),
+			'SGD' => __( 'Singapore dollar (SGD)', 'liberonda-forms' ),
+			'THB' => __( 'Thai baht (THB)', 'liberonda-forms' ),
+			'TRY' => __( 'Turkish lira (TRY)', 'liberonda-forms' ),
+			'UAH' => __( 'Ukrainian hryvnia (UAH)', 'liberonda-forms' ),
+			'VND' => __( 'Vietnamese dong (VND)', 'liberonda-forms' ),
+			'ZAR' => __( 'South African rand (ZAR)', 'liberonda-forms' ),
 		);
 	}
 

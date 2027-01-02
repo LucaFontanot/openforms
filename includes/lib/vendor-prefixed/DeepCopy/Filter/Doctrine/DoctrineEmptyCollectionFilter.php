@@ -1,9 +1,9 @@
 <?php
 
-namespace OpenFormsLib\DeepCopy\Filter\Doctrine;
+namespace LiberondaFormsLib\DeepCopy\Filter\Doctrine;
 
-use OpenFormsLib\DeepCopy\Filter\Filter;
-use OpenFormsLib\DeepCopy\Reflection\ReflectionHelper;
+use LiberondaFormsLib\DeepCopy\Filter\Filter;
+use LiberondaFormsLib\DeepCopy\Reflection\ReflectionHelper;
 use Doctrine\Common\Collections\ArrayCollection;
 
 /**

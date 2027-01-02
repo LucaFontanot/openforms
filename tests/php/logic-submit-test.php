@@ -2,15 +2,15 @@
 /**
  * Rules on numbers, through a real submission: stored answers carry the decimals of the field.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 require __DIR__ . '/helpers.php';
 
-use OpenForms\Entries;
-use OpenForms\Submission;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Submission;
 
-add_filter( 'openforms_send_after_response', '__return_false' );
+add_filter( 'liberonda_forms_send_after_response', '__return_false' );
 
 /** A text field that is kept only when the rule matches. */
 function ls_probe( $key, $field, $op, $value ) {
@@ -68,7 +68,7 @@ foreach ( $probes as $key => $probe ) {
 	$fields[] = ls_probe( $key, $probe[0], $probe[1], $probe[2] );
 }
 
-$id = opf_form(
+$id = liberonda_forms_make(
 	array(
 		'title'         => 'Logic numbers ' . wp_generate_password( 6, false ),
 		'fields'        => $fields,
@@ -104,10 +104,10 @@ foreach ( $probes as $key => $probe ) {
 $answer = Submission::process(
 	$id,
 	array(
-		'opf_form'    => (string) $id,
-		'opf'         => $sent,
-		'opf_token'   => Submission::token( $id ),
-		'opf_signals' => wp_json_encode( array( 'webdriver' => false, 'keys' => 20, 'pointer' => 3, 'paste' => 0, 'ms' => 9000 ) ),
+		'liberonda_forms_form'    => (string) $id,
+		'liberonda_forms'         => $sent,
+		'liberonda_forms_token'   => Submission::token( $id ),
+		'liberonda_forms_signals' => wp_json_encode( array( 'webdriver' => false, 'keys' => 20, 'pointer' => 3, 'paste' => 0, 'ms' => 9000 ) ),
 	),
 	array(
 		'js'         => true,
@@ -119,13 +119,13 @@ $answer = Submission::process(
 
 $list  = Entries::query( array( 'form' => $id, 'status' => 'all', 'per_page' => 1 ) );
 $entry = $list['items'] ? $list['items'][0] : null;
-opf_ok( (bool) $entry, 'stored: ' . wp_json_encode( $answer ) );
+liberonda_forms_ok( (bool) $entry, 'stored: ' . wp_json_encode( $answer ) );
 $data = $entry ? Entries::get( $entry['id'] )['data'] : array();
 
-opf_eq( '1000.50', isset( $data['cents'] ) ? $data['cents'] : null, 'stored with the decimals of the field' );
+liberonda_forms_eq( '1000.50', isset( $data['cents'] ) ? $data['cents'] : null, 'stored with the decimals of the field' );
 foreach ( $probes as $key => $probe ) {
-	opf_eq( $probe[3], isset( $data[ $key ] ) && 'kept' === $data[ $key ], "$key: {$probe[0]} {$probe[1]} " . wp_json_encode( $probe[2] ) );
+	liberonda_forms_eq( $probe[3], isset( $data[ $key ] ) && 'kept' === $data[ $key ], "$key: {$probe[0]} {$probe[1]} " . wp_json_encode( $probe[2] ) );
 }
-opf_ok( false !== strpos( (string) wp_json_encode( $answer ), 'Big budget' ), 'the confirmation follows the same rule' );
+liberonda_forms_ok( false !== strpos( (string) wp_json_encode( $answer ), 'Big budget' ), 'the confirmation follows the same rule' );
 
-opf_done();
+liberonda_forms_done();

@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
-class WatermarkImage implements \OpenFormsLib\Mpdf\Watermark
+class WatermarkImage implements \LiberondaFormsLib\Mpdf\Watermark
 {
 
 	const SIZE_DEFAULT = 'D';

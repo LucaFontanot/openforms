@@ -2,10 +2,10 @@
 /**
  * What an assistant may change.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,7 +27,7 @@ class Abilities_Guard {
 	/** Settings that are words or looks. Of "limit" only its message. */
 	const OPEN_SETTINGS = array( 'submit', 'next', 'back', 'progress', 'label_position', 'required_mark' );
 
-	/** Settings of fields, of every type OpenForms has. */
+	/** Settings of fields, of every type Liberonda Forms has. */
 	const OPEN_FIELD = array(
 		// Common to all.
 		'id',
@@ -256,10 +256,10 @@ class Abilities_Guard {
 			}
 			if ( 'integrations' === $part ) {
 				if ( self::differs( (array) self::at( $base, $part ), (array) self::at( $after, $part ) ) ) {
-					return self::no( 'integrations', __( 'a person connects a form to other services', 'openforms' ) );
+					return self::no( 'integrations', __( 'a person connects a form to other services', 'liberonda-forms' ) );
 				}
 			} elseif ( self::differs( self::at( $base, $part ), self::at( $after, $part ) ) ) {
-				return self::no( $part, __( 'it is not among the things an assistant may change', 'openforms' ) );
+				return self::no( $part, __( 'it is not among the things an assistant may change', 'liberonda-forms' ) );
 			}
 		}
 		$error = self::settings( (array) $base['settings'], (array) $after['settings'] );
@@ -279,10 +279,10 @@ class Abilities_Guard {
 			$error = $error ? $error : Abilities_Kept::deciding( $base, $after, $versions );
 		}
 		if ( ! $error && array_diff( Abilities_Text::tagged( $after ), Abilities_Text::tagged( $base ) ) ) {
-			$error = self::no( __( 'a link or address with a {tag}', 'openforms' ), __( 'it would send answers to whoever owns the address', 'openforms' ) );
+			$error = self::no( __( 'a link or address with a {tag}', 'liberonda-forms' ), __( 'it would send answers to whoever owns the address', 'liberonda-forms' ) );
 		}
 		if ( ! $error && ( ! $new || ! $publishing ) && self::addresses_added( $base, $after ) ) {
-			$error = self::no( 'title', __( 'the title is shown in e-mails and pages: a person writes an address in it', 'openforms' ) );
+			$error = self::no( 'title', __( 'the title is shown in e-mails and pages: a person writes an address in it', 'liberonda-forms' ) );
 		}
 		return $error ? $error : self::translations( $whole[0], $whole[1] );
 	}
@@ -358,7 +358,7 @@ class Abilities_Guard {
 			}
 			$had = isset( $old[ $field['id'] ] ) && 'email' === $old[ $field['id'] ]['type'] ? self::preset( $old[ $field['id'] ] ) : array( '', array() );
 			if ( self::differs( $had, self::preset( $field ) ) ) {
-				return self::no( "field.{$field['key']}", __( 'an assistant sets no initial value and no "set" rule on an e-mail field', 'openforms' ) );
+				return self::no( "field.{$field['key']}", __( 'an assistant sets no initial value and no "set" rule on an e-mail field', 'liberonda-forms' ) );
 			}
 		}
 		return null;
@@ -373,7 +373,7 @@ class Abilities_Guard {
 				$two = array_diff_key( (array) $two, array( 'message' => 1 ) );
 			}
 			if ( ! in_array( $key, self::OPEN_SETTINGS, true ) && self::differs( $one, $two ) ) {
-				return self::no( "settings.$key", __( 'it decides where answers go, what is kept or who can send the form', 'openforms' ) );
+				return self::no( "settings.$key", __( 'it decides where answers go, what is kept or who can send the form', 'liberonda-forms' ) );
 			}
 		}
 		return null;
@@ -393,7 +393,7 @@ class Abilities_Guard {
 				&& ! self::differs( Mail_Design::options( array( 'preheader' => $item['preheader'] ) ), array_intersect_key( $item, Mail_Design::options( array() ) ) );
 			if ( ! $usual ) {
 				/* translators: %s: {site:email}. */
-				return self::no( 'notifications', sprintf( __( 'a new form sends its e-mail to %s, always, with no copies, rules or addresses in the text', 'openforms' ), self::OWN_ADDRESS ) );
+				return self::no( 'notifications', sprintf( __( 'a new form sends its e-mail to %s, always, with no copies, rules or addresses in the text', 'liberonda-forms' ), self::OWN_ADDRESS ) );
 			}
 		}
 		return null;
@@ -404,7 +404,7 @@ class Abilities_Guard {
 		$words = array_flip( self::NOTIFICATION_WORDS );
 		$old   = array_column( $base['notifications'], null, 'id' );
 		$new   = array_column( $after['notifications'], null, 'id' );
-		$why   = __( 'who gets an e-mail, and when, is set by a person (keep the "id" of the e-mails you send back)', 'openforms' );
+		$why   = __( 'who gets an e-mail, and when, is set by a person (keep the "id" of the e-mails you send back)', 'liberonda-forms' );
 		if ( array_diff_key( $old, $new ) || array_diff_key( $new, $old ) ) {
 			return self::no( 'notifications', $why );
 		}
@@ -417,7 +417,7 @@ class Abilities_Guard {
 			// Whoever runs the site reads every answer anyway.
 			$own = array( self::OWN_ADDRESS ) === $item['to'] && ! $item['cc'] && ! $item['bcc'] && ! $item['routes'];
 			if ( ( ! $own && array_diff( Abilities_Text::tags( $now ), Abilities_Text::tags( $before ) ) ) || array_diff( Abilities_Text::addresses( $now ), Abilities_Text::addresses( $before ) ) ) {
-				return self::no( "notifications.$id", __( 'the words of an e-mail can change, but no {tag} or address can be added to them', 'openforms' ) );
+				return self::no( "notifications.$id", __( 'the words of an e-mail can change, but no {tag} or address can be added to them', 'liberonda-forms' ) );
 			}
 		}
 		return null;
@@ -430,7 +430,7 @@ class Abilities_Guard {
 	 * that OPEN_SETTINGS does not name, so they are closed too.
 	 */
 	private static function confirmations( array $base, array $after ) {
-		$why  = __( 'where visitors are sent is set by a person', 'openforms' );
+		$why  = __( 'where visitors are sent is set by a person', 'liberonda-forms' );
 		$old  = array_column( $base, null, 'id' );
 		// A new one starts with nothing switched on.
 		$plain = Cleaner::confirmations( array( array( 'message' => '' ) ) )[0];
@@ -501,7 +501,7 @@ class Abilities_Guard {
 			$open = $type && 0 === strpos( get_class( $type ), __NAMESPACE__ . '\\Fields\\' ) ? self::OPEN_FIELD : Schema::FIELD_KEYS;
 			foreach ( array_keys( $field + $had ) as $key ) {
 				if ( ! in_array( $key, $open, true ) && ( $same || isset( $field[ $key ] ) ) && self::differs( self::at( $had, $key ), self::at( $field, $key ) ) ) {
-					return self::no( "field.{$field['key']}.$key", __( 'it is a setting an assistant does not know', 'openforms' ) );
+					return self::no( "field.{$field['key']}.$key", __( 'it is a setting an assistant does not know', 'liberonda-forms' ) );
 				}
 			}
 		}
@@ -519,7 +519,7 @@ class Abilities_Guard {
 			$two = $now ? array( $now['id'], $now['type'], self::hidden( $now ) ) : null;
 			// Marking it, also again, only protects more.
 			if ( $one !== $two && ! ( $now && self::hidden( $now ) && ( ! $had || array( $had['id'], $had['type'] ) === array( $now['id'], $now['type'] ) ) ) ) {
-				return self::no( "field.$key", __( 'its answers are or were marked as sensitive: it is not opened, removed, renamed or changed in type', 'openforms' ) );
+				return self::no( "field.$key", __( 'its answers are or were marked as sensitive: it is not opened, removed, renamed or changed in type', 'liberonda-forms' ) );
 			}
 		}
 		return null;
@@ -562,7 +562,7 @@ class Abilities_Guard {
 			return null;
 		}
 		return new \WP_Error(
-			'opf_translation',
+			'liberonda_forms_translation',
 			implode( ' ', array_unique( $paths ) ) . ' (' . implode( ', ', array_keys( $paths ) ) . ')',
 			array(
 				'status' => 400,
@@ -579,9 +579,9 @@ class Abilities_Guard {
 	 */
 	public static function no( $what, $why ) {
 		return new \WP_Error(
-			'opf_panel_only',
+			'liberonda_forms_panel_only',
 			/* translators: 1: what was to be changed, 2: why not. */
-			sprintf( __( '"%1$s" cannot be changed by an assistant: %2$s. Ask a person to do it in the OpenForms panel.', 'openforms' ), $what, $why ),
+			sprintf( __( '"%1$s" cannot be changed by an assistant: %2$s. Ask a person to do it in the Liberonda Forms panel.', 'liberonda-forms' ), $what, $why ),
 			array(
 				'status' => 403,
 				'what'   => $what,

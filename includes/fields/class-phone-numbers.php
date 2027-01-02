@@ -2,12 +2,12 @@
 /**
  * Reading telephone numbers.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Countries;
+use Liberonda\Forms\Countries;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -243,7 +243,7 @@ trait Phone_Numbers {
 				continue;
 			}
 			// An add-on may have corrected the lengths.
-			if ( has_filter( 'openforms_country' ) ) {
+			if ( has_filter( 'liberonda_forms_country' ) ) {
 				$data  = Countries::get( $country );
 				$rules = array( $code, $data['phone_min'], $data['phone_max'] );
 			}

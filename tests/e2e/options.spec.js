@@ -60,11 +60,11 @@ const query = new URLSearchParams( [
 async function open( page, name, search = '' ) {
 	const errors = [];
 	page.on( 'pageerror', ( error ) => errors.push( error.message ) );
-	await page.goto( `/opf-p-o-${ name }/?${ search }` );
-	await expect( page.locator( '.opf-form' ).first() ).toBeAttached();
+	await page.goto( `/lbf-p-o-${ name }/?${ search }` );
+	await expect( page.locator( '.lbf-form' ).first() ).toBeAttached();
 	return errors;
 }
-const field = ( page, key, nth = 0 ) => page.locator( `[name="opf[${ key }]"]` ).nth( nth );
+const field = ( page, key, nth = 0 ) => page.locator( `[name="liberonda_forms[${ key }]"]` ).nth( nth );
 
 test( 'fields start with the values of the address, in both copies', async ( { page } ) => {
 	const errors = await open( page, 'twice', query );
@@ -79,8 +79,8 @@ test( 'fields start with the values of the address, in both copies', async ( { p
 		// Conditions run afterwards.
 		await expect( field( page, 'more', nth ) ).toBeVisible();
 	}
-	await expect( page.locator( 'input[name="opf[size]"]:checked' ) ).toHaveCount( 2 );
-	await expect( page.locator( 'input[name="opf[extra][]"]:checked' ) ).toHaveCount( 4 );
+	await expect( page.locator( 'input[name="liberonda_forms[size]"]:checked' ) ).toHaveCount( 2 );
+	await expect( page.locator( 'input[name="liberonda_forms[extra][]"]:checked' ) ).toHaveCount( 4 );
 	expect( await page.evaluate( () => window.pwned ) ).toBeUndefined();
 	expect( errors ).toEqual( [] );
 } );
@@ -88,7 +88,7 @@ test( 'fields start with the values of the address, in both copies', async ( { p
 test( 'unknown choices are ignored and typed answers stay', async ( { page } ) => {
 	await open( page, 'one', 'colour=green&size=xl&who=&__proto__=1' );
 	await expect( field( page, 'colour' ) ).toHaveValue( '' );
-	await expect( page.locator( 'input[name="opf[size]"]:checked' ) ).toHaveCount( 0 );
+	await expect( page.locator( 'input[name="liberonda_forms[size]"]:checked' ) ).toHaveCount( 0 );
 	await expect( field( page, 'who' ) ).toHaveValue( 'Somebody' );
 
 	// Typed before the script fills: the page's load is held back.
@@ -98,12 +98,12 @@ test( 'unknown choices are ignored and typed answers stay', async ( { page } ) =
 		await held;
 		await route.abort();
 	} );
-	await page.route( '**/opf-p-o-one/?who=Ada*', async ( route ) => {
+	await page.route( '**/lbf-p-o-one/?who=Ada*', async ( route ) => {
 		const response = await route.fetch();
 		await route.fulfill( { response, body: ( await response.text() ).replace( '</body>', '<img src="/slow.png" alt=""></body>' ) } );
 	} );
-	await page.goto( '/opf-p-o-one/?who=Ada&qty=5', { waitUntil: 'domcontentloaded' } );
-	await expect( page.locator( '.opf-form.opf-js' ) ).toBeAttached();
+	await page.goto( '/lbf-p-o-one/?who=Ada&qty=5', { waitUntil: 'domcontentloaded' } );
+	await expect( page.locator( '.lbf-form.lbf-js' ) ).toBeAttached();
 	await field( page, 'who' ).fill( 'Grace' );
 	free();
 	await expect( field( page, 'qty' ) ).toHaveValue( '5' );
@@ -121,21 +121,21 @@ test( 'coming back fills nothing again', async ( { page } ) => {
 	await open( page, 'one', 'qty=5&back=y' );
 	await expect( field( page, 'qty' ) ).toHaveValue( '5' );
 	await field( page, 'qty' ).fill( '' );
-	await page.locator( 'input[name="opf[back]"][value="x"]' ).check();
+	await page.locator( 'input[name="liberonda_forms[back]"][value="x"]' ).check();
 	await page.goto( '/' );
 	await page.goBack();
-	await expect( page.locator( '.opf-form.opf-js' ) ).toBeAttached();
+	await expect( page.locator( '.lbf-form.lbf-js' ) ).toBeAttached();
 	await page.waitForTimeout( 500 );
 	await expect( field( page, 'qty' ) ).toHaveValue( '' );
-	await expect( page.locator( 'input[name="opf[back]"][value="y"]' ) ).not.toBeChecked();
+	await expect( page.locator( 'input[name="liberonda_forms[back]"][value="y"]' ) ).not.toBeChecked();
 } );
 
 test( 'counter and own error text', async ( { page } ) => {
 	const errors = await open( page, 'twice' );
-	const counts = page.locator( '.opf-count' );
+	const counts = page.locator( '.lbf-count' );
 	await expect( counts ).toHaveCount( 4 );
 	await expect( counts.nth( 0 ) ).toHaveText( '8 / 30' );
-	const said = page.locator( '.opf-count + [role="status"]' );
+	const said = page.locator( '.lbf-count + [role="status"]' );
 	await field( page, 'who' ).fill( 'short' );
 	await expect( counts.nth( 0 ) ).toHaveText( '5 / 30' );
 	await page.waitForTimeout( 900 );
@@ -145,7 +145,7 @@ test( 'counter and own error text', async ( { page } ) => {
 	await expect( said.nth( 0 ) ).toHaveText( 'Characters left: 1' );
 	await field( page, 'who' ).fill( '😀'.repeat( 31 ) );
 	await expect( counts.nth( 0 ) ).toHaveText( '31 / 30' );
-	await expect( counts.nth( 0 ) ).toHaveClass( /opf-over/ );
+	await expect( counts.nth( 0 ) ).toHaveClass( /lbf-over/ );
 	await expect( said.nth( 0 ) ).toHaveText( 'Characters too many: 1' );
 	await expect( page.getByText( 'Shorter, please' ) ).toBeVisible();
 	expect( errors ).toEqual( [] );
@@ -153,7 +153,7 @@ test( 'counter and own error text', async ( { page } ) => {
 
 // Left edges of the boxes of a group, without repeats.
 const columns = async ( page, key ) =>
-	new Set( await page.locator( `input[name^="opf[${ key }]"]` ).evaluateAll( ( all ) => all.map( ( el ) => Math.round( el.getBoundingClientRect().x ) ) ) ).size;
+	new Set( await page.locator( `input[name^="liberonda_forms[${ key }]"]` ).evaluateAll( ( all ) => all.map( ( el ) => Math.round( el.getBoundingClientRect().x ) ) ) ).size;
 
 test( 'choices in columns, one where narrow, also right to left', async ( { page } ) => {
 	await page.setViewportSize( { width: 1200, height: 900 } );
@@ -162,9 +162,9 @@ test( 'choices in columns, one where narrow, also right to left', async ( { page
 	expect( await columns( page, 'extra' ) ).toBe( 2 );
 	expect( await columns( page, 'row' ) ).toBe( 2 );
 	await page.evaluate( () => ( document.documentElement.dir = 'rtl' ) );
-	const x = await page.locator( 'input[name="opf[extra][]"]' ).evaluateAll( ( all ) => all.map( ( el ) => el.getBoundingClientRect().x ) );
+	const x = await page.locator( 'input[name="liberonda_forms[extra][]"]' ).evaluateAll( ( all ) => all.map( ( el ) => el.getBoundingClientRect().x ) );
 	expect( x[ 0 ] ).toBeGreaterThan( x[ 1 ] );
-	await expect( page.locator( '.opf-count' ).first() ).toHaveAttribute( 'dir', 'ltr' );
+	await expect( page.locator( '.lbf-count' ).first() ).toHaveAttribute( 'dir', 'ltr' );
 	await page.setViewportSize( { width: 320, height: 800 } );
 	expect( await columns( page, 'size' ) ).toBe( 1 );
 	expect( await columns( page, 'extra' ) ).toBe( 1 );
@@ -176,15 +176,15 @@ test.describe( 'without JavaScript', () => {
 
 	test( 'fields stay empty, columns and own texts work', async ( { page } ) => {
 		await page.setViewportSize( { width: 1200, height: 900 } );
-		await page.goto( `/opf-p-o-one/?${ query }` );
+		await page.goto( `/lbf-p-o-one/?${ query }` );
 		await expect( field( page, 'who' ) ).toHaveValue( 'Somebody' );
 		await expect( field( page, 'ref' ) ).toHaveValue( '' );
 		await expect( field( page, 'colour' ) ).toHaveValue( '' );
 		expect( await page.content() ).not.toContain( 'pwned' );
-		await expect( page.locator( '.opf-count' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.lbf-count' ) ).toHaveCount( 0 );
 		expect( await columns( page, 'size' ) ).toBe( 3 );
 		await field( page, 'who' ).fill( 'a'.repeat( 31 ) );
-		await page.locator( '.opf-submit' ).click();
-		await expect( page.locator( '.opf-error' ).filter( { hasText: 'Shorter, please' } ) ).toBeVisible();
+		await page.locator( '.lbf-submit' ).click();
+		await expect( page.locator( '.lbf-error' ).filter( { hasText: 'Shorter, please' } ) ).toBeVisible();
 	} );
 } );

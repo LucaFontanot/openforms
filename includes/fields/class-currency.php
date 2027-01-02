@@ -2,10 +2,10 @@
 /**
  * Amounts of money.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class Currency extends Number {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Amount of money', 'openforms' );
+		return __( 'Amount of money', 'liberonda-forms' );
 	}
 
 	/** Icon name. */
@@ -37,14 +37,14 @@ class Currency extends Number {
 		return array_merge(
 			$settings,
 			array(
-				array( 'key' => 'currency', 'type' => 'text', 'label' => __( 'Currency', 'openforms' ), 'help' => __( 'Three-letter code, such as EUR or USD.', 'openforms' ), 'default' => 'EUR', 'group' => 'format' ),
+				array( 'key' => 'currency', 'type' => 'text', 'label' => __( 'Currency', 'liberonda-forms' ), 'help' => __( 'Three-letter code, such as EUR or USD.', 'liberonda-forms' ), 'default' => 'EUR', 'group' => 'format' ),
 				array(
 					'key'     => 'currency_look',
 					'type'    => 'select',
-					'label'   => __( 'Show the currency as', 'openforms' ),
+					'label'   => __( 'Show the currency as', 'liberonda-forms' ),
 					'choices' => array(
-						'symbol' => __( 'Its sign (€)', 'openforms' ),
-						'code'   => __( 'Its code (EUR)', 'openforms' ),
+						'symbol' => __( 'Its sign (€)', 'liberonda-forms' ),
+						'code'   => __( 'Its code (EUR)', 'liberonda-forms' ),
 					),
 					'default' => 'symbol',
 					'group'   => 'look',
@@ -52,10 +52,10 @@ class Currency extends Number {
 				array(
 					'key'     => 'currency_side',
 					'type'    => 'select',
-					'label'   => __( 'Position of the currency', 'openforms' ),
+					'label'   => __( 'Position of the currency', 'liberonda-forms' ),
 					'choices' => array(
-						'before' => __( 'Before the amount', 'openforms' ),
-						'after'  => __( 'After the amount', 'openforms' ),
+						'before' => __( 'Before the amount', 'liberonda-forms' ),
+						'after'  => __( 'After the amount', 'liberonda-forms' ),
 					),
 					'default' => 'before',
 					'group'   => 'look',

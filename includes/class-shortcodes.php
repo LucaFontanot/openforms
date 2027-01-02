@@ -1,11 +1,11 @@
 <?php
 /**
- * [openforms] and [openforms_part], for pages built without blocks.
+ * [liberonda_forms] and [liberonda_forms_part], for pages built without blocks.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -16,12 +16,12 @@ class Shortcodes {
 
 	/** Add hooks. */
 	public static function init() {
-		add_shortcode( 'openforms', array( __CLASS__, 'form' ) );
-		add_shortcode( 'openforms_part', array( __CLASS__, 'part' ) );
+		add_shortcode( 'liberonda_forms', array( __CLASS__, 'form' ) );
+		add_shortcode( 'liberonda_forms_part', array( __CLASS__, 'part' ) );
 	}
 
 	/**
-	 * [openforms id="1" class=""], or [openforms id="1" display="popup" button="Write to us"]
+	 * [liberonda_forms id="1" class=""], or [liberonda_forms id="1" display="popup" button="Write to us"]
 	 * for a button that opens the form.
 	 *
 	 * @param array|string $atts Attributes.
@@ -36,7 +36,7 @@ class Shortcodes {
 				'button'  => '',
 			),
 			$atts,
-			'openforms'
+			'liberonda_forms'
 		);
 		if ( '' !== (string) $atts['display'] || '' !== (string) $atts['button'] ) {
 			return Display::button( absint( $atts['id'] ), sanitize_key( $atts['display'] ), sanitize_text_field( $atts['button'] ), (string) $atts['class'] );
@@ -45,7 +45,7 @@ class Shortcodes {
 	}
 
 	/**
-	 * [openforms_part form="1" part="field" key="email"].
+	 * [liberonda_forms_part form="1" part="field" key="email"].
 	 *
 	 * @param array|string $atts    Attributes.
 	 * @param string|null  $content Content of a condition.
@@ -62,7 +62,7 @@ class Shortcodes {
 				'class' => '',
 			),
 			$atts,
-			'openforms_part'
+			'liberonda_forms_part'
 		);
 		return Renderer::part(
 			absint( $atts['form'] ),

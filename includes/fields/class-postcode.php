@@ -2,12 +2,12 @@
 /**
  * Postal code.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Countries;
+use Liberonda\Forms\Countries;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class Postcode extends Regional {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Postal code', 'openforms' );
+		return __( 'Postal code', 'liberonda-forms' );
 	}
 
 	/** Icon name. */
@@ -59,11 +59,11 @@ class Postcode extends Regional {
 				return array();
 			}
 			/* translators: %s: example of a postal code. */
-			$message = sprintf( __( 'Check the postal code. Example: %s.', 'openforms' ), $data['postcode']['example'] );
+			$message = sprintf( __( 'Check the postal code. Example: %s.', 'liberonda-forms' ), $data['postcode']['example'] );
 		} elseif ( preg_match( '/^[\p{L}\p{N} \-]{2,12}$/u', $value ) ) {
 			return array();
 		} else {
-			$message = __( 'Check the postal code: 2 to 12 letters, digits, spaces or dashes.', 'openforms' );
+			$message = __( 'Check the postal code: 2 to 12 letters, digits, spaces or dashes.', 'liberonda-forms' );
 		}
 
 		return array( 'invalid' => $this->error( $field, 'invalid', $message ) );

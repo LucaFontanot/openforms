@@ -2,10 +2,10 @@
 /**
  * Signature of requests to Amazon S3 and to storage that speaks its language.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -2,10 +2,10 @@
 /**
  * Several choices with all options in sight.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class Checkboxes extends Choice {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Checkboxes', 'openforms' );
+		return __( 'Checkboxes', 'liberonda-forms' );
 	}
 
 	/** Icon name. */

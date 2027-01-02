@@ -26,22 +26,22 @@ export function settingError( field, key, value ) {
 	}
 	if ( key === 'min' || key === 'max' || key === 'default' ) {
 		if ( DATES.includes( field.type ) && key !== 'default' && ! isDate( text ) ) {
-			return __( 'Write a date like 2027-01-31, today, or a distance such as +30 days.', 'openforms' );
+			return __( 'Write a date like 2027-01-31, today, or a distance such as +30 days.', 'liberonda-forms' );
 		}
 		if ( field.type === 'date' && key === 'default' && ! ( /^\d{4}-\d{2}-\d{2}$/.test( text ) && isDate( text ) ) ) {
-			return __( 'Write a date like 2027-01-31.', 'openforms' );
+			return __( 'Write a date like 2027-01-31.', 'liberonda-forms' );
 		}
 		if ( field.type === 'time' && ! TIME.test( text ) ) {
-			return __( 'Write a time like 09:30.', 'openforms' );
+			return __( 'Write a time like 09:30.', 'liberonda-forms' );
 		}
 		if ( NUMBERS.includes( field.type ) && ! PLAIN.test( text ) ) {
-			return __( 'Write a number, for example 10 or 2.5.', 'openforms' );
+			return __( 'Write a number, for example 10 or 2.5.', 'liberonda-forms' );
 		}
 		return '';
 	}
 	if ( COUNTS.includes( key ) ) {
 		if ( ! WHOLE.test( text ) || ( RANGES[ key ] && Number( text ) > RANGES[ key ] ) ) {
-			return RANGES[ key ] ? __( 'Write a whole number in the allowed range.', 'openforms' ) + ' 0–' + RANGES[ key ] : __( 'Write a whole number.', 'openforms' );
+			return RANGES[ key ] ? __( 'Write a whole number in the allowed range.', 'liberonda-forms' ) + ' 0–' + RANGES[ key ] : __( 'Write a whole number.', 'liberonda-forms' );
 		}
 	}
 	return '';
@@ -65,10 +65,10 @@ function formProblem( doc ) {
 	const unreadable = ( v ) => v !== undefined && v !== '' && ! isWhole( v );
 	const wrong = [ s.privacy && s.privacy.retention_days, s.limit && s.limit.entries ].find( unreadable );
 	if ( wrong !== undefined ) {
-		return { key: 'setting', message: sprintf( __( 'In Settings, “%s” is not a whole number.', 'openforms' ), wrong ) };
+		return { key: 'setting', message: sprintf( __( 'In Settings, “%s” is not a whole number.', 'liberonda-forms' ), wrong ) };
 	}
 	const days = s.copy && s.copy.delivery === 'link' ? s.copy.days : undefined;
-	return unreadable( days ) || String( days ) === '0' ? { key: 'copy', message: sprintf( __( 'In E-mails, the days the link works: “%s” is not a whole number above 0.', 'openforms' ), days ) } : null;
+	return unreadable( days ) || String( days ) === '0' ? { key: 'copy', message: sprintf( __( 'In E-mails, the days the link works: “%s” is not a whole number above 0.', 'liberonda-forms' ), days ) } : null;
 }
 
 // The first value of a rule, or filled in by one, that is not a number where it must be.
@@ -84,7 +84,7 @@ function ruleProblem( doc ) {
 		}
 		return '';
 	};
-	const say = ( value, field, key = 'rule' ) => ( { field, key, message: sprintf( __( 'A rule has “%s” where a number is needed.', 'openforms' ), value ) } );
+	const say = ( value, field, key = 'rule' ) => ( { field, key, message: sprintf( __( 'A rule has “%s” where a number is needed.', 'liberonda-forms' ), value ) } );
 	for ( const field of flat( doc.fields ) ) {
 		for ( const rule of field.logic || [] ) {
 			const value = wrongIn( rule.when ) || ( rule.action === 'set' && isNumeric( field ) && doubt( rule.value ) );

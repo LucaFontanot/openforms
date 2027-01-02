@@ -2,18 +2,18 @@
 /**
  * Entries on the pages of the site.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Abilities_Guard;
-use OpenForms\Cleaner;
-use OpenForms\Fields;
-use OpenForms\Forms;
-use OpenForms\Languages;
-use OpenForms\Merge_Tags;
-use OpenForms\Schema;
+use Liberonda\Forms\Abilities_Guard;
+use Liberonda\Forms\Cleaner;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Merge_Tags;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,7 +28,7 @@ class Front_Entries {
 
 	/** Add hooks. */
 	public static function init() {
-		add_shortcode( 'openforms_entries', array( self::class, 'shortcode' ) );
+		add_shortcode( 'liberonda_forms_entries', array( self::class, 'shortcode' ) );
 		add_action( 'init', array( self::class, 'block' ), 11 );
 		add_action( 'template_redirect', array( Front_Actions::class, 'handle' ), 2 );
 		add_action( 'template_redirect', array( self::class, 'private_page' ), 1 );
@@ -60,7 +60,7 @@ class Front_Entries {
 
 	/** Register the block. */
 	public static function block() {
-		register_block_type( OPENFORMS_PATH . 'blocks/entries', array( 'render_callback' => array( self::class, 'render_block' ) ) );
+		register_block_type( LIBERONDA_FORMS_PATH . 'blocks/entries', array( 'render_callback' => array( self::class, 'render_block' ) ) );
 	}
 
 	/** The block. */
@@ -70,7 +70,7 @@ class Front_Entries {
 	}
 
 	/**
-	 * [openforms_entries form="1" view="own"].
+	 * [liberonda_forms_entries form="1" view="own"].
 	 *
 	 * @param array|string $atts Attributes.
 	 * @return string
@@ -85,7 +85,7 @@ class Front_Entries {
 				'search'   => '',
 			),
 			$atts,
-			'openforms_entries'
+			'liberonda_forms_entries'
 		);
 		return self::render(
 			array(
@@ -122,7 +122,7 @@ class Front_Entries {
 	/** Pages with the entries of one person are of nobody else, whatever cache there is. */
 	public static function private_page() {
 		$post = is_singular() ? get_post() : null;
-		if ( $post && is_user_logged_in() && ( has_shortcode( $post->post_content, 'openforms_entries' ) || has_block( 'openforms/entries', $post ) ) ) {
+		if ( $post && is_user_logged_in() && ( has_shortcode( $post->post_content, 'liberonda_forms_entries' ) || has_block( 'liberonda-forms/entries', $post ) ) ) {
 			self::no_cache();
 		}
 	}
@@ -138,7 +138,7 @@ class Front_Entries {
 
 	/** Only who can repair it reads what is wrong. */
 	private static function advice( $text ) {
-		return current_user_can( 'opf_manage_forms' ) ? '<p class="opf-entries-advice">' . esc_html( $text ) . '</p>' : '';
+		return current_user_can( 'liberonda_forms_manage_forms' ) ? '<p class="lbf-entries-advice">' . esc_html( $text ) . '</p>' : '';
 	}
 
 	/**
@@ -152,26 +152,26 @@ class Front_Entries {
 		$public  = isset( $atts['view'] ) && 'public' === $atts['view'];
 		$set     = $form_id ? self::allowed( $form_id ) : null;
 		if ( ! $set || ( $public ? ! $set['part']['public'] : ! $set['part']['own'] ) ) {
-			return self::advice( __( 'This form shows no entries on pages. Turn it on in its tab "After sending".', 'openforms' ) );
+			return self::advice( __( 'This form shows no entries on pages. Turn it on in its tab "After sending".', 'liberonda-forms' ) );
 		}
 		$part = $set['part'];
 		$keys = $part['fields'] ? array_values( array_intersect( $part['fields'], array_keys( $set['fields'] ) ) ) : ( $public ? array() : array_keys( $set['fields'] ) );
 		if ( ! $keys ) {
-			return self::advice( __( 'Choose in the form which answers everybody may read.', 'openforms' ) );
+			return self::advice( __( 'Choose in the form which answers everybody may read.', 'liberonda-forms' ) );
 		}
-		\OpenForms\Style_Parts::enqueue( array( 'after' ) );
+		\Liberonda\Forms\Style_Parts::enqueue( array( 'after' ) );
 		$user = get_current_user_id();
 		if ( ! $public ) {
 			self::no_cache();
 			if ( ! $user ) {
-				return '<div class="opf-entries"><p>' . esc_html__( 'Log in to see what you sent.', 'openforms' ) . ' <a href="' . esc_url( wp_login_url( home_url( add_query_arg( array() ) ) ) ) . '">' . esc_html__( 'Log in', 'openforms' ) . '</a></p></div>';
+				return '<div class="lbf-entries"><p>' . esc_html__( 'Log in to see what you sent.', 'liberonda-forms' ) . ' <a href="' . esc_url( wp_login_url( home_url( add_query_arg( array() ) ) ) ) . '">' . esc_html__( 'Log in', 'liberonda-forms' ) . '</a></p></div>';
 			}
 			$edit = Front_Actions::form( $form_id, $set );
 			if ( '' !== $edit ) {
 				return $edit;
 			}
 		}
-		$arg    = 'opf_e' . $form_id . ( $public ? 'p' : 'o' );
+		$arg    = 'liberonda_forms_e' . $form_id . ( $public ? 'p' : 'o' );
 		$per    = ! empty( $atts['perPage'] ) ? min( 100, absint( $atts['perPage'] ) ) : $part['per_page'];
 		$search = $part['search'] && ( ! isset( $atts['search'] ) || $atts['search'] );
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- reads only.
@@ -181,7 +181,7 @@ class Front_Entries {
 		$list = Front_Query::find( $form_id, $public ? 0 : $user, $keys, $words, $page, $per );
 		$out  = $search ? self::search( $arg, $words ) : '';
 		if ( ! $list['items'] ) {
-			$out .= '<p class="opf-entries-none">' . esc_html( '' !== $words ? __( 'Nothing found.', 'openforms' ) : ( '' !== $part['empty'] ? $part['empty'] : __( 'Nothing here yet.', 'openforms' ) ) ) . '</p>';
+			$out .= '<p class="lbf-entries-none">' . esc_html( '' !== $words ? __( 'Nothing found.', 'liberonda-forms' ) : ( '' !== $part['empty'] ? $part['empty'] : __( 'Nothing here yet.', 'liberonda-forms' ) ) ) . '</p>';
 		} else {
 			$layout = isset( $atts['layout'] ) && in_array( $atts['layout'], array( 'table', 'cards' ), true ) ? $atts['layout'] : $part['layout'];
 			$shown  = self::rows( $list['items'], $set, $keys, $public );
@@ -189,7 +189,7 @@ class Front_Entries {
 			$out   .= self::pages( $arg, $page, (int) ceil( $list['total'] / $per ), $words );
 		}
 		$dir = Languages::is_rtl( get_locale() ) ? 'rtl' : 'ltr';
-		return '<div class="opf-entries" id="' . esc_attr( $arg ) . '" dir="' . $dir . '">' . ( $public ? '' : Front_Actions::message() ) . $out . '</div>';
+		return '<div class="lbf-entries" id="' . esc_attr( $arg ) . '" dir="' . $dir . '">' . ( $public ? '' : Front_Actions::message() ) . $out . '</div>';
 	}
 
 	/** What is printed of each entry. */
@@ -209,9 +209,9 @@ class Front_Entries {
 			}
 			$state = $public ? '' : Approval::state( $entry['id'] );
 			$names = array(
-				'pending'  => __( 'Being checked', 'openforms' ),
-				'approved' => __( 'Accepted', 'openforms' ),
-				'rejected' => __( 'Not accepted', 'openforms' ),
+				'pending'  => __( 'Being checked', 'liberonda-forms' ),
+				'approved' => __( 'Accepted', 'liberonda-forms' ),
+				'rejected' => __( 'Not accepted', 'liberonda-forms' ),
 			);
 			$out[] = array(
 				'cells'   => $cells,
@@ -228,19 +228,19 @@ class Front_Entries {
 		foreach ( $keys as $key ) {
 			$head .= '<th scope="col">' . Merge_Tags::safe( Merge_Tags::label( $set['fields'][ $key ]['label'] ) ) . '</th>';
 		}
-		$head .= $date ? '<th scope="col">' . esc_html__( 'Date', 'openforms' ) . '</th>' : '';
-		$head .= $actions ? '<th scope="col"><span class="opf-sr">' . esc_html__( 'Actions', 'openforms' ) . '</span></th>' : '';
+		$head .= $date ? '<th scope="col">' . esc_html__( 'Date', 'liberonda-forms' ) . '</th>' : '';
+		$head .= $actions ? '<th scope="col"><span class="lbf-sr">' . esc_html__( 'Actions', 'liberonda-forms' ) . '</span></th>' : '';
 		$body  = '';
 		foreach ( $rows as $row ) {
 			$body .= '<tr>';
 			foreach ( $row['cells'] as $cell ) {
 				$body .= '<td data-label="' . esc_attr( $cell[0] ) . '">' . $cell[1] . '</td>';
 			}
-			$body .= $date ? '<td data-label="' . esc_attr__( 'Date', 'openforms' ) . '">' . esc_html( $row['date'] ) . ( $row['state'] ? '<br><small>' . esc_html( $row['state'] ) . '</small>' : '' ) . '</td>' : '';
-			$body .= $actions ? '<td class="opf-entries-actions">' . $row['actions'] . '</td>' : '';
+			$body .= $date ? '<td data-label="' . esc_attr__( 'Date', 'liberonda-forms' ) . '">' . esc_html( $row['date'] ) . ( $row['state'] ? '<br><small>' . esc_html( $row['state'] ) . '</small>' : '' ) . '</td>' : '';
+			$body .= $actions ? '<td class="lbf-entries-actions">' . $row['actions'] . '</td>' : '';
 			$body .= '</tr>';
 		}
-		return '<table class="opf-entries-table"><thead><tr>' . $head . '</tr></thead><tbody>' . $body . '</tbody></table>';
+		return '<table class="lbf-entries-table"><thead><tr>' . $head . '</tr></thead><tbody>' . $body . '</tbody></table>';
 	}
 
 	private static function cards( array $rows ) {
@@ -255,7 +255,7 @@ class Front_Entries {
 			$foot = implode( ', ', array_filter( array( $row['date'], $row['state'] ) ) );
 			$out .= '</dl>' . ( $foot ? '<p><small>' . esc_html( $foot ) . '</small></p>' : '' ) . $row['actions'] . '</li>';
 		}
-		return '<ul class="opf-entries-cards">' . $out . '</ul>';
+		return '<ul class="lbf-entries-cards">' . $out . '</ul>';
 	}
 
 	private static function search( $arg, $words ) {
@@ -266,10 +266,10 @@ class Front_Entries {
 				$keep .= '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '">';
 			}
 		}
-		return '<form class="opf-entries-search" role="search" method="get" action="' . esc_url( strtok( home_url( add_query_arg( array() ) ), '?' ) . '#' . $arg ) . '">' . $keep
-			. '<label class="opf-sr" for="' . $arg . 'q">' . esc_html__( 'Search', 'openforms' ) . '</label>'
-			. '<input class="opf-control" type="search" id="' . $arg . 'q" name="' . $arg . 'q" value="' . esc_attr( $words ) . '"> '
-			. '<button class="opf-after-button wp-element-button">' . esc_html__( 'Search', 'openforms' ) . '</button></form>';
+		return '<form class="lbf-entries-search" role="search" method="get" action="' . esc_url( strtok( home_url( add_query_arg( array() ) ), '?' ) . '#' . $arg ) . '">' . $keep
+			. '<label class="lbf-sr" for="' . $arg . 'q">' . esc_html__( 'Search', 'liberonda-forms' ) . '</label>'
+			. '<input class="lbf-control" type="search" id="' . $arg . 'q" name="' . $arg . 'q" value="' . esc_attr( $words ) . '"> '
+			. '<button class="lbf-after-button wp-element-button">' . esc_html__( 'Search', 'liberonda-forms' ) . '</button></form>';
 	}
 
 	private static function pages( $arg, $page, $last, $words ) {
@@ -279,10 +279,10 @@ class Front_Entries {
 		$link = static function ( $to, $label ) use ( $arg, $words ) {
 			return '<a href="' . esc_url( add_query_arg( array_filter( array( $arg => $to, $arg . 'q' => rawurlencode( $words ) ) ) ) . '#' . $arg ) . '">' . esc_html( $label ) . '</a>'; // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
 		};
-		return '<nav class="opf-entries-pages" aria-label="' . esc_attr__( 'Pages of the list', 'openforms' ) . '">'
-			. ( $page > 1 ? $link( $page - 1, __( 'Previous', 'openforms' ) ) : '' )
+		return '<nav class="lbf-entries-pages" aria-label="' . esc_attr__( 'Pages of the list', 'liberonda-forms' ) . '">'
+			. ( $page > 1 ? $link( $page - 1, __( 'Previous', 'liberonda-forms' ) ) : '' )
 			/* translators: 1: page, 2: number of pages. */
-			. '<span>' . esc_html( sprintf( __( 'Page %1$d of %2$d', 'openforms' ), min( $page, $last ), $last ) ) . '</span>'
-			. ( $page < $last ? $link( $page + 1, __( 'Next', 'openforms' ) ) : '' ) . '</nav>';
+			. '<span>' . esc_html( sprintf( __( 'Page %1$d of %2$d', 'liberonda-forms' ), min( $page, $last ), $last ) ) . '</span>'
+			. ( $page < $last ? $link( $page + 1, __( 'Next', 'liberonda-forms' ) ) : '' ) . '</nav>';
 	}
 }

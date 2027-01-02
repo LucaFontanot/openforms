@@ -1,16 +1,16 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Tag;
+namespace LiberondaFormsLib\Mpdf\Tag;
 
 class Columns extends Tag
 {
 	/**
 	 * @param string $tag
-	 * @return \OpenFormsLib\Mpdf\Tag\Tag
+	 * @return \LiberondaFormsLib\Mpdf\Tag\Tag
 	 */
 	private function getTagInstance($tag)
 	{
-		$className = \OpenFormsLib\Mpdf\Tag::getTagClassName($tag);
+		$className = \LiberondaFormsLib\Mpdf\Tag::getTagClassName($tag);
 		if (class_exists($className)) {
 			return new $className(
 				$this->mpdf,

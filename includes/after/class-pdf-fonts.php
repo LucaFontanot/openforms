@@ -2,10 +2,10 @@
 /**
  * Fonts of the PDF documents.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -51,7 +51,7 @@ class Pdf_Fonts {
 	/** Which of the large fonts are there: name => bool. */
 	public static function more() {
 		$out = array();
-		$dir = get_option( Vault::OPTION ) || defined( 'OPENFORMS_PRIVATE_DIR' ) ? self::dir() : '';
+		$dir = get_option( Vault::OPTION ) || defined( 'LIBERONDA_FORMS_PRIVATE_DIR' ) ? self::dir() : '';
 		foreach ( array_keys( self::MORE ) as $name ) {
 			$out[ $name ] = '' !== $dir && is_file( $dir . '/' . $name . '.ttf' );
 		}
@@ -88,7 +88,7 @@ class Pdf_Fonts {
 				$fonts[ $name ]['useKashida'] = 75;
 			}
 		}
-		$dirs = array( OPENFORMS_PATH . 'includes/lib/fonts' );
+		$dirs = array( LIBERONDA_FORMS_PATH . 'includes/lib/fonts' );
 		foreach ( array_filter( self::more() ) as $name => $there ) {
 			$fonts[ 'cjk' . str_replace( '_', '', $name ) ] = array( 'R' => $name . '.ttf' );
 			$dirs[1]                                        = self::dir();
@@ -106,14 +106,14 @@ class Pdf_Fonts {
 	 */
 	public static function fetch( $name ) {
 		$fail = static function ( $message, $status = 502 ) {
-			return new \WP_Error( 'opf_font', $message, array( 'status' => $status ) );
+			return new \WP_Error( 'liberonda_forms_font', $message, array( 'status' => $status ) );
 		};
 		if ( ! is_string( $name ) || ! isset( self::MORE[ $name ] ) ) {
-			return $fail( __( 'There is no such font.', 'openforms' ), 400 );
+			return $fail( __( 'There is no such font.', 'liberonda-forms' ), 400 );
 		}
 		$dir = self::dir();
 		if ( '' === $dir ) {
-			return $fail( __( 'The folder for private files cannot be written.', 'openforms' ), 500 );
+			return $fail( __( 'The folder for private files cannot be written.', 'liberonda-forms' ), 500 );
 		}
 		list( $url, $sum ) = self::MORE[ $name ];
 		$temp   = $dir . '/' . bin2hex( random_bytes( 8 ) ) . '.tmp';
@@ -126,13 +126,13 @@ class Pdf_Fonts {
 				'filename'            => $temp,
 				'limit_response_size' => 20 * MB_IN_BYTES,
 				// Nothing about this site.
-				'user-agent'          => 'OpenForms',
+				'user-agent'          => 'Liberonda Forms',
 			)
 		);
 		if ( is_wp_error( $answer ) || 200 !== wp_remote_retrieve_response_code( $answer ) || ! is_file( $temp ) || ! hash_equals( $sum, (string) hash_file( 'sha256', $temp ) ) ) {
 			wp_delete_file( $temp );
-			return $fail( __( 'The font could not be fetched, or it was not the expected file. Try again later.', 'openforms' ) );
+			return $fail( __( 'The font could not be fetched, or it was not the expected file. Try again later.', 'liberonda-forms' ) );
 		}
-		return rename( $temp, $dir . '/' . $name . '.ttf' ) ? true : $fail( __( 'The folder for private files cannot be written.', 'openforms' ), 500 ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		return rename( $temp, $dir . '/' . $name . '.ttf' ) ? true : $fail( __( 'The folder for private files cannot be written.', 'liberonda-forms' ), 500 ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	}
 }

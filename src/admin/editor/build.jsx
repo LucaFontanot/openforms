@@ -25,17 +25,17 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 	const group = [ ...new Set( [ ...( selected ? [ selected ] : [] ), ...also ] ) ].filter( find );
 	const set = ( next, tag ) => change( { ...doc, fields: next }, tag );
 	const focusCard = ( id ) => window.requestAnimationFrame( () => {
-		const card = canvas.current && canvas.current.querySelector( `[data-of-id="${ id }"]` );
+		const card = canvas.current && canvas.current.querySelector( `[data-lbf-a-id="${ id }"]` );
 		if ( card ) {
 			card.scrollIntoView( { block: 'nearest' } );
 			// On a busy computer the frame comes late: who types over a word already keeps the keyboard.
-			if ( ! document.activeElement || ! document.activeElement.closest( '.of-inline' ) ) {
-				card.querySelector( '.of-card__pick' ).focus( { preventScroll: true } );
+			if ( ! document.activeElement || ! document.activeElement.closest( '.lbf-a-inline' ) ) {
+				card.querySelector( '.lbf-a-card__pick' ).focus( { preventScroll: true } );
 			}
 		}
 	} );
 
-	const announce = ( field, at, total ) => speak( sprintf( __( '%1$s is now in position %2$d of %3$d', 'openforms' ), fieldLabel( field ), at + 1, total ) );
+	const announce = ( field, at, total ) => speak( sprintf( __( '%1$s is now in position %2$d of %3$d', 'liberonda-forms' ), fieldLabel( field ), at + 1, total ) );
 
 	// into: the id of a repeating group. Without a place, it goes after the selected field.
 	const insert = ( type, at, side, into ) => {
@@ -55,7 +55,7 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 		setAlso( [] );
 		setSelected( field.id );
 		setPane( 'canvas' );
-		speak( sprintf( __( '%1$s added in position %2$d of %3$d', 'openforms' ), fieldLabel( field ), next.indexOf( next.find( ( f ) => f.id === field.id ) ) + 1, next.length ) );
+		speak( sprintf( __( '%1$s added in position %2$d of %3$d', 'liberonda-forms' ), fieldLabel( field ), next.indexOf( next.find( ( f ) => f.id === field.id ) ) + 1, next.length ) );
 		focusCard( field.id );
 	};
 
@@ -87,7 +87,7 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 			next.splice( at === undefined ? list.length : at, 0, field );
 		}
 		change( movedTexts( { ...doc, fields: withList( rest, groupId, next ) }, field.key, from && from.key, to && to.key ) );
-		speak( to ? sprintf( __( '%1$s is now in “%2$s”', 'openforms' ), fieldLabel( field ), fieldLabel( to ) ) : sprintf( __( '%1$s is no longer in “%2$s”', 'openforms' ), fieldLabel( field ), fieldLabel( from ) ) );
+		speak( to ? sprintf( __( '%1$s is now in “%2$s”', 'liberonda-forms' ), fieldLabel( field ), fieldLabel( to ) ) : sprintf( __( '%1$s is no longer in “%2$s”', 'liberonda-forms' ), fieldLabel( field ), fieldLabel( from ) ) );
 	};
 
 	const copies = ( ids ) => {
@@ -117,7 +117,7 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 		set( twice( fields ) );
 		setAlso( made.length > 1 ? made.map( ( f ) => f.id ) : [] );
 		setSelected( made[ 0 ].id );
-		speak( made.length > 1 ? sprintf( _n( '%d field duplicated', '%d fields duplicated', made.length, 'openforms' ), made.length ) : sprintf( __( '%s duplicated', 'openforms' ), fieldLabel( made[ 0 ] ) ) );
+		speak( made.length > 1 ? sprintf( _n( '%d field duplicated', '%d fields duplicated', made.length, 'liberonda-forms' ), made.length ) : sprintf( __( '%s duplicated', 'liberonda-forms' ), fieldLabel( made[ 0 ] ) ) );
 		focusCard( made[ 0 ].id );
 	};
 
@@ -140,9 +140,9 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 		setSelected( null );
 		setAlso( [] );
 		setDoomed( null );
-		const text = gone.length > 1 ? sprintf( _n( '%d field removed', '%d fields removed', gone.length, 'openforms' ), gone.length ) : sprintf( __( '“%s” removed', 'openforms' ), fieldLabel( gone[ 0 ].f ) );
+		const text = gone.length > 1 ? sprintf( _n( '%d field removed', '%d fields removed', gone.length, 'liberonda-forms' ), gone.length ) : sprintf( __( '“%s” removed', 'liberonda-forms' ), fieldLabel( gone[ 0 ].f ) );
 		// Only what was removed comes back: what was changed meanwhile stays.
-		toast( text, 'ok', { label: __( 'Undo', 'openforms' ), run: () => change( ( now ) => {
+		toast( text, 'ok', { label: __( 'Undo', 'liberonda-forms' ), run: () => change( ( now ) => {
 			const next = gone.reduce( ( fieldsNow, { f, i, group: id } ) => {
 				if ( flat( fieldsNow ).some( ( x ) => x.id === f.id ) ) {
 					return fieldsNow;
@@ -156,7 +156,7 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 		} ) } );
 		// After the dialog has given focus back.
 		window.requestAnimationFrame( () => window.requestAnimationFrame( () => {
-			const cards = canvas.current ? canvas.current.querySelectorAll( '.of-card__pick' ) : [];
+			const cards = canvas.current ? canvas.current.querySelectorAll( '.lbf-a-card__pick' ) : [];
 			( cards[ Math.min( first, cards.length - 1 ) ] || canvas.current ).focus();
 		} ) );
 	};
@@ -250,18 +250,18 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 	const field = find( selected );
 
 	return (
-		<div className={ `of-build of-build--${ pane }` }>
-			<div className="of-build__switch">
-				<Choice label={ __( 'Show', 'openforms' ) } value={ pane } onChange={ setPane } options={ [
-					{ value: 'palette', label: __( 'Add fields', 'openforms' ) },
-					{ value: 'canvas', label: __( 'Form', 'openforms' ) },
-					{ value: 'inspector', label: __( 'Field settings', 'openforms' ) },
+		<div className={ `lbf-a-build lbf-a-build--${ pane }` }>
+			<div className="lbf-a-build__switch">
+				<Choice label={ __( 'Show', 'liberonda-forms' ) } value={ pane } onChange={ setPane } options={ [
+					{ value: 'palette', label: __( 'Add fields', 'liberonda-forms' ) },
+					{ value: 'canvas', label: __( 'Form', 'liberonda-forms' ) },
+					{ value: 'inspector', label: __( 'Field settings', 'liberonda-forms' ) },
 				] } />
 			</div>
 			<Palette onAdd={ insert } drag={ drag } />
-			<div className="of-build__middle">
-				<div className="of-build__bar">
-					<Choice label={ __( 'Screen size', 'openforms' ) } value={ device } onChange={ setDevice } options={ DEVICES().map( ( d ) => ( { ...d, label: <span className="screen-reader-text">{ d.title }</span> } ) ) } />
+			<div className="lbf-a-build__middle">
+				<div className="lbf-a-build__bar">
+					<Choice label={ __( 'Screen size', 'liberonda-forms' ) } value={ device } onChange={ setDevice } options={ DEVICES().map( ( d ) => ( { ...d, label: <span className="screen-reader-text">{ d.title }</span> } ) ) } />
 				</div>
 				<Canvas innerRef={ canvas } doc={ doc } formId={ formId } device={ device } selected={ selected } group={ group } actions={ actions } drag={ drag } onAdd={ insert } onOpen={ () => setPane( 'inspector' ) } />
 			</div>
@@ -271,13 +271,13 @@ export function Build( { doc, change, selected, setSelected, setTab, formId, pub
 				<Inspector doc={ doc } change={ change } field={ field } actions={ actions } published={ published } issues={ issues } onRules={ () => setTab( 'logic' ) } onBack={ () => setPane( 'canvas' ) } />
 			) }
 			{ doomed && (
-				<Confirm title={ doomed.ids.length > 1 ? sprintf( _n( 'Remove %d field?', 'Remove %d fields?', doomed.ids.length, 'openforms' ), doomed.ids.length ) : sprintf( __( 'Remove “%s”?', 'openforms' ), fieldLabel( find( doomed.ids[ 0 ] ) ) ) } action={ __( 'Remove anyway', 'openforms' ) } onConfirm={ () => discard( doomed.ids ) } onClose={ () => setDoomed( null ) }>
-					<p>{ __( 'Other parts of the form use its answer and will stop working:', 'openforms' ) }</p>
-					<ul className="of-reasons">{ doomed.uses.map( ( u ) => <li key={ u }>{ u }</li> ) }</ul>
+				<Confirm title={ doomed.ids.length > 1 ? sprintf( _n( 'Remove %d field?', 'Remove %d fields?', doomed.ids.length, 'liberonda-forms' ), doomed.ids.length ) : sprintf( __( 'Remove “%s”?', 'liberonda-forms' ), fieldLabel( find( doomed.ids[ 0 ] ) ) ) } action={ __( 'Remove anyway', 'liberonda-forms' ) } onConfirm={ () => discard( doomed.ids ) } onClose={ () => setDoomed( null ) }>
+					<p>{ __( 'Other parts of the form use its answer and will stop working:', 'liberonda-forms' ) }</p>
+					<ul className="lbf-a-reasons">{ doomed.uses.map( ( u ) => <li key={ u }>{ u }</li> ) }</ul>
 				</Confirm>
 			) }
 			{ drag.ghost && (
-				<div className="of-ghost" style={ { left: drag.ghost.x, top: drag.ghost.y } } aria-hidden="true">
+				<div className="lbf-a-ghost" style={ { left: drag.ghost.x, top: drag.ghost.y } } aria-hidden="true">
 					{ drag.ghost.source.type ? fieldType( drag.ghost.source.type ).name : fieldLabel( find( drag.ghost.source.id ) ) }
 				</div>
 			) }

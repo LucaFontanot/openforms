@@ -2,10 +2,10 @@
 /**
  * Cloudflare Turnstile.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Captcha;
+namespace Liberonda\Forms\Captcha;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -29,12 +29,12 @@ class Turnstile extends Provider {
 		return array(
 			'name'     => 'Cloudflare Turnstile',
 			'category' => 'spam',
-			'text'     => __( 'Checks the browser without puzzles. Your website does not need to be on Cloudflare.', 'openforms' ),
+			'text'     => __( 'Checks the browser without puzzles. Your website does not need to be on Cloudflare.', 'liberonda-forms' ),
 			'link'     => 'https://dash.cloudflare.com/?to=/:account/turnstile', // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- a link for the owner.
 			'steps'    => array(
-				__( 'In the Cloudflare dashboard open Turnstile and choose Add widget.', 'openforms' ),
-				__( 'Add the name of your website and choose the mode: managed, non-interactive or invisible.', 'openforms' ),
-				__( 'Copy the site key and the secret key here.', 'openforms' ),
+				__( 'In the Cloudflare dashboard open Turnstile and choose Add widget.', 'liberonda-forms' ),
+				__( 'Add the name of your website and choose the mode: managed, non-interactive or invisible.', 'liberonda-forms' ),
+				__( 'Copy the site key and the secret key here.', 'liberonda-forms' ),
 			),
 		);
 	}

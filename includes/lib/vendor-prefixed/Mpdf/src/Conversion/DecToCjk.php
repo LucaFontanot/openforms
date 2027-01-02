@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Conversion;
+namespace LiberondaFormsLib\Mpdf\Conversion;
 
-use OpenFormsLib\Mpdf\Utils\UtfString;
+use LiberondaFormsLib\Mpdf\Utils\UtfString;
 
 class DecToCjk
 {

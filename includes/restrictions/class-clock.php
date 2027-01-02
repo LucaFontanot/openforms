@@ -2,12 +2,12 @@
 /**
  * Opening hours and periods, in the time zone of the site.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Restrictions;
+namespace Liberonda\Forms\Restrictions;
 
-use OpenForms\Submission;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -29,7 +29,7 @@ class Clock {
 		 *
 		 * @param int $now Unix time.
 		 */
-		return (int) Submission::filtered( 'openforms_now', time() );
+		return (int) Submission::filtered( 'liberonda_forms_now', time() );
 	}
 
 	private static function at( $date, $time = '00:00' ): \DateTimeImmutable {
@@ -214,6 +214,6 @@ class Clock {
 		$date = wp_date( (string) get_option( 'date_format', 'j F Y' ), $time );
 		$hour = wp_date( (string) get_option( 'time_format', 'H:i' ), $time );
 		/* translators: 1: date, 2: time. */
-		return sprintf( __( '%1$s at %2$s', 'openforms' ), $date, $hour );
+		return sprintf( __( '%1$s at %2$s', 'liberonda-forms' ), $date, $hour );
 	}
 }

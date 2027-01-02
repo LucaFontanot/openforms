@@ -2,10 +2,10 @@
 /**
  * The real form for the editor: what visitors would see, drawn from a document that is not saved yet.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -29,7 +29,7 @@ class Preview_Render {
 
 	/** The design of a form or of the whole site. */
 	public static function may_design(): bool {
-		return current_user_can( 'opf_manage_forms' ) || current_user_can( 'opf_manage_settings' );
+		return current_user_can( 'liberonda_forms_manage_forms' ) || current_user_can( 'liberonda_forms_manage_settings' );
 	}
 
 	/**
@@ -42,8 +42,8 @@ class Preview_Render {
 		$doc = $request['doc'];
 		$id  = (int) $request['id'];
 		// Who only sets the design of the site draws the sample, not the forms.
-		if ( ( $id || $request['form'] ) && ! current_user_can( 'opf_manage_forms' ) ) {
-			return Rest::error( 'rest_forbidden', __( 'You cannot see this form.', 'openforms' ), 403 );
+		if ( ( $id || $request['form'] ) && ! current_user_can( 'liberonda_forms_manage_forms' ) ) {
+			return Rest::error( 'rest_forbidden', __( 'You cannot see this form.', 'liberonda-forms' ), 403 );
 		}
 		if ( is_string( $request['template'] ) && '' !== $request['template'] ) {
 			$doc = Ready_Forms::doc( $request['template'] );
@@ -53,7 +53,7 @@ class Preview_Render {
 			$doc  = $form ? $form['doc'] : null;
 		}
 		if ( ! is_array( $doc ) ) {
-			return Rest::error( 'opf_doc', __( 'The form is missing.', 'openforms' ) );
+			return Rest::error( 'liberonda_forms_doc', __( 'The form is missing.', 'liberonda-forms' ) );
 		}
 		$form = $id ? Forms::get( $id ) : null;
 		return self::draw( Media_Check::without( Schema::sanitize( $doc ), $form ? $form['doc'] : null ), $id );
@@ -118,7 +118,7 @@ class Preview_Render {
 	public static function theme() {
 		$css = function_exists( 'wp_get_global_stylesheet' ) ? (string) wp_get_global_stylesheet() : '';
 		$css = preg_replace( '/:root\b/', ':host', $css );
-		$css = preg_replace( '/(?<![\w.#-])body(?![\w-])/', '.of-stage', (string) $css );
+		$css = preg_replace( '/(?<![\w.#-])body(?![\w-])/', '.lbf-a-stage', (string) $css );
 
 		$faces = '';
 		if ( function_exists( 'wp_print_font_faces' ) ) {

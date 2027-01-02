@@ -2,10 +2,10 @@
 /**
  * The translations of a form, for the editor, a translator and other plugins.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,7 +17,7 @@ class Translations {
 
 	/** Whether the current user may write translations. */
 	public static function can() {
-		return current_user_can( 'opf_manage_forms' ) || current_user_can( 'opf_translate_forms' );
+		return current_user_can( 'liberonda_forms_manage_forms' ) || current_user_can( 'liberonda_forms_translate_forms' );
 	}
 
 	/**
@@ -132,7 +132,7 @@ class Translations {
 				continue;
 			}
 			if ( ! is_string( $text ) ) {
-				$out[ $path ] = __( 'A translation is a text.', 'openforms' );
+				$out[ $path ] = __( 'A translation is a text.', 'liberonda-forms' );
 				continue;
 			}
 			// What is stored already was accepted when it was written.
@@ -156,43 +156,43 @@ class Translations {
 	 * @param array  $source_hash Path => hash (see texts()) of the original that was translated.
 	 *                            A sentence without one is taken as made from the present original.
 	 * @param string $revision    The revision that was read, or '' for any.
-	 * @return true|\WP_Error opf_forbidden, opf_not_found, opf_bad_language, opf_conflict,
-	 *                        opf_not_saved; opf_unknown_text, opf_source_changed and opf_refused
+	 * @return true|\WP_Error liberonda_forms_forbidden, liberonda_forms_not_found, liberonda_forms_bad_language, liberonda_forms_conflict,
+	 *                        liberonda_forms_not_saved; liberonda_forms_unknown_text, liberonda_forms_source_changed and liberonda_forms_refused
 	 *                        with data "paths" (path => reason). An error means nothing was saved.
 	 */
 	public static function save( $form_id, $locale, array $pairs, array $source_hash = array(), $revision = '' ) {
 		if ( ! self::can() ) {
-			return self::error( 'opf_forbidden', __( 'You may not translate forms.', 'openforms' ), 403 );
+			return self::error( 'liberonda_forms_forbidden', __( 'You may not translate forms.', 'liberonda-forms' ), 403 );
 		}
 		// Another save between reading and writing: read again, once or twice.
 		for ( $try = 0; $try < 3; $try++ ) {
 			$form = Forms::get( $form_id );
 			if ( ! $form ) {
-				return self::error( 'opf_not_found', __( 'This form does not exist.', 'openforms' ), 404 );
+				return self::error( 'liberonda_forms_not_found', __( 'This form does not exist.', 'liberonda-forms' ), 404 );
 			}
 			if ( '' !== (string) $revision && $revision !== $form['revision'] ) {
-				return Rest::error( 'opf_conflict', __( 'The form was changed in the meantime. Load it again.', 'openforms' ), 409 );
+				return Rest::error( 'liberonda_forms_conflict', __( 'The form was changed in the meantime. Load it again.', 'liberonda-forms' ), 409 );
 			}
 			$doc = $form['doc'];
 			if ( '' === Cleaner::locale( $locale ) || $locale === $doc['language'] ) {
-				return self::error( 'opf_bad_language', __( 'This is not a language to translate into.', 'openforms' ), 400 );
+				return self::error( 'liberonda_forms_bad_language', __( 'This is not a language to translate into.', 'liberonda-forms' ), 400 );
 			}
 			$texts   = Schema::texts( $doc ) + Standard_Texts::paths( $doc );
 			$changed = array();
 			foreach ( $pairs as $path => $text ) {
 				if ( ! isset( $texts[ $path ] ) || ! is_string( $text ) ) {
-					return self::refused( 'opf_unknown_text', __( 'The form has no such sentence.', 'openforms' ), 400, array( (string) $path => __( 'The form has no such sentence.', 'openforms' ) ) );
+					return self::refused( 'liberonda_forms_unknown_text', __( 'The form has no such sentence.', 'liberonda-forms' ), 400, array( (string) $path => __( 'The form has no such sentence.', 'liberonda-forms' ) ) );
 				}
 				if ( isset( $source_hash[ $path ] ) && '' !== $source_hash[ $path ] && Schema::source_hash( $texts[ $path ] ) !== $source_hash[ $path ] ) {
-					$changed[ $path ] = __( 'The original text was changed in the meantime.', 'openforms' );
+					$changed[ $path ] = __( 'The original text was changed in the meantime.', 'liberonda-forms' );
 				}
 			}
 			if ( $changed ) {
-				return self::refused( 'opf_source_changed', __( 'The original text was changed in the meantime. Load it again.', 'openforms' ), 409, $changed );
+				return self::refused( 'liberonda_forms_source_changed', __( 'The original text was changed in the meantime. Load it again.', 'liberonda-forms' ), 409, $changed );
 			}
 			$refused = self::refusals( $doc, $locale, $pairs );
 			if ( $refused ) {
-				return self::refused( 'opf_refused', __( 'Some translations hold more than their original and were not saved.', 'openforms' ), 400, $refused );
+				return self::refused( 'liberonda_forms_refused', __( 'Some translations hold more than their original and were not saved.', 'liberonda-forms' ), 400, $refused );
 			}
 			foreach ( $pairs as $path => $text ) {
 				if ( '' === trim( $text ) ) {
@@ -207,15 +207,15 @@ class Translations {
 			// draft: a translator never publishes somebody's unfinished changes.
 			if ( Forms::save( $form_id, $doc, $form['revision'], true ) ) {
 				/* translators: 1: language, 2: number of texts. */
-				Form_Log::add( $form_id, sprintf( __( 'Translation %1$s saved, texts: %2$d.', 'openforms' ), $locale, count( $pairs ) ) );
+				Form_Log::add( $form_id, sprintf( __( 'Translation %1$s saved, texts: %2$d.', 'liberonda-forms' ), $locale, count( $pairs ) ) );
 				foreach ( $replaced as $path => $old ) {
 					/* translators: 1: language, 2: path of a text, 3: the text before. */
-					Form_Log::add( $form_id, sprintf( __( 'Published consent, translation %1$s of "%2$s" replaced. It was: %3$s', 'openforms' ), $locale, $path, $old ) );
+					Form_Log::add( $form_id, sprintf( __( 'Published consent, translation %1$s of "%2$s" replaced. It was: %3$s', 'liberonda-forms' ), $locale, $path, $old ) );
 				}
 				return true;
 			}
 		}
-		return self::error( 'opf_not_saved', __( 'The translation could not be saved. Please try again.', 'openforms' ), 500 );
+		return self::error( 'liberonda_forms_not_saved', __( 'The translation could not be saved. Please try again.', 'liberonda-forms' ), 500 );
 	}
 
 	/** What visitors agreed to in this language and would not read any more: path => text. */
@@ -258,35 +258,35 @@ class Translations {
 
 	private static function label( $path, array $names ) {
 		$settings = array(
-			'title'                  => __( 'Form title', 'openforms' ),
-			'settings.submit'        => __( 'Send button', 'openforms' ),
-			'settings.next'          => __( 'Next button', 'openforms' ),
-			'settings.back'          => __( 'Back button', 'openforms' ),
-			'settings.limit.message' => __( 'Message when the form is closed', 'openforms' ),
+			'title'                  => __( 'Form title', 'liberonda-forms' ),
+			'settings.submit'        => __( 'Send button', 'liberonda-forms' ),
+			'settings.next'          => __( 'Next button', 'liberonda-forms' ),
+			'settings.back'          => __( 'Back button', 'liberonda-forms' ),
+			'settings.limit.message' => __( 'Message when the form is closed', 'liberonda-forms' ),
 		);
 		if ( isset( $settings[ $path ] ) ) {
 			return $settings[ $path ];
 		}
 		if ( 0 === strpos( $path, 'settings.limits.' ) ) {
-			return '_button' === substr( $path, -7 ) ? __( 'Button when the form is closed', 'openforms' ) : __( 'Message when the form cannot be sent', 'openforms' );
+			return '_button' === substr( $path, -7 ) ? __( 'Button when the form is closed', 'liberonda-forms' ) : __( 'Message when the form cannot be sent', 'liberonda-forms' );
 		}
 		$parts = explode( '.', preg_replace( '/^field\.[a-z0-9_]+\.fields\./', 'field.', $path ), 4 );
 		if ( 'notification' === $parts[0] ) {
-			return 'subject' === end( $parts ) ? __( 'E-mail subject', 'openforms' ) : __( 'E-mail text', 'openforms' );
+			return 'subject' === end( $parts ) ? __( 'E-mail subject', 'liberonda-forms' ) : __( 'E-mail text', 'liberonda-forms' );
 		}
 		if ( 'confirmation' === $parts[0] ) {
-			return __( 'Message after sending', 'openforms' );
+			return __( 'Message after sending', 'liberonda-forms' );
 		}
 		$name  = isset( $parts[1], $names[ $parts[1] ] ) ? $names[ $parts[1] ] : $path;
 		$kinds = array(
-			'label'       => __( 'Label', 'openforms' ),
-			'help'        => __( 'Help text', 'openforms' ),
-			'placeholder' => __( 'Placeholder', 'openforms' ),
-			'content'     => __( 'Content', 'openforms' ),
-			'option'      => __( 'Choice', 'openforms' ),
-			'error'       => __( 'Error message', 'openforms' ),
-			'row_title'   => __( 'Title of each one', 'openforms' ),
-			'add_text'    => __( 'Text of the add button', 'openforms' ),
+			'label'       => __( 'Label', 'liberonda-forms' ),
+			'help'        => __( 'Help text', 'liberonda-forms' ),
+			'placeholder' => __( 'Placeholder', 'liberonda-forms' ),
+			'content'     => __( 'Content', 'liberonda-forms' ),
+			'option'      => __( 'Choice', 'liberonda-forms' ),
+			'error'       => __( 'Error message', 'liberonda-forms' ),
+			'row_title'   => __( 'Title of each one', 'liberonda-forms' ),
+			'add_text'    => __( 'Text of the add button', 'liberonda-forms' ),
 		);
 		$kind  = isset( $parts[2] ) ? $parts[2] : '';
 		return $name . ': ' . ( isset( $kinds[ $kind ] ) ? $kinds[ $kind ] : $kind );

@@ -3,32 +3,32 @@
 /**
  * This file is part of FPDI
  *
- * @package   OpenFormsLib\setasign\Fpdi
+ * @package   LiberondaFormsLib\setasign\Fpdi
  * @copyright Copyright (c) 2026 Setasign GmbH & Co. KG (https://www.setasign.com)
  * @license   http://opensource.org/licenses/mit-license The MIT License
  */
 
-namespace OpenFormsLib\setasign\Fpdi\PdfReader;
+namespace LiberondaFormsLib\setasign\Fpdi\PdfReader;
 
-use OpenFormsLib\setasign\Fpdi\FpdiException;
-use OpenFormsLib\setasign\Fpdi\GraphicsState;
-use OpenFormsLib\setasign\Fpdi\Math\Vector;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Filter\FilterException;
-use OpenFormsLib\setasign\Fpdi\PdfParser\PdfParser;
-use OpenFormsLib\setasign\Fpdi\PdfParser\PdfParserException;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfArray;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfDictionary;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfHexString;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfIndirectObject;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfName;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfNull;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfNumeric;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfStream;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfString;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfType;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfTypeException;
-use OpenFormsLib\setasign\Fpdi\PdfReader\DataStructure\Rectangle;
-use OpenFormsLib\setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException;
+use LiberondaFormsLib\setasign\Fpdi\FpdiException;
+use LiberondaFormsLib\setasign\Fpdi\GraphicsState;
+use LiberondaFormsLib\setasign\Fpdi\Math\Vector;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Filter\FilterException;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\PdfParser;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\PdfParserException;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfArray;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfDictionary;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfHexString;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfIndirectObject;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfName;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfNull;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfNumeric;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfStream;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfString;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfType;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfTypeException;
+use LiberondaFormsLib\setasign\Fpdi\PdfReader\DataStructure\Rectangle;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException;
 
 /**
  * Class representing a page of a PDF document

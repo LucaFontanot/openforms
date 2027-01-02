@@ -2,10 +2,10 @@
 /**
  * A time of day.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class Time extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Time', 'openforms' );
+		return __( 'Time', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -36,24 +36,24 @@ class Time extends Input {
 
 	/** Errors whose text the owner may rewrite. */
 	public function error_codes(): array {
-		return parent::error_codes() + array( 'step' => __( 'Message when the time is between two steps', 'openforms' ) );
+		return parent::error_codes() + array( 'step' => __( 'Message when the time is between two steps', 'liberonda-forms' ) );
 	}
 
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'min', 'type' => 'text', 'label' => __( 'Earliest time', 'openforms' ), 'help' => '09:00', 'default' => '', 'group' => 'limits' ),
-			array( 'key' => 'max', 'type' => 'text', 'label' => __( 'Latest time', 'openforms' ), 'help' => '18:00', 'default' => '', 'group' => 'limits' ),
-			array( 'key' => 'step', 'type' => 'number', 'label' => __( 'Steps of minutes', 'openforms' ), 'default' => 0, 'group' => 'limits' ),
+			array( 'key' => 'min', 'type' => 'text', 'label' => __( 'Earliest time', 'liberonda-forms' ), 'help' => '09:00', 'default' => '', 'group' => 'limits' ),
+			array( 'key' => 'max', 'type' => 'text', 'label' => __( 'Latest time', 'liberonda-forms' ), 'help' => '18:00', 'default' => '', 'group' => 'limits' ),
+			array( 'key' => 'step', 'type' => 'number', 'label' => __( 'Steps of minutes', 'liberonda-forms' ), 'default' => 0, 'group' => 'limits' ),
 			array(
 				'key'     => 'time_look',
 				'type'    => 'select',
-				'label'   => __( 'How the time is chosen', 'openforms' ),
-				'help'    => __( 'A menu and buttons offer a time every 30 minutes unless you write other steps.', 'openforms' ),
+				'label'   => __( 'How the time is chosen', 'liberonda-forms' ),
+				'help'    => __( 'A menu and buttons offer a time every 30 minutes unless you write other steps.', 'liberonda-forms' ),
 				'choices' => array(
-					'box'     => __( 'Written in a box', 'openforms' ),
-					'menu'    => __( 'From a menu', 'openforms' ),
-					'buttons' => __( 'With buttons', 'openforms' ),
+					'box'     => __( 'Written in a box', 'liberonda-forms' ),
+					'menu'    => __( 'From a menu', 'liberonda-forms' ),
+					'buttons' => __( 'With buttons', 'liberonda-forms' ),
 				),
 				'default' => 'box',
 				'group'   => 'look',
@@ -170,15 +170,15 @@ class Time extends Input {
 	 */
 	protected function check( $value, array $field, array $ctx ): array {
 		if ( ! self::is_time( $value ) ) {
-			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Write a time, for example 14:30.', 'openforms' ) ) );
+			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Write a time, for example 14:30.', 'liberonda-forms' ) ) );
 		}
 		if ( ! empty( $field['min'] ) && $value < $field['min'] ) {
 			/* translators: %s: time. */
-			return array( 'min' => $this->error( $field, 'min', sprintf( __( 'Choose %s or later.', 'openforms' ), $field['min'] ) ) );
+			return array( 'min' => $this->error( $field, 'min', sprintf( __( 'Choose %s or later.', 'liberonda-forms' ), $field['min'] ) ) );
 		}
 		if ( ! empty( $field['max'] ) && $value > $field['max'] ) {
 			/* translators: %s: time. */
-			return array( 'max' => $this->error( $field, 'max', sprintf( __( 'Choose %s or earlier.', 'openforms' ), $field['max'] ) ) );
+			return array( 'max' => $this->error( $field, 'max', sprintf( __( 'Choose %s or earlier.', 'liberonda-forms' ), $field['max'] ) ) );
 		}
 
 		$step = $this->step( $field );
@@ -186,7 +186,7 @@ class Time extends Input {
 		$from = ! empty( $field['min'] ) ? $field['min'] : '00:00';
 		if ( $step > 0 && 0 !== ( self::minutes( $value ) - self::minutes( $from ) ) % $step ) {
 			/* translators: 1: number of minutes, 2: time. */
-			return array( 'step' => $this->error( $field, 'step', sprintf( __( 'Choose a time every %1$d minutes, starting at %2$s.', 'openforms' ), $step, $from ) ) );
+			return array( 'step' => $this->error( $field, 'step', sprintf( __( 'Choose a time every %1$d minutes, starting at %2$s.', 'liberonda-forms' ), $step, $from ) ) );
 		}
 
 		return array();
@@ -237,17 +237,17 @@ class Time extends Input {
 		$slots = self::slots( $field['min'], $field['max'], $this->step( $field ) );
 		$bare  = array_merge( $field, array( 'placeholder' => '' ) );
 		if ( 'menu' === $field['time_look'] ) {
-			$html = '<select ' . trim( $this->attrs( $bare, $ctx, array( 'class' => 'opf-input' ) ) ) . '><option value="">' . esc_html( ! empty( $field['placeholder'] ) ? $field['placeholder'] : __( 'Choose…', 'openforms' ) ) . '</option>';
+			$html = '<select ' . trim( $this->attrs( $bare, $ctx, array( 'class' => 'lbf-input' ) ) ) . '><option value="">' . esc_html( ! empty( $field['placeholder'] ) ? $field['placeholder'] : __( 'Choose…', 'liberonda-forms' ) ) . '</option>';
 			foreach ( $slots as $slot ) {
 				$html .= '<option value="' . $slot . '"' . ( $slot === $value ? ' selected' : '' ) . '>' . esc_html( self::show( $slot ) ) . '</option>';
 			}
 			return $html . '</select>';
 		}
-		$html = '<span class="opf-choices opf-as-pills opf-slots" role="radiogroup" aria-label="' . esc_attr( ! empty( $ctx['label'] ) ? $ctx['label'] : $this->name() ) . '">';
+		$html = '<span class="lbf-choices lbf-as-pills lbf-slots" role="radiogroup" aria-label="' . esc_attr( ! empty( $ctx['label'] ) ? $ctx['label'] : $this->name() ) . '">';
 		foreach ( $slots as $i => $slot ) {
 			$own       = $ctx;
 			$own['id'] = $i ? $ctx['id'] . '-' . $i : $ctx['id'];
-			$html     .= '<label class="opf-choice"><input type="radio" ' . trim( $this->attrs( $bare, $own ) ) . ' value="' . $slot . '"' . ( $slot === $value ? ' checked' : '' ) . '> <span>' . esc_html( self::show( $slot ) ) . '</span></label>';
+			$html     .= '<label class="lbf-choice"><input type="radio" ' . trim( $this->attrs( $bare, $own ) ) . ' value="' . $slot . '"' . ( $slot === $value ? ' checked' : '' ) . '> <span>' . esc_html( self::show( $slot ) ) . '</span></label>';
 		}
 
 		return $html . '</span>';

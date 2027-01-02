@@ -1,18 +1,18 @@
 /* Looks of the steps, moves between pages, and the page that shows the answers. */
 
 /* The share that is done, beside its bar. */
-.opf [data-opf-progress="percent"]:not([hidden]) {
+.lbf [data-lbf-progress="percent"]:not([hidden]) {
 	display: flex;
 	flex-direction: row-reverse;
 	align-items: center;
 	gap: 0.75em;
 }
 
-.opf [data-opf-progress="percent"] .opf-progress-track {
+.lbf [data-lbf-progress="percent"] .lbf-progress-track {
 	flex: 1;
 }
 
-.opf [data-opf-progress="percent"] .opf-progress-text {
+.lbf [data-lbf-progress="percent"] .lbf-progress-text {
 	min-inline-size: 3em;
 	margin: 0;
 	font-weight: 700;
@@ -21,7 +21,7 @@
 }
 
 /* Dots and tabs are buttons: the theme's own look for buttons is not theirs. */
-.opf.opf.opf .opf-steps:is(.opf-steps-dots, .opf-steps-tabs) button {
+.lbf.lbf.lbf .lbf-steps:is(.lbf-steps-dots, .lbf-steps-tabs) button {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -31,7 +31,7 @@
 	margin: 0;
 	padding: 0.35em 0.6em;
 	border: 0;
-	border-radius: var(--opf-radius);
+	border-radius: var(--lbf-radius);
 	background: none;
 	box-shadow: none;
 	color: inherit;
@@ -41,32 +41,32 @@
 	text-transform: none;
 }
 
-.opf .opf-steps:is(.opf-steps-dots, .opf-steps-tabs) li {
+.lbf .lbf-steps:is(.lbf-steps-dots, .lbf-steps-tabs) li {
 	padding: 0;
 	border: 0;
 }
 
-.opf .opf-steps:is(.opf-steps-dots, .opf-steps-tabs) li::before {
+.lbf .lbf-steps:is(.lbf-steps-dots, .lbf-steps-tabs) li::before {
 	content: none;
 }
 
 /* Dots on a line. */
-.opf .opf-steps-dots {
+.lbf .lbf-steps-dots {
 	gap: 0;
 }
 
-.opf .opf-steps-dots li {
+.lbf .lbf-steps-dots li {
 	position: relative;
 }
 
-.opf.opf.opf .opf-steps-dots button {
+.lbf.lbf.lbf .lbf-steps-dots button {
 	flex-direction: column;
 	justify-content: start;
 	padding-inline: 0.25em;
 }
 
-.opf .opf-steps-dots button::before {
-	content: counter(opf-step);
+.lbf .lbf-steps-dots button::before {
+	content: counter(lbf-step);
 	position: relative;
 	display: grid;
 	place-items: center;
@@ -80,7 +80,7 @@
 	line-height: 1;
 }
 
-.opf .opf-steps-dots li + li::after {
+.lbf .lbf-steps-dots li + li::after {
 	content: "";
 	position: absolute;
 	inset-block-start: calc(0.35em + 1.05rem - 1px);
@@ -89,64 +89,64 @@
 	background: color-mix(in srgb, currentColor 25%, transparent);
 }
 
-.opf .opf-steps-dots li:is(.opf-done, [aria-current="step"])::after {
-	background: var(--opf-accent);
+.lbf .lbf-steps-dots li:is(.lbf-done, [aria-current="step"])::after {
+	background: var(--lbf-accent);
 }
 
-.opf .opf-steps-dots :is(.opf-done, [aria-current="step"]) button::before {
-	border-color: var(--opf-accent);
-	background: color-mix(in srgb, var(--opf-accent) 16%, transparent);
+.lbf .lbf-steps-dots :is(.lbf-done, [aria-current="step"]) button::before {
+	border-color: var(--lbf-accent);
+	background: color-mix(in srgb, var(--lbf-accent) 16%, transparent);
 }
 
 /* Full of the accent only when the owner chose it: then the colour of the text on it is known.
    The accent may be the colour of the text itself, which "color" would change. */
-.opf.opf-d-accent .opf-steps-dots :is(.opf-done, [aria-current="step"]) button::before {
-	background: var(--opf-accent);
-	-webkit-text-fill-color: var(--opf-on-accent, Canvas);
+.lbf.lbf-d-accent .lbf-steps-dots :is(.lbf-done, [aria-current="step"]) button::before {
+	background: var(--lbf-accent);
+	-webkit-text-fill-color: var(--lbf-on-accent, Canvas);
 }
 
-.opf .opf-steps-dots [aria-current="step"] button::before {
-	outline: 3px solid color-mix(in srgb, var(--opf-accent) 28%, transparent);
+.lbf .lbf-steps-dots [aria-current="step"] button::before {
+	outline: 3px solid color-mix(in srgb, var(--lbf-accent) 28%, transparent);
 	outline-offset: 2px;
 }
 
-.opf .opf-steps-dots .opf-done button::before {
+.lbf .lbf-steps-dots .lbf-done button::before {
 	content: "\2713";
 	content: "\2713" / "";
 }
 
 /* Tabs. */
-.opf .opf-steps-tabs {
+.lbf .lbf-steps-tabs {
 	gap: 0.25rem;
 	padding: 0.3rem;
-	border-radius: calc(var(--opf-radius) + 0.3rem);
+	border-radius: calc(var(--lbf-radius) + 0.3rem);
 	background: color-mix(in srgb, currentColor 8%, transparent);
 }
 
-.opf .opf-steps-tabs button::before {
-	content: counter(opf-step);
+.lbf .lbf-steps-tabs button::before {
+	content: counter(lbf-step);
 	font-weight: 700;
 	opacity: 0.7;
 }
 
-.opf .opf-steps-tabs .opf-done button::before {
+.lbf .lbf-steps-tabs .lbf-done button::before {
 	content: "\2713";
 	content: "\2713" / "";
 	opacity: 1;
 }
 
-.opf.opf.opf .opf-steps-tabs [aria-current="step"] button {
-	background: color-mix(in srgb, var(--opf-accent) 18%, transparent);
-	box-shadow: inset 0 0 0 2px var(--opf-accent);
+.lbf.lbf.lbf .lbf-steps-tabs [aria-current="step"] button {
+	background: color-mix(in srgb, var(--lbf-accent) 18%, transparent);
+	box-shadow: inset 0 0 0 2px var(--lbf-accent);
 }
 
-.opf.opf.opf.opf-d-accent .opf-steps-tabs [aria-current="step"] button {
-	background: var(--opf-accent);
-	-webkit-text-fill-color: var(--opf-on-accent, Canvas);
+.lbf.lbf.lbf.lbf-d-accent .lbf-steps-tabs [aria-current="step"] button {
+	background: var(--lbf-accent);
+	-webkit-text-fill-color: var(--lbf-on-accent, Canvas);
 }
 
-@container opf (max-width: 30rem) {
-	.opf .opf-steps:is(.opf-steps-dots, .opf-steps-tabs) li:not([aria-current="step"]) .opf-step-name {
+@container lbf (max-width: 30rem) {
+	.lbf .lbf-steps:is(.lbf-steps-dots, .lbf-steps-tabs) li:not([aria-current="step"]) .lbf-step-name {
 		position: absolute;
 		inline-size: 1px;
 		block-size: 1px;
@@ -154,71 +154,71 @@
 		clip-path: inset(50%);
 	}
 
-	.opf .opf-steps-dots li[aria-current="step"] {
+	.lbf .lbf-steps-dots li[aria-current="step"] {
 		flex: 1;
 	}
 
-	.opf .opf-steps-dots .opf-step-name {
+	.lbf .lbf-steps-dots .lbf-step-name {
 		display: block;
 		inline-size: max-content;
 		max-inline-size: 9rem;
 	}
 
 	/* The name may be wider than its place, and stays inside the form at both ends. */
-	.opf.opf.opf .opf-steps-dots li:first-child button {
+	.lbf.lbf.lbf .lbf-steps-dots li:first-child button {
 		align-items: start;
 	}
 
-	.opf.opf.opf .opf-steps-dots li:last-child button {
+	.lbf.lbf.lbf .lbf-steps-dots li:last-child button {
 		align-items: end;
 	}
 
-	.opf .opf-steps-dots li:nth-child(2)::after {
+	.lbf .lbf-steps-dots li:nth-child(2)::after {
 		inset-inline-start: calc(-100% + 2.7rem);
 	}
 
-	.opf .opf-steps-dots li:last-child::after {
+	.lbf .lbf-steps-dots li:last-child::after {
 		inset-inline-end: 2.7rem;
 	}
 }
 
 /* From one page to the next. */
 @media (prefers-reduced-motion: no-preference) {
-	.opf .opf-in-fade { animation: opf-in-fade 0.28s ease-out; }
-	.opf .opf-in-on { animation: opf-in-side 0.32s cubic-bezier(0.2, 0.7, 0.2, 1); --opf-from: 2.5rem; }
-	.opf .opf-in-back { animation: opf-in-side 0.32s cubic-bezier(0.2, 0.7, 0.2, 1); --opf-from: -2.5rem; }
-	.opf:dir(rtl) .opf-in-on { --opf-from: -2.5rem; }
-	.opf:dir(rtl) .opf-in-back { --opf-from: 2.5rem; }
+	.lbf .lbf-in-fade { animation: lbf-in-fade 0.28s ease-out; }
+	.lbf .lbf-in-on { animation: lbf-in-side 0.32s cubic-bezier(0.2, 0.7, 0.2, 1); --lbf-from: 2.5rem; }
+	.lbf .lbf-in-back { animation: lbf-in-side 0.32s cubic-bezier(0.2, 0.7, 0.2, 1); --lbf-from: -2.5rem; }
+	.lbf:dir(rtl) .lbf-in-on { --lbf-from: -2.5rem; }
+	.lbf:dir(rtl) .lbf-in-back { --lbf-from: 2.5rem; }
 }
 
-@keyframes opf-in-fade {
+@keyframes lbf-in-fade {
 	from { opacity: 0; }
 }
 
-@keyframes opf-in-side {
-	from { opacity: 0; transform: translateX(var(--opf-from)); }
+@keyframes lbf-in-side {
+	from { opacity: 0; transform: translateX(var(--lbf-from)); }
 }
 
 /* The answers before sending. Without the script this page has nothing to show. */
-.opf .opf-form:not(.opf-js) .opf-page[data-opf-page="opf_review"] {
+.lbf .lbf-form:not(.lbf-js) .lbf-page[data-lbf-page="liberonda_forms_review"] {
 	display: none;
 }
 
-.opf .opf-review {
+.lbf .lbf-review {
 	grid-column: 1 / -1;
 }
 
-.opf .opf-review-title {
+.lbf .lbf-review-title {
 	margin: 0 0 0.35em;
 	font-size: 1.05em;
 	line-height: 1.35;
 }
 
-.opf .opf-review dl {
+.lbf .lbf-review dl {
 	margin: 0;
 }
 
-.opf .opf-review-row {
+.lbf .lbf-review-row {
 	display: grid;
 	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
 	gap: 0.15em 1.25em;
@@ -227,27 +227,27 @@
 	border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent);
 }
 
-.opf .opf-review-row dt {
+.lbf .lbf-review-row dt {
 	margin: 0;
 	font-size: 0.925em;
 	font-weight: 400;
 	opacity: 0.8;
 }
 
-.opf .opf-review-row dd {
+.lbf .lbf-review-row dd {
 	margin: 0;
 	font-weight: 600;
 	overflow-wrap: anywhere;
 	white-space: pre-line;
 }
 
-.opf .opf-review-row .opf-review-empty {
+.lbf .lbf-review-row .lbf-review-empty {
 	font-weight: 400;
 	font-style: italic;
 	opacity: 0.75;
 }
 
-.opf.opf.opf .opf-review-row .opf-change {
+.lbf.lbf.lbf .lbf-review-row .lbf-change {
 	min-block-size: 1.75em;
 	margin: 0;
 	padding: 0 0.15em;
@@ -263,23 +263,23 @@
 	text-underline-offset: 0.2em;
 }
 
-@container opf (max-width: 30rem) {
-	.opf .opf-review-row {
+@container lbf (max-width: 30rem) {
+	.lbf .lbf-review-row {
 		grid-template-columns: minmax(0, 1fr) auto;
 	}
 
-	.opf .opf-review-row dd {
+	.lbf .lbf-review-row dd {
 		grid-row: 2;
 	}
 
-	.opf .opf-review-row .opf-change {
+	.lbf .lbf-review-row .lbf-change {
 		grid-area: 1 / 2 / span 2;
 		align-self: center;
 	}
 }
 
 @media (forced-colors: active) {
-	.opf .opf-steps-tabs [aria-current="step"] button {
+	.lbf .lbf-steps-tabs [aria-current="step"] button {
 		outline: 2px solid Highlight;
 	}
 }

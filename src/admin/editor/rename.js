@@ -72,32 +72,32 @@ function idle( { part, id, item, path } ) {
 function describe( { kind, part, id, item, path } ) {
 	if ( part === 'fields' ) {
 		return sprintf( {
-			rule: __( 'A rule of “%s”', 'openforms' ),
-			formula: __( 'The formula of “%s”', 'openforms' ),
-			text: __( 'The text of “%s”', 'openforms' ),
-		}[ kind ] || __( 'A setting of “%s”', 'openforms' ), fieldLabel( item ) );
+			rule: __( 'A rule of “%s”', 'liberonda-forms' ),
+			formula: __( 'The formula of “%s”', 'liberonda-forms' ),
+			text: __( 'The text of “%s”', 'liberonda-forms' ),
+		}[ kind ] || __( 'A setting of “%s”', 'liberonda-forms' ), fieldLabel( item ) );
 	}
 	if ( part === 'notifications' ) {
 		return sprintf( {
-			reply_to: __( 'Reply address of the e-mail “%s”', 'openforms' ),
-			to: __( 'A recipient of the e-mail “%s”', 'openforms' ),
-			cc: __( 'A recipient of the e-mail “%s”', 'openforms' ),
-			bcc: __( 'A recipient of the e-mail “%s”', 'openforms' ),
-			routes: __( 'A recipient of the e-mail “%s”', 'openforms' ),
-			when: __( 'A condition of the e-mail “%s”', 'openforms' ),
-			delay: __( 'The day the e-mail “%s” leaves', 'openforms' ),
-		}[ path[ 0 ] ] || __( 'The text of the e-mail “%s”', 'openforms' ), item.name || item.id );
+			reply_to: __( 'Reply address of the e-mail “%s”', 'liberonda-forms' ),
+			to: __( 'A recipient of the e-mail “%s”', 'liberonda-forms' ),
+			cc: __( 'A recipient of the e-mail “%s”', 'liberonda-forms' ),
+			bcc: __( 'A recipient of the e-mail “%s”', 'liberonda-forms' ),
+			routes: __( 'A recipient of the e-mail “%s”', 'liberonda-forms' ),
+			when: __( 'A condition of the e-mail “%s”', 'liberonda-forms' ),
+			delay: __( 'The day the e-mail “%s” leaves', 'liberonda-forms' ),
+		}[ path[ 0 ] ] || __( 'The text of the e-mail “%s”', 'liberonda-forms' ), item.name || item.id );
 	}
 	if ( part === 'confirmations' ) {
-		return __( 'What the visitor sees after sending', 'openforms' );
+		return __( 'What the visitor sees after sending', 'liberonda-forms' );
 	}
 	if ( part === 'integrations' ) {
-		return sprintf( __( 'What is sent to the integration “%s”', 'openforms' ), item.name || id );
+		return sprintf( __( 'What is sent to the integration “%s”', 'liberonda-forms' ), item.name || id );
 	}
 	if ( NAMES.includes( id ) ) {
-		return sprintf( __( 'After sending: “%s”', 'openforms' ), stepName( id ) );
+		return sprintf( __( 'After sending: “%s”', 'liberonda-forms' ), stepName( id ) );
 	}
-	return { copy: __( 'The copy for the person who fills in the form', 'openforms' ), optin: __( 'The e-mail that asks to confirm the address', 'openforms' ), limits: __( 'The limits of the form', 'openforms' ), payment: __( 'The payment of the form', 'openforms' ), drafts: __( 'Save and continue later', 'openforms' ) }[ id ] || __( 'The settings of the form', 'openforms' );
+	return { copy: __( 'The copy for the person who fills in the form', 'liberonda-forms' ), optin: __( 'The e-mail that asks to confirm the address', 'liberonda-forms' ), limits: __( 'The limits of the form', 'liberonda-forms' ), payment: __( 'The payment of the form', 'liberonda-forms' ), drafts: __( 'Save and continue later', 'liberonda-forms' ) }[ id ] || __( 'The settings of the form', 'liberonda-forms' );
 }
 const listed = ( places ) => [ ...new Set( places.filter( ( p ) => ! idle( p ) ).map( describe ) ) ];
 

@@ -2,10 +2,10 @@
 /**
  * What the owner does with a payment by hand.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -38,10 +38,10 @@ class Desk {
 			$row,
 			static function ( array $now ) use ( $units, $before, $by_hand ) {
 				if ( $now['refunded'] !== (int) $before ) {
-					return new \WP_Error( 'opf_pay_changed', __( 'This payment changed meanwhile. Look at it again before you give money back.', 'openforms' ), array( 'status' => 409 ) );
+					return new \WP_Error( 'liberonda_forms_pay_changed', __( 'This payment changed meanwhile. Look at it again before you give money back.', 'liberonda-forms' ), array( 'status' => 409 ) );
 				}
 				if ( $units < 1 || $units > self::left( $now ) ) {
-					return new \WP_Error( 'opf_pay_amount', __( 'This is more than what can be given back.', 'openforms' ), array( 'status' => 400 ) );
+					return new \WP_Error( 'liberonda_forms_pay_amount', __( 'This is more than what can be given back.', 'liberonda-forms' ), array( 'status' => 400 ) );
 				}
 				$ref = '';
 				if ( ! $by_hand ) {
@@ -81,7 +81,7 @@ class Desk {
 		}
 		$row = Store::get( $row['id'] );
 		if ( ! $done ) {
-			return new \WP_Error( 'opf_pay_saved', __( 'The money was given back, but this could not be written down. Press "Ask the provider" to bring it up to date.', 'openforms' ), array( 'status' => 500 ) );
+			return new \WP_Error( 'liberonda_forms_pay_saved', __( 'The money was given back, but this could not be written down. Press "Ask the provider" to bring it up to date.', 'liberonda-forms' ), array( 'status' => 500 ) );
 		}
 		Arrival::refunded( $row, $units );
 		return $row;
@@ -91,7 +91,7 @@ class Desk {
 	private static function asked( array $now, $units ) {
 		$gateway = Gateways::get( $now['provider'] );
 		if ( ! $gateway || ! $gateway::REFUNDS || $gateway::OFFLINE ) {
-			return new \WP_Error( 'opf_pay_by_hand', __( 'This way to pay cannot give money back from here. Send it back yourself, then write it down here.', 'openforms' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'liberonda_forms_pay_by_hand', __( 'This way to pay cannot give money back from here. Send it back yourself, then write it down here.', 'liberonda-forms' ), array( 'status' => 409 ) );
 		}
 		$key = 'r' . $now['uid'] . '-' . $now['refunded'] . '-' . $units;
 		return Gateways::with(
@@ -109,7 +109,7 @@ class Desk {
 	 */
 	public static function paid( array $row ) {
 		if ( $row['parent_id'] ) {
-			return new \WP_Error( 'opf_pay_state', __( 'This cannot be marked as paid.', 'openforms' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'liberonda_forms_pay_state', __( 'This cannot be marked as paid.', 'liberonda-forms' ), array( 'status' => 409 ) );
 		}
 		$before = '';
 		$done   = Store::alone(
@@ -135,9 +135,9 @@ class Desk {
 			return $done;
 		}
 		if ( ! $done ) {
-			return new \WP_Error( 'opf_pay_state', __( 'This cannot be marked as paid.', 'openforms' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'liberonda_forms_pay_state', __( 'This cannot be marked as paid.', 'liberonda-forms' ), array( 'status' => 409 ) );
 		}
-		Arrival::note( $row, __( 'Marked as paid by hand.', 'openforms' ) );
+		Arrival::note( $row, __( 'Marked as paid by hand.', 'liberonda-forms' ) );
 		Arrival::after( $row['id'], array( 'paid' => $before ) );
 		return Store::get( $row['id'] );
 	}

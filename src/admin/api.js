@@ -1,5 +1,5 @@
 const apiFetch = window.wp.apiFetch;
-const base = '/openforms/v1/admin';
+const base = '/liberonda-forms/v1/admin';
 
 const withQuery = ( path, params ) => {
 	const clean = Object.entries( params || {} ).filter( ( [ , v ] ) => v !== '' && v !== undefined && v !== null );
@@ -12,13 +12,13 @@ const call = ( method ) => ( path, data ) => apiFetch( { path: base + path, meth
 export const get = ( path, params ) => apiFetch( { path: withQuery( path, params ) } );
 
 // The routes of translations are not under "admin": a translator uses them too.
-export const translations = ( path, method = 'GET', data ) => apiFetch( { path: '/openforms/v1' + path, method, data } );
+export const translations = ( path, method = 'GET', data ) => apiFetch( { path: '/liberonda-forms/v1' + path, method, data } );
 export const post = call( 'POST' );
 export const put = call( 'PUT' );
 export const patch = call( 'PATCH' );
 export const del = call( 'DELETE' );
 
-export const boot = () => window.openformsAdmin;
+export const boot = () => window.liberondaFormsAdmin;
 
 // Address of another screen of the plugin.
 export const screen = ( page, args = {}, hash = '' ) => {

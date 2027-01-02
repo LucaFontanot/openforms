@@ -2,10 +2,10 @@
 /**
  * Acceptance of the terms.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,11 +21,11 @@ class Terms extends Consent {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Terms', 'openforms' );
+		return __( 'Terms', 'liberonda-forms' );
 	}
 
 	/** The text when the owner wrote none. */
 	protected function sentence(): string {
-		return __( 'I accept the [terms](terms).', 'openforms' );
+		return __( 'I accept the [terms](terms).', 'liberonda-forms' );
 	}
 }

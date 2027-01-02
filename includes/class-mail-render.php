@@ -2,10 +2,10 @@
 /**
  * Blocks of an e-mail as HTML and as plain text.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -56,7 +56,7 @@ class Mail_Render {
 		$size  = array( 1 => $look['heading'], 2 => max( 18, (int) round( $look['heading'] * 0.78 ) ), 3 => 17 )[ $b['level'] ];
 		$color = $b['color'] ? $b['color'] : $look['text'];
 		$style = 'margin:0 0 14px;font-family:' . $look['family'] . ";font-size:{$size}px;line-height:1.25;font-weight:700;color:$color;text-align:" . self::side( $b['align'], $ctx );
-		return self::fill( '<h' . $b['level'] . ( $b['color'] ? '' : ' class="opf-ink"' ) . ' style="' . esc_attr( $style ) . '">' . esc_html( $b['text'] ) . '</h' . $b['level'] . '>', $ctx );
+		return self::fill( '<h' . $b['level'] . ( $b['color'] ? '' : ' class="lbf-ink"' ) . ' style="' . esc_attr( $style ) . '">' . esc_html( $b['text'] ) . '</h' . $b['level'] . '>', $ctx );
 	}
 
 	private static function draw_text( array $b, array $ctx, array $look ) {
@@ -68,7 +68,7 @@ class Mail_Render {
 		// Answers are escaped by now: these tags can only be the owner's.
 		$html = str_replace(
 			array( '<p>', '<ul>', '<ol>', '<li>', '<a href=' ),
-			array( '<p style="margin:0 0 14px">', '<ul style="margin:0 0 14px;padding:0 24px">', '<ol style="margin:0 0 14px;padding:0 24px">', '<li style="margin:0 0 6px">', '<a class="opf-link" style="color:' . $look['link'] . '" href=' ),
+			array( '<p style="margin:0 0 14px">', '<ul style="margin:0 0 14px;padding:0 24px">', '<ol style="margin:0 0 14px;padding:0 24px">', '<li style="margin:0 0 6px">', '<a class="lbf-link" style="color:' . $look['link'] . '" href=' ),
 			Merge_Tags::html( $b['html'], array( 'look' => $look ) + $ctx )
 		);
 		return '<div style="' . esc_attr( $style ) . '">' . $html . '</div><div style="font-size:0;line-height:6px;height:6px">&nbsp;</div>';
@@ -107,22 +107,22 @@ class Mail_Render {
 		$last  = count( $rows ) - 1;
 		foreach ( $rows as $i => $row ) {
 			$label = Merge_Tags::safe( $row['label'] );
-			$value = '' === $row['text'] ? '<span class="opf-soft" style="color:' . $look['soft'] . '">' . esc_html__( 'No answer', 'openforms' ) . '</span>' : ( empty( $row['files'] ) ? nl2br( Merge_Tags::safe( $row['text'] ) ) : Merge_Tags::linked( $row['files'], 'html' ) );
+			$value = '' === $row['text'] ? '<span class="lbf-soft" style="color:' . $look['soft'] . '">' . esc_html__( 'No answer', 'liberonda-forms' ) . '</span>' : ( empty( $row['files'] ) ? nl2br( Merge_Tags::safe( $row['text'] ) ) : Merge_Tags::linked( $row['files'], 'html' ) );
 			$value = empty( $row['table'] ) ? $value : Repeater\View::html( $row['table'], $look );
 			$rule  = $i < $last ? 'border-bottom:1px solid ' . $look['line'] . ';' : '';
 			if ( 'table' === $b['layout'] ) {
 				$cell = "padding:11px 0;vertical-align:top;text-align:$align;font-size:15px;line-height:1.5;$rule";
-				$out .= '<tr><th class="opf-soft opf-line" width="36%" align="' . $align . '" valign="top" style="' . esc_attr( $cell . 'padding-' . ( 'left' === $align ? 'right' : 'left' ) . ':16px;font-weight:400;color:' . $look['soft'] ) . '">' . $label . '</th>'
-					. '<td class="opf-ink opf-line" align="' . $align . '" valign="top" style="' . esc_attr( $cell . 'color:' . $look['text'] ) . '">' . $value . '</td></tr>';
+				$out .= '<tr><th class="lbf-soft lbf-line" width="36%" align="' . $align . '" valign="top" style="' . esc_attr( $cell . 'padding-' . ( 'left' === $align ? 'right' : 'left' ) . ':16px;font-weight:400;color:' . $look['soft'] ) . '">' . $label . '</th>'
+					. '<td class="lbf-ink lbf-line" align="' . $align . '" valign="top" style="' . esc_attr( $cell . 'color:' . $look['text'] ) . '">' . $value . '</td></tr>';
 			} elseif ( 'cards' === $b['layout'] ) {
-				$out .= '<tr><td class="opf-tint opf-ink" bgcolor="' . $look['tint'] . '" align="' . $align . '" style="' . esc_attr( 'padding:12px 16px;border-radius:' . min( 10, (int) $look['radius'] ) . 'px;background:' . $look['tint'] . ';color:' . $look['text'] . ";text-align:$align;font-size:15px;line-height:1.5" ) . '">'
-					. '<span class="opf-soft" style="font-size:13px;color:' . $look['soft'] . '">' . $label . '</span><br>' . $value . '</td></tr>'
+				$out .= '<tr><td class="lbf-tint lbf-ink" bgcolor="' . $look['tint'] . '" align="' . $align . '" style="' . esc_attr( 'padding:12px 16px;border-radius:' . min( 10, (int) $look['radius'] ) . 'px;background:' . $look['tint'] . ';color:' . $look['text'] . ";text-align:$align;font-size:15px;line-height:1.5" ) . '">'
+					. '<span class="lbf-soft" style="font-size:13px;color:' . $look['soft'] . '">' . $label . '</span><br>' . $value . '</td></tr>'
 					. ( $i < $last ? '<tr><td height="8" style="font-size:0;line-height:8px;height:8px">&nbsp;</td></tr>' : '' );
 			} else {
-				$out .= '<tr><td class="opf-ink" align="' . $align . '" style="' . esc_attr( 'padding:0 0 12px;color:' . $look['text'] . ";text-align:$align;font-size:15px;line-height:1.5" ) . '"><strong>' . $label . '</strong><br>' . $value . '</td></tr>';
+				$out .= '<tr><td class="lbf-ink" align="' . $align . '" style="' . esc_attr( 'padding:0 0 12px;color:' . $look['text'] . ";text-align:$align;font-size:15px;line-height:1.5" ) . '"><strong>' . $label . '</strong><br>' . $value . '</td></tr>';
 			}
 		}
-		return '<table class="opf-answers" role="' . ( 'table' === $b['layout'] ? 'table' : 'presentation' ) . '" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:' . ( 'cards' === $b['layout'] ? 'separate' : 'collapse' ) . '">' . $out . '</table><div style="font-size:0;line-height:20px;height:20px">&nbsp;</div>';
+		return '<table class="lbf-answers" role="' . ( 'table' === $b['layout'] ? 'table' : 'presentation' ) . '" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:' . ( 'cards' === $b['layout'] ? 'separate' : 'collapse' ) . '">' . $out . '</table><div style="font-size:0;line-height:20px;height:20px">&nbsp;</div>';
 	}
 
 	private static function draw_button( array $b, array $ctx, array $look ) {
@@ -152,7 +152,7 @@ class Mail_Render {
 		$cell   = 'border-radius:' . $look['corner'] . ";border:2px solid $edge;" . ( $filled ? "background:$color;" : '' );
 		$link   = 'display:inline-block;padding:12px 26px;font-family:' . $look['family'] . ";font-size:16px;line-height:1.25;font-weight:700;color:$ink;text-decoration:none;border-radius:" . $look['corner'] . ( $b['wide'] ? ';width:100%;padding:13px 0' : '' );
 		// The cell is the button: Outlook does not draw the padding of a link.
-		return '<table role="presentation" ' . ( $b['wide'] ? 'width="100%" ' : '' ) . 'align="' . $align . '" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" ' . ( $filled ? 'bgcolor="' . $color . '" ' : '' ) . 'style="' . esc_attr( $cell ) . '"><a' . $more . ( $filled ? '' : ' class="opf-link"' ) . ' href="' . $b['url'] . '" style="' . esc_attr( $link ) . '">' . esc_html( $b['label'] ) . '</a></td></tr></table>';
+		return '<table role="presentation" ' . ( $b['wide'] ? 'width="100%" ' : '' ) . 'align="' . $align . '" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" ' . ( $filled ? 'bgcolor="' . $color . '" ' : '' ) . 'style="' . esc_attr( $cell ) . '"><a' . $more . ( $filled ? '' : ' class="lbf-link"' ) . ' href="' . $b['url'] . '" style="' . esc_attr( $link ) . '">' . esc_html( $b['label'] ) . '</a></td></tr></table>';
 	}
 
 	private static function draw_image( array $b, array $ctx, array $look, $width ) {
@@ -173,7 +173,7 @@ class Mail_Render {
 	private static function draw_divider( array $b, array $ctx, array $look ) {
 		$color = $b['color'] ? $b['color'] : ( 'thick' === $b['style'] ? $look['accent'] : $look['line'] );
 		$rule  = array( 'solid' => '1px solid', 'dashed' => '2px dashed', 'thick' => '4px solid' )[ $b['style'] ];
-		return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%"><tr><td height="1" class="' . ( $b['color'] || 'thick' === $b['style'] ? '' : 'opf-line' ) . '" style="font-size:0;line-height:0;border-top:' . esc_attr( "$rule $color" ) . '">&nbsp;</td></tr><tr><td height="20" style="font-size:0;line-height:20px;height:20px">&nbsp;</td></tr></table>';
+		return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%"><tr><td height="1" class="' . ( $b['color'] || 'thick' === $b['style'] ? '' : 'lbf-line' ) . '" style="font-size:0;line-height:0;border-top:' . esc_attr( "$rule $color" ) . '">&nbsp;</td></tr><tr><td height="20" style="font-size:0;line-height:20px;height:20px">&nbsp;</td></tr></table>';
 	}
 
 	private static function draw_spacer( array $b ) {
@@ -184,7 +184,7 @@ class Mail_Render {
 		$lines = '';
 		foreach ( array( 'name' => 'font-weight:700', 'role' => 'soft', 'details' => 'soft' ) as $key => $style ) {
 			if ( '' !== $b[ $key ] ) {
-				$lines .= ( $lines ? '<br>' : '' ) . ( 'soft' === $style ? '<span class="opf-soft" style="color:' . $look['soft'] . '">' : '<span class="opf-ink" style="font-weight:700;color:' . $look['text'] . '">' ) . esc_html( $b[ $key ] ) . '</span>';
+				$lines .= ( $lines ? '<br>' : '' ) . ( 'soft' === $style ? '<span class="lbf-soft" style="color:' . $look['soft'] . '">' : '<span class="lbf-ink" style="font-weight:700;color:' . $look['text'] . '">' ) . esc_html( $b[ $key ] ) . '</span>';
 			}
 		}
 		$photo = Mail_Themes::image( $b['image'], 64 );
@@ -210,7 +210,7 @@ class Mail_Render {
 		foreach ( $look['networks'] as $name => $url ) {
 			$label = 'website' === $name ? preg_replace( '/^www\./', '', (string) wp_parse_url( $url, PHP_URL_HOST ) ) : Mail_Themes::SOCIAL[ $name ];
 			$image = array(
-				'url'   => OPENFORMS_URL . 'assets/mail/' . $name . '.png',
+				'url'   => LIBERONDA_FORMS_URL . 'assets/mail/' . $name . '.png',
 				'width' => 32,
 			);
 			$out  .= '<a href="' . esc_url( $url ) . '" title="' . esc_attr( $label ) . '" style="display:inline-block;margin:0 4px 8px;text-decoration:none">' . self::picture( $image, $label, "height:32px;font-size:13px;line-height:32px;vertical-align:middle;color:$color" ) . '</a>';
@@ -227,7 +227,7 @@ class Mail_Render {
 		foreach ( $b['columns'] as $i => $column ) {
 			$share  = $shares[ $b['split'] ][ $i ];
 			$gap    = $i < $count - 1 ? 20 : 0;
-			$cells .= '<td class="opf-col" width="' . $share . '%" valign="top" align="' . $align . '" style="vertical-align:top;padding-' . $far . ':' . $gap . 'px">' . self::html( $column, $ctx, $look, (int) floor( $width * $share / 100 ) - $gap ) . '</td>';
+			$cells .= '<td class="lbf-col" width="' . $share . '%" valign="top" align="' . $align . '" style="vertical-align:top;padding-' . $far . ':' . $gap . 'px">' . self::html( $column, $ctx, $look, (int) floor( $width * $share / 100 ) - $gap ) . '</td>';
 		}
 		return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%"><tr>' . $cells . '</tr></table>';
 	}

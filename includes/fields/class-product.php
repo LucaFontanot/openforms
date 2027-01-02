@@ -2,12 +2,12 @@
 /**
  * Something with a price.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Money;
+use Liberonda\Forms\Money;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,7 +24,7 @@ class Product extends Quantity {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Product', 'openforms' );
+		return __( 'Product', 'liberonda-forms' );
 	}
 
 	/** Icon name. */
@@ -35,16 +35,16 @@ class Product extends Quantity {
 	/** Extra settings. */
 	public function settings(): array {
 		$settings = array(
-			array( 'key' => 'price', 'type' => 'text', 'label' => __( 'Price', 'openforms' ), 'help' => __( 'With a point for the cents, like 19.90.', 'openforms' ), 'default' => '', 'group' => 'content' ),
-			array( 'key' => 'currency', 'type' => 'select', 'label' => __( 'Currency', 'openforms' ), 'choices' => Money::currencies(), 'default' => 'EUR', 'group' => 'content' ),
-			array( 'key' => 'image', 'type' => 'image', 'label' => __( 'Picture', 'openforms' ), 'default' => 0, 'group' => 'content' ),
+			array( 'key' => 'price', 'type' => 'text', 'label' => __( 'Price', 'liberonda-forms' ), 'help' => __( 'With a point for the cents, like 19.90.', 'liberonda-forms' ), 'default' => '', 'group' => 'content' ),
+			array( 'key' => 'currency', 'type' => 'select', 'label' => __( 'Currency', 'liberonda-forms' ), 'choices' => Money::currencies(), 'default' => 'EUR', 'group' => 'content' ),
+			array( 'key' => 'image', 'type' => 'image', 'label' => __( 'Picture', 'liberonda-forms' ), 'default' => 0, 'group' => 'content' ),
 			array(
 				'key'     => 'sold',
 				'type'    => 'select',
-				'label'   => __( 'How it is chosen', 'openforms' ),
+				'label'   => __( 'How it is chosen', 'liberonda-forms' ),
 				'choices' => array(
-					'many' => __( 'With a quantity', 'openforms' ),
-					'once' => __( 'One at most, with a tick', 'openforms' ),
+					'many' => __( 'With a quantity', 'liberonda-forms' ),
+					'once' => __( 'One at most, with a tick', 'liberonda-forms' ),
 				),
 				'default' => 'many',
 				'group'   => 'content',
@@ -53,8 +53,8 @@ class Product extends Quantity {
 		$settings[] = array(
 			'key'     => 'one_of',
 			'type'    => 'toggle',
-			'label'   => __( 'One of several: at least one must be chosen', 'openforms' ),
-			'help'    => __( 'Turn this on for each product of the group. A line above the first one says it.', 'openforms' ),
+			'label'   => __( 'One of several: at least one must be chosen', 'liberonda-forms' ),
+			'help'    => __( 'Turn this on for each product of the group. A line above the first one says it.', 'liberonda-forms' ),
 			'default' => false,
 			'group'   => 'content',
 		);
@@ -147,17 +147,17 @@ class Product extends Quantity {
 	 * @param array $field The first of the group.
 	 */
 	public static function none_chosen( array $field ): string {
-		return empty( $field['errors']['one_of'] ) ? __( 'Choose at least one product.', 'openforms' ) : (string) $field['errors']['one_of'];
+		return empty( $field['errors']['one_of'] ) ? __( 'Choose at least one product.', 'liberonda-forms' ) : (string) $field['errors']['one_of'];
 	}
 
 	/** Errors with a text of the owner's. */
 	public function error_codes(): array {
-		return parent::error_codes() + array( 'one_of' => __( 'Message when no product of the group is chosen', 'openforms' ) );
+		return parent::error_codes() + array( 'one_of' => __( 'Message when no product of the group is chosen', 'liberonda-forms' ) );
 	}
 
 	/** What to say when there is none. */
 	protected function missing(): string {
-		return __( 'Choose this product to continue.', 'openforms' );
+		return __( 'Choose this product to continue.', 'liberonda-forms' );
 	}
 
 	/**
@@ -197,17 +197,17 @@ class Product extends Quantity {
 	public function control( array $field, $value, array $ctx ): string {
 		$id                 = $ctx['id'] . '-price';
 		$ctx['describedby'] = trim( $ctx['describedby'] . ' ' . $id );
-		$picture            = $field['image'] ? wp_get_attachment_image( $field['image'], 'medium', false, array( 'class' => 'opf-product-image', 'loading' => 'lazy' ) ) : '';
-		$price              = Money::show( $this->number_setting( $field, 'price' ) === null ? '0' : \OpenForms\Formula::decimal( (float) $field['price'], Money::decimals( $field['currency'] ) ), $field['currency'], $ctx['lang'] );
+		$picture            = $field['image'] ? wp_get_attachment_image( $field['image'], 'medium', false, array( 'class' => 'lbf-product-image', 'loading' => 'lazy' ) ) : '';
+		$price              = Money::show( $this->number_setting( $field, 'price' ) === null ? '0' : \Liberonda\Forms\Formula::decimal( (float) $field['price'], Money::decimals( $field['currency'] ) ), $field['currency'], $ctx['lang'] );
 		if ( 'once' === $field['sold'] ) {
-			$pick = '<label class="opf-choice opf-product-pick"><input type="checkbox" value="1" '
-				. trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $ctx ) ) . ( is_scalar( $value ) && (int) $value > 0 ? ' checked' : '' ) . '> <span>' . esc_html__( 'Add', 'openforms' ) . '</span></label>';
+			$pick = '<label class="lbf-choice lbf-product-pick"><input type="checkbox" value="1" '
+				. trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $ctx ) ) . ( is_scalar( $value ) && (int) $value > 0 ? ' checked' : '' ) . '> <span>' . esc_html__( 'Add', 'liberonda-forms' ) . '</span></label>';
 		} else {
 			$pick = parent::control( $field, $value, $ctx );
 		}
 
-		return '<span class="opf-product opf-box' . ( $picture ? ' opf-product-pictured' : '' ) . '">' . $picture
-			. '<span class="opf-product-price" id="' . esc_attr( $id ) . '">' . esc_html( $price ) . '</span>' . $pick . '</span>';
+		return '<span class="lbf-product lbf-box' . ( $picture ? ' lbf-product-pictured' : '' ) . '">' . $picture
+			. '<span class="lbf-product-price" id="' . esc_attr( $id ) . '">' . esc_html( $price ) . '</span>' . $pick . '</span>';
 	}
 
 	/**
@@ -228,6 +228,6 @@ class Product extends Quantity {
 			return $count;
 		}
 
-		return $count . " \u{00D7} " . Money::show( \OpenForms\Formula::decimal( $price, Money::decimals( $field['currency'] ) ), $field['currency'], $lang );
+		return $count . " \u{00D7} " . Money::show( \Liberonda\Forms\Formula::decimal( $price, Money::decimals( $field['currency'] ) ), $field['currency'], $lang );
 	}
 }

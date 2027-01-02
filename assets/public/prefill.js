@@ -1,8 +1,8 @@
 /**
- * OpenForms prefill: fields start with a value of the address, written here and not by the server,
+ * Liberonda Forms prefill: fields start with a value of the address, written here and not by the server,
  * because pages are cached. What was typed or restored is never overwritten.
  */
-( window.opfModules = window.opfModules || {} ).prefill = function ( form, api ) {
+( window.liberondaFormsModules = window.liberondaFormsModules || {} ).prefill = function ( form, api ) {
 	const LIMIT = 10000;
 
 	const changed = ( el ) => {
@@ -21,7 +21,7 @@
 
 	// The controls that hold the answer of a field, or nothing when one of them was touched.
 	const untouched = ( key ) => {
-		const name = `opf[${ key }]`;
+		const name = `liberonda_forms[${ key }]`;
 		const list = [ ...form.elements ].filter( ( el ) => el.name === name || el.name.startsWith( name + '[' ) );
 		// The sub-inputs are told by what follows the name: a field may be called "country" too.
 		return list.some( changed ) ? [] : list.filter( ( el ) => ! /^\[(other|confirm|country)\]$/.test( el.name.slice( name.length ) ) );
@@ -44,7 +44,7 @@
 
 	const fill = () => {
 		// A form that came back from the server holds what the person sent.
-		if ( document.querySelector( `[data-opf-form="${ form.id }"] .opf-error, [data-opf-form="${ form.id }"] .opf-summary-errors` ) ) {
+		if ( document.querySelector( `[data-lbf-form="${ form.id }"] .lbf-error, [data-lbf-form="${ form.id }"] .lbf-summary-errors` ) ) {
 			return;
 		}
 		const query = new URLSearchParams( window.location.search );
@@ -92,7 +92,7 @@
 		}
 		// Asked apart from the page, which may be the same copy for everybody.
 		return window
-			.fetch( `${ api.config.rest }me/${ api.config.id }`, { headers: { 'X-Opf-Me': '1' }, credentials: 'same-origin', cache: 'no-store' } )
+			.fetch( `${ api.config.rest }me/${ api.config.id }`, { headers: { 'X-Liberonda-Forms-Me': '1' }, credentials: 'same-origin', cache: 'no-store' } )
 			.then( ( answer ) => answer.json() )
 			.then( ( answer ) => answer.user || {} )
 			.catch( () => ( {} ) );
@@ -121,7 +121,7 @@
 			for ( const { key, type, start } of starting ) {
 				for ( const [ part, text ] of Object.entries( start ) ) {
 					const value = text.replace( PLACE, meaning( user, query, type ) ).trim().slice( 0, LIMIT );
-					const list = part ? [ ...form.elements ].filter( ( el ) => el.name === `opf[${ key }][${ part }]` && ! changed( el ) ) : untouched( key );
+					const list = part ? [ ...form.elements ].filter( ( el ) => el.name === `liberonda_forms[${ key }][${ part }]` && ! changed( el ) ) : untouched( key );
 					const offers = ( el ) => ( el.options ? [ ...el.options ].some( ( option ) => option.value === value ) : ! /^(checkbox|radio)$/.test( el.type ) || el.value === value );
 					const first = value && list.find( offers );
 					if ( first ) {

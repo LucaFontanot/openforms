@@ -2,17 +2,17 @@
 /**
  * The ways a form shows: one question at a time, over the page, with steps and a last look.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Display\Layers;
-use OpenForms\Display\Options;
-use OpenForms\Display\Places;
-use OpenForms\Display\Sample;
-use OpenForms\Display\Screen;
-use OpenForms\Display\Window;
+use Liberonda\Forms\Display\Layers;
+use Liberonda\Forms\Display\Options;
+use Liberonda\Forms\Display\Places;
+use Liberonda\Forms\Display\Sample;
+use Liberonda\Forms\Display\Screen;
+use Liberonda\Forms\Display\Window;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,7 +28,7 @@ class Display {
 		Layers::init();
 		add_action( 'init', array( self::class, 'register' ), 6 );
 		add_action( 'template_redirect', array( Window::class, 'show' ), 20 );
-		add_filter( 'openforms_form_html', array( Screen::class, 'markup' ), 1, 2 );
+		add_filter( 'liberonda_forms_form_html', array( Screen::class, 'markup' ), 1, 2 );
 		add_filter( 'template_include', array( Screen::class, 'template' ), PHP_INT_MAX - 1 );
 	}
 
@@ -37,7 +37,7 @@ class Display {
 		$url = Assets::url( 'layer', 'css' );
 		if ( $url ) {
 			// Also when the owner writes all the styles: without these rules nothing opens or closes.
-			wp_register_style( 'openforms-layer', $url, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
+			wp_register_style( 'liberonda_forms_layer', $url, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
 		}
 	}
 
@@ -65,11 +65,11 @@ class Display {
 	/** What a button of a page can open: value => name. */
 	public static function ways(): array {
 		return array(
-			'popup'  => __( 'A button that opens a pop-up', 'openforms' ),
-			'slide'  => __( 'A button that opens a box in the corner', 'openforms' ),
-			'panel'  => __( 'A button that opens a side panel', 'openforms' ),
-			'screen' => __( 'A button that opens the whole screen', 'openforms' ),
-			'bar'    => __( 'A button that opens a bar', 'openforms' ),
+			'popup'  => __( 'A button that opens a pop-up', 'liberonda-forms' ),
+			'slide'  => __( 'A button that opens a box in the corner', 'liberonda-forms' ),
+			'panel'  => __( 'A button that opens a side panel', 'liberonda-forms' ),
+			'screen' => __( 'A button that opens the whole screen', 'liberonda-forms' ),
+			'bar'    => __( 'A button that opens a bar', 'liberonda-forms' ),
 		);
 	}
 
@@ -85,10 +85,10 @@ class Display {
 			return;
 		}
 		if ( 'some' === $part['where']['pages'] && ! Places::complete( $part['where']['only'] ) ) {
-			$add( 'warning', 'display_nowhere', __( 'The form opens only on some pages, and no page is chosen yet.', 'openforms' ) );
+			$add( 'warning', 'display_nowhere', __( 'The form opens only on some pages, and no page is chosen yet.', 'liberonda-forms' ) );
 		}
 		if ( ( $part['opens']['click'] && '' === $part['opens']['click_what'] ) || ( $part['opens']['seen'] && '' === $part['opens']['seen_what'] ) ) {
-			$add( 'warning', 'display_selector', __( 'The form opens with a part of the page that is not written yet.', 'openforms' ) );
+			$add( 'warning', 'display_selector', __( 'The form opens with a part of the page that is not written yet.', 'liberonda-forms' ) );
 		}
 	}
 

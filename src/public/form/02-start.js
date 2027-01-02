@@ -1,6 +1,6 @@
 	/* Piece 2: what every form on the page starts with, the message box and the copy button. */
 
-	window.opfLogic = { state, test };
+	window.liberondaFormsLogic = { state, test };
 
 	/* One form on the page. */
 
@@ -15,7 +15,7 @@
 		if ( ! window.trustedTypes ) {
 			return value;
 		}
-		policy = policy || window.trustedTypes.createPolicy( 'openforms', { createHTML: ( text ) => text, createScriptURL: ( text ) => text } );
+		policy = policy || window.trustedTypes.createPolicy( 'liberonda-forms', { createHTML: ( text ) => text, createScriptURL: ( text ) => text } );
 		return policy[ kind ]( value );
 	};
 
@@ -51,7 +51,7 @@
 
 	function start( data, dom ) {
 		const form = document.getElementById( dom );
-		const all = ( selector ) => [ ...document.querySelectorAll( `[data-opf-form="${ dom }"]${ selector }` ) ];
+		const all = ( selector ) => [ ...document.querySelectorAll( `[data-lbf-form="${ dom }"]${ selector }` ) ];
 		const ui = data.texts.ui;
 		// A request may not hang for ever. It fails only when no answer arrives: an answer that
 		// is not JSON, a firewall page say, is null.
@@ -73,20 +73,20 @@
 				.finally( () => clearTimeout( timer ) );
 		};
 		const post = ( path, body ) => request( path, { method: 'POST', body, headers: { Accept: 'application/json' } }, 30000 );
-		const emit = ( name, detail ) => ( form || document.body ).dispatchEvent( new CustomEvent( 'opf:' + name, { bubbles: true, cancelable: true, detail } ) );
+		const emit = ( name, detail ) => ( form || document.body ).dispatchEvent( new CustomEvent( 'liberonda_forms:' + name, { bubbles: true, cancelable: true, detail } ) );
 
 		const messageBox = () => {
-			let box = all( '.opf-messages' )[ 0 ];
+			let box = all( '.lbf-messages' )[ 0 ];
 			if ( ! box ) {
-				box = make( 'div', { class: 'opf-messages', 'data-opf-form': dom } );
-				const before = all( '.opf-actions' )[ 0 ] || form;
+				box = make( 'div', { class: 'lbf-messages', 'data-lbf-form': dom } );
+				const before = all( '.lbf-actions' )[ 0 ] || form;
 				before.parentNode.insertBefore( box, before );
 			}
 			return box;
 		};
 
 		const wireCopy = () => {
-			for ( const button of all( '.opf-messages [data-opf-copy]' ) ) {
+			for ( const button of all( '.lbf-messages [data-lbf-copy]' ) ) {
 				button.hidden = false;
 				button.onclick = () => {
 					if ( button.getAttribute( 'aria-disabled' ) ) {
@@ -94,7 +94,7 @@
 					}
 					button.setAttribute( 'aria-disabled', 'true' );
 					const body = new FormData();
-					body.append( 'copy', button.dataset.opfCopy );
+					body.append( 'copy', button.dataset.lbfCopy );
 					post( 'copy', body ).then(
 						( answer ) => {
 							// An error page of WordPress is not for the visitor: the button stays.
@@ -114,7 +114,7 @@
 
 		if ( data.done ) {
 			wireCopy();
-			all( '.opf-messages .opf-confirmation' )[ 0 ]?.focus();
+			all( '.lbf-messages .lbf-confirmation' )[ 0 ]?.focus();
 			return;
 		}
 		if ( ! form ) {

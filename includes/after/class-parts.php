@@ -2,12 +2,12 @@
 /**
  * What the parts of "After sending" mean for the rest of the form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Rest;
+use Liberonda\Forms\Rest;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -102,14 +102,14 @@ class Parts {
 	 */
 	public static function refused( array $doc, $old = null ) {
 		$needs = array(
-			'account' => array( 'create_users', __( 'You may not change how this form makes accounts: that needs the right to create users.', 'openforms' ) ),
-			'post'    => array( 'edit_others_posts', __( 'You may not change how this form writes posts: that needs the right to edit posts of others.', 'openforms' ) ),
-			'front'   => array( 'opf_read_entries', __( 'You may not change which entries pages show: that needs the right to read entries.', 'openforms' ) ),
+			'account' => array( 'create_users', __( 'You may not change how this form makes accounts: that needs the right to create users.', 'liberonda-forms' ) ),
+			'post'    => array( 'edit_others_posts', __( 'You may not change how this form writes posts: that needs the right to edit posts of others.', 'liberonda-forms' ) ),
+			'front'   => array( 'liberonda_forms_read_entries', __( 'You may not change which entries pages show: that needs the right to read entries.', 'liberonda-forms' ) ),
 		);
 		foreach ( $needs as $name => $need ) {
 			$was = isset( $old['settings'][ $name ] ) ? $old['settings'][ $name ] : call_user_func( array( After::PARTS[ $name ], 'clean' ), array() );
 			if ( isset( $doc['settings'][ $name ] ) && $doc['settings'][ $name ] != $was && ! current_user_can( $need[0] ) ) { // phpcs:ignore Universal.Operators.StrictComparisons -- the order of the keys does not matter.
-				return Rest::error( 'opf_right', $need[1], 403 );
+				return Rest::error( 'liberonda_forms_right', $need[1], 403 );
 			}
 		}
 		return null;
@@ -156,13 +156,13 @@ class Parts {
 	/** The parts as the panel names them. */
 	public static function names() {
 		return array(
-			'download' => __( 'Give files', 'openforms' ),
-			'pdf'      => __( 'PDF', 'openforms' ),
-			'calendar' => __( 'Calendar', 'openforms' ),
-			'account'  => __( 'Account', 'openforms' ),
-			'post'     => __( 'Post', 'openforms' ),
-			'approval' => __( 'Approval', 'openforms' ),
-			'front'    => __( 'Entries on pages', 'openforms' ),
+			'download' => __( 'Give files', 'liberonda-forms' ),
+			'pdf'      => __( 'PDF', 'liberonda-forms' ),
+			'calendar' => __( 'Calendar', 'liberonda-forms' ),
+			'account'  => __( 'Account', 'liberonda-forms' ),
+			'post'     => __( 'Post', 'liberonda-forms' ),
+			'approval' => __( 'Approval', 'liberonda-forms' ),
+			'front'    => __( 'Entries on pages', 'liberonda-forms' ),
 		);
 	}
 }

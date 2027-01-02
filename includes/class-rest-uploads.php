@@ -2,10 +2,10 @@
 /**
  * Files on their way.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -76,12 +76,12 @@ class Rest_Uploads {
 		$token   = self::text( $request, 'token' );
 		$read    = $token && strlen( $token ) < 1000 ? Settings::unsign( 'token', $token ) : null;
 		if ( ! $read || (int) $read['f'] !== $form_id ) {
-			return self::refuse( 'token', __( 'The page was open for too long. Reload it and try again.', 'openforms' ), 403 );
+			return self::refuse( 'token', __( 'The page was open for too long. Reload it and try again.', 'liberonda-forms' ), 403 );
 		}
 		$lang  = self::text( $request, 'lang' );
 		$field = self::field( $form_id, self::text( $request, 'field' ), $lang );
 		if ( ! $field ) {
-			return self::refuse( 'field', __( 'This form is not available.', 'openforms' ), 404 );
+			return self::refuse( 'field', __( 'This form is not available.', 'liberonda-forms' ), 404 );
 		}
 		return Languages::in(
 			preg_match( '/^[A-Za-z_-]{2,20}$/D', $lang ) ? $lang : Languages::current(),
@@ -93,7 +93,7 @@ class Rest_Uploads {
 					return self::refuse( 'kind', $type->refusal( 'kind', $field ), 415 );
 				}
 				if ( ! $size ) {
-					return self::refuse( 'empty', __( 'This file is empty.', 'openforms' ), 422 );
+					return self::refuse( 'empty', __( 'This file is empty.', 'liberonda-forms' ), 422 );
 				}
 				if ( $size > Uploads::largest( $field ) ) {
 					return self::refuse( 'size', $type->refusal( 'size', $field ), 413 );
@@ -104,7 +104,7 @@ class Rest_Uploads {
 				// What is only announced takes no room.
 				$row = Upload_Store::create( $form_id, $field['key'], $name, 0 );
 				if ( ! $row ) {
-					return self::refuse( 'disk', __( 'The file could not be saved. Please try again later.', 'openforms' ), 500 );
+					return self::refuse( 'disk', __( 'The file could not be saved. Please try again later.', 'liberonda-forms' ), 500 );
 				}
 				return self::respond(
 					array(
@@ -128,7 +128,7 @@ class Rest_Uploads {
 	}
 
 	private static function busy() {
-		return self::refuse( 'limit', __( 'Too many files are arriving. Please try again later.', 'openforms' ), 429 );
+		return self::refuse( 'limit', __( 'Too many files are arriving. Please try again later.', 'liberonda-forms' ), 429 );
 	}
 
 	/** The row a token speaks of. */
@@ -143,7 +143,7 @@ class Rest_Uploads {
 	public static function piece( \WP_REST_Request $request ) {
 		$found = self::row( $request );
 		$files = $request->get_file_params();
-		$gone  = __( 'This file is no longer there. Choose it again.', 'openforms' );
+		$gone  = __( 'This file is no longer there. Choose it again.', 'liberonda-forms' );
 		if ( ! $found ) {
 			return self::refuse( 'gone', $gone, 410 );
 		}
@@ -156,7 +156,7 @@ class Rest_Uploads {
 		$piece = isset( $files['piece'] ) && is_array( $files['piece'] ) && isset( $files['piece']['tmp_name'] ) && is_string( $files['piece']['tmp_name'] ) ? $files['piece'] : null;
 		$path  = Upload_Store::path( $row );
 		if ( ! $piece || UPLOAD_ERR_OK !== (int) $piece['error'] || ! is_uploaded_file( $piece['tmp_name'] ) || ! $path ) {
-			return self::refuse( 'piece', __( 'A part of the file did not arrive.', 'openforms' ), 400 );
+			return self::refuse( 'piece', __( 'A part of the file did not arrive.', 'liberonda-forms' ), 400 );
 		}
 		if ( ! Upload_Limits::room( (int) filesize( $piece['tmp_name'] ), (int) $data['f'], isset( $data['m'] ) ? (int) $data['m'] : 0 ) ) {
 			return self::busy();
@@ -164,7 +164,7 @@ class Rest_Uploads {
 		// phpcs:disable WordPress.WP.AlternativeFunctions -- pieces are added at the end of one file, with a lock.
 		$file = fopen( $path, 'cb' );
 		if ( ! $file || ! flock( $file, LOCK_EX ) ) {
-			return self::refuse( 'disk', __( 'The file could not be saved. Please try again later.', 'openforms' ), 500 );
+			return self::refuse( 'disk', __( 'The file could not be saved. Please try again later.', 'liberonda-forms' ), 500 );
 		}
 		$has   = (int) fstat( $file )['size'];
 		$at    = Cleaner::whole( self::text( $request, 'offset' ) );

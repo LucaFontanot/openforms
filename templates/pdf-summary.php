@@ -5,7 +5,7 @@
  * Tables and floats only: the library knows neither flex nor grid. $data: title, body, logo,
  * color, ink (read on color), tint, soft, site, number, date, landscape, paper, margin, rtl, base.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  * @version 1.0.0
  */
 
@@ -30,7 +30,7 @@ $end = $data['rtl'] ? 'left' : 'right';
 <td style="text-align:<?php echo $end; ?>">
 <?php
 /* translators: 1: number of the entry, 2: date. */
-echo esc_html( sprintf( __( 'Number %1$s, %2$s', 'openforms' ), $data['number'], $data['date'] ) );
+echo esc_html( sprintf( __( 'Number %1$s, %2$s', 'liberonda-forms' ), $data['number'], $data['date'] ) );
 ?>
 </td>
 </tr></table>

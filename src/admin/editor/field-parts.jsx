@@ -28,7 +28,7 @@ export function Parts( { field, set } ) {
 		set( { [ key ]: next }, key + part );
 	};
 	return (
-		<ul className="of-parts">
+		<ul className="lbf-a-parts">
 			{ boxes.map( ( [ part, name ] ) => {
 				const s = switchOf( field, part, settings );
 				// One box for the full name has no last name beside it.
@@ -42,19 +42,19 @@ export function Parts( { field, set } ) {
 				}
 				return (
 					<li key={ part } className={ cx( ! on && 'is-off' ) }>
-						<div className="of-parts__head">
+						<div className="lbf-a-parts__head">
 							<strong>{ name }</strong>
-							{ switched && s.type === 'toggle' && <input type="checkbox" role="switch" checked={ on } aria-label={ sprintf( __( 'Ask for: %s', 'openforms' ), name ) } onChange={ ( e ) => set( { [ s.key ]: e.target.checked } ) } /> }
+							{ switched && s.type === 'toggle' && <input type="checkbox" role="switch" checked={ on } aria-label={ sprintf( __( 'Ask for: %s', 'liberonda-forms' ), name ) } onChange={ ( e ) => set( { [ s.key ]: e.target.checked } ) } /> }
 							{ switched && s.type === 'select' && (
-								<select className="of-input of-select" aria-label={ sprintf( __( 'Ask for: %s', 'openforms' ), name ) } value={ field[ s.key ] === undefined ? s.default : field[ s.key ] } onChange={ ( e ) => set( { [ s.key ]: e.target.value } ) }>
+								<select className="lbf-a-input lbf-a-select" aria-label={ sprintf( __( 'Ask for: %s', 'liberonda-forms' ), name ) } value={ field[ s.key ] === undefined ? s.default : field[ s.key ] } onChange={ ( e ) => set( { [ s.key ]: e.target.value } ) }>
 									{ Object.entries( s.choices ).map( ( [ v, l ] ) => <option key={ v } value={ v }>{ l }</option> ) }
 								</select>
 							) }
 						</div>
 						{ on && (
-							<div className="of-parts__texts">
-								<label><Icon name="text" size={ 14 } /><input className="of-input" value={ ( field.part_labels || {} )[ part ] || '' } placeholder={ name } aria-label={ sprintf( __( 'Label of: %s', 'openforms' ), name ) } onChange={ ( e ) => text( 'part_labels', part, e.target.value ) } /></label>
-								<label><Icon name="mask" size={ 14 } /><input className="of-input" value={ ( field.part_placeholders || {} )[ part ] || '' } placeholder={ __( 'Example inside the box', 'openforms' ) } aria-label={ sprintf( __( 'Placeholder of: %s', 'openforms' ), name ) } onChange={ ( e ) => text( 'part_placeholders', part, e.target.value ) } /></label>
+							<div className="lbf-a-parts__texts">
+								<label><Icon name="text" size={ 14 } /><input className="lbf-a-input" value={ ( field.part_labels || {} )[ part ] || '' } placeholder={ name } aria-label={ sprintf( __( 'Label of: %s', 'liberonda-forms' ), name ) } onChange={ ( e ) => text( 'part_labels', part, e.target.value ) } /></label>
+								<label><Icon name="mask" size={ 14 } /><input className="lbf-a-input" value={ ( field.part_placeholders || {} )[ part ] || '' } placeholder={ __( 'Example inside the box', 'liberonda-forms' ) } aria-label={ sprintf( __( 'Placeholder of: %s', 'liberonda-forms' ), name ) } onChange={ ( e ) => text( 'part_placeholders', part, e.target.value ) } /></label>
 							</div>
 						) }
 					</li>

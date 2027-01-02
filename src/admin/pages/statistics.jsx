@@ -47,31 +47,31 @@ export function StatisticsPage() {
 
 	return (
 		<Page
-			title={ __( 'Statistics', 'openforms' ) }
-			intro={ tab === 'answers' ? __( 'What people answered, question by question.', 'openforms' ) : __( 'How many people see your forms, begin to fill them in and send them.', 'openforms' ) }
+			title={ __( 'Statistics', 'liberonda-forms' ) }
+			intro={ tab === 'answers' ? __( 'What people answered, question by question.', 'liberonda-forms' ) : __( 'How many people see your forms, begin to fill them in and send them.', 'liberonda-forms' ) }
 			actions={ ready && (
 				<Fragment>
-					<Button icon="download" href={ csvUrl( tab, asked ) }>{ __( 'Download as CSV', 'openforms' ) }</Button>
-					<Button onClick={ () => window.print() }>{ __( 'Print', 'openforms' ) }</Button>
+					<Button icon="download" href={ csvUrl( tab, asked ) }>{ __( 'Download as CSV', 'liberonda-forms' ) }</Button>
+					<Button onClick={ () => window.print() }>{ __( 'Print', 'liberonda-forms' ) }</Button>
 				</Fragment>
 			) }
 		>
-			<Tabs label={ __( 'Statistics', 'openforms' ) } value={ tab } onChange={ setTab } tabs={ [
-				{ id: 'visits', label: __( 'Visits', 'openforms' ), icon: 'chart' },
-				{ id: 'answers', label: __( 'Answers', 'openforms' ), icon: 'inbox' },
+			<Tabs label={ __( 'Statistics', 'liberonda-forms' ) } value={ tab } onChange={ setTab } tabs={ [
+				{ id: 'visits', label: __( 'Visits', 'liberonda-forms' ), icon: 'chart' },
+				{ id: 'answers', label: __( 'Answers', 'liberonda-forms' ), icon: 'inbox' },
 			] } />
-			<div className="of-stats-bar">
-				<Select label={ __( 'Form', 'openforms' ) } value={ filters.form_id } onChange={ ( v ) => update( { form_id: v } ) } options={ [
-					{ value: '', label: tab === 'answers' ? __( 'Choose a form…', 'openforms' ) : __( 'All forms', 'openforms' ) },
-					...list.map( ( f ) => ( { value: String( f.id ), label: f.title || sprintf( __( 'Form %d', 'openforms' ), f.id ) } ) ),
+			<div className="lbf-a-stats-bar">
+				<Select label={ __( 'Form', 'liberonda-forms' ) } value={ filters.form_id } onChange={ ( v ) => update( { form_id: v } ) } options={ [
+					{ value: '', label: tab === 'answers' ? __( 'Choose a form…', 'liberonda-forms' ) : __( 'All forms', 'liberonda-forms' ) },
+					...list.map( ( f ) => ( { value: String( f.id ), label: f.title || sprintf( __( 'Form %d', 'liberonda-forms' ), f.id ) } ) ),
 				] } />
 				<PeriodBar filters={ filters } period={ period } all={ tab === 'answers' } onChange={ update } />
-				{ filters.form_id && boot().can.manage_forms && <a className="of-stats-bar__link" href={ screen( 'openforms', { form: filters.form_id } ) }>{ __( 'Open the form', 'openforms' ) }</a> }
+				{ filters.form_id && boot().can.manage_forms && <a className="lbf-a-stats-bar__link" href={ screen( 'liberonda-forms', { form: filters.form_id } ) }>{ __( 'Open the form', 'liberonda-forms' ) }</a> }
 			</div>
-			<p className="of-stats-printed">{ [ name || ( tab === 'visits' ? __( 'All forms', 'openforms' ) : '' ), period.words ].filter( Boolean ).join( ', ' ) }</p>
+			<p className="lbf-a-stats-printed">{ [ name || ( tab === 'visits' ? __( 'All forms', 'liberonda-forms' ) : '' ), period.words ].filter( Boolean ).join( ', ' ) }</p>
 			{ period.error && <Notice tone="warn"><span role="alert">{ period.error }</span></Notice> }
 			{ tab === 'answers' && ! filters.form_id && ! period.error && (
-				<Empty icon="forms" title={ __( 'Choose a form', 'openforms' ) }>{ __( 'Each question of the form gets a card with its answers summed up.', 'openforms' ) }</Empty>
+				<Empty icon="forms" title={ __( 'Choose a form', 'liberonda-forms' ) }>{ __( 'Each question of the form gets a card with its answers summed up.', 'liberonda-forms' ) }</Empty>
 			) }
 			{ ready && tab === 'visits' && <VisitsOf key="visits" query={ query } /> }
 			{ ready && tab === 'answers' && <AnswersOf key="answers" query={ asked } filters={ filters } update={ update } /> }
@@ -81,7 +81,7 @@ export function StatisticsPage() {
 
 function VisitsOf( { query } ) {
 	const state = useLoad( '/statistics', query );
-	return <div className={ state.stale ? 'of-stats is-stale' : 'of-stats' } aria-busy={ state.stale }><Loaded state={ state } lines={ 8 }>{ ( data ) => <Visits data={ data } /> }</Loaded></div>;
+	return <div className={ state.stale ? 'lbf-a-stats is-stale' : 'lbf-a-stats' } aria-busy={ state.stale }><Loaded state={ state } lines={ 8 }>{ ( data ) => <Visits data={ data } /> }</Loaded></div>;
 }
 
 function AnswersOf( { query, filters, update } ) {
@@ -91,7 +91,7 @@ function AnswersOf( { query, filters, update } ) {
 	return (
 		<Fragment>
 			<AnswerFilters filters={ filters } choices={ choices } onChange={ update } />
-			<div className={ state.stale ? 'of-stats is-stale' : 'of-stats' } aria-busy={ state.stale }>
+			<div className={ state.stale ? 'lbf-a-stats is-stale' : 'lbf-a-stats' } aria-busy={ state.stale }>
 				<Loaded state={ state } lines={ 8 }>{ ( data ) => <Answers data={ data } filtered={ !! ( query.from || query.to || query.status || query.field ) } onPick={ ( field, value ) => update( { field, value } ) } /> }</Loaded>
 			</div>
 		</Fragment>

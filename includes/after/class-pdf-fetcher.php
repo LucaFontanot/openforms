@@ -2,10 +2,10 @@
 /**
  * The answer to every file the PDF library asks for: no.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -15,14 +15,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * @internal
  */
-class Pdf_Fetcher extends \OpenFormsLib\Mpdf\AssetFetcher implements \OpenFormsLib\Mpdf\Http\ClientInterface {
+class Pdf_Fetcher extends \LiberondaFormsLib\Mpdf\AssetFetcher implements \LiberondaFormsLib\Mpdf\Http\ClientInterface {
 
 	/** Without the readers and the client of the library: there is nothing to read with. */
 	public function __construct() {} // phpcs:ignore Generic.CodeAnalysis.UselessOverridingMethod
 
 	/** Nothing is read. */
 	public function fetchDataFromPath( $path, $originalSrc = null ) { // phpcs:ignore WordPress.NamingConventions -- the interface of the library.
-		throw new \OpenFormsLib\Mpdf\Exception\AssetFetchingException( 'Documents hold their own pictures.' );
+		throw new \LiberondaFormsLib\Mpdf\Exception\AssetFetchingException( 'Documents hold their own pictures.' );
 	}
 
 	/** Nothing is read from the disk. */
@@ -36,7 +36,7 @@ class Pdf_Fetcher extends \OpenFormsLib\Mpdf\AssetFetcher implements \OpenFormsL
 	}
 
 	/** Nothing is asked. */
-	public function sendRequest( \OpenFormsLib\Psr\Http\Message\RequestInterface $request ) { // phpcs:ignore WordPress.NamingConventions -- the interface of the library.
-		throw new \OpenFormsLib\Mpdf\Exception\AssetFetchingException( 'Documents make no requests.' );
+	public function sendRequest( \LiberondaFormsLib\Psr\Http\Message\RequestInterface $request ) { // phpcs:ignore WordPress.NamingConventions -- the interface of the library.
+		throw new \LiberondaFormsLib\Mpdf\Exception\AssetFetchingException( 'Documents make no requests.' );
 	}
 }

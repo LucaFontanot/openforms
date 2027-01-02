@@ -6,17 +6,17 @@ import { dress } from './dress';
 
 const OWN = `
 :host { display: block; }
-.of-stage { margin: 0; padding: var(--of-air, 40px); min-height: 100%; text-align: start; }
-.of-stage > .opf { max-width: none; margin: 0; }
-.of-stage * { animation-duration: 0s !important; }
-.opf-trap, .opf-preview-note, .opf-messages { display: none !important; }
-.of-stage--pages .opf-actions [hidden] { display: inline-flex !important; }
-.of-editing { visibility: hidden !important; }
-input.of-editing, textarea.of-editing { visibility: visible !important; }
-.of-editing::placeholder { opacity: 0 !important; }
-.of-stub { grid-column: 1 / -1; display: flex; align-items: center; min-height: 36px; padding: 6px 14px; border: 1.5px dashed #a8bab3; border-radius: 8px; background: rgb(255 255 255 / .7); color: #4f625a; font: 500 14px/1.4 system-ui, sans-serif; }
-.of-stub--break { gap: 12px; min-height: 28px; margin: 8px 0 14px; padding: 0; border: 0; background: none; font-weight: 600; }
-.of-stub--break::before, .of-stub--break::after { content: ""; flex: 1; border-top: 1.5px dashed #8fbfa8; }
+.lbf-a-stage { margin: 0; padding: var(--lbf-a-air, 40px); min-height: 100%; text-align: start; }
+.lbf-a-stage > .lbf { max-width: none; margin: 0; }
+.lbf-a-stage * { animation-duration: 0s !important; }
+.lbf-trap, .lbf-preview-note, .lbf-messages { display: none !important; }
+.lbf-a-stage--pages .lbf-actions [hidden] { display: inline-flex !important; }
+.lbf-a-editing { visibility: hidden !important; }
+input.lbf-a-editing, textarea.lbf-a-editing { visibility: visible !important; }
+.lbf-a-editing::placeholder { opacity: 0 !important; }
+.lbf-a-stub { grid-column: 1 / -1; display: flex; align-items: center; min-height: 36px; padding: 6px 14px; border: 1.5px dashed #a8bab3; border-radius: 8px; background: rgb(255 255 255 / .7); color: #4f625a; font: 500 14px/1.4 system-ui, sans-serif; }
+.lbf-a-stub--break { gap: 12px; min-height: 28px; margin: 8px 0 14px; padding: 0; border: 0; background: none; font-weight: 600; }
+.lbf-a-stub--break::before, .lbf-a-stub--break::after { content: ""; flex: 1; border-top: 1.5px dashed #8fbfa8; }
 `;
 
 const sheetOf = ( text, base ) => {
@@ -50,9 +50,9 @@ const load = () => {
 
 // Font faces only work in the page itself, not in a shadow tree.
 export const addFonts = ( urls ) => Object.values( urls || {} ).forEach( ( href ) => {
-	if ( ! [ ...document.querySelectorAll( 'link[data-of-font]' ) ].some( ( l ) => l.dataset.ofFont === href ) ) {
+	if ( ! [ ...document.querySelectorAll( 'link[data-lbf-a-font]' ) ].some( ( l ) => l.dataset.lbfAFont === href ) ) {
 		const link = Object.assign( document.createElement( 'link' ), { rel: 'stylesheet', href } );
-		link.dataset.ofFont = href;
+		link.dataset.lbfAFont = href;
 		document.head.append( link );
 	}
 } );
@@ -89,14 +89,14 @@ export function Stage( { html, look, alone, pages, air, onDraw, innerRef } ) {
 		dress( stage.current );
 	}, [ html ] );
 	useLayoutEffect( () => {
-		const form = stage.current.querySelector( '.opf' );
+		const form = stage.current.querySelector( '.lbf' );
 		if ( look && form ) {
-			form.className = 'opf opf-whole ' + look.class;
+			form.className = 'lbf lbf-whole ' + look.class;
 			form.setAttribute( 'style', look.style || '' );
 			addFonts( look.fonts );
 		}
-		stage.current.className = 'of-stage' + ( pages ? ' of-stage--pages' : '' );
+		stage.current.className = 'lbf-a-stage' + ( pages ? ' lbf-a-stage--pages' : '' );
 		ready && onDraw && onDraw( stage.current );
 	} );
-	return <div ref={ host } className="of-stagehost" style={ { '--of-air': air, visibility: ready ? undefined : 'hidden' } } aria-hidden="true" inert="" />;
+	return <div ref={ host } className="lbf-a-stagehost" style={ { '--lbf-a-air': air, visibility: ready ? undefined : 'hidden' } } aria-hidden="true" inert="" />;
 }

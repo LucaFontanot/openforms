@@ -2,17 +2,17 @@
 /**
  * What a visitor reads when the form is closed to them.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Restrictions;
+namespace Liberonda\Forms\Restrictions;
 
-use OpenForms\Forms;
-use OpenForms\Languages;
-use OpenForms\Merge_Tags;
-use OpenForms\Renderer;
-use OpenForms\Schema;
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Merge_Tags;
+use Liberonda\Forms\Renderer;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -85,7 +85,7 @@ class Screen {
 		$text = self::ours( $reason, $group );
 		if ( $at && in_array( $reason, array( 'early', 'hours', 'period', 'person' ), true ) ) {
 			/* translators: %s: date and time. */
-			$text .= ' ' . sprintf( 'person' === $reason ? __( 'You can send it again on %s.', 'openforms' ) : __( 'It opens on %s.', 'openforms' ), Clock::say( $at ) );
+			$text .= ' ' . sprintf( 'person' === $reason ? __( 'You can send it again on %s.', 'liberonda-forms' ) : __( 'It opens on %s.', 'liberonda-forms' ), Clock::say( $at ) );
 		}
 
 		return esc_html( $text );
@@ -94,49 +94,49 @@ class Screen {
 	private static function ours( $reason, array $group ): string {
 		switch ( $reason ) {
 			case 'early':
-				return __( 'This form is not open yet.', 'openforms' );
+				return __( 'This form is not open yet.', 'liberonda-forms' );
 			case 'late':
-				return __( 'The time to send this form has passed.', 'openforms' );
+				return __( 'The time to send this form has passed.', 'liberonda-forms' );
 			case 'full':
-				return __( 'All places are taken.', 'openforms' );
+				return __( 'All places are taken.', 'liberonda-forms' );
 			case 'hours':
-				return __( 'This form is closed now.', 'openforms' );
+				return __( 'This form is closed now.', 'liberonda-forms' );
 			case 'period':
-				return __( 'This form has received all the messages it can take for now.', 'openforms' );
+				return __( 'This form has received all the messages it can take for now.', 'liberonda-forms' );
 			case 'login':
-				return __( 'Log in to fill in this form.', 'openforms' );
+				return __( 'Log in to fill in this form.', 'liberonda-forms' );
 			case 'role':
-				return 'out' === $group['access']['who'] ? __( 'This form is for people who have no account yet.', 'openforms' ) : __( 'This form is not for your account.', 'openforms' );
+				return 'out' === $group['access']['who'] ? __( 'This form is for people who have no account yet.', 'liberonda-forms' ) : __( 'This form is not for your account.', 'liberonda-forms' );
 			case 'person':
-				return __( 'You have already sent this form.', 'openforms' );
+				return __( 'You have already sent this form.', 'liberonda-forms' );
 			case 'country':
-				return __( 'This form is not open to your country.', 'openforms' );
+				return __( 'This form is not open to your country.', 'liberonda-forms' );
 			case 'password':
-				return __( 'This form needs a password.', 'openforms' );
+				return __( 'This form needs a password.', 'liberonda-forms' );
 			case 'age':
 				return self::ages( $group['age'] );
 			case 'email':
-				return __( 'This e-mail address cannot be used here. Write another one.', 'openforms' );
+				return __( 'This e-mail address cannot be used here. Write another one.', 'liberonda-forms' );
 			case 'places':
-				return __( 'This choice is full. Choose another one.', 'openforms' );
+				return __( 'This choice is full. Choose another one.', 'liberonda-forms' );
 			case 'waiting':
-				return __( 'There is no free place now, so you are on the waiting list. We will write to you if a place becomes free.', 'openforms' );
+				return __( 'There is no free place now, so you are on the waiting list. We will write to you if a place becomes free.', 'liberonda-forms' );
 		}
 
-		return __( 'This form is closed.', 'openforms' );
+		return __( 'This form is closed.', 'liberonda-forms' );
 	}
 
 	private static function ages( array $age ): string {
 		if ( $age['min'] && $age['max'] ) {
 			/* translators: 1: lowest age, 2: highest age. */
-			return sprintf( __( 'This form is for people from %1$d to %2$d years of age.', 'openforms' ), $age['min'], $age['max'] );
+			return sprintf( __( 'This form is for people from %1$d to %2$d years of age.', 'liberonda-forms' ), $age['min'], $age['max'] );
 		}
 		if ( $age['max'] ) {
 			/* translators: %d: highest age. */
-			return sprintf( __( 'This form is for people of %d years of age or younger.', 'openforms' ), $age['max'] );
+			return sprintf( __( 'This form is for people of %d years of age or younger.', 'liberonda-forms' ), $age['max'] );
 		}
 		/* translators: %d: lowest age. */
-		return sprintf( __( 'This form is for people of %d years of age or older.', 'openforms' ), $age['min'] );
+		return sprintf( __( 'This form is for people of %d years of age or older.', 'liberonda-forms' ), $age['min'] );
 	}
 
 	/** The same as plain text, for an error and for the answer to the script. */
@@ -158,10 +158,10 @@ class Screen {
 	public static function words( $id, array $doc, $reason, $at, $page = 0 ): string {
 		$group = Group::of( $doc );
 		$runs  = $at && $group['countdown']['opens'] && in_array( $reason, array( 'early', 'hours', 'period' ), true );
-		$html  = '<div class="opf-notice">' . wp_kses_post( wpautop( self::message( $doc, $reason, $runs ? 0 : $at ) ) ) . '</div>';
+		$html  = '<div class="lbf-notice">' . wp_kses_post( wpautop( self::message( $doc, $reason, $runs ? 0 : $at ) ) ) . '</div>';
 		if ( $runs ) {
 			/* translators: %s: date and time. */
-			$html .= self::countdown( $at, __( 'Opens on %s', 'openforms' ), __( 'Opens in %s', 'openforms' ) );
+			$html .= self::countdown( $at, __( 'Opens on %s', 'liberonda-forms' ), __( 'Opens in %s', 'liberonda-forms' ) );
 		}
 
 		return $html . self::button( $id, $group, $reason, $page );
@@ -175,7 +175,7 @@ class Screen {
 	 * @param string $left Text with %s for the time left.
 	 */
 	public static function countdown( $at, $date, $left ): string {
-		return '<p class="opf-countdown" role="timer" data-opf-until="' . (int) $at . '" data-opf-left="' . esc_attr( $left ) . '">' . esc_html( sprintf( $date, Clock::say( $at ) ) ) . '</p>';
+		return '<p class="lbf-countdown" role="timer" data-lbf-until="' . (int) $at . '" data-lbf-left="' . esc_attr( $left ) . '">' . esc_html( sprintf( $date, Clock::say( $at ) ) ) . '</p>';
 	}
 
 	private static function button( $id, array $group, $reason, $page ): string {
@@ -185,13 +185,13 @@ class Screen {
 		if ( '' === $url && 'login' === $reason && 'form' !== $link['to'] ) {
 			$back = $page && 'publish' === get_post_status( $page ) ? (string) get_permalink( $page ) : '';
 			$url  = wp_login_url( '' !== $back ? $back : home_url( '/' ) );
-			$text = '' !== $text ? $text : __( 'Log in', 'openforms' );
+			$text = '' !== $text ? $text : __( 'Log in', 'liberonda-forms' );
 		}
 		if ( '' === $url ) {
 			return '';
 		}
 
-		return '<p class="opf-limits-link"><a class="opf-limits-button wp-element-button wp-block-button__link" href="' . esc_url( $url, array( 'http', 'https', 'mailto', 'tel' ) ) . '">' . esc_html( '' !== $text ? $text : __( 'Continue', 'openforms' ) ) . '</a></p>';
+		return '<p class="lbf-limits-link"><a class="lbf-limits-button wp-element-button wp-block-button__link" href="' . esc_url( $url, array( 'http', 'https', 'mailto', 'tel' ) ) . '">' . esc_html( '' !== $text ? $text : __( 'Continue', 'liberonda-forms' ) ) . '</a></p>';
 	}
 
 	/**
@@ -227,14 +227,14 @@ class Screen {
 	private static function box( array $form, $reason, $at, $inner, $page ): string {
 		$data = array(
 			'id'     => (int) $form['id'],
-			'rest'   => rest_url( 'openforms/v1/' ),
+			'rest'   => rest_url( 'liberonda-forms/v1/' ),
 			'lang'   => $form['lang'],
 			'page'   => $page,
 			'reason' => $reason,
 		);
 
 		// The address of a form that was sent or asked for a password ends at this box.
-		return '<div class="opf-limits" id="' . esc_attr( $form['dom'] ) . '-opf-messages" tabindex="-1" data-opf-limits="' . esc_attr( wp_json_encode( $data ) ) . '">' . $inner . '</div>';
+		return '<div class="lbf-limits" id="' . esc_attr( $form['dom'] ) . '-lbf-messages" tabindex="-1" data-lbf-limits="' . esc_attr( wp_json_encode( $data ) ) . '">' . $inner . '</div>';
 	}
 
 	/** The box for the password. */
@@ -242,17 +242,17 @@ class Screen {
 		$id   = (int) $form['id'];
 		$dom  = esc_attr( $form['dom'] );
 		$said = array(
-			'wrong' => __( 'This is not the right password. Try again.', 'openforms' ),
-			'wait'  => __( 'Too many attempts. Wait some minutes and try again.', 'openforms' ),
+			'wrong' => __( 'This is not the right password. Try again.', 'liberonda-forms' ),
+			'wait'  => __( 'Too many attempts. Wait some minutes and try again.', 'liberonda-forms' ),
 		);
 		$said = isset( $said[ Password::said( $id ) ] ) ? $said[ Password::said( $id ) ] : '';
 
-		return '<form class="opf-password-ask" method="post" action="#' . $dom . '-opf-messages">'
-			. '<input type="hidden" name="opf_word_form" value="' . $id . '">'
-			. '<label class="opf-label" for="' . $dom . '-word">' . esc_html__( 'Password', 'openforms' ) . '</label>'
-			. '<span class="opf-password-row"><input class="opf-input" type="password" id="' . $dom . '-word" name="opf_word" required autocomplete="current-password"' . ( '' === $said ? '' : ' aria-invalid="true" aria-describedby="' . $dom . '-word-error"' ) . '>'
-			. '<button type="submit" class="opf-submit wp-element-button wp-block-button__link">' . esc_html__( 'Open the form', 'openforms' ) . '</button></span>'
-			. ( '' === $said ? '' : '<p class="opf-error" role="alert" id="' . $dom . '-word-error">' . esc_html( $said ) . '</p>' )
+		return '<form class="lbf-password-ask" method="post" action="#' . $dom . '-lbf-messages">'
+			. '<input type="hidden" name="liberonda_forms_word_form" value="' . $id . '">'
+			. '<label class="lbf-label" for="' . $dom . '-word">' . esc_html__( 'Password', 'liberonda-forms' ) . '</label>'
+			. '<span class="lbf-password-row"><input class="lbf-input" type="password" id="' . $dom . '-word" name="liberonda_forms_word" required autocomplete="current-password"' . ( '' === $said ? '' : ' aria-invalid="true" aria-describedby="' . $dom . '-word-error"' ) . '>'
+			. '<button type="submit" class="lbf-submit wp-element-button wp-block-button__link">' . esc_html__( 'Open the form', 'liberonda-forms' ) . '</button></span>'
+			. ( '' === $said ? '' : '<p class="lbf-error" role="alert" id="' . $dom . '-word-error">' . esc_html( $said ) . '</p>' )
 			. '</form>';
 	}
 
@@ -279,7 +279,7 @@ class Screen {
 	public static function above( array $form ): string {
 		$at = $form['preview'] || ! Group::of( $form['doc'] )['countdown']['closes'] ? 0 : self::closes( $form['doc'] );
 		/* translators: %s: date and time. */
-		return $at > Clock::now() ? self::countdown( $at, __( 'Closes on %s', 'openforms' ), __( 'Closes in %s', 'openforms' ) ) : '';
+		return $at > Clock::now() ? self::countdown( $at, __( 'Closes on %s', 'liberonda-forms' ), __( 'Closes in %s', 'liberonda-forms' ) ) : '';
 	}
 
 	/**

@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Language;
+namespace LiberondaFormsLib\Mpdf\Language;
 
 /**
  * mPDF recognises IETF language tags as:

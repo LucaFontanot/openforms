@@ -1,12 +1,12 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "openforms/form",
+	"name": "liberonda-forms/form",
 	"title": "Form",
-	"category": "openforms",
+	"category": "liberonda-forms",
 	"icon": "feedback",
 	"description": "A whole form, or the box for its parts.",
-	"textdomain": "openforms",
+	"textdomain": "liberonda-forms",
 	"attributes": {
 		"formId": {
 			"type": "number",
@@ -36,13 +36,13 @@
 			"full"
 		]
 	},
-	"editorScript": "openforms-blocks",
+	"editorScript": "liberonda_forms_blocks",
 	"editorStyle": [
-		"openforms-blocks",
-		"openforms"
+		"liberonda_forms_blocks",
+		"liberonda-forms"
 	],
 	"providesContext": {
-		"openforms/formId": "formId",
-		"openforms/design": "design"
+		"liberonda-forms/formId": "formId",
+		"liberonda-forms/design": "design"
 	}
 }

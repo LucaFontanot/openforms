@@ -2,14 +2,14 @@
 /**
  * Sender.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Phone;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Phone;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,18 +26,18 @@ class Sender extends Service {
 		return array(
 			'name'     => 'Sender',
 			'category' => 'email',
-			'text'     => __( 'Adds subscribers to groups, with your own fields, and starts automations.', 'openforms' ),
+			'text'     => __( 'Adds subscribers to groups, with your own fields, and starts automations.', 'liberonda-forms' ),
 			'link'     => 'https://app.sender.net/settings/tokens',
 			'steps'    => array(
-				__( 'In Sender open Account settings, then API access tokens.', 'openforms' ),
-				__( 'Create a token and copy it here.', 'openforms' ),
+				__( 'In Sender open Account settings, then API access tokens.', 'liberonda-forms' ),
+				__( 'Create a token and copy it here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'API token', 'openforms' ) ),
+			self::secret( __( 'API token', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -56,16 +56,16 @@ class Sender extends Service {
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
-					self::value( 'groups', __( 'Groups', 'openforms' ), 'many', array( 'source' => 'groups' ) ),
+					self::value( 'groups', __( 'Groups', 'liberonda-forms' ), 'many', array( 'source' => 'groups' ) ),
 					self::email(),
 					self::first(),
 					self::last(),
 					self::phone(),
-					self::flag( 'automation', __( 'Start automations', 'openforms' ), array( 'default' => true ) ),
+					self::flag( 'automation', __( 'Start automations', 'liberonda-forms' ), array( 'default' => true ) ),
 				),
-				'more'   => array( 'free' => true, 'help' => __( 'Write the name of the field as Sender shows it, without brackets.', 'openforms' ) ),
+				'more'   => array( 'free' => true, 'help' => __( 'Write the name of the field as Sender shows it, without brackets.', 'liberonda-forms' ) ),
 			),
 		);
 	}

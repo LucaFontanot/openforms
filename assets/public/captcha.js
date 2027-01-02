@@ -13,12 +13,12 @@
 				const script = document.createElement( 'script' );
 				let address = url;
 				if ( callback ) {
-					const name = 'opfCaptchaReady' + ++names;
+					const name = 'liberondaFormsCaptchaReady' + ++names;
 					window[ name ] = done;
 					address += ( url.includes( '?' ) ? '&' : '?' ) + callback + '=' + name;
 				}
 				Object.assign( script, attributes );
-				const policy = window.trustedTypes?.createPolicy?.( 'openforms-captcha-' + names + '-' + Object.keys( loads ).length, { createScriptURL: ( text ) => text } );
+				const policy = window.trustedTypes?.createPolicy?.( 'liberonda-forms-captcha-' + names + '-' + Object.keys( loads ).length, { createScriptURL: ( text ) => text } );
 				script.src = policy ? policy.createScriptURL( address ) : address;
 				script.async = true;
 				script.onload = () => ! callback && done();
@@ -97,7 +97,7 @@
 		async turnstile( box, config, set ) {
 			await load( 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', 'onload' );
 			const wide = 'wide' === config.size;
-			box.classList.toggle( 'opf-captcha-wide', wide );
+			box.classList.toggle( 'lbf-captcha-wide', wide );
 			const id = window.turnstile.render( box.appendChild( document.createElement( 'div' ) ), {
 				sitekey: config.key,
 				theme: config.theme,
@@ -132,15 +132,15 @@
 	const wait = ( promise, time ) =>
 		Promise.race( [ promise, new Promise( ( done, fail ) => setTimeout( () => fail( new Error( 'captcha' ) ), time ) ) ] );
 
-	( window.opfModules = window.opfModules || {} ).captcha = ( form, api ) => {
+	( window.liberondaFormsModules = window.liberondaFormsModules || {} ).captcha = ( form, api ) => {
 		const root = document.getElementById( form.id + '-captcha' );
 		if ( ! root ) {
 			return;
 		}
-		const config = JSON.parse( root.dataset.opfCaptcha );
+		const config = JSON.parse( root.dataset.lbfCaptcha );
 		const find = ( name ) => root.querySelector( name );
-		const [ box, blocked, ask ] = [ '.opf-captcha-box', '.opf-captcha-blocked', '.opf-captcha-ask' ].map( find );
-		const [ field, state ] = [ '[name="opf_captcha"]', '[name="opf_captcha_state"]' ].map( find );
+		const [ box, blocked, ask ] = [ '.lbf-captcha-box', '.lbf-captcha-blocked', '.lbf-captcha-ask' ].map( find );
+		const [ field, state ] = [ '[name="liberonda_forms_captcha"]', '[name="liberonda_forms_captcha_state"]' ].map( find );
 		let solved = '';
 		let waiting;
 		let starting;
@@ -179,7 +179,7 @@
 
 		if ( 'consent' === config.load ) {
 			ask.hidden = false;
-			find( '[data-opf-captcha-load]' ).addEventListener( 'click', async () => {
+			find( '[data-lbf-captcha-load]' ).addEventListener( 'click', async () => {
 				await start();
 				root.tabIndex = -1;
 				root.focus();
@@ -192,7 +192,7 @@
 			};
 			allowed();
 			document.addEventListener( 'wp_listen_for_consent_change', allowed );
-			document.addEventListener( 'openforms_captcha_allowed', start );
+			document.addEventListener( 'liberonda_forms_captcha_allowed', start );
 		} else if ( 'interaction' === config.load ) {
 			const once = ( event ) => {
 				if ( event.target.form === form ) {

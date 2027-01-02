@@ -2,10 +2,10 @@
 /**
  * Free content between fields.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class Html extends Structure {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Free content', 'openforms' );
+		return __( 'Free content', 'liberonda-forms' );
 	}
 
 	/** Icon name. */
@@ -32,7 +32,7 @@ class Html extends Structure {
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'content', 'type' => 'textarea', 'label' => __( 'HTML', 'openforms' ), 'default' => '' ),
+			array( 'key' => 'content', 'type' => 'textarea', 'label' => __( 'HTML', 'liberonda-forms' ), 'default' => '' ),
 		);
 	}
 
@@ -55,6 +55,6 @@ class Html extends Structure {
 	 * @param array $ctx   Context.
 	 */
 	public function control( array $field, $value, array $ctx ): string {
-		return '<div class="opf-html">' . wp_kses_post( isset( $field['content'] ) ? $field['content'] : '' ) . '</div>';
+		return '<div class="lbf-html">' . wp_kses_post( isset( $field['content'] ) ? $field['content'] : '' ) . '</div>';
 	}
 }

@@ -31,7 +31,7 @@ export function Fold( { id, title, icon, note, open = true, children } ) {
 		return undefined;
 	}, [ jump && jump.n ] );
 	return (
-		<section ref={ ref } className={ cx( 'of-fold', see && 'is-open', q && 'is-found' ) } data-of-fold={ id }>
+		<section ref={ ref } className={ cx( 'lbf-a-fold', see && 'is-open', q && 'is-found' ) } data-lbf-a-fold={ id }>
 			<h3>
 				<button type="button" aria-expanded={ see } aria-controls={ body } disabled={ !! q } onClick={ () => {
 					setShown( ! shown );
@@ -40,10 +40,10 @@ export function Fold( { id, title, icon, note, open = true, children } ) {
 					{ icon && <Icon name={ icon } size={ 16 } /> }
 					<span>{ title }</span>
 					{ note && <small>{ note }</small> }
-					<Icon name="chevron" size={ 16 } className="of-fold__chev" />
+					<Icon name="chevron" size={ 16 } className="lbf-a-fold__chev" />
 				</button>
 			</h3>
-			<div id={ body } hidden={ ! see } className="of-fold__body">{ see && children }</div>
+			<div id={ body } hidden={ ! see } className="lbf-a-fold__body">{ see && children }</div>
 		</section>
 	);
 }
@@ -51,5 +51,5 @@ export function Fold( { id, title, icon, note, open = true, children } ) {
 // One setting; words: what people may call it. While searching only what matches is there.
 export function Item( { words = '', children } ) {
 	const q = useContext( Find );
-	return q && ! String( words ).toLowerCase().includes( q ) ? null : <div className="of-item">{ children }</div>;
+	return q && ! String( words ).toLowerCase().includes( q ) ? null : <div className="lbf-a-item">{ children }</div>;
 }

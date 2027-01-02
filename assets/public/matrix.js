@@ -1,5 +1,5 @@
 /**
- * OpenForms tables of questions: what the page and the server read from them is the same.
+ * Liberonda Forms tables of questions: what the page and the server read from them is the same.
  */
 ( function () {
 	'use strict';
@@ -16,7 +16,7 @@
 		return value;
 	};
 
-	( window.opfTypes = window.opfTypes || {} ).matrix = {
+	( window.liberondaFormsTypes = window.liberondaFormsTypes || {} ).matrix = {
 		read,
 		write: ( { key }, api, value ) => {
 			for ( const el of api.controls( key ) ) {

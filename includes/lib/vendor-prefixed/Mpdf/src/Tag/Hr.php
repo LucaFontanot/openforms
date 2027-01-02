@@ -1,9 +1,9 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Tag;
+namespace LiberondaFormsLib\Mpdf\Tag;
 
-use OpenFormsLib\Mpdf\Mpdf;
-use OpenFormsLib\Mpdf\Utils\NumericString;
+use LiberondaFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Utils\NumericString;
 
 class Hr extends Tag
 {

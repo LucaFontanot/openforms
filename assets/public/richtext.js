@@ -1,8 +1,8 @@
 /**
- * OpenForms formatted text: a small editor in the place of the text area, which stays in the page
+ * Liberonda Forms formatted text: a small editor in the place of the text area, which stays in the page
  * and keeps the value. Only the tags the server accepts are ever written.
  */
-( window.opfModules = window.opfModules || {} ).richtext = function ( form, api ) {
+( window.liberondaFormsModules = window.liberondaFormsModules || {} ).richtext = function ( form, api ) {
 	const words = api.config.texts.ui.rich;
 	const make = ( tag, props, ...children ) => {
 		const node = document.createElement( tag );
@@ -79,7 +79,7 @@
 		if ( label ) {
 			label.id = label.id || `${ area.id }-label`;
 		}
-		const editor = make( 'div', { class: 'opf-rich', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', id: `${ area.id }-editor` } );
+		const editor = make( 'div', { class: 'lbf-rich', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', id: `${ area.id }-editor` } );
 		if ( label ) {
 			editor.setAttribute( 'aria-labelledby', label.id );
 		}
@@ -87,13 +87,13 @@
 			editor.dataset.placeholder = area.placeholder;
 		}
 		editor.style.minHeight = `${ 1.5 * ( area.rows || 5 ) + 1.2 }em`;
-		const bar = make( 'div', { class: 'opf-rich-bar', role: 'toolbar', 'aria-label': words.bar, 'aria-controls': editor.id } );
+		const bar = make( 'div', { class: 'lbf-rich-bar', role: 'toolbar', 'aria-label': words.bar, 'aria-controls': editor.id } );
 		const address = make( 'input', { type: 'url', 'aria-label': words.url, placeholder: 'https://' } );
 		const add = make( 'button', { type: 'button' }, words.add );
 		const remove = make( 'button', { type: 'button' }, words.unlink );
-		const linker = make( 'div', { class: 'opf-rich-link' }, address, add, remove );
+		const linker = make( 'div', { class: 'lbf-rich-link' }, address, add, remove );
 		linker.hidden = true;
-		const box = make( 'div', { class: 'opf-box opf-rich-box' }, bar, linker, editor );
+		const box = make( 'div', { class: 'lbf-box lbf-rich-box' }, bar, linker, editor );
 		let written = area.value;
 		let kept = null;
 
@@ -206,7 +206,7 @@
 				area.value = written = value;
 				area.dispatchEvent( new Event( 'input', { bubbles: true } ) );
 			}
-			editor.classList.toggle( 'opf-empty', ! editor.textContent && ! editor.querySelector( 'li' ) );
+			editor.classList.toggle( 'lbf-empty', ! editor.textContent && ! editor.querySelector( 'li' ) );
 		}
 		function state() {
 			if ( ! inside() ) {
@@ -240,12 +240,12 @@
 			} else {
 				editor.removeAttribute( 'aria-required' );
 			}
-			box.classList.toggle( 'opf-wrong', 'true' === area.getAttribute( 'aria-invalid' ) );
+			box.classList.toggle( 'lbf-wrong', 'true' === area.getAttribute( 'aria-invalid' ) );
 		};
 
 		// Before it, so that the count of the words stays under the text.
 		area.before( box );
-		area.classList.add( 'opf-native' );
+		area.classList.add( 'lbf-native' );
 		area.tabIndex = -1;
 		area.setAttribute( 'aria-hidden', 'true' );
 		area.addEventListener( 'focus', () => editor.focus() );
@@ -254,7 +254,7 @@
 			editor.focus();
 		} );
 		load( editor, area.value );
-		editor.classList.toggle( 'opf-empty', ! editor.textContent );
+		editor.classList.toggle( 'lbf-empty', ! editor.textContent );
 		editor.addEventListener( 'input', save );
 		editor.addEventListener( 'blur', () => area.dispatchEvent( new Event( 'change', { bubbles: true } ) ) );
 		editor.addEventListener( 'paste', ( event ) => {
@@ -271,7 +271,7 @@
 	};
 
 	for ( const field of api.config.fields ) {
-		const area = field.toolbar && form.elements.namedItem( `opf[${ field.key }]` );
+		const area = field.toolbar && form.elements.namedItem( `liberonda_forms[${ field.key }]` );
 		if ( area ) {
 			start( area );
 		}

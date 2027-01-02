@@ -2,7 +2,7 @@
 /**
  * The page a private link shows when it has nothing to give: expired, or still waiting.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  * @version 1.0.0
  */
 

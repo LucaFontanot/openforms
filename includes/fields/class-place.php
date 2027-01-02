@@ -2,12 +2,12 @@
 /**
  * Shared base of the fields about places.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Countries;
+use Liberonda\Forms\Countries;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +25,7 @@ abstract class Place extends Input {
 	 * @param string $state What was sent.
 	 */
 	protected static function state_text( $state ): string {
-		return self::UNLISTED === $state ? __( 'Not in the list', 'openforms' ) : (string) $state;
+		return self::UNLISTED === $state ? __( 'Not in the list', 'liberonda-forms' ) : (string) $state;
 	}
 
 	/** Group in the panel. */
@@ -94,10 +94,10 @@ abstract class Place extends Input {
 	 */
 	protected function select_state( $attrs, $country, array $states, $selected, $first = '' ): string {
 		$open = ! in_array( $country, Countries::STRICT, true );
-		$html = '<select ' . $attrs . ( $open ? ' data-opf-unlisted="' . esc_attr__( 'Not in the list', 'openforms' ) . '"' : '' )
-			. '><option value="">' . esc_html( '' !== $first ? $first : __( 'Choose…', 'openforms' ) ) . '</option>';
+		$html = '<select ' . $attrs . ( $open ? ' data-lbf-unlisted="' . esc_attr__( 'Not in the list', 'liberonda-forms' ) . '"' : '' )
+			. '><option value="">' . esc_html( '' !== $first ? $first : __( 'Choose…', 'liberonda-forms' ) ) . '</option>';
 
-		if ( $open && __( 'Not in the list', 'openforms' ) === $selected ) {
+		if ( $open && __( 'Not in the list', 'liberonda-forms' ) === $selected ) {
 			$selected = self::UNLISTED;
 		} elseif ( $open && '' !== $selected && ! isset( $states[ $selected ] ) ) {
 			$states[ $selected ] = $selected;
@@ -109,7 +109,7 @@ abstract class Place extends Input {
 		// In the HTML too: without the script a required state must not block anyone.
 		if ( $open ) {
 			$html .= '<option value="' . self::UNLISTED . '"' . ( self::UNLISTED === $selected ? ' selected' : '' ) . '>'
-				. esc_html__( 'Not in the list', 'openforms' ) . '</option>';
+				. esc_html__( 'Not in the list', 'liberonda-forms' ) . '</option>';
 		}
 
 		return $html . '</select>';
@@ -125,8 +125,8 @@ abstract class Place extends Input {
 	 * @param string $first    What the empty choice says.
 	 */
 	protected function select_country( array $field, $selected, array $ctx, $part = '', $first = '' ): string {
-		$html = '<select ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $ctx, array( 'class' => 'opf-input', 'autocomplete' => 'country' ), $part ) )
-			. '><option value="">' . esc_html( '' !== $first ? $first : __( 'Choose…', 'openforms' ) ) . '</option>';
+		$html = '<select ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $ctx, array( 'class' => 'lbf-input', 'autocomplete' => 'country' ), $part ) )
+			. '><option value="">' . esc_html( '' !== $first ? $first : __( 'Choose…', 'liberonda-forms' ) ) . '</option>';
 		foreach ( self::allowed( $field, $ctx['lang'] ) as $code => $name ) {
 			$html .= '<option value="' . esc_attr( $code ) . '"' . selected( $selected, $code, false ) . '>' . esc_html( $name ) . '</option>';
 		}

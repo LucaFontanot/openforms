@@ -2,15 +2,15 @@
 /**
  * Jira.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Work;
+namespace Liberonda\Forms\Services\Work;
 
-use OpenForms\Entries;
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Http;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Http;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,7 +28,7 @@ class Jira extends Service {
 	 *
 	 * https://support.atlassian.com/organization-administration/docs/ip-addresses-and-domains-for-atlassian-cloud-products/
 	 * names them all, the government cloud too. Sites of the Isolated Cloud have a name of their own: they need
-	 * the filter openforms_service_hosts.
+	 * the filter liberonda_forms_service_hosts.
 	 */
 	const HOSTS = array( 'atlassian.net', 'jira.com', 'atlassian-us-gov-mod.net', 'atlassian-us-gov-mod.com' );
 
@@ -36,20 +36,20 @@ class Jira extends Service {
 		return array(
 			'name'     => 'Jira',
 			'category' => 'work',
-			'text'     => __( 'Creates an issue in a project of Jira Cloud.', 'openforms' ),
+			'text'     => __( 'Creates an issue in a project of Jira Cloud.', 'liberonda-forms' ),
 			'link'     => 'https://id.atlassian.com/manage-profile/security/api-tokens',
 			'steps'    => array(
-				__( 'On the page of API tokens choose Create API token and copy it here.', 'openforms' ),
-				__( 'Enter the address of your site, such as example.atlassian.net, and the e-mail address of the account the token belongs to.', 'openforms' ),
+				__( 'On the page of API tokens choose Create API token and copy it here.', 'liberonda-forms' ),
+				__( 'Enter the address of your site, such as example.atlassian.net, and the e-mail address of the account the token belongs to.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::setting( 'site', __( 'Address of the site', 'openforms' ), array( 'required' => true, 'placeholder' => 'example.atlassian.net', 'hosts' => self::HOSTS ) ),
-			self::setting( 'user', __( 'E-mail address of the account', 'openforms' ), array( 'required' => true ) ),
-			self::secret( __( 'API token', 'openforms' ) ),
+			self::setting( 'site', __( 'Address of the site', 'liberonda-forms' ), array( 'required' => true, 'placeholder' => 'example.atlassian.net', 'hosts' => self::HOSTS ) ),
+			self::setting( 'user', __( 'E-mail address of the account', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::secret( __( 'API token', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -68,10 +68,10 @@ class Jira extends Service {
 	public function actions(): array {
 		return array(
 			'issue' => array(
-				'label'  => __( 'Create an issue', 'openforms' ),
+				'label'  => __( 'Create an issue', 'liberonda-forms' ),
 				'fields' => array(
-					self::pick( 'project', __( 'Project', 'openforms' ), 'projects', array( 'required' => true ) ),
-					self::pick( 'type', _x( 'Type', 'kind of issue in Jira', 'openforms' ), 'types', array( 'required' => true, 'needs' => array( 'project' ) ) ),
+					self::pick( 'project', __( 'Project', 'liberonda-forms' ), 'projects', array( 'required' => true ) ),
+					self::pick( 'type', _x( 'Type', 'kind of issue in Jira', 'liberonda-forms' ), 'types', array( 'required' => true, 'needs' => array( 'project' ) ) ),
 					self::subject(),
 					self::message(),
 					self::tag_names(),

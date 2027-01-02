@@ -29,11 +29,11 @@ export function RetentionWarning( { days, form } ) {
 	}, [ days, form ] );
 	let text = '';
 	if ( found && found.total === null ) {
-		text = __( 'Entries older than this will be deleted. They could not be counted.', 'openforms' );
+		text = __( 'Entries older than this will be deleted. They could not be counted.', 'liberonda-forms' );
 	} else if ( found && found.total ) {
 		text = form
-			? sprintf( _n( 'After you publish, up to %1$d entry will be deleted: the one sent on or before about %2$s.', 'After you publish, up to %1$d entries will be deleted: those sent on or before about %2$s.', found.total, 'openforms' ), found.total, found.date )
-			: sprintf( _n( 'After you save, up to %1$d entry will be deleted: the one sent on or before about %2$s. Forms with their own time follow theirs.', 'After you save, up to %1$d entries will be deleted: those sent on or before about %2$s. Forms with their own time follow theirs.', found.total, 'openforms' ), found.total, found.date );
+			? sprintf( _n( 'After you publish, up to %1$d entry will be deleted: the one sent on or before about %2$s.', 'After you publish, up to %1$d entries will be deleted: those sent on or before about %2$s.', found.total, 'liberonda-forms' ), found.total, found.date )
+			: sprintf( _n( 'After you save, up to %1$d entry will be deleted: the one sent on or before about %2$s. Forms with their own time follow theirs.', 'After you save, up to %1$d entries will be deleted: those sent on or before about %2$s. Forms with their own time follow theirs.', found.total, 'liberonda-forms' ), found.total, found.date );
 	}
 	return <div role="status">{ text && <Notice tone="warn">{ text }</Notice> }</div>;
 }

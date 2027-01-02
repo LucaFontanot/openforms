@@ -21,21 +21,21 @@ function Cell( { field, label } ) {
 	const [ shown, setShown ] = useState( false );
 	const text = field ? field.text || asText( field.value ) : '';
 	if ( ! text ) {
-		return <span className="of-muted">{ __( 'No answer', 'openforms' ) }</span>;
+		return <span className="lbf-a-muted">{ __( 'No answer', 'liberonda-forms' ) }</span>;
 	}
 	// A password is stored as bullets: there is nothing to show.
 	if ( field.type === 'password' ) {
-		return <span aria-label={ __( 'Hidden', 'openforms' ) }>••••••</span>;
+		return <span aria-label={ __( 'Hidden', 'liberonda-forms' ) }>••••••</span>;
 	}
 	if ( field.sensitive && ! shown ) {
 		return (
-			<span className="of-row">
-				<span aria-label={ __( 'Hidden', 'openforms' ) }>••••••</span>
-				<Button small onClick={ () => setShown( true ) }>{ __( 'Show', 'openforms' ) }<span className="screen-reader-text"> { label }</span></Button>
+			<span className="lbf-a-row">
+				<span aria-label={ __( 'Hidden', 'liberonda-forms' ) }>••••••</span>
+				<Button small onClick={ () => setShown( true ) }>{ __( 'Show', 'liberonda-forms' ) }<span className="screen-reader-text"> { label }</span></Button>
 			</span>
 		);
 	}
-	return <span className="of-cell" dir="auto">{ text }</span>;
+	return <span className="lbf-a-cell" dir="auto">{ text }</span>;
 }
 
 export const answerColumns = ( data ) => ( data ? data.columns : [] ).map( ( key ) => {
@@ -56,7 +56,7 @@ export function ChooseColumns( { formId, data, onSaved, onClose } ) {
 		next.splice( at, 1 );
 		next.splice( at + step, 0, key );
 		setPicked( next );
-		speak( sprintf( __( 'Position %1$d of %2$d', 'openforms' ), at + step + 1, next.length ) );
+		speak( sprintf( __( 'Position %1$d of %2$d', 'liberonda-forms' ), at + step + 1, next.length ) );
 	};
 	const save = async ( keys ) => {
 		setBusy( true );
@@ -70,24 +70,24 @@ export function ChooseColumns( { formId, data, onSaved, onClose } ) {
 		}
 	};
 	return (
-		<Modal title={ __( 'Columns of this list', 'openforms' ) } onClose={ onClose } error={ error } footer={ (
+		<Modal title={ __( 'Columns of this list', 'liberonda-forms' ) } onClose={ onClose } error={ error } footer={ (
 			<Fragment>
-				<Button kind="ghost" disabled={ busy } onClick={ () => save( null ) }>{ __( 'Back to the usual ones', 'openforms' ) }</Button>
-				<Button onClick={ onClose }>{ __( 'Cancel', 'openforms' ) }</Button>
-				<Button kind="primary" busy={ busy } onClick={ () => save( picked ) }>{ __( 'Show these', 'openforms' ) }</Button>
+				<Button kind="ghost" disabled={ busy } onClick={ () => save( null ) }>{ __( 'Back to the usual ones', 'liberonda-forms' ) }</Button>
+				<Button onClick={ onClose }>{ __( 'Cancel', 'liberonda-forms' ) }</Button>
+				<Button kind="primary" busy={ busy } onClick={ () => save( picked ) }>{ __( 'Show these', 'liberonda-forms' ) }</Button>
 			</Fragment>
 		) }>
-			<p className="of-muted">{ __( 'Your choice is yours only: other people keep theirs.', 'openforms' ) }</p>
-			<ul className="of-columns">
+			<p className="lbf-a-muted">{ __( 'Your choice is yours only: other people keep theirs.', 'liberonda-forms' ) }</p>
+			<ul className="lbf-a-columns">
 				{ rows.map( ( a ) => {
 					const at = picked.indexOf( a.key );
 					return (
 						<li key={ a.key }>
-							<Check label={ a.sensitive ? sprintf( __( '%s (sensitive)', 'openforms' ), a.label ) : a.label } checked={ at >= 0 } onChange={ ( on ) => setPicked( on ? [ ...picked, a.key ] : picked.filter( ( k ) => k !== a.key ) ) } />
+							<Check label={ a.sensitive ? sprintf( __( '%s (sensitive)', 'liberonda-forms' ), a.label ) : a.label } checked={ at >= 0 } onChange={ ( on ) => setPicked( on ? [ ...picked, a.key ] : picked.filter( ( k ) => k !== a.key ) ) } />
 							{ at >= 0 && (
-								<span className="of-row">
-									<Button small kind="ghost" icon="up" aria-disabled={ at === 0 } onClick={ () => at > 0 && move( a.key, -1 ) } aria-label={ sprintf( __( 'Move %s earlier', 'openforms' ), a.label ) } />
-									<Button small kind="ghost" icon="down" aria-disabled={ at === picked.length - 1 } onClick={ () => at < picked.length - 1 && move( a.key, 1 ) } aria-label={ sprintf( __( 'Move %s later', 'openforms' ), a.label ) } />
+								<span className="lbf-a-row">
+									<Button small kind="ghost" icon="up" aria-disabled={ at === 0 } onClick={ () => at > 0 && move( a.key, -1 ) } aria-label={ sprintf( __( 'Move %s earlier', 'liberonda-forms' ), a.label ) } />
+									<Button small kind="ghost" icon="down" aria-disabled={ at === picked.length - 1 } onClick={ () => at < picked.length - 1 && move( a.key, 1 ) } aria-label={ sprintf( __( 'Move %s later', 'liberonda-forms' ), a.label ) } />
 								</span>
 							) }
 						</li>

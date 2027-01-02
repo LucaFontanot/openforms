@@ -3,21 +3,21 @@
 /**
  * This file is part of FPDI
  *
- * @package   OpenFormsLib\setasign\Fpdi
+ * @package   LiberondaFormsLib\setasign\Fpdi
  * @copyright Copyright (c) 2026 Setasign GmbH & Co. KG (https://www.setasign.com)
  * @license   http://opensource.org/licenses/mit-license The MIT License
  */
 
-namespace OpenFormsLib\setasign\Fpdi\PdfReader\DataStructure;
+namespace LiberondaFormsLib\setasign\Fpdi\PdfReader\DataStructure;
 
-use OpenFormsLib\setasign\Fpdi\Math\Vector;
-use OpenFormsLib\setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException;
-use OpenFormsLib\setasign\Fpdi\PdfParser\PdfParser;
-use OpenFormsLib\setasign\Fpdi\PdfParser\PdfParserException;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfArray;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfNumeric;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfType;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfTypeException;
+use LiberondaFormsLib\setasign\Fpdi\Math\Vector;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\PdfParser;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\PdfParserException;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfArray;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfNumeric;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfType;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfTypeException;
 
 /**
  * Class representing a rectangle

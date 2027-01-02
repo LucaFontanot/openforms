@@ -21,15 +21,15 @@ export function Countries( { label, help, value, onChange } ) {
 	const q = search.trim().toLowerCase();
 	const found = q ? list.filter( ( [ c, n ] ) => n.toLowerCase().includes( q ) || c.toLowerCase() === q ) : list;
 	return (
-		<details className="of-more of-countries">
-			<summary>{ label }: { value.length ? value.map( name ).slice( 0, 3 ).join( ', ' ) + ( value.length > 3 ? ' +' + ( value.length - 3 ) : '' ) : __( 'all countries', 'openforms' ) }</summary>
-			<div className="of-stack">
-				{ help && <p className="of-field__help">{ help }</p> }
-				<input type="search" className="of-input" value={ search } onChange={ ( e ) => setSearch( e.target.value ) } aria-label={ sprintf( __( 'Search in %s', 'openforms' ), label ) } placeholder={ __( 'Search countries', 'openforms' ) } />
-				<div className="of-countries__list">
+		<details className="lbf-a-more lbf-a-countries">
+			<summary>{ label }: { value.length ? value.map( name ).slice( 0, 3 ).join( ', ' ) + ( value.length > 3 ? ' +' + ( value.length - 3 ) : '' ) : __( 'all countries', 'liberonda-forms' ) }</summary>
+			<div className="lbf-a-stack">
+				{ help && <p className="lbf-a-field__help">{ help }</p> }
+				<input type="search" className="lbf-a-input" value={ search } onChange={ ( e ) => setSearch( e.target.value ) } aria-label={ sprintf( __( 'Search in %s', 'liberonda-forms' ), label ) } placeholder={ __( 'Search countries', 'liberonda-forms' ) } />
+				<div className="lbf-a-countries__list">
 					{ found.map( ( [ c, n ] ) => <Check key={ c } label={ n } checked={ value.includes( c ) } onChange={ ( on ) => onChange( on ? [ ...value, c ] : value.filter( ( v ) => v !== c ) ) } /> ) }
 				</div>
-				{ value.length > 0 && <Button small onClick={ () => onChange( [] ) }>{ __( 'Allow all countries', 'openforms' ) }</Button> }
+				{ value.length > 0 && <Button small onClick={ () => onChange( [] ) }>{ __( 'Allow all countries', 'liberonda-forms' ) }</Button> }
 			</div>
 		</details>
 	);

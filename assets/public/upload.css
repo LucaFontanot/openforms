@@ -1,11 +1,11 @@
 /* Files. */
 
-.opf .opf-files {
+.lbf .lbf-files {
 	display: grid;
 	gap: 0.6em;
 }
 
-.opf .opf-drop {
+.lbf .lbf-drop {
 	position: relative;
 	display: grid;
 	justify-items: center;
@@ -15,31 +15,31 @@
 	transition: border-color 0.15s, background-color 0.15s;
 }
 
-.opf.opf .opf-field:not(.opf-d-border_style) .opf-files-live .opf-drop {
+.lbf.lbf .lbf-field:not(.lbf-d-border_style) .lbf-files-live .lbf-drop {
 	border-style: dashed;
 }
 
-.opf .opf-drop-icon {
+.lbf .lbf-drop-icon {
 	inline-size: 1.9em;
 	block-size: 1.9em;
-	color: var(--opf-icon_color, var(--opf-accent));
+	color: var(--lbf-icon_color, var(--lbf-accent));
 }
 
-.opf .opf-drop-words {
+.lbf .lbf-drop-words {
 	font-weight: 600;
 }
 
-.opf .opf-files:not(.opf-files-live) :is(.opf-drop-words, .opf-drop-icon) {
+.lbf .lbf-files:not(.lbf-files-live) :is(.lbf-drop-words, .lbf-drop-icon) {
 	display: none;
 }
 
-.opf .opf-drop-limits {
+.lbf .lbf-drop-limits {
 	font-size: 0.85em;
 	opacity: 0.8;
 }
 
 /* The input fills the box: a click, a drop and the keyboard all reach it. */
-.opf.opf.opf .opf-field .opf-files-live input.opf-file-input[type="file"] {
+.lbf.lbf.lbf .lbf-field .lbf-files-live input.lbf-file-input[type="file"] {
 	position: absolute;
 	inset: 0;
 	inline-size: 100%;
@@ -52,23 +52,23 @@
 	cursor: pointer;
 }
 
-.opf .opf-drop:has(.opf-file-input:focus-visible) {
-	outline: var(--opf-focus_ring_width, 2px) solid var(--opf-focus_ring, var(--opf-accent));
+.lbf .lbf-drop:has(.lbf-file-input:focus-visible) {
+	outline: var(--lbf-focus_ring_width, 2px) solid var(--lbf-focus_ring, var(--lbf-accent));
 	outline-offset: 2px;
 }
 
-.opf .opf-files-live .opf-drop:is(:hover, .opf-drop-over) {
-	border-color: var(--opf-accent);
-	background-color: var(--opf-chosen-soft);
+.lbf .lbf-files-live .lbf-drop:is(:hover, .lbf-drop-over) {
+	border-color: var(--lbf-accent);
+	background-color: var(--lbf-chosen-soft);
 }
 
-.opf .opf-drop:has([aria-invalid="true"]),
-.opf .opf-sign-pad[aria-invalid="true"] {
-	border-color: var(--opf-error);
-	background-color: var(--opf-error_background, transparent);
+.lbf .lbf-drop:has([aria-invalid="true"]),
+.lbf .lbf-sign-pad[aria-invalid="true"] {
+	border-color: var(--lbf-error);
+	background-color: var(--lbf-error_background, transparent);
 }
 
-.opf .opf-file-camera {
+.lbf .lbf-file-camera {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -79,12 +79,12 @@
 	cursor: pointer;
 }
 
-.opf .opf-file-list:not(:empty) {
+.lbf .lbf-file-list:not(:empty) {
 	display: grid;
 	gap: 0.5em;
 }
 
-.opf .opf-file {
+.lbf .lbf-file {
 	display: grid;
 	grid-template-columns: 2.75em minmax(0, 1fr) auto;
 	align-items: center;
@@ -92,24 +92,24 @@
 	padding: 0.5em 0.6em;
 }
 
-.opf .opf-file-face {
+.lbf .lbf-file-face {
 	display: grid;
 	place-items: center;
 	grid-row: span 2;
 	inline-size: 2.75em;
 	block-size: 2.75em;
-	border-radius: min(var(--opf-radius), 0.6em);
-	background: var(--opf-soft);
+	border-radius: min(var(--lbf-radius), 0.6em);
+	background: var(--lbf-soft);
 	font-size: 1em;
 	overflow: hidden;
 }
 
-.opf .opf-file-face > span {
+.lbf .lbf-file-face > span {
 	font-size: 0.7em;
 	font-weight: 700;
 }
 
-.opf .opf-file-face img {
+.lbf .lbf-file-face img {
 	display: block;
 	inline-size: 100%;
 	block-size: 100%;
@@ -117,43 +117,43 @@
 	object-fit: cover;
 }
 
-.opf .opf-file-name {
+.lbf .lbf-file-name {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	font-weight: 500;
 }
 
-.opf .opf-file-state {
+.lbf .lbf-file-state {
 	grid-column: 2;
 	font-size: 0.85em;
 	opacity: 0.85;
 }
 
-.opf .opf-file-bad .opf-file-state {
-	color: var(--opf-error);
+.lbf .lbf-file-bad .lbf-file-state {
+	color: var(--lbf-error);
 	opacity: 1;
 }
 
-.opf .opf-file-acts {
+.lbf .lbf-file-acts {
 	grid-column: 3;
 	grid-row: 1 / span 2;
 	display: flex;
 }
 
-.opf .opf-file-bar {
+.lbf .lbf-file-bar {
 	grid-column: 1 / -1;
-	block-size: min(var(--opf-progress_height, 4px), 8px);
+	block-size: min(var(--lbf-progress_height, 4px), 8px);
 	margin-block-start: 0.5em;
-	border-radius: var(--opf-progress_radius, 1em);
-	background: var(--opf-progress_track, var(--opf-soft));
+	border-radius: var(--lbf-progress_radius, 1em);
+	background: var(--lbf-progress_track, var(--lbf-soft));
 	overflow: hidden;
 }
 
-.opf .opf-file-bar > span {
+.lbf .lbf-file-bar > span {
 	display: block;
 	inline-size: 0;
 	block-size: 100%;
-	background: var(--opf-progress_color, var(--opf-accent));
+	background: var(--lbf-progress_color, var(--lbf-accent));
 	transition: inline-size 0.2s;
 }

@@ -1,30 +1,30 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
-use OpenFormsLib\Mpdf\Color\ColorConverter;
-use OpenFormsLib\Mpdf\Css\TextVars;
+use LiberondaFormsLib\Mpdf\Color\ColorConverter;
+use LiberondaFormsLib\Mpdf\Css\TextVars;
 
 class DirectWrite
 {
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	private $mpdf;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Otl
+	 * @var \LiberondaFormsLib\Mpdf\Otl
 	 */
 	private $otl;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\SizeConverter
+	 * @var \LiberondaFormsLib\Mpdf\SizeConverter
 	 */
 	private $sizeConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Color\ColorConverter
+	 * @var \LiberondaFormsLib\Mpdf\Color\ColorConverter
 	 */
 	private $colorConverter;
 
@@ -285,11 +285,11 @@ class DirectWrite
 		$fontwidth /= 100;
 
 		if ($kerning == 0) {
-			throw new \OpenFormsLib\Mpdf\MpdfException('Please use values unequal to zero for kerning (CircularText)');
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('Please use values unequal to zero for kerning (CircularText)');
 		}
 
 		if ($fontwidth == 0) {
-			throw new \OpenFormsLib\Mpdf\MpdfException('Please use values unequal to zero for font width (CircularText)');
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('Please use values unequal to zero for font width (CircularText)');
 		}
 
 		$text = str_replace("\r", '', $text);

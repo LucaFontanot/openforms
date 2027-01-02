@@ -2,14 +2,14 @@
 /**
  * Mailjet.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Http;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Http;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,19 +26,19 @@ class Mailjet extends Service {
 		return array(
 			'name'     => 'Mailjet',
 			'category' => 'email',
-			'text'     => __( 'Adds contacts to a list, with their properties.', 'openforms' ),
+			'text'     => __( 'Adds contacts to a list, with their properties.', 'liberonda-forms' ),
 			'link'     => 'https://app.mailjet.com/account/apikeys',
 			'steps'    => array(
-				__( 'In Mailjet open Account settings, then API Key Management.', 'openforms' ),
-				__( 'Copy the API key and the secret key here.', 'openforms' ),
+				__( 'In Mailjet open Account settings, then API Key Management.', 'liberonda-forms' ),
+				__( 'Copy the API key and the secret key here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'API key', 'openforms' ) ),
-			self::secret( __( 'Secret key', 'openforms' ), 'secret_key' ),
+			self::secret( __( 'API key', 'liberonda-forms' ) ),
+			self::secret( __( 'Secret key', 'liberonda-forms' ), 'secret_key' ),
 		);
 	}
 
@@ -57,12 +57,12 @@ class Mailjet extends Service {
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
 					self::mailing_list(),
 					self::email(),
 					self::whole_name(),
-					self::flag( 'again', __( 'Subscribe people again who had left', 'openforms' ) ),
+					self::flag( 'again', __( 'Subscribe people again who had left', 'liberonda-forms' ) ),
 				),
 				'more'   => array( 'source' => 'fields' ),
 			),

@@ -2,13 +2,13 @@
 /**
  * What an assistant can do with forms.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Abilities_Schema as S;
-use OpenForms\Api\Forms as Forms_Api;
+use Liberonda\Forms\Abilities_Schema as S;
+use Liberonda\Forms\Api\Forms as Forms_Api;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,27 +26,27 @@ class Abilities_Forms {
 		$out      = array();
 		$add      = static function ( $name, $label, $description, $run, array $input, array $required, array $output, array $annotations ) use ( &$out ) {
 			$out[ $name ] = compact( 'label', 'description', 'input', 'required', 'output', 'annotations' ) + array(
-				'capability' => 'opf_manage_forms',
+				'capability' => 'liberonda_forms_manage_forms',
 				'run'        => array( self::class, $run ),
 			);
 		};
 		$reads    = Abilities::reads();
 
-		$add( 'list-field-types', __( 'List field types', 'openforms' ), 'Start here. The field types a form can be made of, with the settings of each (in "defaults"), and the integrations that can be switched on for a form.', 'types', array(), array(), S::object( array( 'types' => S::items( array( 'type' => 'object' ) ), 'integrations' => S::items( array( 'type' => 'object' ) ) ) ), $reads );
-		$add( 'list-forms', __( 'List forms', 'openforms' ), 'The forms of the site, newest first.', 'index', array( 'status' => S::choice( array( 'draft', 'published', 'closed' ) ), 'search' => S::text( 'Part of the title.' ), 'page' => S::number( '', 1 ), 'per_page' => S::number( 'Default 20.', 1, 100 ) ), array(), S::object( array( 'items' => S::items( S::form() ), 'total' => S::number() ) ), $reads );
-		$add( 'get-form', __( 'Read a form', 'openforms' ), 'One form: its document (fields, e-mails, confirmations, translations), its revision and everybody it sends e-mails to.', 'show', array( 'id' => $id ), array( 'id' ), S::form(), $reads );
-		$add( 'create-form', __( 'Create a form', 'openforms' ), 'Stores a new form as a draft; visitors do not see it until publish-form. Its e-mail goes to "{site:email}", the address of the site (added when you give none). You cannot choose other recipients, a copy to the sender, redirects, integrations, limits, anti-bot or what is stored: a person does that in the panel. Example: {"title":"Contact us","fields":[{"type":"name","label":"Your name","required":true},{"type":"email","label":"E-mail","required":true},{"type":"textarea","label":"Message"}],"notifications":[{"to":["{site:email}"],"subject":"New message","message":"{all_fields}"}]}', 'create', S::document(), array( 'title' ), S::form(), Abilities::writes() );
-		$add( 'update-form', __( 'Change a form', 'openforms' ), 'Changes the working copy. "needs_person" says when a person has to publish; "not_saved" names translations that only a person writes. Send only what changes: "settings" and "translations" are merged, every other part replaces the one there; keep the "id" of what you send back. Visitors see it after publish-form. You may change texts, translations, design, fields, rules that show, hide or require (none that reads a sensitive answer), and confirmation messages. Refused, because a person decides it: recipients and rules of e-mails, redirects, copy, integrations, storage and anti-bot settings, anything sensitive or a published consent, and fields whose value chooses a recipient or a redirect.', 'update', array( 'id' => $id, 'revision' => $revision ) + S::document(), array( 'id', 'revision' ), S::form(), Abilities::writes( true ) );
-		$add( 'add-field', __( 'Add a field', 'openforms' ), 'Adds one field to the working copy. Example: {"id":1,"field":{"type":"select","label":"Reason","options":[{"label":"Sales"},{"label":"Other"}]},"position":2}', 'add_field', array( 'id' => $id, 'field' => S::field( array( 'type' ) ), 'position' => S::number( '0 is first; leave out for last.', 0 ), 'revision' => $revision ), array( 'id', 'field' ), S::form( array( 'field' => array( 'type' => 'object' ) ) ), Abilities::writes() );
-		$add( 'update-field', __( 'Change a field', 'openforms' ), 'Replaces settings of one field, named by its key. The key itself cannot change.', 'update_field', array( 'id' => $id, 'key' => S::text( 'Key of the field.' ), 'changes' => S::field(), 'revision' => $revision ), array( 'id', 'key', 'changes' ), S::form( array( 'field' => array( 'type' => 'object' ) ) ), Abilities::writes( true ) );
-		$add( 'remove-field', __( 'Remove a field', 'openforms' ), 'Removes one field from the working copy. Answers already received keep it.', 'remove_field', array( 'id' => $id, 'key' => S::text( 'Key of the field.' ), 'revision' => $revision ), array( 'id', 'key' ), S::form(), Abilities::writes( true ) );
-		$add( 'check-form', __( 'Check a form', 'openforms' ), 'Problems of the working copy: missing labels, rules that point nowhere, missing translations, e-mails without recipient. "untranslated" gives, for each language, the paths without a translation and their original text. Run it before publish-form.', 'check', array( 'id' => $id ), array( 'id' ), S::object( array( 'issues' => S::issues(), 'can_publish' => S::flag(), 'untranslated' => S::map( S::map( S::text() ) ), 'for_a_person' => S::items( S::object( array( 'language' => S::text(), 'path' => S::text(), 'reason' => S::text() ) ), 'Translations only a person writes, in the panel.' ) ) ), $reads );
+		$add( 'list-field-types', __( 'List field types', 'liberonda-forms' ), 'Start here. The field types a form can be made of, with the settings of each (in "defaults"), and the integrations that can be switched on for a form.', 'types', array(), array(), S::object( array( 'types' => S::items( array( 'type' => 'object' ) ), 'integrations' => S::items( array( 'type' => 'object' ) ) ) ), $reads );
+		$add( 'list-forms', __( 'List forms', 'liberonda-forms' ), 'The forms of the site, newest first.', 'index', array( 'status' => S::choice( array( 'draft', 'published', 'closed' ) ), 'search' => S::text( 'Part of the title.' ), 'page' => S::number( '', 1 ), 'per_page' => S::number( 'Default 20.', 1, 100 ) ), array(), S::object( array( 'items' => S::items( S::form() ), 'total' => S::number() ) ), $reads );
+		$add( 'get-form', __( 'Read a form', 'liberonda-forms' ), 'One form: its document (fields, e-mails, confirmations, translations), its revision and everybody it sends e-mails to.', 'show', array( 'id' => $id ), array( 'id' ), S::form(), $reads );
+		$add( 'create-form', __( 'Create a form', 'liberonda-forms' ), 'Stores a new form as a draft; visitors do not see it until publish-form. Its e-mail goes to "{site:email}", the address of the site (added when you give none). You cannot choose other recipients, a copy to the sender, redirects, integrations, limits, anti-bot or what is stored: a person does that in the panel. Example: {"title":"Contact us","fields":[{"type":"name","label":"Your name","required":true},{"type":"email","label":"E-mail","required":true},{"type":"textarea","label":"Message"}],"notifications":[{"to":["{site:email}"],"subject":"New message","message":"{all_fields}"}]}', 'create', S::document(), array( 'title' ), S::form(), Abilities::writes() );
+		$add( 'update-form', __( 'Change a form', 'liberonda-forms' ), 'Changes the working copy. "needs_person" says when a person has to publish; "not_saved" names translations that only a person writes. Send only what changes: "settings" and "translations" are merged, every other part replaces the one there; keep the "id" of what you send back. Visitors see it after publish-form. You may change texts, translations, design, fields, rules that show, hide or require (none that reads a sensitive answer), and confirmation messages. Refused, because a person decides it: recipients and rules of e-mails, redirects, copy, integrations, storage and anti-bot settings, anything sensitive or a published consent, and fields whose value chooses a recipient or a redirect.', 'update', array( 'id' => $id, 'revision' => $revision ) + S::document(), array( 'id', 'revision' ), S::form(), Abilities::writes( true ) );
+		$add( 'add-field', __( 'Add a field', 'liberonda-forms' ), 'Adds one field to the working copy. Example: {"id":1,"field":{"type":"select","label":"Reason","options":[{"label":"Sales"},{"label":"Other"}]},"position":2}', 'add_field', array( 'id' => $id, 'field' => S::field( array( 'type' ) ), 'position' => S::number( '0 is first; leave out for last.', 0 ), 'revision' => $revision ), array( 'id', 'field' ), S::form( array( 'field' => array( 'type' => 'object' ) ) ), Abilities::writes() );
+		$add( 'update-field', __( 'Change a field', 'liberonda-forms' ), 'Replaces settings of one field, named by its key. The key itself cannot change.', 'update_field', array( 'id' => $id, 'key' => S::text( 'Key of the field.' ), 'changes' => S::field(), 'revision' => $revision ), array( 'id', 'key', 'changes' ), S::form( array( 'field' => array( 'type' => 'object' ) ) ), Abilities::writes( true ) );
+		$add( 'remove-field', __( 'Remove a field', 'liberonda-forms' ), 'Removes one field from the working copy. Answers already received keep it.', 'remove_field', array( 'id' => $id, 'key' => S::text( 'Key of the field.' ), 'revision' => $revision ), array( 'id', 'key' ), S::form(), Abilities::writes( true ) );
+		$add( 'check-form', __( 'Check a form', 'liberonda-forms' ), 'Problems of the working copy: missing labels, rules that point nowhere, missing translations, e-mails without recipient. "untranslated" gives, for each language, the paths without a translation and their original text. Run it before publish-form.', 'check', array( 'id' => $id ), array( 'id' ), S::object( array( 'issues' => S::issues(), 'can_publish' => S::flag(), 'untranslated' => S::map( S::map( S::text() ) ), 'for_a_person' => S::items( S::object( array( 'language' => S::text(), 'path' => S::text(), 'reason' => S::text() ) ), 'Translations only a person writes, in the panel.' ) ) ), $reads );
 		$changes  = S::items( S::object( array( 'path' => S::text(), 'change' => S::choice( array( 'added', 'removed', 'changed' ) ), 'before' => S::text(), 'after' => S::text() ) ), 'Everything that differs from what visitors see now.' );
-		$add( 'publish-form', __( 'Publish a form', 'openforms' ), 'Makes the working copy what visitors see. Somebody may have left unfinished changes in it: first call it with "dry_run": true, show the person "changes", and publish only when they agree. It refuses changes that only a person may make, and never puts a form that was taken off the site back.', 'publish', array( 'id' => $id, 'revision' => $revision, 'dry_run' => S::flag( 'Only say what would change.' ) ), array( 'id', 'revision' ), S::form( array( 'changes' => $changes, 'dry_run' => S::flag(), 'refused' => S::text( 'With dry_run: why it would be refused, or empty.' ), 'new_recipients' => S::items( S::text() ), 'new_redirects' => S::items( S::text() ), 'new_integrations' => S::items( S::text() ) ) ), Abilities::writes( false, true ) );
-		$add( 'set-form-status', __( 'Close a form', 'openforms' ), '"closed" stops a form from taking entries, "draft" hides it. Only a person can open or show it again, in the panel.', 'set_status', array( 'id' => $id, 'status' => S::choice( array( 'draft', 'published', 'closed' ) ) ), array( 'id', 'status' ), S::form(), Abilities::writes( false, true ) );
-		$add( 'duplicate-form', __( 'Duplicate a form', 'openforms' ), 'Copies a form as a new draft. E-mails go to the site only: other recipients, the copy to the sender, redirects and integrations are left out and named in "removed".', 'duplicate', array( 'id' => $id ), array( 'id' ), S::form( array( 'removed' => S::items( S::text() ) ) ), Abilities::writes() );
-		$add( 'get-form-embed', __( 'Put a form in a page', 'openforms' ), 'The shortcode, the block and the PHP call that show the form. Put the shortcode or the block in the content of a page; it shows nothing until the form is published.', 'embed', array( 'id' => $id ), array( 'id' ), S::object( array( 'shortcode' => S::text(), 'block' => S::text(), 'php' => S::text(), 'published' => S::flag() ) ), $reads );
-		$add( 'get-form-statistics', __( 'Count the entries of a form', 'openforms' ), 'Numbers only, no answers: entries by status, by day (UTC) and by language.', 'statistics', array( 'id' => $id, 'days' => S::number( 'How far back the days go. Default 30.', 1, 365 ) ), array( 'id' ), S::object( array( 'id' => S::number(), 'statuses' => S::map( S::number() ), 'per_day' => S::items( S::object( array( 'date' => S::text(), 'count' => S::number() ) ) ), 'languages' => S::items( S::object( array( 'language' => S::text(), 'count' => S::number() ) ) ) ) ), $reads );
+		$add( 'publish-form', __( 'Publish a form', 'liberonda-forms' ), 'Makes the working copy what visitors see. Somebody may have left unfinished changes in it: first call it with "dry_run": true, show the person "changes", and publish only when they agree. It refuses changes that only a person may make, and never puts a form that was taken off the site back.', 'publish', array( 'id' => $id, 'revision' => $revision, 'dry_run' => S::flag( 'Only say what would change.' ) ), array( 'id', 'revision' ), S::form( array( 'changes' => $changes, 'dry_run' => S::flag(), 'refused' => S::text( 'With dry_run: why it would be refused, or empty.' ), 'new_recipients' => S::items( S::text() ), 'new_redirects' => S::items( S::text() ), 'new_integrations' => S::items( S::text() ) ) ), Abilities::writes( false, true ) );
+		$add( 'set-form-status', __( 'Close a form', 'liberonda-forms' ), '"closed" stops a form from taking entries, "draft" hides it. Only a person can open or show it again, in the panel.', 'set_status', array( 'id' => $id, 'status' => S::choice( array( 'draft', 'published', 'closed' ) ) ), array( 'id', 'status' ), S::form(), Abilities::writes( false, true ) );
+		$add( 'duplicate-form', __( 'Duplicate a form', 'liberonda-forms' ), 'Copies a form as a new draft. E-mails go to the site only: other recipients, the copy to the sender, redirects and integrations are left out and named in "removed".', 'duplicate', array( 'id' => $id ), array( 'id' ), S::form( array( 'removed' => S::items( S::text() ) ) ), Abilities::writes() );
+		$add( 'get-form-embed', __( 'Put a form in a page', 'liberonda-forms' ), 'The shortcode, the block and the PHP call that show the form. Put the shortcode or the block in the content of a page; it shows nothing until the form is published.', 'embed', array( 'id' => $id ), array( 'id' ), S::object( array( 'shortcode' => S::text(), 'block' => S::text(), 'php' => S::text(), 'published' => S::flag() ) ), $reads );
+		$add( 'get-form-statistics', __( 'Count the entries of a form', 'liberonda-forms' ), 'Numbers only, no answers: entries by status, by day (UTC) and by language.', 'statistics', array( 'id' => $id, 'days' => S::number( 'How far back the days go. Default 30.', 1, 365 ) ), array( 'id' ), S::object( array( 'id' => S::number(), 'statuses' => S::map( S::number() ), 'per_day' => S::items( S::object( array( 'date' => S::text(), 'count' => S::number() ) ) ), 'languages' => S::items( S::object( array( 'language' => S::text(), 'count' => S::number() ) ) ) ) ), $reads );
 		return $out;
 	}
 
@@ -100,7 +100,7 @@ class Abilities_Forms {
 			$doc['notifications'] = array(
 				array(
 					'to'      => array( Abilities_Guard::OWN_ADDRESS ),
-					'subject' => __( 'New message', 'openforms' ),
+					'subject' => __( 'New message', 'liberonda-forms' ),
 					'message' => '{all_fields}',
 				),
 			);
@@ -116,7 +116,7 @@ class Abilities_Forms {
 			}
 		);
 		if ( ! is_wp_error( $form ) ) {
-			self::log( $form['id'], __( 'Created through an AI assistant.', 'openforms' ) );
+			self::log( $form['id'], __( 'Created through an AI assistant.', 'liberonda-forms' ) );
 		}
 		return self::shape( $form, true );
 	}
@@ -144,7 +144,7 @@ class Abilities_Forms {
 		);
 		if ( ! is_wp_error( $saved ) && $changes ) {
 			/* translators: %s: names of the parts of a form. */
-			self::log( $form['id'], sprintf( __( 'Changed through an AI assistant: %s.', 'openforms' ), implode( ', ', array_keys( $changes ) ) ) );
+			self::log( $form['id'], sprintf( __( 'Changed through an AI assistant: %s.', 'liberonda-forms' ), implode( ', ', array_keys( $changes ) ) ) );
 		}
 		$out = self::shape( $saved, true );
 		return is_wp_error( $out ) ? $out : $out + array( 'not_saved' => $left );
@@ -169,7 +169,7 @@ class Abilities_Forms {
 		);
 		if ( ! is_wp_error( $saved ) ) {
 			/* translators: %s: key of a field. */
-			self::log( $form['id'], sprintf( __( 'Field "%s" added through an AI assistant.', 'openforms' ), $saved['field']['key'] ) );
+			self::log( $form['id'], sprintf( __( 'Field "%s" added through an AI assistant.', 'liberonda-forms' ), $saved['field']['key'] ) );
 		}
 		return self::shape( $saved, true );
 	}
@@ -192,7 +192,7 @@ class Abilities_Forms {
 		);
 		if ( ! is_wp_error( $saved ) ) {
 			/* translators: %s: key of a field. */
-			self::log( $form['id'], sprintf( __( 'Field "%s" changed through an AI assistant.', 'openforms' ), $input['key'] ) );
+			self::log( $form['id'], sprintf( __( 'Field "%s" changed through an AI assistant.', 'liberonda-forms' ), $input['key'] ) );
 		}
 		return self::shape( $saved, true );
 	}
@@ -206,7 +206,7 @@ class Abilities_Forms {
 		);
 		if ( ! is_wp_error( $saved ) ) {
 			/* translators: %s: key of a field. */
-			self::log( $saved['id'], sprintf( __( 'Field "%s" removed through an AI assistant.', 'openforms' ), $input['key'] ) );
+			self::log( $saved['id'], sprintf( __( 'Field "%s" removed through an AI assistant.', 'liberonda-forms' ), $input['key'] ) );
 		}
 		return self::shape( $saved, true );
 	}
@@ -242,13 +242,13 @@ class Abilities_Forms {
 			return $form;
 		}
 		if ( (string) $input['revision'] !== $form['revision'] ) {
-			return new \WP_Error( 'opf_conflict', __( 'The form was changed in the meantime. Read it again, then repeat the change with the new revision.', 'openforms' ), array( 'status' => 409, 'revision' => $form['revision'] ) );
+			return new \WP_Error( 'liberonda_forms_conflict', __( 'The form was changed in the meantime. Read it again, then repeat the change with the new revision.', 'liberonda-forms' ), array( 'status' => 409, 'revision' => $form['revision'] ) );
 		}
 		$versions = Abilities_Guard::versions( $id );
 		$before   = $versions ? end( $versions ) : null;
 		$status   = $form['status'];
 		$refused  = $versions && 'published' !== $status
-			? new \WP_Error( 'opf_closed', __( 'This form was taken off the site. Only a person can put it live again, in the OpenForms panel.', 'openforms' ), array( 'status' => 403 ) )
+			? new \WP_Error( 'liberonda_forms_closed', __( 'This form was taken off the site. Only a person can put it live again, in the Liberonda Forms panel.', 'liberonda-forms' ), array( 'status' => 403 ) )
 			: Abilities_Guard::refuse( $before, $form['doc'], $versions, true );
 		if ( ! empty( $input['dry_run'] ) ) {
 			return self::publication( $form, $before, $form['doc'], $status ) + array(
@@ -270,7 +270,7 @@ class Abilities_Forms {
 		if ( is_wp_error( $published ) ) {
 			return $published;
 		}
-		self::log( $id, __( 'Published through an AI assistant.', 'openforms' ) );
+		self::log( $id, __( 'Published through an AI assistant.', 'liberonda-forms' ) );
 		// The version visitors see, not the working copy: another editor may have saved since.
 		$live = Forms::published( $id );
 		return self::publication( $published, $before, $live ? $live : $published['doc'], $status ) + array(
@@ -320,12 +320,12 @@ class Abilities_Forms {
 		}
 		// Closing is safe; putting back on the site is a decision of a person.
 		if ( 'published' === $input['status'] && 'published' !== $form['status'] ) {
-			return new \WP_Error( 'opf_panel_only', __( '"status" cannot be set to "published" by an assistant: only a person puts a form that was taken off the site live again, in the OpenForms panel. A form never published is published with publish-form.', 'openforms' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'liberonda_forms_panel_only', __( '"status" cannot be set to "published" by an assistant: only a person puts a form that was taken off the site live again, in the Liberonda Forms panel. A form never published is published with publish-form.', 'liberonda-forms' ), array( 'status' => 403 ) );
 		}
 		$form = Forms_Api::set_status( $input['id'], $input['status'] );
 		if ( ! is_wp_error( $form ) ) {
 			/* translators: %s: status of a form. */
-			self::log( $form['id'], sprintf( __( 'Status set to "%s" through an AI assistant.', 'openforms' ), $input['status'] ) );
+			self::log( $form['id'], sprintf( __( 'Status set to "%s" through an AI assistant.', 'liberonda-forms' ), $input['status'] ) );
 		}
 		return self::shape( $form );
 	}
@@ -342,7 +342,7 @@ class Abilities_Forms {
 			return $copy;
 		}
 		/* translators: %d: number of a form. */
-		self::log( $copy['id'], sprintf( __( 'Copied from form %d through an AI assistant.', 'openforms' ), $form['id'] ) );
+		self::log( $copy['id'], sprintf( __( 'Copied from form %d through an AI assistant.', 'liberonda-forms' ), $form['id'] ) );
 		return self::shape( $copy, true ) + array( 'removed' => $removed );
 	}
 
@@ -456,7 +456,7 @@ class Abilities_Forms {
 			$id   = isset( $field['id'] ) ? (string) $field['id'] : '';
 			if ( ! Fields::get( $type ) && ( ! isset( $had[ $id ] ) || $had[ $id ] !== $type ) ) {
 				/* translators: %s: name of a field type. */
-				return new \WP_Error( 'opf_field_type', sprintf( __( 'There is no field type "%s". list-field-types gives the types.', 'openforms' ), $type ), array( 'status' => 400 ) );
+				return new \WP_Error( 'liberonda_forms_field_type', sprintf( __( 'There is no field type "%s". list-field-types gives the types.', 'liberonda-forms' ), $type ), array( 'status' => 400 ) );
 			}
 			$error = self::refuse_groups( $field );
 			if ( $error ) {
@@ -478,7 +478,7 @@ class Abilities_Forms {
 		foreach ( array_keys( isset( $changes['integrations'] ) ? (array) $changes['integrations'] : array() ) as $id ) {
 			if ( ! Integrations::get( $id ) && ! isset( $doc['integrations'][ $id ] ) ) {
 				/* translators: %s: id of an integration. */
-				return new \WP_Error( 'opf_not_found', sprintf( __( 'There is no integration "%s". list-field-types gives the integrations.', 'openforms' ), $id ), array( 'status' => 404 ) );
+				return new \WP_Error( 'liberonda_forms_not_found', sprintf( __( 'There is no integration "%s". list-field-types gives the integrations.', 'liberonda-forms' ), $id ), array( 'status' => 404 ) );
 			}
 		}
 		return empty( $changes['translations'] ) ? null : self::refuse_translations( $changes, $doc );
@@ -502,7 +502,7 @@ class Abilities_Forms {
 				$unknown = array_diff( array_keys( $rule ), $known );
 				if ( $unknown || $depth > Schema::MAX_DEPTH || ( ! $nested && ( ! isset( $rule['field'], $rule['op'] ) || ! in_array( $rule['op'], Logic::OPERATORS, true ) ) ) ) {
 					/* translators: %s: list of operators. */
-					return new \WP_Error( 'opf_rule', sprintf( __( 'A rule is {"field","op","value"} or a group {"match","rules"}, at most five deep. "op" is one of: %s.', 'openforms' ), implode( ', ', Logic::OPERATORS ) ), array( 'status' => 400 ) );
+					return new \WP_Error( 'liberonda_forms_rule', sprintf( __( 'A rule is {"field","op","value"} or a group {"match","rules"}, at most five deep. "op" is one of: %s.', 'liberonda-forms' ), implode( ', ', Logic::OPERATORS ) ), array( 'status' => 400 ) );
 				}
 				$error = $nested ? self::refuse_rules( array( $rule ), $depth + 1 ) : null;
 				if ( $error ) {
@@ -520,13 +520,13 @@ class Abilities_Forms {
 		foreach ( (array) $changes['translations'] as $locale => $texts ) {
 			if ( ! in_array( $locale, $merged['languages'], true ) || $locale === $merged['language'] ) {
 				/* translators: %s: locale. */
-				return new \WP_Error( 'opf_translation', sprintf( __( 'Put "%s" in "languages" before translating into it; the main language has no translations.', 'openforms' ), $locale ), array( 'status' => 400 ) );
+				return new \WP_Error( 'liberonda_forms_translation', sprintf( __( 'Put "%s" in "languages" before translating into it; the main language has no translations.', 'liberonda-forms' ), $locale ), array( 'status' => 400 ) );
 			}
 			$unknown = array_diff_key( (array) $texts, $paths );
 			// A new field has no key until it is stored; its paths cannot be checked before.
 			if ( $unknown && ! isset( $changes['fields'] ) && ! isset( $changes['notifications'] ) && ! isset( $changes['confirmations'] ) ) {
 				/* translators: 1: names, 2: names. */
-				return new \WP_Error( 'opf_translation', sprintf( __( 'There is no text "%1$s". The paths of this form are: %2$s.', 'openforms' ), implode( '", "', array_keys( $unknown ) ), implode( ', ', array_keys( $paths ) ) ), array( 'status' => 400 ) );
+				return new \WP_Error( 'liberonda_forms_translation', sprintf( __( 'There is no text "%1$s". The paths of this form are: %2$s.', 'liberonda-forms' ), implode( '", "', array_keys( $unknown ) ), implode( ', ', array_keys( $paths ) ) ), array( 'status' => 400 ) );
 			}
 		}
 		return null;

@@ -2,12 +2,12 @@
 /**
  * The statistics as CSV files.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Stats;
+namespace Liberonda\Forms\Stats;
 
-use OpenForms\Exporter;
+use Liberonda\Forms\Exporter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,12 +18,12 @@ defined( 'ABSPATH' ) || exit;
  */
 class Download {
 
-	/** Answers admin-post.php?action=opf_stats&what=visits or answers. */
+	/** Answers admin-post.php?action=liberonda_forms_stats&what=visits or answers. */
 	public static function send() {
-		if ( ! current_user_can( 'opf_read_entries' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'openforms' ), '', array( 'response' => 403 ) );
+		if ( ! current_user_can( 'liberonda_forms_read_entries' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'liberonda-forms' ), '', array( 'response' => 403 ) );
 		}
-		check_admin_referer( 'opf_stats' );
+		check_admin_referer( 'liberonda_forms_stats' );
 		$request = wp_unslash( $_GET );
 		$answers = isset( $request['what'] ) && 'answers' === $request['what'];
 		$args    = Routes::filters( $request );
@@ -34,7 +34,7 @@ class Download {
 		}
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=UTF-8' );
-		header( 'Content-Disposition: attachment; filename="openforms-' . ( $answers ? 'answers' : 'statistics' ) . '-' . gmdate( 'Y-m-d' ) . '.csv"' );
+		header( 'Content-Disposition: attachment; filename="liberonda-forms-' . ( $answers ? 'answers' : 'statistics' ) . '-' . gmdate( 'Y-m-d' ) . '.csv"' );
 		header( 'X-Content-Type-Options: nosniff' );
 		self::write( fopen( 'php://output', 'w' ), $answers ? self::answer_lines( $found ) : self::visit_lines( $found ) );
 		exit;
@@ -56,15 +56,15 @@ class Download {
 
 	/** Lines for the numbers of the forms. */
 	public static function visit_lines( array $found ): array {
-		$lines = array( array( __( 'What', 'openforms' ), __( 'Item', 'openforms' ), __( 'Views', 'openforms' ), __( 'Started', 'openforms' ), __( 'Sent', 'openforms' ) ) );
+		$lines = array( array( __( 'What', 'liberonda-forms' ), __( 'Item', 'liberonda-forms' ), __( 'Views', 'liberonda-forms' ), __( 'Started', 'liberonda-forms' ), __( 'Sent', 'liberonda-forms' ) ) );
 		foreach ( $found['days'] as $day ) {
-			$lines[] = array( __( 'Day', 'openforms' ), $day['day'], $day['views'], $day['starts'], $day['sent'] );
+			$lines[] = array( __( 'Day', 'liberonda-forms' ), $day['day'], $day['views'], $day['starts'], $day['sent'] );
 		}
 		$groups = array(
-			'device' => __( 'Device', 'openforms' ),
-			'source' => __( 'Page', 'openforms' ),
-			'ref'    => __( 'Came from', 'openforms' ),
-			'lang'   => __( 'Language', 'openforms' ),
+			'device' => __( 'Device', 'liberonda-forms' ),
+			'source' => __( 'Page', 'liberonda-forms' ),
+			'ref'    => __( 'Came from', 'liberonda-forms' ),
+			'lang'   => __( 'Language', 'liberonda-forms' ),
 		);
 		foreach ( $groups as $group => $name ) {
 			foreach ( $found[ $group ] as $row ) {
@@ -74,7 +74,7 @@ class Download {
 		$left = isset( $found['left'] ) ? $found['left'] : array();
 		if ( $left ) {
 			$lines[] = array();
-			$lines[] = array( __( 'Last field before leaving', 'openforms' ), __( 'People', 'openforms' ) );
+			$lines[] = array( __( 'Last field before leaving', 'liberonda-forms' ), __( 'People', 'liberonda-forms' ) );
 			foreach ( $left as $row ) {
 				$lines[] = array( $row['label'], $row['n'] );
 			}
@@ -84,15 +84,15 @@ class Download {
 
 	/** Lines for the summary of the answers. */
 	public static function answer_lines( array $found ): array {
-		$lines = array( array( __( 'Question', 'openforms' ), __( 'Answer', 'openforms' ), __( 'How many', 'openforms' ), __( 'Percent', 'openforms' ) ) );
+		$lines = array( array( __( 'Question', 'liberonda-forms' ), __( 'Answer', 'liberonda-forms' ), __( 'How many', 'liberonda-forms' ), __( 'Percent', 'liberonda-forms' ) ) );
 		foreach ( $found['cards'] as $card ) {
 			$name    = ( '' === $card['group'] ? '' : $card['group'] . ': ' ) . $card['label'];
-			$lines[] = array( $name, __( 'Entries with an answer', 'openforms' ), $card['answered'], self::percent( $card['answered'], $found['read'] ) );
+			$lines[] = array( $name, __( 'Entries with an answer', 'liberonda-forms' ), $card['answered'], self::percent( $card['answered'], $found['read'] ) );
 			foreach ( isset( $card['facts'] ) ? $card['facts'] : array() as $fact ) {
 				$lines[] = array( $name, $fact[0], $fact[1], '' );
 			}
 			if ( isset( $card['nps'] ) ) {
-				$lines[] = array( $name, __( 'Recommendation score', 'openforms' ), $card['nps']['score'], '' );
+				$lines[] = array( $name, __( 'Recommendation score', 'liberonda-forms' ), $card['nps']['score'], '' );
 				foreach ( $card['nps']['groups'] as $group ) {
 					$lines[] = array( $name, $group['label'], $group['n'], self::percent( $group['n'], $card['rows'] ) );
 				}
@@ -104,7 +104,7 @@ class Download {
 			}
 			foreach ( isset( $card['places'] ) ? $card['places'] : array() as $place ) {
 				/* translators: %s: a choice that people put in order. */
-				$lines[] = array( $name, sprintf( __( '%s: average place', 'openforms' ), $place['label'] ), $place['text'], '' );
+				$lines[] = array( $name, sprintf( __( '%s: average place', 'liberonda-forms' ), $place['label'] ), $place['text'], '' );
 			}
 			foreach ( isset( $card['table'] ) ? $card['table']['rows'] : array() as $row ) {
 				foreach ( $card['table']['columns'] as $i => $column ) {

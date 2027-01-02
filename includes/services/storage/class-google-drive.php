@@ -2,14 +2,14 @@
 /**
  * Google Drive.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Storage;
+namespace Liberonda\Forms\Services\Storage;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Google;
-use OpenForms\Services\Stores_Files;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Google;
+use Liberonda\Forms\Services\Stores_Files;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,9 +28,9 @@ class Google_Drive extends Google {
 		return array(
 			'name'     => 'Google Drive',
 			'category' => 'storage',
-			'text'     => __( 'Saves files and entries in a folder of a shared drive.', 'openforms' ),
+			'text'     => __( 'Saves files and entries in a folder of a shared drive.', 'liberonda-forms' ),
 			'link'     => 'https://console.cloud.google.com/iam-admin/serviceaccounts',
-			'steps'    => self::steps( 'Google Drive API', __( 'In Google Drive open the shared drive, choose Manage members and add the address of the service account as Contributor. Folders of a normal "My Drive" do not work: Google gives these accounts no space of their own.', 'openforms' ) ),
+			'steps'    => self::steps( 'Google Drive API', __( 'In Google Drive open the shared drive, choose Manage members and add the address of the service account as Contributor. Folders of a normal "My Drive" do not work: Google gives these accounts no space of their own.', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -40,7 +40,7 @@ class Google_Drive extends Google {
 
 	protected function place(): array {
 		return array(
-			self::value( 'folder', __( 'Folder', 'openforms' ), 'text', array( 'required' => true, 'plain' => true, 'help' => __( 'Open the folder in the browser and paste its address.', 'openforms' ) ) ),
+			self::value( 'folder', __( 'Folder', 'liberonda-forms' ), 'text', array( 'required' => true, 'plain' => true, 'help' => __( 'Open the folder in the browser and paste its address.', 'liberonda-forms' ) ) ),
 		);
 	}
 
@@ -67,7 +67,7 @@ class Google_Drive extends Google {
 		}
 		$url = (string) $start['headers']['location'];
 		if ( 0 !== strpos( $url, 'https://www.googleapis.com/' ) ) {
-			return self::no( __( 'Google gave no address for the file.', 'openforms' ) );
+			return self::no( __( 'Google gave no address for the file.', 'liberonda-forms' ) );
 		}
 		return $this->shared(
 			$this->call(

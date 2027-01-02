@@ -1,12 +1,12 @@
 #!/bin/bash
-# Builds dist/openforms.zip with what a site needs, plus the readable sources of the built scripts.
+# Builds dist/liberonda-forms.zip with what a site needs, plus the readable sources of the built scripts.
 # "build.sh --no-build" packs the files as they are.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-SLUG="openforms"
-header="$(sed -n 's/^ \* Version:[[:space:]]*//p' openforms.php)"
-constant="$(sed -n "s/^define( 'OPENFORMS_VERSION', '\(.*\)' );/\1/p" openforms.php)"
+SLUG="liberonda-forms"
+header="$(sed -n 's/^ \* Version:[[:space:]]*//p' liberonda-forms.php)"
+constant="$(sed -n "s/^define( 'LIBERONDA_FORMS_VERSION', '\(.*\)' );/\1/p" liberonda-forms.php)"
 stable="$(sed -n 's/^Stable tag:[[:space:]]*//p' readme.txt)"
 if [ -z "$header" ] || [ "$header" != "$constant" ] || [ "$header" != "$stable" ]; then
 	echo "Versions differ: header '$header', constant '$constant', stable tag '$stable'." >&2
@@ -20,7 +20,7 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir -p dist "$STAGE/$SLUG/tools"
 
 # A fixed list: a new file of work in the root never slips into the plugin.
-for item in openforms.php uninstall.php readme.txt LICENSE includes templates blocks assets languages src package.json package-lock.json; do
+for item in liberonda-forms.php uninstall.php readme.txt LICENSE includes templates blocks assets languages src package.json package-lock.json; do
 	if [ ! -e "$item" ]; then
 		echo "Missing: $item" >&2
 		exit 1

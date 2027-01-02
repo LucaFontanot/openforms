@@ -1,8 +1,8 @@
 /**
- * OpenForms calendar: chooses the day of a date, or the two of a period. The date input stays in
+ * Liberonda Forms calendar: chooses the day of a date, or the two of a period. The date input stays in
  * the page: it keeps the value, and can be written in.
  */
-( window.opfModules = window.opfModules || {} ).calendar = function ( form, api ) {
+( window.liberondaFormsModules = window.liberondaFormsModules || {} ).calendar = function ( form, api ) {
 	const { config, day: days } = api;
 	const words = config.texts.ui;
 	const lang = config.lang.split( '_' ).slice( 0, 2 ).join( '-' );
@@ -48,7 +48,7 @@
 
 	const arrow = ( back ) => {
 		const svg = document.createElementNS( 'http://www.w3.org/2000/svg', 'svg' );
-		for ( const [ name, value ] of Object.entries( { viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': 'true', class: 'opf-turn' } ) ) {
+		for ( const [ name, value ] of Object.entries( { viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': 'true', class: 'lbf-turn' } ) ) {
 			svg.setAttribute( name, value );
 		}
 		const path = document.createElementNS( 'http://www.w3.org/2000/svg', 'path' );
@@ -75,8 +75,8 @@
 			const [ min, max ] = [ limit( 'min' ), limit( 'max' ) ];
 			return ( min && day < min ) || ( max && day > max ) || days.off( field, day );
 		};
-		const pop = make( 'div', { class: `opf-pop opf-cal-pop${ inline ? ' opf-box opf-cal-inline' : '' }`, id, role: inline ? 'group' : 'dialog', 'aria-label': words.calTitle } );
-		const said = make( 'p', { class: 'opf-cal-note', role: 'status' } );
+		const pop = make( 'div', { class: `lbf-pop lbf-cal-pop${ inline ? ' lbf-box lbf-cal-inline' : '' }`, id, role: inline ? 'group' : 'dialog', 'aria-label': words.calTitle } );
+		const said = make( 'p', { class: 'lbf-cal-note', role: 'status' } );
 		const buttons = [];
 		let opener = null;
 		let shown = '';
@@ -124,7 +124,7 @@
 				}
 				close( true );
 				// With a time to choose, that comes next.
-				first.closest( '.opf-datetime' )?.querySelector( '.opf-time-list' )?.focus();
+				first.closest( '.lbf-datetime' )?.querySelector( '.lbf-time-list' )?.focus();
 				return;
 			}
 			if ( ! start || day < start ) {
@@ -187,10 +187,10 @@
 				}
 				const classes = [];
 				if ( picked ) {
-					classes.push( 'opf-picked' );
+					classes.push( 'lbf-picked' );
 				}
 				if ( range && begin && end && begin !== end && day >= begin && day <= end ) {
-					classes.push( 'opf-between', ...( day === begin ? [ 'opf-from' ] : day === end ? [ 'opf-to' ] : [] ) );
+					classes.push( 'lbf-between', ...( day === begin ? [ 'lbf-from' ] : day === end ? [ 'lbf-to' ] : [] ) );
 				}
 				row.append( make( 'td', { role: 'gridcell', 'aria-selected': String( picked ), class: classes.join( ' ' ) }, button ) );
 			}
@@ -238,17 +238,17 @@
 					turn( 12 * ( yearList.value - year ) + ( monthList.value - at.getUTCMonth() ), list.dataset.turn );
 				} );
 			}
-			const back = make( 'button', { type: 'button', class: 'opf-cal-turn', 'aria-label': words.calPrev, 'data-turn': 'back' }, arrow( true ) );
-			const next = make( 'button', { type: 'button', class: 'opf-cal-turn', 'aria-label': words.calNext, 'data-turn': 'next' }, arrow( false ) );
+			const back = make( 'button', { type: 'button', class: 'lbf-cal-turn', 'aria-label': words.calPrev, 'data-turn': 'back' }, arrow( true ) );
+			const next = make( 'button', { type: 'button', class: 'lbf-cal-turn', 'aria-label': words.calNext, 'data-turn': 'next' }, arrow( false ) );
 			back.disabled = !! min && shown <= min.slice( 0, 7 ) + '-01';
 			next.disabled = !! max && ( two ? months( shown, 1 ) : shown ) >= max.slice( 0, 7 ) + '-01';
 			back.addEventListener( 'click', () => turn( -1, 'back' ) );
 			next.addEventListener( 'click', () => turn( 1, 'next' ) );
 
-			const today = make( 'button', { type: 'button', class: 'opf-cal-link' }, words.calToday );
+			const today = make( 'button', { type: 'button', class: 'lbf-cal-link' }, words.calToday );
 			today.disabled = !! off( days.today() );
 			today.addEventListener( 'click', () => choose( days.today() ) );
-			const clear = make( 'button', { type: 'button', class: 'opf-cal-link' }, words.calClear );
+			const clear = make( 'button', { type: 'button', class: 'lbf-cal-link' }, words.calClear );
 			clear.addEventListener( 'click', () => {
 				start = '';
 				said.textContent = '';
@@ -258,17 +258,17 @@
 			} );
 
 			const second = months( shown, 1 );
-			const sheets = [ make( 'div', { class: 'opf-cal-month' }, grid( shown ) ) ];
+			const sheets = [ make( 'div', { class: 'lbf-cal-month' }, grid( shown ) ) ];
 			if ( two ) {
-				sheets[ 0 ].prepend( make( 'p', { class: 'opf-cal-name', 'aria-hidden': 'true' }, `${ month.format( at ) } ${ year }` ) );
-				sheets.push( make( 'div', { class: 'opf-cal-month' }, make( 'p', { class: 'opf-cal-name', 'aria-hidden': 'true' }, `${ month.format( date( second ) ) } ${ second.slice( 0, 4 ) }` ), grid( second ) ) );
+				sheets[ 0 ].prepend( make( 'p', { class: 'lbf-cal-name', 'aria-hidden': 'true' }, `${ month.format( at ) } ${ year }` ) );
+				sheets.push( make( 'div', { class: 'lbf-cal-month' }, make( 'p', { class: 'lbf-cal-name', 'aria-hidden': 'true' }, `${ month.format( date( second ) ) } ${ second.slice( 0, 4 ) }` ), grid( second ) ) );
 			}
 			pop.replaceChildren(
-				make( 'div', { class: 'opf-cal-head' }, back, make( 'span', { class: 'opf-cal-lists' }, monthList, yearList ), next ),
-				make( 'div', { class: 'opf-cal-months' }, ...sheets ),
-				make( 'div', { class: 'opf-cal-foot' }, ...( range ? [] : [ today ] ), said, clear )
+				make( 'div', { class: 'lbf-cal-head' }, back, make( 'span', { class: 'lbf-cal-lists' }, monthList, yearList ), next ),
+				make( 'div', { class: 'lbf-cal-months' }, ...sheets ),
+				make( 'div', { class: 'lbf-cal-foot' }, ...( range ? [] : [ today ] ), said, clear )
 			);
-			pop.classList.toggle( 'opf-cal-two', two );
+			pop.classList.toggle( 'lbf-cal-two', two );
 			if ( first.disabled ) {
 				pop.querySelectorAll( 'button, select' ).forEach( ( el ) => ( el.disabled = true ) );
 			}
@@ -288,16 +288,16 @@
 			start = '';
 			said.textContent = '';
 			pop.hidden = false;
-			pop.classList.remove( 'opf-up', 'opf-cal-end' );
+			pop.classList.remove( 'lbf-up', 'lbf-cal-end' );
 			buttons.forEach( ( button ) => button.setAttribute( 'aria-expanded', 'true' ) );
 			draw( true );
 			const around = host.getBoundingClientRect();
 			const under = window.innerHeight - around.bottom;
-			pop.classList.toggle( 'opf-up', pop.offsetHeight > under && around.top > pop.offsetHeight );
-			const frame = host.closest( '.opf' ).getBoundingClientRect();
+			pop.classList.toggle( 'lbf-up', pop.offsetHeight > under && around.top > pop.offsetHeight );
+			const frame = host.closest( '.lbf' ).getBoundingClientRect();
 			const rtl = 'rtl' === getComputedStyle( host ).direction;
 			const out = rtl ? around.right - pop.offsetWidth < frame.left : around.left + pop.offsetWidth > frame.right;
-			pop.classList.toggle( 'opf-cal-end', out && ( rtl ? around.left + pop.offsetWidth <= frame.right : around.right - pop.offsetWidth >= frame.left ) );
+			pop.classList.toggle( 'lbf-cal-end', out && ( rtl ? around.left + pop.offsetWidth <= frame.right : around.right - pop.offsetWidth >= frame.left ) );
 		};
 
 		pop.addEventListener( 'click', ( event ) => {
@@ -348,7 +348,7 @@
 		if ( inline ) {
 			host.append( pop );
 			if ( ! range ) {
-				first.classList.add( 'opf-native' );
+				first.classList.add( 'lbf-native' );
 				first.tabIndex = -1;
 				first.setAttribute( 'aria-hidden', 'true' );
 				first.addEventListener( 'focus', () => pop.querySelector( '[data-day][tabindex="0"]' )?.focus() );
@@ -358,8 +358,8 @@
 			pop.hidden = true;
 			for ( const input of inputs ) {
 				let finger = touch;
-				const button = make( 'button', { type: 'button', class: 'opf-cal-button', 'aria-label': words.calOpen, 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, make( 'span', { 'aria-hidden': 'true', class: 'opf-cal-icon' } ) );
-				const box = make( 'span', { class: 'opf-cal' } );
+				const button = make( 'button', { type: 'button', class: 'lbf-cal-button', 'aria-label': words.calOpen, 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, make( 'span', { 'aria-hidden': 'true', class: 'lbf-cal-icon' } ) );
+				const box = make( 'span', { class: 'lbf-cal' } );
 				input.before( box );
 				box.append( input, button );
 				buttons.push( button );
@@ -414,17 +414,17 @@
 		if ( ! field.calendar ) {
 			continue;
 		}
-		const inputs = [ ...form.elements ].filter( ( el ) => 'date' === el.type && ( el.name === `opf[${ field.key }]` || el.name.startsWith( `opf[${ field.key }][` ) ) );
+		const inputs = [ ...form.elements ].filter( ( el ) => 'date' === el.type && ( el.name === `liberonda_forms[${ field.key }]` || el.name.startsWith( `liberonda_forms[${ field.key }][` ) ) );
 		if ( ! inputs.length ) {
 			continue;
 		}
-		let host = inputs[ 0 ].closest( '.opf-range, .opf-datetime' );
+		let host = inputs[ 0 ].closest( '.lbf-range, .lbf-datetime' );
 		if ( ! host ) {
-			host = make( 'span', { class: 'opf-cal-host' } );
+			host = make( 'span', { class: 'lbf-cal-host' } );
 			inputs[ 0 ].before( host );
 			host.append( inputs[ 0 ] );
 		}
-		host.classList.add( 'opf-cal-host' );
+		host.classList.add( 'lbf-cal-host' );
 		calendar( field, inputs, host );
 	}
 	const redraw = () => redraws.forEach( ( one ) => one() );

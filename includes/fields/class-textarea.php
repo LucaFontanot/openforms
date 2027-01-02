@@ -2,10 +2,10 @@
 /**
  * Text on several lines.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,7 +24,7 @@ class Textarea extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Text area', 'openforms' );
+		return __( 'Text area', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -40,12 +40,12 @@ class Textarea extends Input {
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'rows', 'type' => 'number', 'label' => __( 'Visible lines', 'openforms' ), 'default' => 5, 'group' => 'look' ),
-			array( 'key' => 'auto_grow', 'type' => 'toggle', 'label' => __( 'Grow with the text', 'openforms' ), 'default' => true, 'group' => 'look' ),
-			array( 'key' => 'minlength', 'type' => 'number', 'label' => __( 'Fewest characters', 'openforms' ), 'default' => 0, 'advanced' => true, 'group' => 'limits' ),
-			array( 'key' => 'maxlength', 'type' => 'number', 'label' => __( 'Most characters', 'openforms' ), 'default' => 0, 'advanced' => true, 'group' => 'limits' ),
-			array( 'key' => 'min_words', 'type' => 'number', 'label' => __( 'Fewest words', 'openforms' ), 'default' => 0, 'group' => 'limits' ),
-			array( 'key' => 'max_words', 'type' => 'number', 'label' => __( 'Most words', 'openforms' ), 'default' => 0, 'group' => 'limits' ),
+			array( 'key' => 'rows', 'type' => 'number', 'label' => __( 'Visible lines', 'liberonda-forms' ), 'default' => 5, 'group' => 'look' ),
+			array( 'key' => 'auto_grow', 'type' => 'toggle', 'label' => __( 'Grow with the text', 'liberonda-forms' ), 'default' => true, 'group' => 'look' ),
+			array( 'key' => 'minlength', 'type' => 'number', 'label' => __( 'Fewest characters', 'liberonda-forms' ), 'default' => 0, 'advanced' => true, 'group' => 'limits' ),
+			array( 'key' => 'maxlength', 'type' => 'number', 'label' => __( 'Most characters', 'liberonda-forms' ), 'default' => 0, 'advanced' => true, 'group' => 'limits' ),
+			array( 'key' => 'min_words', 'type' => 'number', 'label' => __( 'Fewest words', 'liberonda-forms' ), 'default' => 0, 'group' => 'limits' ),
+			array( 'key' => 'max_words', 'type' => 'number', 'label' => __( 'Most words', 'liberonda-forms' ), 'default' => 0, 'group' => 'limits' ),
 		);
 	}
 
@@ -76,8 +76,8 @@ class Textarea extends Input {
 	/** Errors the owner may rewrite. */
 	public function error_codes(): array {
 		return parent::error_codes() + array(
-			'min_words' => __( 'Message when there are too few words', 'openforms' ),
-			'max_words' => __( 'Message when there are too many words', 'openforms' ),
+			'min_words' => __( 'Message when there are too few words', 'liberonda-forms' ),
+			'max_words' => __( 'Message when there are too many words', 'liberonda-forms' ),
 		);
 	}
 
@@ -100,7 +100,7 @@ class Textarea extends Input {
 	private function words_error( array $field, $limit ): string {
 		$count = $this->number_setting( $field, $limit, 0 );
 		/* translators: %d: number of words. */
-		$text = 'min_words' === $limit ? _n( 'Write at least %d word.', 'Write at least %d words.', $count, 'openforms' ) : _n( 'Write at most %d word.', 'Write at most %d words.', $count, 'openforms' );
+		$text = 'min_words' === $limit ? _n( 'Write at least %d word.', 'Write at least %d words.', $count, 'liberonda-forms' ) : _n( 'Write at most %d word.', 'Write at most %d words.', $count, 'liberonda-forms' );
 
 		return $this->error( $field, $limit, sprintf( $text, $count ) );
 	}
@@ -143,11 +143,11 @@ class Textarea extends Input {
 		if ( isset( $out['data']['max_words'] ) ) {
 			$out['words'] = array(
 				/* translators: %s: number of words. */
-				'wordsLeft' => __( 'Words left: %s', 'openforms' ),
+				'wordsLeft' => __( 'Words left: %s', 'liberonda-forms' ),
 				/* translators: %s: number of words. */
-				'wordsOver' => __( 'Words too many: %s', 'openforms' ),
+				'wordsOver' => __( 'Words too many: %s', 'liberonda-forms' ),
 				/* translators: 1: words written, 2: most words. */
-				'wordsOf'   => __( '%1$s / %2$s words', 'openforms' ),
+				'wordsOf'   => __( '%1$s / %2$s words', 'liberonda-forms' ),
 			);
 		}
 
@@ -191,7 +191,7 @@ class Textarea extends Input {
 	 */
 	public function control( array $field, $value, array $ctx ): string {
 		$extra = array(
-			'class'     => 'opf-input',
+			'class'     => 'lbf-input',
 			'rows'      => $this->number_setting( $field, 'rows', 5 ),
 			'maxlength' => $this->number_setting( $field, 'maxlength', 0 ) ? $this->number_setting( $field, 'maxlength' ) : self::MAX,
 		);

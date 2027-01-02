@@ -2,18 +2,18 @@
 /**
  * The appointment of an entry, for the calendar of the person.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Cleaner;
-use OpenForms\Entries;
-use OpenForms\Languages;
-use OpenForms\Letters;
-use OpenForms\Merge_Tags;
-use OpenForms\Schema;
-use OpenForms\Settings;
+use Liberonda\Forms\Cleaner;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Letters;
+use Liberonda\Forms\Merge_Tags;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Calendar {
 
-	const ARG = 'opf_ics';
+	const ARG = 'liberonda_forms_ics';
 
 	/** Add hooks. */
 	public static function init() {
@@ -130,8 +130,8 @@ class Calendar {
 	public static function ics( array $event, $entry_id ) {
 		$kind = $event['day'] ? ';VALUE=DATE' : '';
 		$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
-		return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//OpenForms//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nBEGIN:VEVENT\r\n"
-			. self::line( 'UID', 'openforms-' . (int) $entry_id . '@' . $host )
+		return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Liberonda Forms//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nBEGIN:VEVENT\r\n"
+			. self::line( 'UID', 'liberonda-forms-' . (int) $entry_id . '@' . $host )
 			. 'DTSTAMP:' . gmdate( 'Ymd\THis\Z' ) . "\r\n"
 			. "DTSTART$kind:" . self::moment( $event['from'], $event['day'] ) . "\r\n"
 			. "DTEND$kind:" . self::moment( $event['to'], $event['day'] ) . "\r\n"
@@ -150,7 +150,7 @@ class Calendar {
 		}
 		$out = array(
 			array(
-				'name' => __( 'Calendar file', 'openforms' ),
+				'name' => __( 'Calendar file', 'liberonda-forms' ),
 				'link' => $sample ? '#' : add_query_arg( self::ARG, Settings::sign( 'ics', array( 'e' => (int) $entry['id'] ), YEAR_IN_SECONDS ), home_url( '/' ) ),
 			),
 		);
@@ -200,9 +200,9 @@ class Calendar {
 	public static function screen( array $doc, array $entry ) {
 		$html = '';
 		foreach ( self::links( $doc, $entry ) as $link ) {
-			$html .= '<a class="opf-after-link" href="' . esc_url( $link['link'] ) . '" rel="nofollow noopener noreferrer"' . ( 0 === strpos( $link['link'], home_url() ) ? '' : ' target="_blank"' ) . '>' . esc_html( $link['name'] ) . '</a> ';
+			$html .= '<a class="lbf-after-link" href="' . esc_url( $link['link'] ) . '" rel="nofollow noopener noreferrer"' . ( 0 === strpos( $link['link'], home_url() ) ? '' : ' target="_blank"' ) . '>' . esc_html( $link['name'] ) . '</a> ';
 		}
-		return $html ? '<div class="opf-after-calendar"><h3 class="opf-after-title">' . esc_html__( 'Add it to your calendar', 'openforms' ) . '</h3><p>' . $html . '</p></div>' : '';
+		return $html ? '<div class="lbf-after-calendar"><h3 class="lbf-after-title">' . esc_html__( 'Add it to your calendar', 'liberonda-forms' ) . '</h3><p>' . $html . '</p></div>' : '';
 	}
 
 	/** Answers the address of the file. */
@@ -213,7 +213,7 @@ class Calendar {
 		$token = is_string( $_GET[ self::ARG ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::ARG ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$file  = self::open( $token );
 		if ( '' === $file ) {
-			Page::show( __( 'This link is no longer valid.', 'openforms' ), __( 'The appointment is not there any more.', 'openforms' ), 404, get_locale() );
+			Page::show( __( 'This link is no longer valid.', 'liberonda-forms' ), __( 'The appointment is not there any more.', 'liberonda-forms' ), 404, get_locale() );
 		}
 		File_Server::own_headers();
 		header( 'Content-Type: text/calendar; charset=utf-8' );

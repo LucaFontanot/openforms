@@ -2,12 +2,12 @@
 /**
  * PayFast.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Services\Http;
+use Liberonda\Forms\Services\Http;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -47,26 +47,26 @@ class Payfast extends Gateway {
 		return array(
 			'name'     => 'PayFast',
 			'category' => 'payment',
-			'text'     => __( 'Cards, instant EFT and more on the payment page of PayFast. South African rand only. Subscriptions too.', 'openforms' ),
+			'text'     => __( 'Cards, instant EFT and more on the payment page of PayFast. South African rand only. Subscriptions too.', 'liberonda-forms' ),
 			'steps'    => array(
-				__( 'In your PayFast account copy the merchant ID and the merchant key.', 'openforms' ),
-				__( 'In the settings of the account set a security passphrase and enter the same one here. Without it PayFast allows neither subscriptions nor refunds.', 'openforms' ),
-				__( 'For tests use the account of the PayFast sandbox: it has its own ID, key and passphrase.', 'openforms' ),
-				__( 'PayFast tells this site about a payment with a notice only: the site must be reachable from the internet.', 'openforms' ),
+				__( 'In your PayFast account copy the merchant ID and the merchant key.', 'liberonda-forms' ),
+				__( 'In the settings of the account set a security passphrase and enter the same one here. Without it PayFast allows neither subscriptions nor refunds.', 'liberonda-forms' ),
+				__( 'For tests use the account of the PayFast sandbox: it has its own ID, key and passphrase.', 'liberonda-forms' ),
+				__( 'PayFast tells this site about a payment with a notice only: the site must be reachable from the internet.', 'liberonda-forms' ),
 			),
 			'link'     => 'https://my.payfast.io/',
 		);
 	}
 
 	public function label(): string {
-		return __( 'Card, EFT and other methods', 'openforms' );
+		return __( 'Card, EFT and other methods', 'liberonda-forms' );
 	}
 
 	protected function pair(): array {
 		return array(
-			self::setting( 'merchant', __( 'Merchant ID', 'openforms' ), array( 'required' => true ) ),
-			self::secret( __( 'Merchant key', 'openforms' ), 'secret', __( 'PayFast wants it in the form that leads people to its page.', 'openforms' ) ),
-			self::secret( __( 'Passphrase', 'openforms' ), 'phrase' ),
+			self::setting( 'merchant', __( 'Merchant ID', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::secret( __( 'Merchant key', 'liberonda-forms' ), 'secret', __( 'PayFast wants it in the form that leads people to its page.', 'liberonda-forms' ) ),
+			self::secret( __( 'Passphrase', 'liberonda-forms' ), 'phrase' ),
 		);
 	}
 
@@ -121,14 +121,14 @@ class Payfast extends Gateway {
 
 	public function test() {
 		if ( ! preg_match( '/^\d{5,12}$/D', $this->own( 'merchant' ) ) ) {
-			return self::no( __( 'The merchant ID of PayFast has digits only.', 'openforms' ) );
+			return self::no( __( 'The merchant ID of PayFast has digits only.', 'liberonda-forms' ) );
 		}
 		// Only the real account has a history that can be read.
 		$found = $this->send( 'GET', $this->testing() ? '/ping' : '/transactions/history/daily' );
 		if ( is_wp_error( $found ) ) {
-			return in_array( self::refusal( $found ), array( 400, 401, 403 ), true ) ? self::no( __( 'PayFast did not accept the merchant ID and the passphrase. Both are in the settings of your account, and the sandbox has its own.', 'openforms' ) ) : $found;
+			return in_array( self::refusal( $found ), array( 400, 401, 403 ), true ) ? self::no( __( 'PayFast did not accept the merchant ID and the passphrase. Both are in the settings of your account, and the sandbox has its own.', 'liberonda-forms' ) ) : $found;
 		}
-		return $this->testing() ? __( 'PayFast, sandbox', 'openforms' ) : __( 'PayFast, live', 'openforms' );
+		return $this->testing() ? __( 'PayFast, sandbox', 'liberonda-forms' ) : __( 'PayFast, live', 'liberonda-forms' );
 	}
 
 	public function start( array $payment, array $order ) {
@@ -281,7 +281,7 @@ class Payfast extends Gateway {
 		if ( is_wp_error( $out ) ) {
 			return $out;
 		}
-		return true === self::at( $out['data'], 'data', 'response' ) ? true : self::no( __( 'PayFast did not end the subscription.', 'openforms' ) );
+		return true === self::at( $out['data'], 'data', 'response' ) ? true : self::no( __( 'PayFast did not end the subscription.', 'liberonda-forms' ) );
 	}
 
 	public function refund( array $payment, $units, $key ) {
@@ -294,11 +294,11 @@ class Payfast extends Gateway {
 		$about = self::at( $found['data'], 'data', 'response' );
 		$about = is_array( $about ) ? $about : $found['data'];
 		if ( 'REFUNDABLE' !== self::at( $about, 'status' ) ) {
-			return self::no( trim( __( 'PayFast cannot refund this payment.', 'openforms' ) . ' ' . implode( ' ', array_filter( (array) self::at( $about, 'errors' ), 'is_string' ) ) ) );
+			return self::no( trim( __( 'PayFast cannot refund this payment.', 'liberonda-forms' ) . ' ' . implode( ' ', array_filter( (array) self::at( $about, 'errors' ), 'is_string' ) ) ) );
 		}
 		$whole = (int) $units === (int) self::at( $about, 'amount_original' );
 		if ( 'PAYMENT_SOURCE' !== self::at( $about, $whole ? 'refund_full' : 'refund_partial', 'method' ) ) {
-			return self::no( __( 'PayFast needs the bank account of the person for this refund. Make it in your PayFast account, then write it down here.', 'openforms' ) );
+			return self::no( __( 'PayFast needs the bank account of the person for this refund. Make it in your PayFast account, then write it down here.', 'liberonda-forms' ) );
 		}
 		$out = $this->send( 'POST', '/refunds/' . $path, array(
 			'amount'       => (string) (int) $units,
@@ -308,6 +308,6 @@ class Payfast extends Gateway {
 		if ( is_wp_error( $out ) ) {
 			return $out;
 		}
-		return true === self::at( $out['data'], 'data', 'response' ) ? array( 'ref' => '' ) : self::no( trim( __( 'PayFast could not make the refund.', 'openforms' ) . ' ' . (string) self::at( $out['data'], 'data', 'message' ) ) );
+		return true === self::at( $out['data'], 'data', 'response' ) ? array( 'ref' => '' ) : self::no( trim( __( 'PayFast could not make the refund.', 'liberonda-forms' ) . ' ' . (string) self::at( $out['data'], 'data', 'message' ) ) );
 	}
 }

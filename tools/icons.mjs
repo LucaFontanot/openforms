@@ -88,7 +88,7 @@ for ( const [ group, names ] of Object.entries( GROUPS ) ) {
 if ( missing.length ) {
 	console.warn( 'Not in this release: ' + missing.join( ' ' ) );
 }
-const head = ( what ) => `<?php\n/**\n * ${ what } Built by tools/icons.mjs from lucide-static ${ version } (ISC, see SOURCES.md).\n *\n * @package OpenForms\n */\n\ndefined( 'ABSPATH' ) || exit;\n\n// phpcs:ignoreFile\nreturn array(\n`;
+const head = ( what ) => `<?php\n/**\n * ${ what } Built by tools/icons.mjs from lucide-static ${ version } (ISC, see SOURCES.md).\n *\n * @package Liberonda\Forms\n */\n\ndefined( 'ABSPATH' ) || exit;\n\n// phpcs:ignoreFile\nreturn array(\n`;
 writeFileSync( 'includes/data/icons/shapes.php', head( 'Shapes of the icons.' ) + Object.keys( shapes ).sort().map( ( name ) => `'${ name }'=>'${ shapes[ name ] }',\n` ).join( '' ) + ');\n' );
 writeFileSync( 'includes/data/icons/groups.php', head( 'Icons by theme, with the words that find them.' ) + Object.entries( groups ).map( ( [ group, names ] ) => `'${ group }'=>array(${ Object.entries( names ).map( ( [ name, words ] ) => `'${ name }'=>'${ words }'` ).join( ',' ) }),\n` ).join( '' ) + ');\n' );
 console.log( Object.keys( shapes ).length + ' icons' );

@@ -1,6 +1,6 @@
 /* A label the owner chose not to show is still read aloud. */
-.opf-no-label > .opf-label,
-.opf-no-label > fieldset > legend.opf-label {
+.lbf-no-label > .lbf-label,
+.lbf-no-label > fieldset > legend.lbf-label {
 	position: absolute;
 	inline-size: 1px;
 	block-size: 1px;
@@ -10,19 +10,19 @@
 }
 
 /* Themes that box every fieldset, or give legends and headings their own sizes, would break the columns. */
-.opf .opf-field fieldset {
+.lbf .lbf-field fieldset {
 	margin: 0;
 	padding: 0;
 	border: 0;
 	min-inline-size: 0;
 }
 
-.opf .opf-label {
+.lbf .lbf-label {
 	padding: 0;
 	font-size: 1em;
 }
 
-.opf .opf-errors-title {
+.lbf .lbf-errors-title {
 	margin: 0 0 0.5em;
 	font-size: 1.125em;
 	line-height: 1.35;
@@ -30,35 +30,35 @@
 }
 
 /* A dark button would vanish on the dark background. Colours chosen by the owner still win. */
-.opf.opf-scheme-dark:not(.opf-d-button_background, .opf-full) .opf-actions button:is(.opf-submit, .opf-next, .opf-send-copy) {
+.lbf.lbf-scheme-dark:not(.lbf-d-button_background, .lbf-full) .lbf-actions button:is(.lbf-submit, .lbf-next, .lbf-send-copy) {
 	background: #f1f3f2;
 	border-color: #f1f3f2;
 	color: #16191a;
 }
 
 /* Some themes space every input and label on the page; here the form decides the spacing. */
-.opf .opf-field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+.lbf .lbf-field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
 	margin: 0;
 }
 
-.opf .opf-field :is(label, legend) {
+.lbf .lbf-field :is(label, legend) {
 	margin-block: 0 0.3em;
 	margin-inline: 0;
 }
 
 /* Nothing to say yet: no room taken. */
-.opf-messages:not(:has(*)) {
+.lbf-messages:not(:has(*)) {
 	display: none;
 }
 
 /* A theme's own arrow is drawn for a light page. */
-.opf.opf-scheme-dark select {
+.lbf.lbf-scheme-dark select {
 	appearance: auto;
 	background-image: none;
 }
 
 /* Boxes and radio buttons as large as the text, centred on the first line of their label. */
-.opf :is(.opf-field, .opf-actions) input:is([type="checkbox"], [type="radio"]) {
+.lbf :is(.lbf-field, .lbf-actions) input:is([type="checkbox"], [type="radio"]) {
 	font: inherit;
 	inline-size: 1.15em;
 	block-size: 1.15em;
@@ -67,17 +67,17 @@
 }
 
 /* Parts side by side keep their boxes on one line when a label wraps. */
-.opf .opf-parts {
+.lbf .lbf-parts {
 	align-items: end;
 }
 
 /* Lists look like the inputs beside them, whatever the theme gives each. */
-.opf .opf-field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
-	background-color: var(--opf-field-background);
+.lbf .lbf-field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+	background-color: var(--lbf-field-background);
 }
 
 /* A theme that draws its own dot (Twenty Twenty-One) places it for its own size of button. */
-.opf :is(.opf-field, .opf-actions) input[type="radio"]:checked::after {
+.lbf :is(.lbf-field, .lbf-actions) input[type="radio"]:checked::after {
 	inset: 0;
 	margin: auto;
 	inline-size: 55%;
@@ -85,7 +85,7 @@
 }
 
 /* Out of sight also where a content security policy drops the style attribute. */
-.opf .opf-trap {
+.lbf .lbf-trap {
 	position: absolute;
 	inline-size: 1px;
 	block-size: 1px;

@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Gif;
+namespace LiberondaFormsLib\Mpdf\Gif;
 
 /**
  * GIF Util - (C) 2003 Yamasoft (S/C)
@@ -34,7 +34,7 @@ class FileHeader
 	var $m_nPixelRatio;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Gif\ColorTable
+	 * @var \LiberondaFormsLib\Mpdf\Gif\ColorTable
 	 */
 	var $m_colorTable;
 

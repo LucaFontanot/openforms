@@ -1,15 +1,15 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Conversion;
+namespace LiberondaFormsLib\Mpdf\Conversion;
 
-use OpenFormsLib\Mpdf\Mpdf;
-use OpenFormsLib\Mpdf\Utils\UtfString;
+use LiberondaFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Utils\UtfString;
 
 class DecToOther
 {
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	private $mpdf;
 

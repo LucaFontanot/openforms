@@ -2,13 +2,13 @@
 /**
  * Finds the entries a page may show.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Entries;
-use OpenForms\Install;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Install;
 
 defined( 'ABSPATH' ) || exit;
 

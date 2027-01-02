@@ -1,14 +1,14 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Tag;
+namespace LiberondaFormsLib\Mpdf\Tag;
 
-use OpenFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Mpdf;
 
 class BarCode extends Tag
 {
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Barcode
+	 * @var \LiberondaFormsLib\Mpdf\Barcode
 	 */
 	protected $barcode;
 
@@ -179,7 +179,7 @@ class BarCode extends Tag
 				$objattr['bgcolor'] = false;
 			}
 
-			$this->barcode = new \OpenFormsLib\Mpdf\Barcode();
+			$this->barcode = new \LiberondaFormsLib\Mpdf\Barcode();
 
 			if (in_array($objattr['btype'], ['EAN13', 'ISBN', 'ISSN', 'UPCA', 'UPCE', 'EAN8'])) {
 

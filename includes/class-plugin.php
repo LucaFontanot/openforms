@@ -2,10 +2,10 @@
 /**
  * Boot sequence.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -59,7 +59,7 @@ final class Plugin {
 		'Bindings',
 		'Preview',
 		'Admin',
-		'Compat\\Opengdpr',
+		'Compat\\Liberonda_Privacy',
 		'Compat\\Elementor',
 	);
 
@@ -86,8 +86,8 @@ final class Plugin {
 		}
 
 		/**
-		 * Fires when every OpenForms module is ready.
+		 * Fires when every Liberonda Forms module is ready.
 		 */
-		Hooks::action( 'openforms_loaded' );
+		Hooks::action( 'liberonda_forms_loaded' );
 	}
 }

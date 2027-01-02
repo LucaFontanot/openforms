@@ -2,13 +2,13 @@
 /**
  * Captchas and Akismet: what is asked, and what becomes of the message. Every answer is invented.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 require __DIR__ . '/helpers.php';
 
-use OpenForms\Captcha\Captcha;
-use OpenForms\Integrations;
+use Liberonda\Forms\Captcha\Captcha;
+use Liberonda\Forms\Integrations;
 
 $site    = Captcha::OPTION . '@captcha';
 $options = array( $site => get_option( $site ) );
@@ -38,53 +38,53 @@ $base  = array(
 	),
 );
 $doc   = static function ( array $captcha ) use ( $base ) {
-	return array( 'id' => 4 ) + OpenForms\Schema::sanitize( $base + array( 'settings' => array( 'captcha' => $captcha ) ) );
+	return array( 'id' => 4 ) + Liberonda\Forms\Schema::sanitize( $base + array( 'settings' => array( 'captcha' => $captcha ) ) );
 };
 $start = array( 'score' => 0, 'reasons' => array(), 'action' => 'accept' );
 $weigh = static function ( array $form, $token = 'token', array $meta = array(), array $post = array() ) use ( $start, $net ) {
 	$net->asked = array();
-	return Captcha::weigh( $start, $form, array( 'name' => 'Anna', 'private' => 'my-secret-answer' ), array( 'post' => $post + array( 'opf_captcha' => $token ), 'meta' => $meta + array( 'js' => true, 'ip' => '203.0.113.5', 'user_agent' => 'Test', 'source_url' => home_url( '/' ), 'source' => 'rest' ) ) );
+	return Captcha::weigh( $start, $form, array( 'name' => 'Anna', 'private' => 'my-secret-answer' ), array( 'post' => $post + array( 'liberonda_forms_captcha' => $token ), 'meta' => $meta + array( 'js' => true, 'ip' => '203.0.113.5', 'user_agent' => 'Test', 'source_url' => home_url( '/' ), 'source' => 'rest' ) ) );
 };
 
 // The settings of a form.
 $clean = Captcha::clean( array() );
-opf_eq( $clean, Captcha::clean( $clean ), 'cleaning again changes nothing' );
-opf_eq( array( 'site', 0.5, 'site' ), array( $clean['provider'], $clean['score'], $clean['load'] ), 'a form does as the site' );
-opf_eq( array( 'site', '', 1 ), array_values( array_intersect_key( Captcha::clean( array( 'provider' => 'evil', 'language' => '"><b', 'score' => 7 ) ), array_flip( array( 'provider', 'language', 'score' ) ) ) ), 'nothing else gets in' );
-opf_eq( $start, $weigh( $doc( array( 'provider' => 'turnstile' ) ) ), 'without keys nothing is asked' );
-opf_eq( array(), $net->asked, 'really nothing' );
+liberonda_forms_eq( $clean, Captcha::clean( $clean ), 'cleaning again changes nothing' );
+liberonda_forms_eq( array( 'site', 0.5, 'site' ), array( $clean['provider'], $clean['score'], $clean['load'] ), 'a form does as the site' );
+liberonda_forms_eq( array( 'site', '', 1 ), array_values( array_intersect_key( Captcha::clean( array( 'provider' => 'evil', 'language' => '"><b', 'score' => 7 ) ), array_flip( array( 'provider', 'language', 'score' ) ) ) ), 'nothing else gets in' );
+liberonda_forms_eq( $start, $weigh( $doc( array( 'provider' => 'turnstile' ) ) ), 'without keys nothing is asked' );
+liberonda_forms_eq( array(), $net->asked, 'really nothing' );
 
 $good = array(
 	'recaptcha'            => array( 'https://www.google.com/recaptcha/api/siteverify', array( 'success' => true, 'hostname' => $home ) ),
 	'recaptcha-invisible'  => array( 'https://www.google.com/recaptcha/api/siteverify', array( 'success' => true, 'hostname' => $home ) ),
-	'recaptcha-v3'         => array( 'https://www.google.com/recaptcha/api/siteverify', array( 'success' => true, 'hostname' => $home, 'action' => 'openforms_4', 'score' => 0.9 ) ),
-	'recaptcha-enterprise' => array( 'https://recaptchaenterprise.googleapis.com/v1/projects/abc/assessments', array( 'tokenProperties' => array( 'valid' => true, 'hostname' => $home, 'action' => 'openforms_4' ), 'riskAnalysis' => array( 'score' => 0.9 ) ) ),
+	'recaptcha-v3'         => array( 'https://www.google.com/recaptcha/api/siteverify', array( 'success' => true, 'hostname' => $home, 'action' => 'liberonda_forms_4', 'score' => 0.9 ) ),
+	'recaptcha-enterprise' => array( 'https://recaptchaenterprise.googleapis.com/v1/projects/abc/assessments', array( 'tokenProperties' => array( 'valid' => true, 'hostname' => $home, 'action' => 'liberonda_forms_4' ), 'riskAnalysis' => array( 'score' => 0.9 ) ) ),
 	'hcaptcha'             => array( 'https://api.hcaptcha.com/siteverify', array( 'success' => true, 'hostname' => $home ) ),
-	'turnstile'            => array( 'https://challenges.cloudflare.com/turnstile/v0/siteverify', array( 'success' => true, 'hostname' => $home, 'action' => 'openforms_4' ) ),
+	'turnstile'            => array( 'https://challenges.cloudflare.com/turnstile/v0/siteverify', array( 'success' => true, 'hostname' => $home, 'action' => 'liberonda_forms_4' ) ),
 	'friendly-captcha'     => array( 'https://global.frcapi.com/api/v2/captcha/siteverify', array( 'success' => true, 'data' => array( 'challenge' => array( 'origin' => 'https://' . $home ) ) ) ),
 );
 foreach ( $good as $id => list( $url, $answer ) ) {
 	$one  = Captcha::provider( $id );
 	$keys = array( 'site_key' => 'site-key', 'secret_key' => 'secret-key-value' ) + ( 'recaptcha-enterprise' === $id ? array( 'project' => 'abc' ) : array() );
 	Integrations::save_site( $one, $keys );
-	opf_ok( $one->configured(), "$id has its keys" );
+	liberonda_forms_ok( $one->configured(), "$id has its keys" );
 	$form        = $doc( array( 'provider' => $id ) );
 	$net->status = 200;
 	$net->body   = $answer;
-	opf_eq( $start, $weigh( $form ), "$id: a good token changes nothing" );
-	opf_eq( $url, strtok( $net->asked[0]['url'], '?' ), "$id is asked at its address" );
-	opf_ok( $net->asked[0]['timeout'] <= 5, "$id: the visitor does not wait long" );
-	opf_ok( false === strpos( wp_json_encode( $net->asked[0]['body'] ), '203.0.113.5' ), "$id does not get the IP address from the server" );
+	liberonda_forms_eq( $start, $weigh( $form ), "$id: a good token changes nothing" );
+	liberonda_forms_eq( $url, strtok( $net->asked[0]['url'], '?' ), "$id is asked at its address" );
+	liberonda_forms_ok( $net->asked[0]['timeout'] <= 5, "$id: the visitor does not wait long" );
+	liberonda_forms_ok( false === strpos( wp_json_encode( $net->asked[0]['body'] ), '203.0.113.5' ), "$id does not get the IP address from the server" );
 
 	$out = $weigh( $form, '' );
-	opf_ok( ! empty( $out['error'] ) && ! $net->asked, "$id: without a token the visitor is asked" );
+	liberonda_forms_ok( ! empty( $out['error'] ) && ! $net->asked, "$id: without a token the visitor is asked" );
 	$out = $weigh( $form, '', array( 'js' => false ) );
-	opf_eq( 'quarantine', $out['action'], "$id: without a script it waits for a person" );
-	$out = $weigh( $form, '', array(), array( 'opf_captcha_state' => 'blocked' ) );
-	opf_eq( 'quarantine', $out['action'], "$id: blocked, the same" );
+	liberonda_forms_eq( 'quarantine', $out['action'], "$id: without a script it waits for a person" );
+	$out = $weigh( $form, '', array(), array( 'liberonda_forms_captcha_state' => 'blocked' ) );
+	liberonda_forms_eq( 'quarantine', $out['action'], "$id: blocked, the same" );
 
 	$net->body = 'recaptcha-enterprise' === $id ? array( 'tokenProperties' => array( 'valid' => false ) ) : array( 'success' => false, 'error-codes' => array( 'timeout-or-duplicate' ) );
-	opf_ok( ! empty( $weigh( $form )['error'] ), "$id: an old token is asked again" );
+	liberonda_forms_ok( ! empty( $weigh( $form )['error'] ), "$id: an old token is asked again" );
 
 	$other = $answer;
 	if ( isset( $other['hostname'] ) ) {
@@ -95,34 +95,34 @@ foreach ( $good as $id => list( $url, $answer ) ) {
 		$other['data']['challenge']['origin'] = 'https://elsewhere.example';
 	}
 	$net->body = $other;
-	opf_eq( 'quarantine', $weigh( $form )['action'], "$id: solved elsewhere" );
+	liberonda_forms_eq( 'quarantine', $weigh( $form )['action'], "$id: solved elsewhere" );
 
 	$net->down = true;
-	opf_eq( 'challenge', $weigh( $form )['action'], "$id: out of reach, our own check" );
+	liberonda_forms_eq( 'challenge', $weigh( $form )['action'], "$id: out of reach, our own check" );
 	Captcha::save_site( array( 'on_down' => 'quarantine' ) );
-	opf_eq( 'quarantine', $weigh( $form )['action'], "$id: or quarantine" );
+	liberonda_forms_eq( 'quarantine', $weigh( $form )['action'], "$id: or quarantine" );
 	Captcha::save_site( array( 'on_down' => 'challenge' ) );
 	$net->down = false;
 
-	$html = Captcha::html( '', opf_form( $base + array( 'settings' => array( 'captcha' => array( 'provider' => $id ) ) ), true ), array( 'lang' => 'en_US', 'instance' => 'opf-4', 'preview' => false ) );
-	opf_ok( false !== strpos( $html, 'data-opf-captcha=' ) && false === strpos( $html, 'secret-key-value' ), "$id: the box is printed without the secret" );
-	opf_ok( false === strpos( $html, '<script' ) && false !== strpos( $html, '<noscript>' ), "$id: nothing loads by itself, and no script is explained" );
+	$html = Captcha::html( '', liberonda_forms_make( $base + array( 'settings' => array( 'captcha' => array( 'provider' => $id ) ) ), true ), array( 'lang' => 'en_US', 'instance' => 'lbf-4', 'preview' => false ) );
+	liberonda_forms_ok( false !== strpos( $html, 'data-lbf-captcha=' ) && false === strpos( $html, 'secret-key-value' ), "$id: the box is printed without the secret" );
+	liberonda_forms_ok( false === strpos( $html, '<script' ) && false !== strpos( $html, '<noscript>' ), "$id: nothing loads by itself, and no script is explained" );
 }
 
 // The score.
-$net->body = array( 'success' => true, 'hostname' => $home, 'action' => 'openforms_4', 'score' => 0.3 );
-opf_eq( 'quarantine', $weigh( $doc( array( 'provider' => 'recaptcha-v3', 'score' => 0.5 ) ) )['action'], 'a low score waits' );
-opf_eq( 'accept', $weigh( $doc( array( 'provider' => 'recaptcha-v3', 'score' => 0.2 ) ) )['action'], 'the form chooses how low' );
-$net->body['action'] = 'openforms_99';
-opf_eq( 'quarantine', $weigh( $doc( array( 'provider' => 'recaptcha-v3', 'score' => 0.2 ) ) )['action'], 'a token of another form' );
+$net->body = array( 'success' => true, 'hostname' => $home, 'action' => 'liberonda_forms_4', 'score' => 0.3 );
+liberonda_forms_eq( 'quarantine', $weigh( $doc( array( 'provider' => 'recaptcha-v3', 'score' => 0.5 ) ) )['action'], 'a low score waits' );
+liberonda_forms_eq( 'accept', $weigh( $doc( array( 'provider' => 'recaptcha-v3', 'score' => 0.2 ) ) )['action'], 'the form chooses how low' );
+$net->body['action'] = 'liberonda_forms_99';
+liberonda_forms_eq( 'quarantine', $weigh( $doc( array( 'provider' => 'recaptcha-v3', 'score' => 0.2 ) ) )['action'], 'a token of another form' );
 
 // Wrong keys are the fault of the owner, not of the visitor.
 $net->body = array( 'success' => false, 'error-codes' => array( 'invalid-input-secret' ) );
-opf_eq( 'challenge', $weigh( $doc( array( 'provider' => 'turnstile' ) ) )['action'], 'wrong keys do not stop visitors' );
-opf_eq( 'attention', Captcha::provider( 'turnstile' )->health(), 'the owner is told' );
-opf_ok( is_wp_error( Captcha::provider( 'turnstile' )->test() ), 'and the test of the keys says so' );
+liberonda_forms_eq( 'challenge', $weigh( $doc( array( 'provider' => 'turnstile' ) ) )['action'], 'wrong keys do not stop visitors' );
+liberonda_forms_eq( 'attention', Captcha::provider( 'turnstile' )->health(), 'the owner is told' );
+liberonda_forms_ok( is_wp_error( Captcha::provider( 'turnstile' )->test() ), 'and the test of the keys says so' );
 $net->body = array( 'success' => false, 'error-codes' => array( 'invalid-input-response' ) );
-opf_ok( ! is_wp_error( Captcha::provider( 'turnstile' )->test() ), 'a refused token shows that the secret is right' );
+liberonda_forms_ok( ! is_wp_error( Captcha::provider( 'turnstile' )->test() ), 'a refused token shows that the secret is right' );
 
 // Every documented answer. "challenge" lets a message pass with our own check, so it is only for what no visitor can cause.
 $codes  = array(
@@ -147,7 +147,7 @@ $answer = static function ( $id, $status, $body, array $expected, $text ) use ( 
 	$net->status = $status;
 	$net->body   = $body;
 	$out         = $weigh( $doc( array( 'provider' => $id ) ) );
-	opf_eq( $expected, array( ! empty( $out['error'] ) ? 'again' : $out['action'], 'attention' === Captcha::provider( $id )->health() ), "$id: $text" );
+	liberonda_forms_eq( $expected, array( ! empty( $out['error'] ) ? 'again' : $out['action'], 'attention' === Captcha::provider( $id )->health() ), "$id: $text" );
 	Captcha::provider( $id )->remember( array( 'error' => null ) );
 };
 foreach ( array( 'recaptcha', 'recaptcha-invisible', 'recaptcha-v3', 'hcaptcha', 'turnstile' ) as $id ) {
@@ -192,67 +192,67 @@ foreach ( array_keys( $good ) as $id ) {
 	$form = $doc( array( 'provider' => $id ) );
 	foreach ( array( str_repeat( 'a', 'turnstile' === $id ? 2049 : 16385 ), 'a b', "a\nb", "token\n", '<script>', "a\0", 'tökén', '%00', '"}' ) as $odd ) {
 		$out = $weigh( $form, $odd );
-		opf_eq( array( 'quarantine', array() ), array( $out['action'], $net->asked ), "$id: not a token: " . substr( rawurlencode( $odd ), 0, 12 ) );
+		liberonda_forms_eq( array( 'quarantine', array() ), array( $out['action'], $net->asked ), "$id: not a token: " . substr( rawurlencode( $odd ), 0, 12 ) );
 	}
 	$net->body = $good[ $id ][1];
-	opf_eq( $start, $weigh( $form, '0.aZ9_-~+/=:|,' . str_repeat( 'b', 2000 ) ), "$id: a long token of the usual signs passes" );
+	liberonda_forms_eq( $start, $weigh( $form, '0.aZ9_-~+/=:|,' . str_repeat( 'b', 2000 ) ), "$id: a long token of the usual signs passes" );
 }
 
 // The same message sent twice, before and after our own check, asks once: a token is good once.
 $net->body = array( 'success' => true, 'hostname' => $home );
-$try       = array( 'opf_try' => 'try' . wp_generate_password( 12, false ) );
+$try       = array( 'liberonda_forms_try' => 'try' . wp_generate_password( 12, false ) );
 $form      = $doc( array( 'provider' => 'turnstile' ) );
 $weigh( $form, 'once', array(), $try );
 $weigh( $form, 'once', array(), $try );
-opf_eq( array(), $net->asked, 'the second time nobody is asked' );
+liberonda_forms_eq( array(), $net->asked, 'the second time nobody is asked' );
 $weigh( $form, 'another', array(), $try );
-opf_eq( 1, count( $net->asked ), 'another token is a new question' );
+liberonda_forms_eq( 1, count( $net->asked ), 'another token is a new question' );
 
 // The site, and a form that wants none.
 Captcha::save_site( array( 'provider' => 'turnstile' ) );
-opf_eq( 'turnstile', Captcha::of( $doc( array() ) )->id(), 'a form takes the one of the site' );
-opf_eq( null, Captcha::of( $doc( array( 'provider' => 'none' ) ) ), 'or none' );
-opf_eq( $start, $weigh( $doc( array() ), '', array( 'source' => 'api' ) ), 'the API is not asked' );
+liberonda_forms_eq( 'turnstile', Captcha::of( $doc( array() ) )->id(), 'a form takes the one of the site' );
+liberonda_forms_eq( null, Captcha::of( $doc( array( 'provider' => 'none' ) ) ), 'or none' );
+liberonda_forms_eq( $start, $weigh( $doc( array() ), '', array( 'source' => 'api' ) ), 'the API is not asked' );
 
 // Akismet.
 Captcha::save_site( array( 'provider' => '', 'akismet' => true ) );
 Integrations::save_site( Captcha::provider( 'akismet' ), array( 'api_key' => 'aki-key' ) );
 $net->body = 'true';
 $out       = $weigh( $doc( array() ) );
-opf_eq( array( 'quarantine', 'akismet' ), array( $out['action'], $out['reasons'][0]['code'] ), 'spam for Akismet waits' );
-opf_ok( false === strpos( wp_json_encode( $net->asked ), 'my-secret-answer' ), 'it never sees a sensitive answer' );
+liberonda_forms_eq( array( 'quarantine', 'akismet' ), array( $out['action'], $out['reasons'][0]['code'] ), 'spam for Akismet waits' );
+liberonda_forms_ok( false === strpos( wp_json_encode( $net->asked ), 'my-secret-answer' ), 'it never sees a sensitive answer' );
 $net->body = 'false';
-opf_eq( 'accept', $weigh( $doc( array() ) )['action'], 'the rest passes' );
+liberonda_forms_eq( 'accept', $weigh( $doc( array() ) )['action'], 'the rest passes' );
 $net->down = true;
-opf_eq( 'accept', $weigh( $doc( array() ) )['action'], 'also when Akismet is down' );
+liberonda_forms_eq( 'accept', $weigh( $doc( array() ) )['action'], 'also when Akismet is down' );
 $net->down = false;
 $weigh( $doc( array( 'akismet' => 'off' ) ) );
-opf_eq( array(), $net->asked, 'a form can leave it out' );
+liberonda_forms_eq( array(), $net->asked, 'a form can leave it out' );
 
 // The privacy policy names what published forms choose for themselves, and nothing of a draft.
 $policy = static function () {
-	return implode( ' ', OpenForms\Services\Policy::texts() );
+	return implode( ' ', Liberonda\Forms\Services\Policy::texts() );
 };
 $names  = static function ( $text ) {
 	return array( false !== strpos( $text, Captcha::provider( 'hcaptcha' )->name() ), false !== strpos( $text, 'Akismet' ) );
 };
 Captcha::save_site( array( 'provider' => '', 'akismet' => false ) );
-OpenForms\Services\Policy::forget();
+Liberonda\Forms\Services\Policy::forget();
 $usual = $names( $policy() );
-$own   = opf_form( $base + array( 'settings' => array( 'captcha' => array( 'provider' => 'hcaptcha', 'akismet' => 'on' ) ) ) );
-opf_eq( $usual, $names( $policy() ), 'a draft adds nothing to the privacy policy' );
-OpenForms\Forms::publish( $own );
-opf_eq( array( true, true ), $names( $policy() ), 'the captcha and Akismet of one published form are named' );
+$own   = liberonda_forms_make( $base + array( 'settings' => array( 'captcha' => array( 'provider' => 'hcaptcha', 'akismet' => 'on' ) ) ) );
+liberonda_forms_eq( $usual, $names( $policy() ), 'a draft adds nothing to the privacy policy' );
+Liberonda\Forms\Forms::publish( $own );
+liberonda_forms_eq( array( true, true ), $names( $policy() ), 'the captcha and Akismet of one published form are named' );
 $asked = $GLOBALS['wpdb']->num_queries;
 $policy();
 $again = $GLOBALS['wpdb']->num_queries - $asked;
-opf_ok( $again <= 4, "no document is read again: $again queries" );
-$form = OpenForms\Forms::get( $own );
+liberonda_forms_ok( $again <= 4, "no document is read again: $again queries" );
+$form = Liberonda\Forms\Forms::get( $own );
 $form['doc']['settings']['captcha'] = Captcha::clean( array( 'provider' => 'none', 'akismet' => 'off' ) );
-OpenForms\Forms::save( $own, $form['doc'] );
-opf_eq( array( true, true ), $names( $policy() ), 'an unpublished change does not count yet' );
-OpenForms\Forms::publish( $own );
-opf_eq( $usual, $names( $policy() ), 'a published one does' );
+Liberonda\Forms\Forms::save( $own, $form['doc'] );
+liberonda_forms_eq( array( true, true ), $names( $policy() ), 'an unpublished change does not count yet' );
+Liberonda\Forms\Forms::publish( $own );
+liberonda_forms_eq( $usual, $names( $policy() ), 'a published one does' );
 
 foreach ( $options as $name => $value ) {
 	if ( false === $value ) {
@@ -261,4 +261,4 @@ foreach ( $options as $name => $value ) {
 		update_option( $name, $value );
 	}
 }
-opf_done();
+liberonda_forms_done();

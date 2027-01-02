@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\File;
+namespace LiberondaFormsLib\Mpdf\File;
 
-use OpenFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Mpdf;
 
 final class StreamWrapperChecker
 {

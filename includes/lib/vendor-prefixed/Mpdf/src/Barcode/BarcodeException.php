@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Barcode;
+namespace LiberondaFormsLib\Mpdf\Barcode;
 
-class BarcodeException extends \OpenFormsLib\Mpdf\MpdfException
+class BarcodeException extends \LiberondaFormsLib\Mpdf\MpdfException
 {
 
 }

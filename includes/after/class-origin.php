@@ -2,10 +2,10 @@
 /**
  * Whether a request comes from a page of this site.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -2,10 +2,10 @@
 /**
  * The blocks an e-mail is made of: which there are, and what each may hold.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 

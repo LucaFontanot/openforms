@@ -76,11 +76,11 @@ export async function propose( key, { form, lang, items, apply } ) {
 	const left = items.length - found.length;
 	const text = [
 		failed,
-		found.length ? sprintf( _n( '%d translation proposed. Read it before you save.', '%d translations proposed. Read them before you save.', found.length, 'openforms' ), found.length ) : '',
-		left ? sprintf( _n( '%d sentence could not be translated and is left as it was.', '%d sentences could not be translated and are left as they were.', left, 'openforms' ), left ) : '',
+		found.length ? sprintf( _n( '%d translation proposed. Read it before you save.', '%d translations proposed. Read them before you save.', found.length, 'liberonda-forms' ), found.length ) : '',
+		left ? sprintf( _n( '%d sentence could not be translated and is left as it was.', '%d sentences could not be translated and are left as they were.', left, 'liberonda-forms' ), left ) : '',
 	].filter( Boolean ).join( ' ' );
 	update( key, ( now ) => ( { busy: null, marks: { ...now.marks, ...marks }, suggestions: { ...now.suggestions, ...suggestions }, notice: { tone: failed ? 'fail' : left ? 'warn' : 'ok', text } } ) );
-	speak( text || __( 'Nothing to translate.', 'openforms' ) );
+	speak( text || __( 'Nothing to translate.', 'liberonda-forms' ) );
 }
 
 // The marks of every language, for the counts beside their names.

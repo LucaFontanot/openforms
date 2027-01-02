@@ -2,10 +2,10 @@
 /**
  * One choice from a drop-down menu.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class Select extends Choice {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Menu', 'openforms' );
+		return __( 'Menu', 'liberonda-forms' );
 	}
 
 	/** Icon name. */

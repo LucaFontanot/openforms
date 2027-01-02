@@ -2,15 +2,15 @@
 /**
  * Slider, rating, scale, table, order, switch, colour, quantity and what stands between the fields.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 require __DIR__ . '/helpers.php';
 
-use OpenForms\Answers;
-use OpenForms\Fields;
-use OpenForms\Renderer;
-use OpenForms\Schema;
+use Liberonda\Forms\Answers;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Renderer;
+use Liberonda\Forms\Schema;
 
 $choices = array(
 	array( 'label' => 'Bad', 'value' => 'bad' ),
@@ -43,14 +43,14 @@ $given   = array(
 $fields  = array();
 foreach ( $given as $name => $more ) {
 	$type = Fields::get( $name );
-	opf_ok( null !== $type, "$name is there" );
+	liberonda_forms_ok( null !== $type, "$name is there" );
 	foreach ( $type->settings() as $setting ) {
-		opf_ok( in_array( isset( $setting['group'] ) ? $setting['group'] : '', array( 'content', 'choices', 'format', 'limits', 'look', 'advanced' ), true ), "$name.{$setting['key']} has a group" );
+		liberonda_forms_ok( in_array( isset( $setting['group'] ) ? $setting['group'] : '', array( 'content', 'choices', 'format', 'limits', 'look', 'advanced' ), true ), "$name.{$setting['key']} has a group" );
 	}
 	$fields[] = array( 'key' => "f_$name", 'type' => $name, 'label' => ucfirst( $name ), 'required' => $type->is_input() ) + $more;
 }
 $doc = Schema::sanitize( array( 'title' => 'New fields', 'language' => 'en_US', 'fields' => $fields ) );
-opf_eq( $doc, Schema::sanitize( $doc ), 'cleaning twice changes nothing' );
+liberonda_forms_eq( $doc, Schema::sanitize( $doc ), 'cleaning twice changes nothing' );
 $of = array_column( $doc['fields'], null, 'key' );
 
 /** Codes of the errors of one answer. */
@@ -85,12 +85,12 @@ $bad   = array(
 );
 foreach ( $good as $name => $list ) {
 	foreach ( $list as $raw ) {
-		opf_eq( array(), $wrong( $name, $raw ), "$name takes " . wp_json_encode( $raw ) );
+		liberonda_forms_eq( array(), $wrong( $name, $raw ), "$name takes " . wp_json_encode( $raw ) );
 	}
 }
 foreach ( $bad as $name => $list ) {
 	foreach ( $list as $raw ) {
-		opf_ok( array() !== $wrong( $name, $raw ), "$name refuses " . wp_json_encode( $raw ) );
+		liberonda_forms_ok( array() !== $wrong( $name, $raw ), "$name refuses " . wp_json_encode( $raw ) );
 	}
 }
 
@@ -98,70 +98,70 @@ foreach ( $bad as $name => $list ) {
 $said = static function ( $name, $value ) use ( $of ) {
 	return Fields::get( $name )->format( $value, $of[ "f_$name" ], 'en_US' );
 };
-opf_eq( "2.5\u{a0}km", $said( 'slider', '2.5' ), 'a number with its unit' );
-opf_eq( 'Wanted', $said( 'toggle', '1' ), 'words of a switch' );
-opf_ok( false !== strpos( $said( 'matrix', array( 'food' => 'good', 'staff' => 'bad' ) ), 'Food' ) && false !== strpos( $said( 'matrix', array( 'food' => 'good' ) ), 'Good' ), 'a table in words' );
-opf_ok( strpos( $said( 'ranking', array( 'good', 'bad' ) ), 'Good' ) < strpos( $said( 'ranking', array( 'good', 'bad' ) ), 'Bad' ), 'an order in words' );
+liberonda_forms_eq( "2.5\u{a0}km", $said( 'slider', '2.5' ), 'a number with its unit' );
+liberonda_forms_eq( 'Wanted', $said( 'toggle', '1' ), 'words of a switch' );
+liberonda_forms_ok( false !== strpos( $said( 'matrix', array( 'food' => 'good', 'staff' => 'bad' ) ), 'Food' ) && false !== strpos( $said( 'matrix', array( 'food' => 'good' ) ), 'Good' ), 'a table in words' );
+liberonda_forms_ok( strpos( $said( 'ranking', array( 'good', 'bad' ) ), 'Good' ) < strpos( $said( 'ranking', array( 'good', 'bad' ) ), 'Bad' ), 'an order in words' );
 
 // On the page: nothing outside is asked, nothing runs.
-$id   = opf_form( array( 'title' => 'New fields', 'language' => 'en_US', 'fields' => $fields ), true );
+$id   = liberonda_forms_make( array( 'title' => 'New fields', 'language' => 'en_US', 'fields' => $fields ), true );
 // Square brackets are written as entities, to keep shortcodes out.
 $html = html_entity_decode( Renderer::form( $id ), ENT_QUOTES );
 foreach ( array( 'slider', 'range', 'rating', 'scale', 'matrix', 'ranking', 'toggle', 'color', 'quantity', 'product' ) as $name ) {
-	opf_ok( false !== strpos( $html, "opf[f_$name]" ), "$name works without the script" );
+	liberonda_forms_ok( false !== strpos( $html, "liberonda_forms[f_$name]" ), "$name works without the script" );
 }
-opf_ok( false === strpos( $html, '<iframe' ) && 0 === preg_match( '~<(img|script|link|video)[^>]+(youtube|openstreetmap|google)~i', $html ), 'video and map load nothing before a click' );
+liberonda_forms_ok( false === strpos( $html, '<iframe' ) && 0 === preg_match( '~<(img|script|link|video)[^>]+(youtube|openstreetmap|google)~i', $html ), 'video and map load nothing before a click' );
 // An older WordPress takes the tag away and leaves the words that were in it, as plain text.
-opf_ok( false !== strpos( $html, 'Read <strong>this</strong>' ) && 0 === preg_match( '~<script[^>]*>\s*alert|javascript:~i', $html ), 'no script in a text or an address' );
+liberonda_forms_ok( false !== strpos( $html, 'Read <strong>this</strong>' ) && 0 === preg_match( '~<script[^>]*>\s*alert|javascript:~i', $html ), 'no script in a text or an address' );
 $link = array( 'type' => 'button', 'key' => 'go', 'label' => 'Go', 'link_url' => 'javascript:alert(1)' );
 $link = Schema::sanitize( array( 'fields' => array( $link ) ) );
-opf_ok( false === stripos( Fields::get( 'button' )->control( $link['fields'][0], '', array( 'lang' => 'en_US', 'id' => 'x', 'name' => 'x', 'form' => 'x' ) ), 'javascript' ), 'a link that runs is no link' );
-opf_ok( in_array( 'error', array_column( OpenForms\Forms::check( $link ), 'level' ), true ), 'and stops the publication' );
-opf_ok( substr_count( $html, 'opf-box' ) >= 8, 'the controls follow the design' );
+liberonda_forms_ok( false === stripos( Fields::get( 'button' )->control( $link['fields'][0], '', array( 'lang' => 'en_US', 'id' => 'x', 'name' => 'x', 'form' => 'x' ) ), 'javascript' ), 'a link that runs is no link' );
+liberonda_forms_ok( in_array( 'error', array_column( Liberonda\Forms\Forms::check( $link ), 'level' ), true ), 'and stops the publication' );
+liberonda_forms_ok( substr_count( $html, 'lbf-box' ) >= 8, 'the controls follow the design' );
 
 // Texts of the rows are translated.
 $two                 = $doc;
 $two['languages']    = array( 'en_US', 'it_IT' );
 $two['translations'] = array( 'it_IT' => array( 'field.f_matrix.matrix_rows.food' => 'Cibo' ) );
 $there               = array_column( Schema::localize( Schema::sanitize( $two ), 'it_IT' )['fields'], null, 'key' );
-opf_eq( 'Cibo', $there['f_matrix']['matrix_rows'][0]['label'], 'a row in another language' );
-opf_eq( 'food', $there['f_matrix']['matrix_rows'][0]['value'], 'with the same value' );
+liberonda_forms_eq( 'Cibo', $there['f_matrix']['matrix_rows'][0]['label'], 'a row in another language' );
+liberonda_forms_eq( 'food', $there['f_matrix']['matrix_rows'][0]['value'], 'with the same value' );
 
 // A form made with an add-on whose type had a name that is now taken.
 add_filter( 'doing_it_wrong_trigger_error', '__return_false' );
-class Opf_Test_Rating extends OpenForms\Fields\Text {
+class Liberonda_Forms_Test_Rating extends Liberonda\Forms\Fields\Text {
 	public function type(): string {
 		return 'rating';
 	}
 }
-class Opf_Test_Slider extends OpenForms\Fields\Slider {}
+class Liberonda_Forms_Test_Slider extends Liberonda\Forms\Fields\Slider {}
 $mine = Fields::get( 'rating' );
-Fields::register( new Opf_Test_Rating() );
-opf_ok( $mine === Fields::get( 'rating' ), 'the type of OpenForms stays' );
+Fields::register( new Liberonda_Forms_Test_Rating() );
+liberonda_forms_ok( $mine === Fields::get( 'rating' ), 'the type of Liberonda Forms stays' );
 $slider = Fields::get( 'slider' );
-Fields::register( new Opf_Test_Slider() );
-opf_ok( Fields::get( 'slider' ) instanceof Opf_Test_Slider, 'unless the other one extends it' );
+Fields::register( new Liberonda_Forms_Test_Slider() );
+liberonda_forms_ok( Fields::get( 'slider' ) instanceof Liberonda_Forms_Test_Slider, 'unless the other one extends it' );
 Fields::register( $slider );
 $before = array( 'title' => 'Old', 'fields' => array( array( 'key' => 'stars', 'type' => 'rating', 'label' => 'Stars', 'max' => 7, 'hint' => 'seven <b>is</b> best' ), array( 'key' => 'only', 'type' => 'rating', 'max' => 7 ), array( 'key' => 'kind', 'type' => 'toggle', 'on_text' => 'On', 'maxlength' => 5 ), array( 'key' => 'text', 'type' => 'text', 'left_over' => array( 'x' => 1 ) ) ) );
 $old    = Schema::sanitize( $before );
-opf_eq( array( 'max' => 7, 'hint' => 'seven <b>is</b> best' ), $old['fields'][0]['left_over'], 'its settings are kept' );
-opf_eq( array( 'max' => 7 ), $old['fields'][1]['left_over'], 'also those with a common name' );
-opf_ok( ! isset( $old['fields'][2]['left_over'] ) && ! isset( $old['fields'][3]['left_over'] ), 'not those of a field that changed its kind, nor for other types' );
-opf_eq( $old, Schema::sanitize( $old ), 'a second save loses nothing' );
-opf_eq( 2, count( array_keys( array_column( OpenForms\Forms::check( $old ), 'code' ), 'type_taken', true ) ), 'the owner is told' );
-$opened = opf_form( $before, true );
-opf_ok( false !== strpos( html_entity_decode( Renderer::form( $opened ), ENT_QUOTES ), 'opf[stars]' ), 'and the form still opens' );
+liberonda_forms_eq( array( 'max' => 7, 'hint' => 'seven <b>is</b> best' ), $old['fields'][0]['left_over'], 'its settings are kept' );
+liberonda_forms_eq( array( 'max' => 7 ), $old['fields'][1]['left_over'], 'also those with a common name' );
+liberonda_forms_ok( ! isset( $old['fields'][2]['left_over'] ) && ! isset( $old['fields'][3]['left_over'] ), 'not those of a field that changed its kind, nor for other types' );
+liberonda_forms_eq( $old, Schema::sanitize( $old ), 'a second save loses nothing' );
+liberonda_forms_eq( 2, count( array_keys( array_column( Liberonda\Forms\Forms::check( $old ), 'code' ), 'type_taken', true ) ), 'the owner is told' );
+$opened = liberonda_forms_make( $before, true );
+liberonda_forms_ok( false !== strpos( html_entity_decode( Renderer::form( $opened ), ENT_QUOTES ), 'liberonda_forms[stars]' ), 'and the form still opens' );
 // Answers the add-on had stored, of any shape, are shown without a fault.
-foreach ( OpenForms\Fields::ADDED as $name ) {
+foreach ( Liberonda\Forms\Fields::ADDED as $name ) {
 	$field = Schema::sanitize( array( 'fields' => array( array( 'key' => 'k', 'type' => $name ) ) ) )['fields'][0];
 	foreach ( array( 6, 2.5, true, null, 'words', array( 'a', 'b' ), array( 'x' => array( 'y' ) ) ) as $value ) {
 		try {
 			$text = Fields::get( $name )->format( $value, $field, 'en_US' );
-			opf_ok( is_string( $text ), "$name shows " . wp_json_encode( $value ) );
+			liberonda_forms_ok( is_string( $text ), "$name shows " . wp_json_encode( $value ) );
 		} catch ( Throwable $e ) {
-			opf_ok( false, "$name fails on " . wp_json_encode( $value ) . ': ' . $e->getMessage() );
+			liberonda_forms_ok( false, "$name fails on " . wp_json_encode( $value ) . ': ' . $e->getMessage() );
 		}
 	}
 }
 
-opf_done();
+liberonda_forms_done();

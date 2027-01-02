@@ -2,18 +2,18 @@
 /**
  * Every service, with an invented internet: what is asked, and what becomes of an error.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 require __DIR__ . '/helpers.php';
 
-use OpenForms\Integrations;
-use OpenForms\Services\Connection;
-use OpenForms\Services\Feeds;
-use OpenForms\Services\Library;
-use OpenForms\Services\OAuth;
-use OpenForms\Services\Runner;
-use OpenForms\Services\Vault;
+use Liberonda\Forms\Integrations;
+use Liberonda\Forms\Services\Connection;
+use Liberonda\Forms\Services\Feeds;
+use Liberonda\Forms\Services\Library;
+use Liberonda\Forms\Services\OAuth;
+use Liberonda\Forms\Services\Runner;
+use Liberonda\Forms\Services\Vault;
 
 wp_set_current_user( 1 );
 $ids    = array_keys( Library::SERVICES );
@@ -101,7 +101,7 @@ $fields = array(
 	array( 'id' => 'f5', 'type' => 'text', 'key' => 'health', 'label' => 'Health', 'sensitive' => true ),
 	array( 'id' => 'f6', 'type' => 'privacy', 'key' => 'ok', 'label' => 'I agree' ),
 );
-$doc    = OpenForms\Schema::sanitize( array( 'title' => 'Services', 'fields' => $fields ) );
+$doc    = Liberonda\Forms\Schema::sanitize( array( 'title' => 'Services', 'fields' => $fields ) );
 $entry  = array(
 	'id'         => 77,
 	'form_id'    => 5,
@@ -121,19 +121,19 @@ $entry  = array(
 );
 $doc['id'] = 5;
 
-opf_ok( count( $ids ) >= 40, 'at least forty services' );
-opf_eq( array(), array_diff( $ids, array_keys( Integrations::all() ) ), 'all of them are in the list' );
+liberonda_forms_ok( count( $ids ) >= 40, 'at least forty services' );
+liberonda_forms_eq( array(), array_diff( $ids, array_keys( Integrations::all() ) ), 'all of them are in the list' );
 
 foreach ( $ids as $id ) {
 	$service = Library::get( $id );
-	opf_ok( $service instanceof Connection && $service->id() === $id, "$id exists" );
+	liberonda_forms_ok( $service instanceof Connection && $service->id() === $id, "$id exists" );
 	$about = $service->about();
-	opf_ok( isset( Library::categories()[ $about['category'] ] ) && '' !== $about['text'], "$id is described" );
-	opf_ok( ! empty( $about['steps'] ) || ! $service->outside(), "$id says how to connect it" );
-	opf_ok( empty( $about['link'] ) || 0 === strpos( $about['link'], 'https://' ), "$id has a link" );
+	liberonda_forms_ok( isset( Library::categories()[ $about['category'] ] ) && '' !== $about['text'], "$id is described" );
+	liberonda_forms_ok( ! empty( $about['steps'] ) || ! $service->outside(), "$id says how to connect it" );
+	liberonda_forms_ok( empty( $about['link'] ) || 0 === strpos( $about['link'], 'https://' ), "$id has a link" );
 	foreach ( $service->actions() as $name => $action ) {
 		foreach ( $action['fields'] as $field ) {
-			opf_ok( isset( $field['name'], $field['label'] ) && in_array( $field['type'], array( 'text', 'area', 'pick', 'many', 'tags', 'flag' ), true ), "$id $name: a value is described" );
+			liberonda_forms_ok( isset( $field['name'], $field['label'] ) && in_array( $field['type'], array( 'text', 'area', 'pick', 'many', 'tags', 'flag' ), true ), "$id $name: a value is described" );
 		}
 	}
 	if ( ! $service->outside() ) {
@@ -156,18 +156,18 @@ foreach ( $ids as $id ) {
 			$keys[ $key ] = 'abc123';
 		}
 	}
-	opf_eq( true, Integrations::save_site( $service, $keys ), "$id keeps its keys" );
+	liberonda_forms_eq( true, Integrations::save_site( $service, $keys ), "$id keeps its keys" );
 	$raw = wp_json_encode( get_option( Integrations::OPTION . $id ) );
-	opf_ok( false === strpos( $raw, 'verysecret' ) && false === strpos( $raw, 'PRIVATE KEY' ), "$id: keys are not readable in the database" );
+	liberonda_forms_ok( false === strpos( $raw, 'verysecret' ) && false === strpos( $raw, 'PRIVATE KEY' ), "$id: keys are not readable in the database" );
 	if ( $service instanceof OAuth ) {
-		opf_ok( ! $service->configured(), "$id is not connected before signing in" );
-		opf_ok( 0 === strpos( $service->start(), 'https://' ) && false === strpos( $service->start(), $secret ), "$id: signing in does not show the secret" );
+		liberonda_forms_ok( ! $service->configured(), "$id is not connected before signing in" );
+		liberonda_forms_ok( 0 === strpos( $service->start(), 'https://' ) && false === strpos( $service->start(), $secret ), "$id: signing in does not show the secret" );
 		$service->remember( array( 'access' => Vault::seal( 'acce55-token' ), 'refresh' => Vault::seal( 'refre5h-token' ), 'until' => time() + 3000 ) );
 	}
-	opf_ok( $service->configured(), "$id is connected" );
+	liberonda_forms_ok( $service->configured(), "$id is connected" );
 
-	list( $code, $shown ) = opf_rest( 'GET', "/admin/integrations/$id/settings" );
-	opf_ok( 200 === $code && false === strpos( wp_json_encode( $shown ), 'verysecret' ), "$id: the panel never gets a secret" );
+	list( $code, $shown ) = liberonda_forms_rest( 'GET', "/admin/integrations/$id/settings" );
+	liberonda_forms_ok( 200 === $code && false === strpos( wp_json_encode( $shown ), 'verysecret' ), "$id: the panel never gets a secret" );
 
 	foreach ( $service->actions() as $name => $action ) {
 		$values = array();
@@ -184,7 +184,7 @@ foreach ( $ids as $id ) {
 		}
 		$more = isset( $mapped[ $id ] ) ? $mapped[ $id ] : array();
 		$feed = Feeds::clean( array( array( 'action' => $name, 'values' => ( isset( $more['values'] ) ? $more['values'] : array() ) + $values, 'custom' => isset( $more['custom'] ) ? $more['custom'] : array() ) ), $service )[0];
-		opf_eq( array( $feed ), Feeds::clean( array( $feed ), $service ), "$id $name: cleaning again changes nothing" );
+		liberonda_forms_eq( array( $feed ), Feeds::clean( array( $feed ), $service ), "$id $name: cleaning again changes nothing" );
 
 		$net->asked  = array();
 		$net->status = 200;
@@ -196,10 +196,10 @@ foreach ( $ids as $id ) {
 		);
 		$sent = wp_json_encode( $net->asked, JSON_UNESCAPED_SLASHES );
 		$save = in_array( $id, array( 'google-drive', 'dropbox', 'onedrive', 's3' ), true );
-		opf_ok( $net->asked || $save, "$id $name: asks the service" . ( is_wp_error( $result ) ? ' (' . $result->get_error_message() . ')' : '' ) );
-		opf_ok( false === strpos( $sent, 'asthma-private' ), "$id $name: a sensitive answer stays here" );
+		liberonda_forms_ok( $net->asked || $save, "$id $name: asks the service" . ( is_wp_error( $result ) ? ' (' . $result->get_error_message() . ')' : '' ) );
+		liberonda_forms_ok( false === strpos( $sent, 'asthma-private' ), "$id $name: a sensitive answer stays here" );
 		foreach ( $net->asked as $asked ) {
-			opf_ok( 0 === strpos( $asked[1], 'https://' ), "$id $name: only over https" );
+			liberonda_forms_ok( 0 === strpos( $asked[1], 'https://' ), "$id $name: only over https" );
 		}
 
 		// Errors with a secret of this service in them, whole or in part, as some services write.
@@ -219,14 +219,14 @@ foreach ( $ids as $id ) {
 		if ( 'mailchimp' === $id ) {
 			$leaks[] = '0123456789';
 		}
-		opf_ok( (bool) $leaks !== in_array( $id, $open, true ), "$id: has a secret, or is known to have none" );
+		liberonda_forms_ok( (bool) $leaks !== in_array( $id, $open, true ), "$id: has a secret, or is known to have none" );
 		foreach ( $leaks ? array_unique( $leaks ) : array( $secret ) as $leak ) {
 			$net->status = 401;
 			// Far enough for the text to be cut inside the secret.
 			foreach ( array( '', str_repeat( 'x ', 145 ) ) as $before_it ) {
 				$net->body  = wp_json_encode( array( 'message' => $before_it . 'Bad key ' . $leak, 'error' => 'invalid' ) );
 				$net->asked = array();
-				$seen       = OpenForms\Services\Http::watch(
+				$seen       = Liberonda\Forms\Services\Http::watch(
 					static function () use ( $service, $entry, $doc, $feed ) {
 						return Library::guarded(
 							static function () use ( $service, $entry, $doc, $feed ) {
@@ -239,20 +239,20 @@ foreach ( $ids as $id ) {
 				if ( ! $net->asked ) {
 					continue;
 				}
-				opf_ok( is_wp_error( $result ), "$id $name: a refusal is an error" );
+				liberonda_forms_ok( is_wp_error( $result ), "$id $name: a refusal is an error" );
 				if ( ! $leaks ) {
 					continue;
 				}
 				$error = is_wp_error( $result ) ? Library::clean_error( $service, $result->get_error_message() ) : $leak;
 				$start = substr( trim( $leak ), 0, 10 );
-				opf_ok( false === strpos( $error, $leak ) && ( 0 === strpos( $leak, 'https://' ) || false === strpos( $error, $start ) ), "$id $name: the error does not show the key" );
-				opf_ok( false === strpos( wp_json_encode( $seen['requests'], JSON_UNESCAPED_SLASHES ), $leak ), "$id $name: nor does the view of a test" );
+				liberonda_forms_ok( false === strpos( $error, $leak ) && ( 0 === strpos( $leak, 'https://' ) || false === strpos( $error, $start ) ), "$id $name: the error does not show the key" );
+				liberonda_forms_ok( false === strpos( wp_json_encode( $seen['requests'], JSON_UNESCAPED_SLASHES ), $leak ), "$id $name: nor does the view of a test" );
 			}
 		}
 		$service->remember( array( 'error' => null ) );
 	}
 	$service->disconnect();
-	opf_ok( ! $service->configured(), "$id can be disconnected" );
+	liberonda_forms_ok( ! $service->configured(), "$id can be disconnected" );
 }
 
 // Condition, consent and order decide what is sent.
@@ -266,27 +266,27 @@ $feeds = array(
 	array( 'id' => 's000003', 'name' => 'First', 'action' => 'send', 'order' => 1, 'consent' => 'ok', 'when' => $rule( 'lines' ), 'values' => array() ),
 	array( 'id' => 's000004', 'name' => 'Off', 'action' => 'send', 'enabled' => false, 'values' => array() ),
 );
-$form  = OpenForms\Schema::sanitize( array( 'title' => 'Feeds', 'fields' => $fields, 'integrations' => array( 'webhook' => array( 'enabled' => true, 'feeds' => $feeds ) ) ) );
-opf_eq( 4, count( $form['integrations']['webhook']['feeds'] ), 'the document keeps the feeds' );
-opf_eq( $form, OpenForms\Schema::sanitize( $form ), 'and cleaning again changes nothing' );
+$form  = Liberonda\Forms\Schema::sanitize( array( 'title' => 'Feeds', 'fields' => $fields, 'integrations' => array( 'webhook' => array( 'enabled' => true, 'feeds' => $feeds ) ) ) );
+liberonda_forms_eq( 4, count( $form['integrations']['webhook']['feeds'] ), 'the document keeps the feeds' );
+liberonda_forms_eq( $form, Liberonda\Forms\Schema::sanitize( $form ), 'and cleaning again changes nothing' );
 $due = Feeds::due( $entry, $form );
-opf_eq( array( 'First', 'Other', 'Late' ), array_map( static function ( $d ) use ( $form ) { return Feeds::find( $form, $d['run'] )['name']; }, $due ), 'in their order, without the one that is off' );
-opf_eq( array( true, false, true ), array_map( static function ( $d ) { return '' === $d['why']; }, $due ), 'a condition that is not met says so' );
+liberonda_forms_eq( array( 'First', 'Other', 'Late' ), array_map( static function ( $d ) use ( $form ) { return Feeds::find( $form, $d['run'] )['name']; }, $due ), 'in their order, without the one that is off' );
+liberonda_forms_eq( array( true, false, true ), array_map( static function ( $d ) { return '' === $d['why']; }, $due ), 'a condition that is not met says so' );
 $without               = $entry;
 $without['data']['ok'] = '';
-opf_ok( '' !== Feeds::due( $without, $form )[0]['why'], 'no consent, nothing sent' );
-opf_ok( '' !== Feeds::refusal( array( 'consent' => 'gone', 'when' => null ), $entry, $form ), 'a consent field that is gone gives no consent' );
-opf_eq( 'Webhook: Late', Runner::label( $due[2]['run'], $form ), 'a run has the name of its feed' );
-$codes = array_column( OpenForms\Form_Check::issues( $form ), 'code' );
-opf_ok( in_array( 'feed_incomplete', $codes, true ), 'the panel says what is missing' );
+liberonda_forms_ok( '' !== Feeds::due( $without, $form )[0]['why'], 'no consent, nothing sent' );
+liberonda_forms_ok( '' !== Feeds::refusal( array( 'consent' => 'gone', 'when' => null ), $entry, $form ), 'a consent field that is gone gives no consent' );
+liberonda_forms_eq( 'Webhook: Late', Runner::label( $due[2]['run'], $form ), 'a run has the name of its feed' );
+$codes = array_column( Liberonda\Forms\Form_Check::issues( $form ), 'code' );
+liberonda_forms_ok( in_array( 'feed_incomplete', $codes, true ), 'the panel says what is missing' );
 
 // Rights and routes.
-opf_eq( 404, opf_rest( 'GET', '/admin/integrations/nobody' )[0], 'an unknown service' );
-list( $code, $list ) = opf_rest( 'GET', '/admin/integrations' );
-opf_ok( 200 === $code && in_array( 'turnstile', array_column( $list, 'id' ), true ), 'the list has the captchas too' );
+liberonda_forms_eq( 404, liberonda_forms_rest( 'GET', '/admin/integrations/nobody' )[0], 'an unknown service' );
+list( $code, $list ) = liberonda_forms_rest( 'GET', '/admin/integrations' );
+liberonda_forms_ok( 200 === $code && in_array( 'turnstile', array_column( $list, 'id' ), true ), 'the list has the captchas too' );
 wp_set_current_user( 0 );
 foreach ( array( array( 'GET', '/admin/integrations/slack' ), array( 'PUT', '/admin/integrations/slack/settings' ), array( 'POST', '/admin/integrations/slack/test' ), array( 'DELETE', '/admin/integrations/slack/settings' ), array( 'POST', '/admin/forms/1/integrations/test' ), array( 'PUT', '/admin/captcha' ) ) as $route ) {
-	opf_eq( 401, opf_rest( $route[0], $route[1], array() )[0], "$route[0] $route[1] is closed to visitors" );
+	liberonda_forms_eq( 401, liberonda_forms_rest( $route[0], $route[1], array() )[0], "$route[0] $route[1] is closed to visitors" );
 }
 
 foreach ( $before as $one => $values ) {
@@ -298,4 +298,4 @@ foreach ( $before as $one => $values ) {
 		}
 	}
 }
-opf_done();
+liberonda_forms_done();

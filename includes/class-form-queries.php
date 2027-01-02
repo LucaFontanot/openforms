@@ -2,10 +2,10 @@
 /**
  * Reading forms: lists, totals and the shape in which they are returned.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 

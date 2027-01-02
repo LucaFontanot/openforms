@@ -2,13 +2,13 @@
 /**
  * Google Calendar.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Work;
+namespace Liberonda\Forms\Services\Work;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Google;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Google;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,9 +25,9 @@ class Google_Calendar extends Google {
 		return array(
 			'name'     => 'Google Calendar',
 			'category' => 'work',
-			'text'     => __( 'Adds an appointment to a calendar.', 'openforms' ),
+			'text'     => __( 'Adds an appointment to a calendar.', 'liberonda-forms' ),
 			'link'     => 'https://console.cloud.google.com/iam-admin/serviceaccounts',
-			'steps'    => self::steps( 'Google Calendar API', __( 'In Google Calendar open the settings of the calendar, Shared with, and add the address of the service account with the right to make changes to events.', 'openforms' ) ),
+			'steps'    => self::steps( 'Google Calendar API', __( 'In Google Calendar open the settings of the calendar, Shared with, and add the address of the service account with the right to make changes to events.', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -51,15 +51,15 @@ class Google_Calendar extends Google {
 	public function actions(): array {
 		return array(
 			'event' => array(
-				'label'  => __( 'Add an appointment', 'openforms' ),
+				'label'  => __( 'Add an appointment', 'liberonda-forms' ),
 				'fields' => array(
-					self::value( 'calendar', __( 'Calendar ID', 'openforms' ), 'text', array( 'required' => true, 'help' => __( 'In the settings of the calendar, under Integrate calendar. For your main calendar it is your e-mail address.', 'openforms' ) ) ),
+					self::value( 'calendar', __( 'Calendar ID', 'liberonda-forms' ), 'text', array( 'required' => true, 'help' => __( 'In the settings of the calendar, under Integrate calendar. For your main calendar it is your e-mail address.', 'liberonda-forms' ) ) ),
 					self::subject(),
-					self::value( 'date', __( 'Date', 'openforms' ), 'text', array( 'required' => true, 'guess' => 'date' ) ),
-					self::value( 'time', __( 'Time', 'openforms' ), 'text', array( 'guess' => 'time', 'help' => __( 'Empty: the whole day.', 'openforms' ) ) ),
-					self::value( 'minutes', __( 'Length in minutes', 'openforms' ), 'text', array( 'default' => '60' ) ),
-					self::message( __( 'Description', 'openforms' ), array( 'required' => false, 'default' => '{all_fields}' ) ),
-					self::value( 'location', __( 'Place', 'openforms' ) ),
+					self::value( 'date', __( 'Date', 'liberonda-forms' ), 'text', array( 'required' => true, 'guess' => 'date' ) ),
+					self::value( 'time', __( 'Time', 'liberonda-forms' ), 'text', array( 'guess' => 'time', 'help' => __( 'Empty: the whole day.', 'liberonda-forms' ) ) ),
+					self::value( 'minutes', __( 'Length in minutes', 'liberonda-forms' ), 'text', array( 'default' => '60' ) ),
+					self::message( __( 'Description', 'liberonda-forms' ), array( 'required' => false, 'default' => '{all_fields}' ) ),
+					self::value( 'location', __( 'Place', 'liberonda-forms' ) ),
 				),
 			),
 		);
@@ -70,7 +70,7 @@ class Google_Calendar extends Google {
 		$time  = $d->get( 'time' );
 		$start = date_create( trim( self::day( $d, 'date' ) . ' ' . $time ), $zone );
 		if ( ! $start ) {
-			return self::no( __( 'The answer is not a date that can be read.', 'openforms' ) );
+			return self::no( __( 'The answer is not a date that can be read.', 'liberonda-forms' ) );
 		}
 		$event = array_filter(
 			array(

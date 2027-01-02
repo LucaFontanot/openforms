@@ -1,16 +1,16 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
-use OpenFormsLib\Mpdf\File\LocalContentLoaderInterface;
-use OpenFormsLib\Mpdf\File\StreamWrapperChecker;
-use OpenFormsLib\Mpdf\Http\ClientInterface;
-use OpenFormsLib\Mpdf\Log\Context as LogContext;
-use OpenFormsLib\Mpdf\PsrHttpMessageShim\Request;
-use OpenFormsLib\Mpdf\PsrLogAwareTrait\PsrLogAwareTrait;
-use OpenFormsLib\Psr\Log\LoggerInterface;
+use LiberondaFormsLib\Mpdf\File\LocalContentLoaderInterface;
+use LiberondaFormsLib\Mpdf\File\StreamWrapperChecker;
+use LiberondaFormsLib\Mpdf\Http\ClientInterface;
+use LiberondaFormsLib\Mpdf\Log\Context as LogContext;
+use LiberondaFormsLib\Mpdf\PsrHttpMessageShim\Request;
+use LiberondaFormsLib\Mpdf\PsrLogAwareTrait\PsrLogAwareTrait;
+use LiberondaFormsLib\Psr\Log\LoggerInterface;
 
-class AssetFetcher implements \OpenFormsLib\Psr\Log\LoggerAwareInterface, \OpenFormsLib\Mpdf\AssetFetcherInterface
+class AssetFetcher implements \LiberondaFormsLib\Psr\Log\LoggerAwareInterface, \LiberondaFormsLib\Mpdf\AssetFetcherInterface
 {
 
 	use PsrLogAwareTrait;
@@ -39,17 +39,17 @@ class AssetFetcher implements \OpenFormsLib\Psr\Log\LoggerAwareInterface, \OpenF
 		$wrapperChecker = new StreamWrapperChecker($this->mpdf);
 
 		if ($wrapperChecker->hasBlacklistedStreamWrapper($path)) {
-			throw new \OpenFormsLib\Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
+			throw new \LiberondaFormsLib\Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
 		}
 
 		if ($originalSrc && $wrapperChecker->hasBlacklistedStreamWrapper($originalSrc)) {
-			throw new \OpenFormsLib\Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
+			throw new \LiberondaFormsLib\Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
 		}
 
 		$this->mpdf->GetFullPath($path);
 
 		if ($wrapperChecker->hasBlacklistedStreamWrapper($path)) {
-			throw new \OpenFormsLib\Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
+			throw new \LiberondaFormsLib\Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
 		}
 
 		return $this->isPathLocal($path) || ($originalSrc !== null && $this->isPathLocal($originalSrc))
@@ -87,14 +87,14 @@ class AssetFetcher implements \OpenFormsLib\Psr\Log\LoggerAwareInterface, \OpenF
 
 			$this->logger->debug(sprintf('Fetching remote content of file "%s"', $path), ['context' => LogContext::REMOTE_CONTENT]);
 
-			/** @var \OpenFormsLib\Mpdf\PsrHttpMessageShim\Response $response */
+			/** @var \LiberondaFormsLib\Mpdf\PsrHttpMessageShim\Response $response */
 			$response = $this->http->sendRequest(new Request('GET', $path));
 
 			if (!str_starts_with((string) $response->getStatusCode(), '2')) {
 
 				$message = sprintf('Non-OK HTTP response "%s" on fetching remote content "%s" because of an error', $response->getStatusCode(), $path);
 				if ($this->mpdf->debug) {
-					throw new \OpenFormsLib\Mpdf\MpdfException($message);
+					throw new \LiberondaFormsLib\Mpdf\MpdfException($message);
 				}
 
 				$this->logger->info($message);
@@ -107,7 +107,7 @@ class AssetFetcher implements \OpenFormsLib\Psr\Log\LoggerAwareInterface, \OpenF
 		} catch (\InvalidArgumentException $e) {
 			$message = sprintf('Unable to fetch remote content "%s" because of an error "%s"', $path, $e->getMessage());
 			if ($this->mpdf->debug) {
-				throw new \OpenFormsLib\Mpdf\MpdfException($message, 0, E_ERROR, null, null, $e);
+				throw new \LiberondaFormsLib\Mpdf\MpdfException($message, 0, E_ERROR, null, null, $e);
 			}
 
 			$this->logger->warning($message);

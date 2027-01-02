@@ -1,17 +1,17 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\PsrHttpMessageShim;
+namespace LiberondaFormsLib\Mpdf\PsrHttpMessageShim;
 
-use OpenFormsLib\Psr\Http\Message\StreamInterface;
-use OpenFormsLib\Psr\Http\Message\ResponseInterface;
-use OpenFormsLib\Psr\Http\Message\MessageInterface;
+use LiberondaFormsLib\Psr\Http\Message\StreamInterface;
+use LiberondaFormsLib\Psr\Http\Message\ResponseInterface;
+use LiberondaFormsLib\Psr\Http\Message\MessageInterface;
 
 /**
  * PSR-7 URI implementation ported from nyholm/psr7 and adapted for PHP 5.6
  *
  * @link https://github.com/Nyholm/psr7/blob/master/src/Uri.php
  */
-class Response implements \OpenFormsLib\Psr\Http\Message\ResponseInterface
+class Response implements \LiberondaFormsLib\Psr\Http\Message\ResponseInterface
 {
 
 	/** @var array Map of standard HTTP status code/reason phrases */
@@ -38,7 +38,7 @@ class Response implements \OpenFormsLib\Psr\Http\Message\ResponseInterface
 	/** @var string */
 	private $protocol;
 
-	/** @var \OpenFormsLib\Psr\Http\Message\StreamInterface */
+	/** @var \LiberondaFormsLib\Psr\Http\Message\StreamInterface */
 	private $stream;
 
 	/**

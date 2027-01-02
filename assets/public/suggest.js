@@ -1,7 +1,7 @@
 /**
- * OpenForms: "Did you mean…?" under a mistyped e-mail address.
+ * Liberonda Forms: "Did you mean…?" under a mistyped e-mail address.
  */
-( window.opfModules = window.opfModules || {} ).suggest = function ( form, api ) {
+( window.liberondaFormsModules = window.liberondaFormsModules || {} ).suggest = function ( form, api ) {
 	const { config } = api;
 	const words = config.texts.ui;
 	const make = ( tag, props, ...children ) => {
@@ -19,12 +19,12 @@
 	// The outermost thing around a box that is still inside its field or part.
 	const around = ( input ) => {
 		let node = input;
-		while ( node.parentElement && ! node.parentElement.matches( '.opf-field, .opf-part, fieldset' ) ) {
+		while ( node.parentElement && ! node.parentElement.matches( '.lbf-field, .lbf-part, fieldset' ) ) {
 			node = node.parentElement;
 		}
 		return node;
 	};
-	const main = ( key ) => form.elements.namedItem( `opf[${ key }]` ) || form.elements.namedItem( `opf[${ key }][value]` );
+	const main = ( key ) => form.elements.namedItem( `liberonda_forms[${ key }]` ) || form.elements.namedItem( `liberonda_forms[${ key }][value]` );
 
 	const COMMON = 'gmail.com googlemail.com yahoo.com yahoo.it yahoo.fr yahoo.de yahoo.es yahoo.co.uk hotmail.com hotmail.it hotmail.fr hotmail.de hotmail.es hotmail.co.uk outlook.com outlook.it outlook.fr outlook.de outlook.es live.com live.it live.fr icloud.com libero.it virgilio.it tiscali.it alice.it fastwebnet.it orange.fr wanadoo.fr laposte.net free.fr web.de gmx.de gmx.net t-online.de proton.me protonmail.com aol.com msn.com comcast.net'.split( ' ' );
 	// Real ones that look like a mistake.
@@ -59,7 +59,7 @@
 	};
 
 	const email = ( input ) => {
-		const said = make( 'span', { class: 'opf-suggest', role: 'status' } );
+		const said = make( 'span', { class: 'lbf-suggest', role: 'status' } );
 		around( input ).after( said );
 		input.addEventListener( 'change', () => {
 			const wanted = better( input.value );

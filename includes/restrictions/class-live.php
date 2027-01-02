@@ -2,16 +2,16 @@
 /**
  * Routes of the restrictions.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Restrictions;
+namespace Liberonda\Forms\Restrictions;
 
-use OpenForms\After\Origin;
-use OpenForms\Entries;
-use OpenForms\Forms;
-use OpenForms\Rest;
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\After\Origin;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Rest;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,8 +26,8 @@ class Live {
 	/** Register the routes. */
 	public static function routes() {
 		Rest::route( '/limits/(?P<form>\d{1,10})', 'GET', array( self::class, 'state' ), '' );
-		Rest::route( '/admin/limits/password', 'POST', array( self::class, 'password' ), 'opf_manage_forms' );
-		Rest::route( '/admin/entries/(?P<id>\d+)/place', 'POST', array( self::class, 'place' ), 'opf_read_entries' );
+		Rest::route( '/admin/limits/password', 'POST', array( self::class, 'password' ), 'liberonda_forms_manage_forms' );
+		Rest::route( '/admin/entries/(?P<id>\d+)/place', 'POST', array( self::class, 'place' ), 'liberonda_forms_read_entries' );
 	}
 
 	/** GET limits/{form}. Whether a password is asked is no secret, and the page asks for it itself. */
@@ -39,7 +39,7 @@ class Live {
 		}
 		$who = array(
 			'user_id' => get_current_user_id() ? get_current_user_id() : Origin::user(),
-			'browser' => (string) $request->get_header( 'X-OPF-Browser' ),
+			'browser' => (string) $request->get_header( 'X-Liberonda-Forms-Browser' ),
 			'ip'      => Counter::client_ip(),
 		);
 
@@ -93,7 +93,7 @@ class Live {
 	private static function respond( array $data, $status = 200 ) {
 		$response = new \WP_REST_Response( $data, $status );
 		$response->header( 'Cache-Control', 'no-store, private, max-age=0' );
-		$response->header( 'Vary', 'Cookie, X-OPF-Browser' );
+		$response->header( 'Vary', 'Cookie, X-Liberonda-Forms-Browser' );
 
 		return $response;
 	}
@@ -102,7 +102,7 @@ class Live {
 	public static function password( \WP_REST_Request $request ) {
 		$word = $request['password'];
 		if ( ! is_string( $word ) || '' === trim( $word ) || strlen( $word ) > 1000 ) {
-			return Rest::error( 'opf_password', __( 'Write a password.', 'openforms' ) );
+			return Rest::error( 'liberonda_forms_password', __( 'Write a password.', 'liberonda-forms' ) );
 		}
 
 		return array( 'hash' => Password::hash( $word ) );
@@ -112,10 +112,10 @@ class Live {
 	public static function place( \WP_REST_Request $request ) {
 		$id = (int) $request['id'];
 		if ( ! Entries::get( $id ) ) {
-			return Rest::error( 'opf_not_found', __( 'This entry does not exist any more.', 'openforms' ), 404 );
+			return Rest::error( 'liberonda_forms_not_found', __( 'This entry does not exist any more.', 'liberonda-forms' ), 404 );
 		}
 		if ( ! Waiting::give( $id ) ) {
-			return Rest::error( 'opf_not_waiting', __( 'This entry is not on the waiting list.', 'openforms' ), 409 );
+			return Rest::error( 'liberonda_forms_not_waiting', __( 'This entry is not on the waiting list.', 'liberonda-forms' ), 409 );
 		}
 
 		return array( 'done' => true );

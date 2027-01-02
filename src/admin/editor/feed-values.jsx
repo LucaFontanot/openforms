@@ -52,9 +52,9 @@ export function useChoices( service, source, needs, values ) {
 	return { ...state, reload: () => load( true ) };
 }
 
-const label = ( field ) => ( field.required ? field.label : sprintf( __( '%s (optional)', 'openforms' ), field.label ) );
+const label = ( field ) => ( field.required ? field.label : sprintf( __( '%s (optional)', 'liberonda-forms' ), field.label ) );
 
-const Reload = ( { list, name } ) => <Button small kind="ghost" busy={ list.loading } onClick={ list.reload }>{ __( 'Refresh', 'openforms' ) }<span className="screen-reader-text"> { name }</span></Button>;
+const Reload = ( { list, name } ) => <Button small kind="ghost" busy={ list.loading } onClick={ list.reload }>{ __( 'Refresh', 'liberonda-forms' ) }<span className="screen-reader-text"> { name }</span></Button>;
 
 function Value( { field, service, values, onChange, fields } ) {
 	const list = useChoices( service, field.source, field.needs, values );
@@ -70,11 +70,11 @@ function Value( { field, service, values, onChange, fields } ) {
 		const items = list.items || [];
 		const gone = value && ! items.some( ( i ) => i.value === value );
 		return (
-			<div className="of-feedvalue">
-				<div className="of-feedvalue__pick">
-					<Select label={ label( field ) } help={ list.waiting ? __( 'Choose what is above first.', 'openforms' ) : field.help } value={ value || '' } disabled={ !! list.waiting } onChange={ onChange } options={ [
-						{ value: '', label: list.loading ? __( 'Loading…', 'openforms' ) : __( 'Choose…', 'openforms' ) },
-						...( gone ? [ { value, label: list.items ? sprintf( __( '%s (no longer there)', 'openforms' ), value ) : value } ] : [] ),
+			<div className="lbf-a-feedvalue">
+				<div className="lbf-a-feedvalue__pick">
+					<Select label={ label( field ) } help={ list.waiting ? __( 'Choose what is above first.', 'liberonda-forms' ) : field.help } value={ value || '' } disabled={ !! list.waiting } onChange={ onChange } options={ [
+						{ value: '', label: list.loading ? __( 'Loading…', 'liberonda-forms' ) : __( 'Choose…', 'liberonda-forms' ) },
+						...( gone ? [ { value, label: list.items ? sprintf( __( '%s (no longer there)', 'liberonda-forms' ), value ) : value } ] : [] ),
 						...items,
 					] } />
 					{ ! list.waiting && <Reload list={ list } name={ field.label } /> }
@@ -88,21 +88,21 @@ function Value( { field, service, values, onChange, fields } ) {
 		const items = list.items || [];
 		const all = [ ...items, ...on.filter( ( v ) => ! items.some( ( i ) => i.value === v ) ).map( ( v ) => ( { value: v, label: v } ) ) ];
 		return (
-			<fieldset className="of-feedvalue of-feedvalue--many">
+			<fieldset className="lbf-a-feedvalue lbf-a-feedvalue--many">
 				<legend>{ label( field ) }</legend>
-				{ list.waiting && <p className="of-muted">{ __( 'Choose what is above first.', 'openforms' ) }</p> }
-				{ list.items && ! all.length && <p className="of-muted">{ __( 'The service has none.', 'openforms' ) }</p> }
-				<div className="of-feedvalue__list">{ all.map( ( i ) => <Check key={ i.value } label={ i.label } checked={ on.includes( i.value ) } onChange={ ( v ) => onChange( v ? [ ...on, i.value ] : on.filter( ( x ) => x !== i.value ) ) } /> ) }</div>
+				{ list.waiting && <p className="lbf-a-muted">{ __( 'Choose what is above first.', 'liberonda-forms' ) }</p> }
+				{ list.items && ! all.length && <p className="lbf-a-muted">{ __( 'The service has none.', 'liberonda-forms' ) }</p> }
+				<div className="lbf-a-feedvalue__list">{ all.map( ( i ) => <Check key={ i.value } label={ i.label } checked={ on.includes( i.value ) } onChange={ ( v ) => onChange( v ? [ ...on, i.value ] : on.filter( ( x ) => x !== i.value ) ) } /> ) }</div>
 				{ trouble }
 			</fieldset>
 		);
 	}
 	const hints = ( list.items || [] ).slice( 0, 200 );
 	return (
-		<div className="of-feedvalue">
+		<div className="lbf-a-feedvalue">
 			{ field.plain ? <Text label={ label( field ) } help={ field.help } value={ value || '' } onChange={ onChange } /> : <TagText label={ label( field ) } help={ field.help } value={ value || '' } onChange={ onChange } fields={ fields } multiline={ field.type === 'area' } rows={ 5 } /> }
 			{ hints.length > 0 && (
-				<Select label={ sprintf( __( 'Already in the service: %s', 'openforms' ), field.label ) } value="" onChange={ ( v ) => v && onChange( field.type === 'tags' && value ? `${ value }, ${ v }` : v ) } options={ [ { value: '', label: __( 'Choose…', 'openforms' ) }, ...hints ] } />
+				<Select label={ sprintf( __( 'Already in the service: %s', 'liberonda-forms' ), field.label ) } value="" onChange={ ( v ) => v && onChange( field.type === 'tags' && value ? `${ value }, ${ v }` : v ) } options={ [ { value: '', label: __( 'Choose…', 'liberonda-forms' ) }, ...hints ] } />
 			) }
 			{ trouble }
 		</div>
@@ -110,7 +110,7 @@ function Value( { field, service, values, onChange, fields } ) {
 }
 
 // Seen as the head of a column, heard with the number of its row.
-const row = ( text, n ) => <span>{ text }<span className="screen-reader-text"> { sprintf( __( 'row %d', 'openforms' ), n ) }</span></span>;
+const row = ( text, n ) => <span>{ text }<span className="screen-reader-text"> { sprintf( __( 'row %d', 'liberonda-forms' ), n ) }</span></span>;
 
 function More( { more, service, values, rows, onChange, fields } ) {
 	const list = useChoices( service, more.source, more.needs, values );
@@ -130,15 +130,15 @@ function More( { more, service, values, rows, onChange, fields } ) {
 	} ) ] );
 	const lacking = left.filter( ( i ) => i.required );
 	return (
-		<div className="of-mapping">
-			<div className="of-mapping__head">
-				<h3>{ __( 'More fields', 'openforms' ) }</h3>
-				{ more.source && ! list.waiting && <Reload list={ list } name={ __( 'the fields of the service', 'openforms' ) } /> }
+		<div className="lbf-a-mapping">
+			<div className="lbf-a-mapping__head">
+				<h3>{ __( 'More fields', 'liberonda-forms' ) }</h3>
+				{ more.source && ! list.waiting && <Reload list={ list } name={ __( 'the fields of the service', 'liberonda-forms' ) } /> }
 			</div>
-			{ more.help && <p className="of-muted">{ more.help }</p> }
-			{ list.waiting && <p className="of-muted">{ __( 'Choose what is above first: the fields depend on it.', 'openforms' ) }</p> }
+			{ more.help && <p className="lbf-a-muted">{ more.help }</p> }
+			{ list.waiting && <p className="lbf-a-muted">{ __( 'Choose what is above first: the fields depend on it.', 'liberonda-forms' ) }</p> }
 			{ list.error && <Notice tone="warn">{ list.error }</Notice> }
-			{ lacking.length > 0 && <Notice tone="warn">{ sprintf( __( 'The service requires: %s.', 'openforms' ), lacking.map( ( i ) => i.label ).join( ', ' ) ) }</Notice> }
+			{ lacking.length > 0 && <Notice tone="warn">{ sprintf( __( 'The service requires: %s.', 'liberonda-forms' ), lacking.map( ( i ) => i.label ).join( ', ' ) ) }</Notice> }
 			{ rows.length > 0 && (
 				<ul>
 					{ rows.map( ( r, i ) => {
@@ -147,21 +147,21 @@ function More( { more, service, values, rows, onChange, fields } ) {
 						return (
 							<li key={ i }>
 								{ more.source
-									? <Select label={ row( __( 'Field of the service', 'openforms' ), n ) } value={ r.name } onChange={ ( v ) => set( i, { name: v } ) } options={ [ { value: '', label: __( 'Choose…', 'openforms' ) }, ...( r.name && ! items.some( ( x ) => x.value === r.name ) ? [ { value: r.name, label: r.name } ] : [] ), ...items.filter( ( x ) => x.value === r.name || left.includes( x ) ) ] } />
-									: <Text label={ row( __( 'Name', 'openforms' ), n ) } value={ r.name } onChange={ ( v ) => set( i, { name: v } ) } /> }
-								<div className="of-mapping__value">
-									<Select label={ row( __( 'What it gets', 'openforms' ), n ) } value={ r.text || ( ! plain && r.value ) ? '=' : r.value } onChange={ ( v ) => set( i, v === '=' ? { text: true } : { value: v, text: false } ) } options={ [ { value: '', label: __( 'Choose an answer…', 'openforms' ) }, ...answers.map( ( a ) => ( { value: a.tag, label: a.label } ) ), { value: '=', label: __( 'Text of my own…', 'openforms' ) } ] } />
-									{ ( r.text || ( ! plain && r.value ) ) && <TagText label={ sprintf( __( 'Text, row %d', 'openforms' ), n ) } value={ r.value } onChange={ ( v ) => set( i, { value: v } ) } fields={ fields } /> }
+									? <Select label={ row( __( 'Field of the service', 'liberonda-forms' ), n ) } value={ r.name } onChange={ ( v ) => set( i, { name: v } ) } options={ [ { value: '', label: __( 'Choose…', 'liberonda-forms' ) }, ...( r.name && ! items.some( ( x ) => x.value === r.name ) ? [ { value: r.name, label: r.name } ] : [] ), ...items.filter( ( x ) => x.value === r.name || left.includes( x ) ) ] } />
+									: <Text label={ row( __( 'Name', 'liberonda-forms' ), n ) } value={ r.name } onChange={ ( v ) => set( i, { name: v } ) } /> }
+								<div className="lbf-a-mapping__value">
+									<Select label={ row( __( 'What it gets', 'liberonda-forms' ), n ) } value={ r.text || ( ! plain && r.value ) ? '=' : r.value } onChange={ ( v ) => set( i, v === '=' ? { text: true } : { value: v, text: false } ) } options={ [ { value: '', label: __( 'Choose an answer…', 'liberonda-forms' ) }, ...answers.map( ( a ) => ( { value: a.tag, label: a.label } ) ), { value: '=', label: __( 'Text of my own…', 'liberonda-forms' ) } ] } />
+									{ ( r.text || ( ! plain && r.value ) ) && <TagText label={ sprintf( __( 'Text, row %d', 'liberonda-forms' ), n ) } value={ r.value } onChange={ ( v ) => set( i, { value: v } ) } fields={ fields } /> }
 								</div>
-								<Button kind="ghost" icon="trash" aria-label={ sprintf( __( 'Remove row %d', 'openforms' ), n ) } onClick={ () => onChange( rows.filter( ( x, at ) => at !== i ) ) } />
+								<Button kind="ghost" icon="trash" aria-label={ sprintf( __( 'Remove row %d', 'liberonda-forms' ), n ) } onClick={ () => onChange( rows.filter( ( x, at ) => at !== i ) ) } />
 							</li>
 						);
 					} ) }
 				</ul>
 			) }
-			<div className="of-mapping__foot">
-				<Button small icon="plus" disabled={ !! more.source && ! left.length } onClick={ () => onChange( [ ...rows, { name: '', value: '' } ] ) }>{ __( 'Add a field', 'openforms' ) }</Button>
-				{ left.length > 0 && <Button small onClick={ match }>{ __( 'Match fields with the same name', 'openforms' ) }</Button> }
+			<div className="lbf-a-mapping__foot">
+				<Button small icon="plus" disabled={ !! more.source && ! left.length } onClick={ () => onChange( [ ...rows, { name: '', value: '' } ] ) }>{ __( 'Add a field', 'liberonda-forms' ) }</Button>
+				{ left.length > 0 && <Button small onClick={ match }>{ __( 'Match fields with the same name', 'liberonda-forms' ) }</Button> }
 			</div>
 		</div>
 	);
@@ -170,7 +170,7 @@ function More( { more, service, values, rows, onChange, fields } ) {
 export function FeedValues( { service, action, feed, fields, onChange } ) {
 	const values = feed.values || {};
 	return (
-		<div className="of-stack">
+		<div className="lbf-a-stack">
 			{ action.fields.filter( ( f ) => shown( f.when, values ) ).map( ( f ) => (
 				<Value key={ action.id + f.name } field={ f } service={ service } values={ values } fields={ fields } onChange={ ( v ) => onChange( { values: { ...values, [ f.name ]: v } }, f.name ) } />
 			) ) }

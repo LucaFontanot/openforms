@@ -2,10 +2,10 @@
 /**
  * Base class of integrations: plugins that act on the entries of a form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Api;
+namespace Liberonda\Forms\Api;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -63,7 +63,7 @@ abstract class Integration {
 
 	/** One setting of the site, or its default. */
 	final public function site_setting( string $key ) {
-		$all = \OpenForms\Integrations::site_values( $this );
+		$all = \Liberonda\Forms\Integrations::site_values( $this );
 		return isset( $all[ $key ] ) ? $all[ $key ] : null;
 	}
 }

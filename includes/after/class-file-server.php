@@ -2,10 +2,10 @@
 /**
  * Sends a file from the disk.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
 defined( 'ABSPATH' ) || exit;
 

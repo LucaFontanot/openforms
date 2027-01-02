@@ -2,13 +2,13 @@
 /**
  * Files a visitor sent with an entry.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Upload_Store;
-use OpenForms\Uploads;
+use Liberonda\Forms\Upload_Store;
+use Liberonda\Forms\Uploads;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -29,7 +29,7 @@ class Uploaded {
 		 * @param array  $entry Entry.
 		 * @param string $key   Key of the field.
 		 */
-		$files = \OpenForms\Submission::filtered( 'openforms_field_files', self::kept( $entry, $key ), $entry, $key );
+		$files = \Liberonda\Forms\Submission::filtered( 'liberonda_forms_field_files', self::kept( $entry, $key ), $entry, $key );
 		$out   = array();
 		foreach ( is_array( $files ) ? $files : array() as $file ) {
 			if ( isset( $file['path'], $file['name'] ) && is_string( $file['path'] ) && false === strpos( $file['path'], '://' ) && is_file( $file['path'] ) && is_readable( $file['path'] ) ) {

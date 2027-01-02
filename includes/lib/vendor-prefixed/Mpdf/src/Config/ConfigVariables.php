@@ -1,11 +1,11 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Config;
+namespace LiberondaFormsLib\Mpdf\Config;
 
-use OpenFormsLib\Mpdf\Css\DefaultCss;
-use OpenFormsLib\Mpdf\Language\LanguageToFont;
-use OpenFormsLib\Mpdf\Language\ScriptToLanguage;
-use OpenFormsLib\Mpdf\Ucdn;
+use LiberondaFormsLib\Mpdf\Css\DefaultCss;
+use LiberondaFormsLib\Mpdf\Language\LanguageToFont;
+use LiberondaFormsLib\Mpdf\Language\ScriptToLanguage;
+use LiberondaFormsLib\Mpdf\Ucdn;
 
 class ConfigVariables
 {

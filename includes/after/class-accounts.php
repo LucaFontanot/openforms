@@ -2,16 +2,16 @@
 /**
  * Accounts of the site made or changed by a form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Cleaner;
-use OpenForms\Entries;
-use OpenForms\Hooks;
-use OpenForms\Mail_Optin;
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Cleaner;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Hooks;
+use Liberonda\Forms\Mail_Optin;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -76,8 +76,8 @@ class Accounts {
 	/** The words used where the owner wrote none. */
 	public static function words() {
 		return array(
-			'subject'      => __( 'Welcome to {site:name}', 'openforms' ),
-			'mail_message' => __( "Hello,\n\nyour account is ready.", 'openforms' ),
+			'subject'      => __( 'Welcome to {site:name}', 'liberonda-forms' ),
+			'mail_message' => __( "Hello,\n\nyour account is ready.", 'liberonda-forms' ),
 		);
 	}
 
@@ -119,7 +119,7 @@ class Accounts {
 
 	/** Every account means e-mails to an address a stranger typed. What the owner does is not counted. */
 	private static function free( $email ) {
-		if ( current_user_can( 'opf_read_entries' ) ) {
+		if ( current_user_can( 'liberonda_forms_read_entries' ) ) {
 			return true;
 		}
 		$ip = wp_doing_cron() ? '' : Counter::client_ip();
@@ -144,7 +144,7 @@ class Accounts {
 		$part  = $doc['settings']['account'];
 		$email = Clean::address( $doc, $entry, $part['email_field'] );
 		if ( '' === $email ) {
-			self::note( $entry, __( 'No account was made: the answers hold no valid e-mail address.', 'openforms' ) );
+			self::note( $entry, __( 'No account was made: the answers hold no valid e-mail address.', 'liberonda-forms' ) );
 			return;
 		}
 		if ( ! State::once( $entry['id'], 'account_done' ) ) {
@@ -152,13 +152,13 @@ class Accounts {
 		}
 		// Counted before anything tells a new address from a known one.
 		if ( ! self::proven( $entry, $doc, $email ) && ! self::free( $email ) ) {
-			self::fail( $entry, __( 'No account was made: too many were asked for in one hour, for this address or from this network. Try again from this page.', 'openforms' ) );
+			self::fail( $entry, __( 'No account was made: too many were asked for in one hour, for this address or from this network. Try again from this page.', 'liberonda-forms' ) );
 			return;
 		}
 		// Two forms sent together must not make two accounts of one address.
 		$lock = 'account' . md5( strtolower( $email ) );
 		if ( ! Counter::lock( $lock, 10 ) ) {
-			self::fail( $entry, __( 'No account was made: the site was busy. Try again from this page.', 'openforms' ) );
+			self::fail( $entry, __( 'No account was made: the site was busy. Try again from this page.', 'liberonda-forms' ) );
 			return;
 		}
 		try {
@@ -172,7 +172,7 @@ class Accounts {
 		$old = get_user_by( 'email', $email );
 		if ( $old ) {
 			State::set( $entry['id'], 'account', array( 'status' => 'exists', 'id' => (int) $old->ID ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
-			self::note( $entry, __( 'No account was made: this address has one already. The person was told by e-mail, not on the page.', 'openforms' ) );
+			self::note( $entry, __( 'No account was made: this address has one already. The person was told by e-mail, not on the page.', 'liberonda-forms' ) );
 			self::known( $entry, $doc, $email );
 			return;
 		}
@@ -180,7 +180,7 @@ class Accounts {
 		$role   = Roles_Allowed::safe( $part['role'] ) ? $part['role'] : ( Roles_Allowed::safe( 'subscriber' ) ? 'subscriber' : '' );
 		if ( $role !== $part['role'] ) {
 			/* translators: %s: name of a role. */
-			self::note( $entry, sprintf( __( 'The role "%s" can change things of others, so the new account did not get it.', 'openforms' ), $part['role'] ) );
+			self::note( $entry, sprintf( __( 'The role "%s" can change things of others, so the new account did not get it.', 'liberonda-forms' ), $part['role'] ) );
 		}
 		$details = self::details( $entry, $doc, $part['map'] );
 		$user    = array_merge(
@@ -199,12 +199,12 @@ class Accounts {
 		$id = wp_insert_user( wp_slash( $user ) );
 		if ( is_wp_error( $id ) ) {
 			/* translators: %s: reason. */
-			self::fail( $entry, sprintf( __( 'WordPress did not make the account: %s', 'openforms' ), wp_strip_all_tags( $id->get_error_message() ) ) );
+			self::fail( $entry, sprintf( __( 'WordPress did not make the account: %s', 'liberonda-forms' ), wp_strip_all_tags( $id->get_error_message() ) ) );
 			return;
 		}
 		State::set( $entry['id'], 'account', array( 'status' => 'created', 'id' => $id ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
 		/* translators: %s: user name. */
-		self::note( $entry, sprintf( __( 'Account "%s" made.', 'openforms' ), $user['user_login'] ) );
+		self::note( $entry, sprintf( __( 'Account "%s" made.', 'liberonda-forms' ), $user['user_login'] ) );
 		self::welcome( $entry, $doc, $email, $id, '' === $secret );
 		if ( $part['tell'] ) {
 			self::later( $id, 'admin' );
@@ -219,7 +219,7 @@ class Accounts {
 		 * @param array $entry Entry.
 		 * @param array $doc   Form.
 		 */
-		Hooks::action( 'openforms_account_created', $id, Entries::shared( $entry ), $doc );
+		Hooks::action( 'liberonda_forms_account_created', $id, Entries::shared( $entry ), $doc );
 	}
 
 	/** Our words, and the link of WordPress to choose a password when there is none yet. */
@@ -235,8 +235,8 @@ class Accounts {
 				$login = get_userdata( $id )->user_login;
 				$html  = wpautop( '' !== $part['mail_message'] ? $part['mail_message'] : $words['mail_message'] );
 				/* translators: %s: user name. */
-				$html .= '<p>' . sprintf( esc_html__( 'User name: %s', 'openforms' ), '<strong>' . esc_html( $login ) . '</strong>' ) . '</p>';
-				$html .= $choose ? '<p>' . esc_html__( 'You get another e-mail with a link to choose your password.', 'openforms' ) . '</p>' : '<p><a href="' . esc_url( wp_login_url() ) . '">' . esc_html__( 'Log in', 'openforms' ) . '</a></p>';
+				$html .= '<p>' . sprintf( esc_html__( 'User name: %s', 'liberonda-forms' ), '<strong>' . esc_html( $login ) . '</strong>' ) . '</p>';
+				$html .= $choose ? '<p>' . esc_html__( 'You get another e-mail with a link to choose your password.', 'liberonda-forms' ) . '</p>' : '<p><a href="' . esc_url( wp_login_url() ) . '">' . esc_html__( 'Log in', 'liberonda-forms' ) . '</a></p>';
 				return array(
 					'subject' => '' !== $part['subject'] ? $part['subject'] : $words['subject'],
 					'html'    => $html,
@@ -257,8 +257,8 @@ class Accounts {
 			'account',
 			static function () {
 				return array(
-					'subject' => __( 'You already have an account at {site:name}', 'openforms' ),
-					'html'    => '<p>' . esc_html__( 'Somebody asked for an account with this address. There is one already, so nothing changed.', 'openforms' ) . '</p><p><a href="' . esc_url( wp_login_url() ) . '">' . esc_html__( 'Log in', 'openforms' ) . '</a><br><a href="' . esc_url( wp_lostpassword_url() ) . '">' . esc_html__( 'Choose a new password', 'openforms' ) . '</a></p><p>' . esc_html__( 'If it was not you, do nothing.', 'openforms' ) . '</p>',
+					'subject' => __( 'You already have an account at {site:name}', 'liberonda-forms' ),
+					'html'    => '<p>' . esc_html__( 'Somebody asked for an account with this address. There is one already, so nothing changed.', 'liberonda-forms' ) . '</p><p><a href="' . esc_url( wp_login_url() ) . '">' . esc_html__( 'Log in', 'liberonda-forms' ) . '</a><br><a href="' . esc_url( wp_lostpassword_url() ) . '">' . esc_html__( 'Choose a new password', 'liberonda-forms' ) . '</a></p><p>' . esc_html__( 'If it was not you, do nothing.', 'liberonda-forms' ) . '</p>',
 				);
 			}
 		);
@@ -318,9 +318,9 @@ class Accounts {
 	private static function update( array $entry, array $doc ) {
 		$id = (int) $entry['user_id'];
 		// After a payment the delivery comes later, without the person: who was logged in was written down then.
-		$here = Secrets::live( $entry['id'] ) ? Origin::user() : \OpenForms\Payments\Payments::member( $entry['id'] );
+		$here = Secrets::live( $entry['id'] ) ? Origin::user() : \Liberonda\Forms\Payments\Payments::member( $entry['id'] );
 		if ( ! $id || $here !== $id ) {
-			self::note( $entry, __( 'No profile was changed: nobody was logged in on this site when the form was sent.', 'openforms' ) );
+			self::note( $entry, __( 'No profile was changed: nobody was logged in on this site when the form was sent.', 'liberonda-forms' ) );
 			return;
 		}
 		if ( ! State::once( $entry['id'], 'account_done' ) ) {
@@ -335,6 +335,6 @@ class Accounts {
 			return;
 		}
 		State::set( $entry['id'], 'account', array( 'status' => 'updated', 'id' => $id ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
-		self::note( $entry, __( 'Profile of the person changed.', 'openforms' ) );
+		self::note( $entry, __( 'Profile of the person changed.', 'liberonda-forms' ) );
 	}
 }

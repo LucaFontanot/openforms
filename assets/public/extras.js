@@ -1,6 +1,6 @@
 /* Boxes that other plugins add to a form: what the server says about them after sending. */
 ( function () {
-	( window.opfModules = window.opfModules || {} ).extras = ( form, api ) => {
+	( window.liberondaFormsModules = window.liberondaFormsModules || {} ).extras = ( form, api ) => {
 		const dom = form.id;
 		const describe = ( el, on ) => {
 			const id = el.id + '-error';
@@ -11,26 +11,26 @@
 			document.getElementById( el.id + '-error' )?.remove();
 			el.removeAttribute( 'aria-invalid' );
 			describe( el, false );
-			delete el.dataset.opfExtra;
+			delete el.dataset.lbfExtra;
 		};
 		const mark = ( el, message ) => {
-			el.dataset.opfExtra = dom;
+			el.dataset.lbfExtra = dom;
 			el.setAttribute( 'aria-invalid', 'true' );
 			describe( el, true );
 			const said = document.createElement( 'span' );
-			said.className = 'opf-error opf-extra-error';
+			said.className = 'lbf-error lbf-extra-error';
 			said.id = el.id + '-error';
 			said.textContent = message;
 			document.getElementById( said.id )?.remove();
 			( el.closest( 'label' ) || el ).after( said );
 		};
 		// The server printed some already, after a sending without the script.
-		document.querySelectorAll( `[data-opf-extras][data-opf-form="${ dom }"] [aria-invalid]` ).forEach( ( el ) => ( el.dataset.opfExtra = dom ) );
+		document.querySelectorAll( `[data-lbf-extras][data-lbf-form="${ dom }"] [aria-invalid]` ).forEach( ( el ) => ( el.dataset.lbfExtra = dom ) );
 
-		api.on( 'submit', () => document.querySelectorAll( `[data-opf-extra="${ dom }"]` ).forEach( clear ) );
+		api.on( 'submit', () => document.querySelectorAll( `[data-lbf-extra="${ dom }"]` ).forEach( clear ) );
 		api.on( 'error', ( event ) => {
 			const extra = event.detail.answer?.extra;
-			const box = document.querySelector( `[data-opf-form="${ dom }"] .opf-summary-errors` );
+			const box = document.querySelector( `[data-lbf-form="${ dom }"] .lbf-summary-errors` );
 			if ( ! extra || ! box ) {
 				return;
 			}
@@ -53,7 +53,7 @@
 				}
 			}
 		} );
-		const changed = ( event ) => event.target.dataset?.opfExtra === dom && clear( event.target );
+		const changed = ( event ) => event.target.dataset?.lbfExtra === dom && clear( event.target );
 		document.addEventListener( 'input', changed );
 		document.addEventListener( 'change', changed );
 	};

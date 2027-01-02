@@ -1,81 +1,81 @@
 /* Order. */
 
-.opf .opf-ranks {
+.lbf .lbf-ranks {
 	display: grid;
-	gap: var(--opf-choice_gap, 0.5em);
+	gap: var(--lbf-choice_gap, 0.5em);
 	margin: 0;
 	padding: 0;
 	list-style: none;
-	counter-reset: opf-rank;
+	counter-reset: lbf-rank;
 }
 
-.opf .opf-rank {
+.lbf .lbf-rank {
 	display: flex;
 	align-items: center;
 	gap: 0.75em;
 	margin: 0;
 	padding: 0.5em 0.6em 0.5em 0.9em;
-	counter-increment: opf-rank;
+	counter-increment: lbf-rank;
 	list-style: none;
 }
 
-.opf .opf-rank-label {
+.lbf .lbf-rank-label {
 	flex: 1;
 	min-inline-size: 0;
 }
 
-.opf.opf.opf .opf-rank > select.opf-rank-place {
+.lbf.lbf.lbf .lbf-rank > select.lbf-rank-place {
 	inline-size: 5em;
 }
 
-.opf .opf-ranks-live .opf-rank {
+.lbf .lbf-ranks-live .lbf-rank {
 	touch-action: pan-y;
 	cursor: grab;
 	user-select: none;
 }
 
-.opf .opf-ranks-live .opf-rank::before {
-	content: counter(opf-rank);
+.lbf .lbf-ranks-live .lbf-rank::before {
+	content: counter(lbf-rank);
 	flex: none;
 	display: grid;
 	place-items: center;
 	inline-size: 1.9em;
 	block-size: 1.9em;
 	border-radius: 50%;
-	background: var(--opf-soft);
+	background: var(--lbf-soft);
 	font-size: 0.9em;
 	font-weight: 700;
 }
 
-.opf .opf-ranks[data-opf-ordered] .opf-rank::before {
-	background: var(--opf-chosen-soft);
-	color: var(--opf-chosen);
+.lbf .lbf-ranks[data-lbf-ordered] .lbf-rank::before {
+	background: var(--lbf-chosen-soft);
+	color: var(--lbf-chosen);
 }
 
-.opf .opf-rank-held {
+.lbf .lbf-rank-held {
 	position: relative;
 	z-index: 2;
-	border-color: var(--opf-accent);
+	border-color: var(--lbf-accent);
 	background-color: Canvas;
 	box-shadow: 0 10px 24px rgb(0 0 0 / 18%);
 	cursor: grabbing;
 }
 
-.opf .opf-rank-grip {
+.lbf .lbf-rank-grip {
 	display: grid;
 	grid-template-columns: repeat(2, 3px);
 	gap: 3px;
 	opacity: 0.5;
 }
 
-.opf .opf-rank-grip i {
+.lbf .lbf-rank-grip i {
 	inline-size: 3px;
 	block-size: 3px;
 	border-radius: 50%;
 	background: currentColor;
 }
 
-.opf .opf-rank-how {
+.lbf .lbf-rank-how {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -86,7 +86,7 @@
 }
 
 /* Its words start where the others do. */
-.opf .opf-rank-keep {
+.lbf .lbf-rank-keep {
 	margin-inline-start: -0.6em;
 	text-decoration: underline;
 }

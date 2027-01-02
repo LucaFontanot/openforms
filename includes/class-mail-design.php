@@ -2,10 +2,10 @@
 /**
  * The e-mail designer: what an e-mail of a form holds, and how it is put together.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -39,10 +39,10 @@ class Mail_Design {
 		Mail_Optin::init();
 		Mail_Server::init();
 		Rest_Mail::init();
-		add_action( 'openforms_entry_status_changed', array( self::class, 'status_changed' ), 10, 2 );
+		add_action( 'liberonda_forms_entry_status_changed', array( self::class, 'status_changed' ), 10, 2 );
 		foreach ( array( 'approved', 'rejected' ) as $answer ) {
 			add_action(
-				'openforms_entry_' . $answer,
+				'liberonda_forms_entry_' . $answer,
 				static function ( $entry, $doc ) use ( $answer ) {
 					self::answered( (int) $entry['id'], (array) $doc, $answer );
 				},
@@ -62,7 +62,7 @@ class Mail_Design {
 			'themes'   => $themes,
 			'fonts'    => Mail_Themes::FONTS,
 			'social'   => Mail_Themes::SOCIAL,
-			'icons'    => OPENFORMS_URL . 'assets/mail/',
+			'icons'    => LIBERONDA_FORMS_URL . 'assets/mail/',
 			'brand'    => Mail_Themes::site(),
 			'starters' => Mail_Starters::all(),
 			'optin'    => Mail_Optin::defaults(),
@@ -259,7 +259,7 @@ class Mail_Design {
 		$other = 'approved' === $answer ? 'rejected' : 'approved';
 		foreach ( (array) ( isset( $doc['notifications'] ) ? $doc['notifications'] : array() ) as $n ) {
 			if ( isset( $n['event'] ) && $other === $n['event'] ) {
-				$wpdb->query( $wpdb->prepare( "UPDATE %i SET status = 'failed', last_error = %s WHERE entry_id = %d AND source = %s AND kind = 'notification' AND status = 'queued' AND attempts = 0 AND next_at > %s", Install::table( 'mail' ), __( 'Not sent: the answer to the entry changed before this e-mail left.', 'openforms' ), $entry_id, $n['id'], current_time( 'mysql', true ) ) ); // phpcs:ignore WordPress.DB
+				$wpdb->query( $wpdb->prepare( "UPDATE %i SET status = 'failed', last_error = %s WHERE entry_id = %d AND source = %s AND kind = 'notification' AND status = 'queued' AND attempts = 0 AND next_at > %s", Install::table( 'mail' ), __( 'Not sent: the answer to the entry changed before this e-mail left.', 'liberonda-forms' ), $entry_id, $n['id'], current_time( 'mysql', true ) ) ); // phpcs:ignore WordPress.DB
 			}
 		}
 		Notifications::send( $entry, $doc, '', $answer );

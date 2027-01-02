@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\DeepCopy\TypeFilter;
+namespace LiberondaFormsLib\DeepCopy\TypeFilter;
 
 /**
  * @final

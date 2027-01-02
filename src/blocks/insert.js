@@ -1,4 +1,4 @@
-// "Add to an existing page" in the panel opens the editor of that page with window.openformsInsert.
+// "Add to an existing page" in the panel opens the editor of that page with window.liberondaFormsInsert.
 // On a page with content the form block goes to the end of it, once; a page without content gets a
 // notice with a button that does it. Either way the page is left for the person to save.
 //
@@ -11,14 +11,14 @@ const { __ } = window.wp.i18n;
 // The page the address asked for.
 const asked = Number( new URLSearchParams( window.location.search ).get( 'post' ) );
 // Remembers that somebody else was writing the page, over the reload of "Take over".
-const SKIPPED = 'openforms-insert-skipped';
-const NOTICE = 'openforms-inserted';
+const SKIPPED = 'liberonda-forms-insert-skipped';
+const NOTICE = 'liberonda-forms-inserted';
 
 // A reload does not add it again: the address no longer asks for it.
 function forget() {
 	const address = new URL( window.location.href );
-	address.searchParams.delete( 'openforms_insert' );
-	address.searchParams.delete( 'openforms_nonce' );
+	address.searchParams.delete( 'liberonda_forms_insert' );
+	address.searchParams.delete( 'liberonda_forms_nonce' );
 	window.history.replaceState( window.history.state, '', address );
 }
 
@@ -43,10 +43,10 @@ function synced( ref ) {
 // Where the content already shows this form: the place of the first such block, as the number of
 // each block on the way to it. Null when it does not, undefined while that cannot be told yet.
 function shown( blocks, form, seen = [] ) {
-	const code = new RegExp( `\\[openforms(_part)?\\s[^\\]]*\\b(id|form)=["']?${ form }\\b` );
+	const code = new RegExp( `\\[liberonda_forms(_part)?\\s[^\\]]*\\b(id|form)=["']?${ form }\\b` );
 	let answer = null;
 	for ( const [ number, { name, attributes, innerBlocks } ] of blocks.entries() ) {
-		if ( ( name.startsWith( 'openforms/' ) && form === attributes.formId ) || ( 'core/shortcode' === name && code.test( attributes.text ) ) ) {
+		if ( ( name.startsWith( 'liberonda-forms/' ) && form === attributes.formId ) || ( 'core/shortcode' === name && code.test( attributes.text ) ) ) {
 			return [ number ];
 		}
 		const ref = 'core/block' === name && ! seen.includes( attributes.ref ) ? attributes.ref : 0;
@@ -104,7 +104,7 @@ function choose( place, tries = 30, chosen = false ) {
 }
 
 // Whether the template lets the content take the block.
-const allowed = () => select( 'core/block-editor' ).canInsertBlockType( 'openforms/form', content() );
+const allowed = () => select( 'core/block-editor' ).canInsertBlockType( 'liberonda-forms/form', content() );
 
 // At the end of the content, in one step, so that one Undo takes it away. A form that is there
 // already is selected instead. Says whether it added.
@@ -118,7 +118,7 @@ function add( form ) {
 	if ( ! allowed() ) {
 		return false;
 	}
-	dispatch( 'core/editor' ).resetEditorBlocks( [ ...blocks, createBlock( 'openforms/form', { formId: form } ) ] );
+	dispatch( 'core/editor' ).resetEditorBlocks( [ ...blocks, createBlock( 'liberonda-forms/form', { formId: form } ) ] );
 	choose( [ blocks.length ] );
 	return true;
 }
@@ -133,7 +133,7 @@ function blank() {
 function put( form ) {
 	if ( ! blank() ) {
 		if ( add( form ) ) {
-			dispatch( 'core/notices' ).createInfoNotice( __( 'The form was added at the end of the page. Nothing is saved yet: check it, then save the page.', 'openforms' ), { id: NOTICE } );
+			dispatch( 'core/notices' ).createInfoNotice( __( 'The form was added at the end of the page. Nothing is saved yet: check it, then save the page.', 'liberonda-forms' ), { id: NOTICE } );
 		}
 		return;
 	}
@@ -142,11 +142,11 @@ function put( form ) {
 	}
 	// A page without content may still be offered a starter pattern, which would replace what is
 	// there: the person says when.
-	dispatch( 'core/notices' ).createInfoNotice( __( 'Add the form to this page', 'openforms' ), {
+	dispatch( 'core/notices' ).createInfoNotice( __( 'Add the form to this page', 'liberonda-forms' ), {
 		id: NOTICE,
 		actions: [
 			{
-				label: __( 'Add the form', 'openforms' ),
+				label: __( 'Add the form', 'liberonda-forms' ),
 				onClick: () => {
 					dispatch( 'core/notices' ).removeNotice( NOTICE );
 					if ( select( 'core/editor' ).getCurrentPostId() === asked ) {
@@ -182,13 +182,13 @@ function skipped() {
 	whenReady( () => setTimeout( () => {
 		if ( ! select( 'core/editor' ).isPostLocked() ) {
 			window.sessionStorage.removeItem( SKIPPED );
-			dispatch( 'core/notices' ).createWarningNotice( __( 'The form was not added: somebody else was editing this page. Add it from the block inserter, or again from OpenForms.', 'openforms' ), { id: NOTICE } );
+			dispatch( 'core/notices' ).createWarningNotice( __( 'The form was not added: somebody else was editing this page. Add it from the block inserter, or again from Liberonda Forms.', 'liberonda-forms' ), { id: NOTICE } );
 		}
 	}, 1000 ) );
 }
 
 export function insertFromPanel() {
-	const form = Number( window.openformsInsert?.form );
+	const form = Number( window.liberondaFormsInsert?.form );
 	if ( ! select( 'core/editor' ) ) {
 		return;
 	}
@@ -196,7 +196,7 @@ export function insertFromPanel() {
 		skipped();
 		return;
 	}
-	delete window.openformsInsert;
+	delete window.liberondaFormsInsert;
 	// The lock of the page, the view of its template and the windows are set just after the editor
 	// is ready: it must have been ready and clear twice in a row.
 	let calm = 0;

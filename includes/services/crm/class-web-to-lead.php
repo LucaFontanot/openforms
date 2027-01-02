@@ -2,13 +2,13 @@
 /**
  * Salesforce Web-to-Lead.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Crm;
+namespace Liberonda\Forms\Services\Crm;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,41 +25,41 @@ class Web_To_Lead extends Service {
 		return array(
 			'name'     => 'Salesforce Web-to-Lead',
 			'category' => 'crm',
-			'text'     => __( 'Creates leads in Salesforce without a key: only the number of your organisation is needed.', 'openforms' ),
+			'text'     => __( 'Creates leads in Salesforce without a key: only the number of your organisation is needed.', 'liberonda-forms' ),
 			'link'     => 'https://login.salesforce.com/',
 			'steps'    => array(
-				__( 'In Salesforce open Setup and search for Web-to-Lead. Switch it on.', 'openforms' ),
-				__( 'Search for Company Information in Setup and copy the "Salesforce.com Organization ID" here.', 'openforms' ),
+				__( 'In Salesforce open Setup and search for Web-to-Lead. Switch it on.', 'liberonda-forms' ),
+				__( 'Search for Company Information in Setup and copy the "Salesforce.com Organization ID" here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::setting( 'oid', __( 'Organization ID', 'openforms' ), array( 'required' => true, 'placeholder' => '00D...' ) ),
+			self::setting( 'oid', __( 'Organization ID', 'liberonda-forms' ), array( 'required' => true, 'placeholder' => '00D...' ) ),
 		);
 	}
 
 	public function test() {
 		return preg_match( '/^00D[A-Za-z0-9]{12}([A-Za-z0-9]{3})?$/D', trim( $this->key( 'oid' ) ) )
-			? __( 'The number is well formed. Salesforce answers nothing here: send a test from a form and look for the lead.', 'openforms' )
-			: self::no( __( 'An organization ID starts with 00D and has 15 or 18 letters and numbers.', 'openforms' ) );
+			? __( 'The number is well formed. Salesforce answers nothing here: send a test from a form and look for the lead.', 'liberonda-forms' )
+			: self::no( __( 'An organization ID starts with 00D and has 15 or 18 letters and numbers.', 'liberonda-forms' ) );
 	}
 
 	public function actions(): array {
 		return array(
 			'lead' => array(
-				'label'  => __( 'Create a lead', 'openforms' ),
+				'label'  => __( 'Create a lead', 'liberonda-forms' ),
 				'fields' => array(
 					self::last( array( 'required' => true ) ),
-					self::value( 'company', __( 'Company', 'openforms' ), 'text', array( 'required' => true, 'guess' => 'company', 'help' => __( 'Salesforce refuses a lead without a company.', 'openforms' ) ) ),
+					self::value( 'company', __( 'Company', 'liberonda-forms' ), 'text', array( 'required' => true, 'guess' => 'company', 'help' => __( 'Salesforce refuses a lead without a company.', 'liberonda-forms' ) ) ),
 					self::first(),
 					self::email(),
 					self::phone(),
-					self::value( 'source', __( 'Lead source', 'openforms' ), 'text', array( 'default' => 'Web' ) ),
-					self::message( __( 'Description', 'openforms' ), array( 'required' => false ) ),
+					self::value( 'source', __( 'Lead source', 'liberonda-forms' ), 'text', array( 'default' => 'Web' ) ),
+					self::message( __( 'Description', 'liberonda-forms' ), array( 'required' => false ) ),
 				),
-				'more'   => array( 'free' => true, 'help' => __( 'For a custom field write its number, such as 00N..., from the HTML that Salesforce makes under Web-to-Lead.', 'openforms' ) ),
+				'more'   => array( 'free' => true, 'help' => __( 'For a custom field write its number, such as 00N..., from the HTML that Salesforce makes under Web-to-Lead.', 'liberonda-forms' ) ),
 			),
 		);
 	}

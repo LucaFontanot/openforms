@@ -2,14 +2,14 @@
 /**
  * Intercom.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Support;
+namespace Liberonda\Forms\Services\Support;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Phone;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Phone;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,19 +26,19 @@ class Intercom extends Service {
 		return array(
 			'name'     => 'Intercom',
 			'category' => 'support',
-			'text'     => __( 'Creates or updates the person and starts a conversation.', 'openforms' ),
+			'text'     => __( 'Creates or updates the person and starts a conversation.', 'liberonda-forms' ),
 			'link'     => 'https://app.intercom.com/a/apps/_/developer-hub',
 			'steps'    => array(
-				__( 'In the Developer Hub of Intercom create an app for your workspace.', 'openforms' ),
-				__( 'Under Authentication copy the access token here, and choose where your workspace is kept.', 'openforms' ),
+				__( 'In the Developer Hub of Intercom create an app for your workspace.', 'liberonda-forms' ),
+				__( 'Under Authentication copy the access token here, and choose where your workspace is kept.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'Access token', 'openforms' ) ),
-			self::setting( 'region', __( 'Region', 'openforms' ), array( 'type' => 'select', 'choices' => array( 'us' => __( 'United States', 'openforms' ), 'eu' => __( 'Europe', 'openforms' ), 'au' => __( 'Australia', 'openforms' ) ), 'default' => 'us' ) ),
+			self::secret( __( 'Access token', 'liberonda-forms' ) ),
+			self::setting( 'region', __( 'Region', 'liberonda-forms' ), array( 'type' => 'select', 'choices' => array( 'us' => __( 'United States', 'liberonda-forms' ), 'eu' => __( 'Europe', 'liberonda-forms' ), 'au' => __( 'Australia', 'liberonda-forms' ) ), 'default' => 'us' ) ),
 		);
 	}
 
@@ -60,7 +60,7 @@ class Intercom extends Service {
 	public function actions(): array {
 		return array(
 			'conversation' => array(
-				'label'  => __( 'Start a conversation', 'openforms' ),
+				'label'  => __( 'Start a conversation', 'liberonda-forms' ),
 				'fields' => array(
 					self::message(),
 					self::email(),
@@ -70,7 +70,7 @@ class Intercom extends Service {
 				'more'   => array( 'source' => 'fields' ),
 			),
 			'contact' => array(
-				'label'  => __( 'Only add or update the person', 'openforms' ),
+				'label'  => __( 'Only add or update the person', 'liberonda-forms' ),
 				'fields' => array(
 					self::email(),
 					self::whole_name(),

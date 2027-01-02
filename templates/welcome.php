@@ -3,16 +3,16 @@
  * The screen before the first question, shown by the script.
  * $data: title (escaped), message (HTML), button (escaped), time (escaped).
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  * @version 1.0
  */
 
 defined( 'ABSPATH' ) || exit;
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the renderer.
 ?>
-<div class="opf-one-welcome" data-opf-welcome hidden>
-<h2 class="opf-one-title" tabindex="-1"><?php echo $data['title']; ?></h2>
-<?php echo '' === $data['message'] ? '' : '<div class="opf-one-text">' . $data['message'] . '</div>'; ?>
-<p class="opf-actions opf-one-go"><button type="button" class="opf-next wp-element-button wp-block-button__link" data-opf-start><?php echo $data['button']; ?></button>
-<?php echo '' === $data['time'] ? '' : '<span class="opf-one-time">' . $data['time'] . '</span>'; ?></p>
+<div class="lbf-one-welcome" data-lbf-welcome hidden>
+<h2 class="lbf-one-title" tabindex="-1"><?php echo $data['title']; ?></h2>
+<?php echo '' === $data['message'] ? '' : '<div class="lbf-one-text">' . $data['message'] . '</div>'; ?>
+<p class="lbf-actions lbf-one-go"><button type="button" class="lbf-next wp-element-button wp-block-button__link" data-lbf-start><?php echo $data['button']; ?></button>
+<?php echo '' === $data['time'] ? '' : '<span class="lbf-one-time">' . $data['time'] . '</span>'; ?></p>
 </div>

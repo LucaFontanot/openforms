@@ -15,7 +15,7 @@ export function EntryPlace( { entry, reload } ) {
 		setBusy( true );
 		try {
 			await post( `/entries/${ entry.id }/place` );
-			toast( __( 'The place is given, and the e-mails are on their way', 'openforms' ) );
+			toast( __( 'The place is given, and the e-mails are on their way', 'liberonda-forms' ) );
 		} catch ( e ) {
 			toast( errorText( e ), 'error' );
 		}
@@ -23,16 +23,16 @@ export function EntryPlace( { entry, reload } ) {
 		setBusy( false );
 	};
 	return (
-		<Section title={ __( 'Waiting list', 'openforms' ) }>
-			<div className="of-stack">
+		<Section title={ __( 'Waiting list', 'liberonda-forms' ) }>
+			<div className="lbf-a-stack">
 				{ place.choices.length > 0 && <p dir="auto"><strong>{ place.choices.join( ', ' ) }</strong></p> }
-				{ held ? <p>{ __( 'It waits for a place once it is back among the entries.', 'openforms' ) }</p> : (
-					<div className="of-decide">
-						<p>{ place.place > 0 && sprintf( __( 'Number %d in the list.', 'openforms' ), place.place ) } { place.free ? __( 'There is a free place.', 'openforms' ) : __( 'All places are taken: this one would be one more.', 'openforms' ) }</p>
-						<div className="of-row"><Button small kind="primary" icon="check" busy={ busy } disabled={ busy } onClick={ give }>{ __( 'Give a place', 'openforms' ) }</Button></div>
+				{ held ? <p>{ __( 'It waits for a place once it is back among the entries.', 'liberonda-forms' ) }</p> : (
+					<div className="lbf-a-decide">
+						<p>{ place.place > 0 && sprintf( __( 'Number %d in the list.', 'liberonda-forms' ), place.place ) } { place.free ? __( 'There is a free place.', 'liberonda-forms' ) : __( 'All places are taken: this one would be one more.', 'liberonda-forms' ) }</p>
+						<div className="lbf-a-row"><Button small kind="primary" icon="check" busy={ busy } disabled={ busy } onClick={ give }>{ __( 'Give a place', 'liberonda-forms' ) }</Button></div>
 					</div>
 				) }
-				<p className="of-muted">{ __( 'The e-mails and services of this entry wait until then.', 'openforms' ) }</p>
+				<p className="lbf-a-muted">{ __( 'The e-mails and services of this entry wait until then.', 'liberonda-forms' ) }</p>
 			</div>
 		</Section>
 	);

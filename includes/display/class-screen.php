@@ -2,16 +2,16 @@
 /**
  * One question at a time, the page that shows the answers before sending, and the looks of the steps.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Display;
+namespace Liberonda\Forms\Display;
 
-use OpenForms\Fields;
-use OpenForms\Forms;
-use OpenForms\Schema;
-use OpenForms\Seal;
-use OpenForms\Templates;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Seal;
+use Liberonda\Forms\Templates;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 class Screen {
 
 	/** Key of the page added at the end. */
-	const REVIEW = 'opf_review';
+	const REVIEW = 'liberonda_forms_review';
 
 	/** Form id => what goes before the form element, between prepare() and markup(). */
 	private static $ready = array();
@@ -45,30 +45,30 @@ class Screen {
 				'next'    => $doc['settings']['next'],
 				'back'    => $doc['settings']['back'],
 				/* translators: 1: number of the question, 2: how many there are. */
-				'of'      => __( 'Question %1$s of %2$s', 'openforms' ),
-				'enter'   => __( 'press Enter', 'openforms' ),
-				'ctrl'    => __( 'press Ctrl + Enter', 'openforms' ),
-				'several' => __( 'Choose as many as you like', 'openforms' ),
+				'of'      => __( 'Question %1$s of %2$s', 'liberonda-forms' ),
+				'enter'   => __( 'press Enter', 'liberonda-forms' ),
+				'ctrl'    => __( 'press Ctrl + Enter', 'liberonda-forms' ),
+				'several' => __( 'Choose as many as you like', 'liberonda-forms' ),
 				/* translators: %s: name of a field and what is wrong with it. */
-				'wrong'   => __( 'Please check: %s', 'openforms' ),
+				'wrong'   => __( 'Please check: %s', 'liberonda-forms' ),
 			);
 		}
 		if ( $part['review'] ) {
 			$doc['fields'][] = self::review( $part );
 			$set            += array(
-				'change' => __( 'Change', 'openforms' ),
+				'change' => __( 'Change', 'liberonda-forms' ),
 				/* translators: %s: name of a field. */
-				'changes' => __( 'Change: %s', 'openforms' ),
-				'empty'  => __( 'Not answered', 'openforms' ),
+				'changes' => __( 'Change: %s', 'liberonda-forms' ),
+				'empty'  => __( 'Not answered', 'liberonda-forms' ),
 			);
 		}
 		if ( 'none' !== $part['move'] ) {
 			$set['move'] = $part['move'];
 		}
 		foreach ( self::parts( $doc ) as $name ) {
-			wp_enqueue_script( 'openforms-' . $name );
+			wp_enqueue_script( 'liberonda_forms_' . $name );
 		}
-		$html = $set ? '<div hidden data-opf-show="' . esc_attr( (string) wp_json_encode( $set ) ) . '"></div>' : '';
+		$html = $set ? '<div hidden data-lbf-show="' . esc_attr( (string) wp_json_encode( $set ) ) . '"></div>' : '';
 		if ( $one ) {
 			$html .= self::side( $part['one'] ) . self::welcome( $doc, $part );
 		}
@@ -84,7 +84,7 @@ class Screen {
 			if ( 'hidden' !== $field['label_position'] ) {
 				$doc['fields'][ $i ]['label_position'] = 'top';
 			}
-			foreach ( \OpenForms\Repeater\Rows::fields( $field ) as $n => $inner ) {
+			foreach ( \Liberonda\Forms\Repeater\Rows::fields( $field ) as $n => $inner ) {
 				if ( 'hidden' !== $inner['label_position'] ) {
 					$doc['fields'][ $i ]['fields'][ $n ]['label_position'] = 'top';
 				}
@@ -100,7 +100,7 @@ class Screen {
 					array(
 						'type'  => 'page',
 						'key'   => self::REVIEW,
-						'label' => '' !== $part['review_title'] ? $part['review_title'] : __( 'Check your answers', 'openforms' ),
+						'label' => '' !== $part['review_title'] ? $part['review_title'] : __( 'Check your answers', 'liberonda-forms' ),
 						'help'  => $part['review_message'],
 					),
 				),
@@ -111,7 +111,7 @@ class Screen {
 
 	private static function classes( array $one ) {
 		$media = $one['picture'] || $one['color'];
-		return ' opf-one' . ( $media && 'none' !== $one['side'] ? ' opf-one-' . $one['side'] : '' );
+		return ' lbf-one' . ( $media && 'none' !== $one['side'] ? ' lbf-one-' . $one['side'] : '' );
 	}
 
 	/** The picture or colour beside the questions, or behind them. */
@@ -119,12 +119,12 @@ class Screen {
 		if ( 'none' === $one['side'] || ! ( $one['picture'] || $one['color'] ) ) {
 			return '';
 		}
-		$style = $one['color'] ? '--opf-side:' . $one['color'] . ';' : '';
+		$style = $one['color'] ? '--lbf-side:' . $one['color'] . ';' : '';
 		if ( 'behind' === $one['side'] ) {
-			$style .= '--opf-shade:' . (int) $one['shade'] . '%;';
+			$style .= '--lbf-shade:' . (int) $one['shade'] . '%;';
 		}
 		$image = $one['picture'] ? wp_get_attachment_image( $one['picture'], '1536x1536', false, array( 'alt' => '', 'sizes' => 'behind' === $one['side'] ? '100vw' : '50vw' ) ) : ''; // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
-		return '<div class="opf-one-side" aria-hidden="true"' . ( $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . '>' . $image . '</div>';
+		return '<div class="lbf-one-side" aria-hidden="true"' . ( $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . '>' . $image . '</div>';
 	}
 
 	/** The screen before the first question. */
@@ -136,14 +136,14 @@ class Screen {
 		if ( $part['one']['time'] ) {
 			$minutes = max( 1, (int) round( self::questions( $doc ) * 9 / 60 ) );
 			/* translators: %s: number of minutes. */
-			$time = sprintf( _n( 'Takes about %s minute', 'Takes about %s minutes', $minutes, 'openforms' ), number_format_i18n( $minutes ) );
+			$time = sprintf( _n( 'Takes about %s minute', 'Takes about %s minutes', $minutes, 'liberonda-forms' ), number_format_i18n( $minutes ) );
 		}
 		return Templates::render(
 			'welcome',
 			array(
-				'title'   => \OpenForms\Renderer::text( '' !== $part['welcome_title'] ? $part['welcome_title'] : $doc['title'] ),
+				'title'   => \Liberonda\Forms\Renderer::text( '' !== $part['welcome_title'] ? $part['welcome_title'] : $doc['title'] ),
 				'message' => wp_kses_post( wpautop( $part['welcome_message'] ) ),
-				'button'  => \OpenForms\Renderer::text( '' !== $part['welcome_button'] ? $part['welcome_button'] : __( 'Start', 'openforms' ) ),
+				'button'  => \Liberonda\Forms\Renderer::text( '' !== $part['welcome_button'] ? $part['welcome_button'] : __( 'Start', 'liberonda-forms' ) ),
 				'time'    => esc_html( $time ),
 			)
 		);
@@ -197,7 +197,7 @@ class Screen {
 			return $html;
 		}
 		$html = substr( $html, 0, $at ) . Seal::html( $before ) . substr( $html, $at );
-		return preg_replace( '/class="opf opf-whole/', '$0' . $class, $html, 1 );
+		return preg_replace( '/class="lbf lbf-whole/', '$0' . $class, $html, 1 );
 	}
 
 	/**
@@ -212,12 +212,12 @@ class Screen {
 		if ( ! $post instanceof \WP_Post || ! self::fills( $post->post_content ) ) {
 			return $template;
 		}
-		return OPENFORMS_PATH . 'includes/display/window.php';
+		return LIBERONDA_FORMS_PATH . 'includes/display/window.php';
 	}
 
 	/** Whether a content holds a whole form that fills the window. */
 	private static function fills( $content ) {
-		preg_match_all( '/<!-- wp:openforms\/form (\{.*?\}) \/?-->|\[openforms\s([^\]]*)\]/', (string) $content, $found, PREG_SET_ORDER );
+		preg_match_all( '/<!-- wp:liberonda-forms\/form (\{.*?\}) \/?-->|\[liberonda_forms\s([^\]]*)\]/', (string) $content, $found, PREG_SET_ORDER );
 		foreach ( array_slice( $found, 0, 20 ) as $match ) {
 			$atts = '' !== $match[1] ? (array) json_decode( $match[1], true ) : (array) shortcode_parse_atts( $match[2] );
 			$id   = isset( $atts['formId'] ) ? $atts['formId'] : ( isset( $atts['id'] ) ? $atts['id'] : 0 );

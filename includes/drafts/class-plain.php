@@ -2,25 +2,25 @@
 /**
  * Saving and continuing without JavaScript.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Drafts;
+namespace Liberonda\Forms\Drafts;
 
-use OpenForms\After\Origin;
-use OpenForms\Answers;
-use OpenForms\Forms;
-use OpenForms\Hooks;
-use OpenForms\Languages;
-use OpenForms\Schema;
-use OpenForms\Submission_Page;
-use OpenForms\Templates;
-use OpenForms\Uploads;
+use Liberonda\Forms\After\Origin;
+use Liberonda\Forms\Answers;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Hooks;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Submission_Page;
+use Liberonda\Forms\Templates;
+use Liberonda\Forms\Uploads;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The button of the form posts it to its own page with "opf_draft": save answers with a page that
+ * The button of the form posts it to its own page with "liberonda_forms_draft": save answers with a page that
  * holds the link, mail sends that link, open shows the form again with the answers in it.
  *
  * @internal
@@ -49,20 +49,20 @@ class Plain {
 	/** Reads what was posted. */
 	public static function handle() {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- pages are cached, so there is no nonce; nothing happens in the name of a user.
-		if ( ! isset( $_POST['opf_draft'], $_POST['opf_form'] ) || ! is_string( $_POST['opf_draft'] ) || ! is_scalar( $_POST['opf_form'] ) || isset( $_GET['opf_preview'] ) ) {
+		if ( ! isset( $_POST['liberonda_forms_draft'], $_POST['liberonda_forms_form'] ) || ! is_string( $_POST['liberonda_forms_draft'] ) || ! is_scalar( $_POST['liberonda_forms_form'] ) || isset( $_GET['liberonda_forms_preview'] ) ) {
 			return;
 		}
-		$do = sanitize_key( $_POST['opf_draft'] );
+		$do = sanitize_key( $_POST['liberonda_forms_draft'] );
 		if ( ! in_array( $do, array( 'save', 'mail', 'open' ), true ) ) {
 			return;
 		}
 		$post    = wp_unslash( $_POST );
-		$form_id = absint( $post['opf_form'] );
+		$form_id = absint( $post['liberonda_forms_form'] );
 		// It is not a message: nothing else may read it as one.
-		unset( $_POST['opf_form'] );
+		unset( $_POST['liberonda_forms_form'] );
 		nocache_headers();
 		$doc  = Forms::published( $form_id );
-		$lang = $doc ? Languages::pick( $doc, isset( $post['opf_lang'] ) && is_string( $post['opf_lang'] ) ? $post['opf_lang'] : '' ) : get_locale();
+		$lang = $doc ? Languages::pick( $doc, isset( $post['liberonda_forms_lang'] ) && is_string( $post['liberonda_forms_lang'] ) ? $post['liberonda_forms_lang'] : '' ) : get_locale();
 		if ( 'open' === $do ) {
 			self::open( $form_id, $doc, $post, $lang );
 			return;
@@ -92,18 +92,18 @@ class Plain {
 
 	/** The form with the answers of a link that was pasted in it. */
 	private static function open( $form_id, $doc, array $post, $lang ) {
-		$token = isset( $post['opf_draft_token'] ) && is_string( $post['opf_draft_token'] ) ? $post['opf_draft_token'] : '';
-		if ( isset( $post['opf_draft_link'] ) && is_string( $post['opf_draft_link'] ) && preg_match( '/([0-9a-f]{64})\s*$/D', $post['opf_draft_link'], $found ) ) {
+		$token = isset( $post['liberonda_forms_draft_token'] ) && is_string( $post['liberonda_forms_draft_token'] ) ? $post['liberonda_forms_draft_token'] : '';
+		if ( isset( $post['liberonda_forms_draft_link'] ) && is_string( $post['liberonda_forms_draft_link'] ) && preg_match( '/([0-9a-f]{64})\s*$/D', $post['liberonda_forms_draft_link'], $found ) ) {
 			$token = $found[1];
 		}
 		$done = $doc ? Saving::open( $form_id, $token, $lang ) : Saving::lost();
 		if ( is_wp_error( $done ) ) {
 			// The words of the visitor are still in the request, and stay in the form.
-			$answers = $doc ? Kept::answers( $doc, isset( $post['opf'] ) ? $post['opf'] : array() ) : array();
+			$answers = $doc ? Kept::answers( $doc, isset( $post['liberonda_forms'] ) ? $post['liberonda_forms'] : array() ) : array();
 			$told    = Languages::in(
 				$lang,
 				static function () use ( $token ) {
-					return Store::is_token( $token ) ? Saving::lost()->get_error_message() : __( 'This is not a link to saved answers. Paste all of it.', 'openforms' );
+					return Store::is_token( $token ) ? Saving::lost()->get_error_message() : __( 'This is not a link to saved answers. Paste all of it.', 'liberonda-forms' );
 				}
 			);
 
@@ -118,7 +118,7 @@ class Plain {
 				static function () use ( $doc, $lang ) {
 					$never = Kept::forgotten( Schema::localize( $doc, $lang ) );
 					/* translators: %s: names of fields. */
-					return array_merge( array( __( 'Your answers are back.', 'openforms' ) ), $never ? array( sprintf( __( 'These are never kept, please fill them in again: %s.', 'openforms' ), implode( ', ', $never ) ) ) : array() );
+					return array_merge( array( __( 'Your answers are back.', 'liberonda-forms' ) ), $never ? array( sprintf( __( 'These are never kept, please fill them in again: %s.', 'liberonda-forms' ), implode( ', ', $never ) ) ) : array() );
 				}
 			);
 
@@ -128,7 +128,7 @@ class Plain {
 			);
 		}
 		if ( $doc ) {
-			$read = Answers::read( Schema::localize( $doc, $lang ), array( 'opf' => $answers ), $lang );
+			$read = Answers::read( Schema::localize( $doc, $lang ), array( 'liberonda_forms' => $answers ), $lang );
 			Submission_Page::show(
 				$form_id,
 				array(
@@ -150,8 +150,8 @@ class Plain {
 
 	/** Sends the link, and gives the same page again. */
 	private static function mailed( $form_id, array $post, $lang ): array {
-		$token = isset( $post['opf_draft_token'] ) ? $post['opf_draft_token'] : '';
-		$done  = Saving::mail( $form_id, $token, isset( $post['opf_draft_email'] ) ? $post['opf_draft_email'] : '' );
+		$token = isset( $post['liberonda_forms_draft_token'] ) ? $post['liberonda_forms_draft_token'] : '';
+		$done  = Saving::mail( $form_id, $token, isset( $post['liberonda_forms_draft_email'] ) ? $post['liberonda_forms_draft_email'] : '' );
 		$row   = Store::find( $token, $form_id );
 		$said  = is_wp_error( $done ) ? $done->get_error_message() : Visitor::on_its_way();
 		return self::page( $form_id, $lang, array( 'said' => $said ) + ( $row ? self::link( $row, $token ) : array() ), is_wp_error( $done ) ? $done->get_error_data()['status'] : 200 );
@@ -186,7 +186,7 @@ class Plain {
 					'back'  => '',
 					'mail'  => false,
 					'never' => array(),
-					'title' => empty( $view['link'] ) ? __( 'Your answers were not saved', 'openforms' ) : __( 'Your answers are saved', 'openforms' ),
+					'title' => empty( $view['link'] ) ? __( 'Your answers were not saved', 'liberonda-forms' ) : __( 'Your answers are saved', 'liberonda-forms' ),
 					'site'  => wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES ),
 					'code'  => $lang,
 					'lang'  => str_replace( '_', '-', $lang ),

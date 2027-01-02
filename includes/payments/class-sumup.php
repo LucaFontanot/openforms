@@ -2,10 +2,10 @@
 /**
  * SumUp.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -35,24 +35,24 @@ class Sumup extends Gateway {
 		return array(
 			'name'     => 'SumUp',
 			'category' => 'payment',
-			'text'     => __( 'Cards, Apple Pay and Google Pay on the payment page of SumUp. Single payments, in the currency of your account.', 'openforms' ),
+			'text'     => __( 'Cards, Apple Pay and Google Pay on the payment page of SumUp. Single payments, in the currency of your account.', 'liberonda-forms' ),
 			'steps'    => array(
-				__( 'In your SumUp account open the settings for developers and create a secret API key.', 'openforms' ),
-				__( 'Copy the merchant code, which is in the profile of your business.', 'openforms' ),
-				__( 'For tests create a sandbox account in the same place: it has its own key and merchant code.', 'openforms' ),
+				__( 'In your SumUp account open the settings for developers and create a secret API key.', 'liberonda-forms' ),
+				__( 'Copy the merchant code, which is in the profile of your business.', 'liberonda-forms' ),
+				__( 'For tests create a sandbox account in the same place: it has its own key and merchant code.', 'liberonda-forms' ),
 			),
 			'link'     => 'https://me.sumup.com/settings/api-keys',
 		);
 	}
 
 	public function label(): string {
-		return __( 'Card', 'openforms' );
+		return __( 'Card', 'liberonda-forms' );
 	}
 
 	protected function pair(): array {
 		return array(
-			self::secret( __( 'API key', 'openforms' ), 'secret' ),
-			self::setting( 'merchant', __( 'Merchant code', 'openforms' ), array( 'required' => true ) ),
+			self::secret( __( 'API key', 'liberonda-forms' ), 'secret' ),
+			self::setting( 'merchant', __( 'Merchant code', 'liberonda-forms' ), array( 'required' => true ) ),
 		);
 	}
 
@@ -79,10 +79,10 @@ class Sumup extends Gateway {
 	public function test() {
 		$found = $this->get( '/v1/merchants/' . rawurlencode( $this->own( 'merchant' ) ) );
 		if ( is_wp_error( $found ) ) {
-			return 404 === self::refusal( $found ) ? self::no( __( 'SumUp does not know this merchant code.', 'openforms' ) ) : $found;
+			return 404 === self::refusal( $found ) ? self::no( __( 'SumUp does not know this merchant code.', 'liberonda-forms' ) ) : $found;
 		}
 		if ( ! empty( $found['sandbox'] ) !== $this->testing() ) {
-			return self::no( $this->testing() ? __( 'This is a real account: for tests use a sandbox account of SumUp.', 'openforms' ) : __( 'This is a sandbox account: real payments need the key of your own account.', 'openforms' ) );
+			return self::no( $this->testing() ? __( 'This is a real account: for tests use a sandbox account of SumUp.', 'liberonda-forms' ) : __( 'This is a sandbox account: real payments need the key of your own account.', 'liberonda-forms' ) );
 		}
 		$all                               = (array) $this->state( 'currencies' );
 		$all[ $this->own( 'merchant' ) ] = (string) self::at( $found, 'default_currency' );
@@ -171,7 +171,7 @@ class Sumup extends Gateway {
 
 	public function refund( array $payment, $units, $key ) {
 		if ( '' === $payment['charge'] ) {
-			return self::no( __( 'SumUp does not say which transaction to refund. Do it in its dashboard.', 'openforms' ) );
+			return self::no( __( 'SumUp does not say which transaction to refund. Do it in its dashboard.', 'liberonda-forms' ) );
 		}
 		$out = $this->call( 'POST', '/v1.0/merchants/' . rawurlencode( $this->own( 'merchant' ) ) . '/payments/' . rawurlencode( $payment['charge'] ) . '/refunds', array( 'json' => array( 'amount' => (int) $units ) ) );
 		return is_wp_error( $out ) ? $out : array( 'ref' => (string) self::at( $out['data'], 'id' ) );

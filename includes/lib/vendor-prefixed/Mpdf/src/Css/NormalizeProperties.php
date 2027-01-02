@@ -1,13 +1,13 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Css;
+namespace LiberondaFormsLib\Mpdf\Css;
 
-use OpenFormsLib\Mpdf\Color\ColorConverter;
-use OpenFormsLib\Mpdf\Mpdf;
-use OpenFormsLib\Mpdf\PageFormat;
-use OpenFormsLib\Mpdf\SizeConverter;
-use OpenFormsLib\Mpdf\Utils\Arrays;
-use OpenFormsLib\Mpdf\Utils\UtfString;
+use LiberondaFormsLib\Mpdf\Color\ColorConverter;
+use LiberondaFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\PageFormat;
+use LiberondaFormsLib\Mpdf\SizeConverter;
+use LiberondaFormsLib\Mpdf\Utils\Arrays;
+use LiberondaFormsLib\Mpdf\Utils\UtfString;
 
 class NormalizeProperties
 {
@@ -1032,7 +1032,7 @@ class NormalizeProperties
 			return array_map(function ($value) {
 				return (int) ($value / Mpdf::SCALE);
 			}, PageFormat::getSizeFromName($value[0]));
-		} catch (\OpenFormsLib\Mpdf\MpdfException $e) {
+		} catch (\LiberondaFormsLib\Mpdf\MpdfException $e) {
 			// noop
 		}
 
@@ -1042,13 +1042,13 @@ class NormalizeProperties
 			$width = $this->sizeConverter->convert($value[0]);
 			$height = $this->sizeConverter->convert(isset($value[1]) ? $value[1] : $value[0]);
 			if ($width <= 0 || $height <= 0) {
-				throw new \OpenFormsLib\Mpdf\MpdfException('Provided CSS page size results in zero or less');
+				throw new \LiberondaFormsLib\Mpdf\MpdfException('Provided CSS page size results in zero or less');
 			}
 
 			return [$width, $height];
 		}
 
-		throw new \OpenFormsLib\Mpdf\MpdfException('Unable to process CSS page size');
+		throw new \LiberondaFormsLib\Mpdf\MpdfException('Unable to process CSS page size');
 	}
 
 }

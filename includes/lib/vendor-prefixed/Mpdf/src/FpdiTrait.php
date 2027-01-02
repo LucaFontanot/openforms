@@ -1,25 +1,25 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
-use OpenFormsLib\setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Filter\AsciiHex;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfHexString;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfIndirectObject;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfNull;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfNumeric;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfStream;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfString;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfType;
-use OpenFormsLib\setasign\Fpdi\PdfParser\Type\PdfTypeException;
-use OpenFormsLib\setasign\Fpdi\PdfReader\PageBoundaries;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Filter\AsciiHex;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfHexString;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfIndirectObject;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfNull;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfNumeric;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfStream;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfString;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfType;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\Type\PdfTypeException;
+use LiberondaFormsLib\setasign\Fpdi\PdfReader\PageBoundaries;
 
 /**
  * @mixin Mpdf
  */
 trait FpdiTrait
 {
-	use \OpenFormsLib\setasign\Fpdi\FpdiTrait {
+	use \LiberondaFormsLib\setasign\Fpdi\FpdiTrait {
 		writePdfType as fpdiWritePdfType;
 		useImportedPage as fpdiUseImportedPage;
 		importPage as fpdiImportPage;
@@ -173,7 +173,7 @@ trait FpdiTrait
 	 * @return array
 	 * @throws CrossReferenceException
 	 * @throws PdfTypeException
-	 * @throws \OpenFormsLib\setasign\Fpdi\PdfParser\PdfParserException
+	 * @throws \LiberondaFormsLib\setasign\Fpdi\PdfParser\PdfParserException
 	 * @deprecated Handled automatically in self::importPage() when $importExternalLinks = true (default))
 	 */
 	public function getImportedExternalPageLinks($pageNumber)
@@ -211,7 +211,7 @@ trait FpdiTrait
 	/**
 	 * @throws CrossReferenceException
 	 * @throws PdfTypeException
-	 * @throws \OpenFormsLib\setasign\Fpdi\PdfParser\PdfParserException
+	 * @throws \LiberondaFormsLib\setasign\Fpdi\PdfParser\PdfParserException
 	 */
 	public function writeImportedPagesAndResolvedObjects()
 	{

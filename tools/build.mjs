@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 process.chdir( join( dirname( fileURLToPath( import.meta.url ) ), '..' ) );
 const watch = process.argv.includes( '--watch' );
 
-// As in OpenGDPR: JSX calls h(), which src/<name>/wp.js takes from wp.element.
+// As in Liberonda Privacy: JSX calls h(), which src/<name>/wp.js takes from wp.element.
 function bundle( source, outdir, entries ) {
 	const entryPoints = Object.fromEntries( Object.entries( entries ).filter( ( [ , file ] ) => existsSync( file ) ) );
 	const shim = join( source, 'wp.js' );

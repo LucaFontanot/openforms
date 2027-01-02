@@ -2,14 +2,14 @@
 /**
  * What a form sends to a service.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
-use OpenForms\Cleaner;
-use OpenForms\Entries;
-use OpenForms\Logic;
+use Liberonda\Forms\Cleaner;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Logic;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -157,11 +157,11 @@ class Feeds {
 			$given = isset( $values[ $feed['consent'] ] ) ? $values[ $feed['consent'] ] : '';
 			// A field that no longer exists gives no consent.
 			if ( in_array( $given, array( '', false, 0, '0', 'no', null, array() ), true ) ) {
-				return __( 'Not sent: the consent box was not ticked.', 'openforms' );
+				return __( 'Not sent: the consent box was not ticked.', 'liberonda-forms' );
 			}
 		}
 		if ( ! empty( $feed['when'] ) && ! Logic::test( $feed['when'], $values, $doc['fields'] ) ) {
-			return __( 'Not sent: the condition was not met.', 'openforms' );
+			return __( 'Not sent: the condition was not met.', 'liberonda-forms' );
 		}
 		return '';
 	}
@@ -194,15 +194,15 @@ class Feeds {
 				$missing = self::missing( $service, $feed );
 				if ( $missing ) {
 					/* translators: 1: name of an integration, 2: names of values. */
-					$add( 'warning', 'feed_incomplete', sprintf( __( 'The integration "%1$s" sends nothing until you fill in: %2$s.', 'openforms' ), $name, implode( ', ', $missing ) ) );
+					$add( 'warning', 'feed_incomplete', sprintf( __( 'The integration "%1$s" sends nothing until you fill in: %2$s.', 'liberonda-forms' ), $name, implode( ', ', $missing ) ) );
 				}
 				if ( ! $service->configured() ) {
 					/* translators: %s: name of an integration. */
-					$add( 'warning', 'feed_off', sprintf( __( 'The integration "%s" sends nothing: the service is not connected to this site.', 'openforms' ), $name ) );
+					$add( 'warning', 'feed_off', sprintf( __( 'The integration "%s" sends nothing: the service is not connected to this site.', 'liberonda-forms' ), $name ) );
 				}
 				if ( '' !== $feed['consent'] && ! in_array( $feed['consent'], $keys, true ) ) {
 					/* translators: %s: name of an integration. */
-					$add( 'warning', 'feed_consent', sprintf( __( 'The integration "%s" waits for the consent of a field that no longer exists, and sends nothing.', 'openforms' ), $name ) );
+					$add( 'warning', 'feed_consent', sprintf( __( 'The integration "%s" waits for the consent of a field that no longer exists, and sends nothing.', 'liberonda-forms' ), $name ) );
 				}
 			}
 		}
@@ -213,13 +213,13 @@ class Feeds {
 		$missing = self::missing( $service, $feed );
 		if ( $missing ) {
 			/* translators: %s: names of values. */
-			return new \WP_Error( 'opf_feed_incomplete', sprintf( __( 'Not complete in the form: %s.', 'openforms' ), implode( ', ', $missing ) ), array( 'retry' => false ) );
+			return new \WP_Error( 'liberonda_forms_feed_incomplete', sprintf( __( 'Not complete in the form: %s.', 'liberonda-forms' ), implode( ', ', $missing ) ), array( 'retry' => false ) );
 		}
 		$delivery = new Delivery( $service, $entry, $doc, $feed, $test );
 		foreach ( $service->action( $feed['action'] )['fields'] as $field ) {
 			if ( ! empty( $field['required'] ) && in_array( $field['type'], array( 'text', 'area', 'tags' ), true ) && '' === $delivery->get( $field['name'] ) ) {
 				/* translators: %s: name of a value. */
-				return new \WP_Error( 'opf_feed_empty', sprintf( __( 'Nothing to send as "%s": the answer is empty or marked as sensitive.', 'openforms' ), $field['label'] ), array( 'retry' => false ) );
+				return new \WP_Error( 'liberonda_forms_feed_empty', sprintf( __( 'Nothing to send as "%s": the answer is empty or marked as sensitive.', 'liberonda-forms' ), $field['label'] ), array( 'retry' => false ) );
 			}
 		}
 		$answer = $service->send( $delivery );
@@ -231,7 +231,7 @@ class Feeds {
 	public static function learn( Connection $service, $answer ) {
 		if ( ! is_wp_error( $answer ) ) {
 			$service->remember( array( 'error' => null ) );
-		} elseif ( 'opf_service_auth' === $answer->get_error_code() ) {
+		} elseif ( 'liberonda_forms_service_auth' === $answer->get_error_code() ) {
 			$service->remember( array( 'error' => Library::clean_error( $service, $answer->get_error_message() ) ) );
 		}
 	}

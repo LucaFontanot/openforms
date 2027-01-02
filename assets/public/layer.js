@@ -4,7 +4,7 @@
 ( function () {
 	'use strict';
 
-	const source = document.getElementById( 'opf-layers' );
+	const source = document.getElementById( 'lbf-layers' );
 	if ( ! source ) {
 		return;
 	}
@@ -38,7 +38,7 @@
 			// Kept for this page only.
 		}
 	};
-	const nameOf = ( layer ) => 'opf-layer-' + layer.id;
+	const nameOf = ( layer ) => 'lbf-layer-' + layer.id;
 	const note = ( layer, more ) => ! sample && keep( 'localStorage', nameOf( layer ), { ...recall( 'localStorage', nameOf( layer ) ), ...more } );
 
 	/* Who and when. */
@@ -52,7 +52,7 @@
 	};
 	// Where the visit began: the page on which the form opens may be another one.
 	const arrival = () => {
-		let from = recall( 'sessionStorage', 'opf-came' );
+		let from = recall( 'sessionStorage', 'lbf-came' );
 		if ( undefined === from.site ) {
 			const query = new URLSearchParams( window.location.search );
 			let site = '';
@@ -65,7 +65,7 @@
 			for ( const name of [ 'utm_source', 'utm_medium', 'utm_campaign' ] ) {
 				from[ name ] = ( query.get( name ) || '' ).slice( 0, 200 );
 			}
-			keep( 'sessionStorage', 'opf-came', from );
+			keep( 'sessionStorage', 'lbf-came', from );
 		}
 		return from;
 	};
@@ -104,7 +104,7 @@
 		if ( ! window.trustedTypes ) {
 			return value;
 		}
-		policy = policy || window.trustedTypes.createPolicy( 'openforms-layer', { createHTML: ( text ) => text, createScript: ( text ) => text, createScriptURL: ( text ) => text } );
+		policy = policy || window.trustedTypes.createPolicy( 'liberonda-forms-layer', { createHTML: ( text ) => text, createScript: ( text ) => text, createScriptURL: ( text ) => text } );
 		return policy[ kind ]( value );
 	};
 	// Resolves also when it fails or takes too long: a form without one of its files still works.
@@ -172,16 +172,16 @@
 				}
 				return arrived( link );
 			} );
-			layer.root.querySelector( '.opf-layer-form' ).append( ...inside.childNodes );
-			const art = layer.root.querySelector( 'template.opf-layer-picture' );
+			layer.root.querySelector( '.lbf-layer-form' ).append( ...inside.childNodes );
+			const art = layer.root.querySelector( 'template.lbf-layer-picture' );
 			if ( art ) {
 				const picture = document.createElement( 'div' );
-				picture.className = 'opf-layer-art opf-layer-art-' + art.dataset.opfSide;
+				picture.className = 'lbf-layer-art lbf-layer-art-' + art.dataset.lbfSide;
 				picture.append( document.importNode( art.content, true ) );
 				art.replaceWith( picture );
-				layer.box.classList.add( 'opf-layer-pictured-' + art.dataset.opfSide );
+				layer.box.classList.add( 'lbf-layer-pictured-' + art.dataset.lbfSide );
 			}
-			document.dispatchEvent( new Event( 'opf:boot' ) );
+			document.dispatchEvent( new Event( 'liberonda_forms:boot' ) );
 			await Promise.all( [ ...styles, ...links ] );
 			wear( layer );
 		} )();
@@ -201,12 +201,12 @@
 				break;
 			}
 		}
-		el.style.setProperty( '--opf-l-paper', paper );
-		el.style.setProperty( '--opf-l-ink', getComputedStyle( document.body ).color );
+		el.style.setProperty( '--lbf-l-paper', paper );
+		el.style.setProperty( '--lbf-l-ink', getComputedStyle( document.body ).color );
 	};
 	const wear = ( layer ) => {
-		const form = layer.root.querySelector( '.opf-layer-form > .opf' );
-		if ( ! form || ! layer.root.classList.contains( 'opf-layer-own' ) ) {
+		const form = layer.root.querySelector( '.lbf-layer-form > .lbf' );
+		if ( ! form || ! layer.root.classList.contains( 'lbf-layer-own' ) ) {
 			return;
 		}
 		const style = getComputedStyle( form );
@@ -218,7 +218,7 @@
 			delete look.backgroundColor;
 		}
 		Object.assign( layer.box.style, look );
-		layer.root.classList.add( 'opf-layer-worn' );
+		layer.root.classList.add( 'lbf-layer-worn' );
 	};
 
 	/* Opening and closing. */
@@ -247,8 +247,8 @@
 	};
 	const dress = ( layer, way, place ) => {
 		const root = layer.root;
-		[ ...root.classList ].filter( ( name ) => /^opf-layer-(way|at|size|enter)-/.test( name ) ).forEach( ( name ) => root.classList.remove( name ) );
-		root.classList.add( 'opf-layer-way-' + way, 'opf-layer-at-' + ( place || 'full' ), 'opf-layer-size-' + ( layer.size || 'm' ), 'opf-layer-enter-' + ( layer.enter || 'rise' ) );
+		[ ...root.classList ].filter( ( name ) => /^lbf-layer-(way|at|size|enter)-/.test( name ) ).forEach( ( name ) => root.classList.remove( name ) );
+		root.classList.add( 'lbf-layer-way-' + way, 'lbf-layer-at-' + ( place || 'full' ), 'lbf-layer-size-' + ( layer.size || 'm' ), 'lbf-layer-enter-' + ( layer.enter || 'rise' ) );
 	};
 	const placeFor = ( layer, way ) => ( PLACES[ way ].includes( layer.place ) ? layer.place : PLACES[ way ][ 0 ] );
 
@@ -276,7 +276,7 @@
 			layer.box.focus();
 			return;
 		}
-		const long = ! layer.root.classList.contains( 'opf-layer-short' );
+		const long = ! layer.root.classList.contains( 'lbf-layer-short' );
 		if ( ( auto && phone() && 'same' !== layer.phone ) || ( 'bar' === way && ( long || phone() ) && 'strip' !== layer.as ) ) {
 			layer.opener = opener;
 			strip( layer, way );
@@ -300,7 +300,7 @@
 		layer.box.hidden = false;
 		dress( layer, full, placeFor( layer, full ) );
 		paint( layer.root );
-		layer.root.classList.toggle( 'opf-layer-veil', layer.covers );
+		layer.root.classList.toggle( 'lbf-layer-veil', layer.covers );
 		layer.box.setAttribute( 'role', 'dialog' );
 		if ( layer.covers ) {
 			layer.box.setAttribute( 'aria-modal', 'true' );
@@ -316,7 +316,7 @@
 		} else {
 			tell( layer.box.getAttribute( 'aria-label' ) );
 		}
-		layer.root.dispatchEvent( new CustomEvent( 'opf:open', { bubbles: true, detail: { form: layer.id } } ) );
+		layer.root.dispatchEvent( new CustomEvent( 'liberonda_forms:open', { bubbles: true, detail: { form: layer.id } } ) );
 	};
 
 	const close = ( layer, quick ) => {
@@ -328,7 +328,7 @@
 			if ( open !== layer ) {
 				layer.root.hidden = true;
 			}
-			layer.root.classList.remove( 'opf-layer-out' );
+			layer.root.classList.remove( 'lbf-layer-out' );
 		};
 		open = null;
 		layer.as = '';
@@ -336,7 +336,7 @@
 		if ( quick || calm.matches || 'none' === layer.enter ) {
 			end();
 		} else {
-			layer.root.classList.add( 'opf-layer-out' );
+			layer.root.classList.add( 'lbf-layer-out' );
 			window.setTimeout( end, 180 );
 		}
 		if ( ! layer.sent ) {
@@ -349,7 +349,7 @@
 			layer.button.focus( { preventScroll: true } );
 		}
 		layer.opener = null;
-		layer.root.dispatchEvent( new CustomEvent( 'opf:close', { bubbles: true, detail: { form: layer.id } } ) );
+		layer.root.dispatchEvent( new CustomEvent( 'liberonda_forms:close', { bubbles: true, detail: { form: layer.id } } ) );
 	};
 
 	const voice = document.createElement( 'p' );
@@ -364,17 +364,17 @@
 	/* The layers of this page. */
 
 	for ( const one of sample ? [ given ] : given ) {
-		const root = document.querySelector( `[data-opf-layer="${ one.id }"]` );
+		const root = document.querySelector( `[data-lbf-layer="${ one.id }"]` );
 		const plain = root?.nextElementSibling;
-		if ( ! plain || ! plain.matches( 'noscript.opf-layer-plain' ) ) {
+		if ( ! plain || ! plain.matches( 'noscript.lbf-layer-plain' ) ) {
 			continue;
 		}
 		const layer = {
 			...one,
 			root,
-			box: root.querySelector( '.opf-layer-box' ),
-			strip: root.querySelector( '.opf-layer-strip' ),
-			button: document.querySelector( `[data-opf-layer-button="${ one.id }"]` ),
+			box: root.querySelector( '.lbf-layer-box' ),
+			strip: root.querySelector( '.lbf-layer-strip' ),
+			button: document.querySelector( `[data-lbf-layer-button="${ one.id }"]` ),
 			text: plain.textContent,
 			here: !! one.comes && ( sample || fits( one ) ),
 			as: '',
@@ -388,9 +388,9 @@
 		layers.push( layer );
 
 		root.addEventListener( 'click', ( event ) => {
-			if ( event.target.closest( '[data-opf-layer-close]' ) ) {
+			if ( event.target.closest( '[data-lbf-layer-close]' ) ) {
 				close( layer );
-			} else if ( event.target.closest( '[data-opf-layer-more]' ) ) {
+			} else if ( event.target.closest( '[data-lbf-layer-more]' ) ) {
 				show( layer, { opener: layer.opener } );
 			}
 		} );
@@ -418,20 +418,20 @@
 		}
 	};
 	const asked = ( target ) => {
-		if ( ! target.closest || target.closest( '[data-opf-layer]' ) ) {
+		if ( ! target.closest || target.closest( '[data-lbf-layer]' ) ) {
 			return null;
 		}
 		for ( const layer of layers ) {
 			if ( layer.button && layer.button.contains( target ) ) {
 				return { layer, opener: layer.button };
 			}
-			const link = target.closest( 'a[href*="#openform"]' );
+			const link = target.closest( 'a[href*="#lbf-open"]' );
 			const here = link && link.pathname === window.location.pathname && link.host === window.location.host;
-			const opener = ( here && [ `#openforms-${ layer.id }`, `#openform-${ layer.id }` ].includes( link.hash ) && link )
-				|| target.closest( `.openforms-${ layer.id }, .openform-${ layer.id }` )
+			const opener = ( here && [ `#lbf-open-${ layer.id }` ].includes( link.hash ) && link )
+				|| target.closest( `.lbf-open-${ layer.id }` )
 				|| ( layer.here && within( target, layer.click ) );
 			if ( opener ) {
-				return { layer, opener, way: opener.dataset.opfWay };
+				return { layer, opener, way: opener.dataset.lbfWay };
 			}
 		}
 		return null;
@@ -459,9 +459,9 @@
 	for ( const layer of layers ) {
 		let list = [];
 		try {
-			list = document.querySelectorAll( [ `.openforms-${ layer.id }`, `.openform-${ layer.id }`, ...( layer.here && layer.click ? [ layer.click ] : [] ) ].join() );
+			list = document.querySelectorAll( [ `.lbf-open-${ layer.id }`, ...( layer.here && layer.click ? [ layer.click ] : [] ) ].join() );
 		} catch ( error ) {
-			window.console?.warn( 'OpenForms: ' + layer.click );
+			window.console?.warn( 'Liberonda Forms: ' + layer.click );
 		}
 		for ( const el of list ) {
 			if ( el.matches( 'a[href], button, input, summary' ) || el.querySelector( 'a[href], button' ) || el.hasAttribute( 'tabindex' ) ) {
@@ -484,7 +484,7 @@
 	let inner = false;
 	document.addEventListener( 'keydown', ( event ) => {
 		if ( 'Escape' === event.key && open ) {
-			inner = !! open.root.querySelector( '.opf-layer-form :is([aria-expanded="true"], .opf-tip.opf-open)' );
+			inner = !! open.root.querySelector( '.lbf-layer-form :is([aria-expanded="true"], .lbf-tip.lbf-open)' );
 		}
 	}, true );
 	document.addEventListener( 'keydown', ( event ) => {
@@ -509,8 +509,8 @@
 
 	/* Sent, here or in the same form on a page: it does not come back by itself. */
 
-	document.addEventListener( 'opf:success', ( event ) => {
-		const id = Number( event.target.querySelector?.( '[name="opf_form"]' )?.value );
+	document.addEventListener( 'liberonda_forms:success', ( event ) => {
+		const id = Number( event.target.querySelector?.( '[name="liberonda_forms_form"]' )?.value );
 		const layer = layers.find( ( one ) => one.id === id );
 		if ( layer ) {
 			layer.sent = true;
@@ -581,7 +581,7 @@
 			try {
 				el = document.querySelector( auto.seen );
 			} catch ( error ) {
-				window.console?.warn( 'OpenForms: ' + auto.seen );
+				window.console?.warn( 'Liberonda Forms: ' + auto.seen );
 			}
 			if ( el ) {
 				const watch = new IntersectionObserver( ( entries ) => {
@@ -596,8 +596,8 @@
 	};
 	// The page may already have something to say: an answer after the road without the script, or a
 	// link from another page that leads to a form.
-	const hash = /^#(?:openforms?-(?=\d+$)|opf-draft=)(\d+)/.exec( window.location.hash );
-	const called = layers.find( ( layer ) => /class="opf-(confirmation|summary-errors)"/.test( layer.text ) ) || ( hash && layers.find( ( layer ) => layer.id === Number( hash[ 1 ] ) ) );
+	const hash = /^#(?:liberonda-forms?-(?=\d+$)|lbf-draft=)(\d+)/.exec( window.location.hash );
+	const called = layers.find( ( layer ) => /class="lbf-(confirmation|summary-errors)"/.test( layer.text ) ) || ( hash && layers.find( ( layer ) => layer.id === Number( hash[ 1 ] ) ) );
 	if ( called ) {
 		show( called, 'bar' === called.way ? { way: 'popup' } : {} );
 	}

@@ -2,20 +2,20 @@
 /**
  * A PDF of every entry.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Cleaner;
-use OpenForms\Entries;
-use OpenForms\Forms;
-use OpenForms\Languages;
-use OpenForms\Merge_Tags;
-use OpenForms\Schema;
-use OpenForms\Settings;
-use OpenForms\Spam\Counter;
-use OpenForms\Submission;
+use Liberonda\Forms\Cleaner;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Merge_Tags;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Settings;
+use Liberonda\Forms\Spam\Counter;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Pdf {
 
-	const ARG = 'opf_pdf';
+	const ARG = 'liberonda_forms_pdf';
 
 	const BLOCKS = array( 'text', 'heading', 'answers', 'signature', 'qr', 'image', 'line', 'space', 'break' );
 
@@ -37,12 +37,12 @@ class Pdf {
 	/** Add hooks. */
 	public static function init() {
 		add_action( 'template_redirect', array( self::class, 'serve' ), 1 );
-		add_filter( 'openforms_mail_attachments', array( self::class, 'attach' ), 10, 4 );
-		add_action( 'admin_post_opf_pdf', array( self::class, 'panel_file' ) );
-		add_action( 'admin_post_opf_pdf_zip', array( self::class, 'panel_zip' ) );
-		add_action( 'openforms_entry_deleted', array( self::class, 'forget' ), 10, 2 );
-		add_action( 'openforms_entry_updated', array( self::class, 'forget' ), 10, 2 );
-		add_action( 'openforms_form_deleted', array( self::class, 'forget_form' ) );
+		add_filter( 'liberonda_forms_mail_attachments', array( self::class, 'attach' ), 10, 4 );
+		add_action( 'admin_post_liberonda_forms_pdf', array( self::class, 'panel_file' ) );
+		add_action( 'admin_post_liberonda_forms_pdf_zip', array( self::class, 'panel_zip' ) );
+		add_action( 'liberonda_forms_entry_deleted', array( self::class, 'forget' ), 10, 2 );
+		add_action( 'liberonda_forms_entry_updated', array( self::class, 'forget' ), 10, 2 );
+		add_action( 'liberonda_forms_form_deleted', array( self::class, 'forget_form' ) );
 	}
 
 	/** The documents of an entry that is gone or has other answers now. */
@@ -201,7 +201,7 @@ class Pdf {
 			array(
 				'name'   => self::name( $doc, $entry ),
 				'file'   => 'file.pdf',
-				'button' => __( 'Download the PDF', 'openforms' ),
+				'button' => __( 'Download the PDF', 'liberonda-forms' ),
 				'until'  => $days ? time() + $days * DAY_IN_SECONDS : 0,
 				'link'   => $sample ? '#' : add_query_arg( self::ARG, Settings::sign( 'pdf', array( 'e' => (int) $entry['id'] ), $days ? $days * DAY_IN_SECONDS : 10 * YEAR_IN_SECONDS ), home_url( '/' ) ),
 			),
@@ -212,7 +212,7 @@ class Pdf {
 	public static function screen( array $doc, array $entry ) {
 		$html = '';
 		foreach ( $doc['settings']['pdf']['on_screen'] ? self::links( $doc, $entry ) : array() as $link ) {
-			$html .= '<p class="opf-after-pdf"><a class="opf-after-button wp-element-button" href="' . esc_url( $link['link'] ) . '" rel="nofollow">' . esc_html__( 'Download the PDF', 'openforms' ) . '</a></p>';
+			$html .= '<p class="lbf-after-pdf"><a class="lbf-after-button wp-element-button" href="' . esc_url( $link['link'] ) . '" rel="nofollow">' . esc_html__( 'Download the PDF', 'liberonda-forms' ) . '</a></p>';
 		}
 		return $html;
 	}
@@ -239,17 +239,17 @@ class Pdf {
 		$entry = $data ? Entries::get( (int) $data['e'] ) : null;
 		$doc   = $entry && ! in_array( $entry['status'], array( 'spam', 'trash', 'quarantine' ), true ) ? Entries::doc( $entry ) : null;
 		if ( ! $doc || ! After::active( $doc, 'pdf', $entry ) || Downloads::waiting( $doc, $entry, 'pdf' ) ) {
-			return $no( __( 'This link is no longer valid.', 'openforms' ), __( 'The document is not there any more. Ask the site for it.', 'openforms' ), 404 );
+			return $no( __( 'This link is no longer valid.', 'liberonda-forms' ), __( 'The document is not there any more. Ask the site for it.', 'liberonda-forms' ), 404 );
 		}
 		// Making one costs the server a second: few people at a time.
 		if ( ! Counter::lock( 'pdf' . (int) $entry['id'], 15 ) ) {
-			return $no( __( 'The site is busy.', 'openforms' ), __( 'Try again in a minute.', 'openforms' ), 503 );
+			return $no( __( 'The site is busy.', 'liberonda-forms' ), __( 'Try again in a minute.', 'liberonda-forms' ), 503 );
 		}
 		try {
 			return self::file( $entry, $doc );
 		} catch ( \Throwable $e ) {
 			Submission::log( $e );
-			return $no( __( 'The document could not be made.', 'openforms' ), __( 'Please tell the site.', 'openforms' ), 500 );
+			return $no( __( 'The document could not be made.', 'liberonda-forms' ), __( 'Please tell the site.', 'liberonda-forms' ), 500 );
 		} finally {
 			Counter::unlock( 'pdf' . (int) $entry['id'] );
 		}
@@ -263,12 +263,12 @@ class Pdf {
 		$id = (int) $entry['id'];
 		// A process that dies gives its lock back, so a mark without a lock is of one that died.
 		if ( ! Counter::lock( 'pdf' . $id, 30 ) ) {
-			throw new \RuntimeException( esc_html__( 'the site was busy making it.', 'openforms' ) );
+			throw new \RuntimeException( esc_html__( 'the site was busy making it.', 'liberonda-forms' ) );
 		}
 		try {
 			if ( ! self::made( $entry, $doc ) ) {
 				if ( (int) State::read( $id, 'pdf_try', 0 ) > time() - DAY_IN_SECONDS ) {
-					throw new \RuntimeException( esc_html__( 'the last time, making it stopped the process. The server may need more memory (memory_limit) or time (max_execution_time).', 'openforms' ) );
+					throw new \RuntimeException( esc_html__( 'the last time, making it stopped the process. The server may need more memory (memory_limit) or time (max_execution_time).', 'liberonda-forms' ) );
 				}
 				State::set( $id, 'pdf_try', time() );
 				try {
@@ -291,7 +291,7 @@ class Pdf {
 
 	/** Name in the folder of the document of an entry as it is now. */
 	private static function ref( array $entry, array $doc ) {
-		$made_of = Vault::name_for( 'pdf|' . $entry['id'] . '|' . md5( wp_json_encode( array( $entry['data'], $entry['updated_at'], $doc, Pdf_Fonts::more(), OPENFORMS_VERSION ) ) ) );
+		$made_of = Vault::name_for( 'pdf|' . $entry['id'] . '|' . md5( wp_json_encode( array( $entry['data'], $entry['updated_at'], $doc, Pdf_Fonts::more(), LIBERONDA_FORMS_VERSION ) ) ) );
 		return self::start( $entry['form_id'], $entry['id'] ) . substr( $made_of, 0, 10 ) . '.bin';
 	}
 
@@ -310,13 +310,13 @@ class Pdf {
 		} catch ( \Throwable $e ) {
 			Submission::log( $e );
 			/* translators: %s: reason. */
-			Entries::note( $entry['id'], sprintf( __( 'An e-mail about this entry goes without its PDF: %s', 'openforms' ), $e->getMessage() ), 'event', 0 );
+			Entries::note( $entry['id'], sprintf( __( 'An e-mail about this entry goes without its PDF: %s', 'liberonda-forms' ), $e->getMessage() ), 'event', 0 );
 			return $files;
 		}
 		$path = $made['path'];
-		if ( defined( 'OPENFORMS_PRIVATE_DIR' ) && OPENFORMS_PRIVATE_DIR ) {
+		if ( defined( 'LIBERONDA_FORMS_PRIVATE_DIR' ) && LIBERONDA_FORMS_PRIVATE_DIR ) {
 			// The mailer sends files of the uploads, or of the temporary folder under this name.
-			$temp = trailingslashit( get_temp_dir() ) . 'opf-mail-' . bin2hex( random_bytes( 8 ) );
+			$temp = trailingslashit( get_temp_dir() ) . 'lbf-mail-' . bin2hex( random_bytes( 8 ) );
 			$path = copy( $path, $temp ) ? $temp : $path;
 		}
 		$files                  = is_array( $files ) ? $files : array();
@@ -339,9 +339,9 @@ class Pdf {
 	}
 
 	private static function may() {
-		check_admin_referer( 'opf_pdf' );
-		if ( ! current_user_can( 'opf_read_entries' ) ) {
-			wp_die( esc_html__( 'You may not see entries.', 'openforms' ), '', array( 'response' => 403 ) );
+		check_admin_referer( 'liberonda_forms_pdf' );
+		if ( ! current_user_can( 'liberonda_forms_read_entries' ) ) {
+			wp_die( esc_html__( 'You may not see entries.', 'liberonda-forms' ), '', array( 'response' => 403 ) );
 		}
 	}
 
@@ -351,13 +351,13 @@ class Pdf {
 		$entry = Entries::get( isset( $_GET['entry'] ) ? absint( $_GET['entry'] ) : 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked in may().
 		$doc   = $entry ? self::panel_doc( $entry ) : null;
 		if ( ! $doc ) {
-			wp_die( esc_html__( 'This entry has no PDF.', 'openforms' ), '', array( 'response' => 404 ) );
+			wp_die( esc_html__( 'This entry has no PDF.', 'liberonda-forms' ), '', array( 'response' => 404 ) );
 		}
 		try {
 			$file = self::file( $entry, $doc );
 		} catch ( \Throwable $e ) {
 			Submission::log( $e );
-			wp_die( esc_html( __( 'The document could not be made.', 'openforms' ) . ' ' . $e->getMessage() ), '', array( 'response' => 500 ) );
+			wp_die( esc_html( __( 'The document could not be made.', 'liberonda-forms' ) . ' ' . $e->getMessage() ), '', array( 'response' => 500 ) );
 		}
 		File_Server::send( $file['path'], $file['name'], 'application/pdf', true );
 	}
@@ -379,12 +379,12 @@ class Pdf {
 	/** Path of a ZIP with the documents of some entries. */
 	public static function zip( array $ids ) {
 		if ( ! class_exists( 'ZipArchive' ) ) {
-			throw new \RuntimeException( esc_html__( 'This server cannot make ZIP files: the PHP extension "zip" is missing.', 'openforms' ) );
+			throw new \RuntimeException( esc_html__( 'This server cannot make ZIP files: the PHP extension "zip" is missing.', 'liberonda-forms' ) );
 		}
 		$path = Vault::dir() . '/' . bin2hex( random_bytes( 16 ) ) . '.tmp';
 		$zip  = new \ZipArchive();
 		if ( true !== $zip->open( $path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE ) ) {
-			throw new \RuntimeException( esc_html__( 'The folder for private files cannot be written.', 'openforms' ) );
+			throw new \RuntimeException( esc_html__( 'The folder for private files cannot be written.', 'liberonda-forms' ) );
 		}
 		$n = 0;
 		foreach ( array_slice( $ids, 0, self::ZIP ) as $id ) {
@@ -404,7 +404,7 @@ class Pdf {
 		if ( ! $n ) {
 			$zip->close();
 			wp_delete_file( $path );
-			throw new \RuntimeException( esc_html__( 'None of these entries has a PDF: turn it on in the tab "After sending" of the form.', 'openforms' ) );
+			throw new \RuntimeException( esc_html__( 'None of these entries has a PDF: turn it on in the tab "After sending" of the form.', 'liberonda-forms' ) );
 		}
 		$zip->close();
 		return $path;
@@ -417,7 +417,7 @@ class Pdf {
 			'missing'  => Pdf_Engine::missing(),
 			'fonts'    => Pdf_Fonts::more(),
 			'large'    => Pdf_Fonts::large( get_locale() ),
-			'nonce'    => wp_create_nonce( 'opf_pdf' ),
+			'nonce'    => wp_create_nonce( 'liberonda_forms_pdf' ),
 			'post'     => admin_url( 'admin-post.php' ),
 		);
 	}

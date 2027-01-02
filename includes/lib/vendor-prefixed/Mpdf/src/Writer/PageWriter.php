@@ -1,10 +1,10 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Writer;
+namespace LiberondaFormsLib\Mpdf\Writer;
 
-use OpenFormsLib\Mpdf\Strict;
-use OpenFormsLib\Mpdf\Mpdf;
-use OpenFormsLib\Mpdf\Form;
+use LiberondaFormsLib\Mpdf\Strict;
+use LiberondaFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Form;
 
 final class PageWriter
 {
@@ -12,22 +12,22 @@ final class PageWriter
 	use Strict;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	private $mpdf;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Form
+	 * @var \LiberondaFormsLib\Mpdf\Form
 	 */
 	private $form;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\BaseWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\BaseWriter
 	 */
 	private $writer;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\MetadataWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\MetadataWriter
 	 */
 	private $metadataWriter;
 

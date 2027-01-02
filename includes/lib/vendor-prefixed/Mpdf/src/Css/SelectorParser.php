@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Css;
+namespace LiberondaFormsLib\Mpdf\Css;
 
-use OpenFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Mpdf;
 
 class SelectorParser
 {

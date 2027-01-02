@@ -2,18 +2,18 @@
 /**
  * The mail servers that misbehave, shared by smtp-test.php and smtp-cases-test.php.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 require __DIR__ . '/helpers.php';
 
-use OpenForms\Mail_Cron;
-use OpenForms\Mailer;
+use Liberonda\Forms\Mail_Cron;
+use Liberonda\Forms\Mailer;
 
 global $wpdb;
-$table = $wpdb->prefix . 'opf_mail';
+$table = $wpdb->prefix . 'liberonda_forms_mail';
 $run   = strtolower( wp_generate_password( 6, false ) );
-$dir   = sys_get_temp_dir() . "/opf-smtp-$run";
+$dir   = sys_get_temp_dir() . "/lbf-smtp-$run";
 mkdir( $dir );
 
 // A mail server that does what its mode says. It counts the messages it has received in full.
@@ -94,10 +94,10 @@ $use    = function ( $mailer ) use ( &$mode, &$during, $servers ) {
 	}
 };
 add_action( 'phpmailer_init', $use, PHP_INT_MAX );
-add_filter( 'openforms_send_after_response', '__return_false' );
+add_filter( 'liberonda_forms_send_after_response', '__return_false' );
 $given_up = array();
 add_action(
-	'openforms_mail_failed',
+	'liberonda_forms_mail_failed',
 	function ( $id, $mail, $error, $final ) use ( &$given_up ) {
 		if ( $final ) {
 			$given_up[] = $id;
@@ -118,7 +118,7 @@ $row    = function ( $id ) {
 $queue  = function ( $name ) use ( $run ) {
 	// Left by a server that did not answer, it would hold this one back.
 	delete_transient( Mailer::DOWN );
-	return Mailer::queue( array( 'recipient' => "$name-$run@opfsmtp.test", 'subject' => "smtp $name", 'body_text' => 'x' ) );
+	return Mailer::queue( array( 'recipient' => "$name-$run@lbfsmtp.test", 'subject' => "smtp $name", 'body_text' => 'x' ) );
 };
 $set    = function ( $id, array $values, $ago = 0 ) use ( $wpdb, $table ) {
 	$wpdb->update( $table, $values + array( 'next_at' => gmdate( 'Y-m-d H:i:s', time() - $ago ) ), array( 'id' => $id ) );
@@ -142,5 +142,5 @@ $clean = function () use ( $servers, $dir, $wpdb, $table ) {
 	array_map( 'unlink', glob( "$dir/*" ) );
 	rmdir( $dir );
 	delete_transient( Mailer::DOWN );
-	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE recipient LIKE %s', $table, '%' . $wpdb->esc_like( '@opfsmtp.test' ) ) );
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE recipient LIKE %s', $table, '%' . $wpdb->esc_like( '@lbfsmtp.test' ) ) );
 };

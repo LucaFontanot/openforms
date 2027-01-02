@@ -2,10 +2,10 @@
 /**
  * Square.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -59,27 +59,27 @@ class Square extends Gateway {
 		return array(
 			'name'     => 'Square',
 			'category' => 'payment',
-			'text'     => __( 'Cards and wallets on the payment page of Square, in the currency of your location. Subscriptions too.', 'openforms' ),
+			'text'     => __( 'Cards and wallets on the payment page of Square, in the currency of your location. Subscriptions too.', 'liberonda-forms' ),
 			'steps'    => array(
-				__( 'In the Square developer dashboard open your application and copy the access token. Sandbox and production have one each.', 'openforms' ),
-				__( 'Under Locations copy the ID of the location that receives the money.', 'openforms' ),
+				__( 'In the Square developer dashboard open your application and copy the access token. Sandbox and production have one each.', 'liberonda-forms' ),
+				__( 'Under Locations copy the ID of the location that receives the money.', 'liberonda-forms' ),
 				/* translators: %s: names of events. */
-				sprintf( __( 'Under Webhooks add a subscription with the address below, for these events: %s.', 'openforms' ), implode( ', ', self::EVENTS ) ),
-				__( 'Copy the signature key of that webhook subscription.', 'openforms' ),
+				sprintf( __( 'Under Webhooks add a subscription with the address below, for these events: %s.', 'liberonda-forms' ), implode( ', ', self::EVENTS ) ),
+				__( 'Copy the signature key of that webhook subscription.', 'liberonda-forms' ),
 			),
 			'link'     => 'https://developer.squareup.com/apps',
 		);
 	}
 
 	public function label(): string {
-		return __( 'Card', 'openforms' );
+		return __( 'Card', 'liberonda-forms' );
 	}
 
 	protected function pair(): array {
 		return array(
-			self::secret( __( 'Access token', 'openforms' ), 'secret' ),
-			self::setting( 'location', __( 'Location ID', 'openforms' ), array( 'required' => true ) ),
-			self::secret( __( 'Webhook signature key', 'openforms' ), 'hook' ),
+			self::secret( __( 'Access token', 'liberonda-forms' ), 'secret' ),
+			self::setting( 'location', __( 'Location ID', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::secret( __( 'Webhook signature key', 'liberonda-forms' ), 'hook' ),
 		);
 	}
 
@@ -108,11 +108,11 @@ class Square extends Gateway {
 	public function test() {
 		$found = $this->get( '/v2/locations/' . rawurlencode( $this->own( 'location' ) ) );
 		if ( is_wp_error( $found ) ) {
-			return 404 === self::refusal( $found ) ? self::no( __( 'Square does not know this location.', 'openforms' ) ) : $found;
+			return 404 === self::refusal( $found ) ? self::no( __( 'Square does not know this location.', 'liberonda-forms' ) ) : $found;
 		}
 		$code = (string) self::at( $found, 'location', 'currency' );
 		if ( 'ACTIVE' !== self::at( $found, 'location', 'status' ) ) {
-			return self::no( __( 'This location is not active at Square.', 'openforms' ) );
+			return self::no( __( 'This location is not active at Square.', 'liberonda-forms' ) );
 		}
 		$all                             = (array) $this->state( 'currencies' );
 		$all[ $this->own( 'location' ) ] = $code;
@@ -245,7 +245,7 @@ class Square extends Gateway {
 			return $out;
 		}
 		$id = (string) self::at( $out['data'], 'catalog_object', 'id' );
-		return '' !== $id ? $id : self::no( __( 'Square did not make the plan of the subscription.', 'openforms' ) );
+		return '' !== $id ? $id : self::no( __( 'Square did not make the plan of the subscription.', 'liberonda-forms' ) );
 	}
 
 	public function ask( array $payment ) {
@@ -323,7 +323,7 @@ class Square extends Gateway {
 		if ( is_wp_error( $out ) ) {
 			return $out;
 		}
-		return in_array( self::at( $out['data'], 'refund', 'status' ), array( 'REJECTED', 'FAILED' ), true ) ? self::no( __( 'Square could not make the refund.', 'openforms' ) ) : array( 'ref' => (string) self::at( $out['data'], 'refund', 'id' ) );
+		return in_array( self::at( $out['data'], 'refund', 'status' ), array( 'REJECTED', 'FAILED' ), true ) ? self::no( __( 'Square could not make the refund.', 'liberonda-forms' ) ) : array( 'ref' => (string) self::at( $out['data'], 'refund', 'id' ) );
 	}
 
 	public function complete( array $payment ): bool {
@@ -365,7 +365,7 @@ class Square extends Gateway {
 			}
 		}
 		$id = (string) self::at( $best, 'id' );
-		return '' !== $id ? array( 'subscription' => $id ) : self::no( __( 'The subscription is not at Square yet.', 'openforms' ) );
+		return '' !== $id ? array( 'subscription' => $id ) : self::no( __( 'The subscription is not at Square yet.', 'liberonda-forms' ) );
 	}
 
 	/** The subscription of a payment as Square has it. */

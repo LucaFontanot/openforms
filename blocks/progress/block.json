@@ -1,12 +1,12 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "openforms/progress",
+	"name": "liberonda-forms/progress",
 	"title": "Form progress",
-	"category": "openforms",
+	"category": "liberonda-forms",
 	"icon": "minus",
 	"description": "Which step the visitor is on.",
-	"textdomain": "openforms",
+	"textdomain": "liberonda-forms",
 	"attributes": {
 		"formId": {
 			"type": "number",
@@ -20,13 +20,13 @@
 	"supports": {
 		"html": false
 	},
-	"editorScript": "openforms-blocks",
+	"editorScript": "liberonda_forms_blocks",
 	"editorStyle": [
-		"openforms-blocks",
-		"openforms"
+		"liberonda_forms_blocks",
+		"liberonda-forms"
 	],
 	"usesContext": [
-		"openforms/formId",
-		"openforms/design"
+		"liberonda-forms/formId",
+		"liberonda-forms/design"
 	]
 }

@@ -2,10 +2,10 @@
 /**
  * Files that go with an e-mail.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,7 +19,7 @@ class Mail_Attachments {
 	const MAX_BYTES = 15728640;
 
 	/** Files made for one e-mail and deleted after it. Their names begin with this. */
-	const TEMPORARY = 'opf-mail-';
+	const TEMPORARY = 'lbf-mail-';
 
 	/** What the queue keeps. */
 	public static function stored( $attach ) {
@@ -85,14 +85,14 @@ class Mail_Attachments {
 				 * after the visitor has the answer.
 				 *
 				 * @param array $files Name => path. Paths outside the uploads folder are left out, except
-				 *                     temporary files whose name begins with "opf-mail-": those are
+				 *                     temporary files whose name begins with "lbf-mail-": those are
 				 *                     deleted once the e-mail has left.
 				 * @param array $entry Entry.
 				 * @param array $doc   Form.
 				 * @param array $mail  { id, kind, notification: id of the e-mail in the form }.
 				 */
 				$more = apply_filters(
-					'openforms_mail_attachments',
+					'liberonda_forms_mail_attachments',
 					array(),
 					Entries::shared( $entry ),
 					$doc,
@@ -113,7 +113,7 @@ class Mail_Attachments {
 		} catch ( \Throwable $e ) {
 			// An e-mail without its file is worth more than none.
 			Submission::log( $e );
-			$out['missing'][] = __( 'a file made by a plugin', 'openforms' );
+			$out['missing'][] = __( 'a file made by a plugin', 'liberonda-forms' );
 		}
 		$room = self::MAX_BYTES;
 		foreach ( $found as list( $name, $path ) ) {
@@ -143,7 +143,7 @@ class Mail_Attachments {
 	public static function note( array $row, array $missing ) {
 		if ( $missing && ! empty( $row['entry_id'] ) ) {
 			/* translators: 1: subject of an e-mail, 2: names of files. */
-			Entries::note( (int) $row['entry_id'], sprintf( __( 'The e-mail "%1$s" left without these files, which are missing or too large: %2$s', 'openforms' ), Entries::readable( $row['subject'] ), implode( ', ', $missing ) ), 'event', 0 );
+			Entries::note( (int) $row['entry_id'], sprintf( __( 'The e-mail "%1$s" left without these files, which are missing or too large: %2$s', 'liberonda-forms' ), Entries::readable( $row['subject'] ), implode( ', ', $missing ) ), 'event', 0 );
 		}
 	}
 
@@ -192,7 +192,7 @@ class Mail_Attachments {
 		if ( ! $file ) {
 			return '';
 		}
-		$names  = array( __( 'Number', 'openforms' ), __( 'Date (UTC)', 'openforms' ) );
+		$names  = array( __( 'Number', 'liberonda-forms' ), __( 'Date (UTC)', 'liberonda-forms' ) );
 		$values = array( $entry['id'], $entry['created_at'] );
 		foreach ( Merge_Tags::rows( $doc, $entry, array( 'empty' => true ) ) as $row ) {
 			$names[]  = $row['label'];

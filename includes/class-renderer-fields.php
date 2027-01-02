@@ -2,10 +2,10 @@
 /**
  * Pages, sections and fields.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -52,7 +52,7 @@ trait Renderer_Fields {
 	 */
 	public static function page_title( array $page, $number ) {
 		// The name of a new page field is not a title somebody wrote.
-		if ( $page['field'] && ! in_array( $page['field']['label'], array( '', 'New page', __( 'New page', 'openforms' ) ), true ) ) {
+		if ( $page['field'] && ! in_array( $page['field']['label'], array( '', 'New page', __( 'New page', 'liberonda-forms' ) ), true ) ) {
 			return $page['field']['label'];
 		}
 		return '';
@@ -73,12 +73,12 @@ trait Renderer_Fields {
 		return Templates::render(
 			'section',
 			array(
-				'class'      => 'opf-page',
-				'attributes' => ' data-opf-page="' . esc_attr( $page['key'] ) . '" data-opf-form="' . esc_attr( $form['dom'] ) . '"',
+				'class'      => 'lbf-page',
+				'attributes' => ' data-lbf-page="' . esc_attr( $page['key'] ) . '" data-lbf-form="' . esc_attr( $form['dom'] ) . '"',
 				'id'         => esc_attr( $form['dom'] . '-page-' . $i ),
 				'title'      => self::text( self::page_title( $page, $i + 1 ) ),
 				/* translators: 1: page number, 2: number of pages. */
-				'unseen'     => esc_html( sprintf( __( 'Step %1$s of %2$s', 'openforms' ), $i + 1, count( $form['pages'] ) ) ),
+				'unseen'     => esc_html( sprintf( __( 'Step %1$s of %2$s', 'liberonda-forms' ), $i + 1, count( $form['pages'] ) ) ),
 				'help'       => $page['field'] ? wp_kses_post( $page['field']['help'] ) : '',
 				'content'    => self::items( $form, $page['items'] ),
 				'page'       => true,
@@ -113,8 +113,8 @@ trait Renderer_Fields {
 		return Templates::render(
 			'section',
 			array(
-				'class'      => esc_attr( trim( 'opf-section ' . $section['class'] ) ),
-				'attributes' => ' data-opf-section="' . esc_attr( $section['key'] ) . '" data-opf-form="' . esc_attr( $form['dom'] ) . '"',
+				'class'      => esc_attr( trim( 'lbf-section ' . $section['class'] ) ),
+				'attributes' => ' data-lbf-section="' . esc_attr( $section['key'] ) . '" data-lbf-form="' . esc_attr( $form['dom'] ) . '"',
 				'id'         => esc_attr( $form['dom'] . '-' . $section['key'] ),
 				'title'      => self::text( $section['label'] ),
 				'help'       => wp_kses_post( $section['help'] ),
@@ -131,7 +131,7 @@ trait Renderer_Fields {
 		return array(
 			// Without the name of the field, its boxes say which of them must be filled in.
 			'part_marks'    => $settings['required_mark'] && 'hidden' === ( '' !== $field['label_position'] ? $field['label_position'] : $settings['label_position'] ),
-			'name'          => 'opf[' . ( $row ? $row['key'] . '][' . $row['id'] . '][' : '' ) . $field['key'] . ']',
+			'name'          => 'liberonda_forms[' . ( $row ? $row['key'] . '][' . $row['id'] . '][' : '' ) . $field['key'] . ']',
 			'id'            => $form['dom'] . '-' . ( $row ? $row['key'] . '-' . $row['id'] . '-' : '' ) . $field['key'],
 			'form'          => $form['dom'],
 			'lang'          => $form['lang'],
@@ -183,7 +183,7 @@ trait Renderer_Fields {
 		 * @param array  $field   The field in the language of the page.
 		 * @param int    $form_id Form.
 		 */
-		$filtered = Submission::filtered( 'openforms_field_html', $html, $field, (int) $form['id'] );
+		$filtered = Submission::filtered( 'liberonda_forms_field_html', $html, $field, (int) $form['id'] );
 		return is_string( $filtered ) ? $filtered : $html;
 	}
 
@@ -210,14 +210,14 @@ trait Renderer_Fields {
 		if ( 'password' === $field['type'] ) {
 			$value = '';
 		}
-		// The name of a control without "opf[" and "]".
-		$wrap = ' data-opf-field="' . esc_attr( substr( $ctx['name'], 4, -1 ) ) . '" data-opf-form="' . esc_attr( $form['dom'] ) . '"';
+		// The name of a control without "liberonda_forms[" and "]".
+		$wrap = ' data-lbf-field="' . esc_attr( substr( $ctx['name'], 16, -1 ) ) . '" data-lbf-form="' . esc_attr( $form['dom'] ) . '"';
 		if ( $type->silent( $field ) ) {
-			return '<div class="opf-field opf-t-hidden"' . $wrap . ' hidden>' . $type->control( $field, $value, $ctx ) . '</div>';
+			return '<div class="lbf-field lbf-t-hidden"' . $wrap . ' hidden>' . $type->control( $field, $value, $ctx ) . '</div>';
 		}
 		if ( ! $type->is_input() ) {
 			$own = Design::field( $field['style'] );
-			return '<div class="' . esc_attr( trim( 'opf-field opf-t-' . $field['type'] . ' opf-w-' . $field['width'] . ' ' . $field['class'] . ' ' . $own['class'] ) ) . '"' . self::style( $own ) . $wrap . '>' . $type->control( $field, '', $ctx ) . '</div>';
+			return '<div class="' . esc_attr( trim( 'lbf-field lbf-t-' . $field['type'] . ' lbf-w-' . $field['width'] . ' ' . $field['class'] . ' ' . $own['class'] ) ) . '"' . self::style( $own ) . $wrap . '>' . $type->control( $field, '', $ctx ) . '</div>';
 		}
 
 		$consent = 'consent' === $type->group();
@@ -265,11 +265,11 @@ trait Renderer_Fields {
 		if ( 'side' === $position && ! in_array( $field['width'], array( 'full', 'two-thirds', 'three-quarters', 'five-sixths' ), true ) ) {
 			$position = 'top';
 		}
-		$classes  = 'opf-field opf-t-' . $field['type'] . ' opf-w-' . $field['width'];
-		$classes .= ( in_array( $position, array( 'top', 'hidden' ), true ) || $group || $consent ) ? '' : ' opf-l-' . $position;
+		$classes  = 'lbf-field lbf-t-' . $field['type'] . ' lbf-w-' . $field['width'];
+		$classes .= ( in_array( $position, array( 'top', 'hidden' ), true ) || $group || $consent ) ? '' : ' lbf-l-' . $position;
 		$classes .= '' === $field['class'] ? '' : ' ' . $field['class'];
-		$classes .= '' === $float ? '' : ' opf-float opf-float-' . $float;
-		$classes .= $show_label && 'hidden' !== $position ? '' : ' opf-no-label';
+		$classes .= '' === $float ? '' : ' lbf-float lbf-float-' . $float;
+		$classes .= $show_label && 'hidden' !== $position ? '' : ' lbf-no-label';
 		$look     = self::dressed( $field, $control, $ctx['id'], '' !== $float, Design::expand( $form['design'] ) );
 		$classes .= $look['class'];
 
@@ -282,8 +282,8 @@ trait Renderer_Fields {
 				'id'               => esc_attr( $ctx['id'] ),
 				'label'            => self::text( '' !== $field['label'] ? $field['label'] : $type->name() ),
 				// A group cannot be marked as required: where no control of it says so, its name does.
-				'said'             => $group && $marked && ! preg_match( '/<(?:input|select|textarea)\b[^<>]*\srequired\b/', $control ) ? ' <span class="opf-sr">' . esc_html__( '(required)', 'openforms' ) . '</span>' : '',
-				'mark'             => $marked && $form['doc']['settings']['required_mark'] ? ' <span class="opf-required" aria-hidden="true">*</span>' : '',
+				'said'             => $group && $marked && ! preg_match( '/<(?:input|select|textarea)\b[^<>]*\srequired\b/', $control ) ? ' <span class="lbf-sr">' . esc_html__( '(required)', 'liberonda-forms' ) . '</span>' : '',
+				'mark'             => $marked && $form['doc']['settings']['required_mark'] ? ' <span class="lbf-required" aria-hidden="true">*</span>' : '',
 				'icon'             => $look['icon'],
 				'tooltip'          => $look['tooltip'],
 				'control'          => $look['control'],
@@ -332,8 +332,8 @@ trait Renderer_Fields {
 		foreach ( $form['result'] && isset( $form['result']['errors'] ) ? $form['result']['errors'] : array() as $error ) {
 			$wrong = $wrong || ! empty( $error['line'] );
 		}
-		return '<div class="opf-field opf-w-full opf-one-of" data-opf-form="' . esc_attr( $form['dom'] ) . '"><span class="' . ( $wrong ? 'opf-error' : 'opf-help' ) . '" id="' . esc_attr( $id ) . '">'
-			. self::text( rtrim( Fields\Product::none_chosen( $field ), '. ' ) ) . ( $form['doc']['settings']['required_mark'] ? ' <span class="opf-required" aria-hidden="true">*</span>' : '' ) . '</span></div>';
+		return '<div class="lbf-field lbf-w-full lbf-one-of" data-lbf-form="' . esc_attr( $form['dom'] ) . '"><span class="' . ( $wrong ? 'lbf-error' : 'lbf-help' ) . '" id="' . esc_attr( $id ) . '">'
+			. self::text( rtrim( Fields\Product::none_chosen( $field ), '. ' ) ) . ( $form['doc']['settings']['required_mark'] ? ' <span class="lbf-required" aria-hidden="true">*</span>' : '' ) . '</span></div>';
 	}
 
 	/** What a part prints that a copy holds only once: field keys, and the names of the others. */

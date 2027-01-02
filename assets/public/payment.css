@@ -1,17 +1,17 @@
 /* The bill of a form and the ways to pay it. */
 
-.opf .opf-pay > .opf-pay-wide,
-.opf .opf-pay > .opf-pay-wide[data-opf-part] {
+.lbf .lbf-pay > .lbf-pay-wide,
+.lbf .lbf-pay > .lbf-pay-wide[data-lbf-part] {
 	grid-column: 1 / -1;
 }
 
-.opf .opf-pay-name {
+.lbf .lbf-pay-name {
 	display: block;
 	margin-block-end: 0.4em;
 	font-size: 0.875em;
 }
 
-.opf .opf-pay-free {
+.lbf .lbf-pay-free {
 	display: flex;
 	align-items: center;
 	gap: 0.6em;
@@ -19,41 +19,41 @@
 	margin-block-start: 0.6em;
 }
 
-.opf .opf-pay-free > input {
+.lbf .lbf-pay-free > input {
 	flex: 1;
 	min-inline-size: 0;
 }
 
-.opf .opf-pay-code {
+.lbf .lbf-pay-code {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.5em;
 }
 
-.opf.opf.opf .opf-pay-code > input.opf-input {
+.lbf.lbf.lbf .lbf-pay-code > input.lbf-input {
 	flex: 1 1 10em;
 	min-inline-size: 0;
 	text-transform: uppercase;
 }
 
-.opf .opf-pay-apply {
+.lbf .lbf-pay-apply {
 	flex: none;
 	min-block-size: 2.75em;
 	padding: 0.4em 1.1em;
-	border: max(1px, var(--opf-border_width, var(--opf-border-width, 1px))) solid var(--opf-accent);
-	border-radius: var(--opf-radius);
+	border: max(1px, var(--lbf-border_width, var(--lbf-border-width, 1px))) solid var(--lbf-accent);
+	border-radius: var(--lbf-radius);
 	background: transparent;
 	color: inherit;
 	font: inherit;
 	cursor: pointer;
 }
 
-.opf .opf-pay-apply:focus-visible {
-	outline: var(--opf-focus_ring_width, 2px) solid var(--opf-focus_ring, var(--opf-accent));
+.lbf .lbf-pay-apply:focus-visible {
+	outline: var(--lbf-focus_ring_width, 2px) solid var(--lbf-focus_ring, var(--lbf-accent));
 	outline-offset: 2px;
 }
 
-.opf .opf-pay-bill table {
+.lbf .lbf-pay-bill table {
 	inline-size: 100%;
 	margin: 0;
 	border: 0;
@@ -61,7 +61,7 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.opf .opf-pay-bill :is(th, td) {
+.lbf .lbf-pay-bill :is(th, td) {
 	padding: 0.45em 0;
 	border: 0;
 	background: none;
@@ -72,23 +72,23 @@
 	overflow-wrap: anywhere;
 }
 
-.opf .opf-pay-bill td {
+.lbf .lbf-pay-bill td {
 	padding-inline-start: 1em;
 	text-align: end;
 	white-space: nowrap;
 }
 
-.opf .opf-pay-bill .opf-pay-total > * {
-	border-block-start: 1px solid var(--opf-border);
+.lbf .lbf-pay-bill .lbf-pay-total > * {
+	border-block-start: 1px solid var(--lbf-border);
 	font-size: 1.15em;
 	font-weight: 700;
 }
 
-.opf .opf-pay-bill .opf-pay-included > * {
+.lbf .lbf-pay-bill .lbf-pay-included > * {
 	padding-block-start: 0;
 	font-size: 0.875em;
 }
 
-.opf .opf-pay-later {
+.lbf .lbf-pay-later {
 	margin: 0;
 }

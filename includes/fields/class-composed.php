@@ -2,10 +2,10 @@
 /**
  * Fields made of several boxes.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,13 +21,13 @@ trait Composed {
 			array(
 				'key'     => 'sub_labels',
 				'type'    => 'select',
-				'label'   => __( 'Names of the boxes', 'openforms' ),
-				'help'    => __( 'Hidden names are still read aloud by screen readers.', 'openforms' ),
+				'label'   => __( 'Names of the boxes', 'liberonda-forms' ),
+				'help'    => __( 'Hidden names are still read aloud by screen readers.', 'liberonda-forms' ),
 				'choices' => array(
-					'above'       => __( 'Above the box', 'openforms' ),
-					'below'       => __( 'Below the box', 'openforms' ),
-					'placeholder' => __( 'Inside the box, until something is written', 'openforms' ),
-					'hidden'      => __( 'Hidden', 'openforms' ),
+					'above'       => __( 'Above the box', 'liberonda-forms' ),
+					'below'       => __( 'Below the box', 'liberonda-forms' ),
+					'placeholder' => __( 'Inside the box, until something is written', 'liberonda-forms' ),
+					'hidden'      => __( 'Hidden', 'liberonda-forms' ),
 				),
 				'default' => 'above',
 				'group'   => 'look',
@@ -37,10 +37,10 @@ trait Composed {
 			$settings[] = array(
 				'key'     => 'part_layout',
 				'type'    => 'select',
-				'label'   => __( 'Arrange the boxes', 'openforms' ),
+				'label'   => __( 'Arrange the boxes', 'liberonda-forms' ),
 				'choices' => array(
-					'row'   => __( 'Side by side where there is room', 'openforms' ),
-					'stack' => __( 'One under the other', 'openforms' ),
+					'row'   => __( 'Side by side where there is room', 'liberonda-forms' ),
+					'stack' => __( 'One under the other', 'liberonda-forms' ),
 				),
 				'default' => 'row',
 				'group'   => 'look',
@@ -58,9 +58,9 @@ trait Composed {
 	protected static function boxes_class( array $field, $more = '' ): string {
 		$where = isset( $field['sub_labels'] ) ? $field['sub_labels'] : 'above';
 
-		return 'opf-parts' . ( '' === $more ? '' : ' ' . $more )
-			. ( 'above' === $where ? '' : ' opf-sub-' . $where )
-			. ( isset( $field['part_layout'] ) && 'stack' === $field['part_layout'] ? ' opf-parts-stack' : '' );
+		return 'lbf-parts' . ( '' === $more ? '' : ' ' . $more )
+			. ( 'above' === $where ? '' : ' lbf-sub-' . $where )
+			. ( isset( $field['part_layout'] ) && 'stack' === $field['part_layout'] ? ' lbf-parts-stack' : '' );
 	}
 
 	/**
@@ -99,22 +99,22 @@ trait Composed {
 	 * @param string $control Escaped HTML of the control, whose id is "{id}-{part}".
 	 */
 	protected static function box( array $field, array $ctx, $part, $name, $control ): string {
-		$mark = empty( $ctx['part_marks'] ) ? '' : '<span class="opf-required opf-part-mark" aria-hidden="true"' . ( empty( $ctx['required'] ) ? ' hidden' : '' ) . '> *</span>';
+		$mark = empty( $ctx['part_marks'] ) ? '' : '<span class="lbf-required lbf-part-mark" aria-hidden="true"' . ( empty( $ctx['required'] ) ? ' hidden' : '' ) . '> *</span>';
 
-		return '<span class="opf-part opf-part-' . esc_attr( $part ) . '" data-opf-part="' . esc_attr( $part ) . '">'
+		return '<span class="lbf-part lbf-part-' . esc_attr( $part ) . '" data-lbf-part="' . esc_attr( $part ) . '">'
 			. self::box_label( $field, $ctx['id'] . '-' . $part, self::box_name( $field, $part, $name ), $mark ) . $control . self::box_error( $ctx, $part ) . '</span>';
 	}
 
 	/** What is wrong with a box, under it. The control points to it, see Field::attrs(). */
 	private static function box_error( array $ctx, $part ): string {
-		return empty( $ctx['part_errors'][ $part ] ) ? '' : '<span class="opf-error" id="' . esc_attr( $ctx['id'] . '-' . $part ) . '-error">' . wp_kses_post( $ctx['part_errors'][ $part ] ) . '</span>';
+		return empty( $ctx['part_errors'][ $part ] ) ? '' : '<span class="lbf-error" id="' . esc_attr( $ctx['id'] . '-' . $part ) . '-error">' . wp_kses_post( $ctx['part_errors'][ $part ] ) . '</span>';
 	}
 
 	/** The label element of a box: always there, seen or not. */
 	private static function box_label( array $field, $id, $name, $mark = '' ): string {
 		$unseen = isset( $field['sub_labels'] ) && in_array( $field['sub_labels'], array( 'placeholder', 'hidden' ), true );
 
-		return '<label for="' . esc_attr( $id ) . '"' . ( $unseen ? ' class="opf-sr"' : '' ) . '>' . esc_html( $name ) . $mark . '</label>';
+		return '<label for="' . esc_attr( $id ) . '"' . ( $unseen ? ' class="lbf-sr"' : '' ) . '>' . esc_html( $name ) . $mark . '</label>';
 	}
 
 	/**
@@ -130,7 +130,7 @@ trait Composed {
 		$ctx['id']   .= '-confirm';
 		$own          = array_merge( $field, array( 'placeholder' => self::box_hint( $field, 'confirm', $name ) ) );
 
-		return '<span class="opf-part opf-part-confirm' . ( isset( $field['sub_labels'] ) && 'above' !== $field['sub_labels'] ? ' opf-sub-' . esc_attr( $field['sub_labels'] ) : '' ) . '">'
+		return '<span class="lbf-part lbf-part-confirm' . ( isset( $field['sub_labels'] ) && 'above' !== $field['sub_labels'] ? ' lbf-sub-' . esc_attr( $field['sub_labels'] ) : '' ) . '">'
 			. self::box_label( $field, $ctx['id'], self::box_name( $field, 'confirm', $name ) ) . $control( $own, $ctx ) . '</span>';
 	}
 }

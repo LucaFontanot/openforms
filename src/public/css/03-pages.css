@@ -1,70 +1,70 @@
-.opf-inbox {
+.lbf-inbox {
 	display: block;
 }
 
 /* Sections and pages. */
 
-:where(.opf-section) {
+:where(.lbf-section) {
 	display: block;
 }
 
-:where(.opf-section-title, .opf-page-title) {
+:where(.lbf-section-title, .lbf-page-title) {
 	margin: 0 0 0.6em;
 	font-size: 1.25em;
 	line-height: 1.3;
 }
 
-:where(.opf-section > .opf-help) {
+:where(.lbf-section > .lbf-help) {
 	margin: -0.25em 0 1em;
 }
 
-:where(.opf-page-title:focus) {
+:where(.lbf-page-title:focus) {
 	outline: none;
 }
 
-:where(.opf-page-title:focus-visible) {
-	outline: 2px solid var(--opf-accent);
+:where(.lbf-page-title:focus-visible) {
+	outline: 2px solid var(--lbf-accent);
 	outline-offset: 4px;
 }
 
 /* Without the script every page shows: a line keeps them apart. */
-:where(.opf-form:not(.opf-js) .opf-page + .opf-page) {
-	border-block-start: 1px solid var(--opf-soft);
-	padding-block-start: var(--opf-gap);
+:where(.lbf-form:not(.lbf-js) .lbf-page + .lbf-page) {
+	border-block-start: 1px solid var(--lbf-soft);
+	padding-block-start: var(--lbf-gap);
 }
 
 /* Progress. */
 
-:where(.opf-progress-text) {
+:where(.lbf-progress-text) {
 	margin: 0 0 0.4em;
 	font-size: 0.875em;
 }
 
-:where(.opf-progress-track) {
+:where(.lbf-progress-track) {
 	block-size: 0.5rem;
 	border-radius: 1rem;
 	background: color-mix(in srgb, currentColor 15%, transparent);
 	overflow: hidden;
 }
 
-:where(.opf-progress-fill) {
+:where(.lbf-progress-fill) {
 	display: block;
 	block-size: 100%;
-	background: var(--opf-accent);
+	background: var(--lbf-accent);
 	border-radius: inherit;
 	transition: inline-size 0.25s ease;
 }
 
-:where(.opf-steps) {
+:where(.lbf-steps) {
 	display: flex;
 	gap: 0.5rem;
 	margin: 0;
 	padding: 0;
 	list-style: none;
-	counter-reset: opf-step;
+	counter-reset: lbf-step;
 }
 
-.opf .opf-steps li {
+.lbf .lbf-steps li {
 	flex: 1;
 	min-inline-size: 0;
 	margin: 0;
@@ -72,70 +72,70 @@
 	border-block-start: 0.25rem solid color-mix(in srgb, currentColor 18%, transparent);
 	font-size: 0.875em;
 	overflow-wrap: anywhere;
-	counter-increment: opf-step;
+	counter-increment: lbf-step;
 }
 
-.opf .opf-steps li::before {
-	content: counter(opf-step) ". ";
+.lbf .lbf-steps li::before {
+	content: counter(lbf-step) ". ";
 }
 
-.opf .opf-steps li.opf-done {
-	border-block-start-color: var(--opf-accent);
+.lbf .lbf-steps li.lbf-done {
+	border-block-start-color: var(--lbf-accent);
 }
 
-.opf .opf-steps li[aria-current="step"] {
-	border-block-start-color: var(--opf-accent);
+.lbf .lbf-steps li[aria-current="step"] {
+	border-block-start-color: var(--lbf-accent);
 	font-weight: 700;
 }
 
-@container opf (max-width: 30rem) {
-	.opf .opf-steps li:not([aria-current="step"]) {
+@container lbf (max-width: 30rem) {
+	.lbf .lbf-steps li:not([aria-current="step"]) {
 		font-size: 0;
 	}
 
-	.opf .opf-steps li:not([aria-current="step"])::before {
+	.lbf .lbf-steps li:not([aria-current="step"])::before {
 		font-size: 0.875rem;
 	}
 
-	.opf .opf-steps li[aria-current="step"] {
+	.lbf .lbf-steps li[aria-current="step"] {
 		flex: 4;
 	}
 }
 
 /* Buttons. The theme paints them; only layout here. */
 
-:where(.opf-actions) {
+:where(.lbf-actions) {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.75rem;
 }
 
-:where(.opf-copy-ask) {
+:where(.lbf-copy-ask) {
 	flex-basis: 100%;
 }
 
-:where(.opf button) {
+:where(.lbf button) {
 	font: inherit;
 	cursor: pointer;
 	min-block-size: 2.75em;
 }
 
-:where(.opf button:not(.wp-element-button)) {
+:where(.lbf button:not(.wp-element-button)) {
 	padding: 0.5em 1.1em;
-	border: var(--opf-border-width) solid var(--opf-border);
-	border-radius: var(--opf-radius);
+	border: var(--lbf-border-width) solid var(--lbf-border);
+	border-radius: var(--lbf-radius);
 	background: transparent;
 	color: inherit;
 }
 
-.opf .opf-actions .opf-back {
+.lbf .lbf-actions .lbf-back {
 	background: transparent;
 	color: inherit;
-	border: var(--opf-border-width) solid currentColor;
+	border: var(--lbf-border-width) solid currentColor;
 }
 
-:where(.opf button[aria-disabled="true"]) {
+:where(.lbf button[aria-disabled="true"]) {
 	opacity: 0.65;
 	cursor: progress;
 }

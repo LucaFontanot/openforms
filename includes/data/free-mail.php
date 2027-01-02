@@ -2,7 +2,7 @@
 /**
  * Mail services where anybody can open an address. Written by hand.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 defined( 'ABSPATH' ) || exit;

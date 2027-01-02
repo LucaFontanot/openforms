@@ -2,17 +2,17 @@
 /**
  * Posts written by a form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Cleaner;
-use OpenForms\Entries;
-use OpenForms\Hooks;
-use OpenForms\Languages;
-use OpenForms\Merge_Tags;
-use OpenForms\Schema;
+use Liberonda\Forms\Cleaner;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Hooks;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Merge_Tags;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -124,7 +124,7 @@ class Posts {
 		$part = $doc['settings']['post'];
 		if ( ! in_array( $part['type'], array_column( self::types(), 'name' ), true ) ) {
 			/* translators: %s: name of a type of content. */
-			Entries::note( $entry['id'], sprintf( __( 'No post was written: the type "%s" is not there.', 'openforms' ), $part['type'] ), 'event', 0 );
+			Entries::note( $entry['id'], sprintf( __( 'No post was written: the type "%s" is not there.', 'liberonda-forms' ), $part['type'] ), 'event', 0 );
 			State::failed( $entry['id'], 'post' );
 			return;
 		}
@@ -156,7 +156,7 @@ class Posts {
 		$id    = wp_insert_post( wp_slash( $post ), true );
 		if ( is_wp_error( $id ) ) {
 			/* translators: %s: reason. */
-			Entries::note( $entry['id'], sprintf( __( 'WordPress did not write the post: %s', 'openforms' ), wp_strip_all_tags( $id->get_error_message() ) ), 'event', 0 );
+			Entries::note( $entry['id'], sprintf( __( 'WordPress did not write the post: %s', 'liberonda-forms' ), wp_strip_all_tags( $id->get_error_message() ) ), 'event', 0 );
 			State::failed( $entry['id'], 'post' );
 			return;
 		}
@@ -170,7 +170,7 @@ class Posts {
 		}
 		self::image( $id, $entry, $part['image_field'] );
 		/* translators: 1: title, 2: number of the post. */
-		Entries::note( $entry['id'], sprintf( __( 'Post "%1$s" written (number %2$d).', 'openforms' ), $post['post_title'], $id ), 'event', 0 );
+		Entries::note( $entry['id'], sprintf( __( 'Post "%1$s" written (number %2$d).', 'liberonda-forms' ), $post['post_title'], $id ), 'event', 0 );
 		/**
 		 * Fires when a form wrote a post.
 		 *
@@ -178,7 +178,7 @@ class Posts {
 		 * @param array $entry Entry.
 		 * @param array $doc   Form.
 		 */
-		Hooks::action( 'openforms_post_created', $id, Entries::shared( $entry ), $doc );
+		Hooks::action( 'liberonda_forms_post_created', $id, Entries::shared( $entry ), $doc );
 	}
 
 	/**
@@ -194,7 +194,7 @@ class Posts {
 		}
 		if ( $part['approve'] && $id && 'approved' === Approval::state( $entry['id'] ) && in_array( get_post_status( $id ), array( 'pending', 'draft' ), true ) && 'publish' === $part['status'] ) {
 			wp_publish_post( $id );
-			Entries::note( $entry['id'], __( 'Post published.', 'openforms' ), 'event', 0 );
+			Entries::note( $entry['id'], __( 'Post published.', 'liberonda-forms' ), 'event', 0 );
 		}
 	}
 

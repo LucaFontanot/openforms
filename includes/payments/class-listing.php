@@ -2,13 +2,13 @@
 /**
  * The payments the owner looks for.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Entries;
-use OpenForms\Forms;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -48,7 +48,7 @@ class Listing {
 			}
 			if ( ! $right ) {
 				/* translators: %s: name of a filter. */
-				return new \WP_Error( 'opf_bad_filter', sprintf( __( 'This filter is not understood: %s.', 'openforms' ), $name ), array( 'status' => 400 ) );
+				return new \WP_Error( 'liberonda_forms_bad_filter', sprintf( __( 'This filter is not understood: %s.', 'liberonda-forms' ), $name ), array( 'status' => 400 ) );
 			}
 		}
 		return null;
@@ -103,7 +103,7 @@ class Listing {
 			}
 			if ( is_email( $search ) ) {
 				$or[] = 'entry_id IN (SELECT id FROM %i WHERE email_hash = %s)';
-				array_push( $params, \OpenForms\Install::table( 'entries' ), Entries::email_hash( $search ) );
+				array_push( $params, \Liberonda\Forms\Install::table( 'entries' ), Entries::email_hash( $search ) );
 			}
 			$where[] = '(' . implode( ' OR ', $or ) . ')';
 		}
@@ -238,7 +238,7 @@ class Listing {
 		$bill  = isset( $details['bill']['lines'] ) ? Quote::shown( $details['bill'], $lang ) : array();
 		$open  = in_array( $row['state'], Flow::UNPAID, true ) || 'review' === $row['state'];
 		$asks  = $way && ! $way::OFFLINE;
-		$money = current_user_can( 'opf_refund_payments' );
+		$money = current_user_can( 'liberonda_forms_refund_payments' );
 		return self::item( $row ) + array(
 			'bill'         => $bill,
 			'rhythm'       => ! empty( $details['bill']['repeat'] ) ? Quote::rhythm( $details['bill']['repeat'] ) : '',

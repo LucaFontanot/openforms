@@ -1,5 +1,5 @@
 /**
- * OpenForms calculations: totals that change while the visitor fills in the form. The server
+ * Liberonda Forms calculations: totals that change while the visitor fills in the form. The server
  * works them out again and keeps its own number. The rules are those of includes/class-formula.php,
  * held together by tests/vectors/calc.json. Formulas arrive as trees, already read.
  */
@@ -268,9 +268,9 @@
 		return ( '-' === text[ 0 ] ? '-' : '' ) + ( pattern || '%s' ).replace( '%s', () => shown );
 	};
 
-	window.opfCalc = { all, result, operand, written, decimal };
+	window.liberondaFormsCalc = { all, result, operand, written, decimal };
 
-	( window.opfTypes = window.opfTypes || {} ).calculation = {
+	( window.liberondaFormsTypes = window.liberondaFormsTypes || {} ).calculation = {
 		read: () => '',
 		check: () => null,
 		shown: ( { key, sub }, api ) => {
@@ -279,15 +279,15 @@
 		},
 	};
 
-	( window.opfModules = window.opfModules || {} ).calc = ( form, api ) => {
+	( window.liberondaFormsModules = window.liberondaFormsModules || {} ).calc = ( form, api ) => {
 		const calc = api.config.calc;
 		if ( ! calc ) {
 			return;
 		}
 		const spots = calc.list
-			.map( ( item ) => ( { item, box: api.field( item.key )?.querySelector( '[data-opf-total]' ) } ) )
+			.map( ( item ) => ( { item, box: api.field( item.key )?.querySelector( '[data-lbf-total]' ) } ) )
 			.filter( ( spot ) => spot.box )
-			.map( ( spot ) => ( { ...spot, shown: spot.box.querySelector( '.opf-total-value' ), said: spot.box.querySelector( '[aria-live]' ), timer: 0 } ) );
+			.map( ( spot ) => ( { ...spot, shown: spot.box.querySelector( '.lbf-total-value' ), said: spot.box.querySelector( '[aria-live]' ), timer: 0 } ) );
 		const show = ( quiet ) => {
 			for ( const spot of spots ) {
 				const text = api.get( spot.item.key ) || '';
@@ -304,8 +304,8 @@
 			}
 		};
 		for ( const { box } of spots ) {
-			box.querySelector( '.opf-total-later' )?.remove();
-			box.querySelector( '.opf-total-value' ).hidden = false;
+			box.querySelector( '.lbf-total-later' )?.remove();
+			box.querySelector( '.lbf-total-value' ).hidden = false;
 		}
 		show( true );
 		api.on( 'change', () => show( false ) );

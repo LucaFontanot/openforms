@@ -2,10 +2,10 @@
 /**
  * Calculations of a form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -396,14 +396,14 @@ class Calculations {
 
 	/** Add hooks. */
 	public static function init() {
-		add_action( 'openforms_form_deleted', array( self::class, 'forget_form' ) );
+		add_action( 'liberonda_forms_form_deleted', array( self::class, 'forget_form' ) );
 		Rest_Calculations::init();
 	}
 
 	/** The counts of a form go with it. */
 	public static function forget_form( $form_id ) {
 		global $wpdb;
-		$names = $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( 'opf_serial_' . (int) $form_id . '_' ) . '%' ) ); // phpcs:ignore WordPress.DB
+		$names = $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( 'liberonda_forms_serial_' . (int) $form_id . '_' ) . '%' ) ); // phpcs:ignore WordPress.DB
 		array_map( 'delete_option', $names );
 	}
 

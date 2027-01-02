@@ -1,9 +1,9 @@
 <?php
 
-namespace OpenFormsLib\DeepCopy\TypeFilter\Date;
+namespace LiberondaFormsLib\DeepCopy\TypeFilter\Date;
 
 use DateInterval;
-use OpenFormsLib\DeepCopy\TypeFilter\TypeFilter;
+use LiberondaFormsLib\DeepCopy\TypeFilter\TypeFilter;
 
 /**
  * @final

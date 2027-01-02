@@ -18,12 +18,12 @@ export function tagList( fields ) {
 		answers.push( { tag: `{field:${ f.key }}`, label: fieldLabel( f ) } );
 		Object.entries( fieldType( f.type ).parts || {} ).forEach( ( [ part, name ] ) => answers.push( { tag: `{field:${ f.key }.${ part }}`, label: `${ fieldLabel( f ) }: ${ name }` } ) );
 		if ( isGroup( f ) ) {
-			answers.push( { tag: `{field:${ f.key }.count}`, label: sprintf( __( '%s: how many', 'openforms' ), fieldLabel( f ) ) } );
+			answers.push( { tag: `{field:${ f.key }.count}`, label: sprintf( __( '%s: how many', 'liberonda-forms' ), fieldLabel( f ) ) } );
 			inside( f ).filter( ( x ) => fieldType( x.type ).is_input ).forEach( ( x ) => answers.push( { tag: `{field:${ f.key }.${ x.key }}`, label: `${ fieldLabel( f ) }: ${ fieldLabel( x ) }` } ) );
 		}
 	} );
 	return [
-		{ group: __( 'Answers', 'openforms' ), items: [ { tag: '{all_fields}', label: __( 'All the answers', 'openforms' ) }, ...answers ] },
+		{ group: __( 'Answers', 'liberonda-forms' ), items: [ { tag: '{all_fields}', label: __( 'All the answers', 'liberonda-forms' ) }, ...answers ] },
 		...catalogue( 'message' ),
 	];
 }
@@ -43,17 +43,17 @@ export function TagText( { label, help, value = '', onChange, fields, multiline,
 	};
 	const Input = multiline ? 'textarea' : 'input';
 	return (
-		<div className="of-tagtext">
-			<Field label={ label } help={ help }>{ ( p ) => <Input ref={ ref } className="of-input" rows={ multiline ? rows : undefined } value={ value } onChange={ ( e ) => onChange( e.target.value ) } { ...p } /> }</Field>
-			<div className="of-tagtext__insert">
-				<select className="of-input of-select of-tagtext__pick" value={ picked } aria-label={ sprintf( __( 'Answer or detail to insert into %s', 'openforms' ), label ) } onChange={ ( e ) => setPicked( e.target.value ) }>
-					<option value="">{ __( 'Insert an answer or detail…', 'openforms' ) }</option>
+		<div className="lbf-a-tagtext">
+			<Field label={ label } help={ help }>{ ( p ) => <Input ref={ ref } className="lbf-a-input" rows={ multiline ? rows : undefined } value={ value } onChange={ ( e ) => onChange( e.target.value ) } { ...p } /> }</Field>
+			<div className="lbf-a-tagtext__insert">
+				<select className="lbf-a-input lbf-a-select lbf-a-tagtext__pick" value={ picked } aria-label={ sprintf( __( 'Answer or detail to insert into %s', 'liberonda-forms' ), label ) } onChange={ ( e ) => setPicked( e.target.value ) }>
+					<option value="">{ __( 'Insert an answer or detail…', 'liberonda-forms' ) }</option>
 					{ tagList( fields ).map( ( g ) => <optgroup key={ g.group } label={ g.group }>{ g.items.map( ( i ) => <option key={ i.tag } value={ i.tag }>{ i.label }</option> ) }</optgroup> ) }
 				</select>
 				<Button small disabled={ ! picked } onClick={ () => {
 					insert( picked );
 					setPicked( '' );
-				} }>{ __( 'Insert', 'openforms' ) }<span className="screen-reader-text"> { sprintf( __( 'into %s', 'openforms' ), label ) }</span></Button>
+				} }>{ __( 'Insert', 'liberonda-forms' ) }<span className="screen-reader-text"> { sprintf( __( 'into %s', 'liberonda-forms' ), label ) }</span></Button>
 			</div>
 		</div>
 	);

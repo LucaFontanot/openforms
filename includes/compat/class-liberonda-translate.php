@@ -1,39 +1,39 @@
 <?php
 /**
- * The forms as a source of OpenTranslate.
+ * The forms as a source of Liberonda Translate.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Compat;
+namespace Liberonda\Forms\Compat;
 
-use OpenForms\Forms;
-use OpenForms\Install;
-use OpenForms\Languages;
-use OpenForms\Schema;
-use OpenForms\Translations;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Schema;
+use Liberonda\Forms\Translations;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * OpenTranslate speaks of languages by code, OpenForms by locale: Languages converts.
+ * Liberonda Translate speaks of languages by code, Liberonda Forms by locale: Languages converts.
  */
-class Opentranslate {
+class Liberonda_Translate {
 
-	const KEY = 'opf_form';
+	const KEY = 'liberonda_forms_form';
 
-	/** On opentranslate_register_sources. An older OpenTranslate never fires it. */
+	/** On liberonda_translate_register_sources. An older Liberonda Translate never fires it. */
 	public static function register() {
-		if ( is_callable( array( 'OpenTranslate\\API', 'register_source' ) ) ) {
-			\OpenTranslate\API::register_source( self::KEY, self::args() );
+		if ( is_callable( array( 'Liberonda\\Translate\\API', 'register_source' ) ) ) {
+			\Liberonda\Translate\API::register_source( self::KEY, self::args() );
 		}
 	}
 
 	/** Label and callbacks of the source. */
 	public static function args(): array {
 		return array(
-			'label'    => __( 'Forms', 'openforms' ),
-			'singular' => __( 'Form', 'openforms' ),
+			'label'    => __( 'Forms', 'liberonda-forms' ),
+			'singular' => __( 'Form', 'liberonda-forms' ),
 			'items'    => array( self::class, 'items' ),
 			'texts'    => array( self::class, 'texts' ),
 			'language' => array( self::class, 'language' ),
@@ -87,7 +87,7 @@ class Opentranslate {
 			$items[] = array(
 				'id'       => $form['id'],
 				'title'    => $form['title'],
-				'edit_url' => admin_url( 'admin.php?page=openforms#/forms/' . $form['id'] ),
+				'edit_url' => admin_url( 'admin.php?page=liberonda-forms#/forms/' . $form['id'] ),
 				'language' => Languages::code( $form['doc']['language'] ? $form['doc']['language'] : get_locale() ),
 				'status'   => $status,
 			);
@@ -150,7 +150,7 @@ class Opentranslate {
 	public static function save( $id, $code, array $texts, array $sources = array() ) {
 		$form = Forms::get( $id );
 		if ( ! $form ) {
-			return new \WP_Error( 'opf_not_found', __( 'This form does not exist.', 'openforms' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'liberonda_forms_not_found', __( 'This form does not exist.', 'liberonda-forms' ), array( 'status' => 404 ) );
 		}
 		$marks = array();
 		foreach ( array_filter( $sources, 'is_string' ) as $path => $source ) {

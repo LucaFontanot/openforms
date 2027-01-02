@@ -2,10 +2,10 @@
 /**
  * Title and text above a group of fields.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class Section extends Structure {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Section', 'openforms' );
+		return __( 'Section', 'liberonda-forms' );
 	}
 
 	/** Icon name. */
@@ -32,7 +32,7 @@ class Section extends Structure {
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'content', 'type' => 'textarea', 'label' => __( 'Text', 'openforms' ), 'default' => '' ),
+			array( 'key' => 'content', 'type' => 'textarea', 'label' => __( 'Text', 'liberonda-forms' ), 'default' => '' ),
 		);
 	}
 
@@ -44,6 +44,6 @@ class Section extends Structure {
 	 * @param array $ctx   Context.
 	 */
 	public function control( array $field, $value, array $ctx ): string {
-		return empty( $field['content'] ) ? '' : '<div class="opf-section-text">' . wpautop( wp_kses_post( $field['content'] ) ) . '</div>';
+		return empty( $field['content'] ) ? '' : '<div class="lbf-section-text">' . wpautop( wp_kses_post( $field['content'] ) ) . '</div>';
 	}
 }

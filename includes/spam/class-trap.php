@@ -2,10 +2,10 @@
 /**
  * The field nobody can see.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Spam;
+namespace Liberonda\Forms\Spam;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class Trap extends Signal {
 			return array();
 		}
 		// Alone, next to the marks of a person, it is what a password manager does: ask for the calculation.
-		return array( $this->reason( 'trap', self::human( $ctx ) ? 30 : 60, __( 'A hidden field that people cannot see was filled in.', 'openforms' ) ) );
+		return array( $this->reason( 'trap', self::human( $ctx ) ? 30 : 60, __( 'A hidden field that people cannot see was filled in.', 'liberonda-forms' ) ) );
 	}
 
 	private static function human( array $ctx ) {

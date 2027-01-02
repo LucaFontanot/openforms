@@ -2,23 +2,23 @@
 /**
  * Forms, for other plugins.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Api;
+namespace Liberonda\Forms\Api;
 
-use OpenForms\Fields as Registry;
-use OpenForms\Form_Gate;
-use OpenForms\Forms as Store;
-use OpenForms\Renderer;
-use OpenForms\Repeater\Rows;
-use OpenForms\Schema;
+use Liberonda\Forms\Fields as Registry;
+use Liberonda\Forms\Form_Gate;
+use Liberonda\Forms\Forms as Store;
+use Liberonda\Forms\Renderer;
+use Liberonda\Forms\Repeater\Rows;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Public, semantically versioned. PHP code is trusted: no method looks at the current user.
- * Check the capability (opf_manage_forms) yourself when a person or a request is behind the call.
+ * Check the capability (liberonda_forms_manage_forms) yourself when a person or a request is behind the call.
  *
  * A form is array( id, title, status, doc, version, revision, changed, entries, created_at,
  * updated_at ). Changes reach visitors only with publish().
@@ -35,7 +35,7 @@ class Forms {
 	 * One form. Does not check the current user.
 	 *
 	 * @param int $id Form.
-	 * @return array|\WP_Error opf_not_found.
+	 * @return array|\WP_Error liberonda_forms_not_found.
 	 */
 	public static function get( $id ) {
 		$form = Store::get( Args::id( $id ) );
@@ -50,14 +50,14 @@ class Forms {
 	 * Forms, newest first. Does not check the current user.
 	 *
 	 * @param array $args status, search, page, per_page (default 20, 0 for all).
-	 * @return array|\WP_Error items (each a form without "changed"), total; opf_invalid for a
+	 * @return array|\WP_Error items (each a form without "changed"), total; liberonda_forms_invalid for a
 	 *                         filter that is not understood.
 	 */
 	public static function query( array $args = array() ) {
 		$args += array( 'per_page' => 20 );
 		$status = isset( $args['status'] ) ? $args['status'] : '';
 		if ( array_diff( array_keys( $args ), array( 'status', 'search', 'page', 'per_page' ) ) || ! Args::single( $args, array( 'status', 'search', 'page', 'per_page' ) ) || ! in_array( $status, array_merge( array( '' ), Store::STATUSES ), true ) ) {
-			return Args::bad( __( 'The forms can be filtered by "status" (draft, published or closed), "search", "page" and "per_page".', 'openforms' ) );
+			return Args::bad( __( 'The forms can be filtered by "status" (draft, published or closed), "search", "page" and "per_page".', 'liberonda-forms' ) );
 		}
 		return array(
 			'items' => Store::all( $args ),
@@ -69,8 +69,8 @@ class Forms {
 	 * Stores a new draft. Does not check the current user.
 	 *
 	 * @param array $doc Document: title and fields at least.
-	 * @return array|\WP_Error The form; opf_unknown_key, opf_field_type, opf_unknown_setting,
-	 *                         opf_duplicate_key, opf_invalid or opf_not_saved.
+	 * @return array|\WP_Error The form; liberonda_forms_unknown_key, liberonda_forms_field_type, liberonda_forms_unknown_setting,
+	 *                         liberonda_forms_duplicate_key, liberonda_forms_invalid or liberonda_forms_not_saved.
 	 */
 	public static function create( array $doc ) {
 		unset( $doc['schema'], $doc['translation_sources'] );
@@ -94,8 +94,8 @@ class Forms {
 	 * @param int    $id       Form.
 	 * @param array  $changes  Keys of DOC_KEYS.
 	 * @param string $revision The revision that was read; '' applies the changes to what is there.
-	 * @return array|\WP_Error The form; opf_not_found, opf_unknown_key, opf_field_type,
-	 *                         opf_unknown_setting, opf_conflict or opf_not_saved.
+	 * @return array|\WP_Error The form; liberonda_forms_not_found, liberonda_forms_unknown_key, liberonda_forms_field_type,
+	 *                         liberonda_forms_unknown_setting, liberonda_forms_conflict or liberonda_forms_not_saved.
 	 */
 	public static function update( $id, array $changes, $revision = '' ) {
 		// So that the document of get() can be given back.
@@ -136,8 +136,8 @@ class Forms {
 	 *
 	 * @param int    $id       Form.
 	 * @param string $revision The revision that was read; '' publishes what is there.
-	 * @return array|\WP_Error The form; opf_not_found, opf_conflict, opf_invalid_form (data "issues")
-	 *                         or opf_not_saved.
+	 * @return array|\WP_Error The form; liberonda_forms_not_found, liberonda_forms_conflict, liberonda_forms_invalid_form (data "issues")
+	 *                         or liberonda_forms_not_saved.
 	 */
 	public static function publish( $id, $revision = '' ) {
 		$form = self::get( $id );
@@ -159,8 +159,8 @@ class Forms {
 		);
 		if ( $errors ) {
 			return self::error(
-				'opf_invalid_form',
-				__( 'The form has errors and was not published.', 'openforms' ) . ' ' . implode( ' ', array_column( $errors, 'message' ) ),
+				'liberonda_forms_invalid_form',
+				__( 'The form has errors and was not published.', 'liberonda-forms' ) . ' ' . implode( ' ', array_column( $errors, 'message' ) ),
 				422,
 				array( 'issues' => $issues )
 			);
@@ -174,7 +174,7 @@ class Forms {
 	 *
 	 * @param int    $id     Form.
 	 * @param string $status Status.
-	 * @return array|\WP_Error The form; opf_not_found or opf_status.
+	 * @return array|\WP_Error The form; liberonda_forms_not_found or liberonda_forms_status.
 	 */
 	public static function set_status( $id, $status ) {
 		$form = self::get( $id );
@@ -182,7 +182,7 @@ class Forms {
 			return $form;
 		}
 		if ( ! is_string( $status ) || ! Store::set_status( $form['id'], $status ) ) {
-			return self::error( 'opf_status', __( 'This status cannot be set. Use draft, published or closed; publish the form first.', 'openforms' ), 400 );
+			return self::error( 'liberonda_forms_status', __( 'This status cannot be set. Use draft, published or closed; publish the form first.', 'liberonda-forms' ), 400 );
 		}
 		return self::get( $id );
 	}
@@ -191,7 +191,7 @@ class Forms {
 	 * Copies a form as a new draft. Does not check the current user.
 	 *
 	 * @param int $id Form.
-	 * @return array|\WP_Error The new form; opf_not_found or opf_not_saved.
+	 * @return array|\WP_Error The new form; liberonda_forms_not_found or liberonda_forms_not_saved.
 	 */
 	public static function duplicate( $id ) {
 		$form = self::get( $id );
@@ -207,7 +207,7 @@ class Forms {
 	 * current user.
 	 *
 	 * @param int $id Form.
-	 * @return true|\WP_Error opf_not_found.
+	 * @return true|\WP_Error liberonda_forms_not_found.
 	 */
 	public static function delete( $id ) {
 		return Store::delete( Args::id( $id ) ) ? true : self::missing();
@@ -218,7 +218,7 @@ class Forms {
 	 * Does not check the current user.
 	 *
 	 * @param array|int $doc A document, or the id of a form for its working copy.
-	 * @return array[]|\WP_Error Each with level, code, message, field; opf_not_found.
+	 * @return array[]|\WP_Error Each with level, code, message, field; liberonda_forms_not_found.
 	 */
 	public static function check( $doc ) {
 		if ( ! is_array( $doc ) ) {
@@ -239,7 +239,7 @@ class Forms {
 	 */
 	public static function add_field( $id, array $field, $position = null, $revision = '' ) {
 		unset( $field['id'] );
-		$error = isset( $field['type'] ) ? Form_Input::check_field( $field ) : self::error( 'opf_field_type', __( 'A field needs a "type".', 'openforms' ), 400 );
+		$error = isset( $field['type'] ) ? Form_Input::check_field( $field ) : self::error( 'liberonda_forms_field_type', __( 'A field needs a "type".', 'liberonda-forms' ), 400 );
 		if ( ! $error && null !== $position && ! is_numeric( $position ) ) {
 			$error = Args::bad();
 		}
@@ -283,7 +283,7 @@ class Forms {
 			return Args::bad();
 		}
 		if ( isset( $changes['key'] ) && $changes['key'] !== $key ) {
-			return self::error( 'opf_invalid', __( 'The key of a field cannot be changed here: rules, e-mails and exports use it. Rename it in the form editor.', 'openforms' ), 400 );
+			return self::error( 'liberonda_forms_invalid', __( 'The key of a field cannot be changed here: rules, e-mails and exports use it. Rename it in the form editor.', 'liberonda-forms' ), 400 );
 		}
 		unset( $changes['id'] );
 		$saved = array();
@@ -324,7 +324,7 @@ class Forms {
 	 * @param int    $id       Form.
 	 * @param string $key      Key of the field.
 	 * @param string $revision As in update().
-	 * @return array|\WP_Error The form; opf_not_found, opf_unknown_field, opf_conflict or opf_not_saved.
+	 * @return array|\WP_Error The form; liberonda_forms_not_found, liberonda_forms_unknown_field, liberonda_forms_conflict or liberonda_forms_not_saved.
 	 */
 	public static function remove_field( $id, $key, $revision = '' ) {
 		if ( ! is_string( $key ) ) {
@@ -356,9 +356,9 @@ class Forms {
 			return $form;
 		}
 		return array(
-			'block'     => sprintf( '<!-- wp:openforms/form {"formId":%d} /-->', $form['id'] ),
-			'shortcode' => sprintf( '[openforms id="%d"]', $form['id'] ),
-			'php'       => sprintf( 'openforms_form( %d );', $form['id'] ),
+			'block'     => sprintf( '<!-- wp:liberonda-forms/form {"formId":%d} /-->', $form['id'] ),
+			'shortcode' => sprintf( '[liberonda_forms id="%d"]', $form['id'] ),
+			'php'       => sprintf( 'liberonda_forms_form( %d );', $form['id'] ),
 		);
 	}
 
@@ -368,12 +368,12 @@ class Forms {
 	 *
 	 * @param int   $id   Form.
 	 * @param array $args design, class.
-	 * @return string|\WP_Error opf_not_found when the form is missing or not published.
+	 * @return string|\WP_Error liberonda_forms_not_found when the form is missing or not published.
 	 */
 	public static function render( $id, array $args = array() ) {
 		$id = Args::id( $id );
 		if ( ! Store::published( $id ) ) {
-			return self::error( 'opf_not_found', __( 'This form is not published.', 'openforms' ), 404 );
+			return self::error( 'liberonda_forms_not_found', __( 'This form is not published.', 'liberonda-forms' ), 404 );
 		}
 		unset( $args['preview'] );
 		return Renderer::form( $id, $args );
@@ -420,11 +420,11 @@ class Forms {
 
 	private static function unknown_field( $key ) {
 		/* translators: %s: field key. */
-		return self::error( 'opf_unknown_field', sprintf( __( 'The form has no field with the key "%s". Read the form to see its keys.', 'openforms' ), $key ), 404 );
+		return self::error( 'liberonda_forms_unknown_field', sprintf( __( 'The form has no field with the key "%s". Read the form to see its keys.', 'liberonda-forms' ), $key ), 404 );
 	}
 
 	private static function missing() {
-		return self::error( 'opf_not_found', __( 'This form does not exist.', 'openforms' ), 404 );
+		return self::error( 'liberonda_forms_not_found', __( 'This form does not exist.', 'liberonda-forms' ), 404 );
 	}
 
 	private static function refused() {
@@ -434,8 +434,8 @@ class Forms {
 
 	private static function conflict( $revision, $updated_at ) {
 		return self::error(
-			'opf_conflict',
-			__( 'The form was changed in the meantime. Read it again, then repeat the change with the new revision.', 'openforms' ),
+			'liberonda_forms_conflict',
+			__( 'The form was changed in the meantime. Read it again, then repeat the change with the new revision.', 'liberonda-forms' ),
 			409,
 			array(
 				'revision'   => $revision,
@@ -445,7 +445,7 @@ class Forms {
 	}
 
 	private static function not_saved() {
-		return self::error( 'opf_not_saved', __( 'The form could not be saved.', 'openforms' ), 500 );
+		return self::error( 'liberonda_forms_not_saved', __( 'The form could not be saved.', 'liberonda-forms' ), 500 );
 	}
 
 	private static function error( $code, $message, $status, array $data = array() ) {

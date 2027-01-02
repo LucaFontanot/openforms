@@ -2,10 +2,10 @@
 /**
  * Countries: names, address rules and telephone rules.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -56,15 +56,15 @@ class Countries {
 	 */
 	public static function init() {
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-		add_filter( 'openforms_entry_data', array( __CLASS__, 'normalize_entry' ) );
+		add_filter( 'liberonda_forms_entry_data', array( __CLASS__, 'normalize_entry' ) );
 	}
 
 	/**
-	 * GET openforms/v1/country/{code}.
+	 * GET liberonda-forms/v1/country/{code}.
 	 */
 	public static function routes() {
 		register_rest_route(
-			'openforms/v1',
+			'liberonda-forms/v1',
 			'/country/(?P<code>[A-Za-z]{2})',
 			array(
 				'methods'             => 'GET',
@@ -91,7 +91,7 @@ class Countries {
 		$code = strtoupper( (string) $request['code'] );
 
 		if ( ! self::exists( $code ) ) {
-			return new \WP_Error( 'opf_country', __( 'Unknown country.', 'openforms' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'liberonda_forms_country', __( 'Unknown country.', 'liberonda-forms' ), array( 'status' => 404 ) );
 		}
 
 		$lang = (string) $request['lang'];
@@ -181,7 +181,7 @@ class Countries {
 		 * @param array  $data Rules.
 		 * @param string $code Country code.
 		 */
-		return (array) Submission::filtered( 'openforms_country', self::file( $code ), $code );
+		return (array) Submission::filtered( 'liberonda_forms_country', self::file( $code ), $code );
 	}
 
 	/**
@@ -329,25 +329,25 @@ class Countries {
 	 */
 	public static function label( $kind ): string {
 		$labels = array(
-			'area'       => __( 'Area', 'openforms' ),
-			'county'     => __( 'County', 'openforms' ),
-			'department' => __( 'Department', 'openforms' ),
-			'district'   => __( 'District', 'openforms' ),
-			'do_si'      => __( 'Province or city', 'openforms' ),
-			'emirate'    => __( 'Emirate', 'openforms' ),
-			'island'     => __( 'Island', 'openforms' ),
-			'oblast'     => __( 'Region', 'openforms' ),
-			'parish'     => __( 'Parish', 'openforms' ),
-			'prefecture' => __( 'Prefecture', 'openforms' ),
-			'state'      => __( 'State', 'openforms' ),
-			'province'   => __( 'Province', 'openforms' ),
-			'city'       => __( 'City', 'openforms' ),
-			'post_town'  => __( 'Town or city', 'openforms' ),
-			'suburb'     => __( 'Suburb', 'openforms' ),
-			'postal'     => __( 'Postal code', 'openforms' ),
-			'zip'        => __( 'ZIP code', 'openforms' ),
-			'pin'        => __( 'PIN code', 'openforms' ),
-			'eircode'    => __( 'Eircode', 'openforms' ),
+			'area'       => __( 'Area', 'liberonda-forms' ),
+			'county'     => __( 'County', 'liberonda-forms' ),
+			'department' => __( 'Department', 'liberonda-forms' ),
+			'district'   => __( 'District', 'liberonda-forms' ),
+			'do_si'      => __( 'Province or city', 'liberonda-forms' ),
+			'emirate'    => __( 'Emirate', 'liberonda-forms' ),
+			'island'     => __( 'Island', 'liberonda-forms' ),
+			'oblast'     => __( 'Region', 'liberonda-forms' ),
+			'parish'     => __( 'Parish', 'liberonda-forms' ),
+			'prefecture' => __( 'Prefecture', 'liberonda-forms' ),
+			'state'      => __( 'State', 'liberonda-forms' ),
+			'province'   => __( 'Province', 'liberonda-forms' ),
+			'city'       => __( 'City', 'liberonda-forms' ),
+			'post_town'  => __( 'Town or city', 'liberonda-forms' ),
+			'suburb'     => __( 'Suburb', 'liberonda-forms' ),
+			'postal'     => __( 'Postal code', 'liberonda-forms' ),
+			'zip'        => __( 'ZIP code', 'liberonda-forms' ),
+			'pin'        => __( 'PIN code', 'liberonda-forms' ),
+			'eircode'    => __( 'Eircode', 'liberonda-forms' ),
 		);
 
 		return isset( $labels[ $kind ] ) ? $labels[ $kind ] : $labels['province'];
@@ -462,7 +462,7 @@ class Countries {
 					),
 					'states'   => $states,
 					'strict'   => in_array( $code, self::STRICT, true ),
-					'unlisted' => __( 'Not in the list', 'openforms' ),
+					'unlisted' => __( 'Not in the list', 'liberonda-forms' ),
 					'phone'    => $data['phone'],
 					'example'  => $data['phone_example'],
 				);

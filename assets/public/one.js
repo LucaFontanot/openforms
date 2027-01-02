@@ -1,13 +1,13 @@
 /* One question at a time. The form is the usual one: this shows its fields one by one, with a bar
    below. Without it the whole form is there. What is hidden here is hidden with its own style, so
    that "hidden" keeps meaning what the rules of the form decided. */
-( window.opfModules = window.opfModules || {} ).one = function ( form, api ) {
+( window.liberondaFormsModules = window.liberondaFormsModules || {} ).one = function ( form, api ) {
 	'use strict';
 
 	const root = form.parentElement;
-	const setting = root && root.querySelector( ':scope > [data-opf-show]' );
-	const words = setting ? JSON.parse( setting.dataset.opfShow ) : {};
-	const body = form.querySelector( ':scope > .opf-body' );
+	const setting = root && root.querySelector( ':scope > [data-lbf-show]' );
+	const words = setting ? JSON.parse( setting.dataset.lbfShow ) : {};
+	const body = form.querySelector( ':scope > .lbf-body' );
 	if ( ! words.one || ! body ) {
 		return;
 	}
@@ -34,31 +34,31 @@
 
 	/* The steps: each question with the texts and pictures that stand before it. */
 
-	const pages = [ ...body.querySelectorAll( ':scope > .opf-page' ) ];
+	const pages = [ ...body.querySelectorAll( ':scope > .lbf-page' ) ];
 	const groups = pages.length ? pages : [ body ];
-	const sections = [ ...body.querySelectorAll( '.opf-section' ) ];
-	const inGroup = new Map( groups.map( ( group ) => [ group, [ ...group.querySelectorAll( '.opf-field, .opf-one-of' ) ].filter( ( node ) => ! node.parentElement.closest( '.opf-field' ) && ! node.classList.contains( 'opf-t-hidden' ) ) ] ) );
+	const sections = [ ...body.querySelectorAll( '.lbf-section' ) ];
+	const inGroup = new Map( groups.map( ( group ) => [ group, [ ...group.querySelectorAll( '.lbf-field, .lbf-one-of' ) ].filter( ( node ) => ! node.parentElement.closest( '.lbf-field' ) && ! node.classList.contains( 'lbf-t-hidden' ) ) ] ) );
 	const nodes = [ ...inGroup.values() ].flat();
 	const order = [];
 	for ( const group of groups ) {
-		order.push( ...inGroup.get( group ).map( ( node ) => node.dataset.opfField ).filter( Boolean ), 'page:' + ( group.dataset.opfPage || '' ) );
+		order.push( ...inGroup.get( group ).map( ( node ) => node.dataset.lbfField ).filter( Boolean ), 'page:' + ( group.dataset.lbfPage || '' ) );
 	}
 	const asks = ( node ) => {
-		const field = info.get( node.dataset.opfField );
-		return !! field && !! config.texts.fields[ field.key ] && ! field.silent && ! /^(hidden|calculation)$/.test( field.type ) && ! node.hidden && ! node.closest( '.opf-section[hidden]' ) && !! api.state( field.key )?.visible;
+		const field = info.get( node.dataset.lbfField );
+		return !! field && !! config.texts.fields[ field.key ] && ! field.silent && ! /^(hidden|calculation)$/.test( field.type ) && ! node.hidden && ! node.closest( '.lbf-section[hidden]' ) && !! api.state( field.key )?.visible;
 	};
-	const plan = () => groups.filter( ( group ) => ! group.dataset.opfOff ).flatMap( ( group ) => {
+	const plan = () => groups.filter( ( group ) => ! group.dataset.lbfOff ).flatMap( ( group ) => {
 		const list = [];
 		let waiting = [];
 		for ( const node of inGroup.get( group ) ) {
 			waiting.push( node );
 			if ( asks( node ) ) {
-				list.push( { id: node.dataset.opfField, key: node.dataset.opfField, node, nodes: waiting, group } );
+				list.push( { id: node.dataset.lbfField, key: node.dataset.lbfField, node, nodes: waiting, group } );
 				waiting = [];
 			}
 		}
 		if ( ! list.length ) {
-			return [ { id: 'page:' + ( group.dataset.opfPage || '' ), key: '', node: group, nodes: waiting, group } ];
+			return [ { id: 'page:' + ( group.dataset.lbfPage || '' ), key: '', node: group, nodes: waiting, group } ];
 		}
 		list[ list.length - 1 ].nodes.push( ...waiting );
 		return list;
@@ -66,13 +66,13 @@
 
 	/* What is added around the questions. */
 
-	const count = make( 'p', { class: 'opf-one-count', role: 'status' } );
+	const count = make( 'p', { class: 'lbf-one-count', role: 'status' } );
 	const said = unseen( make( 'p', { role: 'alert' } ) );
-	const onward = make( 'button', { type: 'button', class: 'opf-next opf-one-next wp-element-button wp-block-button__link' }, words.next );
-	const hint = make( 'span', { class: 'opf-one-hint', 'aria-hidden': 'true' } );
-	const go = make( 'div', { class: 'opf-actions opf-one-go' }, onward, hint );
+	const onward = make( 'button', { type: 'button', class: 'lbf-next lbf-one-next wp-element-button wp-block-button__link' }, words.next );
+	const hint = make( 'span', { class: 'lbf-one-hint', 'aria-hidden': 'true' } );
+	const go = make( 'div', { class: 'lbf-actions lbf-one-go' }, onward, hint );
 	const arrow = ( name, label, path ) => {
-		const button = make( 'button', { type: 'button', class: 'opf-one-arrow opf-one-' + name, 'aria-label': label, title: label } );
+		const button = make( 'button', { type: 'button', class: 'lbf-one-arrow lbf-one-' + name, 'aria-label': label, title: label } );
 		const svg = document.createElementNS( 'http://www.w3.org/2000/svg', 'svg' );
 		const line = document.createElementNS( 'http://www.w3.org/2000/svg', 'path' );
 		line.setAttribute( 'd', path );
@@ -85,7 +85,7 @@
 	const before = arrow( 'before', words.back, 'M6 15l6-6 6 6' );
 	const after = arrow( 'after', words.next, 'M6 9l6 6 6-6' );
 	const fill = make( 'span', {} );
-	const bar = make( 'div', { class: 'opf-one-bar' }, make( 'div', { class: 'opf-one-track', 'aria-hidden': 'true' }, fill ), before, after );
+	const bar = make( 'div', { class: 'lbf-one-bar' }, make( 'div', { class: 'lbf-one-track', 'aria-hidden': 'true' }, fill ), before, after );
 
 	body.before( count );
 	body.after( go );
@@ -93,10 +93,10 @@
 	if ( ! set.numbers ) {
 		unseen( count );
 	}
-	root.classList.add( 'opf-one-on' );
-	const actions = form.querySelector( ':scope > .opf-actions:not(.opf-one-go)' );
-	actions?.querySelectorAll( '[data-opf-back], [data-opf-next]' ).forEach( ( el ) => off( el, true ) );
-	const extras = [ ...form.querySelectorAll( ':scope > .opf-extras' ) ];
+	root.classList.add( 'lbf-one-on' );
+	const actions = form.querySelector( ':scope > .lbf-actions:not(.lbf-one-go)' );
+	actions?.querySelectorAll( '[data-lbf-back], [data-lbf-next]' ).forEach( ( el ) => off( el, true ) );
+	const extras = [ ...form.querySelectorAll( ':scope > .lbf-extras' ) ];
 
 	/* Letters that choose an answer. */
 
@@ -109,10 +109,10 @@
 		if ( ! set.letters ) {
 			return;
 		}
-		step.node.querySelectorAll( '[data-opf-letter]' ).forEach( ( el ) => delete el.dataset.opfLetter );
+		step.node.querySelectorAll( '[data-lbf-letter]' ).forEach( ( el ) => delete el.dataset.lbfLetter );
 		const list = choicesOf( step );
 		if ( list.length > 1 ) {
-			list.forEach( ( input, n ) => ( input.closest( 'label' ).dataset.opfLetter = String.fromCharCode( 65 + n ) ) );
+			list.forEach( ( input, n ) => ( input.closest( 'label' ).dataset.lbfLetter = String.fromCharCode( 65 + n ) ) );
 		}
 	};
 
@@ -127,8 +127,8 @@
 		const at = list.indexOf( step );
 		const last = at === list.length - 1;
 		// The first page of a form has an empty key.
-		if ( step.group.hidden && undefined !== step.group.dataset.opfPage ) {
-			api.go( step.group.dataset.opfPage );
+		if ( step.group.hidden && undefined !== step.group.dataset.lbfPage ) {
+			api.go( step.group.dataset.lbfPage );
 		}
 		for ( const node of nodes ) {
 			off( node, ! step.nodes.includes( node ) );
@@ -137,9 +137,9 @@
 			off( section, ! step.nodes.some( ( node ) => section.contains( node ) ) );
 		}
 		const field = info.get( step.key );
-		const long = !! step.node.querySelector( 'textarea, .opf-rich' );
+		const long = !! step.node.querySelector( 'textarea, .lbf-rich' );
 		const several = field && 'checkboxes' === field.type;
-		root.classList.toggle( 'opf-one-last', last );
+		root.classList.toggle( 'lbf-one-last', last );
 		off( go, last );
 		off( actions, ! last );
 		extras.forEach( ( el ) => off( el, ! last ) );
@@ -155,10 +155,10 @@
 		letters( step );
 	};
 
-	const seen = ( el ) => el.offsetParent && el.tabIndex >= 0 && ! el.disabled && ! el.classList.contains( 'opf-native' ) && ! el.closest( '.opf-tip' );
+	const seen = ( el ) => el.offsetParent && el.tabIndex >= 0 && ! el.disabled && ! el.classList.contains( 'lbf-native' ) && ! el.closest( '.lbf-tip' );
 	const focus = ( step ) => {
 		const inside = step.key ? [ ...step.node.querySelectorAll( 'input:not([type="hidden"]), select, textarea, button, [contenteditable="true"], [tabindex]' ) ].filter( seen ) : [];
-		const el = inside.find( ( one ) => 'true' === one.getAttribute( 'aria-invalid' ) ) || inside.find( ( one ) => 'radio' === one.type && one.checked ) || inside[ 0 ] || step.group.querySelector( ':scope > .opf-page-title' ) || ( root.classList.contains( 'opf-one-last' ) ? actions?.querySelector( '.opf-submit' ) : onward );
+		const el = inside.find( ( one ) => 'true' === one.getAttribute( 'aria-invalid' ) ) || inside.find( ( one ) => 'radio' === one.type && one.checked ) || inside[ 0 ] || step.group.querySelector( ':scope > .lbf-page-title' ) || ( root.classList.contains( 'lbf-one-last' ) ? actions?.querySelector( '.lbf-submit' ) : onward );
 		el?.focus( { preventScroll: true } );
 		// In a window the question stands in the middle; in a page it must at least be in sight.
 		const box = root.getBoundingClientRect();
@@ -170,13 +170,13 @@
 		if ( ! words.move || calm.matches ) {
 			return;
 		}
-		const name = 'fade' === words.move ? 'opf-one-fade' : back ? 'opf-one-down' : 'opf-one-up';
-		body.classList.remove( 'opf-one-fade', 'opf-one-down', 'opf-one-up' );
+		const name = 'fade' === words.move ? 'lbf-one-fade' : back ? 'lbf-one-down' : 'lbf-one-up';
+		body.classList.remove( 'lbf-one-fade', 'lbf-one-down', 'lbf-one-up' );
 		// Read, so that the same move can start again.
 		void body.offsetWidth;
 		body.classList.add( name );
 	};
-	body.addEventListener( 'animationend', ( event ) => event.target === body && body.classList.remove( 'opf-one-fade', 'opf-one-down', 'opf-one-up' ) );
+	body.addEventListener( 'animationend', ( event ) => event.target === body && body.classList.remove( 'lbf-one-fade', 'lbf-one-down', 'lbf-one-up' ) );
 
 	const show = ( list, step, quiet ) => {
 		const back = order.indexOf( step.id ) < order.indexOf( current );
@@ -196,7 +196,7 @@
 
 	const complain = ( list, step ) => {
 		focus( step );
-		const error = step.nodes.map( ( node ) => node.querySelector( '.opf-error' ) ).find( Boolean );
+		const error = step.nodes.map( ( node ) => node.querySelector( '.lbf-error' ) ).find( Boolean );
 		said.textContent = error ? words.wrong.replace( '%s', () => `${ config.texts.fields[ step.key ]?.label || '' }. ${ error.textContent }` ) : '';
 	};
 	const next = () => {
@@ -208,7 +208,7 @@
 		}
 		if ( step.key && ! api.check( [ step.key ] ) ) {
 			// The mistake of a group, such as products none of which is chosen, stands at its first.
-			const bad = step.nodes.some( ( node ) => node.querySelector( '.opf-error' ) ) ? step : list.find( ( one ) => one.nodes.some( ( node ) => node.querySelector( '.opf-error' ) ) ) || step;
+			const bad = step.nodes.some( ( node ) => node.querySelector( '.lbf-error' ) ) ? step : list.find( ( one ) => one.nodes.some( ( node ) => node.querySelector( '.lbf-error' ) ) ) || step;
 			if ( bad !== step ) {
 				show( list, bad );
 			}
@@ -243,7 +243,7 @@
 	// Whatever asks the browser to send before the last question goes to the next one.
 	form.addEventListener( 'submit', ( event ) => {
 		// "Save and continue later" sends from wherever one is.
-		if ( 'opf_draft' !== event.submitter?.name && ! isLast() ) {
+		if ( 'liberonda_forms_draft' !== event.submitter?.name && ! isLast() ) {
 			event.preventDefault();
 			event.stopImmediatePropagation();
 			next();
@@ -337,8 +337,8 @@
 	api.on( 'page', ( event ) => {
 		const list = plan();
 		const step = list[ find( list ) ];
-		if ( step && event.detail?.key && ( step.group.dataset.opfPage || '' ) !== event.detail.key ) {
-			const first = list.find( ( one ) => one.group.dataset.opfPage === event.detail.key );
+		if ( step && event.detail?.key && ( step.group.dataset.lbfPage || '' ) !== event.detail.key ) {
+			const first = list.find( ( one ) => one.group.dataset.lbfPage === event.detail.key );
 			if ( first ) {
 				show( list, first, true );
 			}
@@ -354,7 +354,7 @@
 		const first = list.find( ( step ) => wrong.has( step.key ) );
 		if ( first ) {
 			// The list above the form would only repeat what is under the question.
-			form.querySelectorAll( '.opf-summary-errors' ).forEach( ( el ) => el.remove() );
+			form.querySelectorAll( '.lbf-summary-errors' ).forEach( ( el ) => el.remove() );
 			show( list, first );
 			complain( list, first );
 		}
@@ -369,29 +369,29 @@
 		}
 	} );
 	api.on( 'thanks', () => {
-		if ( form.querySelector( '[data-opf-keep]' ) ) {
+		if ( form.querySelector( '[data-lbf-keep]' ) ) {
 			const list = plan();
 			wrong.clear();
 			show( list, list[ 0 ], true );
 			return;
 		}
 		window.clearTimeout( timer );
-		root.classList.add( 'opf-one-done' );
+		root.classList.add( 'lbf-one-done' );
 	} );
 
 	/* The start. */
 
-	root.classList.toggle( 'opf-one-rtl', rtl );
+	root.classList.toggle( 'lbf-one-rtl', rtl );
 	const list = plan();
-	const failed = list.find( ( step ) => step.nodes.some( ( node ) => node.querySelector( '.opf-error' ) ) );
+	const failed = list.find( ( step ) => step.nodes.some( ( node ) => node.querySelector( '.lbf-error' ) ) );
 	if ( list.length ) {
 		show( list, failed || list[ 0 ], true );
 	}
-	const welcome = root.querySelector( ':scope > [data-opf-welcome]' );
-	if ( welcome && ! failed && ! form.querySelector( '.opf-summary-errors' ) ) {
+	const welcome = root.querySelector( ':scope > [data-lbf-welcome]' );
+	if ( welcome && ! failed && ! form.querySelector( '.lbf-summary-errors' ) ) {
 		off( form, true );
 		welcome.hidden = false;
-		welcome.querySelector( '[data-opf-start]' ).addEventListener( 'click', () => {
+		welcome.querySelector( '[data-lbf-start]' ).addEventListener( 'click', () => {
 			welcome.hidden = true;
 			off( form, false );
 			const now = plan();

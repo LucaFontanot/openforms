@@ -2,10 +2,10 @@
 /**
  * Things in order of preference.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class Ranking extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Order of preference', 'openforms' );
+		return __( 'Order of preference', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -94,7 +94,7 @@ class Ranking extends Input {
 		}
 		$given = array_map( 'strval', (array) $value );
 		if ( count( $given ) !== count( $offered ) || array_diff( $offered, $given ) ) {
-			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Give every item a place of its own.', 'openforms' ) ) );
+			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Give every item a place of its own.', 'liberonda-forms' ) ) );
 		}
 
 		return array();
@@ -102,7 +102,7 @@ class Ranking extends Input {
 
 	/** What to say when nothing was ordered. */
 	protected function missing(): string {
-		return __( 'Put the items in order.', 'openforms' );
+		return __( 'Put the items in order.', 'liberonda-forms' );
 	}
 
 	/** Errors with a text of the owner's. */
@@ -121,13 +121,13 @@ class Ranking extends Input {
 			'messages' => $this->said( $field, $lang, array( array( '!x' ) ) ),
 			'words'    => array(
 				/* translators: %s: name of an item. */
-				'rankUp'   => __( 'Move up: %s', 'openforms' ),
+				'rankUp'   => __( 'Move up: %s', 'liberonda-forms' ),
 				/* translators: %s: name of an item. */
-				'rankDown' => __( 'Move down: %s', 'openforms' ),
+				'rankDown' => __( 'Move down: %s', 'liberonda-forms' ),
 				/* translators: 1: name of an item, 2: its place, 3: number of items. */
-				'rankAt'   => __( '%1$s, place %2$s of %3$s', 'openforms' ),
-				'rankHow'  => __( 'Drag the items, or use the arrows, to put them in order.', 'openforms' ),
-				'rankKeep' => __( 'The order is right as it is', 'openforms' ),
+				'rankAt'   => __( '%1$s, place %2$s of %3$s', 'liberonda-forms' ),
+				'rankHow'  => __( 'Drag the items, or use the arrows, to put them in order.', 'liberonda-forms' ),
+				'rankKeep' => __( 'The order is right as it is', 'liberonda-forms' ),
 			),
 		);
 	}
@@ -151,15 +151,15 @@ class Ranking extends Input {
 			$own         = $ctx;
 			$own['id']   = $at ? $ctx['id'] . '-' . $i : $ctx['id'];
 			$own['name'] = $ctx['name'] . '[pos][' . $i . ']';
-			$html       .= '<li class="opf-rank opf-box" data-opf-value="' . self::val( $option ) . '"><label class="opf-rank-label" for="' . esc_attr( $own['id'] ) . '">' . esc_html( $options[ $option ] ) . '</label>'
-				. '<select ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $own, array( 'class' => 'opf-input opf-rank-place' ) ) ) . '><option value=""></option>';
+			$html       .= '<li class="lbf-rank lbf-box" data-lbf-value="' . self::val( $option ) . '"><label class="lbf-rank-label" for="' . esc_attr( $own['id'] ) . '">' . esc_html( $options[ $option ] ) . '</label>'
+				. '<select ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $own, array( 'class' => 'lbf-input lbf-rank-place' ) ) ) . '><option value=""></option>';
 			for ( $n = 1; $n <= count( $options ); $n++ ) {
 				$html .= '<option value="' . $n . '"' . ( $given && $n === $at + 1 && in_array( $option, $given, true ) ? ' selected' : '' ) . '>' . $n . '</option>';
 			}
 			$html .= '</select></li>';
 		}
 
-		return '<ol class="opf-ranks" data-opf-ranks="' . esc_attr( $ctx['name'] ) . '"' . ( $given ? ' data-opf-ordered' : '' ) . '>' . $html . '</ol>';
+		return '<ol class="lbf-ranks" data-lbf-ranks="' . esc_attr( $ctx['name'] ) . '"' . ( $given ? ' data-lbf-ordered' : '' ) . '>' . $html . '</ol>';
 	}
 
 	/**

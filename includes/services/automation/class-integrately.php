@@ -2,10 +2,10 @@
 /**
  * Integrately.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Automation;
+namespace Liberonda\Forms\Services\Automation;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,12 +22,12 @@ class Integrately extends Preset {
 		return array(
 			'name'     => 'Integrately',
 			'category' => 'automation',
-			'text'     => __( 'Starts an automation of Integrately with each entry.', 'openforms' ),
+			'text'     => __( 'Starts an automation of Integrately with each entry.', 'liberonda-forms' ),
 			'link'     => 'https://app.integrately.com/',
 			'steps'    => array(
-				__( 'Create an automation that begins with "Webhook / API Integration".', 'openforms' ),
-				__( 'Copy the address and paste it here.', 'openforms' ),
-				__( 'Press the test button here so that the service sees an example, then choose what happens next.', 'openforms' ),
+				__( 'Create an automation that begins with "Webhook / API Integration".', 'liberonda-forms' ),
+				__( 'Copy the address and paste it here.', 'liberonda-forms' ),
+				__( 'Press the test button here so that the service sees an example, then choose what happens next.', 'liberonda-forms' ),
 			),
 		);
 	}

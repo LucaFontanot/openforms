@@ -3,19 +3,19 @@
  * What the suites of payments share: an invented Stripe that remembers, forms that cost something,
  * and people who send them. Nothing here reaches the internet.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-use OpenForms\Entries;
-use OpenForms\Forms;
-use OpenForms\Integrations;
-use OpenForms\Payments\Store;
-use OpenForms\Submission;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Integrations;
+use Liberonda\Forms\Payments\Store;
+use Liberonda\Forms\Submission;
 
 global $wpdb;
-add_filter( 'openforms_send_after_response', '__return_false' );
-add_filter( 'openforms_allow_private_hosts', '__return_true' );
-opf_isolate( 'opfpay ' );
+add_filter( 'liberonda_forms_send_after_response', '__return_false' );
+add_filter( 'liberonda_forms_allow_private_hosts', '__return_true' );
+liberonda_forms_isolate( 'lbfpay ' );
 wp_using_ext_object_cache( true );
 wp_set_current_user( 1 );
 
@@ -113,13 +113,13 @@ $pays = static function ( $id, array $more = array() ) use ( $net ) {
 $hook = static function ( $type, array $about, $secret = 'whsec_test', $ago = 0 ) {
 	$body    = wp_json_encode( array( 'type' => $type, 'data' => array( 'object' => $about ) ) );
 	$time    = time() - $ago;
-	$request = new WP_REST_Request( 'POST', '/openforms/v1/pay/hook/stripe' );
+	$request = new WP_REST_Request( 'POST', '/liberonda-forms/v1/pay/hook/stripe' );
 	$request->set_header( 'content-type', 'application/json' );
 	$request->set_header( 'stripe-signature', "t=$time,v1=" . hash_hmac( 'sha256', "$time.$body", $secret ) );
 	$request->set_body( $body );
 	return rest_do_request( $request )->get_status();
 };
-$mail = static function ( $id, $to = 'owner@opfpay.test' ) {
+$mail = static function ( $id, $to = 'owner@lbfpay.test' ) {
 	return array( 'id' => $id, 'name' => $id, 'to' => array( $to ), 'subject' => $id, 'message' => '{payment:amount} {payment:status}' );
 };
 /** A published form that costs something. */
@@ -129,9 +129,9 @@ $form = static function ( array $pay, array $more = array(), array $fields = arr
 		$mails[] = array( 'event' => $event ) + $mail( $id );
 	}
 	$base = array( array( 'key' => 'name', 'type' => 'text', 'label' => 'Name' ), array( 'key' => 'email', 'type' => 'email', 'label' => 'E-mail' ) );
-	return opf_form(
+	return liberonda_forms_make(
 		$more + array(
-			'title'         => 'opfpay ' . wp_generate_password( 6, false ),
+			'title'         => 'lbfpay ' . wp_generate_password( 6, false ),
 			'fields'        => array_merge( $base, $fields, array( array( 'key' => 'pay', 'type' => 'payment', 'label' => 'Payment' ) ) ),
 			'notifications' => $mails,
 			'settings'      => array( 'payment' => $pay + array( 'enabled' => true, 'source' => 'fixed', 'amount' => '49.00', 'currency' => 'EUR', 'providers' => array( 'stripe' ) ) ),
@@ -143,19 +143,19 @@ $form = static function ( array $pay, array $more = array(), array $fields = arr
 $send = static function ( $id, array $values = array(), $js = true ) use ( $wpdb ) {
 	$answer = Submission::process(
 		$id,
-		array( 'opf' => $values + array( 'name' => 'Ann ' . wp_generate_password( 8, false ), 'email' => 'ann@opfpay.test', 'pay' => array( 'provider' => 'stripe' ) ), 'opf_token' => Submission::token( $id ), 'opf_signals' => '{"keys":9,"pointer":2,"ms":20000}' ),
+		array( 'liberonda_forms' => $values + array( 'name' => 'Ann ' . wp_generate_password( 8, false ), 'email' => 'ann@lbfpay.test', 'pay' => array( 'provider' => 'stripe' ) ), 'liberonda_forms_token' => Submission::token( $id ), 'liberonda_forms_signals' => '{"keys":9,"pointer":2,"ms":20000}' ),
 		array( 'js' => $js, 'ip' => wp_rand( 11, 99 ) . '.' . wp_rand( 1, 250 ) . '.3.4' )
 	);
-	$entry  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM %i WHERE form_id = %d', $wpdb->prefix . 'opf_entries', $id ) ); // phpcs:ignore
+	$entry  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM %i WHERE form_id = %d', $wpdb->prefix . 'liberonda_forms_entries', $id ) ); // phpcs:ignore
 	return array( $answer, $entry ? Entries::get( $entry ) : null, $entry ? Store::of_entry( $entry ) : null );
 };
 /** Names of the e-mails that left for an entry. */
 $left = static function ( $entry ) use ( $wpdb ) {
-	return $wpdb->get_col( $wpdb->prepare( "SELECT source FROM %i WHERE entry_id = %d AND kind = 'notification' ORDER BY id", $wpdb->prefix . 'opf_mail', $entry['id'] ) ); // phpcs:ignore
+	return $wpdb->get_col( $wpdb->prepare( "SELECT source FROM %i WHERE entry_id = %d AND kind = 'notification' ORDER BY id", $wpdb->prefix . 'liberonda_forms_mail', $entry['id'] ) ); // phpcs:ignore
 };
 /** Deletes the payments too, which outlive their entries. */
 $clean = static function () use ( $wpdb ) {
-	foreach ( $GLOBALS['opf_test']['forms'] as $id ) {
+	foreach ( $GLOBALS['liberonda_forms_test']['forms'] as $id ) {
 		$wpdb->delete( Store::table(), array( 'form_id' => $id ) );
 	}
 };

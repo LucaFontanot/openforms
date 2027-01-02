@@ -2,10 +2,10 @@
 /**
  * The ready looks.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,37 +19,37 @@ class Design_Presets {
 	/** Id => name, description, category. */
 	private static function names() {
 		return array(
-			'theme'      => array( __( 'Theme', 'openforms' ), __( 'Follows your theme', 'openforms' ), 'basic' ),
-			'clean'      => array( __( 'Clean', 'openforms' ), __( 'Your theme, light and airy', 'openforms' ), 'basic' ),
-			'soft'       => array( __( 'Soft', 'openforms' ), __( 'Your theme, round and filled', 'openforms' ), 'basic' ),
-			'contrast'   => array( __( 'High contrast', 'openforms' ), __( 'Your theme, with stronger lines', 'openforms' ), 'basic' ),
-			'minimal'    => array( __( 'Minimal', 'openforms' ), __( 'Black, white and quiet', 'openforms' ), 'simple' ),
-			'underline'  => array( __( 'Underline', 'openforms' ), __( 'Only a line under each answer', 'openforms' ), 'simple' ),
-			'filled'     => array( __( 'Filled', 'openforms' ), __( 'Grey boxes without borders', 'openforms' ), 'simple' ),
-			'compact'    => array( __( 'Compact', 'openforms' ), __( 'Dense, for long forms', 'openforms' ), 'simple' ),
-			'accessible' => array( __( 'Maximum contrast', 'openforms' ), __( 'Large, black on white, easiest to read', 'openforms' ), 'simple' ),
-			'material'   => array( __( 'Material', 'openforms' ), __( 'Labels that move up, violet', 'openforms' ), 'modern' ),
-			'floating'   => array( __( 'Floating', 'openforms' ), __( 'Labels that settle on the border', 'openforms' ), 'modern' ),
-			'cloud'      => array( __( 'Cloud', 'openforms' ), __( 'White card, soft blue shadow', 'openforms' ), 'modern' ),
-			'glass'      => array( __( 'Glass', 'openforms' ), __( 'Frosted boxes on a gradient', 'openforms' ), 'modern' ),
-			'sunset'     => array( __( 'Sunset', 'openforms' ), __( 'Warm gradient button', 'openforms' ), 'modern' ),
-			'corporate'  => array( __( 'Corporate', 'openforms' ), __( 'Navy, orderly and serious', 'openforms' ), 'business' ),
-			'finance'    => array( __( 'Finance', 'openforms' ), __( 'Deep green and thin lines', 'openforms' ), 'business' ),
-			'medical'    => array( __( 'Medical', 'openforms' ), __( 'Clear teal, calm and clean', 'openforms' ), 'business' ),
-			'shop'       => array( __( 'Shop', 'openforms' ), __( 'Checkout style, strong button', 'openforms' ), 'business' ),
-			'estate'     => array( __( 'Architect', 'openforms' ), __( 'Stone colours, square and spaced', 'openforms' ), 'business' ),
-			'editorial'  => array( __( 'Editorial', 'openforms' ), __( 'Serif, like a printed page', 'openforms' ), 'elegant' ),
-			'luxury'     => array( __( 'Luxury', 'openforms' ), __( 'Gold on black', 'openforms' ), 'elegant' ),
-			'wedding'    => array( __( 'Invitation', 'openforms' ), __( 'Powder pink and thin serif', 'openforms' ), 'elegant' ),
-			'nature'     => array( __( 'Nature', 'openforms' ), __( 'Sage, moss and cream', 'openforms' ), 'elegant' ),
-			'playful'    => array( __( 'Playful', 'openforms' ), __( 'Round, bright and cheerful', 'openforms' ), 'bold' ),
-			'brutalist'  => array( __( 'Brutalist', 'openforms' ), __( 'Thick lines and hard shadows', 'openforms' ), 'bold' ),
-			'pastel'     => array( __( 'Pastel', 'openforms' ), __( 'Lavender and peach', 'openforms' ), 'bold' ),
-			'retro'      => array( __( 'Retro', 'openforms' ), __( 'Cream, rust and slab letters', 'openforms' ), 'bold' ),
-			'dark'       => array( __( 'Dark', 'openforms' ), __( 'Graphite with a blue accent', 'openforms' ), 'dark' ),
-			'midnight'   => array( __( 'Midnight', 'openforms' ), __( 'Deep blue gradient', 'openforms' ), 'dark' ),
-			'neon'       => array( __( 'Neon', 'openforms' ), __( 'Glowing lines on black', 'openforms' ), 'dark' ),
-			'terminal'   => array( __( 'Terminal', 'openforms' ), __( 'Green on black, fixed-width letters', 'openforms' ), 'dark' ),
+			'theme'      => array( __( 'Theme', 'liberonda-forms' ), __( 'Follows your theme', 'liberonda-forms' ), 'basic' ),
+			'clean'      => array( __( 'Clean', 'liberonda-forms' ), __( 'Your theme, light and airy', 'liberonda-forms' ), 'basic' ),
+			'soft'       => array( __( 'Soft', 'liberonda-forms' ), __( 'Your theme, round and filled', 'liberonda-forms' ), 'basic' ),
+			'contrast'   => array( __( 'High contrast', 'liberonda-forms' ), __( 'Your theme, with stronger lines', 'liberonda-forms' ), 'basic' ),
+			'minimal'    => array( __( 'Minimal', 'liberonda-forms' ), __( 'Black, white and quiet', 'liberonda-forms' ), 'simple' ),
+			'underline'  => array( __( 'Underline', 'liberonda-forms' ), __( 'Only a line under each answer', 'liberonda-forms' ), 'simple' ),
+			'filled'     => array( __( 'Filled', 'liberonda-forms' ), __( 'Grey boxes without borders', 'liberonda-forms' ), 'simple' ),
+			'compact'    => array( __( 'Compact', 'liberonda-forms' ), __( 'Dense, for long forms', 'liberonda-forms' ), 'simple' ),
+			'accessible' => array( __( 'Maximum contrast', 'liberonda-forms' ), __( 'Large, black on white, easiest to read', 'liberonda-forms' ), 'simple' ),
+			'material'   => array( __( 'Material', 'liberonda-forms' ), __( 'Labels that move up, violet', 'liberonda-forms' ), 'modern' ),
+			'floating'   => array( __( 'Floating', 'liberonda-forms' ), __( 'Labels that settle on the border', 'liberonda-forms' ), 'modern' ),
+			'cloud'      => array( __( 'Cloud', 'liberonda-forms' ), __( 'White card, soft blue shadow', 'liberonda-forms' ), 'modern' ),
+			'glass'      => array( __( 'Glass', 'liberonda-forms' ), __( 'Frosted boxes on a gradient', 'liberonda-forms' ), 'modern' ),
+			'sunset'     => array( __( 'Sunset', 'liberonda-forms' ), __( 'Warm gradient button', 'liberonda-forms' ), 'modern' ),
+			'corporate'  => array( __( 'Corporate', 'liberonda-forms' ), __( 'Navy, orderly and serious', 'liberonda-forms' ), 'business' ),
+			'finance'    => array( __( 'Finance', 'liberonda-forms' ), __( 'Deep green and thin lines', 'liberonda-forms' ), 'business' ),
+			'medical'    => array( __( 'Medical', 'liberonda-forms' ), __( 'Clear teal, calm and clean', 'liberonda-forms' ), 'business' ),
+			'shop'       => array( __( 'Shop', 'liberonda-forms' ), __( 'Checkout style, strong button', 'liberonda-forms' ), 'business' ),
+			'estate'     => array( __( 'Architect', 'liberonda-forms' ), __( 'Stone colours, square and spaced', 'liberonda-forms' ), 'business' ),
+			'editorial'  => array( __( 'Editorial', 'liberonda-forms' ), __( 'Serif, like a printed page', 'liberonda-forms' ), 'elegant' ),
+			'luxury'     => array( __( 'Luxury', 'liberonda-forms' ), __( 'Gold on black', 'liberonda-forms' ), 'elegant' ),
+			'wedding'    => array( __( 'Invitation', 'liberonda-forms' ), __( 'Powder pink and thin serif', 'liberonda-forms' ), 'elegant' ),
+			'nature'     => array( __( 'Nature', 'liberonda-forms' ), __( 'Sage, moss and cream', 'liberonda-forms' ), 'elegant' ),
+			'playful'    => array( __( 'Playful', 'liberonda-forms' ), __( 'Round, bright and cheerful', 'liberonda-forms' ), 'bold' ),
+			'brutalist'  => array( __( 'Brutalist', 'liberonda-forms' ), __( 'Thick lines and hard shadows', 'liberonda-forms' ), 'bold' ),
+			'pastel'     => array( __( 'Pastel', 'liberonda-forms' ), __( 'Lavender and peach', 'liberonda-forms' ), 'bold' ),
+			'retro'      => array( __( 'Retro', 'liberonda-forms' ), __( 'Cream, rust and slab letters', 'liberonda-forms' ), 'bold' ),
+			'dark'       => array( __( 'Dark', 'liberonda-forms' ), __( 'Graphite with a blue accent', 'liberonda-forms' ), 'dark' ),
+			'midnight'   => array( __( 'Midnight', 'liberonda-forms' ), __( 'Deep blue gradient', 'liberonda-forms' ), 'dark' ),
+			'neon'       => array( __( 'Neon', 'liberonda-forms' ), __( 'Glowing lines on black', 'liberonda-forms' ), 'dark' ),
+			'terminal'   => array( __( 'Terminal', 'liberonda-forms' ), __( 'Green on black, fixed-width letters', 'liberonda-forms' ), 'dark' ),
 		);
 	}
 
@@ -60,13 +60,13 @@ class Design_Presets {
 	 */
 	public static function categories(): array {
 		return array(
-			'basic'    => __( 'From your theme', 'openforms' ),
-			'simple'   => __( 'Simple', 'openforms' ),
-			'modern'   => __( 'Modern', 'openforms' ),
-			'business' => __( 'Business', 'openforms' ),
-			'elegant'  => __( 'Elegant', 'openforms' ),
-			'bold'     => _x( 'Bold', 'group of ready designs', 'openforms' ),
-			'dark'     => __( 'Dark', 'openforms' ),
+			'basic'    => __( 'From your theme', 'liberonda-forms' ),
+			'simple'   => __( 'Simple', 'liberonda-forms' ),
+			'modern'   => __( 'Modern', 'liberonda-forms' ),
+			'business' => __( 'Business', 'liberonda-forms' ),
+			'elegant'  => __( 'Elegant', 'liberonda-forms' ),
+			'bold'     => _x( 'Bold', 'group of ready designs', 'liberonda-forms' ),
+			'dark'     => __( 'Dark', 'liberonda-forms' ),
 		);
 	}
 
@@ -74,7 +74,7 @@ class Design_Presets {
 	private static function data() {
 		static $data = null;
 		if ( null === $data ) {
-			$data = require OPENFORMS_PATH . 'includes/data/presets.php';
+			$data = require LIBERONDA_FORMS_PATH . 'includes/data/presets.php';
 		}
 		return $data;
 	}

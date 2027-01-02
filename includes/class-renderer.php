@@ -2,10 +2,10 @@
 /**
  * Prints forms, whole or in parts.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -46,7 +46,7 @@ class Renderer {
 
 				$replace = self::replacement( $form );
 				$data    = array(
-					'class'      => esc_attr( 'opf opf-whole ' . $form['class'] ),
+					'class'      => esc_attr( 'lbf lbf-whole ' . $form['class'] ),
 					'wrapper'    => $form['wrapper'],
 					'id'         => esc_attr( $dom ),
 					'attributes' => self::attributes( $form ),
@@ -85,7 +85,7 @@ class Renderer {
 		 * @param int    $form_id Form.
 		 * @param array  $args    Arguments of Renderer::form().
 		 */
-		$filtered = Submission::filtered( 'openforms_form_html', $html, $id, $args );
+		$filtered = Submission::filtered( 'liberonda_forms_form_html', $html, $id, $args );
 		return is_string( $filtered ) ? $filtered : $html;
 	}
 
@@ -113,7 +113,7 @@ class Renderer {
 		// The author's blocks keep their place with a mark, so that only what is ours is sealed.
 		$inner = $content;
 		if ( '' !== $inner ) {
-			$content = '<!--opf-content-' . wp_generate_password( 12, false ) . '-->';
+			$content = '<!--lbf-content-' . wp_generate_password( 12, false ) . '-->';
 		}
 		$html = self::with(
 			$id,
@@ -131,7 +131,7 @@ class Renderer {
 				if ( 'condition' === $part ) {
 					$when = is_string( $args['when'] ) ? json_decode( $args['when'], true ) : $args['when'];
 					$when = self::by_key( Schema::group( $when ), $form['doc']['fields'] );
-					return '<div class="opf-when" data-opf-form="' . esc_attr( $form['dom'] ) . '" data-opf-when="' . esc_attr( wp_json_encode( $when ) ) . '">' . $content . '</div>';
+					return '<div class="lbf-when" data-lbf-form="' . esc_attr( $form['dom'] ) . '" data-lbf-when="' . esc_attr( wp_json_encode( $when ) ) . '">' . $content . '</div>';
 				}
 
 				$replace = self::replacement( $form );
@@ -176,7 +176,7 @@ class Renderer {
 								'summary',
 								array(
 									'id'    => esc_attr( $form['dom'] ),
-									'label' => esc_attr__( 'Your answers', 'openforms' ),
+									'label' => esc_attr__( 'Your answers', 'liberonda-forms' ),
 								)
 							)
 						);
@@ -328,7 +328,7 @@ class Renderer {
 					isset( $args['design'] ) ? (array) $args['design'] : array()
 				);
 				$look   = Design::attributes( $design );
-				$class  = 'opf-f-' . $id . ' ' . $look['class'];
+				$class  = 'lbf-f-' . $id . ' ' . $look['class'];
 				foreach ( preg_split( '/\s+/', isset( $args['class'] ) ? (string) $args['class'] : '', -1, PREG_SPLIT_NO_EMPTY ) as $name ) {
 					$class .= ' ' . sanitize_html_class( $name );
 				}
@@ -343,10 +343,10 @@ class Renderer {
 				}
 				Assets::need( $local['fields'] );
 				if ( After\Screen::needs_script( $local ) ) {
-					wp_enqueue_script( 'openforms-after' );
+					wp_enqueue_script( 'liberonda_forms_after' );
 				}
 				if ( Drafts::active( $local ) ) {
-					wp_enqueue_script( 'openforms-drafts' );
+					wp_enqueue_script( 'liberonda_forms_drafts' );
 				}
 				if ( class_exists( Stats::class ) ) {
 					Stats::enqueue( $local, $preview );
@@ -371,14 +371,14 @@ class Renderer {
 	}
 
 	private static function unavailable( $id ) {
-		if ( ! current_user_can( 'opf_manage_forms' ) ) {
+		if ( ! current_user_can( 'liberonda_forms_manage_forms' ) ) {
 			return '';
 		}
 		$said = Forms::get( $id )
 			/* translators: %d: form number. */
-			? __( 'Form %d is not published, so visitors do not see it here.', 'openforms' )
+			? __( 'Form %d is not published, so visitors do not see it here.', 'liberonda-forms' )
 			/* translators: %d: form number. */
-			: __( 'Form %d was deleted. Visitors see nothing here.', 'openforms' );
-		return '<p class="opf-notice">' . esc_html( sprintf( $said, $id ) ) . '</p>';
+			: __( 'Form %d was deleted. Visitors see nothing here.', 'liberonda-forms' );
+		return '<p class="lbf-notice">' . esc_html( sprintf( $said, $id ) ) . '</p>';
 	}
 }

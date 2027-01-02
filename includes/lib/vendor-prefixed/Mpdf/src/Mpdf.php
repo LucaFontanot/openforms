@@ -1,22 +1,22 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
-use OpenFormsLib\Mpdf\Config\ConfigVariables;
-use OpenFormsLib\Mpdf\Config\FontVariables;
-use OpenFormsLib\Mpdf\Conversion;
-use OpenFormsLib\Mpdf\Css\Border;
-use OpenFormsLib\Mpdf\Css\TextVars;
-use OpenFormsLib\Mpdf\Log\Context as LogContext;
-use OpenFormsLib\Mpdf\Fonts\MetricsGenerator;
-use OpenFormsLib\Mpdf\Output\Destination;
-use OpenFormsLib\Mpdf\PsrLogAwareTrait\MpdfPsrLogAwareTrait;
-use OpenFormsLib\Mpdf\QrCode;
-use OpenFormsLib\Mpdf\Utils\Arrays;
-use OpenFormsLib\Mpdf\Utils\NumericString;
-use OpenFormsLib\Mpdf\Utils\UtfString;
-use OpenFormsLib\Mpdf\Utils\Path;
-use OpenFormsLib\Psr\Log\NullLogger;
+use LiberondaFormsLib\Mpdf\Config\ConfigVariables;
+use LiberondaFormsLib\Mpdf\Config\FontVariables;
+use LiberondaFormsLib\Mpdf\Conversion;
+use LiberondaFormsLib\Mpdf\Css\Border;
+use LiberondaFormsLib\Mpdf\Css\TextVars;
+use LiberondaFormsLib\Mpdf\Log\Context as LogContext;
+use LiberondaFormsLib\Mpdf\Fonts\MetricsGenerator;
+use LiberondaFormsLib\Mpdf\Output\Destination;
+use LiberondaFormsLib\Mpdf\PsrLogAwareTrait\MpdfPsrLogAwareTrait;
+use LiberondaFormsLib\Mpdf\QrCode;
+use LiberondaFormsLib\Mpdf\Utils\Arrays;
+use LiberondaFormsLib\Mpdf\Utils\NumericString;
+use LiberondaFormsLib\Mpdf\Utils\UtfString;
+use LiberondaFormsLib\Mpdf\Utils\Path;
+use LiberondaFormsLib\Psr\Log\NullLogger;
 
 /**
  * mPDF, PHP library generating PDF files from UTF-8 encoded HTML
@@ -26,7 +26,7 @@ use OpenFormsLib\Psr\Log\NullLogger;
  *
  * @license GPL-2.0
  */
-class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
+class Mpdf implements \LiberondaFormsLib\Psr\Log\LoggerAwareInterface
 {
 
 	use Strict;
@@ -839,12 +839,12 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 	private $fontDescriptor;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Otl
+	 * @var \LiberondaFormsLib\Mpdf\Otl
 	 */
 	private $otl;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\CssManager
+	 * @var \LiberondaFormsLib\Mpdf\CssManager
 	 */
 	private $cssManager;
 
@@ -853,183 +853,183 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 	private $shadowParser;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Gradient
+	 * @var \LiberondaFormsLib\Mpdf\Gradient
 	 */
 	private $gradient;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Image\Bmp
+	 * @var \LiberondaFormsLib\Mpdf\Image\Bmp
 	 */
 	private $bmp;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Image\Wmf
+	 * @var \LiberondaFormsLib\Mpdf\Image\Wmf
 	 */
 	private $wmf;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\TableOfContents
+	 * @var \LiberondaFormsLib\Mpdf\TableOfContents
 	 */
 	private $tableOfContents;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Form
+	 * @var \LiberondaFormsLib\Mpdf\Form
 	 */
 	private $form;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\DirectWrite
+	 * @var \LiberondaFormsLib\Mpdf\DirectWrite
 	 */
 	private $directWrite;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Cache
+	 * @var \LiberondaFormsLib\Mpdf\Cache
 	 */
 	private $cache;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Fonts\FontCache
+	 * @var \LiberondaFormsLib\Mpdf\Fonts\FontCache
 	 */
 	private $fontCache;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Fonts\FontFileFinder
+	 * @var \LiberondaFormsLib\Mpdf\Fonts\FontFileFinder
 	 */
 	private $fontFileFinder;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Tag
+	 * @var \LiberondaFormsLib\Mpdf\Tag
 	 */
 	private $tag;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Barcode
+	 * @var \LiberondaFormsLib\Mpdf\Barcode
 	 * @todo solve Tag dependency and make private
 	 */
 	public $barcode;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\QrCode\QrCode
+	 * @var \LiberondaFormsLib\Mpdf\QrCode\QrCode
 	 */
 	private $qrcode;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\SizeConverter
+	 * @var \LiberondaFormsLib\Mpdf\SizeConverter
 	 */
 	private $sizeConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Color\ColorConverter
+	 * @var \LiberondaFormsLib\Mpdf\Color\ColorConverter
 	 */
 	private $colorConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Color\ColorModeConverter
+	 * @var \LiberondaFormsLib\Mpdf\Color\ColorModeConverter
 	 */
 	private $colorModeConverter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Color\ColorSpaceRestrictor
+	 * @var \LiberondaFormsLib\Mpdf\Color\ColorSpaceRestrictor
 	 */
 	private $colorSpaceRestrictor;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Hyphenator
+	 * @var \LiberondaFormsLib\Mpdf\Hyphenator
 	 */
 	private $hyphenator;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Pdf\Protection
+	 * @var \LiberondaFormsLib\Mpdf\Pdf\Protection
 	 */
 	private $protection;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Http\ClientInterface
+	 * @var \LiberondaFormsLib\Mpdf\Http\ClientInterface
 	 */
 	private $httpClient;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\File\LocalContentLoaderInterface
+	 * @var \LiberondaFormsLib\Mpdf\File\LocalContentLoaderInterface
 	 */
 	private $localContentLoader;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\AssetFetcher
+	 * @var \LiberondaFormsLib\Mpdf\AssetFetcher
 	 */
 	private $assetFetcher;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Image\ImageProcessor
+	 * @var \LiberondaFormsLib\Mpdf\Image\ImageProcessor
 	 */
 	private $imageProcessor;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Language\LanguageToFontInterface
+	 * @var \LiberondaFormsLib\Mpdf\Language\LanguageToFontInterface
 	 */
 	private $languageToFont;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Language\ScriptToLanguageInterface
+	 * @var \LiberondaFormsLib\Mpdf\Language\ScriptToLanguageInterface
 	 */
 	private $scriptToLanguage;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\BaseWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\BaseWriter
 	 */
 	private $writer;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\FontWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\FontWriter
 	 */
 	private $fontWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\MetadataWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\MetadataWriter
 	 */
 	private $metadataWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\ImageWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\ImageWriter
 	 */
 	private $imageWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\FormWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\FormWriter
 	 */
 	private $formWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\PageWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\PageWriter
 	 */
 	private $pageWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\BookmarkWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\BookmarkWriter
 	 */
 	private $bookmarkWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\OptionalContentWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\OptionalContentWriter
 	 */
 	private $optionalContentWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\ColorWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\ColorWriter
 	 */
 	private $colorWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\BackgroundWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\BackgroundWriter
 	 */
 	private $backgroundWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\JavaScriptWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\JavaScriptWriter
 	 */
 	private $javaScriptWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\ResourceWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\ResourceWriter
 	 */
 	private $resourceWriter;
 
@@ -1039,19 +1039,19 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 	private $services;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Container\ContainerInterface
+	 * @var \LiberondaFormsLib\Mpdf\Container\ContainerInterface
 	 */
 	private $container;
 
 	/**
 	 * @param mixed[] $config
-	 * @param \OpenFormsLib\Mpdf\Container\ContainerInterface|null $container Experimental container to override internal services
+	 * @param \LiberondaFormsLib\Mpdf\Container\ContainerInterface|null $container Experimental container to override internal services
 	 */
 	public function __construct(array $config = [], $container = null)
 	{
 		$this->_dochecks();
 
-		assert(!$container || $container instanceof \OpenFormsLib\Mpdf\Container\ContainerInterface);
+		assert(!$container || $container instanceof \LiberondaFormsLib\Mpdf\Container\ContainerInterface);
 
 		list(
 			$mode,
@@ -1481,7 +1481,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 			$css = file_get_contents($this->defaultCssFile);
 			$this->cssManager->ReadCSS('<style> ' . $css . ' </style>');
 		} else {
-			throw new \OpenFormsLib\Mpdf\MpdfException(sprintf('Unable to read default CSS file "%s"', $this->defaultCssFile));
+			throw new \LiberondaFormsLib\Mpdf\MpdfException(sprintf('Unable to read default CSS file "%s"', $this->defaultCssFile));
 		}
 
 		if ($default_font == '') {
@@ -1651,7 +1651,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		} else {
 
 			if (!$format[0] || !$format[1]) {
-				throw new \OpenFormsLib\Mpdf\MpdfException('Invalid page format: ' . $format[0] . ' ' . $format[1]);
+				throw new \LiberondaFormsLib\Mpdf\MpdfException('Invalid page format: ' . $format[0] . ' ' . $format[1]);
 			}
 
 			$this->fwPt = $format[0] * Mpdf::SCALE;
@@ -1672,7 +1672,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 			$this->wPt = $this->fhPt;
 			$this->hPt = $this->fwPt;
 		} else {
-			throw new \OpenFormsLib\Mpdf\MpdfException('Incorrect orientation: ' . $orientation);
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('Incorrect orientation: ' . $orientation);
 		}
 
 		$this->CurOrientation = $orientation;
@@ -1776,7 +1776,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		if (in_array($zoom, $allowedZoomModes, true) || is_numeric($zoom)) {
 			$this->ZoomMode = $zoom;
 		} else {
-			throw new \OpenFormsLib\Mpdf\MpdfException('Incorrect zoom display mode: ' . $zoom);
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('Incorrect zoom display mode: ' . $zoom);
 		}
 
 		$allowedLayoutModes = ['single', 'continuous', 'two', 'twoleft', 'tworight', 'default'];
@@ -1784,7 +1784,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		if (in_array($layout, $allowedLayoutModes, true)) {
 			$this->LayoutMode = $layout;
 		} else {
-			throw new \OpenFormsLib\Mpdf\MpdfException('Incorrect layout display mode: ' . $layout);
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('Incorrect layout display mode: ' . $layout);
 		}
 	}
 
@@ -1963,7 +1963,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 			$this->writer->write('/OC /OC3 BDC');
 			$this->hasOC = ($this->hasOC | 4);
 		} elseif ($v != 'visible') {
-			throw new \OpenFormsLib\Mpdf\MpdfException('Incorrect visibility: ' . $v);
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('Incorrect visibility: ' . $v);
 		}
 		$this->visibility = $v;
 	}
@@ -3336,7 +3336,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 	{
 		$colors = @file($file);
 		if (!$colors) {
-			throw new \OpenFormsLib\Mpdf\MpdfException("Cannot load spot colors file - " . $file);
+			throw new \LiberondaFormsLib\Mpdf\MpdfException("Cannot load spot colors file - " . $file);
 		}
 		foreach ($colors as $sc) {
 			list($name, $c, $m, $y, $k) = preg_split("/\t/", $sc);
@@ -3847,7 +3847,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		/* -- END CJK-FONTS -- */
 
 		if ($this->usingCoreFont) {
-			throw new \OpenFormsLib\Mpdf\MpdfException("mPDF Error - problem with Font management");
+			throw new \LiberondaFormsLib\Mpdf\MpdfException("mPDF Error - problem with Font management");
 		}
 
 		$stylekey = $style;
@@ -3856,7 +3856,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		}
 
 		if (!isset($this->fontdata[$family][$stylekey]) || !$this->fontdata[$family][$stylekey]) {
-			throw new \OpenFormsLib\Mpdf\MpdfException(sprintf('Font "%s%s%s" is not supported', $family, $style ? ' - ' : '', $style));
+			throw new \LiberondaFormsLib\Mpdf\MpdfException(sprintf('Font "%s%s%s" is not supported', $family, $style ? ' - ' : '', $style));
 		}
 
 		/* Setup defaults */
@@ -4049,7 +4049,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 			} elseif ($this->default_font) {
 				$family = $this->default_font;
 			} else {
-				throw new \OpenFormsLib\Mpdf\MpdfException("No font or default font set!");
+				throw new \LiberondaFormsLib\Mpdf\MpdfException("No font or default font set!");
 			}
 		}
 
@@ -4058,7 +4058,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		if (($family == 'csymbol') || ($family == 'czapfdingbats') || ($family == 'ctimes') || ($family == 'ccourier') || ($family == 'chelvetica')) {
 			if ($this->PDFA || $this->PDFX) {
 				if ($family == 'csymbol' || $family == 'czapfdingbats') {
-					throw new \OpenFormsLib\Mpdf\MpdfException("Symbol and Zapfdingbats cannot be embedded in mPDF (required for PDFA1-b or PDFX/1-a).");
+					throw new \LiberondaFormsLib\Mpdf\MpdfException("Symbol and Zapfdingbats cannot be embedded in mPDF (required for PDFA1-b or PDFX/1-a).");
 				}
 				if ($family == 'ctimes' || $family == 'ccourier' || $family == 'chelvetica') {
 					if (($this->PDFA && !$this->PDFAauto) || ($this->PDFX && !$this->PDFXauto)) {
@@ -4218,7 +4218,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 			$this->setMBencoding('UTF-8');
 		} else {  // if using core fonts
 			if ($this->PDFA || $this->PDFX) {
-				throw new \OpenFormsLib\Mpdf\MpdfException('Core Adobe fonts cannot be embedded in mPDF (required for PDFA1-b or PDFX/1-a) - cannot use option to use core fonts.');
+				throw new \LiberondaFormsLib\Mpdf\MpdfException('Core Adobe fonts cannot be embedded in mPDF (required for PDFA1-b or PDFX/1-a) - cannot use option to use core fonts.');
 			}
 			$this->setMBencoding('windows-1252');
 
@@ -4249,7 +4249,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 					}
 					require __DIR__ . '/../data/font/' . $file . '.php';
 					if (!isset($cw)) {
-						throw new \OpenFormsLib\Mpdf\MpdfException(sprintf('Could not include font metric file "%s"', $file));
+						throw new \LiberondaFormsLib\Mpdf\MpdfException(sprintf('Could not include font metric file "%s"', $file));
 					}
 					$i = count($this->fonts) + $this->extraFontSubsets + 1;
 					$this->fonts[$fontkey] = ['i' => $i, 'type' => 'core', 'name' => $this->CoreFonts[$fontkey], 'desc' => $desc, 'up' => $up, 'ut' => $ut, 'cw' => $cw];
@@ -4257,7 +4257,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 						$this->fonts[$fontkey]['kerninfo'] = $kerninfo;
 					}
 				} else {
-					throw new \OpenFormsLib\Mpdf\MpdfException(sprintf('Font %s not defined', $fontkey));
+					throw new \LiberondaFormsLib\Mpdf\MpdfException(sprintf('Font %s not defined', $fontkey));
 				}
 			}
 
@@ -7459,8 +7459,8 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 
 				} elseif ($objattr['btype'] === 'QR') {
 
-					if (!class_exists('OpenFormsLib\Mpdf\QrCode\QrCode') || !class_exists('OpenFormsLib\Mpdf\QrCode\Output\Mpdf')) {
-						throw new \OpenFormsLib\Mpdf\MpdfException('OpenFormsLib\Mpdf\QrCode package was not found. Install the package from Packagist with "composer require mpdf/qrcode"');
+					if (!class_exists('LiberondaFormsLib\Mpdf\QrCode\QrCode') || !class_exists('LiberondaFormsLib\Mpdf\QrCode\Output\Mpdf')) {
+						throw new \LiberondaFormsLib\Mpdf\MpdfException('LiberondaFormsLib\Mpdf\QrCode package was not found. Install the package from Packagist with "composer require mpdf/qrcode"');
 					}
 
 					$barcodeContent = str_replace('\r\n', "\r\n", $objattr['code']);
@@ -8836,7 +8836,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 	function _SetTextRendering($mode)
 	{
 		if (!(($mode == 0) || ($mode == 1) || ($mode == 2))) {
-			throw new \OpenFormsLib\Mpdf\MpdfException("Text rendering mode should be 0, 1 or 2 (value : $mode)");
+			throw new \LiberondaFormsLib\Mpdf\MpdfException("Text rendering mode should be 0, 1 or 2 (value : $mode)");
 		}
 		$tr = ($mode . ' Tr');
 		if ($this->page > 0 && ((isset($this->pageoutput[$this->page]['TextRendering']) && $this->pageoutput[$this->page]['TextRendering'] != $tr) || !isset($this->pageoutput[$this->page]['TextRendering']))) {
@@ -9527,7 +9527,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		if ($this->debug && error_get_last()) {
 			$e = error_get_last();
 			if (($e['type'] < 2048 && $e['type'] != 8) || (intval($e['type']) & intval(ini_get("error_reporting")))) {
-				throw new \OpenFormsLib\Mpdf\MpdfException(
+				throw new \LiberondaFormsLib\Mpdf\MpdfException(
 					sprintf('Error detected. PDF file generation aborted: %s', $e['message']),
 					$e['type'],
 					1,
@@ -9538,7 +9538,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		}
 
 		if (($this->PDFA || $this->PDFX) && $this->encrypted) {
-			throw new \OpenFormsLib\Mpdf\MpdfException('PDF/A1-b or PDF/X1-a does not permit encryption of documents.');
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('PDF/A1-b or PDF/X1-a does not permit encryption of documents.');
 		}
 
 		if (count($this->PDFAXwarnings) && (($this->PDFA && !$this->PDFAauto) || ($this->PDFX && !$this->PDFXauto))) {
@@ -9559,7 +9559,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 				$this->logger->warning($w, ['context' => LogContext::PDFA_PDFX]);
 			}
 
-			throw new \OpenFormsLib\Mpdf\MpdfException('PDFA/PDFX warnings generated. See log for further details');
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('PDFA/PDFX warnings generated. See log for further details');
 		}
 
 		$this->logger->debug(sprintf('Compiled in %.6F seconds', microtime(true) - $this->time0), ['context' => LogContext::STATISTICS]);
@@ -9586,13 +9586,13 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 			case Destination::INLINE:
 
 				if (headers_sent($filename, $line)) {
-					throw new \OpenFormsLib\Mpdf\MpdfException(
+					throw new \LiberondaFormsLib\Mpdf\MpdfException(
 						sprintf('Data has already been sent to output (%s at line %s), unable to output PDF file', $filename, $line)
 					);
 				}
 
 				if ($this->debug && !$this->allow_output_buffering && ob_get_contents()) {
-					throw new \OpenFormsLib\Mpdf\MpdfException('Output has already been sent from the script - PDF file generation aborted.');
+					throw new \LiberondaFormsLib\Mpdf\MpdfException('Output has already been sent from the script - PDF file generation aborted.');
 				}
 
 				// We send to a browser
@@ -9619,7 +9619,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 			case Destination::DOWNLOAD:
 
 				if (headers_sent()) {
-					throw new \OpenFormsLib\Mpdf\MpdfException('Data has already been sent to output, unable to output PDF file');
+					throw new \LiberondaFormsLib\Mpdf\MpdfException('Data has already been sent to output, unable to output PDF file');
 				}
 
 				header('Content-Description: File Transfer');
@@ -9646,7 +9646,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 				$f = fopen($name, 'wb');
 
 				if (!$f) {
-					throw new \OpenFormsLib\Mpdf\MpdfException(sprintf('Unable to create output file %s', $name));
+					throw new \LiberondaFormsLib\Mpdf\MpdfException(sprintf('Unable to create output file %s', $name));
 				}
 
 				$this->buffer->writeToFile($f);
@@ -9660,7 +9660,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 				return $this->buffer->writeToString();
 
 			default:
-				throw new \OpenFormsLib\Mpdf\MpdfException(sprintf('Incorrect output destination %s', $dest));
+				throw new \LiberondaFormsLib\Mpdf\MpdfException(sprintf('Incorrect output destination %s', $dest));
 		}
 
 		$this->cache->clearOld();
@@ -9701,7 +9701,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 	{
 		// Check for locale-related bug
 		if (1.1 == 1) {
-			throw new \OpenFormsLib\Mpdf\MpdfException('Do not alter the locale before including mPDF');
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('Do not alter the locale before including mPDF');
 		}
 
 		// Check for decimal separator
@@ -9710,11 +9710,11 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		}
 
 		if (ini_get('mbstring.func_overload')) {
-			throw new \OpenFormsLib\Mpdf\MpdfException('Mpdf cannot function properly with mbstring.func_overload enabled');
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('Mpdf cannot function properly with mbstring.func_overload enabled');
 		}
 
 		if (!function_exists('mb_substr')) {
-			throw new \OpenFormsLib\Mpdf\MpdfException('mbstring extension must be loaded in order to run mPDF');
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('mbstring extension must be loaded in order to run mPDF');
 		}
 	}
 
@@ -10556,7 +10556,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 	function watermark($texte, $angle = 45, $fontsize = 96, $alpha = 0.2)
 	{
 		if ($this->PDFA || $this->PDFX) {
-			throw new \OpenFormsLib\Mpdf\MpdfException('PDFA and PDFX do not permit transparency, so mPDF does not allow Watermarks!');
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('PDFA and PDFX do not permit transparency, so mPDF does not allow Watermarks!');
 		}
 
 		if (!$this->watermark_font) {
@@ -10643,7 +10643,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 	function watermarkImg($src, $alpha = 0.2)
 	{
 		if ($this->PDFA || $this->PDFX) {
-			throw new \OpenFormsLib\Mpdf\MpdfException('PDFA and PDFX do not permit transparency, so mPDF does not allow Watermarks!');
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('PDFA and PDFX do not permit transparency, so mPDF does not allow Watermarks!');
 		}
 
 		if ($this->watermarkImgBehind) {
@@ -10847,7 +10847,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 	{
 		$fontkey = strtolower($family) . strtoupper($style);
 		if (isset($this->fonts[$fontkey])) {
-			throw new \OpenFormsLib\Mpdf\MpdfException("Font already added: $family $style");
+			throw new \LiberondaFormsLib\Mpdf\MpdfException("Font already added: $family $style");
 		}
 		$i = count($this->fonts) + $this->extraFontSubsets + 1;
 		$name = str_replace(' ', '', $name);
@@ -10864,7 +10864,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 	{
 
 		if ($this->PDFA || $this->PDFX) {
-			throw new \OpenFormsLib\Mpdf\MpdfException("Adobe CJK fonts cannot be embedded in mPDF (required for PDFA1-b and PDFX/1-a).");
+			throw new \LiberondaFormsLib\Mpdf\MpdfException("Adobe CJK fonts cannot be embedded in mPDF (required for PDFA1-b and PDFX/1-a).");
 		}
 		if ($family == 'big5') {
 			$this->AddBig5Font();
@@ -11780,7 +11780,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 			}
 			if (empty($content[$firstrow])) {
 				if ($this->debug) {
-					throw new \OpenFormsLib\Mpdf\MpdfException("<tfoot> must precede <tbody> in a table");
+					throw new \LiberondaFormsLib\Mpdf\MpdfException("<tfoot> must precede <tbody> in a table");
 				} else {
 					return;
 				}
@@ -13028,7 +13028,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 
 	function SetWatermarkText($txt = '', $alpha = -1)
 	{
-		if ($txt instanceof \OpenFormsLib\Mpdf\WatermarkText) {
+		if ($txt instanceof \LiberondaFormsLib\Mpdf\WatermarkText) {
 			$this->watermarkTextObject = $txt;
 			$this->watermarkText = $txt->getText();
 			$this->watermarkTextAlpha = $txt->getAlpha();
@@ -13048,7 +13048,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 
 	function SetWatermarkImage($src, $alpha = -1, $size = 'D', $pos = 'F')
 	{
-		if ($src instanceof \OpenFormsLib\Mpdf\WatermarkImage) {
+		if ($src instanceof \LiberondaFormsLib\Mpdf\WatermarkImage) {
 			$this->watermarkImage = $src->getPath();
 			$this->watermark_size = $src->getSize();
 			$this->watermark_pos = $src->getPosition();
@@ -13195,13 +13195,13 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		/* Check $html is an integer, float, string, boolean or class with __toString(), otherwise throw exception */
 		if (is_scalar($html) === false) {
 			if (!is_object($html) || ! method_exists($html, '__toString')) {
-				throw new \OpenFormsLib\Mpdf\MpdfException('WriteHTML() requires $html be an integer, float, string, boolean or an object with the __toString() magic method.');
+				throw new \LiberondaFormsLib\Mpdf\MpdfException('WriteHTML() requires $html be an integer, float, string, boolean or an object with the __toString() magic method.');
 			}
 		}
 
 		// Check the mode is valid
 		if (in_array($mode, HTMLParserMode::getAllModes(), true) === false) {
-			throw new \OpenFormsLib\Mpdf\MpdfException('WriteHTML() requires $mode to be one of the modes defined in HTMLParserMode');
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('WriteHTML() requires $mode to be one of the modes defined in HTMLParserMode');
 		}
 
 		/* Cast $html as a string */
@@ -16028,7 +16028,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 			}
 			// Gets messed up if try and use core fonts inside a paragraph of text which needs to be BiDi re-ordered or OTLdata set
 			if (($blockdir == 'rtl' || $this->biDirectional) && isset($arrayaux[$i][4]) && in_array($arrayaux[$i][4], ['ccourier', 'ctimes', 'chelvetica', 'csymbol', 'czapfdingbats'])) {
-				throw new \OpenFormsLib\Mpdf\MpdfException("You cannot use core fonts in a document which contains RTL text.");
+				throw new \LiberondaFormsLib\Mpdf\MpdfException("You cannot use core fonts in a document which contains RTL text.");
 			}
 		}
 		// mPDF 6
@@ -19341,7 +19341,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		// Return -(wordsize) if word is bigger than maxwidth
 		// ADDED
 		if (($toonarrow) && ($this->table_error_report)) {
-			throw new \OpenFormsLib\Mpdf\MpdfException("Word is too long to fit in table - " . $this->table_error_report_param);
+			throw new \LiberondaFormsLib\Mpdf\MpdfException("Word is too long to fit in table - " . $this->table_error_report_param);
 		}
 		if ($toonarrow) {
 			return -$biggestword;
@@ -26135,7 +26135,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 				$a = @iconv('UTF-8', 'UTF-8', $html);
 				$error = error_get_last();
 				if ($error && $error['message'] === 'iconv(): Detected an illegal character in input string') {
-					throw new \OpenFormsLib\Mpdf\MpdfException('Invalid input characters. Did you set $mpdf->in_charset properly?');
+					throw new \LiberondaFormsLib\Mpdf\MpdfException('Invalid input characters. Did you set $mpdf->in_charset properly?');
 				}
 
 				$pos = $start = strlen($a);
@@ -26149,7 +26149,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 				$html = substr($html, $pos);
 			}
 
-			throw new \OpenFormsLib\Mpdf\MpdfException("HTML contains invalid UTF-8 character(s). See log for further details");
+			throw new \LiberondaFormsLib\Mpdf\MpdfException("HTML contains invalid UTF-8 character(s). See log for further details");
 		}
 
 		$html = preg_replace("/\r/", "", $html);
@@ -26172,7 +26172,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 	{
 		// Make sure UTF-8 string of characters
 		if (!$this->is_utf8($txt)) {
-			throw new \OpenFormsLib\Mpdf\MpdfException("Text contains invalid UTF-8 character(s)");
+			throw new \LiberondaFormsLib\Mpdf\MpdfException("Text contains invalid UTF-8 character(s)");
 		}
 
 		$txt = preg_replace("/\r/", "", $txt);
@@ -26217,7 +26217,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		}
 
 		if ($arrcode === false) {
-			throw new \OpenFormsLib\Mpdf\MpdfException('Error in barcode string: ' . $codestr);
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('Error in barcode string: ' . $codestr);
 		}
 
 		if ((($btype === 'EAN13' || $btype === 'ISBN' || $btype === 'ISSN') && strlen($code) === 12)
@@ -26513,11 +26513,11 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 			$supparrcode = $this->barcode->getBarcodeArray($supplement_code, 'EAN' . $supplement);
 
 			if ($supparrcode === false) {
-				throw new \OpenFormsLib\Mpdf\MpdfException('Error in barcode string (supplement): ' . $codestr . ' ' . $supplement_code);
+				throw new \LiberondaFormsLib\Mpdf\MpdfException('Error in barcode string (supplement): ' . $codestr . ' ' . $supplement_code);
 			}
 
 			if (strlen($supplement_code) != $supplement) {
-				throw new \OpenFormsLib\Mpdf\MpdfException('Barcode supplement incorrect: ' . $supplement_code);
+				throw new \LiberondaFormsLib\Mpdf\MpdfException('Barcode supplement incorrect: ' . $supplement_code);
 			}
 
 			$llm = $fbw - (($arrcode['lightmR'] - $supparrcode['sepM']) * $arrcode['nom-X'] * $size); // Left Light margin
@@ -26703,7 +26703,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		}
 
 		if (($s_x == 0) or ( $s_y == 0)) {
-			throw new \OpenFormsLib\Mpdf\MpdfException('Please do not use values equal to zero for scaling');
+			throw new \LiberondaFormsLib\Mpdf\MpdfException('Please do not use values equal to zero for scaling');
 		}
 
 		$y = ($this->h - $y) * Mpdf::SCALE;
@@ -27056,14 +27056,14 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 		$limit = ini_get('pcre.backtrack_limit');
 
 		if (0 >= (int) $limit) {
-			throw new \OpenFormsLib\Mpdf\MpdfException(sprintf(
+			throw new \LiberondaFormsLib\Mpdf\MpdfException(sprintf(
 				'mPDF will not process HTML with disabled pcre.backtrack_limit to prevent unexpected behaviours, please set a positive backtrack limit.',
 				$limit
 			));
 		}
 
 		if (strlen($html) > (int) $limit) {
-			throw new \OpenFormsLib\Mpdf\MpdfException(sprintf(
+			throw new \LiberondaFormsLib\Mpdf\MpdfException(sprintf(
 				'The HTML code size is larger than pcre.backtrack_limit %d. You should use WriteHTML() with smaller string lengths. Pass your HTML in smaller chunks.',
 				$limit
 			));
@@ -27370,7 +27370,7 @@ class Mpdf implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 				$f = fopen($file_out, 'wb');
 
 				if (!$f) {
-					throw new \OpenFormsLib\Mpdf\MpdfException('Unable to create output file: ' . $file_out);
+					throw new \LiberondaFormsLib\Mpdf\MpdfException('Unable to create output file: ' . $file_out);
 				}
 
 				fwrite($f, $pdf, strlen($pdf));

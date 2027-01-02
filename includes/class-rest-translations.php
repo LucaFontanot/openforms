@@ -2,15 +2,15 @@
 /**
  * Routes for a translator: translations and nothing else of a form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Open to opf_translate_forms and opf_manage_forms.
+ * Open to liberonda_forms_translate_forms and liberonda_forms_manage_forms.
  */
 class Rest_Translations {
 
@@ -46,7 +46,7 @@ class Rest_Translations {
 	public static function show( \WP_REST_Request $request ) {
 		$form = Forms::get( (int) $request['id'] );
 		if ( ! $form ) {
-			return Rest::error( 'opf_not_found', __( 'This form does not exist.', 'openforms' ), 404 );
+			return Rest::error( 'liberonda_forms_not_found', __( 'This form does not exist.', 'liberonda-forms' ), 404 );
 		}
 		$targets = Translations::targets( $form['doc'] );
 		$locale  = is_string( $request['lang'] ) && '' !== $request['lang'] ? $request['lang'] : (string) reset( $targets );
@@ -82,7 +82,7 @@ class Rest_Translations {
 		$lang  = $request['lang'];
 		$texts = $request['texts'];
 		if ( ! is_string( $lang ) || ! is_array( $texts ) ) {
-			return Rest::error( 'opf_bad_request', __( 'Language and texts are needed.', 'openforms' ), 400 );
+			return Rest::error( 'liberonda_forms_bad_request', __( 'Language and texts are needed.', 'liberonda-forms' ), 400 );
 		}
 		$done = Translations::save( (int) $request['id'], $lang, $texts, array_filter( (array) $request['sources'], 'is_string' ), (string) $request['revision'] );
 		return is_wp_error( $done ) ? $done : self::show( $request );
@@ -96,7 +96,7 @@ class Rest_Translations {
 		$form = Forms::get( (int) $request['id'] );
 		$lang = $request['lang'];
 		if ( ! $form || ! is_string( $lang ) || '' === Cleaner::locale( $lang ) || $lang === $form['doc']['language'] ) {
-			return Rest::error( 'opf_bad_request', __( 'This is not a language to translate into.', 'openforms' ), 400 );
+			return Rest::error( 'liberonda_forms_bad_request', __( 'This is not a language to translate into.', 'liberonda-forms' ), 400 );
 		}
 		$texts = $request['texts'];
 		if ( ! is_array( $texts ) ) {
@@ -110,16 +110,16 @@ class Rest_Translations {
 		}
 		$texts = array_filter( $texts, 'is_string' );
 		if ( count( $texts ) > self::MAX_TEXTS || strlen( implode( '', $texts ) ) > self::MAX_BYTES ) {
-			return Rest::error( 'opf_too_much', __( 'Too many texts at once. Translate fewer of them.', 'openforms' ), 400 );
+			return Rest::error( 'liberonda_forms_too_much', __( 'Too many texts at once. Translate fewer of them.', 'liberonda-forms' ), 400 );
 		}
 		if ( ! self::proposes() ) {
-			return Rest::error( 'opf_no_translator', __( 'This site has no plugin that can propose translations.', 'openforms' ), 501 );
+			return Rest::error( 'liberonda_forms_no_translator', __( 'This site has no plugin that can propose translations.', 'liberonda-forms' ), 501 );
 		}
 		$code = Languages::code( $lang );
 		$from = Languages::code( $form['doc']['language'] );
 		$made = $texts ? self::translate( $code, $texts, $from ) : array();
 		if ( is_wp_error( $made ) ) {
-			return Rest::error( 'opf_translation_failed', $made->get_error_message(), 502 );
+			return Rest::error( 'liberonda_forms_translation_failed', $made->get_error_message(), 502 );
 		}
 		return array(
 			'lang'  => $lang,
@@ -128,16 +128,16 @@ class Rest_Translations {
 	}
 
 	private static function proposes() {
-		// OpenTranslate asks its own capability: a service can cost money.
-		return has_filter( 'openforms_translate_texts' ) || ( is_callable( array( 'OpenTranslate\\API', 'translate_texts' ) ) && current_user_can( 'opentranslate_translate' ) );
+		// Liberonda Translate asks its own capability: a service can cost money.
+		return has_filter( 'liberonda_forms_translate_texts' ) || ( is_callable( array( 'Liberonda\\Translate\\API', 'translate_texts' ) ) && current_user_can( 'liberonda_translate_translate' ) );
 	}
 
-	/** By the filter openforms_translate_texts, else by OpenTranslate. */
+	/** By the filter liberonda_forms_translate_texts, else by Liberonda Translate. */
 	private static function translate( $code, array $texts, $from ) {
-		$made = apply_filters( 'openforms_translate_texts', null, $code, $texts, $from );
+		$made = apply_filters( 'liberonda_forms_translate_texts', null, $code, $texts, $from );
 		if ( null !== $made ) {
 			return $made;
 		}
-		return is_callable( array( 'OpenTranslate\\API', 'translate_texts' ) ) ? \OpenTranslate\API::translate_texts( $code, $texts, $from ) : array();
+		return is_callable( array( 'Liberonda\\Translate\\API', 'translate_texts' ) ) ? \Liberonda\Translate\API::translate_texts( $code, $texts, $from ) : array();
 	}
 }

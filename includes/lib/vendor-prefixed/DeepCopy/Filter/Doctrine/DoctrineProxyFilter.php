@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\DeepCopy\Filter\Doctrine;
+namespace LiberondaFormsLib\DeepCopy\Filter\Doctrine;
 
-use OpenFormsLib\DeepCopy\Filter\Filter;
+use LiberondaFormsLib\DeepCopy\Filter\Filter;
 
 /**
  * @final

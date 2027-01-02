@@ -22,35 +22,35 @@ const DRAWN = {
 export const Glyph = ( { type, size = 20 } ) => <svg width={ size } height={ size } viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ DRAWN[ type ] } /></svg>;
 
 const Align = ( { value, onChange } ) => (
-	<Choice label={ __( 'Position', 'openforms' ) } value={ value } onChange={ onChange } options={ [
-		{ value: 'start', label: __( 'Start', 'openforms' ) },
-		{ value: 'center', label: __( 'Middle', 'openforms' ) },
-		{ value: 'end', label: __( 'End', 'openforms' ) },
+	<Choice label={ __( 'Position', 'liberonda-forms' ) } value={ value } onChange={ onChange } options={ [
+		{ value: 'start', label: __( 'Start', 'liberonda-forms' ) },
+		{ value: 'center', label: __( 'Middle', 'liberonda-forms' ) },
+		{ value: 'end', label: __( 'End', 'liberonda-forms' ) },
 	] } />
 );
 
 export const Tint = ( { label, value, onChange, fallback } ) => (
-	<div className="of-mailtint"><span>{ label }</span><ColorButton label={ label } value={ value } fallback={ fallback } onChange={ ( v ) => onChange( v.slice( 0, 7 ) ) } onReset={ () => onChange( '' ) } /></div>
+	<div className="lbf-a-mailtint"><span>{ label }</span><ColorButton label={ label } value={ value } fallback={ fallback } onChange={ ( v ) => onChange( v.slice( 0, 7 ) ) } onReset={ () => onChange( '' ) } /></div>
 );
 
 export function Picture( { id, onPick, onRemove, small } ) {
 	const file = useMedia( id > 0 ? [ id ] : [] )[ id ];
-	const pick = () => pickMedia( { title: __( 'Choose a picture', 'openforms' ), type: 'image' } ).then( ( all ) => all[ 0 ] && onPick( all[ 0 ] ) );
+	const pick = () => pickMedia( { title: __( 'Choose a picture', 'liberonda-forms' ), type: 'image' } ).then( ( all ) => all[ 0 ] && onPick( all[ 0 ] ) );
 	if ( ! ( id > 0 ) ) {
 		return (
-			<button type="button" className={ cx( 'of-pic of-pic--none', small && 'of-pic--small' ) } disabled={ ! canPick() } onClick={ pick }>
+			<button type="button" className={ cx( 'lbf-a-pic lbf-a-pic--none', small && 'lbf-a-pic--small' ) } disabled={ ! canPick() } onClick={ pick }>
 				<Glyph type="image" size={ 22 } />
-				<span>{ canPick() ? __( 'Choose a picture', 'openforms' ) : __( 'Your account cannot add pictures', 'openforms' ) }</span>
+				<span>{ canPick() ? __( 'Choose a picture', 'liberonda-forms' ) : __( 'Your account cannot add pictures', 'liberonda-forms' ) }</span>
 			</button>
 		);
 	}
 	return (
-		<div className={ cx( 'of-pic', small && 'of-pic--small' ) }>
+		<div className={ cx( 'lbf-a-pic', small && 'lbf-a-pic--small' ) }>
 			{ file && <img src={ file.url } alt={ file.alt || '' } /> }
-			{ file === null && <p className="of-mailwarn">{ __( 'This picture is no longer in the library.', 'openforms' ) }</p> }
-			<div className="of-row">
-				<Button small disabled={ ! canPick() } onClick={ pick }>{ __( 'Change picture', 'openforms' ) }</Button>
-				<Button small kind="ghost" onClick={ onRemove }>{ __( 'Remove picture', 'openforms' ) }</Button>
+			{ file === null && <p className="lbf-a-mailwarn">{ __( 'This picture is no longer in the library.', 'liberonda-forms' ) }</p> }
+			<div className="lbf-a-row">
+				<Button small disabled={ ! canPick() } onClick={ pick }>{ __( 'Change picture', 'liberonda-forms' ) }</Button>
+				<Button small kind="ghost" onClick={ onRemove }>{ __( 'Remove picture', 'liberonda-forms' ) }</Button>
 			</div>
 		</div>
 	);
@@ -69,79 +69,79 @@ function AnswerPicker( { block, fields, set } ) {
 	};
 	return (
 		<Fragment>
-			<Choice label={ __( 'Which answers', 'openforms' ) } value={ block.fields.length ? 'some' : 'all' } onChange={ ( v ) => set( { fields: v === 'all' ? [] : all.map( ( f ) => f.key ) } ) } options={ [
-				{ value: 'all', label: __( 'All of them', 'openforms' ) },
-				{ value: 'some', label: __( 'Some, in my order', 'openforms' ) },
+			<Choice label={ __( 'Which answers', 'liberonda-forms' ) } value={ block.fields.length ? 'some' : 'all' } onChange={ ( v ) => set( { fields: v === 'all' ? [] : all.map( ( f ) => f.key ) } ) } options={ [
+				{ value: 'all', label: __( 'All of them', 'liberonda-forms' ) },
+				{ value: 'some', label: __( 'Some, in my order', 'liberonda-forms' ) },
 			] } />
 			{ block.fields.length > 0 && (
-				<ul className="of-pickfields">
+				<ul className="lbf-a-pickfields">
 					{ chosen.map( ( key, i ) => {
 						const label = fieldLabel( all.find( ( f ) => f.key === key ) );
 						return (
 							<li key={ key }>
 								<Check label={ label } checked onChange={ () => chosen.length > 1 && set( { fields: chosen.filter( ( k ) => k !== key ) } ) } />
-								<Button small kind="ghost" icon="up" aria-disabled={ i === 0 } onClick={ () => move( i, -1 ) } aria-label={ sprintf( __( 'Move “%s” up', 'openforms' ), label ) } />
-								<Button small kind="ghost" icon="down" aria-disabled={ i === chosen.length - 1 } onClick={ () => move( i, 1 ) } aria-label={ sprintf( __( 'Move “%s” down', 'openforms' ), label ) } />
+								<Button small kind="ghost" icon="up" aria-disabled={ i === 0 } onClick={ () => move( i, -1 ) } aria-label={ sprintf( __( 'Move “%s” up', 'liberonda-forms' ), label ) } />
+								<Button small kind="ghost" icon="down" aria-disabled={ i === chosen.length - 1 } onClick={ () => move( i, 1 ) } aria-label={ sprintf( __( 'Move “%s” down', 'liberonda-forms' ), label ) } />
 							</li>
 						);
 					} ) }
 					{ all.filter( ( f ) => ! chosen.includes( f.key ) ).map( ( f ) => <li key={ f.key }><Check label={ fieldLabel( f ) } checked={ false } onChange={ () => set( { fields: [ ...chosen, f.key ] } ) } /></li> ) }
 				</ul>
 			) }
-			<Switch label={ __( 'Show questions left empty', 'openforms' ) } checked={ block.empty } onChange={ ( empty ) => set( { empty } ) } />
+			<Switch label={ __( 'Show questions left empty', 'liberonda-forms' ) } checked={ block.empty } onChange={ ( empty ) => set( { empty } ) } />
 		</Fragment>
 	);
 }
 
 export function BlockSettings( { block, set, fields } ) {
 	const align = <Align value={ block.align } onChange={ ( v ) => set( { align: v } ) } />;
-	const color = <Tint label={ __( 'Colour', 'openforms' ) } value={ block.color } onChange={ ( v ) => set( { color: v } ) } />;
-	const style = ( options ) => <Choice label={ __( 'Style', 'openforms' ) } value={ block.style } onChange={ ( v ) => set( { style: v } ) } options={ options } />;
+	const color = <Tint label={ __( 'Colour', 'liberonda-forms' ) } value={ block.color } onChange={ ( v ) => set( { color: v } ) } />;
+	const style = ( options ) => <Choice label={ __( 'Style', 'liberonda-forms' ) } value={ block.style } onChange={ ( v ) => set( { style: v } ) } options={ options } />;
 	switch ( block.type ) {
 		case 'heading':
 			return <Fragment>
-				<Choice label={ __( 'Size', 'openforms' ) } value={ block.level } onChange={ ( level ) => set( { level } ) } options={ [ { value: 1, label: __( 'Large', 'openforms' ) }, { value: 2, label: __( 'Medium', 'openforms' ) }, { value: 3, label: __( 'Small', 'openforms' ) } ] } />
+				<Choice label={ __( 'Size', 'liberonda-forms' ) } value={ block.level } onChange={ ( level ) => set( { level } ) } options={ [ { value: 1, label: __( 'Large', 'liberonda-forms' ) }, { value: 2, label: __( 'Medium', 'liberonda-forms' ) }, { value: 3, label: __( 'Small', 'liberonda-forms' ) } ] } />
 				{ align }
 				{ color }
 			</Fragment>;
 		case 'text':
 			return <Fragment>
-				<Choice label={ __( 'Size', 'openforms' ) } value={ block.size } onChange={ ( size ) => set( { size } ) } options={ [ { value: 'small', label: __( 'Small', 'openforms' ) }, { value: 'normal', label: __( 'Normal', 'openforms' ) }, { value: 'large', label: __( 'Large', 'openforms' ) } ] } />
+				<Choice label={ __( 'Size', 'liberonda-forms' ) } value={ block.size } onChange={ ( size ) => set( { size } ) } options={ [ { value: 'small', label: __( 'Small', 'liberonda-forms' ) }, { value: 'normal', label: __( 'Normal', 'liberonda-forms' ) }, { value: 'large', label: __( 'Large', 'liberonda-forms' ) } ] } />
 				{ align }
 			</Fragment>;
 		case 'answers':
 			return <Fragment>
-				<Choice label={ __( 'Arrangement', 'openforms' ) } value={ block.layout } onChange={ ( layout ) => set( { layout } ) } options={ [ { value: 'table', label: __( 'Table', 'openforms' ) }, { value: 'cards', label: __( 'Cards', 'openforms' ) }, { value: 'plain', label: __( 'Plain list', 'openforms' ) } ] } />
+				<Choice label={ __( 'Arrangement', 'liberonda-forms' ) } value={ block.layout } onChange={ ( layout ) => set( { layout } ) } options={ [ { value: 'table', label: __( 'Table', 'liberonda-forms' ) }, { value: 'cards', label: __( 'Cards', 'liberonda-forms' ) }, { value: 'plain', label: __( 'Plain list', 'liberonda-forms' ) } ] } />
 				<AnswerPicker block={ block } fields={ fields } set={ set } />
 			</Fragment>;
 		case 'button':
 			return <Fragment>
-				<UrlText label={ __( 'Where it leads', 'openforms' ) } value={ block.url } fields={ fields } onChange={ ( url ) => set( { url }, 'url' ) } />
-				{ style( [ { value: 'filled', label: __( 'Filled', 'openforms' ) }, { value: 'outline', label: __( 'Outline', 'openforms' ) } ] ) }
+				<UrlText label={ __( 'Where it leads', 'liberonda-forms' ) } value={ block.url } fields={ fields } onChange={ ( url ) => set( { url }, 'url' ) } />
+				{ style( [ { value: 'filled', label: __( 'Filled', 'liberonda-forms' ) }, { value: 'outline', label: __( 'Outline', 'liberonda-forms' ) } ] ) }
 				{ align }
-				<Switch label={ __( 'As wide as the e-mail', 'openforms' ) } checked={ block.wide } onChange={ ( wide ) => set( { wide } ) } />
+				<Switch label={ __( 'As wide as the e-mail', 'liberonda-forms' ) } checked={ block.wide } onChange={ ( wide ) => set( { wide } ) } />
 				{ color }
 			</Fragment>;
 		case 'image':
 			return <Fragment>
-				<Text label={ __( 'What the picture shows', 'openforms' ) } help={ __( 'Read aloud, and shown when pictures are switched off.', 'openforms' ) } value={ block.alt } onChange={ ( alt ) => set( { alt }, 'alt' ) } />
-				<UrlText optional label={ __( 'Link', 'openforms' ) } value={ block.url } fields={ fields } onChange={ ( url ) => set( { url }, 'url' ) } />
-				<Num label={ __( 'Width, in percent', 'openforms' ) } min="10" max="100" value={ block.width } onChange={ ( width ) => set( { width }, 'width' ) } />
+				<Text label={ __( 'What the picture shows', 'liberonda-forms' ) } help={ __( 'Read aloud, and shown when pictures are switched off.', 'liberonda-forms' ) } value={ block.alt } onChange={ ( alt ) => set( { alt }, 'alt' ) } />
+				<UrlText optional label={ __( 'Link', 'liberonda-forms' ) } value={ block.url } fields={ fields } onChange={ ( url ) => set( { url }, 'url' ) } />
+				<Num label={ __( 'Width, in percent', 'liberonda-forms' ) } min="10" max="100" value={ block.width } onChange={ ( width ) => set( { width }, 'width' ) } />
 				{ align }
 			</Fragment>;
 		case 'divider':
 			return <Fragment>
-				{ style( [ { value: 'solid', label: __( 'Thin', 'openforms' ) }, { value: 'dashed', label: __( 'Dashed', 'openforms' ) }, { value: 'thick', label: __( 'Thick', 'openforms' ) } ] ) }
+				{ style( [ { value: 'solid', label: __( 'Thin', 'liberonda-forms' ) }, { value: 'dashed', label: __( 'Dashed', 'liberonda-forms' ) }, { value: 'thick', label: __( 'Thick', 'liberonda-forms' ) } ] ) }
 				{ color }
 			</Fragment>;
 		case 'spacer':
-			return <Num label={ __( 'Height, in pixels', 'openforms' ) } min="4" max="120" value={ block.height } onChange={ ( height ) => set( { height }, 'height' ) } />;
+			return <Num label={ __( 'Height, in pixels', 'liberonda-forms' ) } min="4" max="120" value={ block.height } onChange={ ( height ) => set( { height }, 'height' ) } />;
 		case 'social':
 			return align;
 		case 'columns':
 			return <Fragment>
-				<Choice label={ __( 'Columns', 'openforms' ) } value={ block.columns.length } onChange={ ( n ) => n !== block.columns.length && set( { columns: n === 3 ? [ ...block.columns, [] ] : [ block.columns[ 0 ], block.columns.slice( 1 ).flat() ] } ) } options={ [ { value: 2, label: '2' }, { value: 3, label: '3' } ] } />
-				<Choice label={ __( 'Widths', 'openforms' ) } value={ block.split } onChange={ ( split ) => set( { split } ) } options={ [ { value: 'equal', label: __( 'Equal', 'openforms' ) }, { value: 'start', label: __( 'First is wider', 'openforms' ) }, { value: 'end', label: __( 'Last is wider', 'openforms' ) } ] } />
+				<Choice label={ __( 'Columns', 'liberonda-forms' ) } value={ block.columns.length } onChange={ ( n ) => n !== block.columns.length && set( { columns: n === 3 ? [ ...block.columns, [] ] : [ block.columns[ 0 ], block.columns.slice( 1 ).flat() ] } ) } options={ [ { value: 2, label: '2' }, { value: 3, label: '3' } ] } />
+				<Choice label={ __( 'Widths', 'liberonda-forms' ) } value={ block.split } onChange={ ( split ) => set( { split } ) } options={ [ { value: 'equal', label: __( 'Equal', 'liberonda-forms' ) }, { value: 'start', label: __( 'First is wider', 'liberonda-forms' ) }, { value: 'end', label: __( 'Last is wider', 'liberonda-forms' ) } ] } />
 			</Fragment>;
 	}
 	return null;

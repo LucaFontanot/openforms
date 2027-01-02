@@ -2,10 +2,10 @@
 /**
  * A message as data for other programs.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
 defined( 'ABSPATH' ) || exit;
 

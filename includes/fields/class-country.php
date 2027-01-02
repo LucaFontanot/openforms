@@ -2,12 +2,12 @@
 /**
  * A country.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Countries;
+use Liberonda\Forms\Countries;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class Country extends Place {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Country', 'openforms' );
+		return __( 'Country', 'liberonda-forms' );
 	}
 
 	/** Icon name. */
@@ -34,7 +34,7 @@ class Country extends Place {
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'countries', 'type' => 'countries', 'label' => __( 'Allowed countries', 'openforms' ), 'help' => __( 'Leave empty to allow all.', 'openforms' ), 'default' => array() ),
+			array( 'key' => 'countries', 'type' => 'countries', 'label' => __( 'Allowed countries', 'liberonda-forms' ), 'help' => __( 'Leave empty to allow all.', 'liberonda-forms' ), 'default' => array() ),
 		);
 	}
 
@@ -73,7 +73,7 @@ class Country extends Place {
 
 	/** What to say when nothing is chosen. */
 	protected function missing(): string {
-		return __( 'Choose a country from the list.', 'openforms' );
+		return __( 'Choose a country from the list.', 'liberonda-forms' );
 	}
 
 	/**

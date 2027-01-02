@@ -1,14 +1,14 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\PsrLogAwareTrait;
+namespace LiberondaFormsLib\Mpdf\PsrLogAwareTrait;
 
-use OpenFormsLib\Psr\Log\LoggerInterface;
+use LiberondaFormsLib\Psr\Log\LoggerInterface;
 
 trait MpdfPsrLogAwareTrait
 {
 
 	/**
-	 * @var \OpenFormsLib\Psr\Log\LoggerInterface
+	 * @var \LiberondaFormsLib\Psr\Log\LoggerInterface
 	 */
 	protected $logger;
 
@@ -17,7 +17,7 @@ trait MpdfPsrLogAwareTrait
 		$this->logger = $logger;
 		if (property_exists($this, 'services') && is_array($this->services)) {
 			foreach ($this->services as $name) {
-				if ($this->$name && $this->$name instanceof \OpenFormsLib\Psr\Log\LoggerAwareInterface) {
+				if ($this->$name && $this->$name instanceof \LiberondaFormsLib\Psr\Log\LoggerAwareInterface) {
 					$this->$name->setLogger($logger);
 				}
 			}

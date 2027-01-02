@@ -2,12 +2,12 @@
 /**
  * A long text that was already sent.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Spam;
+namespace Liberonda\Forms\Spam;
 
-use OpenForms\Settings;
+use Liberonda\Forms\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,6 +33,6 @@ class Seen extends Signal {
 			return array();
 		}
 		/* translators: %d: number of times. */
-		return array( $this->reason( 'seen', $count >= 3 ? 35 : 10, sprintf( _n( 'The same text was already received %d time.', 'The same text was already received %d times.', $count, 'openforms' ), $count ) ) );
+		return array( $this->reason( 'seen', $count >= 3 ? 35 : 10, sprintf( _n( 'The same text was already received %d time.', 'The same text was already received %d times.', $count, 'liberonda-forms' ), $count ) ) );
 	}
 }

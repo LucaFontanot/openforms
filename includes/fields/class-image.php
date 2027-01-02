@@ -2,10 +2,10 @@
 /**
  * A picture.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,18 +21,18 @@ class Image extends Display {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Picture', 'openforms' );
+		return __( 'Picture', 'liberonda-forms' );
 	}
 
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'image', 'type' => 'image', 'label' => __( 'Picture', 'openforms' ), 'default' => 0, 'group' => 'content' ),
-			array( 'key' => 'alt', 'type' => 'text', 'label' => __( 'What the picture shows', 'openforms' ), 'help' => __( 'Read aloud to those who cannot see it. Leave it empty for a decoration.', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
-			array( 'key' => 'caption', 'type' => 'text', 'label' => __( 'Caption', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
-			array( 'key' => 'link_url', 'type' => 'text', 'label' => __( 'Address to open with a click', 'openforms' ), 'default' => '', 'group' => 'content' ),
-			array( 'key' => 'image_width', 'type' => 'number', 'label' => __( 'Width in percent', 'openforms' ), 'default' => 100, 'min' => 5, 'max' => 100, 'group' => 'look' ),
-			array( 'key' => 'rounded', 'type' => 'toggle', 'label' => __( 'Round corners, as the boxes', 'openforms' ), 'default' => false, 'group' => 'look' ),
+			array( 'key' => 'image', 'type' => 'image', 'label' => __( 'Picture', 'liberonda-forms' ), 'default' => 0, 'group' => 'content' ),
+			array( 'key' => 'alt', 'type' => 'text', 'label' => __( 'What the picture shows', 'liberonda-forms' ), 'help' => __( 'Read aloud to those who cannot see it. Leave it empty for a decoration.', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
+			array( 'key' => 'caption', 'type' => 'text', 'label' => __( 'Caption', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
+			array( 'key' => 'link_url', 'type' => 'text', 'label' => __( 'Address to open with a click', 'liberonda-forms' ), 'default' => '', 'group' => 'content' ),
+			array( 'key' => 'image_width', 'type' => 'number', 'label' => __( 'Width in percent', 'liberonda-forms' ), 'default' => 100, 'min' => 5, 'max' => 100, 'group' => 'look' ),
+			array( 'key' => 'rounded', 'type' => 'toggle', 'label' => __( 'Round corners, as the boxes', 'liberonda-forms' ), 'default' => false, 'group' => 'look' ),
 			self::side(),
 		);
 	}
@@ -58,7 +58,7 @@ class Image extends Display {
 	 * @param array $ctx   Context.
 	 */
 	public function control( array $field, $value, array $ctx ): string {
-		$html = self::picture( $field['image'], 'large', array( 'alt' => $field['alt'], 'class' => 'opf-picture-image' . ( $field['rounded'] ? ' opf-round' : '' ) ) );
+		$html = self::picture( $field['image'], 'large', array( 'alt' => $field['alt'], 'class' => 'lbf-picture-image' . ( $field['rounded'] ? ' lbf-round' : '' ) ) );
 		if ( '' === $html ) {
 			return '';
 		}
@@ -67,7 +67,7 @@ class Image extends Display {
 			$html = '<a href="' . esc_url( $field['link_url'] ) . '" target="_blank" rel="noopener">' . $html . '</a>';
 		}
 
-		return '<figure class="opf-picture opf-at-' . esc_attr( $field['text_align'] ) . '" style="--opf-picture:' . (int) $this->number_setting( $field, 'image_width', 100 ) . '%">' . $html
+		return '<figure class="lbf-picture lbf-at-' . esc_attr( $field['text_align'] ) . '" style="--lbf-picture:' . (int) $this->number_setting( $field, 'image_width', 100 ) . '%">' . $html
 			. ( '' === $field['caption'] ? '' : '<figcaption>' . esc_html( $field['caption'] ) . '</figcaption>' ) . '</figure>';
 	}
 }

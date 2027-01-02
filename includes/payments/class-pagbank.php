@@ -2,10 +2,10 @@
 /**
  * PagBank, once PagSeguro.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -43,23 +43,23 @@ class Pagbank extends Gateway {
 		return array(
 			'name'     => 'PagBank',
 			'category' => 'payment',
-			'text'     => __( 'Pix, cards and boleto on the payment page of PagBank (PagSeguro). Brazilian real only, single payments.', 'openforms' ),
+			'text'     => __( 'Pix, cards and boleto on the payment page of PagBank (PagSeguro). Brazilian real only, single payments.', 'liberonda-forms' ),
 			'steps'    => array(
-				__( 'In your PagBank account open Online sales, then Integrations, and create a token.', 'openforms' ),
-				__( 'For tests use the token of the sandbox, on the developer portal of PagBank.', 'openforms' ),
-				__( 'PagBank tells this site about a payment with a notice: the site must be reachable from the internet.', 'openforms' ),
+				__( 'In your PagBank account open Online sales, then Integrations, and create a token.', 'liberonda-forms' ),
+				__( 'For tests use the token of the sandbox, on the developer portal of PagBank.', 'liberonda-forms' ),
+				__( 'PagBank tells this site about a payment with a notice: the site must be reachable from the internet.', 'liberonda-forms' ),
 			),
 			'link'     => 'https://portaldev.pagbank.com.br/',
 		);
 	}
 
 	public function label(): string {
-		return __( 'Pix, card and boleto', 'openforms' );
+		return __( 'Pix, card and boleto', 'liberonda-forms' );
 	}
 
 	protected function pair(): array {
 		return array(
-			self::secret( __( 'Token', 'openforms' ), 'secret' ),
+			self::secret( __( 'Token', 'liberonda-forms' ), 'secret' ),
 		);
 	}
 
@@ -78,14 +78,14 @@ class Pagbank extends Gateway {
 		}
 		$found = $this->get( '/checkouts/CHEC_00000000-0000-0000-0000-000000000000' );
 		if ( is_wp_error( $found ) && ! in_array( self::refusal( $found ), array( 400, 404 ), true ) ) {
-			return in_array( self::refusal( $found ), array( 401, 403 ), true ) ? self::no( __( 'PagBank did not accept the token. Check that it is for the mode you chose: the sandbox has a token of its own.', 'openforms' ) ) : $found;
+			return in_array( self::refusal( $found ), array( 401, 403 ), true ) ? self::no( __( 'PagBank did not accept the token. Check that it is for the mode you chose: the sandbox has a token of its own.', 'liberonda-forms' ) ) : $found;
 		}
-		return $this->testing() ? __( 'PagBank, sandbox', 'openforms' ) : __( 'PagBank, live', 'openforms' );
+		return $this->testing() ? __( 'PagBank, sandbox', 'liberonda-forms' ) : __( 'PagBank, live', 'liberonda-forms' );
 	}
 
 	private static function too_long() {
 		/* translators: %d: number of letters. */
-		return self::no( sprintf( __( 'The address of this site is too long for the notices of PagBank, which takes %d letters.', 'openforms' ), self::LONGEST ) );
+		return self::no( sprintf( __( 'The address of this site is too long for the notices of PagBank, which takes %d letters.', 'liberonda-forms' ), self::LONGEST ) );
 	}
 
 	public function start( array $payment, array $order ) {
@@ -193,12 +193,12 @@ class Pagbank extends Gateway {
 
 	public function refund( array $payment, $units, $key ) {
 		if ( '' === $payment['charge'] ) {
-			return self::no( __( 'PagBank does not say which charge to refund. Do it in your PagBank account.', 'openforms' ) );
+			return self::no( __( 'PagBank does not say which charge to refund. Do it in your PagBank account.', 'liberonda-forms' ) );
 		}
 		$out = $this->call( 'POST', '/charges/' . rawurlencode( $payment['charge'] ) . '/cancel', array( 'json' => array( 'amount' => array( 'value' => (int) $units ) ) ) );
 		if ( is_wp_error( $out ) ) {
 			return $out;
 		}
-		return in_array( self::at( $out['data'], 'status' ), array( 'PAID', 'CANCELED' ), true ) ? array( 'ref' => (string) self::at( $out['data'], 'id' ) ) : self::no( __( 'PagBank could not make the refund.', 'openforms' ) );
+		return in_array( self::at( $out['data'], 'status' ), array( 'PAID', 'CANCELED' ), true ) ? array( 'ref' => (string) self::at( $out['data'], 'id' ) ) : self::no( __( 'PagBank could not make the refund.', 'liberonda-forms' ) );
 	}
 }

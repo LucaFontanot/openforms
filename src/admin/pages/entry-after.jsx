@@ -4,7 +4,7 @@ import { post } from '../api';
 import { errorText } from '../hooks';
 import { Badge, Button, Notice, Section, formatDate, toast } from '../ui';
 
-const POST = () => ( { publish: __( 'Published', 'openforms' ), pending: __( 'Waits for a review', 'openforms' ), draft: __( 'Draft', 'openforms' ), private: __( 'Private', 'openforms' ), trash: __( 'In the bin', 'openforms' ) } );
+const POST = () => ( { publish: __( 'Published', 'liberonda-forms' ), pending: __( 'Waits for a review', 'liberonda-forms' ), draft: __( 'Draft', 'liberonda-forms' ), private: __( 'Private', 'liberonda-forms' ), trash: __( 'In the bin', 'liberonda-forms' ) } );
 
 export function EntryAfter( { entry, reload } ) {
 	const [ busy, setBusy ] = useState( '' );
@@ -24,49 +24,49 @@ export function EntryAfter( { entry, reload } ) {
 		await reload();
 		setBusy( '' );
 	};
-	const decide = ( state ) => act( state, 'decide', { state }, () => ( { text: state === 'approved' ? __( 'Approved', 'openforms' ) : __( 'Refused', 'openforms' ) } ) );
+	const decide = ( state ) => act( state, 'decide', { state }, () => ( { text: state === 'approved' ? __( 'Approved', 'liberonda-forms' ) : __( 'Refused', 'liberonda-forms' ) } ) );
 	const held = entry.status === 'quarantine' || entry.status === 'spam' || entry.status === 'trash';
 	return (
-		<Section className="of-entry__after" title={ __( 'After sending', 'openforms' ) }>
-			<div className="of-stack">
+		<Section className="lbf-a-entry__after" title={ __( 'After sending', 'liberonda-forms' ) }>
+			<div className="lbf-a-stack">
 				{ about.approval && (
-					<div className="of-decide">
+					<div className="lbf-a-decide">
 						{ about.approval === 'pending' ? (
 							<Fragment>
-								<p>{ held ? __( 'It waits for your approval, once it is back among the entries.', 'openforms' ) : __( 'It waits for your approval.', 'openforms' ) }</p>
+								<p>{ held ? __( 'It waits for your approval, once it is back among the entries.', 'liberonda-forms' ) : __( 'It waits for your approval.', 'liberonda-forms' ) }</p>
 								{ ! held && (
-									<div className="of-row">
-										<Button small kind="primary" icon="check" busy={ busy === 'approved' } disabled={ !! busy } onClick={ () => decide( 'approved' ) }>{ __( 'Approve', 'openforms' ) }</Button>
-										<Button small icon="close" busy={ busy === 'rejected' } disabled={ !! busy } onClick={ () => decide( 'rejected' ) }>{ __( 'Refuse', 'openforms' ) }</Button>
+									<div className="lbf-a-row">
+										<Button small kind="primary" icon="check" busy={ busy === 'approved' } disabled={ !! busy } onClick={ () => decide( 'approved' ) }>{ __( 'Approve', 'liberonda-forms' ) }</Button>
+										<Button small icon="close" busy={ busy === 'rejected' } disabled={ !! busy } onClick={ () => decide( 'rejected' ) }>{ __( 'Refuse', 'liberonda-forms' ) }</Button>
 									</div>
 								) }
 							</Fragment>
-						) : <div><Badge tone={ about.approval === 'approved' ? 'ok' : 'fail' }>{ about.approval === 'approved' ? __( 'Approved', 'openforms' ) : __( 'Refused', 'openforms' ) }</Badge></div> }
+						) : <div><Badge tone={ about.approval === 'approved' ? 'ok' : 'fail' }>{ about.approval === 'approved' ? __( 'Approved', 'liberonda-forms' ) : __( 'Refused', 'liberonda-forms' ) }</Badge></div> }
 					</div>
 				) }
 				{ about.failed && ! held && about.approval !== 'pending' && about.approval !== 'rejected' && (
-					<Notice tone="warn" action={ <Button small icon="reset" busy={ busy === 'again' } disabled={ !! busy } onClick={ () => act( 'again', 'decide', { state: 'approved' }, () => ( { text: __( 'Tried again. The notes say how it went.', 'openforms' ) } ) ) }>{ __( 'Try again', 'openforms' ) }</Button> }>{ __( 'A step after sending did not work. The notes of this entry say why.', 'openforms' ) }</Notice>
+					<Notice tone="warn" action={ <Button small icon="reset" busy={ busy === 'again' } disabled={ !! busy } onClick={ () => act( 'again', 'decide', { state: 'approved' }, () => ( { text: __( 'Tried again. The notes say how it went.', 'liberonda-forms' ) } ) ) }>{ __( 'Try again', 'liberonda-forms' ) }</Button> }>{ __( 'A step after sending did not work. The notes of this entry say why.', 'liberonda-forms' ) }</Notice>
 				) }
 				{ about.files.length > 0 && (
 					<Fragment>
-						<ul className="of-given">
+						<ul className="lbf-a-given">
 							{ about.files.map( ( f, i ) => (
 								<li key={ i }>
 									<p dir="auto"><strong>{ f.name }</strong></p>
-									<small>{ f.count ? sprintf( about.limit ? _n( 'Downloaded %1$d time of %2$d', 'Downloaded %1$d times of %2$d', f.count, 'openforms' ) : _n( 'Downloaded %d time', 'Downloaded %d times', f.count, 'openforms' ), f.count, about.limit ) + ( f.last ? ', ' + sprintf( __( 'last %s', 'openforms' ), formatDate( f.last, true ) ) : '' ) : __( 'Not downloaded yet', 'openforms' ) }</small>
+									<small>{ f.count ? sprintf( about.limit ? _n( 'Downloaded %1$d time of %2$d', 'Downloaded %1$d times of %2$d', f.count, 'liberonda-forms' ) : _n( 'Downloaded %d time', 'Downloaded %d times', f.count, 'liberonda-forms' ), f.count, about.limit ) + ( f.last ? ', ' + sprintf( __( 'last %s', 'liberonda-forms' ), formatDate( f.last, true ) ) : '' ) : __( 'Not downloaded yet', 'liberonda-forms' ) }</small>
 								</li>
 							) ) }
 						</ul>
-						{ about.waiting ? <p className="of-muted">{ about.waiting === 'confirmed' ? __( 'The person gets them after confirming the address.', 'openforms' ) : __( 'The person gets them after your approval.', 'openforms' ) }</p> : <div><Button small icon="mail" busy={ busy === 'download' } disabled={ !! busy } onClick={ () => act( 'download', 'download', {}, ( out ) => ( out.sent ? { text: __( 'The links are on their way, valid again from today', 'openforms' ) } : { text: __( 'The links are valid again, but there is no address to send them to', 'openforms' ), kind: 'error' } ) ) }>{ __( 'Send the links again', 'openforms' ) }</Button></div> }
+						{ about.waiting ? <p className="lbf-a-muted">{ about.waiting === 'confirmed' ? __( 'The person gets them after confirming the address.', 'liberonda-forms' ) : __( 'The person gets them after your approval.', 'liberonda-forms' ) }</p> : <div><Button small icon="mail" busy={ busy === 'download' } disabled={ !! busy } onClick={ () => act( 'download', 'download', {}, ( out ) => ( out.sent ? { text: __( 'The links are on their way, valid again from today', 'liberonda-forms' ) } : { text: __( 'The links are valid again, but there is no address to send them to', 'liberonda-forms' ), kind: 'error' } ) ) }>{ __( 'Send the links again', 'liberonda-forms' ) }</Button></div> }
 					</Fragment>
 				) }
-				{ about.pdf && <div><Button small icon="download" href={ about.pdf }>{ __( 'Download the PDF', 'openforms' ) }</Button></div> }
+				{ about.pdf && <div><Button small icon="download" href={ about.pdf }>{ __( 'Download the PDF', 'liberonda-forms' ) }</Button></div> }
 				{ about.account && (
 					<div>
-						<p>{ __( 'Account:', 'openforms' ) } { about.account.url ? <a href={ about.account.url }>{ about.account.name }</a> : <strong>{ about.account.name }</strong> }</p>
+						<p>{ __( 'Account:', 'liberonda-forms' ) } { about.account.url ? <a href={ about.account.url }>{ about.account.name }</a> : <strong>{ about.account.name }</strong> }</p>
 					</div>
 				) }
-				{ about.post && <p>{ __( 'Post:', 'openforms' ) } { about.post.url ? <a href={ about.post.url }>{ about.post.title || __( '(no title)', 'openforms' ) }</a> : <strong>{ about.post.title }</strong> } <Badge>{ POST()[ about.post.status ] || about.post.status }</Badge></p> }
+				{ about.post && <p>{ __( 'Post:', 'liberonda-forms' ) } { about.post.url ? <a href={ about.post.url }>{ about.post.title || __( '(no title)', 'liberonda-forms' ) }</a> : <strong>{ about.post.title }</strong> } <Badge>{ POST()[ about.post.status ] || about.post.status }</Badge></p> }
 			</div>
 		</Section>
 	);

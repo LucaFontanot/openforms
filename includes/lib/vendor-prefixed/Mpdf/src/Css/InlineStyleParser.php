@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Css;
+namespace LiberondaFormsLib\Mpdf\Css;
 
 class InlineStyleParser
 {

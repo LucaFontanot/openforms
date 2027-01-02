@@ -2,10 +2,10 @@
 /**
  * The copy of a form an assistant gets.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +25,7 @@ class Abilities_Copy {
 	 */
 	public static function of( array $doc, array $versions, array &$removed ) {
 		/* translators: %s: form title. */
-		$doc['title'] = sprintf( __( '%s (copy)', 'openforms' ), $doc['title'] );
+		$doc['title'] = sprintf( __( '%s (copy)', 'liberonda-forms' ), $doc['title'] );
 		$own          = static function ( $address ) {
 			return Abilities_Guard::OWN_ADDRESS === $address;
 		};

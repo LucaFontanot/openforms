@@ -1,62 +1,62 @@
 /* Scale. */
 
-.opf .opf-scale-points {
+.lbf .lbf-scale-points {
 	display: grid;
-	grid-template-columns: repeat(var(--opf-points), minmax(0, 1fr));
-	gap: var(--opf-choice_gap, 0.35em);
+	grid-template-columns: repeat(var(--lbf-points), minmax(0, 1fr));
+	gap: var(--lbf-choice_gap, 0.35em);
 }
 
-.opf .opf-point {
+.lbf .lbf-point {
 	position: relative;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	min-block-size: 2.75em;
 	padding: 0;
-	border-color: var(--opf-choice_border, var(--opf-border));
-	color: var(--opf-choice_text, inherit);
+	border-color: var(--lbf-choice_border, var(--lbf-border));
+	color: var(--lbf-choice_text, inherit);
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
 	cursor: pointer;
 	transition: background-color 0.12s, border-color 0.12s, color 0.12s;
 }
 
-.opf .opf-tone-low { --opf-chosen: #c62f2f; }
-.opf .opf-tone-middle { --opf-chosen: #b7791f; }
-.opf .opf-tone-high { --opf-chosen: #23803f; }
+.lbf .lbf-tone-low { --lbf-chosen: #c62f2f; }
+.lbf .lbf-tone-middle { --lbf-chosen: #b7791f; }
+.lbf .lbf-tone-high { --lbf-chosen: #23803f; }
 
-.opf .opf-point:is(.opf-tone-low, .opf-tone-middle, .opf-tone-high) {
-	border-block-end: 3px solid var(--opf-chosen);
+.lbf .lbf-point:is(.lbf-tone-low, .lbf-tone-middle, .lbf-tone-high) {
+	border-block-end: 3px solid var(--lbf-chosen);
 }
 
-.opf .opf-point:hover {
-	border-color: var(--opf-chosen);
-	background-color: color-mix(in srgb, var(--opf-chosen) 12%, transparent);
+.lbf .lbf-point:hover {
+	border-color: var(--lbf-chosen);
+	background-color: color-mix(in srgb, var(--lbf-chosen) 12%, transparent);
 }
 
-.opf.opf .opf-field .opf-point:has(:checked) {
-	border-color: var(--opf-chosen);
-	background-color: color-mix(in srgb, var(--opf-chosen) 16%, transparent);
-	box-shadow: 0 0 0 1px var(--opf-chosen);
+.lbf.lbf .lbf-field .lbf-point:has(:checked) {
+	border-color: var(--lbf-chosen);
+	background-color: color-mix(in srgb, var(--lbf-chosen) 16%, transparent);
+	box-shadow: 0 0 0 1px var(--lbf-chosen);
 }
 
-.opf.opf .opf-field .opf-point:is(.opf-tone-low, .opf-tone-middle, .opf-tone-high):has(:checked) {
-	background-color: var(--opf-chosen);
+.lbf.lbf .lbf-field .lbf-point:is(.lbf-tone-low, .lbf-tone-middle, .lbf-tone-high):has(:checked) {
+	background-color: var(--lbf-chosen);
 	color: #fff;
 }
 
-.opf .opf-scale-ends {
+.lbf .lbf-scale-ends {
 	margin-block-start: 0.4em;
 }
 
-@container opf (max-width: 30rem) {
+@container lbf (max-width: 30rem) {
 	/* Eleven numbers in two rows, each large enough for a finger. */
-	.opf .opf-scale-points {
-		grid-template-columns: repeat(min(6, var(--opf-points)), minmax(0, 1fr));
+	.lbf .lbf-scale-points {
+		grid-template-columns: repeat(min(6, var(--lbf-points)), minmax(0, 1fr));
 	}
 }
 
-.opf .opf-scale-ends {
+.lbf .lbf-scale-ends {
 	display: flex;
 	justify-content: space-between;
 	gap: 1em;
@@ -64,6 +64,6 @@
 	opacity: 0.8;
 }
 
-.opf .opf-scale-ends > :last-child {
+.lbf .lbf-scale-ends > :last-child {
 	text-align: end;
 }

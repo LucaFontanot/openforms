@@ -1,5 +1,5 @@
 /**
- * OpenForms files: dropped or chosen, sent at once in pieces with their progress, tried again
+ * Liberonda Forms files: dropped or chosen, sent at once in pieces with their progress, tried again
  * after a lost connection. The form then carries only the names the server gave them.
  */
 ( function () {
@@ -8,7 +8,7 @@
 	const lists = new WeakMap();
 	const listOf = ( { key }, api ) => lists.get( api.field( key ) || {} );
 
-	( window.opfTypes = window.opfTypes || {} ).file = {
+	( window.liberondaFormsTypes = window.liberondaFormsTypes || {} ).file = {
 		read: ( field, api ) => {
 			const list = listOf( field, api );
 			return list ? list.values() : [ ...( api.field( field.key )?.querySelector( 'input[type="file"]' )?.files || [] ) ].map( ( file ) => file.name );
@@ -24,13 +24,13 @@
 			if ( list?.failed() ) {
 				return { message: words.fileFix };
 			}
-			const count = window.opfTypes.file.read( field, api ).length;
+			const count = window.liberondaFormsTypes.file.read( field, api ).length;
 			if ( ! count ) {
 				return state.required ? [ 'required' ] : null;
 			}
 			return count > field.most ? [ 'many' ] : count < field.least ? [ 'few' ] : null;
 		},
-		shown: ( field, api ) => ( listOf( field, api )?.names() || window.opfTypes.file.read( field, api ) ).join( ', ' ),
+		shown: ( field, api ) => ( listOf( field, api )?.names() || window.liberondaFormsTypes.file.read( field, api ) ).join( ', ' ),
 	};
 
 	const make = ( tag, props, ...children ) => {
@@ -78,7 +78,7 @@
 		}
 	};
 
-	( window.opfModules = window.opfModules || {} ).upload = ( form, api ) => {
+	( window.liberondaFormsModules = window.liberondaFormsModules || {} ).upload = ( form, api ) => {
 		const { config } = api;
 		const words = config.texts.ui;
 		// Two at a time, over the whole form: a phone has one connection.
@@ -128,17 +128,17 @@
 
 		for ( const field of config.fields ) {
 			const wrap = 'file' === field.type ? api.field( field.key ) : null;
-			const root = wrap?.querySelector( '[data-opf-files]' );
+			const root = wrap?.querySelector( '[data-lbf-files]' );
 			const input = root?.querySelector( 'input[type="file"]' );
 			if ( ! input ) {
 				continue;
 			}
 			const says = config.texts.fields[ field.key ];
-			const name = root.dataset.opfFiles;
-			const box = root.querySelector( '.opf-drop' );
-			const rows = root.querySelector( '.opf-file-list' );
+			const name = root.dataset.lbfFiles;
+			const box = root.querySelector( '.lbf-drop' );
+			const rows = root.querySelector( '.lbf-file-list' );
 			const live = root.querySelector( '[aria-live]' );
-			const camera = root.querySelector( '[data-opf-camera]' );
+			const camera = root.querySelector( '[data-lbf-camera]' );
 			let items = [];
 
 			const changed = () => {
@@ -150,7 +150,7 @@
 
 			const show = ( item, state, text ) => {
 				item.state = state;
-				item.row.classList.toggle( 'opf-file-bad', 'bad' === state );
+				item.row.classList.toggle( 'lbf-file-bad', 'bad' === state );
 				item.says.textContent = text;
 				item.bar.hidden = 'busy' !== state;
 				item.again.hidden = 'bad' !== state || ! item.retry;
@@ -281,19 +281,19 @@
 			const add = ( file ) => {
 				const extension = ( /\.([^.]+)$/.exec( file.name )?.[ 1 ] || '' ).toLowerCase();
 				const item = { file, name: file.name, state: 'busy', value: '', upload: '', offset: 0, retry: false, stop: new AbortController() };
-				const face = make( 'span', { class: 'opf-file-face', 'aria-hidden': 'true' }, make( 'span', {}, extension.slice( 0, 4 ).toUpperCase() ) );
+				const face = make( 'span', { class: 'lbf-file-face', 'aria-hidden': 'true' }, make( 'span', {}, extension.slice( 0, 4 ).toUpperCase() ) );
 				if ( /^image\/(jpeg|png|gif|webp|avif)$/.test( file.type ) && file.size < 3e7 ) {
 					item.picture = URL.createObjectURL( file );
 					const image = make( 'img', { src: item.picture, alt: '' } );
 					image.onload = () => face.replaceChildren( image );
 				}
-				item.says = make( 'span', { class: 'opf-file-state' } );
+				item.says = make( 'span', { class: 'lbf-file-state' } );
 				item.fill = make( 'span' );
-				item.bar = make( 'span', { class: 'opf-file-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': 0, 'aria-label': file.name }, item.fill );
-				item.again = make( 'button', { type: 'button', class: 'opf-file-act', 'aria-label': words.fileRetry.replace( '%s', () => file.name ) }, words.fileAgain );
-				item.gone = make( 'button', { type: 'button', class: 'opf-file-act', 'aria-label': words.fileRemove.replace( '%s', () => file.name ) }, '\u2715' );
+				item.bar = make( 'span', { class: 'lbf-file-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': 0, 'aria-label': file.name }, item.fill );
+				item.again = make( 'button', { type: 'button', class: 'lbf-file-act', 'aria-label': words.fileRetry.replace( '%s', () => file.name ) }, words.fileAgain );
+				item.gone = make( 'button', { type: 'button', class: 'lbf-file-act', 'aria-label': words.fileRemove.replace( '%s', () => file.name ) }, '\u2715' );
 				item.input = make( 'input', { type: 'hidden', name, form: form.id, disabled: '' } );
-				item.row = make( 'span', { class: 'opf-file opf-box', role: 'listitem' }, face, make( 'span', { class: 'opf-file-name', title: file.name }, file.name ), item.says, make( 'span', { class: 'opf-file-acts' }, item.again, item.gone ), item.bar, item.input );
+				item.row = make( 'span', { class: 'lbf-file lbf-box', role: 'listitem' }, face, make( 'span', { class: 'lbf-file-name', title: file.name }, file.name ), item.says, make( 'span', { class: 'lbf-file-acts' }, item.again, item.gone ), item.bar, item.input );
 				item.gone.addEventListener( 'click', () => drop( item ) );
 				item.again.addEventListener( 'click', () => {
 					item.retry = false;
@@ -338,8 +338,8 @@
 			};
 
 			// Files that came with the form without the script, shown again after a mistake.
-			const kept = () => [ ...root.querySelectorAll( '.opf-file-kept input:checked' ) ];
-			const more = make( 'span', { class: 'opf-error', hidden: '' } );
+			const kept = () => [ ...root.querySelectorAll( '.lbf-file-kept input:checked' ) ];
+			const more = make( 'span', { class: 'lbf-error', hidden: '' } );
 			rows.after( more );
 
 			lists.set( wrap, {
@@ -353,7 +353,7 @@
 			// From here on the files travel by themselves.
 			input.removeAttribute( 'name' );
 			input.required = false;
-			root.classList.add( 'opf-files-live' );
+			root.classList.add( 'lbf-files-live' );
 			const chosen = ( event ) => {
 				event.stopPropagation();
 				const files = [ ...event.target.files ];
@@ -365,11 +365,11 @@
 			for ( const type of [ 'dragenter', 'dragover' ] ) {
 				box.addEventListener( type, ( event ) => {
 					event.preventDefault();
-					box.classList.add( 'opf-drop-over' );
+					box.classList.add( 'lbf-drop-over' );
 				} );
 			}
 			for ( const type of [ 'dragleave', 'drop' ] ) {
-				box.addEventListener( type, () => box.classList.remove( 'opf-drop-over' ) );
+				box.addEventListener( type, () => box.classList.remove( 'lbf-drop-over' ) );
 			}
 			box.addEventListener( 'drop', ( event ) => {
 				event.preventDefault();
@@ -379,7 +379,7 @@
 
 			// Only where there is a camera to hold: elsewhere it would open the same window.
 			if ( camera && window.matchMedia( '(pointer: coarse)' ).matches && field.extensions.some( ( one ) => /^(jpe?g|png|webp|heic|mp4|mov)$/.test( one ) ) ) {
-				const lens = make( 'input', { type: 'file', accept: field.extensions.includes( 'jpg' ) || field.extensions.includes( 'jpeg' ) ? 'image/*' : 'video/*', capture: camera.dataset.opfCamera, hidden: '' } );
+				const lens = make( 'input', { type: 'file', accept: field.extensions.includes( 'jpg' ) || field.extensions.includes( 'jpeg' ) ? 'image/*' : 'video/*', capture: camera.dataset.lbfCamera, hidden: '' } );
 				lens.addEventListener( 'input', ( event ) => event.stopPropagation() );
 				lens.addEventListener( 'change', chosen );
 				camera.after( lens );

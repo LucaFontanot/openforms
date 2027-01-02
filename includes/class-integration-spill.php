@@ -2,12 +2,12 @@
 /**
  * Runs of integrations on their way into the table.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Integration_Spill {
 
-	const OPTION = 'opf_job_retry';
+	const OPTION = 'liberonda_forms_job_retry';
 
 	/** Most runs that wait. */
 	const MOST = 1000;
@@ -46,7 +46,7 @@ class Integration_Spill {
 		$now    = current_time( 'mysql', true );
 		$held   = ! empty( $job[3] );
 		$status = $held ? 'failed' : 'queued';
-		$why    = $held ? __( 'Not sent: a check of another plugin failed for this entry. Look at it, then use "Try again".', 'openforms' ) : '';
+		$why    = $held ? __( 'Not sent: a check of another plugin failed for this entry. Look at it, then use "Try again".', 'liberonda-forms' ) : '';
 		if ( ! empty( $job[4] ) ) {
 			// The owner sees that it was meant to stay here, and why.
 			$status = 'skipped';

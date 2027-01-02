@@ -2,13 +2,13 @@
 /**
  * The settings of a field type: defaults, cleaning, and numbers that may not be readable.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Fields;
-use OpenForms\Schema;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -54,7 +54,7 @@ trait Field_Settings {
 			} elseif ( 'number' === $type ) {
 				$value = $this->keep_number( $field, $key, $default );
 			} elseif ( '' === $type && ( is_int( $default ) || is_float( $default ) ) ) {
-				$whole = \OpenForms\Cleaner::whole( $value );
+				$whole = \Liberonda\Forms\Cleaner::whole( $value );
 				$value = is_int( $value ) || is_float( $value ) ? $value : ( null === $whole ? $default : $whole );
 			} elseif ( 'page' === $type ) {
 				$value = absint( is_scalar( $value ) ? $value : 0 );
@@ -119,7 +119,7 @@ trait Field_Settings {
 	 * @return array Setting => message.
 	 */
 	public function problems( array $field ): array {
-		$labels = array( 'default' => __( 'Default value', 'openforms' ) ) + array_column( $this->settings(), 'label', 'key' );
+		$labels = array( 'default' => __( 'Default value', 'liberonda-forms' ) ) + array_column( $this->settings(), 'label', 'key' );
 		$out    = array();
 
 		foreach ( $this->numbers() as $key => $kind ) {
@@ -130,7 +130,7 @@ trait Field_Settings {
 			}
 			$label = isset( $labels[ $key ] ) ? $labels[ $key ] : $key;
 			/* translators: 1: field label, 2: name of the setting, 3: what it holds. */
-			$out[ $key ] = sprintf( __( 'The field "%1$s": "%3$s" in "%2$s" cannot be read as a number. Write it like 1000 or 2000.5, without thousands separators.', 'openforms' ), Fields::called( $field ), $label, is_scalar( $value ) ? $value : '' );
+			$out[ $key ] = sprintf( __( 'The field "%1$s": "%3$s" in "%2$s" cannot be read as a number. Write it like 1000 or 2000.5, without thousands separators.', 'liberonda-forms' ), Fields::called( $field ), $label, is_scalar( $value ) ? $value : '' );
 		}
 		foreach ( array(
 			'min'         => 'max',
@@ -160,7 +160,7 @@ trait Field_Settings {
 	protected function crossed( array $field, $least, $most ): string {
 		$labels = array_column( $this->settings(), 'label', 'key' );
 		/* translators: 1: field label, 2: name of a setting, such as Smallest number, 3: its value, 4: name of the other setting, such as Largest number, 5: its value. */
-		return sprintf( __( 'The field "%1$s" can accept no answer: "%2$s" is %3$s, but "%4$s" is %5$s. Change one of the two.', 'openforms' ), Fields::called( $field ), isset( $labels[ $least ] ) ? $labels[ $least ] : $least, $field[ $least ], isset( $labels[ $most ] ) ? $labels[ $most ] : $most, $field[ $most ] );
+		return sprintf( __( 'The field "%1$s" can accept no answer: "%2$s" is %3$s, but "%4$s" is %5$s. Change one of the two.', 'liberonda-forms' ), Fields::called( $field ), isset( $labels[ $least ] ) ? $labels[ $least ] : $least, $field[ $least ], isset( $labels[ $most ] ) ? $labels[ $most ] : $most, $field[ $most ] );
 	}
 
 	/**
@@ -178,7 +178,7 @@ trait Field_Settings {
 			return false;
 		}
 		if ( 'whole' === $kind ) {
-			return null !== \OpenForms\Cleaner::whole( $value );
+			return null !== \Liberonda\Forms\Cleaner::whole( $value );
 		}
 		if ( ! preg_match( self::PLAIN, $value ) ) {
 			return false;

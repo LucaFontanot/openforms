@@ -2,13 +2,13 @@
 /**
  * Pipedrive.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Crm;
+namespace Liberonda\Forms\Services\Crm;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,18 +25,18 @@ class Pipedrive extends Service {
 		return array(
 			'name'     => 'Pipedrive',
 			'category' => 'crm',
-			'text'     => __( 'Creates people, leads and deals, with your own fields and a note.', 'openforms' ),
+			'text'     => __( 'Creates people, leads and deals, with your own fields and a note.', 'liberonda-forms' ),
 			'link'     => 'https://app.pipedrive.com/settings/api',
 			'steps'    => array(
-				__( 'In Pipedrive open Personal preferences, then API.', 'openforms' ),
-				__( 'Copy your personal API token here.', 'openforms' ),
+				__( 'In Pipedrive open Personal preferences, then API.', 'liberonda-forms' ),
+				__( 'Copy your personal API token here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'API token', 'openforms' ) ),
+			self::secret( __( 'API token', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -55,36 +55,36 @@ class Pipedrive extends Service {
 	public function actions(): array {
 		return array(
 			'person' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
 					self::email(),
 					self::whole_name(),
 					self::phone(),
-					self::message( __( 'Note', 'openforms' ), array( 'required' => false ) ),
+					self::message( __( 'Note', 'liberonda-forms' ), array( 'required' => false ) ),
 				),
 				'more'   => array( 'source' => 'fields' ),
 			),
 			'lead' => array(
-				'label'  => __( 'Create a person and a lead', 'openforms' ),
+				'label'  => __( 'Create a person and a lead', 'liberonda-forms' ),
 				'fields' => array(
 					self::subject(),
 					self::email(),
 					self::whole_name(),
 					self::phone(),
-					self::message( __( 'Note', 'openforms' ), array( 'required' => false ) ),
+					self::message( __( 'Note', 'liberonda-forms' ), array( 'required' => false ) ),
 				),
 				'more'   => array( 'source' => 'fields' ),
 			),
 			'deal' => array(
-				'label'  => __( 'Create a person and a deal', 'openforms' ),
+				'label'  => __( 'Create a person and a deal', 'liberonda-forms' ),
 				'fields' => array(
 					self::subject(),
-					self::pick( 'stage', __( 'Stage', 'openforms' ), 'stages' ),
-					self::value( 'amount', __( 'Amount', 'openforms' ) ),
+					self::pick( 'stage', __( 'Stage', 'liberonda-forms' ), 'stages' ),
+					self::value( 'amount', __( 'Amount', 'liberonda-forms' ) ),
 					self::email(),
 					self::whole_name(),
 					self::phone(),
-					self::message( __( 'Note', 'openforms' ), array( 'required' => false ) ),
+					self::message( __( 'Note', 'liberonda-forms' ), array( 'required' => false ) ),
 				),
 				'more'   => array( 'source' => 'fields' ),
 			),

@@ -2,10 +2,10 @@
 /**
  * The administration screens.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,13 +22,13 @@ class Admin {
 		add_action( 'admin_menu', array( self::class, 'menu' ) );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
 		add_filter( 'admin_body_class', array( self::class, 'body_class' ) );
-		add_filter( 'plugin_action_links_' . plugin_basename( OPENFORMS_FILE ), array( self::class, 'links' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( LIBERONDA_FORMS_FILE ), array( self::class, 'links' ) );
 	}
 
 	/** "Forms" beside the plugin in the list of plugins. */
 	public static function links( $links ) {
-		if ( current_user_can( 'opf_manage_forms' ) || current_user_can( 'opf_translate_forms' ) ) {
-			array_unshift( $links, sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=openforms' ) ), esc_html__( 'Forms', 'openforms' ) ) );
+		if ( current_user_can( 'liberonda_forms_manage_forms' ) || current_user_can( 'liberonda_forms_translate_forms' ) ) {
+			array_unshift( $links, sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=liberonda-forms' ) ), esc_html__( 'Forms', 'liberonda-forms' ) ) );
 		}
 		return $links;
 	}
@@ -37,13 +37,13 @@ class Admin {
 	private static function screens() {
 		return array(
 			// Someone who may only translate gets this screen too, as a list of forms to translate.
-			'openforms'          => array( __( 'Forms', 'openforms' ), current_user_can( 'opf_manage_forms' ) ? 'opf_manage_forms' : 'opf_translate_forms' ),
-			'openforms-entries'  => array( __( 'Entries', 'openforms' ), 'opf_read_entries' ),
-			'openforms-statistics' => array( __( 'Statistics', 'openforms' ), 'opf_read_entries' ),
-			'openforms-payments' => array( __( 'Payments', 'openforms' ), 'opf_read_entries' ),
-			'openforms-integrations' => array( __( 'Integrations', 'openforms' ), 'opf_manage_settings' ),
-			'openforms-mail'     => array( __( 'Mail log', 'openforms' ), 'opf_manage_settings' ),
-			'openforms-settings' => array( __( 'Settings', 'openforms' ), 'opf_manage_settings' ),
+			'liberonda-forms'          => array( __( 'Forms', 'liberonda-forms' ), current_user_can( 'liberonda_forms_manage_forms' ) ? 'liberonda_forms_manage_forms' : 'liberonda_forms_translate_forms' ),
+			'liberonda-forms-entries'  => array( __( 'Entries', 'liberonda-forms' ), 'liberonda_forms_read_entries' ),
+			'liberonda-forms-statistics' => array( __( 'Statistics', 'liberonda-forms' ), 'liberonda_forms_read_entries' ),
+			'liberonda-forms-payments' => array( __( 'Payments', 'liberonda-forms' ), 'liberonda_forms_read_entries' ),
+			'liberonda-forms-integrations' => array( __( 'Integrations', 'liberonda-forms' ), 'liberonda_forms_manage_settings' ),
+			'liberonda-forms-mail'     => array( __( 'Mail log', 'liberonda-forms' ), 'liberonda_forms_manage_settings' ),
+			'liberonda-forms-settings' => array( __( 'Settings', 'liberonda-forms' ), 'liberonda_forms_manage_settings' ),
 		);
 	}
 
@@ -51,19 +51,19 @@ class Admin {
 	public static function menu() {
 		$bubble = self::bubble();
 		// Someone who may only read entries gets the menu opening on them.
-		$first = current_user_can( 'opf_manage_forms' ) || current_user_can( 'opf_translate_forms' ) ? 'openforms' : ( current_user_can( 'opf_read_entries' ) ? 'openforms-entries' : 'openforms-settings' );
+		$first = current_user_can( 'liberonda_forms_manage_forms' ) || current_user_can( 'liberonda_forms_translate_forms' ) ? 'liberonda-forms' : ( current_user_can( 'liberonda_forms_read_entries' ) ? 'liberonda-forms-entries' : 'liberonda-forms-settings' );
 		$all   = self::screens();
 
-		add_menu_page( 'OpenForms', 'OpenForms' . $bubble, $all[ $first ][1], $first, array( self::class, 'page' ), self::icon(), 58 );
+		add_menu_page( 'Liberonda Forms', 'Liberonda Forms' . $bubble, $all[ $first ][1], $first, array( self::class, 'page' ), self::icon(), 58 );
 		foreach ( $all as $slug => $screen ) {
-			$label         = 'openforms-entries' === $slug ? $screen[0] . $bubble : $screen[0];
+			$label         = 'liberonda-forms-entries' === $slug ? $screen[0] . $bubble : $screen[0];
 			self::$hooks[] = add_submenu_page( $first, $screen[0], $label, $screen[1], $slug, array( self::class, 'page' ) );
 		}
 		self::$hooks = array_filter( self::$hooks );
 	}
 
 	private static function bubble() {
-		if ( ! current_user_can( 'opf_read_entries' ) || ! class_exists( __NAMESPACE__ . '\\Entries' ) ) {
+		if ( ! current_user_can( 'liberonda_forms_read_entries' ) || ! class_exists( __NAMESPACE__ . '\\Entries' ) ) {
 			return '';
 		}
 		$counts = Entries::counts();
@@ -72,7 +72,7 @@ class Admin {
 			return '';
 		}
 		/* translators: %s: number of entries waiting in quarantine. */
-		$label = sprintf( _n( '%s entry in quarantine', '%s entries in quarantine', $n, 'openforms' ), number_format_i18n( $n ) );
+		$label = sprintf( _n( '%s entry in quarantine', '%s entries in quarantine', $n, 'liberonda-forms' ), number_format_i18n( $n ) );
 		return sprintf( ' <span class="awaiting-mod"><span aria-hidden="true">%1$s</span><span class="screen-reader-text">%2$s</span></span>', esc_html( number_format_i18n( $n ) ), esc_html( $label ) );
 	}
 
@@ -89,14 +89,14 @@ class Admin {
 
 	/** Class on the body of the plugin's screens only. */
 	public static function body_class( $classes ) {
-		return self::current() ? $classes . ' openforms-screen ' : $classes;
+		return self::current() ? $classes . ' lbf-screen ' : $classes;
 	}
 
 	/** The element the interface is drawn into. */
 	public static function page() {
 		printf(
-			'<div id="openforms-app" class="of-app"><noscript><p>%s</p></noscript></div>',
-			esc_html__( 'OpenForms needs JavaScript on this screen. Your forms keep working for visitors without it.', 'openforms' )
+			'<div id="lbf-app" class="lbf-a-app"><noscript><p>%s</p></noscript></div>',
+			esc_html__( 'Liberonda Forms needs JavaScript on this screen. Your forms keep working for visitors without it.', 'liberonda-forms' )
 		);
 	}
 
@@ -105,8 +105,8 @@ class Admin {
 		if ( ! in_array( $hook, self::$hooks, true ) ) {
 			return;
 		}
-		$base = OPENFORMS_URL . 'assets/admin/';
-		$dir  = OPENFORMS_PATH . 'assets/admin/';
+		$base = LIBERONDA_FORMS_URL . 'assets/admin/';
+		$dir  = LIBERONDA_FORMS_PATH . 'assets/admin/';
 		$ver  = static function ( $file ) use ( $dir ) {
 			return file_exists( $dir . $file ) ? (string) filemtime( $dir . $file ) : '1';
 		};
@@ -114,17 +114,17 @@ class Admin {
 		if ( current_user_can( 'upload_files' ) ) {
 			wp_enqueue_media();
 		}
-		wp_enqueue_style( 'openforms-admin', $base . 'style.css', array(), $ver( 'style.css' ) );
-		wp_enqueue_script( 'openforms-admin', $base . 'app.js', array( 'wp-element', 'wp-i18n', 'wp-api-fetch', 'wp-a11y' ), $ver( 'app.js' ), true );
-		wp_set_script_translations( 'openforms-admin', 'openforms', OPENFORMS_PATH . 'languages' );
-		wp_add_inline_script( 'openforms-admin', 'window.openformsAdmin = ' . wp_json_encode( self::data(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+		wp_enqueue_style( 'liberonda_forms_admin', $base . 'style.css', array(), $ver( 'style.css' ) );
+		wp_enqueue_script( 'liberonda_forms_admin', $base . 'app.js', array( 'wp-element', 'wp-i18n', 'wp-api-fetch', 'wp-a11y' ), $ver( 'app.js' ), true );
+		wp_set_script_translations( 'liberonda_forms_admin', 'liberonda-forms', LIBERONDA_FORMS_PATH . 'languages' );
+		wp_add_inline_script( 'liberonda_forms_admin', 'window.liberondaFormsAdmin = ' . wp_json_encode( self::data(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 	}
 
 	/** What the interface knows before it asks the server anything. */
 	public static function data() {
 		$user = wp_get_current_user();
 		$caps = array();
-		foreach ( array( 'manage_forms' => 'opf_manage_forms', 'read_entries' => 'opf_read_entries', 'manage_settings' => 'opf_manage_settings', 'translate_forms' => 'opf_translate_forms', 'refund_payments' => 'opf_refund_payments' ) as $name => $cap ) {
+		foreach ( array( 'manage_forms' => 'liberonda_forms_manage_forms', 'read_entries' => 'liberonda_forms_read_entries', 'manage_settings' => 'liberonda_forms_manage_settings', 'translate_forms' => 'liberonda_forms_translate_forms', 'refund_payments' => 'liberonda_forms_refund_payments' ) as $name => $cap ) {
 			$caps[ $name ] = current_user_can( $cap );
 		}
 		// For the button that makes a draft page with a form in it.
@@ -140,7 +140,7 @@ class Admin {
 		}
 		return array(
 			'page'          => self::current(),
-			'version'       => defined( 'OPENFORMS_VERSION' ) ? OPENFORMS_VERSION : '',
+			'version'       => defined( 'LIBERONDA_FORMS_VERSION' ) ? LIBERONDA_FORMS_VERSION : '',
 			'rest'          => esc_url_raw( rest_url() ),
 			'nonce'         => wp_create_nonce( 'wp_rest' ),
 			'user'          => array(
@@ -159,11 +159,11 @@ class Admin {
 			'built_in'      => class_exists( __NAMESPACE__ . '\\Languages' ) ? Languages::built_in() : array(),
 			'field_types'   => self::field_types(),
 			'pages'         => $pages,
-			'preview'       => add_query_arg( '_wpnonce', wp_create_nonce( 'opf_preview' ), home_url( '/' ) ),
+			'preview'       => add_query_arg( '_wpnonce', wp_create_nonce( 'liberonda_forms_preview' ), home_url( '/' ) ),
 			'export'        => add_query_arg(
 				array(
-					'action'   => 'opf_export',
-					'_wpnonce' => wp_create_nonce( 'opf_export' ),
+					'action'   => 'liberonda_forms_export',
+					'_wpnonce' => wp_create_nonce( 'liberonda_forms_export' ),
 				),
 				admin_url( 'admin-post.php' )
 			),

@@ -2,13 +2,13 @@
 /**
  * What was done after an entry was sent.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Install;
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 

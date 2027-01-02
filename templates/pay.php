@@ -5,7 +5,7 @@
  * ({ kind, label, amount }), number, action, ways ({ id, label }), other, form ({ action, fields }),
  * refresh, test.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  * @version 1.0
  */
 
@@ -51,7 +51,7 @@ $data = isset( $data ) && is_array( $data ) ? $data : get_defined_vars();
 <body>
 <main>
 <?php if ( $data['test'] ) : ?>
-	<p class="test"><?php esc_html_e( 'Test mode: no money moves.', 'openforms' ); ?></p>
+	<p class="test"><?php esc_html_e( 'Test mode: no money moves.', 'liberonda-forms' ); ?></p>
 <?php endif; ?>
 	<h1><?php echo esc_html( $data['heading'] ); ?></h1>
 <?php if ( '' !== $data['alert'] ) : ?>
@@ -74,24 +74,24 @@ $data = isset( $data ) && is_array( $data ) ? $data : get_defined_vars();
 	<div><?php echo wp_kses_post( $data['note'] ); ?></div>
 <?php endif; ?>
 <?php if ( $data['form'] ) : ?>
-	<form id="opf-pay" method="post" action="<?php echo esc_url( $data['form']['action'] ); ?>">
+	<form id="lbf-pay" method="post" action="<?php echo esc_url( $data['form']['action'] ); ?>">
 	<?php foreach ( $data['form']['fields'] as $name => $value ) : ?>
 		<input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
 	<?php endforeach; ?>
-		<button type="submit"><?php esc_html_e( 'Go to the payment page', 'openforms' ); ?></button>
+		<button type="submit"><?php esc_html_e( 'Go to the payment page', 'liberonda-forms' ); ?></button>
 	</form>
-	<script>document.getElementById( 'opf-pay' ).submit();</script>
+	<script>document.getElementById( 'lbf-pay' ).submit();</script>
 <?php elseif ( $data['ways'] ) : ?>
 	<?php if ( $data['other'] ) : ?>
-	<h2><?php esc_html_e( 'Pay in another way', 'openforms' ); ?></h2>
+	<h2><?php esc_html_e( 'Pay in another way', 'liberonda-forms' ); ?></h2>
 	<?php endif; ?>
 	<form method="post" action="<?php echo esc_url( $data['action'] ); ?>">
 	<?php foreach ( $data['ways'] as $way ) : ?>
-		<button type="submit" name="opf_way" value="<?php echo esc_attr( $way['id'] ); ?>"<?php echo $data['other'] ? ' class="other"' : ''; ?>><?php echo esc_html( $way['label'] ); ?></button>
+		<button type="submit" name="liberonda_forms_way" value="<?php echo esc_attr( $way['id'] ); ?>"<?php echo $data['other'] ? ' class="other"' : ''; ?>><?php echo esc_html( $way['label'] ); ?></button>
 	<?php endforeach; ?>
 	</form>
 <?php endif; ?>
-	<p class="small"><?php echo esc_html( sprintf( /* translators: %s: number of a payment. */ __( 'Reference: %s', 'openforms' ), $data['number'] ) ); ?></p>
+	<p class="small"><?php echo esc_html( sprintf( /* translators: %s: number of a payment. */ __( 'Reference: %s', 'liberonda-forms' ), $data['number'] ) ); ?></p>
 	<p class="small"><a href="<?php echo esc_url( $data['home'] ); ?>"><?php echo esc_html( $data['site'] ); ?></a></p>
 </main>
 </body>

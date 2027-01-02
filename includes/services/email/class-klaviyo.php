@@ -2,14 +2,14 @@
 /**
  * Klaviyo.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Phone;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Phone;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,18 +26,18 @@ class Klaviyo extends Service {
 		return array(
 			'name'     => 'Klaviyo',
 			'category' => 'email',
-			'text'     => __( 'Adds profiles to a list with their consent, and your own properties.', 'openforms' ),
+			'text'     => __( 'Adds profiles to a list with their consent, and your own properties.', 'liberonda-forms' ),
 			'link'     => 'https://www.klaviyo.com/settings/account/api-keys',
 			'steps'    => array(
-				__( 'In Klaviyo open Settings, then API keys.', 'openforms' ),
-				__( 'Create a private API key with full access to Lists, Profiles and Subscriptions, and read access to Accounts. Copy it here.', 'openforms' ),
+				__( 'In Klaviyo open Settings, then API keys.', 'liberonda-forms' ),
+				__( 'Create a private API key with full access to Lists, Profiles and Subscriptions, and read access to Accounts. Copy it here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'Private API key', 'openforms' ) ),
+			self::secret( __( 'Private API key', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -61,14 +61,14 @@ class Klaviyo extends Service {
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
 					self::mailing_list(),
 					self::email(),
 					self::first(),
 					self::last(),
 					self::phone(),
-					self::flag( 'consent', __( 'Subscribe to e-mail marketing', 'openforms' ), array( 'default' => true, 'help' => __( 'The list decides whether a confirmation e-mail is sent.', 'openforms' ) ) ),
+					self::flag( 'consent', __( 'Subscribe to e-mail marketing', 'liberonda-forms' ), array( 'default' => true, 'help' => __( 'The list decides whether a confirmation e-mail is sent.', 'liberonda-forms' ) ) ),
 				),
 				'more'   => array( 'free' => true ),
 			),

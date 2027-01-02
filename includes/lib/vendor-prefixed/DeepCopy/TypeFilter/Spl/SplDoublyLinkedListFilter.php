@@ -1,10 +1,10 @@
 <?php
 
-namespace OpenFormsLib\DeepCopy\TypeFilter\Spl;
+namespace LiberondaFormsLib\DeepCopy\TypeFilter\Spl;
 
 use Closure;
-use OpenFormsLib\DeepCopy\DeepCopy;
-use OpenFormsLib\DeepCopy\TypeFilter\TypeFilter;
+use LiberondaFormsLib\DeepCopy\DeepCopy;
+use LiberondaFormsLib\DeepCopy\TypeFilter\TypeFilter;
 use SplDoublyLinkedList;
 
 /**

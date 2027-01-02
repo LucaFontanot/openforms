@@ -17,16 +17,16 @@ test( '1, 8: a published form keeps Publish after an edit; reopening does not pu
 	await expect( button( 'Publish' ) ).toBeDisabled();
 	await page.getByLabel( 'Form name' ).fill( `${ name } live 2` );
 	await store();
-	await go( 'openforms&form=' + id );
+	await go( 'liberonda-forms&form=' + id );
 	await expect( button( 'Publish' ) ).toBeEnabled();
-	await expect( page.locator( '.of-editor__state' ) ).toHaveText( 'Saved, not published' );
+	await expect( page.locator( '.lbf-a-editor__state' ) ).toHaveText( 'Saved, not published' );
 
 	const version = ( await read( id ) ).version;
 	await api( `/forms/${ id }/status`, { method: 'POST', data: { status: 'closed' } } );
-	await go( 'openforms' );
+	await go( 'liberonda-forms' );
 	await page.getByLabel( `More actions for ${ name } live 2` ).click();
 	await button( 'Reopen: accept answers again' ).click();
-	await expect( page.locator( '.of-toast' ) ).toContainText( 'Reopened' );
+	await expect( page.locator( '.lbf-a-toast' ) ).toContainText( 'Reopened' );
 	const after = await read( id );
 	expect( after.status ).toBe( 'published' );
 	expect( after.version ).toBe( version );
@@ -50,9 +50,9 @@ test( '2, 10: typing during a slow save stays, a busy button acts once', async (
 	// Typed once the first words are on their way.
 	await expect.poll( () => puts ).toBe( 1 );
 	await title.fill( 'First and more' );
-	await expect( page.locator( '.of-toast' ) ).toContainText( 'Saved' );
+	await expect( page.locator( '.lbf-a-toast' ) ).toContainText( 'Saved' );
 	await expect( title ).toHaveValue( 'First and more' );
-	await expect( page.locator( '.of-editor__state' ) ).toHaveText( 'Not saved' );
+	await expect( page.locator( '.lbf-a-editor__state' ) ).toHaveText( 'Not saved' );
 	expect( puts ).toBe( 1 );
 	await button( 'Undo' ).click();
 	await expect( title ).not.toHaveValue( 'First and more' );
@@ -73,7 +73,7 @@ test( '3: two tabs do not overwrite each other silently', async () => {
 	await title.fill( 'Mine' );
 	await button( 'Save' ).click();
 	await expect( dialog ).toBeFocused();
-	const weight = await dialog.locator( '.of-modal__foot button, footer button' ).evaluateAll( ( all ) => all.map( ( b ) => window.getComputedStyle( b ).backgroundColor ) );
+	const weight = await dialog.locator( '.lbf-a-modal__foot button, footer button' ).evaluateAll( ( all ) => all.map( ( b ) => window.getComputedStyle( b ).backgroundColor ) );
 	expect( new Set( weight ).size ).toBe( 1 );
 	await axe( 'conflict dialog', 'dialog' );
 	await shot( 'conflict' );
@@ -96,7 +96,7 @@ test( '4, 5, 6: menus wait for their button, choices keep their rules, used fiel
 	await label.fill( 'Sales team' );
 	await label.blur();
 	await button( 'Details of choice 1' ).click();
-	const more = page.locator( '.of-option__more' ).first();
+	const more = page.locator( '.lbf-a-option__more' ).first();
 	const value = more.getByRole( 'textbox', { name: 'Saved value' } );
 	await value.fill( 'help' );
 	await expect( page.getByRole( 'alert' ).filter( { hasText: 'already saves' } ) ).toBeVisible();
@@ -114,28 +114,28 @@ test( '4, 5, 6: menus wait for their button, choices keep their rules, used fiel
 	expect( doc.fields[ 1 ].logic[ 0 ].when.rules[ 0 ].value ).toBe( 'team' );
 
 	await pick( 'Topic' );
-	await page.locator( '.of-card.is-on' ).getByRole( 'button', { name: 'Remove', exact: true } ).click();
+	await page.locator( '.lbf-a-card.is-on' ).getByRole( 'button', { name: 'Remove', exact: true } ).click();
 	const ask = page.getByRole( 'dialog', { name: 'Remove “Topic”?' } );
 	await expect( ask ).toContainText( 'A rule of “Why”' );
 	await ask.getByRole( 'button', { name: 'Cancel' } ).click();
-	await expect( page.locator( '.of-card' ) ).toHaveCount( 3 );
+	await expect( page.locator( '.lbf-a-card' ) ).toHaveCount( 3 );
 	await notBody();
 	await pick( 'E-mail' );
-	await page.locator( '.of-card.is-on' ).getByRole( 'button', { name: 'Remove', exact: true } ).click();
-	await expect( page.locator( '.of-card' ) ).toHaveCount( 2 );
+	await page.locator( '.lbf-a-card.is-on' ).getByRole( 'button', { name: 'Remove', exact: true } ).click();
+	await expect( page.locator( '.lbf-a-card' ) ).toHaveCount( 2 );
 	await notBody();
 	await pick( 'Why' );
-	await page.locator( '.of-card.is-on' ).getByRole( 'button', { name: 'Duplicate' } ).click();
-	await expect( page.locator( '.of-card' ) ).toHaveCount( 3 );
+	await page.locator( '.lbf-a-card.is-on' ).getByRole( 'button', { name: 'Duplicate' } ).click();
+	await expect( page.locator( '.lbf-a-card' ) ).toHaveCount( 3 );
 	await notBody();
 } );
 test( '7, 11, 12, 13, 14: defaults, offered choices, refused settings, country names', async () => {
 	const id = await create( `${ name } settings`, [ ...sample(), field( 'f4', 'date', 'when_', 'When' ), field( 'f5', 'country', 'land', 'Land' ) ] );
-	await page.locator( '[data-of-type="privacy"]' ).click();
+	await page.locator( '[data-lbf-a-type="privacy"]' ).click();
 	await expect( page.getByRole( 'switch', { name: /Required/ } ).or( page.getByRole( 'checkbox', { name: /Required/ } ) ) ).toBeChecked();
 	// 27: the text of the consent once in the canvas.
 	const drawn = () => page.evaluate( ( words ) => {
-		const host = document.querySelector( '.of-canvas .of-stagehost' );
+		const host = document.querySelector( '.lbf-a-canvas .lbf-a-stagehost' );
 		return host.shadowRoot.textContent.split( words ).length - 1;
 	}, 'I have read the' );
 	await expect.poll( drawn ).toBe( 1 );
@@ -153,7 +153,7 @@ test( '7, 11, 12, 13, 14: defaults, offered choices, refused settings, country n
 	await min.fill( '31/12/2027' );
 	await expect( page.getByText( /Write a date like/ ) ).toBeVisible();
 	await page.keyboard.press( 'Control+s' );
-	await expect( page.locator( '.of-toast--error' ) ).toContainText( 'Write a date' );
+	await expect( page.locator( '.lbf-a-toast--error' ) ).toContainText( 'Write a date' );
 	await expect( min ).toHaveValue( '31/12/2027' );
 	await min.fill( '+1 day' );
 	await store();
@@ -178,23 +178,23 @@ test( '7, 11, 12, 13, 14: defaults, offered choices, refused settings, country n
 } );
 test( '17, 18, 19: no blank scroll, live issues, translations counted as written', async () => {
 	await create( `${ name } empty`, [] );
-	await expect( page.locator( '.of-issues' ).getByText( /problem|error/i ) ).toHaveCount( 0 );
+	await expect( page.locator( '.lbf-a-issues' ).getByText( /problem|error/i ) ).toHaveCount( 0 );
 	expect( await page.evaluate( () => document.documentElement.scrollHeight - window.innerHeight ) ).toBeLessThanOrEqual( 1 );
 	await page.getByRole( 'tab', { name: 'E-mails' } ).click();
 	expect( await page.evaluate( () => document.documentElement.scrollHeight - window.innerHeight ) ).toBeLessThanOrEqual( 1 );
 	await page.getByRole( 'tab', { name: 'Build' } ).click();
 	// The problem goes away without saving, and comes back with Undo.
-	await page.locator( '[data-of-type="text"]' ).click();
-	await expect( page.locator( '.of-issues' ) ).not.toContainText( 'to fix before publishing', { timeout: 4000 } );
+	await page.locator( '[data-lbf-a-type="text"]' ).click();
+	await expect( page.locator( '.lbf-a-issues' ) ).not.toContainText( 'to fix before publishing', { timeout: 4000 } );
 	await button( 'Undo' ).click();
-	await expect( page.locator( '.of-issues' ) ).toContainText( 'to fix before publishing', { timeout: 4000 } );
+	await expect( page.locator( '.lbf-a-issues' ) ).toContainText( 'to fix before publishing', { timeout: 4000 } );
 	await button( 'Redo' ).click();
 	await page.getByRole( 'tab', { name: 'Languages' } ).click();
 	await page.getByLabel( 'Add a language' ).selectOption( 'it_IT' );
 	await button( 'Add' ).click();
-	await expect( page.locator( '#openforms-app' ) ).toContainText( 'The language of the page decides' );
+	await expect( page.locator( '#lbf-app' ) ).toContainText( 'The language of the page decides' );
 	const count = page.getByRole( 'status' ).filter( { hasText: 'texts translated' } );
-	await page.locator( '[data-of-path="settings.submit"]' ).fill( ' ' );
+	await page.locator( '[data-lbf-a-path="settings.submit"]' ).fill( ' ' );
 	await expect( count ).toContainText( /^1 of/ );
 	await store();
 } );
@@ -207,20 +207,20 @@ test( '24, 25, 26: hidden value first, plain names', async () => {
 	await expect( page.getByLabel( 'Placeholder' ) ).toHaveCount( 0 );
 	await page.getByRole( 'tab', { name: 'E-mails' } ).click();
 	await page.getByRole( 'tab', { name: 'Recipients' } ).click();
-	await expect( page.locator( '.of-routes legend' ) ).toContainText( 'Also send to' );
+	await expect( page.locator( '.lbf-a-routes legend' ) ).toContainText( 'Also send to' );
 } );
 
 test( 'style cards pair up, unset colours show what they inherit, the bar keeps its height', async () => {
 	const id = await create( `${ name } bar`, sample() );
 	await page.getByRole( 'tab', { name: 'Design' } ).click();
 	// From top to bottom, whatever the list is scrolled to: only the last row may have a single card.
-	const rows = () => page.locator( '.of-preset > label' ).evaluateAll( ( all ) => {
+	const rows = () => page.locator( '.lbf-a-preset > label' ).evaluateAll( ( all ) => {
 		const count = new Map();
 		all.map( ( l ) => Math.round( l.getBoundingClientRect().top ) ).sort( ( a, b ) => a - b ).forEach( ( top ) => count.set( top, ( count.get( top ) || 0 ) + 1 ) );
 		return [ ...count.values() ];
 	} );
 	await fold( 'look-form' );
-	await expect( page.locator( '[data-of-token="accent"] .of-colorbtn > button' ) ).toContainText( 'Auto' );
+	await expect( page.locator( '[data-lbf-a-token="accent"] .lbf-a-colorbtn > button' ) ).toContainText( 'Auto' );
 	for ( const width of [ 1600, 1280, 1000, 783, 600, 390, 320 ] ) {
 		await page.setViewportSize( { width, height: 800 } );
 		const all = await rows();
@@ -228,14 +228,14 @@ test( 'style cards pair up, unset colours show what they inherit, the bar keeps 
 		expect( await page.evaluate( () => document.documentElement.scrollWidth - window.innerWidth ), `no sideways scroll at ${ width }` ).toBeLessThanOrEqual( 0 );
 	}
 	await page.setViewportSize( { width: 390, height: 844 } );
-	const bar = page.locator( '.of-editor__bar' );
+	const bar = page.locator( '.lbf-a-editor__bar' );
 	const height = async () => ( await bar.boundingBox() ).height;
 	const draft = await height();
-	await page.locator( '.of-editor__title' ).fill( `${ name } bar, with a longer title` );
+	await page.locator( '.lbf-a-editor__title' ).fill( `${ name } bar, with a longer title` );
 	expect( await height() ).toBe( draft );
 	await api( `/forms/${ id }/publish`, { method: 'POST', data: {} } );
-	await go( 'openforms&form=' + id );
-	await page.locator( '.of-editor__title' ).fill( 'Changed' );
+	await go( 'liberonda-forms&form=' + id );
+	await page.locator( '.lbf-a-editor__title' ).fill( 'Changed' );
 	await expect( bar ).toContainText( 'Not saved' );
 	expect( await height() ).toBe( draft );
 	await shot( 'editor-bar' );
@@ -290,8 +290,8 @@ test( 're-check 2: a choice in use is not lost without a question', async () => 
 	// A warning about a choice that is gone leads to where it is compared.
 	await page.route( checkRoute, ( r ) => r.fulfill( { json: { issues: [ { level: 'warning', code: 'missing_option', message: 'A choice is gone.', field: 'topic', value: 'x', where: 'notification.n1' } ] } } ) );
 	await page.getByLabel( 'Form name' ).fill( 'Checked again' );
-	await expect( page.locator( '.of-issues' ) ).toContainText( '1 thing' );
-	await page.locator( '.of-issues button' ).first().click();
+	await expect( page.locator( '.lbf-a-issues' ) ).toContainText( '1 thing' );
+	await page.locator( '.lbf-a-issues button' ).first().click();
 	await page.getByRole( 'button', { name: /A choice is gone/ } ).click();
 	await expect( page.getByRole( 'tab', { name: 'E-mails' } ) ).toHaveAttribute( 'aria-selected', 'true' );
 	await page.unroute( checkRoute );
@@ -351,7 +351,7 @@ test( 're-check 9: a save whose answer is lost blames nobody', async () => {
 	} );
 	await title.fill( 'Arrived, answer lost' );
 	await button( 'Save' ).click();
-	await expect( page.locator( '.of-toast--error' ) ).toBeVisible();
+	await expect( page.locator( '.lbf-a-toast--error' ) ).toBeVisible();
 	await page.unroute( putForm );
 	await title.fill( 'And the next change' );
 	await store();
@@ -377,7 +377,7 @@ test( 'numbers in an English panel', async () => {
 	await expect( page.getByText( 'Read as 2,000.5' ) ).toBeVisible();
 	await store();
 	expect( ( await read( id ) ).doc.fields[ 0 ] ).toMatchObject( { min: '2000.5', max: '1000' } );
-	await go( 'openforms&form=' + id );
+	await go( 'liberonda-forms&form=' + id );
 	await pick( 'Amount' );
 	await fold( 'field-limits' );
 	await expect( max ).toHaveValue( '1,000' );
@@ -385,7 +385,7 @@ test( 'numbers in an English panel', async () => {
 	await max.fill( '12abc' );
 	await expect( page.getByText( 'Write a number, for example' ) ).toBeVisible();
 	await page.keyboard.press( 'Control+s' );
-	await expect( page.locator( '.of-toast--error' ) ).toContainText( 'Write a number' );
+	await expect( page.locator( '.lbf-a-toast--error' ) ).toContainText( 'Write a number' );
 	await expect( max ).toHaveValue( '12abc' );
 	await max.fill( '5000' );
 
@@ -393,8 +393,8 @@ test( 'numbers in an English panel', async () => {
 	await page.route( checkRoute, ( r ) => r.fulfill( { json: { issues: [ { level: 'error', code: 'bad_number', message: 'Not a number.', field: 'amount', setting: 'max' } ] } } ) );
 	await pick( 'Note' );
 	await page.getByLabel( 'Form name' ).fill( 'Numbers again' );
-	await expect( page.locator( '.of-issues' ) ).toContainText( '1 problem' );
-	await page.locator( '.of-issues button' ).first().click();
+	await expect( page.locator( '.lbf-a-issues' ) ).toContainText( '1 problem' );
+	await page.locator( '.lbf-a-issues button' ).first().click();
 	await page.getByRole( 'button', { name: /Not a number/ } ).click();
 	await expect( page.getByRole( 'textbox', { name: 'Label', exact: true } ) ).toHaveValue( 'Amount' );
 	await page.unroute( checkRoute );
@@ -404,13 +404,13 @@ test( 'numbers in an Italian panel', async ( { browser } ) => {
 	const id = await create( `${ name } numeri`, amounts(), false );
 	const login = 'italian' + Date.now();
 	const secret = 'local-test-' + Math.random().toString( 36 ).slice( 2 );
-	const user = Number( wp( `$u = wp_insert_user( array( 'user_login' => '${ login }', 'user_pass' => '${ secret }', 'role' => 'subscriber', 'locale' => 'it_IT' ) ); get_userdata( $u )->add_cap( 'opf_manage_forms' ); echo $u;` ) );
+	const user = Number( wp( `$u = wp_insert_user( array( 'user_login' => '${ login }', 'user_pass' => '${ secret }', 'role' => 'subscriber', 'locale' => 'it_IT' ) ); get_userdata( $u )->add_cap( 'liberonda_forms_manage_forms' ); echo $u;` ) );
 	const other = await browser.newPage();
 	try {
 		await signIn( other, login, secret );
-		await other.goto( `${ BASE }/wp-admin/admin.php?page=openforms&form=${ id }` );
+		await other.goto( `${ BASE }/wp-admin/admin.php?page=liberonda-forms&form=${ id }` );
 		const open = async ( label ) => {
-			await other.locator( '.of-card__pick', { hasText: label } ).click();
+			await other.locator( '.lbf-a-card__pick', { hasText: label } ).click();
 			await fold( 'field-limits', other );
 		};
 		await open( 'Amount' );
@@ -451,7 +451,7 @@ test( 'numbers in rules, lists and sample answers', async () => {
 	const tester = page.getByRole( 'complementary', { name: 'Try the rules' } );
 	const amount = tester.getByRole( 'textbox', { name: 'Amount' } );
 	await amount.fill( '500' );
-	const note = tester.locator( '[data-of-key="note"]' );
+	const note = tester.locator( '[data-lbf-a-key="note"]' );
 	await expect( note ).toContainText( 'Hidden' );
 	await amount.fill( '1,500' );
 	await expect( note ).toContainText( 'Visible' );
@@ -487,19 +487,19 @@ test( 'a number limit typed in Italian reaches a real submission', async ( { bro
 	const id = await create( `${ name } limite`, ruled(), false );
 	const login = 'italian' + Date.now();
 	const secret = 'local-test-' + Math.random().toString( 36 ).slice( 2 );
-	const user = Number( wp( `$u = wp_insert_user( array( 'user_login' => '${ login }', 'user_pass' => '${ secret }', 'role' => 'subscriber', 'locale' => 'it_IT' ) ); get_userdata( $u )->add_cap( 'opf_manage_forms' ); echo $u;` ) );
+	const user = Number( wp( `$u = wp_insert_user( array( 'user_login' => '${ login }', 'user_pass' => '${ secret }', 'role' => 'subscriber', 'locale' => 'it_IT' ) ); get_userdata( $u )->add_cap( 'liberonda_forms_manage_forms' ); echo $u;` ) );
 	const other = await browser.newPage();
 	const visitor = await browser.newPage();
 	let shown = 0;
 	try {
 		await signIn( other, login, secret );
-		await other.goto( `${ BASE }/wp-admin/admin.php?page=openforms&form=${ id }` );
+		await other.goto( `${ BASE }/wp-admin/admin.php?page=liberonda-forms&form=${ id }` );
 		await other.getByRole( 'tab' ).nth( 1 ).click();
-		const value = other.locator( '.of-rule input[inputmode="decimal"]' ).first();
+		const value = other.locator( '.lbf-a-rule input[inputmode="decimal"]' ).first();
 		await value.fill( '1.000' );
 		await expect( other.getByText( 'Letto come 1000, non 1.' ) ).toBeVisible();
-		await other.locator( '.of-tester input[inputmode="decimal"]' ).fill( '1.500' );
-		await expect( other.locator( '.of-tester [data-of-key="note"]' ) ).toContainText( '“1.000”' );
+		await other.locator( '.lbf-a-tester input[inputmode="decimal"]' ).fill( '1.500' );
+		await expect( other.locator( '.lbf-a-tester [data-lbf-a-key="note"]' ) ).toContainText( '“1.000”' );
 		await other.keyboard.press( 'Control+s' );
 		await expect.poll( async () => ( await rules( id ) ).value ).toBe( '1000' );
 		await other.reload();
@@ -509,7 +509,7 @@ test( 'a number limit typed in Italian reaches a real submission', async ( { bro
 		// An older rule written the Italian way is shown as it is, with the error.
 		const doc = ( await read( id ) ).doc;
 		const old = await create( `${ name } vecchio`, ruled( '1.000' ), false );
-		await other.goto( `${ BASE }/wp-admin/admin.php?page=openforms&form=${ old }` );
+		await other.goto( `${ BASE }/wp-admin/admin.php?page=liberonda-forms&form=${ old }` );
 		await other.getByRole( 'tab' ).nth( 1 ).click();
 		await expect( value ).toHaveValue( '1.000' );
 		await expect( value ).toHaveAttribute( 'aria-invalid', 'true' );
@@ -517,7 +517,7 @@ test( 'a number limit typed in Italian reaches a real submission', async ( { bro
 		expect( doc.fields[ 1 ].logic[ 0 ].when.rules[ 0 ].value ).toBe( '1000' );
 
 		await api( `/forms/${ id }/publish`, { method: 'POST' } );
-		shown = Number( wp( `echo wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Limit ${ id }', 'post_content' => '[openforms id="${ id }"]' ) );` ) );
+		shown = Number( wp( `echo wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Limit ${ id }', 'post_content' => '[liberonda_forms id="${ id }"]' ) );` ) );
 		const at = `${ BASE }/?page_id=${ shown }`;
 		for ( const [ typed, over ] of [ [ '500', false ], [ '1500', true ] ] ) {
 			await visitor.goto( at );

@@ -2,16 +2,16 @@
 /**
  * The way of a payment to and from a provider.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\After\Clean;
-use OpenForms\Entries;
-use OpenForms\Languages;
-use OpenForms\Merge_Tags;
-use OpenForms\Schema;
+use Liberonda\Forms\After\Clean;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Merge_Tags;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -65,7 +65,7 @@ class Flow {
 		$entry   = Entries::get( $row['entry_id'] );
 		$gateway = Gateways::get( $id );
 		if ( ! $entry || ! $gateway ) {
-			return new \WP_Error( 'opf_pay_gone', __( 'This way to pay is not available any more.', 'openforms' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'liberonda_forms_pay_gone', __( 'This way to pay is not available any more.', 'liberonda-forms' ), array( 'status' => 409 ) );
 		}
 		$out = Store::alone(
 			$row,
@@ -81,7 +81,7 @@ class Flow {
 
 	private static function started( array $now, array $entry, Gateway $gateway ) {
 		if ( ! in_array( $now['state'], Store::OPEN, true ) ) {
-			return new \WP_Error( 'opf_pay_state', __( 'This payment cannot be started again.', 'openforms' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'liberonda_forms_pay_state', __( 'This payment cannot be started again.', 'liberonda-forms' ), array( 'status' => 409 ) );
 		}
 		$id    = $gateway->id();
 		$mode  = $gateway->in_mode( '' )->mode();
@@ -101,7 +101,7 @@ class Flow {
 			);
 		}
 		if ( count( $tries ) >= self::MOST ) {
-			return new \WP_Error( 'opf_pay_often', __( 'This payment was tried too many times. Please write to the site.', 'openforms' ), array( 'status' => 429 ) );
+			return new \WP_Error( 'liberonda_forms_pay_often', __( 'This payment was tried too many times. Please write to the site.', 'liberonda-forms' ), array( 'status' => 429 ) );
 		}
 		$doc  = Entries::doc( $entry );
 		$set  = Form_Settings::of( $doc );
@@ -127,7 +127,7 @@ class Flow {
 		$to     = self::destination( $answer, $gateway::OFFLINE );
 		if ( is_wp_error( $to ) ) {
 			self::trouble( $now, $to );
-			return new \WP_Error( 'opf_pay_start', __( 'The payment page could not be opened. Please try again in a moment, or choose another way to pay.', 'openforms' ), array( 'status' => 502 ) );
+			return new \WP_Error( 'liberonda_forms_pay_start', __( 'The payment page could not be opened. Please try again in a moment, or choose another way to pay.', 'liberonda-forms' ), array( 'status' => 502 ) );
 		}
 		$ref     = is_array( $answer ) && isset( $answer['ref'] ) && is_scalar( $answer['ref'] ) ? substr( (string) $answer['ref'], 0, 190 ) : '';
 		$tries[] = array(
@@ -158,7 +158,7 @@ class Flow {
 			Store::OPEN
 		);
 		// Money for a try that nobody wrote down could not be told from any other.
-		return $changed ? $to + array( 'row' => Store::get( $now['id'] ) ) : new \WP_Error( 'opf_pay_start', __( 'The payment page could not be opened. Please try again in a moment, or choose another way to pay.', 'openforms' ), array( 'status' => 500 ) );
+		return $changed ? $to + array( 'row' => Store::get( $now['id'] ) ) : new \WP_Error( 'liberonda_forms_pay_start', __( 'The payment page could not be opened. Please try again in a moment, or choose another way to pay.', 'liberonda-forms' ), array( 'status' => 500 ) );
 	}
 
 	/** Where the person goes, when the answer of the provider is one a browser may follow. */
@@ -178,7 +178,7 @@ class Flow {
 		if ( is_array( $answer ) && isset( $answer['form']['action'], $answer['form']['fields'] ) && $safe( $answer['form']['action'] ) && is_array( $answer['form']['fields'] ) ) {
 			return array( 'form' => $answer['form'] );
 		}
-		return new \WP_Error( 'opf_pay_answer', __( 'The provider gave no address for the payment.', 'openforms' ) );
+		return new \WP_Error( 'liberonda_forms_pay_answer', __( 'The provider gave no address for the payment.', 'liberonda-forms' ) );
 	}
 
 	/** What a provider is told besides the payment. */
@@ -211,7 +211,7 @@ class Flow {
 	/** Keeps the last error for the owner; visitors never read it. */
 	public static function trouble( array $row, \WP_Error $error ) {
 		$gateway = Gateways::get( $row['provider'] );
-		$text    = $gateway ? \OpenForms\Services\Library::clean_error( $gateway, $error->get_error_message() ) : $error->get_error_message();
+		$text    = $gateway ? \Liberonda\Forms\Services\Library::clean_error( $gateway, $error->get_error_message() ) : $error->get_error_message();
 		Store::change( $row['id'], array( 'details' => array( 'error' => Entries::cut( $text, 300 ) ) + $row['details'] ) );
 	}
 
@@ -227,7 +227,7 @@ class Flow {
 	public static function look( array $row, $ref = '', array $said = array() ) {
 		$now = Store::get( $row['id'] );
 		if ( ! $now ) {
-			return new \WP_Error( 'opf_not_found', __( 'Not found.', 'openforms' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'liberonda_forms_not_found', __( 'Not found.', 'liberonda-forms' ), array( 'status' => 404 ) );
 		}
 		$tries = array_reverse( self::attempts( $now ) );
 		$named = '' === $ref ? array() : array_filter(
@@ -270,7 +270,7 @@ class Flow {
 			$wrong = is_wp_error( $done ) ? $done : $wrong;
 		}
 		$now = Store::get( $row['id'] );
-		if ( $wrong && 'opf_pay_busy' !== $wrong->get_error_code() && $now ) {
+		if ( $wrong && 'liberonda_forms_pay_busy' !== $wrong->get_error_code() && $now ) {
 			self::trouble( $now, $wrong );
 		}
 		return $wrong ? $wrong : $now;
@@ -337,11 +337,11 @@ class Flow {
 				return ( '' !== $answer['charge'] ? (string) $answer['charge'] === $now['charge'] : $mine ) ? self::given_back( $now, (int) $answer['refunded'] ) : self::twice( $now, $try, $answer );
 			}
 			if ( '' !== $answer['uid'] && $answer['uid'] !== $now['uid'] ) {
-				return self::stopped( $now, $try, $answer, __( 'The provider says this money is for another payment.', 'openforms' ) );
+				return self::stopped( $now, $try, $answer, __( 'The provider says this money is for another payment.', 'liberonda-forms' ) );
 			}
 			if ( (int) $answer['amount'] !== $now['amount'] || strtoupper( (string) $answer['currency'] ) !== $now['currency'] ) {
 				/* translators: 1: amount that arrived, 2: amount that was asked for. */
-				return self::stopped( $now, $try, $answer, sprintf( __( '%1$s arrived instead of %2$s.', 'openforms' ), self::money( $answer ), Units::show( $now['amount'], $now['currency'], get_locale() ) ) );
+				return self::stopped( $now, $try, $answer, sprintf( __( '%1$s arrived instead of %2$s.', 'liberonda-forms' ), self::money( $answer ), Units::show( $now['amount'], $now['currency'], get_locale() ) ) );
 			}
 			$changed = Store::change(
 				$now['id'],

@@ -2,13 +2,13 @@
 /**
  * Keap.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Crm;
+namespace Liberonda\Forms\Services\Crm;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\OAuth;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\OAuth;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,12 +25,12 @@ class Keap extends OAuth {
 		return array(
 			'name'     => 'Keap',
 			'category' => 'crm',
-			'text'     => __( 'Creates or updates contacts and gives them tags.', 'openforms' ),
+			'text'     => __( 'Creates or updates contacts and gives them tags.', 'liberonda-forms' ),
 			'link'     => 'https://keys.developer.keap.com/',
 			'steps'    => array(
-				__( 'Create an app on the developer portal of Keap.', 'openforms' ),
-				__( 'As the redirect address of the app enter the address shown here.', 'openforms' ),
-				__( 'Copy the client ID and the client secret here, save, then sign in below.', 'openforms' ),
+				__( 'Create an app on the developer portal of Keap.', 'liberonda-forms' ),
+				__( 'As the redirect address of the app enter the address shown here.', 'liberonda-forms' ),
+				__( 'Copy the client ID and the client secret here, save, then sign in below.', 'liberonda-forms' ),
 			),
 		);
 	}
@@ -58,15 +58,15 @@ class Keap extends OAuth {
 	public function actions(): array {
 		return array(
 			'contact' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
 					self::email(),
 					self::first(),
 					self::last(),
 					self::phone(),
 					self::company(),
-					self::value( 'tags', __( 'Tags', 'openforms' ), 'many', array( 'source' => 'tags' ) ),
-					self::value( 'reason', __( 'Reason for the permission to write', 'openforms' ), 'text', array( 'default' => '{form:title}', 'help' => __( 'Keap marks the address as "may receive marketing" with this reason. Leave it empty to give no permission.', 'openforms' ) ) ),
+					self::value( 'tags', __( 'Tags', 'liberonda-forms' ), 'many', array( 'source' => 'tags' ) ),
+					self::value( 'reason', __( 'Reason for the permission to write', 'liberonda-forms' ), 'text', array( 'default' => '{form:title}', 'help' => __( 'Keap marks the address as "may receive marketing" with this reason. Leave it empty to give no permission.', 'liberonda-forms' ) ) ),
 				),
 				'more'   => array( 'source' => 'fields' ),
 			),

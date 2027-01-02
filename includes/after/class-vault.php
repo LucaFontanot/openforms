@@ -2,29 +2,29 @@
 /**
  * Files that are not for everyone.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Hooks;
-use OpenForms\Install;
-use OpenForms\Settings;
+use Liberonda\Forms\Hooks;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * A folder whose name and file names cannot be guessed, closed to Apache and IIS by files in it.
  * nginx reads no such files: there the names protect it, and the panel says how to close it. A
- * site can set OPENFORMS_PRIVATE_DIR to a folder outside the web root.
+ * site can set LIBERONDA_FORMS_PRIVATE_DIR to a folder outside the web root.
  *
  * @internal
  */
 class Vault {
 
-	const OPTION = 'opf_vault';
+	const OPTION = 'liberonda_forms_vault';
 
-	const CRON = 'opf_vault_sweep';
+	const CRON = 'liberonda_forms_vault_sweep';
 
 	/** Days a file no form uses, or a finished PDF, stays. */
 	const KEEP = 7;
@@ -44,8 +44,8 @@ class Vault {
 
 	/** The folder, made and closed when it is not there; '' when that is not possible. */
 	public static function dir( $sub = '' ) {
-		if ( defined( 'OPENFORMS_PRIVATE_DIR' ) && OPENFORMS_PRIVATE_DIR ) {
-			$dir = untrailingslashit( OPENFORMS_PRIVATE_DIR );
+		if ( defined( 'LIBERONDA_FORMS_PRIVATE_DIR' ) && LIBERONDA_FORMS_PRIVATE_DIR ) {
+			$dir = untrailingslashit( LIBERONDA_FORMS_PRIVATE_DIR );
 		} else {
 			$name = get_option( self::OPTION );
 			if ( ! is_string( $name ) || ! preg_match( '/^[0-9a-f]{32}$/D', $name ) ) {
@@ -53,7 +53,7 @@ class Vault {
 				update_option( self::OPTION, $name, false );
 			}
 			$uploads = wp_upload_dir( null, false );
-			$dir     = $uploads['basedir'] . '/openforms-private-' . $name;
+			$dir     = $uploads['basedir'] . '/liberonda-forms-private-' . $name;
 		}
 		if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
 			return '';
@@ -120,20 +120,20 @@ class Vault {
 	 */
 	public static function receive( array $file ) {
 		$fail = static function ( $message ) {
-			return new \WP_Error( 'opf_upload', $message, array( 'status' => 400 ) );
+			return new \WP_Error( 'liberonda_forms_upload', $message, array( 'status' => 400 ) );
 		};
 		if ( ! empty( $file['error'] ) || empty( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) ) {
-			return $fail( UPLOAD_ERR_INI_SIZE === (int) $file['error'] ? __( 'The file is larger than this server accepts.', 'openforms' ) : __( 'The file did not arrive. Try again.', 'openforms' ) );
+			return $fail( UPLOAD_ERR_INI_SIZE === (int) $file['error'] ? __( 'The file is larger than this server accepts.', 'liberonda-forms' ) : __( 'The file did not arrive. Try again.', 'liberonda-forms' ) );
 		}
 		$name = sanitize_file_name( wp_unslash( (string) $file['name'] ) );
 		$type = wp_check_filetype_and_ext( $file['tmp_name'], $name );
 		if ( ! $type['ext'] || ! $type['type'] ) {
-			return $fail( __( 'WordPress does not allow this type of file. A ZIP of it works.', 'openforms' ) );
+			return $fail( __( 'WordPress does not allow this type of file. A ZIP of it works.', 'liberonda-forms' ) );
 		}
 		$ref = bin2hex( random_bytes( 16 ) ) . '.bin';
 		$dir = self::dir();
 		if ( '' === $dir || ! move_uploaded_file( $file['tmp_name'], $dir . '/' . $ref ) ) { // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- not for the media library, which is public.
-			return $fail( __( 'The folder for private files cannot be written.', 'openforms' ) );
+			return $fail( __( 'The folder for private files cannot be written.', 'liberonda-forms' ) );
 		}
 		return array(
 			'ref'  => $ref,
@@ -161,7 +161,7 @@ class Vault {
 
 	/** Paths of the stored and half written files. A site without the folder does not get one. */
 	private static function files() {
-		$dir   = get_option( self::OPTION ) || defined( 'OPENFORMS_PRIVATE_DIR' ) ? self::dir() : '';
+		$dir   = get_option( self::OPTION ) || defined( 'LIBERONDA_FORMS_PRIVATE_DIR' ) ? self::dir() : '';
 		$files = array();
 		// Not glob(): GLOB_BRACE is missing on Alpine, and brackets in a path mean something to it.
 		foreach ( '' !== $dir ? (array) scandir( $dir ) : array() as $name ) {
@@ -204,18 +204,18 @@ class Vault {
 	 */
 	public static function exposed( $dir = '' ) {
 		if ( '' === $dir ) {
-			if ( defined( 'OPENFORMS_PRIVATE_DIR' ) && OPENFORMS_PRIVATE_DIR ) {
+			if ( defined( 'LIBERONDA_FORMS_PRIVATE_DIR' ) && LIBERONDA_FORMS_PRIVATE_DIR ) {
 				return false;
 			}
 			$dir = self::dir();
 		}
 		$path = $dir . '/' . bin2hex( random_bytes( 16 ) ) . '.bin';
-		if ( '' === $dir || false === file_put_contents( $path, 'openforms-probe' ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+		if ( '' === $dir || false === file_put_contents( $path, 'liberonda-forms-probe' ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
 			return null;
 		}
 		$answer = wp_remote_get( self::address( $path ), array( 'timeout' => 5, 'sslverify' => false ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
 		wp_delete_file( $path );
-		return is_wp_error( $answer ) ? null : 'openforms-probe' === wp_remote_retrieve_body( $answer );
+		return is_wp_error( $answer ) ? null : 'liberonda-forms-probe' === wp_remote_retrieve_body( $answer );
 	}
 
 	/** The address a path under the uploads would have. */

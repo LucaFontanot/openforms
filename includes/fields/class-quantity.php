@@ -2,12 +2,12 @@
 /**
  * How many.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Fields;
+use Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,7 +28,7 @@ class Quantity extends Number {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Quantity', 'openforms' );
+		return __( 'Quantity', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -50,8 +50,8 @@ class Quantity extends Number {
 					'key'     => 'product_field',
 					'type'    => 'field',
 					'types'   => array( 'select', 'radio' ),
-					'label'   => __( 'How many of what', 'openforms' ),
-					'help'    => __( 'A choice whose options have an amount: the total counts the chosen one this many times.', 'openforms' ),
+					'label'   => __( 'How many of what', 'liberonda-forms' ),
+					'help'    => __( 'A choice whose options have an amount: the total counts the chosen one this many times.', 'liberonda-forms' ),
 					'default' => '',
 					'group'   => 'advanced',
 				),
@@ -62,9 +62,9 @@ class Quantity extends Number {
 	/** Fewest, most and step. */
 	protected static function limits(): array {
 		return array(
-			array( 'key' => 'min', 'type' => 'text', 'label' => __( 'Fewest', 'openforms' ), 'default' => '0', 'group' => 'limits' ),
-			array( 'key' => 'max', 'type' => 'text', 'label' => __( 'Most', 'openforms' ), 'default' => '', 'group' => 'limits' ),
-			array( 'key' => 'step', 'type' => 'text', 'label' => __( 'Step', 'openforms' ), 'help' => __( 'For example 6, when bottles are sold in boxes of six.', 'openforms' ), 'default' => '1', 'group' => 'limits' ),
+			array( 'key' => 'min', 'type' => 'text', 'label' => __( 'Fewest', 'liberonda-forms' ), 'default' => '0', 'group' => 'limits' ),
+			array( 'key' => 'max', 'type' => 'text', 'label' => __( 'Most', 'liberonda-forms' ), 'default' => '', 'group' => 'limits' ),
+			array( 'key' => 'step', 'type' => 'text', 'label' => __( 'Step', 'liberonda-forms' ), 'help' => __( 'For example 6, when bottles are sold in boxes of six.', 'liberonda-forms' ), 'default' => '1', 'group' => 'limits' ),
 		);
 	}
 
@@ -123,7 +123,7 @@ class Quantity extends Number {
 		list( $min, $max ) = $this->bounds( $field );
 		if ( ! $out && $min > $max ) {
 			/* translators: 1: field label, 2: largest number a field may ask. */
-			$out['min'] = sprintf( __( 'The field "%1$s" can accept no answer: it asks for more than %2$s.', 'openforms' ), Fields::called( $field ), $max );
+			$out['min'] = sprintf( __( 'The field "%1$s" can accept no answer: it asks for more than %2$s.', 'liberonda-forms' ), Fields::called( $field ), $max );
 		}
 
 		return $out;
@@ -138,20 +138,20 @@ class Quantity extends Number {
 	 */
 	protected function check( $value, array $field, array $ctx ): array {
 		if ( ! is_string( $value ) || ! preg_match( '/^-?\d{1,9}$/D', $value ) ) {
-			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Write a whole number.', 'openforms' ) ) );
+			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Write a whole number.', 'liberonda-forms' ) ) );
 		}
 		list( $min, $max, $step ) = $this->bounds( $field );
 		if ( (int) $value < $min ) {
 			/* translators: %s: number. */
-			return array( 'min' => $this->error( $field, 'min', sprintf( __( 'Choose at least %s.', 'openforms' ), self::show( $min, $ctx['lang'], true ) ) ) );
+			return array( 'min' => $this->error( $field, 'min', sprintf( __( 'Choose at least %s.', 'liberonda-forms' ), self::show( $min, $ctx['lang'], true ) ) ) );
 		}
 		if ( (int) $value > $max ) {
 			/* translators: %s: number. */
-			return array( 'max' => $this->error( $field, 'max', sprintf( __( 'Choose at most %s.', 'openforms' ), self::show( $max, $ctx['lang'], true ) ) ) );
+			return array( 'max' => $this->error( $field, 'max', sprintf( __( 'Choose at most %s.', 'liberonda-forms' ), self::show( $max, $ctx['lang'], true ) ) ) );
 		}
 		if ( ( (int) $value - $min ) % $step ) {
 			/* translators: %s: number. */
-			return array( 'step' => $this->error( $field, 'step', sprintf( __( 'Choose a number that goes up in steps of %s.', 'openforms' ), self::show( $step, $ctx['lang'], true ) ) ) );
+			return array( 'step' => $this->error( $field, 'step', sprintf( __( 'Choose a number that goes up in steps of %s.', 'liberonda-forms' ), self::show( $step, $ctx['lang'], true ) ) ) );
 		}
 
 		return array();
@@ -168,7 +168,7 @@ class Quantity extends Number {
 
 	/** What to say when there is none. */
 	protected function missing(): string {
-		return __( 'Choose how many.', 'openforms' );
+		return __( 'Choose how many.', 'liberonda-forms' );
 	}
 
 	/** Errors with a text of the owner's. */
@@ -206,15 +206,15 @@ class Quantity extends Number {
 		$value  = is_scalar( $value ) && preg_match( '/^\d{1,9}$/D', (string) $value ) ? (string) $value : '';
 		$name   = '' !== $field['label'] ? $field['label'] : $this->name();
 		$button = static function ( $by, $sign, $text ) use ( $ctx ) {
-			return '<button type="button" class="opf-step opf-box" data-opf-step="' . $by . '" aria-controls="' . esc_attr( $ctx['id'] ) . '" aria-label="' . esc_attr( $text ) . '" hidden><span aria-hidden="true">' . $sign . '</span></button>';
+			return '<button type="button" class="lbf-step lbf-box" data-lbf-step="' . $by . '" aria-controls="' . esc_attr( $ctx['id'] ) . '" aria-label="' . esc_attr( $text ) . '" hidden><span aria-hidden="true">' . $sign . '</span></button>';
 		};
 
-		return '<span class="opf-stepper">'
+		return '<span class="lbf-stepper">'
 			/* translators: %s: name of a field or product. */
-			. $button( -1, '&minus;', sprintf( __( 'Fewer: %s', 'openforms' ), $name ) )
+			. $button( -1, '&minus;', sprintf( __( 'Fewer: %s', 'liberonda-forms' ), $name ) )
 			. $this->input( 'text', $field, '' === $value ? '' : self::show( $value, $ctx['lang'] ), $ctx, array( 'inputmode' => 'numeric', 'maxlength' => 12, 'autocomplete' => 'off' ) )
 			/* translators: %s: name of a field or product. */
-			. $button( 1, '+', sprintf( __( 'More: %s', 'openforms' ), $name ) ) . '</span>';
+			. $button( 1, '+', sprintf( __( 'More: %s', 'liberonda-forms' ), $name ) ) . '</span>';
 	}
 
 	/**

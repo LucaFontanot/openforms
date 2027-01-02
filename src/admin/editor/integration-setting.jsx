@@ -8,17 +8,17 @@ function Channels( { item, value, onChange } ) {
 	const rows = Array.isArray( value ) && value.length ? value : [ { id: '', name: '', url: '' } ];
 	const set = ( i, patch ) => onChange( rows.map( ( r, n ) => ( n === i ? { ...r, ...patch } : r ) ) );
 	return (
-		<fieldset className="of-channels">
+		<fieldset className="lbf-a-channels">
 			<legend>{ item.label }</legend>
-			{ item.help && <p className="of-field__help">{ item.help }</p> }
+			{ item.help && <p className="lbf-a-field__help">{ item.help }</p> }
 			{ rows.map( ( r, i ) => (
-				<div key={ i } className="of-channels__row">
-					<Text label={ __( 'Name', 'openforms' ) } value={ r.name } onChange={ ( v ) => set( i, { name: v } ) } />
-					<Text label={ __( 'Address', 'openforms' ) } type="url" autoComplete="off" value={ r.url } placeholder={ r.host ? sprintf( __( 'Stored: %s', 'openforms' ), r.host ) : item.placeholder || 'https://' } onChange={ ( v ) => set( i, { url: v } ) } />
-					<Button kind="ghost" icon="trash" aria-label={ sprintf( __( 'Remove %s', 'openforms' ), r.name || __( 'this address', 'openforms' ) ) } onClick={ () => onChange( rows.filter( ( x, n ) => n !== i ) ) } />
+				<div key={ i } className="lbf-a-channels__row">
+					<Text label={ __( 'Name', 'liberonda-forms' ) } value={ r.name } onChange={ ( v ) => set( i, { name: v } ) } />
+					<Text label={ __( 'Address', 'liberonda-forms' ) } type="url" autoComplete="off" value={ r.url } placeholder={ r.host ? sprintf( __( 'Stored: %s', 'liberonda-forms' ), r.host ) : item.placeholder || 'https://' } onChange={ ( v ) => set( i, { url: v } ) } />
+					<Button kind="ghost" icon="trash" aria-label={ sprintf( __( 'Remove %s', 'liberonda-forms' ), r.name || __( 'this address', 'liberonda-forms' ) ) } onClick={ () => onChange( rows.filter( ( x, n ) => n !== i ) ) } />
 				</div>
 			) ) }
-			<Button small icon="plus" onClick={ () => onChange( [ ...rows, { id: '', name: '', url: '' } ] ) }>{ __( 'Add an address', 'openforms' ) }</Button>
+			<Button small icon="plus" onClick={ () => onChange( [ ...rows, { id: '', name: '', url: '' } ] ) }>{ __( 'Add an address', 'liberonda-forms' ) }</Button>
 		</fieldset>
 	);
 }
@@ -40,10 +40,10 @@ export function IntegrationSetting( { item, value, onChange, stored, onClear } )
 	}
 	if ( type === 'number' ) {
 		return (
-			<div className="of-field">
+			<div className="lbf-a-field">
 				<span>{ label }</span>
 				<NumberBox label={ label } value={ current } onChange={ onChange } />
-				{ help && <small className="of-field__help">{ help }</small> }
+				{ help && <small className="lbf-a-field__help">{ help }</small> }
 			</div>
 		);
 	}
@@ -51,8 +51,8 @@ export function IntegrationSetting( { item, value, onChange, stored, onClear } )
 		const Input = item.large ? Area : Text;
 		return (
 			<div>
-				<Input label={ label } type={ item.large ? undefined : 'password' } rows={ item.large ? 5 : undefined } spellCheck={ false } autoComplete="new-password" help={ [ help, value === null ? __( 'Will be removed when you save.', 'openforms' ) : stored ? __( 'One is stored and is never shown. Leave empty to keep it.', 'openforms' ) : __( 'None is stored.', 'openforms' ) ].filter( Boolean ).join( ' ' ) } value={ value || '' } onChange={ onChange } />
-				{ stored && value !== null && <Button small kind="ghost" onClick={ onClear }>{ sprintf( __( 'Remove the stored “%s”', 'openforms' ), label ) }</Button> }
+				<Input label={ label } type={ item.large ? undefined : 'password' } rows={ item.large ? 5 : undefined } spellCheck={ false } autoComplete="new-password" help={ [ help, value === null ? __( 'Will be removed when you save.', 'liberonda-forms' ) : stored ? __( 'One is stored and is never shown. Leave empty to keep it.', 'liberonda-forms' ) : __( 'None is stored.', 'liberonda-forms' ) ].filter( Boolean ).join( ' ' ) } value={ value || '' } onChange={ onChange } />
+				{ stored && value !== null && <Button small kind="ghost" onClick={ onClear }>{ sprintf( __( 'Remove the stored “%s”', 'liberonda-forms' ), label ) }</Button> }
 			</div>
 		);
 	}

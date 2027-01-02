@@ -2,13 +2,13 @@
 /**
  * Mailchimp.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Service;
-use OpenForms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,17 +25,17 @@ class Mailchimp extends Service {
 		return array(
 			'name'     => 'Mailchimp',
 			'category' => 'email',
-			'text'     => __( 'Adds people to an audience, with tags, groups and merge fields.', 'openforms' ),
+			'text'     => __( 'Adds people to an audience, with tags, groups and merge fields.', 'liberonda-forms' ),
 			'link'     => 'https://admin.mailchimp.com/account/api/',
 			'steps'    => array(
-				__( 'In Mailchimp click your profile, then Account & billing, Extras, API keys.', 'openforms' ),
-				__( 'Choose Create A Key, give it a name such as "Website" and copy it at once: it is shown only once.', 'openforms' ),
+				__( 'In Mailchimp click your profile, then Account & billing, Extras, API keys.', 'liberonda-forms' ),
+				__( 'Choose Create A Key, give it a name such as "Website" and copy it at once: it is shown only once.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
-		return array( self::secret( __( 'API key', 'openforms' ) ) );
+		return array( self::secret( __( 'API key', 'liberonda-forms' ) ) );
 	}
 
 	protected function base(): string {
@@ -53,14 +53,14 @@ class Mailchimp extends Service {
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
-					self::mailing_list( array( 'label' => __( 'Audience', 'openforms' ) ) ),
+					self::mailing_list( array( 'label' => __( 'Audience', 'liberonda-forms' ) ) ),
 					self::email(),
 					self::double_opt_in(),
 					self::tag_names( 'tags' ) + array( 'needs' => array( 'list' ) ),
-					self::value( 'groups', __( 'Groups', 'openforms' ), 'many', array( 'source' => 'groups', 'needs' => array( 'list' ) ) ),
-					self::flag( 'update', __( 'Update people who are already there', 'openforms' ), array( 'default' => true ) ),
+					self::value( 'groups', __( 'Groups', 'liberonda-forms' ), 'many', array( 'source' => 'groups', 'needs' => array( 'list' ) ) ),
+					self::flag( 'update', __( 'Update people who are already there', 'liberonda-forms' ), array( 'default' => true ) ),
 				),
 				'more'   => array( 'source' => 'fields', 'needs' => array( 'list' ) ),
 			),
@@ -100,7 +100,7 @@ class Mailchimp extends Service {
 		if ( ! $d->on( 'update' ) ) {
 			$known = $this->call( 'GET', $path, array( 'query' => array( 'fields' => 'status' ) ) );
 			if ( ! is_wp_error( $known ) ) {
-				return __( 'Already in the list, left as it is.', 'openforms' );
+				return __( 'Already in the list, left as it is.', 'liberonda-forms' );
 			}
 		}
 		$body = array(

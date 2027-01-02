@@ -1,9 +1,9 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Writer;
+namespace LiberondaFormsLib\Mpdf\Writer;
 
-use OpenFormsLib\Mpdf\Strict;
-use OpenFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Strict;
+use LiberondaFormsLib\Mpdf\Mpdf;
 use pdf_parser;
 
 final class ObjectWriter
@@ -12,12 +12,12 @@ final class ObjectWriter
 	use Strict;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	private $mpdf;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\BaseWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\BaseWriter
 	 */
 	private $writer;
 

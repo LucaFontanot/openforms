@@ -2,12 +2,12 @@
 /**
  * How long the form took to fill in.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Spam;
+namespace Liberonda\Forms\Spam;
 
-use OpenForms\Settings;
+use Liberonda\Forms\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -32,7 +32,7 @@ class Timing extends Signal {
 			return array();
 		}
 		/* translators: %s: seconds, for example 0.4. */
-		$text = sprintf( __( 'Filled in %s seconds.', 'openforms' ), number_format_i18n( $seconds, 1 ) );
+		$text = sprintf( __( 'Filled in %s seconds.', 'liberonda-forms' ), number_format_i18n( $seconds, 1 ) );
 		return array( $this->reason( 'fast', $seconds < 1 ? 30 : 15, $text ) );
 	}
 }

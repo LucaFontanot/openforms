@@ -2,14 +2,14 @@
 /**
  * Panel routes of the integrations, of their runs on an entry and of the history of a form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Captcha\Captcha;
-use OpenForms\Services\Library;
-use OpenForms\Services\Runner;
+use Liberonda\Forms\Captcha\Captcha;
+use Liberonda\Forms\Services\Library;
+use Liberonda\Forms\Services\Runner;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,13 +28,13 @@ class Rest_Integrations {
 	/** Register the routes. */
 	public static function routes() {
 		$one = '/admin/integrations/(?P<id>[a-z][a-z0-9_-]{0,63})/settings';
-		Rest::route( '/admin/integrations', 'GET', array( self::class, 'index' ), 'opf_manage_forms' );
-		Rest::route( $one, 'GET', array( self::class, 'show' ), 'opf_manage_settings' );
-		Rest::route( $one, 'PUT', array( self::class, 'save' ), 'opf_manage_settings' );
+		Rest::route( '/admin/integrations', 'GET', array( self::class, 'index' ), 'liberonda_forms_manage_forms' );
+		Rest::route( $one, 'GET', array( self::class, 'show' ), 'liberonda_forms_manage_settings' );
+		Rest::route( $one, 'PUT', array( self::class, 'save' ), 'liberonda_forms_manage_settings' );
 		$runs = '/admin/entries/(?P<id>\d+)/integrations';
-		Rest::route( $runs, 'GET', array( self::class, 'runs' ), 'opf_read_entries' );
-		Rest::route( $runs . '/(?P<integration>[a-z][a-z0-9_-]{0,63}(?::[a-z0-9]{1,20})?)/retry', 'POST', array( self::class, 'retry' ), 'opf_read_entries' );
-		Rest::route( '/admin/forms/(?P<id>\d+)/history', 'GET', array( self::class, 'history' ), 'opf_manage_forms' );
+		Rest::route( $runs, 'GET', array( self::class, 'runs' ), 'liberonda_forms_read_entries' );
+		Rest::route( $runs . '/(?P<integration>[a-z][a-z0-9_-]{0,63}(?::[a-z0-9]{1,20})?)/retry', 'POST', array( self::class, 'retry' ), 'liberonda_forms_read_entries' );
+		Rest::route( '/admin/forms/(?P<id>\d+)/history', 'GET', array( self::class, 'history' ), 'liberonda_forms_manage_forms' );
 	}
 
 	/** GET admin/integrations. */
@@ -42,14 +42,14 @@ class Rest_Integrations {
 		Library::prime();
 		$failed = Runner::failures();
 		$out    = array();
-		foreach ( Integrations::all() + Captcha::all() + \OpenForms\Payments\Gateways::all() as $id => $integration ) {
+		foreach ( Integrations::all() + Captcha::all() + \Liberonda\Forms\Payments\Gateways::all() as $id => $integration ) {
 			$out[] = Integrations::describe( $integration ) + array( 'failed' => isset( $failed[ $id ] ) ? $failed[ $id ] : 0 );
 		}
 		return $out;
 	}
 
 	private static function missing() {
-		return Rest::error( 'opf_not_found', __( 'Not found.', 'openforms' ), 404 );
+		return Rest::error( 'liberonda_forms_not_found', __( 'Not found.', 'liberonda-forms' ), 404 );
 	}
 
 	/** GET admin/integrations/{id}/settings. */

@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Psr\Log;
+namespace LiberondaFormsLib\Psr\Log;
 
 /**
  * This Logger can be used to avoid conditional log calls.
@@ -21,7 +21,7 @@ class NullLogger extends AbstractLogger
      *
      * @return void
      *
-     * @throws \OpenFormsLib\Psr\Log\InvalidArgumentException
+     * @throws \LiberondaFormsLib\Psr\Log\InvalidArgumentException
      */
     public function log($level, $message, array $context = array())
     {

@@ -2,12 +2,12 @@
 import { __, _x } from '../wp';
 
 export const ENTRY_STATUS = () => ( {
-	new: { tone: 'info', label: __( 'New', 'openforms' ) },
-	read: { tone: 'neutral', label: _x( 'Read', 'status of an entry', 'openforms' ) },
-	archived: { tone: 'neutral', label: __( 'Archived', 'openforms' ) },
-	quarantine: { tone: 'warn', label: __( 'In quarantine', 'openforms' ) },
-	spam: { tone: 'fail', label: __( 'Spam', 'openforms' ) },
-	trash: { tone: 'fail', label: __( 'In the bin', 'openforms' ) },
+	new: { tone: 'info', label: __( 'New', 'liberonda-forms' ) },
+	read: { tone: 'neutral', label: _x( 'Read', 'status of an entry', 'liberonda-forms' ) },
+	archived: { tone: 'neutral', label: __( 'Archived', 'liberonda-forms' ) },
+	quarantine: { tone: 'warn', label: __( 'In quarantine', 'liberonda-forms' ) },
+	spam: { tone: 'fail', label: __( 'Spam', 'liberonda-forms' ) },
+	trash: { tone: 'fail', label: __( 'In the bin', 'liberonda-forms' ) },
 } );
 
 export const asText = ( v ) => ( v === null || v === undefined ? '' : Array.isArray( v ) ? v.join( ', ' ) : typeof v === 'object' ? Object.values( v ).filter( Boolean ).join( ' ' ) : String( v ) );

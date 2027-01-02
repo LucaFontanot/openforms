@@ -3,16 +3,16 @@
 /**
  * This file is part of FPDI
  *
- * @package   OpenFormsLib\setasign\Fpdi
+ * @package   LiberondaFormsLib\setasign\Fpdi
  * @copyright Copyright (c) 2026 Setasign GmbH & Co. KG (https://www.setasign.com)
  * @license   http://opensource.org/licenses/mit-license The MIT License
  */
 
-namespace OpenFormsLib\setasign\Fpdi\PdfParser\Type;
+namespace LiberondaFormsLib\setasign\Fpdi\PdfParser\Type;
 
-use OpenFormsLib\setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException;
-use OpenFormsLib\setasign\Fpdi\PdfParser\PdfParser;
-use OpenFormsLib\setasign\Fpdi\PdfParser\PdfParserException;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\PdfParser;
+use LiberondaFormsLib\setasign\Fpdi\PdfParser\PdfParserException;
 
 /**
  * A class defining a PDF data type

@@ -8,7 +8,7 @@ const net = require( 'node:net' );
 const { spawn } = require( 'node:child_process' );
 
 // The site is the compose project: the same variable chooses it for the tests.
-const site = process.env.COMPOSE_PROJECT_NAME || 'openforms-test';
+const site = process.env.COMPOSE_PROJECT_NAME || 'liberonda-forms-test';
 const port = 20000 + ( [ ...site ].reduce( ( sum, c ) => ( sum * 31 + c.charCodeAt( 0 ) ) >>> 0, 7 ) % 12000 );
 
 const listen = ( holder ) =>
@@ -31,7 +31,7 @@ const ask = () =>
 // Waits for its turn; returns the function that frees the site.
 async function acquire( what ) {
 	const holder = `${ what } (process ${ process.pid }, since ${ new Date().toLocaleTimeString() }, in ${ process.cwd() })`;
-	const until = Date.now() + 1000 * Number( process.env.OPF_LOCK_WAIT || 3600 );
+	const until = Date.now() + 1000 * Number( process.env.LIBERONDA_FORMS_LOCK_WAIT || 3600 );
 	let said = '';
 	for ( ;; ) {
 		try {
@@ -61,7 +61,7 @@ if ( require.main === module ) {
 	const [ command, ...args ] = process.argv.slice( 2 );
 	acquire( [ command, ...args ].join( ' ' ) ).then(
 		( release ) => {
-			const child = spawn( command, args, { stdio: 'inherit', env: { ...process.env, OPF_LOCKED: site } } );
+			const child = spawn( command, args, { stdio: 'inherit', env: { ...process.env, LIBERONDA_FORMS_LOCKED: site } } );
 			for ( const signal of [ 'SIGINT', 'SIGTERM', 'SIGHUP' ] ) {
 				process.on( signal, () => child.kill( signal ) );
 			}

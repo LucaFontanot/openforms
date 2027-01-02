@@ -17,20 +17,20 @@ import { TranslateList, TranslateForm } from './pages/translate';
 function App() {
 	const params = new URLSearchParams( window.location.search );
 	switch ( boot().page ) {
-		case 'openforms-entries':
+		case 'liberonda-forms-entries':
 			return params.get( 'entry' ) ? <Entry id={ Number( params.get( 'entry' ) ) } /> : <Entries />;
-		case 'openforms-mail':
+		case 'liberonda-forms-mail':
 			return <MailLog />;
-		case 'openforms-statistics':
+		case 'liberonda-forms-statistics':
 			return <StatisticsPage />;
-		case 'openforms-payments':
+		case 'liberonda-forms-payments':
 			return <PaymentsPage />;
-		case 'openforms-integrations':
+		case 'liberonda-forms-integrations':
 			return <IntegrationsPage />;
-		case 'openforms-settings':
+		case 'liberonda-forms-settings':
 			return <SiteSettings />;
 		default: {
-			// OpenTranslate links to a form as #/forms/12.
+			// Liberonda Translate links to a form as #/forms/12.
 			const linked = /^#\/forms\/(\d+)/.exec( window.location.hash );
 			const id = Number( params.get( 'form' ) || ( linked && linked[ 1 ] ) );
 			if ( ! boot().can.manage_forms ) {
@@ -41,7 +41,7 @@ function App() {
 	}
 }
 
-const root = document.getElementById( 'openforms-app' );
+const root = document.getElementById( 'lbf-app' );
 if ( root ) {
 	keepFocus( root );
 	stay();

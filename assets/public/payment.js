@@ -1,5 +1,5 @@
 /**
- * OpenForms payments: the bill that changes while the form is filled in. Amounts are counted in
+ * Liberonda Forms payments: the bill that changes while the form is filled in. Amounts are counted in
  * the smallest unit of the currency, as includes/payments/class-quote.php does, and only for the
  * eyes: the server works the bill out again from what it saved.
  */
@@ -28,7 +28,7 @@
 	const money = ( pay, api, amount ) => {
 		const digits = String( Math.abs( amount ) ).padStart( pay.places + 1, '0' );
 		const text = pay.places ? digits.slice( 0, -pay.places ) + '.' + digits.slice( -pay.places ) : digits;
-		return window.opfCalc.written( ( amount < 0 ? '-' : '' ) + text, api.config.number, pay.pattern );
+		return window.liberondaFormsCalc.written( ( amount < 0 ? '-' : '' ) + text, api.config.number, pay.pattern );
 	};
 
 	const seen = ( api, key ) => {
@@ -82,7 +82,7 @@
 
 	const lines = ( pay, items, get, before = '' ) => {
 		const out = [];
-		const { decimal } = window.opfCalc;
+		const { decimal } = window.liberondaFormsCalc;
 		const add = ( label, quantity, price ) => {
 			if ( quantity > 0 && price ) {
 				const amount = quantity * price;
@@ -129,7 +129,7 @@
 			const found = lines( pay, pay.items, ( key ) => seen( api, key ) );
 			const sum = found.reduce( ( all, one ) => all + one.amount, 0 );
 			const told = pay.total ? String( seen( api, pay.total ) ) : '';
-			out.subtotal = Math.max( 0, /^-?\d+(\.\d+)?$/.test( told ) ? signed( window.opfCalc.decimal( Number( told ), pay.places ), pay.places ) : sum );
+			out.subtotal = Math.max( 0, /^-?\d+(\.\d+)?$/.test( told ) ? signed( window.liberondaFormsCalc.decimal( Number( told ), pay.places ), pay.places ) : sum );
 			out.lines = sum === out.subtotal ? found : line( out.subtotal );
 		} else if ( 'choice' === pay.source ) {
 			const { found = 0, problem = '' } = chosen( api, pay, answer.amount );
@@ -158,13 +158,13 @@
 		const numeric = new Map( pay.numeric.map( ( key ) => [ key, true ] ) );
 		// A group is compared by the number of its rows.
 		api.config.fields.forEach( ( { key, type } ) => 'repeater' === type && numeric.set( key, 'rows' ) );
-		return window.opfLogic.test( pay.when, values, numeric );
+		return window.liberondaFormsLogic.test( pay.when, values, numeric );
 	};
 
 	// The codes that were checked, for each form of the page.
 	const codes = new WeakMap();
 
-	( window.opfTypes = window.opfTypes || {} ).payment = {
+	( window.liberondaFormsTypes = window.liberondaFormsTypes || {} ).payment = {
 		read: ( field, api ) => ( api.config.pay ? read( api, api.config.pay ) : '' ),
 		check: ( field, api ) => {
 			const { pay } = api.config;
@@ -185,21 +185,21 @@
 		write: ( field, value ) => value,
 	};
 
-	( window.opfModules = window.opfModules || {} ).payment = ( form, api ) => {
+	( window.liberondaFormsModules = window.liberondaFormsModules || {} ).payment = ( form, api ) => {
 		const { pay } = api.config;
 		const wrap = pay && api.field( pay.key );
-		const place = wrap?.querySelector( '[data-opf-bill]' );
-		if ( ! place || ! window.opfCalc || ! window.opfLogic ) {
+		const place = wrap?.querySelector( '[data-lbf-bill]' );
+		if ( ! place || ! window.liberondaFormsCalc || ! window.liberondaFormsLogic ) {
 			return;
 		}
 		const { words } = pay;
-		const aloud = wrap.querySelector( '[data-opf-bill-said]' );
+		const aloud = wrap.querySelector( '[data-lbf-bill-said]' );
 		let timer = 0;
 		let last = '';
 
 		const row = ( kind, label, amount ) => {
 			const tr = document.createElement( 'tr' );
-			tr.className = 'opf-pay-' + kind;
+			tr.className = 'lbf-pay-' + kind;
 			const th = document.createElement( 'th' );
 			th.scope = 'row';
 			th.textContent = label;
@@ -213,16 +213,16 @@
 			const needed = due( api, pay );
 			const bill = quote( api, pay, codes.get( api.config ) );
 			const show = ( amount ) => money( pay, api, amount );
-			for ( const part of wrap.querySelectorAll( '.opf-pay > [data-opf-part]' ) ) {
-				part.hidden = ! needed || ( 'provider' === part.dataset.opfPart && ! bill.total && ! bill.problem );
+			for ( const part of wrap.querySelectorAll( '.lbf-pay > [data-lbf-part]' ) ) {
+				part.hidden = ! needed || ( 'provider' === part.dataset.lbfPart && ! bill.total && ! bill.problem );
 			}
 			if ( ! needed || ( ! bill.total && ! bill.problem ) ) {
 				const none = document.createElement( 'p' );
-				none.className = 'opf-pay-later';
+				none.className = 'lbf-pay-later';
 				none.textContent = words.nothing;
 				place.replaceChildren( none );
 			} else {
-				const rows = bill.lines.map( ( one ) => row( 'line', '1' === one.quantity ? one.label : put( words.many, one.label, window.opfCalc.written( one.quantity, api.config.number ), show( one.price ) ), show( one.amount ) ) );
+				const rows = bill.lines.map( ( one ) => row( 'line', '1' === one.quantity ? one.label : put( words.many, one.label, window.liberondaFormsCalc.written( one.quantity, api.config.number ), show( one.price ) ), show( one.amount ) ) );
 				if ( bill.discount ) {
 					rows.push( row( 'discount', put( words.discount, bill.code ), show( -bill.discount ) ) );
 				}
@@ -252,8 +252,8 @@
 		/* A discount code is asked about one at a time: the page never holds the list. */
 
 		const input = box( api, pay, 'code' );
-		const apply = wrap.querySelector( '[data-opf-code]' );
-		const note = wrap.querySelector( '[data-opf-code-said]' );
+		const apply = wrap.querySelector( '[data-lbf-code]' );
+		const note = wrap.querySelector( '[data-lbf-code-said]' );
 		let asked = '';
 		let answer = '';
 

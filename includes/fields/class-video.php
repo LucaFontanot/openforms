@@ -2,13 +2,13 @@
 /**
  * A video.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Fields;
-use OpenForms\Icons;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Icons;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,24 +25,24 @@ class Video extends Display {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Video', 'openforms' );
+		return __( 'Video', 'liberonda-forms' );
 	}
 
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'video_url', 'type' => 'text', 'label' => __( 'Address of the video', 'openforms' ), 'help' => __( 'YouTube, Vimeo, or a file that ends in .mp4 or .webm. Nothing is loaded from there before the visitor presses play.', 'openforms' ), 'default' => '', 'group' => 'content' ),
-			array( 'key' => 'image', 'type' => 'image', 'label' => __( 'Picture before it plays', 'openforms' ), 'default' => 0, 'group' => 'content' ),
-			array( 'key' => 'caption', 'type' => 'text', 'label' => __( 'Caption', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
+			array( 'key' => 'video_url', 'type' => 'text', 'label' => __( 'Address of the video', 'liberonda-forms' ), 'help' => __( 'YouTube, Vimeo, or a file that ends in .mp4 or .webm. Nothing is loaded from there before the visitor presses play.', 'liberonda-forms' ), 'default' => '', 'group' => 'content' ),
+			array( 'key' => 'image', 'type' => 'image', 'label' => __( 'Picture before it plays', 'liberonda-forms' ), 'default' => 0, 'group' => 'content' ),
+			array( 'key' => 'caption', 'type' => 'text', 'label' => __( 'Caption', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
 			array(
 				'key'     => 'ratio',
 				'type'    => 'select',
-				'label'   => __( 'Shape', 'openforms' ),
+				'label'   => __( 'Shape', 'liberonda-forms' ),
 				'choices' => array(
-					'16-9' => __( 'Wide (16:9)', 'openforms' ),
-					'4-3'  => __( 'Classic (4:3)', 'openforms' ),
-					'1-1'  => __( 'Square (1:1)', 'openforms' ),
-					'9-16' => __( 'Tall (9:16)', 'openforms' ),
+					'16-9' => __( 'Wide (16:9)', 'liberonda-forms' ),
+					'4-3'  => __( 'Classic (4:3)', 'liberonda-forms' ),
+					'1-1'  => __( 'Square (1:1)', 'liberonda-forms' ),
+					'9-16' => __( 'Tall (9:16)', 'liberonda-forms' ),
 				),
 				'default' => '16-9',
 				'group'   => 'look',
@@ -107,7 +107,7 @@ class Video extends Display {
 		$out = parent::problems( $field );
 		if ( '' !== $field['video_url'] && '' === self::source( $field['video_url'] )['kind'] ) {
 			/* translators: %s: field label. */
-			$out['video_url'] = sprintf( __( 'The video "%s": this address is not of YouTube, of Vimeo or of a video file.', 'openforms' ), Fields::called( $field ) );
+			$out['video_url'] = sprintf( __( 'The video "%s": this address is not of YouTube, of Vimeo or of a video file.', 'liberonda-forms' ), Fields::called( $field ) );
 		}
 
 		return $out;
@@ -127,18 +127,18 @@ class Video extends Display {
 		}
 		$own   = 'file' === $video['kind'] && wp_parse_url( home_url(), PHP_URL_HOST ) === $video['host'];
 		$title = '' !== $field['label'] ? $field['label'] : $this->name();
-		$html  = self::picture( $field['image'], 'large', array( 'alt' => '', 'class' => 'opf-facade-image' ) );
+		$html  = self::picture( $field['image'], 'large', array( 'alt' => '', 'class' => 'lbf-facade-image' ) );
 		if ( $own ) {
 			$poster = $field['image'] ? wp_get_attachment_image_url( $field['image'], 'large' ) : '';
 			$html   = '<video controls preload="' . ( $poster ? 'none' : 'metadata' ) . '" src="' . esc_url( $video['src'] ) . '" aria-label="' . esc_attr( $title ) . '"' . ( $poster ? ' poster="' . esc_url( $poster ) . '"' : '' ) . '></video>';
 		} else {
 			/* translators: %s: title of a video. */
-			$html .= '<a class="opf-facade-go" href="' . esc_url( $field['video_url'] ) . '" target="_blank" rel="noopener" data-opf-embed="' . esc_attr( $video['kind'] ) . '" data-opf-src="' . esc_url( $video['src'] ) . '" data-opf-title="' . esc_attr( $title ) . '" aria-label="' . esc_attr( sprintf( __( 'Play: %s', 'openforms' ), $title ) ) . '"><span class="opf-facade-play">' . Icons::svg( 'play' ) . '</span>'
+			$html .= '<a class="lbf-facade-go" href="' . esc_url( $field['video_url'] ) . '" target="_blank" rel="noopener" data-lbf-embed="' . esc_attr( $video['kind'] ) . '" data-lbf-src="' . esc_url( $video['src'] ) . '" data-lbf-title="' . esc_attr( $title ) . '" aria-label="' . esc_attr( sprintf( __( 'Play: %s', 'liberonda-forms' ), $title ) ) . '"><span class="lbf-facade-play">' . Icons::svg( 'play' ) . '</span>'
 				/* translators: %s: name of a site, such as YouTube. */
-				. '<span class="opf-facade-note">' . esc_html( sprintf( __( 'Playing loads it from %s', 'openforms' ), $video['host'] ) ) . '</span></a>';
+				. '<span class="lbf-facade-note">' . esc_html( sprintf( __( 'Playing loads it from %s', 'liberonda-forms' ), $video['host'] ) ) . '</span></a>';
 		}
 
-		return '<figure class="opf-video"><div class="opf-facade opf-box opf-ratio-' . esc_attr( $field['ratio'] ) . '">' . $html . '</div>'
+		return '<figure class="lbf-video"><div class="lbf-facade lbf-box lbf-ratio-' . esc_attr( $field['ratio'] ) . '">' . $html . '</div>'
 			. ( '' === $field['caption'] ? '' : '<figcaption>' . esc_html( $field['caption'] ) . '</figcaption>' ) . '</figure>';
 	}
 

@@ -2,13 +2,13 @@
 /**
  * Files of a message, for the services that store them.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
-use OpenForms\Upload_Store;
-use OpenForms\Uploads;
+use Liberonda\Forms\Upload_Store;
+use Liberonda\Forms\Uploads;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -57,7 +57,7 @@ class Files {
 		 * @param array   $entry Entry.
 		 * @param array   $doc   Form document.
 		 */
-		return array_values( (array) apply_filters( 'openforms_service_files', $out, $entry, $doc ) );
+		return array_values( (array) apply_filters( 'liberonda_forms_service_files', $out, $entry, $doc ) );
 	}
 
 	/** A name every storage accepts. */

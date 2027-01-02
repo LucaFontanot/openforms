@@ -16,21 +16,21 @@ export function Sample( { doc, formId, over, title } ) {
 	useEffect( () => {
 		const timer = window.setTimeout( () => {
 			first.current = false;
-			sender.current.elements.opf_doc.value = JSON.stringify( latest.current );
+			sender.current.elements.liberonda_forms_doc.value = JSON.stringify( latest.current );
 			sender.current.submit();
 		}, first.current ? 0 : 800 );
 		return () => window.clearTimeout( timer );
 	}, [ wanted, over, again ] );
 	const url = new URL( previewUrl( formId ) );
-	over && url.searchParams.set( 'opf_layer', 1 );
+	over && url.searchParams.set( 'liberonda_forms_layer', 1 );
 	return (
-		<section className={ `of-live of-live--${ device } of-show__sample` } aria-label={ __( 'Sample', 'openforms' ) }>
-			<div className="of-live__bar">
-				<Button small icon="reset" onClick={ () => setAgain( again + 1 ) }>{ __( 'Show again', 'openforms' ) }</Button>
-				<Choice label={ __( 'Screen size', 'openforms' ) } value={ device } onChange={ setDevice } options={ DEVICES().map( ( d ) => ( { ...d, label: <span className="screen-reader-text">{ d.title }</span> } ) ) } />
+		<section className={ `lbf-a-live lbf-a-live--${ device } lbf-a-show__sample` } aria-label={ __( 'Sample', 'liberonda-forms' ) }>
+			<div className="lbf-a-live__bar">
+				<Button small icon="reset" onClick={ () => setAgain( again + 1 ) }>{ __( 'Show again', 'liberonda-forms' ) }</Button>
+				<Choice label={ __( 'Screen size', 'liberonda-forms' ) } value={ device } onChange={ setDevice } options={ DEVICES().map( ( d ) => ( { ...d, label: <span className="screen-reader-text">{ d.title }</span> } ) ) } />
 			</div>
-			<form ref={ sender } method="post" action={ url.toString() } target="of-show" hidden><input type="hidden" name="opf_doc" /></form>
-			<div className="of-live__stage"><iframe name="of-show" title={ title } /></div>
+			<form ref={ sender } method="post" action={ url.toString() } target="lbf-a-show" hidden><input type="hidden" name="liberonda_forms_doc" /></form>
+			<div className="lbf-a-live__stage"><iframe name="lbf-a-show" title={ title } /></div>
 		</section>
 	);
 }

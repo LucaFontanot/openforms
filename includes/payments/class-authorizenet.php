@@ -2,10 +2,10 @@
 /**
  * Authorize.net.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -57,30 +57,30 @@ class Authorizenet extends Gateway {
 		return array(
 			'name'     => 'Authorize.net',
 			'category' => 'payment',
-			'text'     => __( 'Cards on the payment page of Authorize.net, in the currency of your account. Single payments.', 'openforms' ),
+			'text'     => __( 'Cards on the payment page of Authorize.net, in the currency of your account. Single payments.', 'liberonda-forms' ),
 			'steps'    => array(
-				__( 'In the merchant interface open Account, Settings, Security Settings, API Credentials & Keys. Copy the API login ID and create a transaction key and a signature key.', 'openforms' ),
+				__( 'In the merchant interface open Account, Settings, Security Settings, API Credentials & Keys. Copy the API login ID and create a transaction key and a signature key.', 'liberonda-forms' ),
 				/* translators: %s: names of events. */
-				sprintf( __( 'Under Account, Settings, Webhooks add an endpoint with the address below, for these events: %s.', 'openforms' ), implode( ', ', self::EVENTS ) ),
-				__( 'Under Account, Settings, Transaction Details API switch that API on, so that the site can ask how a payment stands.', 'openforms' ),
-				__( 'For tests create a sandbox account: it has keys of its own.', 'openforms' ),
+				sprintf( __( 'Under Account, Settings, Webhooks add an endpoint with the address below, for these events: %s.', 'liberonda-forms' ), implode( ', ', self::EVENTS ) ),
+				__( 'Under Account, Settings, Transaction Details API switch that API on, so that the site can ask how a payment stands.', 'liberonda-forms' ),
+				__( 'For tests create a sandbox account: it has keys of its own.', 'liberonda-forms' ),
 			),
 			'link'     => 'https://account.authorize.net/',
 		);
 	}
 
 	public function label(): string {
-		return __( 'Card', 'openforms' );
+		return __( 'Card', 'liberonda-forms' );
 	}
 
 	protected function pair(): array {
 		return array(
-			self::setting( 'login', __( 'API login ID', 'openforms' ), array( 'required' => true ) ),
-			self::secret( __( 'Transaction key', 'openforms' ), 'secret' ),
-			self::secret( __( 'Signature key', 'openforms' ), 'hook', __( 'Proves that notices come from Authorize.net.', 'openforms' ) ),
+			self::setting( 'login', __( 'API login ID', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::secret( __( 'Transaction key', 'liberonda-forms' ), 'secret' ),
+			self::secret( __( 'Signature key', 'liberonda-forms' ), 'hook', __( 'Proves that notices come from Authorize.net.', 'liberonda-forms' ) ),
 			self::setting(
 				'currency',
-				__( 'Currency of the account', 'openforms' ),
+				__( 'Currency of the account', 'liberonda-forms' ),
 				array(
 					'type'    => 'select',
 					'choices' => array_combine( self::CURRENCIES, self::CURRENCIES ),
@@ -124,14 +124,14 @@ class Authorizenet extends Gateway {
 		// The answer starts with a byte order mark, which is no JSON.
 		$data = json_decode( preg_replace( '/^\xEF\xBB\xBF/', '', $out['body'] ), true );
 		if ( ! is_array( $data ) ) {
-			return self::no( __( 'The answer of Authorize.net cannot be read.', 'openforms' ) );
+			return self::no( __( 'The answer of Authorize.net cannot be read.', 'liberonda-forms' ) );
 		}
 		if ( 'Ok' === self::at( $data, 'messages', 'resultCode' ) ) {
 			return $data;
 		}
 		$code = (string) self::at( $data, 'messages', 'message', 0, 'code' );
 		if ( 'E00007' === $code ) {
-			return self::no( __( 'Authorize.net did not accept the API login ID and the transaction key. Check that they are for the mode you chose: the sandbox has keys of its own.', 'openforms' ) );
+			return self::no( __( 'Authorize.net did not accept the API login ID and the transaction key. Check that they are for the mode you chose: the sandbox has keys of its own.', 'liberonda-forms' ) );
 		}
 		$told  = (string) self::at( $data, 'transactionResponse', 'errors', 0, 'errorText' );
 		$error = self::no( trim( ( '' !== $told ? $told : (string) self::at( $data, 'messages', 'message', 0, 'text' ) ) . ' (' . $code . ')' ) );
@@ -147,7 +147,7 @@ class Authorizenet extends Gateway {
 		$codes = array_filter( (array) self::at( $found, 'currencies' ), 'is_string' );
 		if ( $codes && ! in_array( $this->currency(), $codes, true ) ) {
 			/* translators: %s: currency codes. */
-			return self::no( sprintf( __( 'The currency of this account is another one: %s.', 'openforms' ), implode( ', ', $codes ) ) );
+			return self::no( sprintf( __( 'The currency of this account is another one: %s.', 'liberonda-forms' ), implode( ', ', $codes ) ) );
 		}
 		$name = (string) self::at( $found, 'merchantName' );
 		return '' !== $name ? $name : 'Authorize.net';
@@ -170,9 +170,9 @@ class Authorizenet extends Gateway {
 			'hostedPaymentReturnOptions' => array(
 				'showReceipt'   => true,
 				'url'           => $order['back'],
-				'urlText'       => __( 'Back to the site', 'openforms' ),
+				'urlText'       => __( 'Back to the site', 'liberonda-forms' ),
 				'cancelUrl'     => $order['cancel'],
-				'cancelUrlText' => __( 'Cancel', 'openforms' ),
+				'cancelUrlText' => __( 'Cancel', 'liberonda-forms' ),
 			),
 			'hostedPaymentOrderOptions'  => array( 'show' => true ),
 		);
@@ -192,7 +192,7 @@ class Authorizenet extends Gateway {
 			return $out;
 		}
 		$token = (string) self::at( $out, 'token' );
-		return '' === $token ? self::no( __( 'Authorize.net gave no page for the payment.', 'openforms' ) ) : array(
+		return '' === $token ? self::no( __( 'Authorize.net gave no page for the payment.', 'liberonda-forms' ) ) : array(
 			'ref'  => $ref,
 			'form' => array(
 				'action' => $this->testing() ? 'https://test.authorize.net/payment/payment' : 'https://accept.authorize.net/payment/payment',
@@ -216,7 +216,7 @@ class Authorizenet extends Gateway {
 		if ( '' === $payment['ref'] ) {
 			return null;
 		}
-		$id = '' !== $payment['charge'] ? $payment['charge'] : (string) get_transient( 'opf_anet_' . $this->shelf( $payment['ref'] ) );
+		$id = '' !== $payment['charge'] ? $payment['charge'] : (string) get_transient( 'liberonda_forms_anet_' . $this->shelf( $payment['ref'] ) );
 		if ( '' !== $id ) {
 			$one = $this->details( $id );
 			if ( is_wp_error( $one ) ) {
@@ -340,7 +340,7 @@ class Authorizenet extends Gateway {
 		if ( ! preg_match( '/^[0-9a-f]{20}$/D', $ref ) ) {
 			return array();
 		}
-		set_transient( 'opf_anet_' . $this->shelf( $ref ), $id, DAY_IN_SECONDS );
+		set_transient( 'liberonda_forms_anet_' . $this->shelf( $ref ), $id, DAY_IN_SECONDS );
 		return array(
 			'ref'   => $ref,
 			'start' => substr( $ref, 0, 16 ),
@@ -355,7 +355,7 @@ class Authorizenet extends Gateway {
 		$now = (string) self::at( $one, 'transactionStatus' );
 		if ( 'capturedPendingSettlement' === $now ) {
 			if ( (int) $units !== $payment['amount'] ) {
-				return self::no( __( 'Authorize.net has not settled this payment yet: until then, usually for a day, only the whole amount can be given back.', 'openforms' ) );
+				return self::no( __( 'Authorize.net has not settled this payment yet: until then, usually for a day, only the whole amount can be given back.', 'liberonda-forms' ) );
 			}
 			$request = array(
 				'transactionType' => 'voidTransaction',
@@ -364,7 +364,7 @@ class Authorizenet extends Gateway {
 		} else {
 			$card = substr( (string) self::at( $one, 'payment', 'creditCard', 'cardNumber' ), -4 );
 			if ( 4 !== strlen( $card ) ) {
-				return self::no( __( 'This was not paid with a card. Give the money back in the merchant interface of Authorize.net, then write it down here.', 'openforms' ) );
+				return self::no( __( 'This was not paid with a card. Give the money back in the merchant interface of Authorize.net, then write it down here.', 'liberonda-forms' ) );
 			}
 			$request = array(
 				'transactionType' => 'refundTransaction',
@@ -386,7 +386,7 @@ class Authorizenet extends Gateway {
 			return $out;
 		}
 		if ( '1' !== (string) self::at( $out, 'transactionResponse', 'responseCode' ) ) {
-			return self::no( trim( __( 'Authorize.net could not make the refund.', 'openforms' ) . ' ' . (string) self::at( $out, 'transactionResponse', 'errors', 0, 'errorText' ) ) );
+			return self::no( trim( __( 'Authorize.net could not make the refund.', 'liberonda-forms' ) . ' ' . (string) self::at( $out, 'transactionResponse', 'errors', 0, 'errorText' ) ) );
 		}
 		return array( 'ref' => (string) self::at( $out, 'transactionResponse', 'transId' ) );
 	}

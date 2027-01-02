@@ -1,5 +1,5 @@
 /**
- * OpenForms list that can be searched: a button and a list take the place of a select, which stays
+ * Liberonda Forms list that can be searched: a button and a list take the place of a select, which stays
  * in the page and keeps the value. With several choices they show as tags beside the search box.
  */
 ( function () {
@@ -23,25 +23,25 @@
 	 *                                   name( option ) what it says; className.
 	 * @return {Object} sync(), called when the select was changed by something else.
 	 */
-	window.opfCombo = ( select, set ) => {
+	window.liberondaFormsCombo = ( select, set ) => {
 		const { words } = set;
 		const id = `${ select.id }-combo${ ++count }`;
 		const many = select.multiple;
-		const hint = select.dataset.opfCombo || '';
+		const hint = select.dataset.lbfCombo || '';
 		const label = select.labels[ 0 ];
 		if ( label ) {
 			label.id = label.id || `${ id }-label`;
 		}
 
-		const input = make( 'input', { type: 'text', class: 'opf-combo-input', role: 'combobox', id: `${ id }-input`, 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': `${ id }-list`, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' } );
-		const list = make( 'ul', { role: 'listbox', id: `${ id }-list`, class: 'opf-combo-list', tabindex: '-1' } );
-		const said = make( 'span', { class: 'opf-sr', role: 'status' } );
-		const none = make( 'span', { class: 'opf-combo-none' }, words.comboNone );
-		const pop = make( 'span', { class: 'opf-pop opf-combo-pop' } );
-		const face = make( 'span', { class: 'opf-combo-face', id: `${ id }-face` } );
-		const button = make( 'button', { type: 'button', class: 'opf-combo-button', id: `${ id }-button`, 'aria-haspopup': 'listbox', 'aria-expanded': 'false' }, face );
-		const tags = make( 'span', { class: 'opf-tags' } );
-		const box = make( 'span', { class: `opf-combo${ 'opf-dials' === set.className ? '' : ' opf-box' }${ many ? ' opf-combo-many' : '' }${ set.className ? ' ' + set.className : '' }` } );
+		const input = make( 'input', { type: 'text', class: 'lbf-combo-input', role: 'combobox', id: `${ id }-input`, 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': `${ id }-list`, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' } );
+		const list = make( 'ul', { role: 'listbox', id: `${ id }-list`, class: 'lbf-combo-list', tabindex: '-1' } );
+		const said = make( 'span', { class: 'lbf-sr', role: 'status' } );
+		const none = make( 'span', { class: 'lbf-combo-none' }, words.comboNone );
+		const pop = make( 'span', { class: 'lbf-pop lbf-combo-pop' } );
+		const face = make( 'span', { class: 'lbf-combo-face', id: `${ id }-face` } );
+		const button = make( 'button', { type: 'button', class: 'lbf-combo-button', id: `${ id }-button`, 'aria-haspopup': 'listbox', 'aria-expanded': 'false' }, face );
+		const tags = make( 'span', { class: 'lbf-tags' } );
+		const box = make( 'span', { class: `lbf-combo${ 'lbf-dials' === set.className ? '' : ' lbf-box' }${ many ? ' lbf-combo-many' : '' }${ set.className ? ' ' + set.className : '' }` } );
 		const opener = many ? input : button;
 
 		if ( many ) {
@@ -64,7 +64,7 @@
 		box.append( pop );
 
 		// The select leaves the sight and the keyboard, not the form: errors still lead to it.
-		select.classList.add( 'opf-native' );
+		select.classList.add( 'lbf-native' );
 		select.tabIndex = -1;
 		select.setAttribute( 'aria-hidden', 'true' );
 		select.after( box );
@@ -81,14 +81,14 @@
 		const open = () => ! pop.hidden;
 
 		const point = ( n, scroll = true ) => {
-			rows[ active ]?.node.classList.remove( 'opf-on' );
+			rows[ active ]?.node.classList.remove( 'lbf-on' );
 			active = rows.length ? ( n + rows.length ) % rows.length : -1;
 			const row = rows[ active ];
 			if ( ! row ) {
 				input.removeAttribute( 'aria-activedescendant' );
 				return;
 			}
-			row.node.classList.add( 'opf-on' );
+			row.node.classList.add( 'lbf-on' );
 			input.setAttribute( 'aria-activedescendant', row.node.id );
 			if ( scroll ) {
 				// scrollIntoView() would move the page too.
@@ -106,16 +106,16 @@
 			rows = choices()
 				.filter( ( option ) => ! wanted || plain( `${ option.text } ${ option.dataset.about || '' } ${ option.value }` ).includes( wanted ) )
 				.map( ( option, n ) => {
-					const text = make( 'span', { class: 'opf-combo-text' }, set.text ? set.text( option ) : option.text );
+					const text = make( 'span', { class: 'lbf-combo-text' }, set.text ? set.text( option ) : option.text );
 					if ( option.dataset.about ) {
-						text.append( make( 'span', { class: 'opf-choice-about' }, option.dataset.about ) );
+						text.append( make( 'span', { class: 'lbf-choice-about' }, option.dataset.about ) );
 					}
 					const node = make( 'li', { role: 'option', id: `${ id }-${ n }`, 'aria-selected': String( option.selected ) } );
 					const before = set.face?.( option );
 					if ( before ) {
 						node.append( before );
 					} else if ( option.dataset.image ) {
-						node.append( make( 'img', { src: option.dataset.image, alt: '', class: 'opf-combo-image', loading: 'lazy' } ) );
+						node.append( make( 'img', { src: option.dataset.image, alt: '', class: 'lbf-combo-image', loading: 'lazy' } ) );
 					}
 					node.append( text );
 					return { option, node, starts: plain( option.text ).startsWith( wanted ) };
@@ -156,13 +156,13 @@
 				return;
 			}
 			pop.hidden = false;
-			pop.classList.remove( 'opf-up' );
+			pop.classList.remove( 'lbf-up' );
 			opener.setAttribute( 'aria-expanded', 'true' );
 			input.setAttribute( 'aria-expanded', 'true' );
 			draw();
 			const around = box.getBoundingClientRect();
 			const under = window.innerHeight - around.bottom;
-			pop.classList.toggle( 'opf-up', pop.offsetHeight > under && around.top > under );
+			pop.classList.toggle( 'lbf-up', pop.offsetHeight > under && around.top > under );
 			if ( ! many ) {
 				input.focus();
 			}
@@ -171,7 +171,7 @@
 		const sync = () => {
 			const chosen = [ ...select.selectedOptions ].filter( ( option ) => option.value );
 			opener.disabled = select.disabled;
-			box.classList.toggle( 'opf-off', select.disabled );
+			box.classList.toggle( 'lbf-off', select.disabled );
 			for ( const name of [ 'aria-invalid', 'aria-describedby' ] ) {
 				const value = select.getAttribute( name );
 				if ( value ) {
@@ -180,14 +180,14 @@
 					opener.removeAttribute( name );
 				}
 			}
-			box.classList.toggle( 'opf-wrong', 'true' === select.getAttribute( 'aria-invalid' ) );
+			box.classList.toggle( 'lbf-wrong', 'true' === select.getAttribute( 'aria-invalid' ) );
 			if ( many ) {
 				if ( select.required ) {
 					input.setAttribute( 'aria-required', 'true' );
 				} else {
 					input.removeAttribute( 'aria-required' );
 				}
-				tags.querySelectorAll( '.opf-tag' ).forEach( ( tag ) => tag.remove() );
+				tags.querySelectorAll( '.lbf-tag' ).forEach( ( tag ) => tag.remove() );
 				input.before(
 					...chosen.map( ( option ) => {
 						const remove = make( 'button', { type: 'button', 'aria-label': words.comboRemove.replace( '%s', option.text ) }, '\u00d7' );
@@ -196,7 +196,7 @@
 							pick( option, false );
 							input.focus();
 						} );
-						return make( 'span', { class: 'opf-tag' }, option.text, remove );
+						return make( 'span', { class: 'lbf-tag' }, option.text, remove );
 					} )
 				);
 				input.placeholder = chosen.length ? '' : hint;
@@ -204,7 +204,7 @@
 			}
 			const [ option ] = chosen;
 			face.replaceChildren( ...( set.button ? set.button( option ) : [ option ? option.text : hint ] ) );
-			face.classList.toggle( 'opf-hint', ! option );
+			face.classList.toggle( 'lbf-hint', ! option );
 			const name = set.name?.( option );
 			if ( name ) {
 				button.setAttribute( 'aria-label', name );
@@ -264,7 +264,7 @@
 			}
 		} );
 		tags.addEventListener( 'click', ( event ) => {
-			if ( ! event.target.closest( '.opf-tag' ) ) {
+			if ( ! event.target.closest( '.lbf-tag' ) ) {
 				input.focus();
 				show();
 			}
@@ -334,8 +334,8 @@
 		return { sync };
 	};
 
-	( window.opfModules = window.opfModules || {} ).combobox = function ( form, api ) {
-		const all = api.all( 'select[data-opf-combo]' ).filter( ( select ) => select.form === form ).map( ( select ) => window.opfCombo( select, { words: api.config.texts.ui } ) );
+	( window.liberondaFormsModules = window.liberondaFormsModules || {} ).combobox = function ( form, api ) {
+		const all = api.all( 'select[data-lbf-combo]' ).filter( ( select ) => select.form === form ).map( ( select ) => window.liberondaFormsCombo( select, { words: api.config.texts.ui } ) );
 		const sync = () => all.forEach( ( one ) => one.sync() );
 		api.on( 'change', sync );
 		form.addEventListener( 'reset', () => setTimeout( sync, 0 ) );

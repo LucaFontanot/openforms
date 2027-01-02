@@ -2,12 +2,12 @@
 /**
  * Numbers, typed the way the language writes them.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Countries;
+use Liberonda\Forms\Countries;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,7 +28,7 @@ class Number extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Number', 'openforms' );
+		return __( 'Number', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -45,13 +45,13 @@ class Number extends Input {
 	public function settings(): array {
 		return array_merge(
 			array(
-				array( 'key' => 'min', 'type' => 'text', 'label' => __( 'Smallest number', 'openforms' ), 'default' => '', 'group' => 'limits' ),
-				array( 'key' => 'max', 'type' => 'text', 'label' => __( 'Largest number', 'openforms' ), 'default' => '', 'group' => 'limits' ),
-				array( 'key' => 'decimals', 'type' => 'number', 'label' => __( 'Decimal places', 'openforms' ), 'default' => 0, 'group' => 'format' ),
-				array( 'key' => 'thousands', 'type' => 'toggle', 'label' => __( 'Separate the thousands', 'openforms' ), 'default' => false, 'group' => 'format' ),
+				array( 'key' => 'min', 'type' => 'text', 'label' => __( 'Smallest number', 'liberonda-forms' ), 'default' => '', 'group' => 'limits' ),
+				array( 'key' => 'max', 'type' => 'text', 'label' => __( 'Largest number', 'liberonda-forms' ), 'default' => '', 'group' => 'limits' ),
+				array( 'key' => 'decimals', 'type' => 'number', 'label' => __( 'Decimal places', 'liberonda-forms' ), 'default' => 0, 'group' => 'format' ),
+				array( 'key' => 'thousands', 'type' => 'toggle', 'label' => __( 'Separate the thousands', 'liberonda-forms' ), 'default' => false, 'group' => 'format' ),
 				self::unique_setting(),
-				array( 'key' => 'stepper', 'type' => 'toggle', 'label' => __( 'Buttons for less and more', 'openforms' ), 'default' => false, 'group' => 'look' ),
-				array( 'key' => 'step_by', 'type' => 'text', 'label' => __( 'How much each press adds', 'openforms' ), 'default' => '1', 'group' => 'look', 'show_if' => array( 'stepper' => true ) ),
+				array( 'key' => 'stepper', 'type' => 'toggle', 'label' => __( 'Buttons for less and more', 'liberonda-forms' ), 'default' => false, 'group' => 'look' ),
+				array( 'key' => 'step_by', 'type' => 'text', 'label' => __( 'How much each press adds', 'liberonda-forms' ), 'default' => '1', 'group' => 'look', 'show_if' => array( 'stepper' => true ) ),
 			),
 			self::affix_settings()
 		);
@@ -194,13 +194,13 @@ class Number extends Input {
 
 		if ( ! is_string( $value ) || ! preg_match( '/^-?\d+(\.\d+)?$/D', $value ) ) {
 			/* translators: %s: example of a number. */
-			$message = sprintf( __( 'Write a number, for example %s.', 'openforms' ), self::show( $decimals ? '1234.5' : '1234', $lang ) );
+			$message = sprintf( __( 'Write a number, for example %s.', 'liberonda-forms' ), self::show( $decimals ? '1234.5' : '1234', $lang ) );
 
 			// "1.5" where the comma is the decimal sign: say how this language writes it.
 			$other = is_string( $value ) ? self::read( ltrim( $value, '!' ), '.' === self::separators( $lang )[0] ? 'it_IT' : 'en_US' ) : null;
 			if ( null !== $other ) {
 				/* translators: %s: the number the person probably meant. */
-				$message = sprintf( __( 'Write it as %s.', 'openforms' ), self::show( $other, $lang ) );
+				$message = sprintf( __( 'Write it as %s.', 'liberonda-forms' ), self::show( $other, $lang ) );
 			}
 
 			return array( 'invalid' => $this->error( $field, 'invalid', $message ) );
@@ -209,7 +209,7 @@ class Number extends Input {
 		$dot = strpos( $value, '.' );
 		if ( false !== $dot && strlen( $value ) - $dot - 1 > $decimals ) {
 			/* translators: %d: number of decimal places. */
-			$message = $decimals ? sprintf( __( 'Use at most %d decimal places.', 'openforms' ), $decimals ) : __( 'Write a whole number, without decimals.', 'openforms' );
+			$message = $decimals ? sprintf( __( 'Use at most %d decimal places.', 'liberonda-forms' ), $decimals ) : __( 'Write a whole number, without decimals.', 'liberonda-forms' );
 
 			return array( 'decimals' => $this->error( $field, 'decimals', $message ) );
 		}
@@ -217,12 +217,12 @@ class Number extends Input {
 		$min = $this->number_setting( $field, 'min' );
 		if ( null !== $min && (float) $value < $min ) {
 			/* translators: %s: number. */
-			return array( 'min' => $this->error( $field, 'min', sprintf( __( 'Write %s or more.', 'openforms' ), self::show( $field['min'], $lang ) ) ) );
+			return array( 'min' => $this->error( $field, 'min', sprintf( __( 'Write %s or more.', 'liberonda-forms' ), self::show( $field['min'], $lang ) ) ) );
 		}
 		$max = $this->number_setting( $field, 'max' );
 		if ( null !== $max && (float) $value > $max ) {
 			/* translators: %s: number. */
-			return array( 'max' => $this->error( $field, 'max', sprintf( __( 'Write %s or less.', 'openforms' ), self::show( $field['max'], $lang ) ) ) );
+			return array( 'max' => $this->error( $field, 'max', sprintf( __( 'Write %s or less.', 'liberonda-forms' ), self::show( $field['max'], $lang ) ) ) );
 		}
 
 		return array();
@@ -306,8 +306,8 @@ class Number extends Input {
 			$step                   = $this->number_setting( $field, 'step_by', 1 );
 			$out['data']['stepper'] = $step > 0 ? $step : 1;
 			$out['words']           = array(
-				'less' => __( 'Less', 'openforms' ),
-				'more' => __( 'More', 'openforms' ),
+				'less' => __( 'Less', 'liberonda-forms' ),
+				'more' => __( 'More', 'liberonda-forms' ),
 			);
 		}
 

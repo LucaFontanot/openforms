@@ -2,10 +2,10 @@
 /**
  * Which styles a text of the owner may bring onto a page or into an e-mail.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 

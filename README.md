@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".wordpress-org/banner-1544x500.png" alt="OpenForms">
+  <img src=".wordpress-org/banner-1544x500.png" alt="Liberonda Forms">
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 | **E-mail** | A designer with blocks and 12 themes, attachments, confirmation of the address, your own mail server, a copy for the person who wrote. A queue with retries and a log |
 | **After sending** | Give a file, make a PDF, add to the calendar, make an account, write a post, ask for your approval, show the entries on a page |
 | **Integrations** | 63, for e-mail marketing, CRM, chat, SMS and WhatsApp, automation, sheets and storage, projects and calendar, customer support, analytics and ads. A webhook for the rest |
-| **Languages** | One form holds all its languages, right to left included. The languages of OpenTranslate or Polylang are offered when one of them is active |
+| **Languages** | One form holds all its languages, right to left included. The languages of Liberonda Translate or Polylang are offered when one of them is active |
 | **In your pages** | A block, also split into its parts, shortcodes, PHP functions, block bindings and Elementor widgets |
 | **Answers** | A list with search, notes and corrections, export as CSV or JSON |
 | **Statistics** | How many people see, start and send each form, where they stop, where they come from. A summary of the answers with charts, CSV and print. No cookies |
@@ -39,22 +39,22 @@
 
 You need WordPress 6.5 and PHP 7.4 or later.
 
-1. Build the zip (`./build.sh`, see [AGENTS.md](AGENTS.md)) and upload `dist/openforms.zip` in **Plugins > Add New > Upload Plugin**.
-2. Open **OpenForms**, choose a ready-made form and publish it.
-3. Add the "Form" block to a page, or the shortcode `[openforms id="1"]`.
-4. Send yourself a test e-mail from **OpenForms > Mail log**.
+1. Build the zip (`./build.sh`, see [AGENTS.md](AGENTS.md)) and upload `dist/liberonda-forms.zip` in **Plugins > Add New > Upload Plugin**.
+2. Open **Liberonda Forms**, choose a ready-made form and publish it.
+3. Add the "Form" block to a page, or the shortcode `[liberonda_forms id="1"]`.
+4. Send yourself a test e-mail from **Liberonda Forms > Mail log**.
 
 ## Limits
 
 - **Without JavaScript the anti-bot is stricter.** It cannot ask the browser for a calculation, so a doubtful message goes to quarantine. With the default settings, a message with 2 or more links does. A captcha cannot be solved without JavaScript, so on a form that has one every such message goes there.
-- **"Sent" in the mail log does not mean delivered.** It means that `wp_mail()` or your mail server accepted the message. **OpenForms > Settings > E-mail** can check the SPF, DKIM and DMARC records of your sender.
+- **"Sent" in the mail log does not mean delivered.** It means that `wp_mail()` or your mail server accepted the message. **Liberonda Forms > Settings > E-mail** can check the SPF, DKIM and DMARC records of your sender.
 - **Telephone rules do not come from an official source.** Number lengths are kept wide, so that a real number is not refused. Some wrong numbers are accepted. See [the sources of the data](includes/data/SOURCES.md).
-- **Behind a proxy or a CDN, tell the plugin where the visitor's address is** with the filter `openforms_client_ip` (example below). Without it, limits per network do not work, and a stored IP address is the one of the proxy.
+- **Behind a proxy or a CDN, tell the plugin where the visitor's address is** with the filter `liberonda_forms_client_ip` (example below). Without it, limits per network do not work, and a stored IP address is the one of the proxy.
 - **A whole form inside another `<form>` cannot be sent without JavaScript.** HTML allows no form in a form, so the browser drops the inner one. If a theme or a builder wraps the page in a form, place the fields and the button as separate blocks or shortcodes.
 - **A `<script>` in a template you override gets a space after every `[`**, so that WordPress finds no shortcode in it. Put code that needs `[` in a script file.
 - **WP-Cron should run.** It retries e-mails, deletes old entries and checks e-mail domains. Where it has not been seen to run, e-mails are sent at the end of the visitor's request, which can make the visitor wait a few seconds.
 - **No anti-bot stops everything.** A program that drives a real browser like a person can get through.
-- **On nginx the folder of uploaded files is protected only by names that cannot be guessed**, until you close it as the panel says. Apache and IIS close it by themselves. The constant `OPENFORMS_PRIVATE_DIR` moves the PDFs and the files you give out to a folder outside the web root, not the files visitors send.
+- **On nginx the folder of uploaded files is protected only by names that cannot be guessed**, until you close it as the panel says. Apache and IIS close it by themselves. The constant `LIBERONDA_FORMS_PRIVATE_DIR` moves the PDFs and the files you give out to a folder outside the web root, not the files visitors send.
 - **Payments happen on the page of the provider.** A form never asks for a card number, and the plugin makes no invoices. PayFast tells the site about a payment only with a notice, and PagBank until its first one: if the notice is lost, look at the payment in their account.
 - Its own texts are in English and Italian. The texts of your forms can be in any language.
 
@@ -80,7 +80,7 @@ Answers are stored in the database of your site, files in its uploads folder. Th
 
 **How long:** for ever, unless you set a number of days for the site or for a form. The deletion covers every status, quarantine, spam and trash included. E-mails that belong to no message (digest, test) are deleted after 90 days.
 
-**Export and erasure:** **Tools > Export Personal Data** and **Erase Personal Data** find messages by e-mail address. The export holds the form, date, page, language, IP address if stored, the answers, and the e-mails of the site addressed to that person; it does not hold spam score or internal notes. Erasing removes the message with its values, notes and e-mails, and e-mails in the log addressed to that person. It does not remove word hashes, e-mails already delivered, or records in the register of OpenGDPR.
+**Export and erasure:** **Tools > Export Personal Data** and **Erase Personal Data** find messages by e-mail address. The export holds the form, date, page, language, IP address if stored, the answers, and the e-mails of the site addressed to that person; it does not hold spam score or internal notes. Erasing removes the message with its values, notes and e-mails, and e-mails in the log addressed to that person. It does not remove word hashes, e-mails already delivered, or records in the register of Liberonda Privacy.
 
 **Outside services:** a new installation contacts none, and visitor pages load nothing from other servers. These do so when you choose them:
 
@@ -92,7 +92,7 @@ Answers are stored in the database of your site, files in its uploads folder. Th
 
 Two things always leave the server:
 
-- To see whether an e-mail domain can receive mail, the server asks its DNS resolver about the domain (the part after `@`), and about `wordpress.org` to see that the resolver works. To stop this: `add_filter( 'openforms_dns_check', '__return_false' );`
+- To see whether an e-mail domain can receive mail, the server asks its DNS resolver about the domain (the part after `@`), and about `wordpress.org` to see that the resolver works. To stop this: `add_filter( 'liberonda_forms_dns_check', '__return_false' );`
 - E-mails go through the mail service of your site, or the mail server you enter in the settings.
 
 **Deleting the plugin** keeps forms and messages, unless you turn on "Delete all forms and entries" in the settings.
@@ -107,9 +107,9 @@ Other plugins can create forms, send and read entries, add field types and integ
 
 <!-- example: functions -->
 ```php
-openforms_form( 12 );
-openforms_part( 12, 'field', array( 'field' => 'email' ) );
-echo do_shortcode( '[openforms id="12"]' );
+liberonda_forms_form( 12 );
+liberonda_forms_part( 12, 'field', array( 'field' => 'email' ) );
+echo do_shortcode( '[liberonda_forms id="12"]' );
 ```
 
 Parts: `form`, `field`, `step`, `section`, `condition`, `summary`, `progress`, `messages`, `submit`, `extras` (where the boxes of other plugins stand).
@@ -121,7 +121,7 @@ A string is enough as an error. `$values` is keyed by the keys of the fields; pa
 <!-- example: validate -->
 ```php
 add_filter(
-	'openforms_validate',
+	'liberonda_forms_validate',
 	function ( $errors, $values, $doc ) {
 		if ( isset( $values['email'] ) && '@example.org' === substr( $values['email'], -12 ) ) {
 			$errors['email'] = 'Please use your work address.';
@@ -135,12 +135,12 @@ add_filter(
 
 ### Change what is stored, and act afterwards
 
-`openforms_entry_created` runs for accepted messages only. A message in quarantine runs it when you release it.
+`liberonda_forms_entry_created` runs for accepted messages only. A message in quarantine runs it when you release it.
 
 <!-- example: entry -->
 ```php
 add_filter(
-	'openforms_entry_data',
+	'liberonda_forms_entry_data',
 	function ( $entry ) {
 		if ( isset( $entry['data']['code'] ) ) {
 			$entry['data']['code'] = strtoupper( $entry['data']['code'] );
@@ -150,7 +150,7 @@ add_filter(
 );
 
 add_action(
-	'openforms_entry_created',
+	'liberonda_forms_entry_created',
 	function ( $entry, $doc ) {
 		update_option( 'acme_last_entry', $entry['id'] );
 	},
@@ -166,7 +166,7 @@ The score goes from 0 to 100. By default 30 asks the browser for a calculation a
 <!-- example: spam -->
 ```php
 add_filter(
-	'openforms_spam_reasons',
+	'liberonda_forms_spam_reasons',
 	function ( $reasons, $doc, $values, $meta ) {
 		if ( isset( $values['message'] ) && false !== stripos( $values['message'], 'casino' ) ) {
 			$reasons[] = array(
@@ -189,7 +189,7 @@ Trust the header only for requests that come from your own proxy: anybody can wr
 <!-- example: proxy -->
 ```php
 add_filter(
-	'openforms_client_ip',
+	'liberonda_forms_client_ip',
 	function ( $ip ) {
 		// 10.0.0.1 stands for the address of your proxy.
 		if ( '10.0.0.1' === $ip && ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
@@ -203,11 +203,11 @@ add_filter(
 
 ### Services on your own network
 
-OpenForms sends messages only to public addresses and to the ports 80, 443, 5678, 8080 and 8443, so nobody can use a form to reach what is inside your network. If a program of yours, such as n8n, runs on the same server or in a private network, name its host in a small plugin or in the `functions.php` of your theme:
+Liberonda Forms sends messages only to public addresses and to the ports 80, 443, 5678, 8080 and 8443, so nobody can use a form to reach what is inside your network. If a program of yours, such as n8n, runs on the same server or in a private network, name its host in a small plugin or in the `functions.php` of your theme:
 
 ```php
 add_filter(
-	'openforms_allow_private_hosts',
+	'liberonda_forms_allow_private_hosts',
 	function ( $allowed, $host ) {
 		return $allowed || in_array( $host, array( 'localhost', '192.168.1.20' ), true );
 	},
@@ -216,13 +216,13 @@ add_filter(
 );
 ```
 
-Then enter the address in OpenForms > Integrations, for example `http://192.168.1.20:5678/webhook/contact`. Any port of these hosts may be used. In Docker, `localhost` is the container of WordPress itself: use the name of the other container.
+Then enter the address in Liberonda Forms > Integrations, for example `http://192.168.1.20:5678/webhook/contact`. Any port of these hosts may be used. In Docker, `localhost` is the container of WordPress itself: use the name of the other container.
 
 Some services accept only addresses with known endings, such as `.atlassian.net`. If yours is another one, add it:
 
 ```php
 add_filter(
-	'openforms_service_hosts',
+	'liberonda_forms_service_hosts',
 	function ( $hosts, $service ) {
 		return 'jira' === $service ? array_merge( $hosts, array( 'jira.example.com' ) ) : $hosts;
 	},
@@ -235,14 +235,14 @@ Name only hosts that you trust: the key of the service is sent to them.
 
 ### Add a field type
 
-Register it on `openforms_register_fields`.
+Register it on `liberonda_forms_register_fields`.
 
 <!-- example: field -->
 ```php
 add_action(
-	'openforms_register_fields',
+	'liberonda_forms_register_fields',
 	function () {
-		class Acme_Plate_Field extends OpenForms\Fields\Text {
+		class Acme_Plate_Field extends Liberonda\Forms\Fields\Text {
 			public function type(): string {
 				return 'acme_plate';
 			}
@@ -260,7 +260,7 @@ add_action(
 				return $errors;
 			}
 		}
-		OpenForms\Fields::register( new Acme_Plate_Field() );
+		Liberonda\Forms\Fields::register( new Acme_Plate_Field() );
 	}
 );
 ```
@@ -269,7 +269,7 @@ add_action(
 
 They are listed in [docs/API.md](docs/API.md#hooks).
 
-Templates can also be replaced by a file of the same name in the folder `openforms/` of the theme.
+Templates can also be replaced by a file of the same name in the folder `liberonda-forms/` of the theme.
 
 ## Working on the plugin
 

@@ -3,18 +3,18 @@ import { __, sprintf } from '../../wp';
 
 export const NAMES = [ 'download', 'pdf', 'calendar', 'account', 'post', 'approval', 'front' ];
 export const stepName = ( name ) => ( {
-	download: __( 'Give a file', 'openforms' ),
-	pdf: __( 'Make a PDF', 'openforms' ),
-	calendar: __( 'Add to the calendar', 'openforms' ),
-	account: __( 'Make an account', 'openforms' ),
-	post: __( 'Write a post', 'openforms' ),
-	approval: __( 'Ask for my approval', 'openforms' ),
-	front: __( 'Show the entries on a page', 'openforms' ),
+	download: __( 'Give a file', 'liberonda-forms' ),
+	pdf: __( 'Make a PDF', 'liberonda-forms' ),
+	calendar: __( 'Add to the calendar', 'liberonda-forms' ),
+	account: __( 'Make an account', 'liberonda-forms' ),
+	post: __( 'Write a post', 'liberonda-forms' ),
+	approval: __( 'Ask for my approval', 'liberonda-forms' ),
+	front: __( 'Show the entries on a page', 'liberonda-forms' ),
 } )[ name ];
 
 // What translators find, with the names Part::texts() of the server gives.
 export function stepTexts( doc, add ) {
-	const words = { title: __( 'Title', 'openforms' ), button: __( 'Button', 'openforms' ), subject: __( 'Subject', 'openforms' ), mail_message: __( 'E-mail', 'openforms' ), wait_message: __( 'While the person waits', 'openforms' ), header: __( 'Top of the page', 'openforms' ), footer: __( 'Bottom of the page', 'openforms' ), name: __( 'Name of the file', 'openforms' ), place: __( 'Place', 'openforms' ), details: __( 'Details', 'openforms' ), yes_subject: __( 'Approved: subject', 'openforms' ), yes_message: __( 'Approved: message', 'openforms' ), no_subject: __( 'Refused: subject', 'openforms' ), no_message: __( 'Refused: message', 'openforms' ), empty: __( 'When there is nothing', 'openforms' ) };
+	const words = { title: __( 'Title', 'liberonda-forms' ), button: __( 'Button', 'liberonda-forms' ), subject: __( 'Subject', 'liberonda-forms' ), mail_message: __( 'E-mail', 'liberonda-forms' ), wait_message: __( 'While the person waits', 'liberonda-forms' ), header: __( 'Top of the page', 'liberonda-forms' ), footer: __( 'Bottom of the page', 'liberonda-forms' ), name: __( 'Name of the file', 'liberonda-forms' ), place: __( 'Place', 'liberonda-forms' ), details: __( 'Details', 'liberonda-forms' ), yes_subject: __( 'Approved: subject', 'liberonda-forms' ), yes_message: __( 'Approved: message', 'liberonda-forms' ), no_subject: __( 'Refused: subject', 'liberonda-forms' ), no_message: __( 'Refused: message', 'liberonda-forms' ), empty: __( 'When there is nothing', 'liberonda-forms' ) };
 	const keys = {
 		download: [ 'title', 'button', 'subject', 'mail_message', 'wait_message' ],
 		pdf: [ 'title', 'header', 'footer', 'name' ],
@@ -28,15 +28,15 @@ export function stepTexts( doc, add ) {
 		if ( ! part || ! part.enabled || ( name === 'account' && part.mode !== 'register' ) ) {
 			return;
 		}
-		const group = sprintf( __( 'After sending: %s', 'openforms' ), stepName( name ) );
+		const group = sprintf( __( 'After sending: %s', 'liberonda-forms' ), stepName( name ) );
 		list.forEach( ( k ) => add( `settings.${ name }.${ k }`, part[ k ], group, words[ k ] ) );
 		if ( name === 'download' ) {
-			part.files.forEach( ( f ) => add( `settings.download.name_${ f.id }`, f.name, group, __( 'Name of a file', 'openforms' ) ) );
+			part.files.forEach( ( f ) => add( `settings.download.name_${ f.id }`, f.name, group, __( 'Name of a file', 'liberonda-forms' ) ) );
 		}
 		if ( name === 'pdf' ) {
 			part.blocks.forEach( ( b ) => {
-				add( `settings.pdf.block_${ b.id }_text`, b.text, group, __( 'Heading', 'openforms' ) );
-				add( `settings.pdf.block_${ b.id }_html`, b.html, group, __( 'Text', 'openforms' ) );
+				add( `settings.pdf.block_${ b.id }_text`, b.text, group, __( 'Heading', 'liberonda-forms' ) );
+				add( `settings.pdf.block_${ b.id }_html`, b.html, group, __( 'Text', 'liberonda-forms' ) );
 			} );
 		}
 	} );

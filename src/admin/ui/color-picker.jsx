@@ -14,7 +14,7 @@ export const solidOf = ( v ) => ( ( v && theme().find( ( c ) => c.value === v ) 
 
 function Swatches( { label, list, value, onPick } ) {
 	return list.length > 0 && (
-		<div className="of-swatches" role="group" aria-label={ label }>
+		<div className="lbf-a-swatches" role="group" aria-label={ label }>
 			<span>{ label }</span>
 			<div>{ list.map( ( c ) => (
 				<button key={ c.value + c.name } type="button" className={ cx( value === c.value && 'is-on' ) } style={ { '--c': c.color || c.value } } title={ c.name } aria-label={ c.name } onClick={ () => onPick( c.value ) } />
@@ -65,17 +65,17 @@ function Panel( { value, fallback, onChange, onReset, label } ) {
 	const solid = hex( fromHsv( hsv ) );
 	const recent = recall( RECENT ).map( ( c ) => ( { value: c, name: c } ) );
 	return (
-		<div className="of-colorpick">
+		<div className="lbf-a-colorpick">
 			<div
 				ref={ area }
-				className="of-colorpick__area"
+				className="lbf-a-colorpick__area"
 				role="slider"
 				tabIndex={ 0 }
-				aria-label={ sprintf( __( '%s, shade', 'openforms' ), label ) }
+				aria-label={ sprintf( __( '%s, shade', 'liberonda-forms' ), label ) }
 				aria-valuemin={ 0 }
 				aria-valuemax={ 100 }
 				aria-valuenow={ Math.round( hsv.s * 100 ) }
-				aria-valuetext={ sprintf( __( 'Strength %1$d%%, light %2$d%%', 'openforms' ), Math.round( hsv.s * 100 ), Math.round( hsv.v * 100 ) ) }
+				aria-valuetext={ sprintf( __( 'Strength %1$d%%, light %2$d%%', 'liberonda-forms' ), Math.round( hsv.s * 100 ), Math.round( hsv.v * 100 ) ) }
 				style={ { '--hue': hsv.h } }
 				onPointerDown={ ( e ) => {
 					e.currentTarget.setPointerCapture( e.pointerId );
@@ -91,16 +91,16 @@ function Panel( { value, fallback, onChange, onReset, label } ) {
 					}
 				} }
 			><i style={ { left: hsv.s * 100 + '%', top: ( 1 - hsv.v ) * 100 + '%', background: solid } } /></div>
-			<input type="range" className="of-colorpick__hue" min="0" max="359" value={ Math.round( hsv.h ) } aria-label={ __( 'Hue', 'openforms' ) } onChange={ ( e ) => set( { ...hsv, h: Number( e.target.value ) } ) } />
-			<input type="range" className="of-colorpick__alpha" min="0" max="100" value={ Math.round( alpha * 100 ) } style={ { '--c': solid } } aria-label={ __( 'Opacity', 'openforms' ) } onChange={ ( e ) => set( hsv, Number( e.target.value ) / 100 ) } />
-			<div className="of-colorpick__row">
+			<input type="range" className="lbf-a-colorpick__hue" min="0" max="359" value={ Math.round( hsv.h ) } aria-label={ __( 'Hue', 'liberonda-forms' ) } onChange={ ( e ) => set( { ...hsv, h: Number( e.target.value ) } ) } />
+			<input type="range" className="lbf-a-colorpick__alpha" min="0" max="100" value={ Math.round( alpha * 100 ) } style={ { '--c': solid } } aria-label={ __( 'Opacity', 'liberonda-forms' ) } onChange={ ( e ) => set( hsv, Number( e.target.value ) / 100 ) } />
+			<div className="lbf-a-colorpick__row">
 				<input
-					data-of-first
-					className="of-input"
+					data-lbf-a-first
+					className="lbf-a-input"
 					dir="ltr"
 					value={ typed }
 					spellCheck={ false }
-					aria-label={ sprintf( __( '%s, colour code', 'openforms' ), label ) }
+					aria-label={ sprintf( __( '%s, colour code', 'liberonda-forms' ), label ) }
 					onChange={ ( e ) => {
 						setTyped( e.target.value );
 						const v = e.target.value.trim();
@@ -115,11 +115,11 @@ function Panel( { value, fallback, onChange, onReset, label } ) {
 					onBlur={ () => sent.current && setTyped( sent.current ) }
 				/>
 				<output>{ Math.round( alpha * 100 ) }%</output>
-				{ window.EyeDropper && <button type="button" className="of-icobtn" title={ __( 'Pick from the screen', 'openforms' ) } aria-label={ __( 'Pick from the screen', 'openforms' ) } onClick={ () => new window.EyeDropper().open().then( ( out ) => pick( hex( read( out.sRGBHex ) ) ), () => {} ) }><Icon name="dropper" size={ 16 } /></button> }
+				{ window.EyeDropper && <button type="button" className="lbf-a-icobtn" title={ __( 'Pick from the screen', 'liberonda-forms' ) } aria-label={ __( 'Pick from the screen', 'liberonda-forms' ) } onClick={ () => new window.EyeDropper().open().then( ( out ) => pick( hex( read( out.sRGBHex ) ) ), () => {} ) }><Icon name="dropper" size={ 16 } /></button> }
 			</div>
-			<Swatches label={ __( 'Theme', 'openforms' ) } list={ theme() } value={ value } onPick={ pick } />
-			<Swatches label={ __( 'Recent', 'openforms' ) } list={ recent } value={ value } onPick={ pick } />
-			{ onReset && value && <button type="button" className="of-textbtn" onClick={ onReset }><Icon name="reset" size={ 14 } />{ __( 'Remove this colour', 'openforms' ) }</button> }
+			<Swatches label={ __( 'Theme', 'liberonda-forms' ) } list={ theme() } value={ value } onPick={ pick } />
+			<Swatches label={ __( 'Recent', 'liberonda-forms' ) } list={ recent } value={ value } onPick={ pick } />
+			{ onReset && value && <button type="button" className="lbf-a-textbtn" onClick={ onReset }><Icon name="reset" size={ 14 } />{ __( 'Remove this colour', 'liberonda-forms' ) }</button> }
 		</div>
 	);
 }
@@ -128,10 +128,10 @@ function Panel( { value, fallback, onChange, onReset, label } ) {
 export function ColorButton( { value, fallback, label, onChange, onReset, describedBy } ) {
 	const [ at, setAt ] = useState( null );
 	const shown = solidOf( value || fallback ) || '';
-	const words = value ? ( value.startsWith( 'var(' ) ? ( theme().find( ( c ) => c.value === value ) || { name: __( 'Theme', 'openforms' ) } ).name : value ) : __( 'Auto', 'openforms' );
+	const words = value ? ( value.startsWith( 'var(' ) ? ( theme().find( ( c ) => c.value === value ) || { name: __( 'Theme', 'liberonda-forms' ) } ).name : value ) : __( 'Auto', 'liberonda-forms' );
 	return (
-		<span className="of-colorbtn">
-			<button type="button" className={ cx( ! value && 'is-inherited' ) } aria-haspopup="dialog" aria-expanded={ !! at } aria-label={ sprintf( __( '%1$s: %2$s', 'openforms' ), label, words ) } aria-describedby={ describedBy } onClick={ ( e ) => setAt( at ? null : e.currentTarget ) }>
+		<span className="lbf-a-colorbtn">
+			<button type="button" className={ cx( ! value && 'is-inherited' ) } aria-haspopup="dialog" aria-expanded={ !! at } aria-label={ sprintf( __( '%1$s: %2$s', 'liberonda-forms' ), label, words ) } aria-describedby={ describedBy } onClick={ ( e ) => setAt( at ? null : e.currentTarget ) }>
 				<i style={ { '--c': shown || 'transparent' } } className={ cx( ! shown && 'is-none' ) } />
 				<span dir="ltr">{ words }</span>
 			</button>

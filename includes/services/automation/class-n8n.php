@@ -2,10 +2,10 @@
 /**
  * n8n.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Automation;
+namespace Liberonda\Forms\Services\Automation;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,12 +22,12 @@ class N8n extends Preset {
 		return array(
 			'name'     => 'n8n',
 			'category' => 'automation',
-			'text'     => __( 'Starts a workflow of n8n, in the cloud or on a server of yours.', 'openforms' ),
+			'text'     => __( 'Starts a workflow of n8n, in the cloud or on a server of yours.', 'liberonda-forms' ),
 			'link'     => 'https://app.n8n.cloud/',
 			'steps'    => array(
-				__( 'Begin the workflow with the node "Webhook", with the method POST.', 'openforms' ),
-				__( 'Publish the workflow, then copy the production address and paste it here. The test address only works while the editor is listening.', 'openforms' ),
-				__( 'An n8n on this server or in a private network needs the filter openforms_allow_private_hosts.', 'openforms' ),
+				__( 'Begin the workflow with the node "Webhook", with the method POST.', 'liberonda-forms' ),
+				__( 'Publish the workflow, then copy the production address and paste it here. The test address only works while the editor is listening.', 'liberonda-forms' ),
+				__( 'An n8n on this server or in a private network needs the filter liberonda_forms_allow_private_hosts.', 'liberonda-forms' ),
 			),
 		);
 	}

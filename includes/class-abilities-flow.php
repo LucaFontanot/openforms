@@ -2,10 +2,10 @@
 /**
  * Nothing new is read out of a sensitive answer.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -38,7 +38,7 @@ class Abilities_Flow {
 		if ( ! $new ) {
 			return self::preset( $base, $after, $tainted );
 		}
-		return Abilities_Guard::no( 'field.' . strtok( reset( $new ), ' ' ), __( 'a rule that depends on a sensitive answer, directly or through other fields, would give that answer away', 'openforms' ) );
+		return Abilities_Guard::no( 'field.' . strtok( reset( $new ), ' ' ), __( 'a rule that depends on a sensitive answer, directly or through other fields, would give that answer away', 'liberonda-forms' ) );
 	}
 
 	/**
@@ -54,7 +54,7 @@ class Abilities_Flow {
 			$had = isset( $old[ $field['id'] ] ) ? Abilities_Guard::preset( $old[ $field['id'] ] ) : array( '', array() );
 			$now = Abilities_Guard::preset( $field );
 			if ( array( '', array() ) !== $now && Abilities_Guard::differs( $had, $now ) ) {
-				return Abilities_Guard::no( "field.{$field['key']}", __( 'it is shown or filled by a sensitive answer: an assistant sets no value in advance on it', 'openforms' ) );
+				return Abilities_Guard::no( "field.{$field['key']}", __( 'it is shown or filled by a sensitive answer: an assistant sets no value in advance on it', 'liberonda-forms' ) );
 			}
 		}
 		return null;

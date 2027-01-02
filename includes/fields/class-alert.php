@@ -2,13 +2,13 @@
 /**
  * A text that should not be missed.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Icons;
-use OpenForms\Schema;
+use Liberonda\Forms\Icons;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,7 +31,7 @@ class Alert extends Display {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Notice box', 'openforms' );
+		return __( 'Notice box', 'liberonda-forms' );
 	}
 
 	/** Extra settings. */
@@ -40,17 +40,17 @@ class Alert extends Display {
 			array(
 				'key'     => 'tone',
 				'type'    => 'select',
-				'label'   => __( 'Kind', 'openforms' ),
+				'label'   => __( 'Kind', 'liberonda-forms' ),
 				'choices' => array(
-					'info'    => __( 'Information', 'openforms' ),
-					'success' => __( 'Good news', 'openforms' ),
-					'warning' => __( 'Take care', 'openforms' ),
-					'danger'  => __( 'Important', 'openforms' ),
+					'info'    => __( 'Information', 'liberonda-forms' ),
+					'success' => __( 'Good news', 'liberonda-forms' ),
+					'warning' => __( 'Take care', 'liberonda-forms' ),
+					'danger'  => __( 'Important', 'liberonda-forms' ),
 				),
 				'default' => 'info',
 				'group'   => 'content',
 			),
-			array( 'key' => 'content', 'type' => 'rich', 'label' => __( 'Text', 'openforms' ), 'default' => '', 'group' => 'content' ),
+			array( 'key' => 'content', 'type' => 'rich', 'label' => __( 'Text', 'liberonda-forms' ), 'default' => '', 'group' => 'content' ),
 		);
 	}
 
@@ -77,8 +77,8 @@ class Alert extends Display {
 	public function control( array $field, $value, array $ctx ): string {
 		$icon = Icons::has( isset( $field['icon'] ) ? $field['icon'] : '' ) ? $field['icon'] : self::ICONS[ $field['tone'] ];
 
-		return '<div class="opf-alert opf-alert-' . esc_attr( $field['tone'] ) . '" role="note">' . Icons::svg( $icon ) . '<div class="opf-alert-body">'
-			. ( '' === $field['label'] ? '' : '<strong class="opf-alert-title">' . esc_html( $field['label'] ) . '</strong>' )
+		return '<div class="lbf-alert lbf-alert-' . esc_attr( $field['tone'] ) . '" role="note">' . Icons::svg( $icon ) . '<div class="lbf-alert-body">'
+			. ( '' === $field['label'] ? '' : '<strong class="lbf-alert-title">' . esc_html( $field['label'] ) . '</strong>' )
 			. wp_kses_post( wpautop( $field['content'] ) ) . '</div></div>';
 	}
 }

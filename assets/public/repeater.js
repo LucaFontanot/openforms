@@ -1,12 +1,12 @@
 /**
- * OpenForms repeating groups: rows are added, removed with a way back, duplicated, and moved with
+ * Liberonda Forms repeating groups: rows are added, removed with a way back, duplicated, and moved with
  * buttons or by dragging. The form itself reads and checks what is in them; here the page is kept.
  * Without this script the rows printed by the server can be filled in.
  */
 ( function () {
 	'use strict';
 
-	const MARK = '__opf_row__';
+	const MARK = '__liberonda_forms_row__';
 	// Modules that help with one field: they start again in each new row. One of another plugin does
 	// when it has the property "rows" and uses api.all(), api.holds() and api.config.fields.
 	const HELPERS = /^(address|phone|counter|rating|slider|ranking|color|combobox|calendar|choices|typing|suggest|grow|richtext|prefill|calc)$/;
@@ -56,7 +56,7 @@
 			// A row that was removed hears nothing until it is back.
 			on: ( name, fn ) => api.on( name, ( event ) => node.isConnected && fn( event ) ),
 		} );
-		for ( const [ name, module ] of Object.entries( window.opfModules || {} ) ) {
+		for ( const [ name, module ] of Object.entries( window.liberondaFormsModules || {} ) ) {
 			if ( ! HELPERS.test( name ) && ! module.rows ) {
 				continue;
 			}
@@ -70,10 +70,10 @@
 
 	// What was written in one row, put in another that has the same controls.
 	const copyControls = ( from, to ) => {
-		const suffix = ( el, node ) => el.name.slice( el.name.indexOf( `][${ node.dataset.opfRow }]` ) + node.dataset.opfRow.length + 3 );
+		const suffix = ( el, node ) => el.name.slice( el.name.indexOf( `][${ node.dataset.lbfRow }]` ) + node.dataset.lbfRow.length + 3 );
 		const choice = ( el ) => /^(checkbox|radio)$/.test( el.type );
 		const name = ( el, node ) => suffix( el, node ) + ( choice( el ) ? '=' + el.value : '' );
-		const controls = ( node ) => [ ...node.querySelectorAll( '.opf-row-fields :is(input, select, textarea)[name]' ) ];
+		const controls = ( node ) => [ ...node.querySelectorAll( '.lbf-row-fields :is(input, select, textarea)[name]' ) ];
 		const had = new Map( controls( from ).map( ( el ) => [ name( el, from ), el ] ) );
 		for ( const el of controls( to ) ) {
 			const source = had.get( name( el, to ) );
@@ -92,8 +92,8 @@
 
 	const open = ( field, api ) => {
 		const wrap = api.field( field.key );
-		const box = wrap?.querySelector( '[data-opf-rows]' );
-		const template = wrap?.querySelector( 'template[data-opf-row-template]' );
+		const box = wrap?.querySelector( '[data-lbf-rows]' );
+		const template = wrap?.querySelector( 'template[data-lbf-row-template]' );
 		if ( ! box || ! template ) {
 			return null;
 		}
@@ -101,32 +101,32 @@
 			return sheets.get( wrap );
 		}
 		const { key } = field;
-		const form = document.getElementById( wrap.dataset.opfForm );
+		const form = document.getElementById( wrap.dataset.lbfForm );
 		const words = api.config.texts.ui;
 		// The number of rows may be the answer of another field: then nobody adds or removes.
 		const free = ! field.from;
-		const add = wrap.querySelector( '[data-opf-row-add]' );
-		const said = make( 'span', { class: 'opf-sr', role: 'status' } );
-		const back = make( 'p', { class: 'opf-row-back', hidden: '' } );
+		const add = wrap.querySelector( '[data-lbf-row-add]' );
+		const said = make( 'span', { class: 'lbf-sr', role: 'status' } );
+		const back = make( 'p', { class: 'lbf-row-back', hidden: '' } );
 		const tools = new WeakMap();
 		// Rows taken away because the number went down: they come back with what was in them.
 		let parked = [];
 		let next = 0;
 
 		const rows = () => api.rowsOf( key );
-		const nodes = () => [ ...box.querySelectorAll( ':scope > [data-opf-row]' ) ];
+		const nodes = () => [ ...box.querySelectorAll( ':scope > [data-lbf-row]' ) ];
 		const titleOf = ( node ) => rows().find( ( row ) => row.node === node )?.title || '';
 		const off = () => !! api.state( key )?.disabled;
 		const tell = ( text ) => ( said.textContent = text );
-		const report = ( action ) => form.dispatchEvent( new CustomEvent( 'opf:rows', { bubbles: true, detail: { key, count: nodes().length, action } } ) );
-		const enter = ( node ) => [ ...node.querySelectorAll( '.opf-row-fields :is(input:not([type="hidden"]), select, textarea, button, [contenteditable="true"])' ) ].find( ( el ) => ! el.disabled && el.tabIndex >= 0 && el.getClientRects().length )?.focus();
+		const report = ( action ) => form.dispatchEvent( new CustomEvent( 'liberonda_forms:rows', { bubbles: true, detail: { key, count: nodes().length, action } } ) );
+		const enter = ( node ) => [ ...node.querySelectorAll( '.lbf-row-fields :is(input:not([type="hidden"]), select, textarea, button, [contenteditable="true"])' ) ].find( ( el ) => ! el.disabled && el.tabIndex >= 0 && el.getClientRects().length )?.focus();
 
 		const refresh = () => {
 			const list = rows();
 			const [ least, most ] = api.rowLimits( key );
 			const still = off();
 			list.forEach( ( { node, title }, n ) => {
-				node.querySelector( '.opf-row-title' ).textContent = title;
+				node.querySelector( '.lbf-row-title' ).textContent = title;
 				const own = tools.get( node );
 				if ( ! own ) {
 					return;
@@ -150,7 +150,7 @@
 			if ( undo ) {
 				undo.disabled = still || list.length >= most;
 			}
-			wrap.classList.toggle( 'opf-rows-none', ! free && ! list.length );
+			wrap.classList.toggle( 'lbf-rows-none', ! free && ! list.length );
 		};
 		const changed = ( action ) => {
 			refresh();
@@ -180,7 +180,7 @@
 			}
 			event.preventDefault();
 			grip.setPointerCapture( event.pointerId );
-			node.classList.add( 'opf-row-held' );
+			node.classList.add( 'lbf-row-held' );
 			const title = titleOf( node );
 			let start = event.clientY;
 			let moved = false;
@@ -208,7 +208,7 @@
 				grip.removeEventListener( 'pointermove', follow );
 				grip.removeEventListener( 'pointerup', end );
 				grip.removeEventListener( 'pointercancel', end );
-				node.classList.remove( 'opf-row-held' );
+				node.classList.remove( 'lbf-row-held' );
 				node.style.translate = '';
 				if ( moved ) {
 					changed( 'move' );
@@ -226,7 +226,7 @@
 			const title = titleOf( node );
 			node.remove();
 			forget();
-			const undo = make( 'button', { type: 'button', class: 'opf-row-undo' }, words.rowUndo );
+			const undo = make( 'button', { type: 'button', class: 'lbf-row-undo' }, words.rowUndo );
 			undo.addEventListener( 'click', () => {
 				const now = nodes();
 				if ( now[ at ] ) {
@@ -252,7 +252,7 @@
 		const settle = ( node ) => {
 			if ( free ) {
 				const tool = ( name, act ) => {
-					const button = make( 'button', { type: 'button', class: `opf-row-tool opf-row-${ name }` }, drawn( DRAWN[ name ] ) );
+					const button = make( 'button', { type: 'button', class: `lbf-row-tool lbf-row-${ name }` }, drawn( DRAWN[ name ] ) );
 					button.addEventListener( 'click', act );
 					return button;
 				};
@@ -263,7 +263,7 @@
 					( one.disabled ? two : one ).focus();
 				};
 				const own = {
-					grip: make( 'span', { class: 'opf-row-grip', 'aria-hidden': 'true' }, ...Array.from( { length: 6 }, () => make( 'i' ) ) ),
+					grip: make( 'span', { class: 'lbf-row-grip', 'aria-hidden': 'true' }, ...Array.from( { length: 6 }, () => make( 'i' ) ) ),
 					up: tool( 'up', shift( -1 ) ),
 					down: tool( 'down', shift( 1 ) ),
 					copy: tool( 'copy', () => insert( node ) ),
@@ -271,9 +271,9 @@
 				};
 				own.grip.addEventListener( 'pointerdown', drag( node, own.grip ) );
 				tools.set( node, own );
-				const head = node.querySelector( '.opf-row-head' );
+				const head = node.querySelector( '.lbf-row-head' );
 				head.prepend( own.grip );
-				head.append( make( 'span', { class: 'opf-row-tools' }, own.up, own.down, own.copy, own.remove ) );
+				head.append( make( 'span', { class: 'lbf-row-tools' }, own.up, own.down, own.copy, own.remove ) );
 			}
 			const row = rows().find( ( one ) => one.node === node );
 			if ( row ) {
@@ -305,7 +305,7 @@
 			const source = from && rows().find( ( one ) => one.node === from );
 			( source ? source.fields : [] ).forEach( ( one, n ) => {
 				// What is not kept in plain controls, such as an order.
-				const type = window.opfTypes?.[ one.type ];
+				const type = window.liberondaFormsTypes?.[ one.type ];
 				if ( type?.read && type.write ) {
 					type.write( row.fields[ n ], api, type.read( one, api ) );
 				}
@@ -359,7 +359,7 @@
 
 		const sheet = { fit };
 		sheets.set( wrap, sheet );
-		next = Math.max( -1, ...nodes().map( ( node ) => Number( node.dataset.opfRow ) ) ) + 1;
+		next = Math.max( -1, ...nodes().map( ( node ) => Number( node.dataset.lbfRow ) ) ) + 1;
 		nodes().forEach( settle );
 		box.after( back, said );
 		if ( add ) {
@@ -383,7 +383,7 @@
 		return sheet;
 	};
 
-	( window.opfTypes = window.opfTypes || {} ).repeater = {
+	( window.liberondaFormsTypes = window.liberondaFormsTypes || {} ).repeater = {
 		// api.rows( key, count )
 		rows: ( field, api, count ) => open( field, api )?.fit( count ),
 		write: ( field, api, value ) => {
@@ -405,7 +405,7 @@
 				.join( '\n' ),
 	};
 
-	( window.opfModules = window.opfModules || {} ).repeater = ( form, api ) => {
+	( window.liberondaFormsModules = window.liberondaFormsModules || {} ).repeater = ( form, api ) => {
 		for ( const field of api.config.fields ) {
 			if ( 'repeater' === field.type ) {
 				open( field, api );

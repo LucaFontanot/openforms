@@ -2,18 +2,18 @@
 /**
  * The numbers of the page "Statistics".
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Stats;
+namespace Liberonda\Forms\Stats;
 
-use OpenForms\Entries;
-use OpenForms\Fields;
-use OpenForms\Forms;
-use OpenForms\Install;
-use OpenForms\Rest;
-use OpenForms\Settings;
-use OpenForms\Stats;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Rest;
+use Liberonda\Forms\Settings;
+use Liberonda\Forms\Stats;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -42,15 +42,15 @@ class Figures {
 		$to   = '' === $to ? wp_date( 'Y-m-d' ) : $to;
 		$from = '' === $from ? self::shift( $to, -29 ) : $from;
 		if ( ! self::is_day( $from ) || ! self::is_day( $to ) || $from > $to ) {
-			return Rest::error( 'opf_bad_filter', __( 'Choose a first day that is not after the last one.', 'openforms' ) );
+			return Rest::error( 'liberonda_forms_bad_filter', __( 'Choose a first day that is not after the last one.', 'liberonda-forms' ) );
 		}
 		$length = self::length( $from, $to );
 		if ( $length > self::LONGEST ) {
-			return Rest::error( 'opf_bad_filter', __( 'Choose three years at most.', 'openforms' ) );
+			return Rest::error( 'liberonda_forms_bad_filter', __( 'Choose three years at most.', 'liberonda-forms' ) );
 		}
 		$form = $form_id ? Forms::get( $form_id ) : null;
 		if ( $form_id && ! $form ) {
-			return Rest::error( 'opf_not_found', __( 'This form does not exist.', 'openforms' ), 404 );
+			return Rest::error( 'liberonda_forms_not_found', __( 'This form does not exist.', 'liberonda-forms' ), 404 );
 		}
 		return Store::cached(
 			array( 'figures', $form_id, $from, $to, wp_date( 'Y-m-d' ), Settings::get( 'stats.enabled' ) ),
@@ -205,8 +205,8 @@ class Figures {
 		$out = array();
 		foreach ( $pages as $n => $page ) {
 			/* translators: %d: number of a page. */
-			$number = sprintf( __( 'Page %d', 'openforms' ), $n + 1 );
-			$named  = '' !== $page[1] && ! in_array( $page[1], array( 'New page', __( 'New page', 'openforms' ) ), true );
+			$number = sprintf( __( 'Page %d', 'liberonda-forms' ), $n + 1 );
+			$named  = '' !== $page[1] && ! in_array( $page[1], array( 'New page', __( 'New page', 'liberonda-forms' ) ), true );
 			$out[]  = array(
 				'key'   => $page[0],
 				'label' => $named ? $number . ': ' . $page[1] : $number,
@@ -218,17 +218,17 @@ class Figures {
 	/** From seeing the form to sending it, with its pages in between. */
 	private static function steps( array $doc, array $totals, array $reached ): array {
 		$steps = array(
-			array( 'label' => __( 'Saw the form', 'openforms' ), 'n' => $totals['views'] ),
-			array( 'label' => __( 'Started to fill it in', 'openforms' ), 'n' => $totals['starts'] ),
+			array( 'label' => __( 'Saw the form', 'liberonda-forms' ), 'n' => $totals['views'] ),
+			array( 'label' => __( 'Started to fill it in', 'liberonda-forms' ), 'n' => $totals['starts'] ),
 		);
 		foreach ( array_slice( self::pages( $doc ), 1 ) as $page ) {
 			$steps[] = array(
 				/* translators: %s: name of a page of a form. */
-				'label' => sprintf( __( 'Reached %s', 'openforms' ), $page['label'] ),
+				'label' => sprintf( __( 'Reached %s', 'liberonda-forms' ), $page['label'] ),
 				'n'     => self::at( $reached, $page['key'] ),
 			);
 		}
-		$steps[] = array( 'label' => __( 'Sent it', 'openforms' ), 'n' => $totals['sent'] );
+		$steps[] = array( 'label' => __( 'Sent it', 'liberonda-forms' ), 'n' => $totals['sent'] );
 		return $steps;
 	}
 

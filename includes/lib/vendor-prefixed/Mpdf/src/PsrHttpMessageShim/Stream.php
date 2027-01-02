@@ -1,11 +1,11 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\PsrHttpMessageShim;
+namespace LiberondaFormsLib\Mpdf\PsrHttpMessageShim;
 
 /**
  * @link nyholm/psr7
  */
-class Stream implements \OpenFormsLib\Psr\Http\Message\StreamInterface
+class Stream implements \LiberondaFormsLib\Psr\Http\Message\StreamInterface
 {
 	/**
 	 * A resource reference.

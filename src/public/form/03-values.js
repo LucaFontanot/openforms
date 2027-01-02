@@ -1,17 +1,17 @@
 		/* Piece 3 (inside start): reading and writing the controls of a field. */
 
 		const controls = ( key ) => {
-			const name = `opf[${ key }]`;
+			const name = `liberonda_forms[${ key }]`;
 			// A group has none of its own.
 			if ( groups.has( key ) ) {
 				return [];
 			}
 			return [ ...form.elements ].filter( ( el ) => el.name === name || el.name.startsWith( name + '[' ) );
 		};
-		const wrapper = ( key ) => all( `.opf-field[data-opf-field="${ key }"]` )[ 0 ];
-		// "opf[key][city]" has the part "city"; "opf[key]" and "opf[key][]" have none.
+		const wrapper = ( key ) => all( `.lbf-field[data-lbf-field="${ key }"]` )[ 0 ];
+		// "liberonda_forms[key][city]" has the part "city"; "liberonda_forms[key]" and "liberonda_forms[key][]" have none.
 		// What stands for a field without named controls (an order, files) has no name at all.
-		const partName = ( el, key ) => ( el.name || '' ).slice( key.length + 5 ).replace( /^\[|(\]\[)?\]$/g, '' );
+		const partName = ( el, key ) => ( el.name || '' ).slice( key.length + 17 ).replace( /^\[|(\]\[)?\]$/g, '' );
 
 		const number = ( raw ) => {
 			const [ point, group ] = data.number;
@@ -41,7 +41,7 @@
 
 		// The value of a field as the server would read it.
 		// A type with controls of its own brings what is particular to it: { read, write, check, shown }.
-		const own = ( { type }, name ) => window.opfTypes?.[ type ]?.[ name ];
+		const own = ( { type }, name ) => window.liberondaFormsTypes?.[ type ]?.[ name ];
 
 		const read = ( field ) => {
 			const { key, type } = field;
@@ -136,10 +136,10 @@
 		// Puts back on the controls what a rule requires: the page prints conditional fields without it.
 		const require = ( field, on ) => {
 			const wrap = wrapper( field.key );
-			const mark = [ ...( wrap?.querySelectorAll( '.opf-required:not(.opf-part-mark)' ) || [] ) ].find( ( one ) => one.closest( '.opf-field' ) === wrap );
-			const label = wrap?.querySelector( 'legend.opf-label, label.opf-label, .opf-consent span' );
+			const mark = [ ...( wrap?.querySelectorAll( '.lbf-required:not(.lbf-part-mark)' ) || [] ) ].find( ( one ) => one.closest( '.lbf-field' ) === wrap );
+			const label = wrap?.querySelector( 'legend.lbf-label, label.lbf-label, .lbf-consent span' );
 			if ( on && ! mark && data.mark && label ) {
-				label.append( ' ', make( 'span', { class: 'opf-required', 'aria-hidden': 'true' }, '*' ) );
+				label.append( ' ', make( 'span', { class: 'lbf-required', 'aria-hidden': 'true' }, '*' ) );
 			} else if ( ! on && mark ) {
 				mark.remove();
 			}
@@ -148,17 +148,17 @@
 			}
 			if ( 'address' === field.type ) {
 				// address.js decides part by part; it only needs to know whether the field is required.
-				const box = wrap?.querySelector( '[data-opf-address]' );
+				const box = wrap?.querySelector( '[data-lbf-address]' );
 				if ( box ) {
-					box.dataset.opfAddress = JSON.stringify( { ...JSON.parse( box.dataset.opfAddress ), ctx: on } );
+					box.dataset.lbfAddress = JSON.stringify( { ...JSON.parse( box.dataset.lbfAddress ), ctx: on } );
 				}
 			}
 			const parts = data.texts.fields[ field.key ].parts || {};
 			// A name of which one word is enough carries its mark on the first box.
 			const some = 'name' === field.type && field.any;
-			wrap?.querySelectorAll( '.opf-part-mark' ).forEach( ( one ) => {
-				const part = one.closest( '[data-opf-part]' )?.dataset.opfPart;
-				one.hidden = ! on || ( 'address' === field.type ? 'country' !== part && ! ( wrap.querySelector( '[data-opf-needs]' )?.dataset.opfNeeds.split( ' ' ) || field.needs || [ 'line1' ] ).includes( part ) : some ? 'first' !== part : 'name' === field.type && ! has( parts, part ) );
+			wrap?.querySelectorAll( '.lbf-part-mark' ).forEach( ( one ) => {
+				const part = one.closest( '[data-lbf-part]' )?.dataset.lbfPart;
+				one.hidden = ! on || ( 'address' === field.type ? 'country' !== part && ! ( wrap.querySelector( '[data-lbf-needs]' )?.dataset.lbfNeeds.split( ' ' ) || field.needs || [ 'line1' ] ).includes( part ) : some ? 'first' !== part : 'name' === field.type && ! has( parts, part ) );
 			} );
 			for ( const el of controls( field.key ) ) {
 				const part = partName( el, field.key );
@@ -168,7 +168,7 @@
 				if ( 'address' === field.type ) {
 					if ( ! on ) {
 						el.required = false;
-					} else if ( ! wrap.querySelector( '[data-opf-needs]' ) ) {
+					} else if ( ! wrap.querySelector( '[data-lbf-needs]' ) ) {
 						el.required = 'country' === part || ( field.needs || [ 'line1' ] ).includes( part );
 					}
 				} else {

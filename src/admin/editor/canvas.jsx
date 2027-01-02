@@ -12,9 +12,9 @@ import { fieldLabel, fieldType } from './model';
 import { flat, inside, scope } from './inside';
 
 export const DEVICES = () => [
-	{ value: 'desktop', title: __( 'Computer', 'openforms' ), icon: 'desktop-size' },
-	{ value: 'tablet', title: __( 'Tablet', 'openforms' ), icon: 'tablet-size' },
-	{ value: 'phone', title: __( 'Phone', 'openforms' ), icon: 'phone-size' },
+	{ value: 'desktop', title: __( 'Computer', 'liberonda-forms' ), icon: 'desktop-size' },
+	{ value: 'tablet', title: __( 'Tablet', 'liberonda-forms' ), icon: 'tablet-size' },
+	{ value: 'phone', title: __( 'Phone', 'liberonda-forms' ), icon: 'phone-size' },
 ];
 
 // The least width a form is drawn at: where the panel has less room the drawing is made smaller,
@@ -70,13 +70,13 @@ export function Canvas( { innerRef, doc, formId, device = 'desktop', selected, g
 		last.current = { drawn, doc, device, editing, pages: manyPages, zoom };
 		freshen( el, marks.current, doc );
 		addStubs( el, doc );
-		el.querySelectorAll( '.of-editing' ).forEach( ( n ) => n.classList.remove( 'of-editing' ) );
+		el.querySelectorAll( '.lbf-a-editing' ).forEach( ( n ) => n.classList.remove( 'lbf-a-editing' ) );
 		const mark = editing && marks.current.get( editing );
 		if ( mark ) {
-			( mark.input || mark.node.parentElement ).classList.add( 'of-editing' );
+			( mark.input || mark.node.parentElement ).classList.add( 'lbf-a-editing' );
 		} else if ( editing ) {
-			const stub = el.querySelector( `[data-of-stub="${ editing.split( '|' )[ 0 ] }"]` );
-			stub && stub.classList.add( 'of-editing' );
+			const stub = el.querySelector( `[data-lbf-a-stub="${ editing.split( '|' )[ 0 ] }"]` );
+			stub && stub.classList.add( 'lbf-a-editing' );
 		}
 		place();
 	};
@@ -99,7 +99,7 @@ export function Canvas( { innerRef, doc, formId, device = 'desktop', selected, g
 		const was = known.current;
 		known.current = boxes;
 		if ( selected && boxes[ selected ] && ! was[ selected ] && Object.keys( was ).length ) {
-			const card = sheet.current.querySelector( `[data-of-id="${ selected }"]` );
+			const card = sheet.current.querySelector( `[data-lbf-a-id="${ selected }"]` );
 			card && card.scrollIntoView( { block: 'nearest' } );
 		}
 	}, [ boxes ] );
@@ -120,7 +120,7 @@ export function Canvas( { innerRef, doc, formId, device = 'desktop', selected, g
 		}
 	};
 	const cardRect = ( id ) => {
-		const { left, top, right, width } = sheet.current.querySelector( `[data-of-id="${ id }"]` ).getBoundingClientRect();
+		const { left, top, right, width } = sheet.current.querySelector( `[data-lbf-a-id="${ id }"]` ).getBoundingClientRect();
 		return { left: left + 8, top: top + 8, right, width: Math.min( width - 80, 240 ), height: 24 };
 	};
 	const overWord = ( field, e ) => !! markAt( marks.current, e.clientX, e.clientY, field.id );
@@ -129,7 +129,7 @@ export function Canvas( { innerRef, doc, formId, device = 'desktop', selected, g
 		setEditing( null );
 		if ( back ) {
 			window.requestAnimationFrame( () => {
-				const el = sheet.current.querySelector( owner === 'form' ? `[data-of-button="${ editing.split( '|' )[ 1 ] }"]` : `[data-of-id="${ owner }"] .of-card__pick` );
+				const el = sheet.current.querySelector( owner === 'form' ? `[data-lbf-a-button="${ editing.split( '|' )[ 1 ] }"]` : `[data-lbf-a-id="${ owner }"] .lbf-a-card__pick` );
 				el && el.focus( { preventScroll: true } );
 			} );
 		}
@@ -161,18 +161,18 @@ export function Canvas( { innerRef, doc, formId, device = 'desktop', selected, g
 	}
 
 	return (
-		<div className={ cx( 'of-canvas', drag.ghost && 'is-dragging' ) } ref={ innerRef } tabIndex={ -1 } role="region" aria-label={ __( 'Your form', 'openforms' ) } onPointerDown={ ( e ) => ( e.target === e.currentTarget || e.target === sheet.current ) && actions.select( null ) }>
-			{ failed && <Notice tone="warn" action={ <Button small onClick={ retry }>{ __( 'Try again', 'openforms' ) }</Button> }>{ __( 'The drawing is not up to date: the site did not answer. Your changes are kept.', 'openforms' ) }</Notice> }
-			<div className={ `of-canvas__sheet of-canvas__sheet--${ device }` } style={ { '--of-zoom': zoom, ...( zoom < 1 ? { '--of-air': '26px' } : {} ) } } ref={ sheet }>
+		<div className={ cx( 'lbf-a-canvas', drag.ghost && 'is-dragging' ) } ref={ innerRef } tabIndex={ -1 } role="region" aria-label={ __( 'Your form', 'liberonda-forms' ) } onPointerDown={ ( e ) => ( e.target === e.currentTarget || e.target === sheet.current ) && actions.select( null ) }>
+			{ failed && <Notice tone="warn" action={ <Button small onClick={ retry }>{ __( 'Try again', 'liberonda-forms' ) }</Button> }>{ __( 'The drawing is not up to date: the site did not answer. Your changes are kept.', 'liberonda-forms' ) }</Notice> }
+			<div className={ `lbf-a-canvas__sheet lbf-a-canvas__sheet--${ device }` } style={ { '--lbf-a-zoom': zoom, ...( zoom < 1 ? { '--lbf-a-air': '26px' } : {} ) } } ref={ sheet }>
 				<Stage html={ fields.length && drawn ? drawn.html : '' } innerRef={ stage } onDraw={ onDraw } pages={ manyPages } />
 				{ ! fields.length && (
-					<div className={ cx( 'of-canvas__empty', drag.target !== null && 'is-target' ) }>
-						<h2>{ __( 'Your form is empty', 'openforms' ) }</h2>
-						<p>{ __( 'Pick a field from the list, or drag it here.', 'openforms' ) }</p>
-						<Button kind="primary" icon="plus" onClick={ () => onAdd( 'text' ) }>{ __( 'Add a text field', 'openforms' ) }</Button>
+					<div className={ cx( 'lbf-a-canvas__empty', drag.target !== null && 'is-target' ) }>
+						<h2>{ __( 'Your form is empty', 'liberonda-forms' ) }</h2>
+						<p>{ __( 'Pick a field from the list, or drag it here.', 'liberonda-forms' ) }</p>
+						<Button kind="primary" icon="plus" onClick={ () => onAdd( 'text' ) }>{ __( 'Add a text field', 'liberonda-forms' ) }</Button>
 					</div>
 				) }
-				<ul className="of-canvas__grid" aria-label={ __( 'Fields in order', 'openforms' ) }>
+				<ul className="lbf-a-canvas__grid" aria-label={ __( 'Fields in order', 'liberonda-forms' ) }>
 					{ fields.flatMap( ( x, n ) => [ { f: x, i: n, list: fields }, ...inside( x ).map( ( y, m ) => ( { f: y, i: m, list: x.fields, owner: x } ) ) ] ).map( ( { f, i, list, owner } ) => (
 						<Card
 							key={ f.id }
@@ -198,16 +198,16 @@ export function Canvas( { innerRef, doc, formId, device = 'desktop', selected, g
 					) ) }
 				</ul>
 				{ fields.length > 0 && buttons.map( ( b ) => (
-					<button key={ b.key } type="button" className="of-canvas__button" data-of-button={ b.key } style={ { left: b.x, top: b.y, width: b.w, height: b.h } } aria-label={ sprintf( __( 'Change the text of the button “%s”', 'openforms' ), doc.settings[ b.key ] || { submit: __( 'Send', 'openforms' ), next: __( 'Next', 'openforms' ), back: __( 'Back', 'openforms' ) }[ b.key ] ) } onClick={ () => setEditing( 'form|' + b.key ) } />
+					<button key={ b.key } type="button" className="lbf-a-canvas__button" data-lbf-a-button={ b.key } style={ { left: b.x, top: b.y, width: b.w, height: b.h } } aria-label={ sprintf( __( 'Change the text of the button “%s”', 'liberonda-forms' ), doc.settings[ b.key ] || { submit: __( 'Send', 'liberonda-forms' ), next: __( 'Next', 'liberonda-forms' ), back: __( 'Back', 'liberonda-forms' ) }[ b.key ] ) } onClick={ () => setEditing( 'form|' + b.key ) } />
 				) ) }
 				{ word && <Inline key={ editing } zoom={ zoom } id={ editing } mark={ word } rect={ () => ( word.card ? cardRect( word.card ) : markRect( word ) ) } sheet={ sheet } doc={ doc } onWrite={ actions.write } onDone={ finish } onTab={ nextWord } /> }
 			</div>
 			{ fields.length > 0 && (
-				<button type="button" className="of-canvas__more" onClick={ ( e ) => setAdding( { anchor: e.currentTarget, at: fields.length } ) }>
-					<Icon name="plus" size={ 18 } />{ __( 'Add a field at the end', 'openforms' ) }<kbd aria-hidden="true">/</kbd>
+				<button type="button" className="lbf-a-canvas__more" onClick={ ( e ) => setAdding( { anchor: e.currentTarget, at: fields.length } ) }>
+					<Icon name="plus" size={ 18 } />{ __( 'Add a field at the end', 'liberonda-forms' ) }<kbd aria-hidden="true">/</kbd>
 				</button>
 			) }
-			{ adding && <QuickAdd anchor={ adding.anchor } label={ adding.after ? sprintf( __( 'Add a field after “%s”', 'openforms' ), fieldLabel( adding.after ) ) : adding.into ? sprintf( __( 'Add a field inside “%s”', 'openforms' ), fieldLabel( fields.find( ( f ) => f.id === adding.into ) ) ) : __( 'Add a field at the end', 'openforms' ) } repeats={ !! adding.into } onClose={ () => setAdding( null ) } onPick={ ( type ) => {
+			{ adding && <QuickAdd anchor={ adding.anchor } label={ adding.after ? sprintf( __( 'Add a field after “%s”', 'liberonda-forms' ), fieldLabel( adding.after ) ) : adding.into ? sprintf( __( 'Add a field inside “%s”', 'liberonda-forms' ), fieldLabel( fields.find( ( f ) => f.id === adding.into ) ) ) : __( 'Add a field at the end', 'liberonda-forms' ) } repeats={ !! adding.into } onClose={ () => setAdding( null ) } onPick={ ( type ) => {
 				setAdding( null );
 				onAdd( type, adding.at, null, adding.into );
 			} } /> }

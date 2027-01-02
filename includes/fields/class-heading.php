@@ -2,12 +2,12 @@
 /**
  * A title.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Icons;
+use Liberonda\Forms\Icons;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class Heading extends Display {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Title', 'openforms' );
+		return __( 'Title', 'liberonda-forms' );
 	}
 
 	/** Extra settings. */
@@ -32,8 +32,8 @@ class Heading extends Display {
 			array(
 				'key'     => 'level',
 				'type'    => 'select',
-				'label'   => __( 'Level', 'openforms' ),
-				'help'    => __( 'Screen readers use it to find their way: do not skip levels.', 'openforms' ),
+				'label'   => __( 'Level', 'liberonda-forms' ),
+				'help'    => __( 'Screen readers use it to find their way: do not skip levels.', 'liberonda-forms' ),
 				'choices' => array(
 					'h2' => 'H2',
 					'h3' => 'H3',
@@ -57,7 +57,7 @@ class Heading extends Display {
 	public function control( array $field, $value, array $ctx ): string {
 		$icon = Icons::svg( isset( $field['icon'] ) ? $field['icon'] : '' );
 
-		return '<div class="opf-heading opf-at-' . esc_attr( $field['text_align'] ) . '"><' . $field['level'] . ' class="opf-heading-title">' . $icon . esc_html( $field['label'] ) . '</' . $field['level'] . '>'
-			. ( '' === $field['help'] ? '' : '<div class="opf-heading-text">' . wp_kses_post( $field['help'] ) . '</div>' ) . '</div>';
+		return '<div class="lbf-heading lbf-at-' . esc_attr( $field['text_align'] ) . '"><' . $field['level'] . ' class="lbf-heading-title">' . $icon . esc_html( $field['label'] ) . '</' . $field['level'] . '>'
+			. ( '' === $field['help'] ? '' : '<div class="lbf-heading-text">' . wp_kses_post( $field['help'] ) . '</div>' ) . '</div>';
 	}
 }

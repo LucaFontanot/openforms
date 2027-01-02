@@ -2,10 +2,10 @@
 /**
  * Queue of e-mails, sent through wp_mail().
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -32,7 +32,7 @@ class Mailer {
 	const CRON_REPLY = 120;
 
 	/** Set for some minutes after the mail server could not be reached. */
-	const DOWN = 'opf_mail_down';
+	const DOWN = 'liberonda_forms_mail_down';
 
 	/** @var int[] Rows written by this request. */
 	private static $mine = array();
@@ -42,25 +42,25 @@ class Mailer {
 	/** Add hooks. */
 	public static function init() {
 		add_filter( 'cron_schedules', array( self::class, 'schedules' ) );
-		add_action( 'opf_mail_event', array( self::class, 'cron' ) );
+		add_action( 'liberonda_forms_mail_event', array( self::class, 'cron' ) );
 		add_action( 'init', array( self::class, 'schedule' ) );
-		add_action( 'opf_daily_event', Hooks::safe( array( self::class, 'digest' ) ), 20 );
+		add_action( 'liberonda_forms_daily_event', Hooks::safe( array( self::class, 'digest' ) ), 20 );
 		Mail_Cron::init();
 	}
 
 	/** The five minute interval. */
 	public static function schedules( $schedules ) {
-		$schedules['opf_five_minutes'] = array(
+		$schedules['liberonda_forms_five_minutes'] = array(
 			'interval' => 5 * MINUTE_IN_SECONDS,
-			'display'  => __( 'Every five minutes', 'openforms' ),
+			'display'  => __( 'Every five minutes', 'liberonda-forms' ),
 		);
 		return $schedules;
 	}
 
 	/** Make sure the queue is looked at. */
 	public static function schedule() {
-		if ( ! wp_next_scheduled( 'opf_mail_event' ) ) {
-			wp_schedule_event( time() + 60, 'opf_five_minutes', 'opf_mail_event' );
+		if ( ! wp_next_scheduled( 'liberonda_forms_mail_event' ) ) {
+			wp_schedule_event( time() + 60, 'liberonda_forms_five_minutes', 'liberonda_forms_mail_event' );
 		}
 	}
 
@@ -96,7 +96,7 @@ class Mailer {
 			return 0;
 		}
 		self::$mine[] = $id;
-		Hooks::action( 'openforms_mail_queued', $id, self::summary( self::get( $id ) ) );
+		Hooks::action( 'liberonda_forms_mail_queued', $id, self::summary( self::get( $id ) ) );
 		if ( ! isset( $mail['status'] ) || 'queued' === $mail['status'] ) {
 			self::later();
 		}
@@ -151,7 +151,7 @@ class Mailer {
 
 	/** Send what was queued once the visitor has the answer. */
 	public static function later() {
-		if ( ! self::$pending && Submission::filtered( 'openforms_send_after_response', true ) ) {
+		if ( ! self::$pending && Submission::filtered( 'liberonda_forms_send_after_response', true ) ) {
 			self::$pending = true;
 			add_action( 'shutdown', array( self::class, 'on_shutdown' ), 100 );
 		}
@@ -163,9 +163,9 @@ class Mailer {
 	 */
 	public static function on_shutdown() {
 		self::$pending = false;
-		if ( Submission::filtered( 'openforms_mail_in_background', Mail_Cron::background() ) ) {
+		if ( Submission::filtered( 'liberonda_forms_mail_in_background', Mail_Cron::background() ) ) {
 			// Its own arguments: WordPress would refuse a copy of the recurring event.
-			wp_schedule_single_event( time(), 'opf_mail_event', array( 'now' ) );
+			wp_schedule_single_event( time(), 'liberonda_forms_mail_event', array( 'now' ) );
 			spawn_cron();
 			return;
 		}
@@ -240,13 +240,13 @@ class Mailer {
 		foreach ( (array) $rows as $row ) {
 			$handed = 0 === strpos( (string) $row['last_error'], Mail_Delivery::UNSURE );
 			$left   = ! $handed && (int) $row['attempts'] <= count( self::DELAYS );
-			$error  = ( $handed ? Mail_Delivery::UNSURE : '' ) . __( 'The process that was sending it was stopped.', 'openforms' );
+			$error  = ( $handed ? Mail_Delivery::UNSURE : '' ) . __( 'The process that was sending it was stopped.', 'liberonda-forms' );
 			$set   = array(
 				'status'     => $left ? 'queued' : 'failed',
 				'last_error' => $error,
 			);
 			if ( self::settle( $row, $set ) && ! $left ) {
-				Hooks::action( 'openforms_mail_failed', (int) $row['id'], self::summary( $row ), $error, true );
+				Hooks::action( 'liberonda_forms_mail_failed', (int) $row['id'], self::summary( $row ), $error, true );
 			}
 		}
 	}
@@ -280,7 +280,7 @@ class Mailer {
 		$began = microtime( true );
 		// Written before the message leaves: a process that dies from here on must not send it again.
 		$handing = static function () use ( $row ) {
-			self::settle( $row, array( 'last_error' => Mail_Delivery::UNSURE . __( 'The process that was sending it was stopped.', 'openforms' ) ) );
+			self::settle( $row, array( 'last_error' => Mail_Delivery::UNSURE . __( 'The process that was sending it was stopped.', 'liberonda-forms' ) ) );
 		};
 		$out     = Mail_Delivery::send( $row, $timeout, $handing );
 		$error   = $out['error'];
@@ -297,11 +297,11 @@ class Mailer {
 					'status'     => 'sent',
 					'sent_at'    => current_time( 'mysql', true ),
 					/* translators: %s: e-mail addresses. */
-					'last_error' => $out['refused'] ? Entries::cut( Mail_Delivery::PARTLY . sprintf( __( 'The server refused these addresses, so they did not get it: %s', 'openforms' ), implode( ', ', $out['refused'] ) ), 500 ) : '',
+					'last_error' => $out['refused'] ? Entries::cut( Mail_Delivery::PARTLY . sprintf( __( 'The server refused these addresses, so they did not get it: %s', 'liberonda-forms' ), implode( ', ', $out['refused'] ) ), 500 ) : '',
 				),
 				array()
 			);
-			Hooks::action( 'openforms_mail_sent', $id, self::summary( $row ) );
+			Hooks::action( 'liberonda_forms_mail_sent', $id, self::summary( $row ) );
 			return true;
 		}
 		// The server, not this message, is at fault: it could not be reached or did not answer.
@@ -311,7 +311,7 @@ class Mailer {
 		$try  = (int) $row['attempts'];
 		$left = ! $unsure && $try <= count( self::DELAYS );
 		if ( $unsure ) {
-			$error = Mail_Delivery::UNSURE . __( 'The mail server did not confirm that it took the message. It may have been delivered, so it is not sent again by itself.', 'openforms' ) . ' ' . $error;
+			$error = Mail_Delivery::UNSURE . __( 'The mail server did not confirm that it took the message. It may have been delivered, so it is not sent again by itself.', 'liberonda-forms' ) . ' ' . $error;
 		}
 		$set = array(
 			'status'     => $left ? 'queued' : 'failed',
@@ -319,7 +319,7 @@ class Mailer {
 			'last_error' => Entries::cut( $error, 500 ),
 		);
 		if ( self::settle( $row, $set ) ) {
-			Hooks::action( 'openforms_mail_failed', $id, self::summary( $row ), $error, ! $left );
+			Hooks::action( 'liberonda_forms_mail_failed', $id, self::summary( $row ), $error, ! $left );
 		}
 		return false;
 	}
@@ -442,22 +442,22 @@ class Mailer {
 		if ( 'daily' !== Settings::get( 'spam.digest' ) ) {
 			return false;
 		}
-		$since = (string) get_option( 'opf_digest_last', '' );
+		$since = (string) get_option( 'liberonda_forms_digest_last', '' );
 		$rows  = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) n, MAX(id) top FROM %i WHERE status = 'quarantine' AND id > %d", Install::table( 'entries' ), (int) $since ), ARRAY_A );
 		if ( ! $rows || ! $rows['n'] ) {
 			return false;
 		}
-		update_option( 'opf_digest_last', (int) $rows['top'], false );
+		update_option( 'liberonda_forms_digest_last', (int) $rows['top'], false );
 		/* translators: %d: number of messages. */
-		$text    = sprintf( _n( '%d new entry is waiting in quarantine.', '%d new entries are waiting in quarantine.', (int) $rows['n'], 'openforms' ), (int) $rows['n'] );
-		$link    = admin_url( 'admin.php?page=openforms-entries&status=quarantine' );
+		$text    = sprintf( _n( '%d new entry is waiting in quarantine.', '%d new entries are waiting in quarantine.', (int) $rows['n'], 'liberonda-forms' ), (int) $rows['n'] );
+		$link    = admin_url( 'admin.php?page=liberonda-forms-entries&status=quarantine' );
 		$subject = sprintf( '%s: %s', wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES ), $text );
 		return (bool) self::queue(
 			array(
 				'kind'      => 'digest',
 				'recipient' => get_option( 'admin_email' ),
 				'subject'   => $subject,
-				'body_html' => self::page( $subject, '<p>' . esc_html( $text ) . '</p><p><a href="' . esc_url( $link ) . '">' . esc_html__( 'Read them', 'openforms' ) . '</a></p>', get_locale() ),
+				'body_html' => self::page( $subject, '<p>' . esc_html( $text ) . '</p><p><a href="' . esc_url( $link ) . '">' . esc_html__( 'Read them', 'liberonda-forms' ) . '</a></p>', get_locale() ),
 				'body_text' => $text . "\n" . $link,
 			)
 		);
@@ -465,8 +465,8 @@ class Mailer {
 
 	/** Send a test message now. Returns the queue row. */
 	public static function test( $to ) {
-		$subject = __( 'Test message from OpenForms', 'openforms' );
-		$text    = __( 'If you can read this, the site accepts and sends e-mail.', 'openforms' );
+		$subject = __( 'Test message from Liberonda Forms', 'liberonda-forms' );
+		$text    = __( 'If you can read this, the site accepts and sends e-mail.', 'liberonda-forms' );
 		return self::try_now(
 			array(
 				'kind'      => 'test',

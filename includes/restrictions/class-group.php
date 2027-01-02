@@ -2,12 +2,12 @@
 /**
  * The group settings.limits of a form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Restrictions;
+namespace Liberonda\Forms\Restrictions;
 
-use OpenForms\Cleaner;
+use Liberonda\Forms\Cleaner;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\DeepCopy\Filter;
+namespace LiberondaFormsLib\DeepCopy\Filter;
 
-use OpenFormsLib\DeepCopy\Reflection\ReflectionHelper;
+use LiberondaFormsLib\DeepCopy\Reflection\ReflectionHelper;
 
 /**
  * @final

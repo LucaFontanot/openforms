@@ -2,12 +2,12 @@
 /**
  * The signed token the page script asks for.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Spam;
+namespace Liberonda\Forms\Spam;
 
-use OpenForms\Settings;
+use Liberonda\Forms\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,18 +22,18 @@ class Token extends Signal {
 			return array();
 		}
 		if ( 'old' === $ctx['token_state'] ) {
-			return array( $this->reason( 'token_old', 10, __( 'The page had been open for a long time.', 'openforms' ) ) );
+			return array( $this->reason( 'token_old', 10, __( 'The page had been open for a long time.', 'liberonda-forms' ) ) );
 		}
 		if ( 'used' === $ctx['token_state'] ) {
-			return array( $this->reason( 'token_used', 30, __( 'The same page token was already used for a different entry.', 'openforms' ) ) );
+			return array( $this->reason( 'token_used', 30, __( 'The same page token was already used for a different entry.', 'liberonda-forms' ) ) );
 		}
 		if ( 'bad' === $ctx['token_state'] ) {
-			return array( $this->reason( 'token_bad', $ctx['js'] ? 35 : 25, __( 'The page token is too old or not valid for this form.', 'openforms' ) ) );
+			return array( $this->reason( 'token_bad', $ctx['js'] ? 35 : 25, __( 'The page token is too old or not valid for this form.', 'liberonda-forms' ) ) );
 		}
 		if ( $ctx['js'] ) {
-			return array( $this->reason( 'token_missing', 35, __( 'Sent by a program without the page token.', 'openforms' ) ) );
+			return array( $this->reason( 'token_missing', 35, __( 'Sent by a program without the page token.', 'liberonda-forms' ) ) );
 		}
-		return array( $this->reason( 'no_script', 15, __( 'Sent without JavaScript, so there is no page token.', 'openforms' ) ) );
+		return array( $this->reason( 'no_script', 15, __( 'Sent without JavaScript, so there is no page token.', 'liberonda-forms' ) ) );
 	}
 
 	/**

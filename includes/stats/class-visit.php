@@ -2,14 +2,14 @@
 /**
  * What is read from a visit, and only as far as it says nothing about the person.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Stats;
+namespace Liberonda\Forms\Stats;
 
-use OpenForms\Languages;
-use OpenForms\Letters;
-use OpenForms\Submission;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Letters;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -39,7 +39,7 @@ class Visit {
 		 * @param int    $form_id Form.
 		 * @param string $agent   What the browser says it is.
 		 */
-		return (bool) Submission::filtered( 'openforms_stats_skip', (bool) $skip, $form_id, $agent );
+		return (bool) Submission::filtered( 'liberonda_forms_stats_skip', (bool) $skip, $form_id, $agent );
 	}
 
 	/** The name the browser gives itself. */
@@ -101,33 +101,33 @@ class Visit {
 	 */
 	public static function named( $group, $item ): array {
 		if ( Store::OTHER === $item ) {
-			return array( 'label' => __( 'Others', 'openforms' ) );
+			return array( 'label' => __( 'Others', 'liberonda-forms' ) );
 		}
 		if ( 'device' === $group ) {
 			$names = array(
-				'phone'    => __( 'Phone', 'openforms' ),
-				'tablet'   => __( 'Tablet', 'openforms' ),
-				'computer' => __( 'Computer', 'openforms' ),
+				'phone'    => __( 'Phone', 'liberonda-forms' ),
+				'tablet'   => __( 'Tablet', 'liberonda-forms' ),
+				'computer' => __( 'Computer', 'liberonda-forms' ),
 			);
 			return array( 'label' => isset( $names[ $item ] ) ? $names[ $item ] : $item );
 		}
 		if ( 'ref' === $group ) {
 			$names = array(
-				self::DIRECT => __( 'Direct or unknown', 'openforms' ),
-				self::INSIDE => __( 'Another page of this site', 'openforms' ),
+				self::DIRECT => __( 'Direct or unknown', 'liberonda-forms' ),
+				self::INSIDE => __( 'Another page of this site', 'liberonda-forms' ),
 			);
 			return array( 'label' => isset( $names[ $item ] ) ? $names[ $item ] : $item );
 		}
 		if ( 'lang' === $group ) {
-			return array( 'label' => '' === $item ? __( 'Unknown', 'openforms' ) : Languages::name( $item ) );
+			return array( 'label' => '' === $item ? __( 'Unknown', 'liberonda-forms' ) : Languages::name( $item ) );
 		}
 		if ( preg_match( '/^p(\d+)$/D', $item, $found ) ) {
 			$title = get_post_status( (int) $found[1] ) ? wp_strip_all_tags( get_the_title( (int) $found[1] ) ) : '';
 			$url   = is_post_publicly_viewable( (int) $found[1] ) ? get_permalink( (int) $found[1] ) : '';
 			/* translators: %d: number of a page. */
-			$label = '' !== $title ? html_entity_decode( $title, ENT_QUOTES, 'UTF-8' ) : sprintf( __( 'Page %d', 'openforms' ), $found[1] );
+			$label = '' !== $title ? html_entity_decode( $title, ENT_QUOTES, 'UTF-8' ) : sprintf( __( 'Page %d', 'liberonda-forms' ), $found[1] );
 			return array( 'label' => $label ) + ( $url ? array( 'url' => $url ) : array() );
 		}
-		return array( 'label' => '/' === $item ? __( 'Home page', 'openforms' ) : $item );
+		return array( 'label' => '/' === $item ? __( 'Home page', 'liberonda-forms' ) : $item );
 	}
 }

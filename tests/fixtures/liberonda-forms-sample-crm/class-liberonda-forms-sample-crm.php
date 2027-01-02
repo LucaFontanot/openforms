@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class Opf_Sample_Crm extends OpenForms\Api\Integration {
+class Liberonda_Forms_Sample_Crm extends Liberonda\Forms\Api\Integration {
 
 	/** What run() was given, call by call. */
 	public static $calls = array();

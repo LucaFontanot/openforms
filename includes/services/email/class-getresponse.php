@@ -2,13 +2,13 @@
 /**
  * GetResponse.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,18 +25,18 @@ class Getresponse extends Service {
 		return array(
 			'name'     => 'GetResponse',
 			'category' => 'email',
-			'text'     => __( 'Adds contacts to a list, with tags, custom fields and the autoresponder.', 'openforms' ),
+			'text'     => __( 'Adds contacts to a list, with tags, custom fields and the autoresponder.', 'liberonda-forms' ),
 			'link'     => 'https://app.getresponse.com/api',
 			'steps'    => array(
-				__( 'In GetResponse open Integrations & API, then API.', 'openforms' ),
-				__( 'Generate an API key and copy it here. Keys that are not used for 90 days expire.', 'openforms' ),
+				__( 'In GetResponse open Integrations & API, then API.', 'liberonda-forms' ),
+				__( 'Generate an API key and copy it here. Keys that are not used for 90 days expire.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'API key', 'openforms' ) ),
+			self::secret( __( 'API key', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -55,13 +55,13 @@ class Getresponse extends Service {
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
 					self::mailing_list(),
 					self::email(),
 					self::whole_name(),
-					self::value( 'tags', __( 'Tags', 'openforms' ), 'many', array( 'source' => 'tags' ) ),
-					self::flag( 'cycle', __( 'Start the autoresponder', 'openforms' ), array( 'default' => true ) ),
+					self::value( 'tags', __( 'Tags', 'liberonda-forms' ), 'many', array( 'source' => 'tags' ) ),
+					self::flag( 'cycle', __( 'Start the autoresponder', 'liberonda-forms' ), array( 'default' => true ) ),
 				),
 				'more'   => array( 'source' => 'fields' ),
 			),
@@ -102,7 +102,7 @@ class Getresponse extends Service {
 		if ( is_wp_error( $answer ) ) {
 			$data = (array) $answer->get_error_data();
 			if ( isset( $data['http'] ) && 409 === $data['http'] ) {
-				return __( 'Already in the list, left as it is.', 'openforms' );
+				return __( 'Already in the list, left as it is.', 'liberonda-forms' );
 			}
 		}
 		return self::done( $answer );

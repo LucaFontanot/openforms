@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const read = ( path ) => readFileSync( new URL( path, import.meta.url ), 'utf8' );
 const sandbox = { window: {} };
 vm.runInNewContext( read( '../../assets/public/phone.js' ), sandbox );
-const { phone } = sandbox.window.opfTypes;
+const { phone } = sandbox.window.liberondaFormsTypes;
 const cases = Object.entries( JSON.parse( read( '../vectors/phone.json' ) ) );
 
 const number = ( typed, country, home ) =>

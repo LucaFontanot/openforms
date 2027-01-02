@@ -95,7 +95,7 @@ export function readingNote( typed, locale ) {
 		const fraction = Number( two[ 1 ] + '.' + two[ 2 ] );
 		const [ taken, other ] = Math.abs( Number( out ) ) === thousands ? [ thousands, fraction ] : [ fraction, thousands ];
 		const say = ( n ) => String( n ).replace( '.', separators( locale )[ 0 ] );
-		return sprintf( __( 'Read as %1$s, not %2$s.', 'openforms' ), say( taken ), say( other ) );
+		return sprintf( __( 'Read as %1$s, not %2$s.', 'liberonda-forms' ), say( taken ), say( other ) );
 	}
-	return shown === text ? '' : sprintf( __( 'Read as %s', 'openforms' ), shown );
+	return shown === text ? '' : sprintf( __( 'Read as %s', 'liberonda-forms' ), shown );
 }

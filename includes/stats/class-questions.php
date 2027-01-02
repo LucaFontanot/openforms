@@ -2,17 +2,17 @@
 /**
  * The questions a report can speak about.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Stats;
+namespace Liberonda\Forms\Stats;
 
-use OpenForms\Abilities_Guard;
-use OpenForms\Entries;
-use OpenForms\Entry_Search;
-use OpenForms\Fields;
-use OpenForms\Logic;
-use OpenForms\Merge_Tags;
+use Liberonda\Forms\Abilities_Guard;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Entry_Search;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Logic;
+use Liberonda\Forms\Merge_Tags;
 
 defined( 'ABSPATH' ) || exit;
 

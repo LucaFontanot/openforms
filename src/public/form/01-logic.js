@@ -1,10 +1,10 @@
 /**
- * OpenForms. Everything here is a help: without it, or if it breaks, the form posts
+ * Liberonda Forms. Everything here is a help: without it, or if it breaks, the form posts
  * to the page and the server does the same checks.
  *
- * Events, fired on the <form> element and bubbling: opf:ready, opf:change { values },
- * opf:page { page, key }, opf:submit (cancel it to stop the sending), opf:success { answer },
- * opf:error { answer | errors }.
+ * Events, fired on the <form> element and bubbling: liberonda_forms:ready, liberonda_forms:change { values },
+ * liberonda_forms:page { page, key }, liberonda_forms:submit (cancel it to stop the sending), liberonda_forms:success { answer },
+ * liberonda_forms:error { answer | errors }.
  *
  * assets/public/form.js is the files of src/public/form joined in the order of their names by
  * `node tools/build.mjs`: they are one function, so a piece uses names an earlier one declares.

@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\DeepCopy\Reflection;
+namespace LiberondaFormsLib\DeepCopy\Reflection;
 
-use OpenFormsLib\DeepCopy\Exception\PropertyException;
+use LiberondaFormsLib\DeepCopy\Exception\PropertyException;
 use ReflectionClass;
 use ReflectionException;
 use ReflectionObject;

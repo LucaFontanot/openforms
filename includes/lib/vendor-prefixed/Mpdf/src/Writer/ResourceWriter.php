@@ -1,70 +1,70 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Writer;
+namespace LiberondaFormsLib\Mpdf\Writer;
 
-use OpenFormsLib\Mpdf\Strict;
-use OpenFormsLib\Mpdf\Mpdf;
-use OpenFormsLib\Mpdf\PsrLogAwareTrait\PsrLogAwareTrait;
-use OpenFormsLib\Psr\Log\LoggerInterface;
+use LiberondaFormsLib\Mpdf\Strict;
+use LiberondaFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\PsrLogAwareTrait\PsrLogAwareTrait;
+use LiberondaFormsLib\Psr\Log\LoggerInterface;
 
-final class ResourceWriter implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
+final class ResourceWriter implements \LiberondaFormsLib\Psr\Log\LoggerAwareInterface
 {
 
 	use Strict;
 	use PsrLogAwareTrait;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	private $mpdf;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\BaseWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\BaseWriter
 	 */
 	private $writer;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\ColorWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\ColorWriter
 	 */
 	private $colorWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\FontWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\FontWriter
 	 */
 	private $fontWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\ImageWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\ImageWriter
 	 */
 	private $imageWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\FormWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\FormWriter
 	 */
 	private $formWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\OptionalContentWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\OptionalContentWriter
 	 */
 	private $optionalContentWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\BackgroundWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\BackgroundWriter
 	 */
 	private $backgroundWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\BookmarkWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\BookmarkWriter
 	 */
 	private $bookmarkWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\MetadataWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\MetadataWriter
 	 */
 	private $metadataWriter;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Writer\JavaScriptWriter
+	 * @var \LiberondaFormsLib\Mpdf\Writer\JavaScriptWriter
 	 */
 	private $javaScriptWriter;
 

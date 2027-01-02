@@ -2,10 +2,10 @@
 /**
  * Handing one message of the queue to wp_mail().
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class Mail_Delivery {
 	const PARTLY = '[partly delivered] ';
 
 	/** Header that says which of the mails being sent is this one. */
-	const HEADER = 'X-OpenForms-Mail';
+	const HEADER = 'X-Liberonda-Forms-Mail';
 
 	/**
 	 * @param array    $row     Row of the queue.

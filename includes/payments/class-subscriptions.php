@@ -2,12 +2,12 @@
 /**
  * Payments that come back every month or year.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Hooks;
+use Liberonda\Forms\Hooks;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -140,24 +140,24 @@ class Subscriptions {
 
 	private static function renewed( array $child, array $row ) {
 		/* translators: %s: amount. */
-		Arrival::note( $child, sprintf( __( 'Next payment of the subscription: %s.', 'openforms' ), Units::show( $child['amount'], $child['currency'], get_locale() ) ) );
+		Arrival::note( $child, sprintf( __( 'Next payment of the subscription: %s.', 'liberonda-forms' ), Units::show( $child['amount'], $child['currency'], get_locale() ) ) );
 		/**
 		 * Fires when the next payment of a subscription arrived.
 		 *
 		 * @param array $renewal The new payment.
 		 * @param array $payment The first one.
 		 */
-		Hooks::action( 'openforms_payment_renewed', Arrival::shared( $child ), Arrival::shared( $row ) );
+		Hooks::action( 'liberonda_forms_payment_renewed', Arrival::shared( $child ), Arrival::shared( $row ) );
 	}
 
 	private static function ended( array $row ) {
-		Arrival::note( $row, __( 'The subscription ended.', 'openforms' ) );
+		Arrival::note( $row, __( 'The subscription ended.', 'liberonda-forms' ) );
 		/**
 		 * Fires when a subscription ended, whoever ended it.
 		 *
 		 * @param array $payment The first payment.
 		 */
-		Hooks::action( 'openforms_payment_subscription_ended', Arrival::shared( $row ) );
+		Hooks::action( 'liberonda_forms_payment_subscription_ended', Arrival::shared( $row ) );
 	}
 
 	/**
@@ -167,7 +167,7 @@ class Subscriptions {
 	 */
 	public static function cancel( array $row ) {
 		if ( '' === $row['subscription'] || ! in_array( $row['sub_state'], array( 'active', 'paused' ), true ) ) {
-			return new \WP_Error( 'opf_pay_state', __( 'There is no subscription to end.', 'openforms' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'liberonda_forms_pay_state', __( 'There is no subscription to end.', 'liberonda-forms' ), array( 'status' => 409 ) );
 		}
 		$done = Gateways::with(
 			$row,

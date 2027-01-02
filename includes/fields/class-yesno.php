@@ -2,10 +2,10 @@
 /**
  * Yes or no.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class Yesno extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Yes or no', 'openforms' );
+		return __( 'Yes or no', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -45,8 +45,8 @@ class Yesno extends Input {
 	public function settings(): array {
 		return array_merge(
 			array(
-				array( 'key' => 'yes_label', 'type' => 'text', 'label' => __( 'Text of “Yes”', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'choices' ),
-				array( 'key' => 'no_label', 'type' => 'text', 'label' => __( 'Text of “No”', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'choices' ),
+				array( 'key' => 'yes_label', 'type' => 'text', 'label' => __( 'Text of “Yes”', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'choices' ),
+				array( 'key' => 'no_label', 'type' => 'text', 'label' => __( 'Text of “No”', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'choices' ),
 			),
 			$this->look_settings( false )
 		);
@@ -59,8 +59,8 @@ class Yesno extends Input {
 	 */
 	private static function words( array $field ): array {
 		return array(
-			'1' => ! empty( $field['yes_label'] ) ? $field['yes_label'] : __( 'Yes', 'openforms' ),
-			'0' => ! empty( $field['no_label'] ) ? $field['no_label'] : __( 'No', 'openforms' ),
+			'1' => ! empty( $field['yes_label'] ) ? $field['yes_label'] : __( 'Yes', 'liberonda-forms' ),
+			'0' => ! empty( $field['no_label'] ) ? $field['no_label'] : __( 'No', 'liberonda-forms' ),
 		);
 	}
 
@@ -87,7 +87,7 @@ class Yesno extends Input {
 
 	/** What to say when not answered. */
 	protected function missing(): string {
-		return __( 'Choose yes or no.', 'openforms' );
+		return __( 'Choose yes or no.', 'liberonda-forms' );
 	}
 
 	/**

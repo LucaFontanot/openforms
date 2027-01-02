@@ -2,10 +2,10 @@
 /**
  * The road of a form posted without JavaScript.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,11 +20,11 @@ class Submission_Page {
 	/** Handle a form posted by the browser itself. */
 	public static function handle_post() {
 		// phpcs:disable WordPress.Security.NonceVerification -- pages are cached, so there is no nonce; a post from another site has no user.
-		if ( isset( $_GET['opf_done'] ) ) {
+		if ( isset( $_GET['liberonda_forms_done'] ) ) {
 			nocache_headers();
 		}
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
-		if ( 'post' !== $method || isset( $_GET['opf_preview'] ) ) {
+		if ( 'post' !== $method || isset( $_GET['liberonda_forms_preview'] ) ) {
 			return;
 		}
 		if ( ! $_POST && ! $_FILES && ! empty( $_SERVER['CONTENT_LENGTH'] ) ) {
@@ -34,16 +34,16 @@ class Submission_Page {
 			self::$too_big = $max > 0 && (int) $_SERVER['CONTENT_LENGTH'] > $max && false !== strpos( $type, 'form' );
 			return;
 		}
-		if ( ! isset( $_POST['opf_form'] ) || ! is_scalar( $_POST['opf_form'] ) ) {
+		if ( ! isset( $_POST['liberonda_forms_form'] ) || ! is_scalar( $_POST['liberonda_forms_form'] ) ) {
 			return;
 		}
 		$post    = wp_unslash( $_POST );
-		$form_id = absint( $post['opf_form'] );
-		if ( ! isset( $post['opf_code'] ) || Renderer::code() !== $post['opf_code'] ) {
+		$form_id = absint( $post['liberonda_forms_form'] );
+		if ( ! isset( $post['liberonda_forms_code'] ) || Renderer::code() !== $post['liberonda_forms_code'] ) {
 			// The page was made before an update: the first copy of the form answers for the one sent,
 			// or the visitor would see neither the errors nor the thanks.
-			$post['opf_instance']  = 'opf-' . $form_id;
-			$_POST['opf_instance'] = $post['opf_instance'];
+			$post['liberonda_forms_instance']  = 'lbf-' . $form_id;
+			$_POST['liberonda_forms_instance'] = $post['liberonda_forms_instance'];
 		}
 		// Another site can post here with the cookies of a member. Nothing of it happens in their name,
 		// neither here nor in what other plugins do with the message.
@@ -70,7 +70,7 @@ class Submission_Page {
 			exit;
 		}
 		// Which copy of the form was sent, when the page holds more than one.
-		$instance = isset( $post['opf_instance'] ) && is_string( $post['opf_instance'] ) && preg_match( '/^opf-' . $form_id . '(-\d{1,3})?$/D', $post['opf_instance'] ) ? $post['opf_instance'] : 'opf-' . $form_id;
+		$instance = isset( $post['liberonda_forms_instance'] ) && is_string( $post['liberonda_forms_instance'] ) && preg_match( '/^lbf-' . $form_id . '(-\d{1,3})?$/D', $post['liberonda_forms_instance'] ) ? $post['liberonda_forms_instance'] : 'lbf-' . $form_id;
 		$done     = Settings::sign(
 			'done',
 			array(
@@ -85,7 +85,7 @@ class Submission_Page {
 		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 		// One leading slash only: "//host" would leave the site.
 		$uri = '/' . ltrim( str_replace( '\\', '/', $uri ), '/' );
-		wp_safe_redirect( add_query_arg( 'opf_done', $done, remove_query_arg( 'opf_done', $uri ) ) . '#' . $instance . '-opf-messages', 303 );
+		wp_safe_redirect( add_query_arg( 'liberonda_forms_done', $done, remove_query_arg( 'liberonda_forms_done', $uri ) ) . '#' . $instance . '-lbf-messages', 303 );
 		exit;
 	}
 
@@ -103,10 +103,10 @@ class Submission_Page {
 		if ( self::$too_big ) {
 			return array(
 				'status'  => 'error',
-				'message' => __( 'What you sent is too large and was not saved. Please shorten it and try again.', 'openforms' ),
+				'message' => __( 'What you sent is too large and was not saved. Please shorten it and try again.', 'liberonda-forms' ),
 			);
 		}
-		$token = isset( $_GET['opf_done'] ) && is_string( $_GET['opf_done'] ) ? sanitize_text_field( wp_unslash( $_GET['opf_done'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- signed.
+		$token = isset( $_GET['liberonda_forms_done'] ) && is_string( $_GET['liberonda_forms_done'] ) ? sanitize_text_field( wp_unslash( $_GET['liberonda_forms_done'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- signed.
 		$data  = $token && strlen( $token ) < 2000 ? Settings::unsign( 'done', $token ) : null;
 		if ( ! $data || (int) $data['f'] !== $form_id ) {
 			return null;

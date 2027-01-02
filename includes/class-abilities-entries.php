@@ -2,13 +2,13 @@
 /**
  * What an assistant can do with entries, when the owner allows it.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Abilities_Schema as S;
-use OpenForms\Api\Entries as Api;
+use Liberonda\Forms\Abilities_Schema as S;
+use Liberonda\Forms\Api\Entries as Api;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -42,13 +42,13 @@ class Abilities_Entries {
 		);
 		$make  = static function ( $label, $description, $run, array $input, array $required, array $output, array $annotations ) {
 			return compact( 'label', 'description', 'input', 'required', 'output', 'annotations' ) + array(
-				'capability' => 'opf_read_entries',
+				'capability' => 'liberonda_forms_read_entries',
 				'run'        => array( self::class, $run ),
 			);
 		};
 		return array(
 			'list-entries'     => $make(
-				__( 'List entries', 'openforms' ),
+				__( 'List entries', 'liberonda-forms' ),
 				'What visitors sent, newest first. Without "status": new, read and archived. ' . self::UNTRUSTED,
 				'index',
 				array(
@@ -66,9 +66,9 @@ class Abilities_Entries {
 				S::object( array( 'items' => S::items( $entry ), 'total' => S::number() ) ),
 				Abilities::reads()
 			),
-			'get-entry'        => $make( __( 'Read an entry', 'openforms' ), 'One entry. Reading does not mark it as read. ' . self::UNTRUSTED, 'show', array( 'id' => $id ), array( 'id' ), $entry, Abilities::reads() ),
-			'set-entry-status' => $make( __( 'Move an entry', 'openforms' ), 'Marks an entry read or new, archives it, or puts it in spam or trash. An entry in quarantine can only be released by a person in the panel, because that sends e-mails.', 'set_status', array( 'id' => $id, 'status' => S::choice( self::STATUSES ) ), array( 'id', 'status' ), S::object( array( 'id' => S::number(), 'status' => S::text() ) ), Abilities::writes( false, true ) ),
-			'add-entry-note'   => $make( __( 'Add a note to an entry', 'openforms' ), 'Writes a note in the history of an entry, signed with the name of the user. Visitors never see it.', 'note', array( 'id' => $id, 'note' => S::text( '', 2000 ) ), array( 'id', 'note' ), S::object( array( 'id' => S::number(), 'note_id' => S::number() ) ), Abilities::writes() ),
+			'get-entry'        => $make( __( 'Read an entry', 'liberonda-forms' ), 'One entry. Reading does not mark it as read. ' . self::UNTRUSTED, 'show', array( 'id' => $id ), array( 'id' ), $entry, Abilities::reads() ),
+			'set-entry-status' => $make( __( 'Move an entry', 'liberonda-forms' ), 'Marks an entry read or new, archives it, or puts it in spam or trash. An entry in quarantine can only be released by a person in the panel, because that sends e-mails.', 'set_status', array( 'id' => $id, 'status' => S::choice( self::STATUSES ) ), array( 'id', 'status' ), S::object( array( 'id' => S::number(), 'status' => S::text() ) ), Abilities::writes( false, true ) ),
+			'add-entry-note'   => $make( __( 'Add a note to an entry', 'liberonda-forms' ), 'Writes a note in the history of an entry, signed with the name of the user. Visitors never see it.', 'note', array( 'id' => $id, 'note' => S::text( '', 2000 ) ), array( 'id', 'note' ), S::object( array( 'id' => S::number(), 'note_id' => S::number() ) ), Abilities::writes() ),
 		);
 	}
 
@@ -76,7 +76,7 @@ class Abilities_Entries {
 		$args = (array) $input + array( 'per_page' => 20 );
 		if ( isset( $args['field'] ) && is_string( $args['field'] ) && self::is_sensitive( isset( $args['form'] ) ? (int) $args['form'] : 0, strtok( $args['field'], '.' ) ) ) {
 			// Asking "who answered X" would give the answer away.
-			return new \WP_Error( 'opf_sensitive', __( 'Entries cannot be filtered by a sensitive field.', 'openforms' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'liberonda_forms_sensitive', __( 'Entries cannot be filtered by a sensitive field.', 'liberonda-forms' ), array( 'status' => 403 ) );
 		}
 		unset( $args['only'] );
 		if ( ! empty( $args['search'] ) || isset( $args['field'] ) ) {
@@ -84,10 +84,10 @@ class Abilities_Entries {
 			$args['only'] = self::searchable( isset( $args['form'] ) ? (int) $args['form'] : 0 );
 		}
 		if ( isset( $args['field'] ) && ! preg_match( '/^[a-z][a-z0-9_]{0,39}(\.[a-z0-9_]+)?$/D', (string) $args['field'] ) ) {
-			return new \WP_Error( 'opf_invalid', __( '"field" is the key of a field, as the form writes it.', 'openforms' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'liberonda_forms_invalid', __( '"field" is the key of a field, as the form writes it.', 'liberonda-forms' ), array( 'status' => 400 ) );
 		}
 		if ( isset( $args['field'] ) !== isset( $args['value'] ) ) {
-			return new \WP_Error( 'opf_invalid', __( '"field" and "value" go together.', 'openforms' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'liberonda_forms_invalid', __( '"field" and "value" go together.', 'liberonda-forms' ), array( 'status' => 400 ) );
 		}
 		$found = Entries::query( $args );
 		if ( is_wp_error( $found ) ) {
@@ -143,14 +143,14 @@ class Abilities_Entries {
 			return $entry;
 		}
 		if ( 'quarantine' === $entry['status'] && in_array( $input['status'], array( 'new', 'read' ), true ) ) {
-			return new \WP_Error( 'opf_release_in_panel', __( 'This entry is in quarantine. Releasing it sends e-mails: ask a person to do it in the OpenForms panel.', 'openforms' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'liberonda_forms_release_in_panel', __( 'This entry is in quarantine. Releasing it sends e-mails: ask a person to do it in the Liberonda Forms panel.', 'liberonda-forms' ), array( 'status' => 403 ) );
 		}
 		$done = Api::set_status( $entry['id'], $input['status'] );
 		if ( is_wp_error( $done ) ) {
 			return $done;
 		}
 		/* translators: %s: status of an entry. */
-		Entries::note( $entry['id'], sprintf( __( 'Status set to "%s" through an AI assistant.', 'openforms' ), $input['status'] ), 'event' );
+		Entries::note( $entry['id'], sprintf( __( 'Status set to "%s" through an AI assistant.', 'liberonda-forms' ), $input['status'] ), 'event' );
 		return array(
 			'id'     => $done['id'],
 			'status' => $done['status'],
@@ -160,7 +160,7 @@ class Abilities_Entries {
 	public static function note( $input ) {
 		$text = trim( (string) $input['note'] );
 		/* translators: %s: a note. */
-		$note = '' === $text ? $text : sprintf( __( '%s (written through an AI assistant)', 'openforms' ), $text );
+		$note = '' === $text ? $text : sprintf( __( '%s (written through an AI assistant)', 'liberonda-forms' ), $text );
 		$made = Api::add_note( $input['id'], $note );
 		return is_wp_error( $made ) ? $made : array(
 			'id'      => (int) $input['id'],

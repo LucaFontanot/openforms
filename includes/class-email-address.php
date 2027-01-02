@@ -2,10 +2,10 @@
 /**
  * One stored and one readable form of an e-mail address.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 

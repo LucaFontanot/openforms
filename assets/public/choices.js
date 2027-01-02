@@ -1,17 +1,17 @@
 /**
- * OpenForms choices: another order at each visit, "select all", and "none of these", which clears
+ * Liberonda Forms choices: another order at each visit, "select all", and "none of these", which clears
  * the others.
  */
-( window.opfModules = window.opfModules || {} ).choices = function ( form, api ) {
+( window.liberondaFormsModules = window.liberondaFormsModules || {} ).choices = function ( form, api ) {
 	const LAST = /^__(other|none)__$/;
 	const boxes = ( list ) => [ ...list.querySelectorAll( 'input[type="checkbox"][name], input[type="radio"][name]' ) ];
 	const syncs = [];
 
-	for ( const list of api.all( '.opf-choices' ) ) {
+	for ( const list of api.all( '.lbf-choices' ) ) {
 		if ( boxes( list )[ 0 ]?.form !== form ) {
 			continue;
 		}
-		if ( list.hasAttribute( 'data-opf-shuffle' ) ) {
+		if ( list.hasAttribute( 'data-lbf-shuffle' ) ) {
 			const rows = boxes( list ).filter( ( box ) => ! LAST.test( box.value ) ).map( ( box ) => box.closest( 'label' ) );
 			const mark = document.createComment( '' );
 			rows[ 0 ]?.before( mark );
@@ -21,16 +21,16 @@
 			}
 			mark.replaceWith( ...rows );
 		}
-		const field = api.config.fields.find( ( one ) => boxes( list )[ 0 ].name.startsWith( `opf[${ one.key }]` ) );
+		const field = api.config.fields.find( ( one ) => boxes( list )[ 0 ].name.startsWith( `liberonda_forms[${ one.key }]` ) );
 		const picks = () => boxes( list ).filter( ( box ) => ! LAST.test( box.value ) && ! box.disabled );
 		// With a limit, "all" would be a mistake.
-		if ( list.dataset.opfAll && ! field?.max_choices ) {
+		if ( list.dataset.lbfAll && ! field?.max_choices ) {
 			const all = document.createElement( 'input' );
 			all.type = 'checkbox';
 			const label = document.createElement( 'label' );
 			const text = document.createElement( 'span' );
-			text.textContent = list.dataset.opfAll;
-			label.className = 'opf-choice opf-choice-all';
+			text.textContent = list.dataset.lbfAll;
+			label.className = 'lbf-choice lbf-choice-all';
 			label.append( all, ' ', text );
 			list.before( label );
 			// It is not an answer: the form would read the choices before they are ticked.

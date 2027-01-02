@@ -2,14 +2,14 @@
 /**
  * Trello.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Work;
+namespace Liberonda\Forms\Services\Work;
 
-use OpenForms\Entries;
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,19 +26,19 @@ class Trello extends Service {
 		return array(
 			'name'     => 'Trello',
 			'category' => 'work',
-			'text'     => __( 'Adds a card to a list.', 'openforms' ),
+			'text'     => __( 'Adds a card to a list.', 'liberonda-forms' ),
 			'link'     => 'https://trello.com/power-ups/admin',
 			'steps'    => array(
-				__( 'On the page of Power-Ups create a Power-Up of your own; only the name matters. Under API key generate a key and copy it here.', 'openforms' ),
-				__( 'Next to the key follow the link "Token", allow the access and copy the token here.', 'openforms' ),
+				__( 'On the page of Power-Ups create a Power-Up of your own; only the name matters. Under API key generate a key and copy it here.', 'liberonda-forms' ),
+				__( 'Next to the key follow the link "Token", allow the access and copy the token here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'API key', 'openforms' ) ),
-			self::secret( __( 'Token', 'openforms' ), 'token' ),
+			self::secret( __( 'API key', 'liberonda-forms' ) ),
+			self::secret( __( 'Token', 'liberonda-forms' ), 'token' ),
 		);
 	}
 
@@ -57,14 +57,14 @@ class Trello extends Service {
 	public function actions(): array {
 		return array(
 			'card' => array(
-				'label'  => __( 'Add a card', 'openforms' ),
+				'label'  => __( 'Add a card', 'liberonda-forms' ),
 				'fields' => array(
-					self::pick( 'board', __( 'Board', 'openforms' ), 'boards', array( 'required' => true ) ),
-					self::pick( 'list', __( 'List', 'openforms' ), 'lists', array( 'required' => true, 'needs' => array( 'board' ) ) ),
+					self::pick( 'board', __( 'Board', 'liberonda-forms' ), 'boards', array( 'required' => true ) ),
+					self::pick( 'list', __( 'List', 'liberonda-forms' ), 'lists', array( 'required' => true, 'needs' => array( 'board' ) ) ),
 					self::subject(),
 					self::message(),
-					self::value( 'labels', __( 'Labels', 'openforms' ), 'many', array( 'source' => 'labels', 'needs' => array( 'board' ) ) ),
-					self::value( 'due', __( 'Days until it is due', 'openforms' ), 'text', array( 'help' => __( 'Empty: no date.', 'openforms' ) ) ),
+					self::value( 'labels', __( 'Labels', 'liberonda-forms' ), 'many', array( 'source' => 'labels', 'needs' => array( 'board' ) ) ),
+					self::value( 'due', __( 'Days until it is due', 'liberonda-forms' ), 'text', array( 'help' => __( 'Empty: no date.', 'liberonda-forms' ) ) ),
 				),
 			),
 		);

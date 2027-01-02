@@ -66,18 +66,18 @@ export const addressName = ( address, fields ) => {
 	const m = NAMED.exec( address );
 	if ( m ) {
 		const f = fields.find( ( x ) => x.key === m[ 1 ] );
-		return f ? sprintf( __( 'Whoever fills in “%s”', 'openforms' ), fieldLabel( f ) ) : sprintf( __( 'A field that is gone (%s)', 'openforms' ), m[ 1 ] );
+		return f ? sprintf( __( 'Whoever fills in “%s”', 'liberonda-forms' ), fieldLabel( f ) ) : sprintf( __( 'A field that is gone (%s)', 'liberonda-forms' ), m[ 1 ] );
 	}
-	return address === '{site:email}' ? sprintf( __( 'Site address (%s)', 'openforms' ), kit().email ) : address;
+	return address === '{site:email}' ? sprintf( __( 'Site address (%s)', 'liberonda-forms' ), kit().email ) : address;
 };
 
 /* Blocks */
 
 const BASE = () => ( {
-	heading: { text: __( 'A heading', 'openforms' ), level: 1, align: 'start', color: '' },
+	heading: { text: __( 'A heading', 'liberonda-forms' ), level: 1, align: 'start', color: '' },
 	text: { html: '', align: 'start', size: 'normal' },
 	answers: { layout: 'table', fields: [], empty: false },
-	button: { label: _x( 'Open', 'text of a button', 'openforms' ), url: '{site:url}', align: 'start', wide: false, style: 'filled', color: '' },
+	button: { label: _x( 'Open', 'text of a button', 'liberonda-forms' ), url: '{site:url}', align: 'start', wide: false, style: 'filled', color: '' },
 	image: { image: 0, alt: '', url: '', width: 100, align: 'start' },
 	divider: { style: 'solid', color: '' },
 	spacer: { height: 24 },
@@ -97,16 +97,16 @@ export const newBlock = ( type, data = {} ) => {
 export const copyBlock = ( block ) => ( { ...block, id: uid( 'b' ), ...( block.columns ? { columns: block.columns.map( ( c ) => c.map( copyBlock ) ) } : {} ) } );
 
 export const TYPES = () => [
-	{ type: 'heading', name: __( 'Heading', 'openforms' ), words: 'title h1' },
-	{ type: 'text', name: __( 'Text', 'openforms' ), words: 'paragraph list link' },
-	{ type: 'answers', name: __( 'Answers', 'openforms' ), words: 'table fields data entry' },
-	{ type: 'button', name: __( 'Button', 'openforms' ), words: 'link action' },
-	{ type: 'image', name: __( 'Picture', 'openforms' ), words: 'image photo logo' },
-	{ type: 'columns', name: __( 'Columns', 'openforms' ), words: 'side two three' },
-	{ type: 'divider', name: __( 'Line', 'openforms' ), words: 'divider separator' },
-	{ type: 'spacer', name: __( 'Space', 'openforms' ), words: 'gap margin' },
-	{ type: 'signature', name: __( 'Signature', 'openforms' ), words: 'name person sign' },
-	{ type: 'social', name: __( 'Social links', 'openforms' ), words: 'facebook instagram linkedin' },
+	{ type: 'heading', name: __( 'Heading', 'liberonda-forms' ), words: 'title h1' },
+	{ type: 'text', name: __( 'Text', 'liberonda-forms' ), words: 'paragraph list link' },
+	{ type: 'answers', name: __( 'Answers', 'liberonda-forms' ), words: 'table fields data entry' },
+	{ type: 'button', name: __( 'Button', 'liberonda-forms' ), words: 'link action' },
+	{ type: 'image', name: __( 'Picture', 'liberonda-forms' ), words: 'image photo logo' },
+	{ type: 'columns', name: __( 'Columns', 'liberonda-forms' ), words: 'side two three' },
+	{ type: 'divider', name: __( 'Line', 'liberonda-forms' ), words: 'divider separator' },
+	{ type: 'spacer', name: __( 'Space', 'liberonda-forms' ), words: 'gap margin' },
+	{ type: 'signature', name: __( 'Signature', 'liberonda-forms' ), words: 'name person sign' },
+	{ type: 'social', name: __( 'Social links', 'liberonda-forms' ), words: 'facebook instagram linkedin' },
 ];
 
 export const typeName = ( type ) => ( TYPES().find( ( t ) => t.type === type ) || { name: type } ).name;
@@ -184,7 +184,7 @@ export const canPick = () => !! ( window.wp && window.wp.media );
 
 export function pickMedia( { title, multiple = false, type } ) {
 	return new Promise( ( done ) => {
-		const frame = window.wp.media( { title, multiple, library: type ? { type } : undefined, button: { text: __( 'Use it', 'openforms' ) } } );
+		const frame = window.wp.media( { title, multiple, library: type ? { type } : undefined, button: { text: __( 'Use it', 'liberonda-forms' ) } } );
 		frame.on( 'select', () => done( frame.state().get( 'selection' ).toJSON() ) );
 		frame.open();
 	} );

@@ -2,15 +2,15 @@
 /**
  * Vonage.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Sms;
+namespace Liberonda\Forms\Services\Sms;
 
-use OpenForms\Entries;
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Phone;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Phone;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,18 +27,18 @@ class Vonage extends Service {
 		return array(
 			'name'     => 'Vonage',
 			'category' => 'sms',
-			'text'     => __( 'Sends SMS, to the visitor or to you.', 'openforms' ),
+			'text'     => __( 'Sends SMS, to the visitor or to you.', 'liberonda-forms' ),
 			'link'     => 'https://dashboard.vonage.com/',
 			'steps'    => array(
-				__( 'On the first page of the Vonage dashboard copy the API key and the API secret here.', 'openforms' ),
+				__( 'On the first page of the Vonage dashboard copy the API key and the API secret here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::setting( 'api_key', __( 'API key', 'openforms' ), array( 'required' => true ) ),
-			self::secret( __( 'API secret', 'openforms' ), 'api_secret' ),
+			self::setting( 'api_key', __( 'API key', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::secret( __( 'API secret', 'liberonda-forms' ), 'api_secret' ),
 		);
 	}
 
@@ -52,17 +52,17 @@ class Vonage extends Service {
 	public function test() {
 		$data = $this->get( 'https://rest.nexmo.com/account/get-balance', $this->pair() );
 		/* translators: %s: amount of money. */
-		return is_wp_error( $data ) ? $data : sprintf( __( 'Balance %s EUR', 'openforms' ), number_format_i18n( (float) self::account( $data, 'value' ), 2 ) );
+		return is_wp_error( $data ) ? $data : sprintf( __( 'Balance %s EUR', 'liberonda-forms' ), number_format_i18n( (float) self::account( $data, 'value' ), 2 ) );
 	}
 
 	public function actions(): array {
 		return array(
 			'sms' => array(
-				'label'  => __( 'Send an SMS', 'openforms' ),
+				'label'  => __( 'Send an SMS', 'liberonda-forms' ),
 				'fields' => array(
-					self::value( 'from', __( 'Sender', 'openforms' ), 'text', array( 'required' => true, 'help' => __( 'A number of Vonage, or a name of up to 11 letters where the country allows it.', 'openforms' ) ) ),
-					self::phone( array( 'required' => true, 'help' => __( 'An answer of the form, or a number of your own with its country prefix.', 'openforms' ) ) ),
-					self::message( __( 'Text', 'openforms' ), array( 'default' => __( 'Thank you for your message. We will be in touch soon.', 'openforms' ) ) ),
+					self::value( 'from', __( 'Sender', 'liberonda-forms' ), 'text', array( 'required' => true, 'help' => __( 'A number of Vonage, or a name of up to 11 letters where the country allows it.', 'liberonda-forms' ) ) ),
+					self::phone( array( 'required' => true, 'help' => __( 'An answer of the form, or a number of your own with its country prefix.', 'liberonda-forms' ) ) ),
+					self::message( __( 'Text', 'liberonda-forms' ), array( 'default' => __( 'Thank you for your message. We will be in touch soon.', 'liberonda-forms' ) ) ),
 				),
 			),
 		);
@@ -91,6 +91,6 @@ class Vonage extends Service {
 		}
 		$said = self::account( $answer['data'], 'messages.0.error-text' );
 		// 1 is "too fast", 4 a wrong key.
-		return new \WP_Error( '4' === $status ? 'opf_service_auth' : 'opf_service_refused', '' !== $said ? $said : __( 'Vonage did not accept the message.', 'openforms' ), array( 'retry' => '1' === $status ) );
+		return new \WP_Error( '4' === $status ? 'liberonda_forms_service_auth' : 'liberonda_forms_service_refused', '' !== $said ? $said : __( 'Vonage did not accept the message.', 'liberonda-forms' ), array( 'retry' => '1' === $status ) );
 	}
 }

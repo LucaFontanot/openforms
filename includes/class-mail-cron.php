@@ -2,12 +2,12 @@
 /**
  * Whether WP-Cron can be trusted with the mail, and what to do when it cannot.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 class Mail_Cron {
 
 	/** When a real request of wp-cron.php was last seen. */
-	const SEEN = 'opf_cron_seen';
+	const SEEN = 'liberonda_forms_cron_seen';
 
 	/** Seconds after which a waiting message is worth a warning. */
 	const LATE = 15 * MINUTE_IN_SECONDS;
@@ -45,13 +45,13 @@ class Mail_Cron {
 	}
 
 	private static function disabled() {
-		return (bool) Submission::filtered( 'openforms_cron_disabled', defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON );
+		return (bool) Submission::filtered( 'liberonda_forms_cron_disabled', defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON );
 	}
 
 	/** Whether an event of the mail queue should have run more than a minute ago. */
 	private static function behind() {
 		foreach ( (array) _get_cron_array() as $time => $hooks ) {
-			if ( isset( $hooks['opf_mail_event'] ) && $time < time() - MINUTE_IN_SECONDS ) {
+			if ( isset( $hooks['liberonda_forms_mail_event'] ) && $time < time() - MINUTE_IN_SECONDS ) {
 				return true;
 			}
 		}
@@ -67,23 +67,23 @@ class Mail_Cron {
 
 	/** Ask the site to call wp-cron.php, without waiting for the answer. */
 	public static function ask() {
-		if ( self::proven() || wp_doing_cron() || get_transient( 'opf_cron_asked' ) ) {
+		if ( self::proven() || wp_doing_cron() || get_transient( 'liberonda_forms_cron_asked' ) ) {
 			return;
 		}
-		set_transient( 'opf_cron_asked', 1, 5 * MINUTE_IN_SECONDS );
+		set_transient( 'liberonda_forms_cron_asked', 1, 5 * MINUTE_IN_SECONDS );
 		// The same request spawn_cron() would make, so that a site's own changes apply.
 		$request = apply_filters( // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
 			'cron_request',
 			array(
 				'url'  => site_url( 'wp-cron.php' ),
-				'key'  => 'opf',
+				'key'  => 'liberonda_forms',
 				'args' => array(
 					'timeout'   => 0.01,
 					'blocking'  => false,
 					'sslverify' => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
 				),
 			),
-			'opf'
+			'liberonda_forms'
 		);
 		wp_remote_post( $request['url'], $request['args'] );
 	}
@@ -168,11 +168,11 @@ class Mail_Cron {
 
 	/** A page view: at most once in 5 minutes it looks, when the page is done, for what waits. */
 	public static function view() {
-		if ( time() - (int) get_option( 'opf_view_at' ) < 5 * MINUTE_IN_SECONDS ) {
+		if ( time() - (int) get_option( 'liberonda_forms_view_at' ) < 5 * MINUTE_IN_SECONDS ) {
 			return;
 		}
 		// Autoloaded: the check above costs no query.
-		update_option( 'opf_view_at', time(), true );
+		update_option( 'liberonda_forms_view_at', time(), true );
 		add_action( 'shutdown', array( self::class, 'view_work' ), 120 );
 	}
 
@@ -205,21 +205,21 @@ class Mail_Cron {
 
 	/** Why messages wait, in plain words. */
 	public static function reason() {
-		return __( 'Waiting because the scheduled tasks of the site (WP-Cron) do not run. Ask your host to let the site call wp-cron.php, or to run it from the server.', 'openforms' );
+		return __( 'Waiting because the scheduled tasks of the site (WP-Cron) do not run. Ask your host to let the site call wp-cron.php, or to run it from the server.', 'liberonda-forms' );
 	}
 
 	/** Two tests for Site Health. */
 	public static function tests( $tests ) {
-		$tests['direct']['openforms_mail']    = array(
-			'label' => __( 'OpenForms e-mail', 'openforms' ),
+		$tests['direct']['liberonda_forms_mail']    = array(
+			'label' => __( 'Liberonda Forms e-mail', 'liberonda-forms' ),
 			'test'  => array( self::class, 'test_mail' ),
 		);
-		$tests['direct']['openforms_address'] = array(
-			'label' => __( 'OpenForms visitor addresses', 'openforms' ),
+		$tests['direct']['liberonda_forms_address'] = array(
+			'label' => __( 'Liberonda Forms visitor addresses', 'liberonda-forms' ),
 			'test'  => array( self::class, 'test_address' ),
 		);
-		$tests['direct']['openforms_checks']  = array(
-			'label' => __( 'OpenForms checks of other plugins', 'openforms' ),
+		$tests['direct']['liberonda_forms_checks']  = array(
+			'label' => __( 'Liberonda Forms checks of other plugins', 'liberonda-forms' ),
 			'test'  => array( self::class, 'test_checks' ),
 		);
 		return $tests;
@@ -229,11 +229,11 @@ class Mail_Cron {
 	public static function test_checks() {
 		$broke = (array) get_option( Extras::BROKEN, array() );
 		if ( empty( $broke['time'] ) || $broke['time'] < time() - MONTH_IN_SECONDS ) {
-			return self::result( 'openforms_checks', 'good', __( 'Checks of other plugins on forms work', 'openforms' ), __( 'No check has failed lately.', 'openforms' ) );
+			return self::result( 'liberonda_forms_checks', 'good', __( 'Checks of other plugins on forms work', 'liberonda-forms' ), __( 'No check has failed lately.', 'liberonda-forms' ) );
 		}
 		/* translators: %s: date and time. */
-		$when = sprintf( __( 'Last time: %s. The entries concerned have a note.', 'openforms' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $broke['time'] ) );
-		return self::result( 'openforms_checks', 'recommended', __( 'A check of another plugin fails on entries', 'openforms' ), Extras::warning( (array) $broke['hooks'] ) . ' ' . $when );
+		$when = sprintf( __( 'Last time: %s. The entries concerned have a note.', 'liberonda-forms' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $broke['time'] ) );
+		return self::result( 'liberonda_forms_checks', 'recommended', __( 'A check of another plugin fails on entries', 'liberonda-forms' ), Extras::warning( (array) $broke['hooks'] ) . ' ' . $when );
 	}
 
 	private static function result( $test, $status, $label, $text ) {
@@ -241,7 +241,7 @@ class Mail_Cron {
 			'label'       => $label,
 			'status'      => $status,
 			'badge'       => array(
-				'label' => 'OpenForms',
+				'label' => 'Liberonda Forms',
 				'color' => 'blue',
 			),
 			'description' => '<p>' . esc_html( $text ) . '</p>',
@@ -255,49 +255,49 @@ class Mail_Cron {
 		$late     = self::late();
 		if ( $late ) {
 			/* translators: %d: number of messages. */
-			$problems[] = sprintf( _n( '%d e-mail has been waiting for more than 15 minutes.', '%d e-mails have been waiting for more than 15 minutes.', $late, 'openforms' ), $late ) . ' ' . self::reason();
+			$problems[] = sprintf( _n( '%d e-mail has been waiting for more than 15 minutes.', '%d e-mails have been waiting for more than 15 minutes.', $late, 'liberonda-forms' ), $late ) . ' ' . self::reason();
 		}
 		$waiting = count( Mail_Spill::items() );
 		if ( $waiting ) {
 			/* translators: %d: number of messages. */
-			$problems[] = sprintf( _n( '%d e-mail could not be written into the queue and waits to be tried again.', '%d e-mails could not be written into the queue and wait to be tried again.', $waiting, 'openforms' ), $waiting );
+			$problems[] = sprintf( _n( '%d e-mail could not be written into the queue and waits to be tried again.', '%d e-mails could not be written into the queue and wait to be tried again.', $waiting, 'liberonda-forms' ), $waiting );
 		}
 		$lost = (int) get_option( Mail_Spill::$lost, 0 );
 		if ( $lost ) {
 			/* translators: %d: number of messages. */
-			$problems[] = sprintf( _n( '%d e-mail could not be queued and was given up. Its entry has a note.', '%d e-mails could not be queued and were given up. Their entries have a note.', $lost, 'openforms' ), $lost );
+			$problems[] = sprintf( _n( '%d e-mail could not be queued and was given up. Its entry has a note.', '%d e-mails could not be queued and were given up. Their entries have a note.', $lost, 'liberonda-forms' ), $lost );
 		}
 		list( $given_up, $maybe, $partly ) = self::given_up();
 		if ( $given_up ) {
 			/* translators: %d: number of messages. */
-			$problems[] = sprintf( _n( '%d e-mail could not be sent in the last 7 days and was given up. The mail log says why and can send it again.', '%d e-mails could not be sent in the last 7 days and were given up. The mail log says why and can send them again.', $given_up, 'openforms' ), $given_up );
+			$problems[] = sprintf( _n( '%d e-mail could not be sent in the last 7 days and was given up. The mail log says why and can send it again.', '%d e-mails could not be sent in the last 7 days and were given up. The mail log says why and can send them again.', $given_up, 'liberonda-forms' ), $given_up );
 		}
 		if ( $maybe ) {
 			/* translators: %d: number of messages. */
-			$problems[] = sprintf( _n( '%d e-mail may have been delivered: the server did not confirm it, so it was not sent again.', '%d e-mails may have been delivered: the server did not confirm them, so they were not sent again.', $maybe, 'openforms' ), $maybe );
+			$problems[] = sprintf( _n( '%d e-mail may have been delivered: the server did not confirm it, so it was not sent again.', '%d e-mails may have been delivered: the server did not confirm them, so they were not sent again.', $maybe, 'liberonda-forms' ), $maybe );
 		}
 		if ( $partly ) {
 			/* translators: %d: number of messages. */
-			$problems[] = sprintf( _n( '%d e-mail did not reach all its addresses: the server refused some. The mail log names them.', '%d e-mails did not reach all their addresses: the server refused some. The mail log names them.', $partly, 'openforms' ), $partly );
+			$problems[] = sprintf( _n( '%d e-mail did not reach all its addresses: the server refused some. The mail log names them.', '%d e-mails did not reach all their addresses: the server refused some. The mail log names them.', $partly, 'liberonda-forms' ), $partly );
 		}
 		list( $slow, $dropped ) = self::jobs();
 		if ( $slow ) {
 			/* translators: %d: number of runs. */
-			$problems[] = sprintf( _n( '%d run of integrations is late: the other service has not received the entry yet.', '%d runs of integrations are late: the other services have not received the entries yet.', $slow, 'openforms' ), $slow );
+			$problems[] = sprintf( _n( '%d run of integrations is late: the other service has not received the entry yet.', '%d runs of integrations are late: the other services have not received the entries yet.', $slow, 'liberonda-forms' ), $slow );
 		}
 		if ( $dropped ) {
 			/* translators: %d: number of runs. */
-			$problems[] = sprintf( _n( '%d run of integrations failed in the last 7 days. The entry says why and can try again.', '%d runs of integrations failed in the last 7 days. Their entries say why and can try again.', $dropped, 'openforms' ), $dropped );
+			$problems[] = sprintf( _n( '%d run of integrations failed in the last 7 days. The entry says why and can try again.', '%d runs of integrations failed in the last 7 days. Their entries say why and can try again.', $dropped, 'liberonda-forms' ), $dropped );
 		}
 		return $problems
-			? self::result( 'openforms_mail', 'recommended', __( 'Some entries were not passed on', 'openforms' ), implode( ' ', $problems ) )
-			: self::result( 'openforms_mail', 'good', __( 'E-mails of forms are being sent', 'openforms' ), __( 'No message is waiting.', 'openforms' ) );
+			? self::result( 'liberonda_forms_mail', 'recommended', __( 'Some entries were not passed on', 'liberonda-forms' ), implode( ' ', $problems ) )
+			: self::result( 'liberonda_forms_mail', 'good', __( 'E-mails of forms are being sent', 'liberonda-forms' ), __( 'No message is waiting.', 'liberonda-forms' ) );
 	}
 
 	/** Behind an undeclared proxy every visitor has the same private address. */
 	public static function test_address() {
 		return Counter::proxy_suspected()
-			? self::result( 'openforms_address', 'recommended', __( 'Forms cannot tell visitors apart by network', 'openforms' ), __( 'Visitors seem to arrive from a private address, so there is no limit by network on entries. If the site is behind a proxy, say where the address of the visitor is with the filter openforms_client_ip.', 'openforms' ) )
-			: self::result( 'openforms_address', 'good', __( 'Forms see the address of visitors', 'openforms' ), __( 'Limits by network are in place.', 'openforms' ) );
+			? self::result( 'liberonda_forms_address', 'recommended', __( 'Forms cannot tell visitors apart by network', 'liberonda-forms' ), __( 'Visitors seem to arrive from a private address, so there is no limit by network on entries. If the site is behind a proxy, say where the address of the visitor is with the filter liberonda_forms_client_ip.', 'liberonda-forms' ) )
+			: self::result( 'liberonda_forms_address', 'good', __( 'Forms see the address of visitors', 'liberonda-forms' ), __( 'Limits by network are in place.', 'liberonda-forms' ) );
 	}
 }

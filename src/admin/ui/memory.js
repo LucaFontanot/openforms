@@ -1,5 +1,5 @@
 // Small habits of one person, kept in their browser: colours used, favourite fields, open groups.
-const name = ( key ) => 'openforms-' + key;
+const name = ( key ) => 'liberonda-forms-' + key;
 
 export const recall = ( key, fallback = [] ) => {
 	try {

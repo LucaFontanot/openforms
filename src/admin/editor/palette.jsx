@@ -16,7 +16,7 @@ export function Palette( { onAdd, drag } ) {
 	const found = search( text );
 	const usual = mostUsed( 4 ).filter( ( t ) => ! stars.includes( t ) );
 	const own = [ ...stars, ...usual ].map( ( type ) => boot().field_types.find( ( t ) => t.type === type ) ).filter( Boolean );
-	const groups = text.trim() ? [ { id: 'found', name: __( 'Found', 'openforms' ), types: found } ] : [ ...( own.length ? [ { id: 'own', name: __( 'Yours', 'openforms' ), types: own } ] : [] ), ...grouped( found ) ];
+	const groups = text.trim() ? [ { id: 'found', name: __( 'Found', 'liberonda-forms' ), types: found } ] : [ ...( own.length ? [ { id: 'own', name: __( 'Yours', 'liberonda-forms' ), types: own } ] : [] ), ...grouped( found ) ];
 	const fold = ( id ) => {
 		const next = closed.includes( id ) ? closed.filter( ( x ) => x !== id ) : [ ...closed, id ];
 		setClosed( next );
@@ -32,15 +32,15 @@ export function Palette( { onAdd, drag } ) {
 		setTip( null );
 	};
 	return (
-		<aside className="of-palette" aria-label={ __( 'Add a field', 'openforms' ) } onScroll={ leave }>
-			<div className="of-palette__search">
+		<aside className="lbf-a-palette" aria-label={ __( 'Add a field', 'liberonda-forms' ) } onScroll={ leave }>
+			<div className="lbf-a-palette__search">
 				<Icon name="search" size={ 16 } />
-				<input type="search" className="of-input" value={ text } onChange={ ( e ) => setText( e.target.value ) } placeholder={ __( 'Search fields', 'openforms' ) } aria-label={ __( 'Search fields', 'openforms' ) } />
+				<input type="search" className="lbf-a-input" value={ text } onChange={ ( e ) => setText( e.target.value ) } placeholder={ __( 'Search fields', 'liberonda-forms' ) } aria-label={ __( 'Search fields', 'liberonda-forms' ) } />
 			</div>
 			{ groups.map( ( g ) => {
 				const open = g.id === 'found' || ! closed.includes( g.id );
 				return g.types.length > 0 && (
-					<div key={ g.id } className="of-palette__group">
+					<div key={ g.id } className="lbf-a-palette__group">
 						<h2>{ g.id === 'found' ? g.name : <button type="button" aria-expanded={ open } onClick={ () => fold( g.id ) }>{ g.name }<Icon name="chevron" size={ 14 } /></button> }</h2>
 						{ open && (
 							<ul>
@@ -48,8 +48,8 @@ export function Palette( { onAdd, drag } ) {
 									<li key={ t.type }>
 										<button
 											type="button"
-											className="of-palette__add"
-											data-of-type={ g.id === 'own' ? undefined : t.type }
+											className="lbf-a-palette__add"
+											data-lbf-a-type={ g.id === 'own' ? undefined : t.type }
 											onPointerDown={ ( e ) => {
 												leave();
 												e.pointerType === 'mouse' && drag.start( e, { type: t.type } );
@@ -61,7 +61,7 @@ export function Palette( { onAdd, drag } ) {
 											<Icon name={ t.icon } size={ 20 } />
 											<span>{ t.name }</span>
 										</button>
-										<button type="button" className={ cx( 'of-palette__star', stars.includes( t.type ) && 'is-on' ) } aria-pressed={ stars.includes( t.type ) } aria-label={ sprintf( __( 'Keep %s at the top', 'openforms' ), t.name ) } title={ __( 'Keep at the top', 'openforms' ) } onClick={ () => {
+										<button type="button" className={ cx( 'lbf-a-palette__star', stars.includes( t.type ) && 'is-on' ) } aria-pressed={ stars.includes( t.type ) } aria-label={ sprintf( __( 'Keep %s at the top', 'liberonda-forms' ), t.name ) } title={ __( 'Keep at the top', 'liberonda-forms' ) } onClick={ () => {
 											like( t.type );
 											setStars( liked() );
 										} }><Icon name="star" size={ 13 } /></button>
@@ -72,9 +72,9 @@ export function Palette( { onAdd, drag } ) {
 					</div>
 				);
 			} ) }
-			{ ! found.length && <p className="of-muted">{ __( 'No field has that name.', 'openforms' ) }</p> }
+			{ ! found.length && <p className="lbf-a-muted">{ __( 'No field has that name.', 'liberonda-forms' ) }</p> }
 			{ tip && ! drag.ghost && (
-				<div className="of-tip" style={ { top: Math.min( tip.top, window.innerHeight - 170 ), left: tip.left, right: tip.right } } aria-hidden="true">
+				<div className="lbf-a-tip" style={ { top: Math.min( tip.top, window.innerHeight - 170 ), left: tip.left, right: tip.right } } aria-hidden="true">
 					<Sketch type={ tip.t } />
 					<strong>{ tip.t.name }</strong>
 					<p>{ about( tip.t.type ) }</p>

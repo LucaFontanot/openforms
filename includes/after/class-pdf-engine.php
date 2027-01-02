@@ -2,12 +2,12 @@
 /**
  * Makes a PDF of safe HTML.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Languages;
+use Liberonda\Forms\Languages;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -47,12 +47,12 @@ class Pdf_Engine {
 		$done = true;
 		spl_autoload_register(
 			static function ( $name ) {
-				if ( 0 !== strpos( $name, 'OpenFormsLib\\' ) ) {
+				if ( 0 !== strpos( $name, 'LiberondaFormsLib\\' ) ) {
 					return;
 				}
-				$path = str_replace( '\\', '/', substr( $name, 13 ) );
+				$path = str_replace( '\\', '/', substr( $name, 18 ) );
 				$path = 0 === strpos( $path, 'Mpdf/' ) ? 'Mpdf/src/' . substr( $path, 5 ) : $path;
-				$file = OPENFORMS_PATH . 'includes/lib/vendor-prefixed/' . $path . '.php';
+				$file = LIBERONDA_FORMS_PATH . 'includes/lib/vendor-prefixed/' . $path . '.php';
 				if ( is_file( $file ) ) {
 					require $file;
 				}
@@ -63,7 +63,7 @@ class Pdf_Engine {
 	/** What the library remembers of the fonts is thrown away when the plugin brings new ones. */
 	private static function fresh( $temp ) {
 		$mark = $temp . '/fonts.txt';
-		$now  = OPENFORMS_VERSION . ' ' . (int) filemtime( OPENFORMS_PATH . 'includes/lib/fonts' );
+		$now  = LIBERONDA_FORMS_VERSION . ' ' . (int) filemtime( LIBERONDA_FORMS_PATH . 'includes/lib/fonts' );
 		// phpcs:disable WordPress.WP.AlternativeFunctions -- a small file of our own folder.
 		if ( is_file( $mark ) && file_get_contents( $mark ) === $now ) {
 			return;
@@ -103,11 +103,11 @@ class Pdf_Engine {
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler
 		set_error_handler(
 			static function ( $code, $message, $file = '' ) {
-				return 0 === strpos( wp_normalize_path( $file ), wp_normalize_path( OPENFORMS_PATH . 'includes/lib/' ) );
+				return 0 === strpos( wp_normalize_path( $file ), wp_normalize_path( LIBERONDA_FORMS_PATH . 'includes/lib/' ) );
 			}
 		);
 		try {
-			$pdf = new \OpenFormsLib\Mpdf\Mpdf(
+			$pdf = new \LiberondaFormsLib\Mpdf\Mpdf(
 				array(
 					'mode'              => 'utf-8',
 					'format'            => $size,
@@ -133,7 +133,7 @@ class Pdf_Engine {
 					'useSubstitutions'  => true,
 					'BMPonly'           => array_keys( $fonts['fonts'] ),
 				),
-				new \OpenFormsLib\Mpdf\Container\SimpleContainer(
+				new \LiberondaFormsLib\Mpdf\Container\SimpleContainer(
 					array(
 						'assetFetcher' => new Pdf_Fetcher(),
 						'httpClient'   => new Pdf_Fetcher(),
@@ -142,7 +142,7 @@ class Pdf_Engine {
 			);
 			$pdf->showImageErrors = false; // phpcs:ignore WordPress.NamingConventions
 			$pdf->SetTitle( $page['title'] );
-			$pdf->SetCreator( 'OpenForms' );
+			$pdf->SetCreator( 'Liberonda Forms' );
 			if ( Languages::is_rtl( $page['lang'] ) ) {
 				$pdf->SetDirectionality( 'rtl' );
 			}
@@ -152,7 +152,7 @@ class Pdf_Engine {
 			$pdf->SetHTMLHeader( $page['header'] );
 			$pdf->SetHTMLFooter( $page['footer'] );
 			$pdf->WriteHTML( $page['html'] );
-			return $pdf->Output( '', \OpenFormsLib\Mpdf\Output\Destination::STRING_RETURN );
+			return $pdf->Output( '', \LiberondaFormsLib\Mpdf\Output\Destination::STRING_RETURN );
 		} finally {
 			restore_error_handler();
 			while ( ob_get_level() > $level ) {

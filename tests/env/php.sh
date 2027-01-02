@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 # One run at a time on a site, the browser tests included: see lock.js.
-if [ "${OPF_LOCKED:-}" != "${COMPOSE_PROJECT_NAME:-openforms-test}" ]; then
+if [ "${LIBERONDA_FORMS_LOCKED:-}" != "${COMPOSE_PROJECT_NAME:-liberonda-forms-test}" ]; then
 	exec node lock.js bash php.sh "$@"
 fi
 if [ "$#" -eq 0 ]; then
@@ -21,7 +21,7 @@ trap 'rm -rf "$tmp"' EXIT
 suite() {
 	local out status start time
 	start="$(date +%s%N)"
-	out="$(docker compose exec -T cli wp eval-file "wp-content/plugins/openforms/tests/php/$2-test.php" </dev/null 2>&1)" && status=0 || status=$?
+	out="$(docker compose exec -T cli wp eval-file "wp-content/plugins/liberonda-forms/tests/php/$2-test.php" </dev/null 2>&1)" && status=0 || status=$?
 	time="$(( ($(date +%s%N) - start) / 100000000 ))"
 	time="$(( time / 10 )).$(( time % 10 )) s"
 	if [ "$status" -ne 0 ] || ! tail -n 1 <<< "$out" | grep -q '^[1-9][0-9]* passed, 0 failed$'; then

@@ -2,10 +2,10 @@
 /**
  * Panel routes for entries and mail.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,8 +25,8 @@ class Rest_Entries {
 
 	/** Register the routes. */
 	public static function routes() {
-		$read   = 'opf_read_entries';
-		$manage = 'opf_manage_settings';
+		$read   = 'liberonda_forms_read_entries';
+		$manage = 'liberonda_forms_manage_settings';
 		$routes = array(
 			array( '/entries', 'GET', 'index', $read ),
 			array( '/entries/bulk', 'POST', 'bulk', $read ),
@@ -45,7 +45,7 @@ class Rest_Entries {
 	}
 
 	private static function missing() {
-		return Rest::error( 'opf_not_found', __( 'Not found.', 'openforms' ), 404 );
+		return Rest::error( 'liberonda_forms_not_found', __( 'Not found.', 'liberonda-forms' ), 404 );
 	}
 
 	private static function item( array $entry, $full ) {
@@ -193,7 +193,7 @@ class Rest_Entries {
 		}
 		$status = $request->get_param( 'status' );
 		if ( is_string( $status ) && ! Entries::set_status( $id, $status ) ) {
-			return new \WP_Error( 'opf_status', __( 'The status could not be changed.', 'openforms' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'liberonda_forms_status', __( 'The status could not be changed.', 'liberonda-forms' ), array( 'status' => 400 ) );
 		}
 		return self::item( Entries::get( $id ), true );
 	}
@@ -208,7 +208,7 @@ class Rest_Entries {
 		$ids    = array_slice( array_filter( array_map( 'absint', (array) $request->get_param( 'ids' ) ) ), 0, 500 );
 		$action = $request->get_param( 'action' );
 		if ( ! $ids || ! in_array( $action, self::ACTIONS, true ) ) {
-			return new \WP_Error( 'opf_bulk', __( 'Nothing to do.', 'openforms' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'liberonda_forms_bulk', __( 'Nothing to do.', 'liberonda-forms' ), array( 'status' => 400 ) );
 		}
 		$done = 0;
 		foreach ( $ids as $id ) {
@@ -253,7 +253,7 @@ class Rest_Entries {
 			return self::missing();
 		}
 		if ( '' === $text ) {
-			return new \WP_Error( 'opf_note', __( 'Write a note first.', 'openforms' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'liberonda_forms_note', __( 'Write a note first.', 'liberonda-forms' ), array( 'status' => 400 ) );
 		}
 		Entries::note( $id, $text );
 		return self::item( Entries::get( $id ), true );
@@ -278,7 +278,7 @@ class Rest_Entries {
 		$out['explain']   = Mail_Check::explain( $out['last_error'] );
 		// Sensitive values are already dots in the stored mail. A private link would show them, or confirm for the person, so it is cut.
 		foreach ( array( 'body_html', 'body_text' ) as $key ) {
-			$out[ $key ] = (string) preg_replace( '/(opf_(?:receipt|confirm|file|download|pdf|ics|pay)=|opf-draft=)[A-Za-z0-9._\-]+/', '$1••••', (string) $out[ $key ] );
+			$out[ $key ] = (string) preg_replace( '/(liberonda_forms_(?:receipt|confirm|file|download|pdf|ics|pay)=|lbf-draft=)[A-Za-z0-9._\-]+/', '$1••••', (string) $out[ $key ] );
 		}
 		return $out;
 	}
@@ -294,7 +294,7 @@ class Rest_Entries {
 		$to  = is_string( $to ) && '' !== $to ? $to : wp_get_current_user()->user_email;
 		$row = Mailer::address( $to ) ? Mailer::test( $to ) : null;
 		if ( ! $row ) {
-			return new \WP_Error( 'opf_address', __( 'That is not an e-mail address.', 'openforms' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'liberonda_forms_address', __( 'That is not an e-mail address.', 'liberonda-forms' ), array( 'status' => 400 ) );
 		}
 		return array(
 			'status'    => $row['status'],

@@ -2,10 +2,10 @@
 /**
  * Database schema, capabilities, activation and removal.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -16,9 +16,9 @@ class Install {
 
 	const TABLES = array( 'forms', 'versions', 'entries', 'values', 'notes', 'mail', 'words', 'jobs', 'files', 'payments', 'drafts', 'marks', 'stats' );
 
-	const CAPABILITIES = array( 'opf_manage_forms', 'opf_read_entries', 'opf_manage_settings', 'opf_translate_forms', 'opf_refund_payments' );
+	const CAPABILITIES = array( 'liberonda_forms_manage_forms', 'liberonda_forms_read_entries', 'liberonda_forms_manage_settings', 'liberonda_forms_translate_forms', 'liberonda_forms_refund_payments' );
 
-	const EVENTS = array( 'opf_mail_event', 'opf_daily_event', 'opf_domain_event', 'opf_fonts_event', 'opf_vault_sweep', 'opf_confirm_event', 'opf_payment_event', 'opf_drafts_event', 'opf_places_event' );
+	const EVENTS = array( 'liberonda_forms_mail_event', 'liberonda_forms_daily_event', 'liberonda_forms_domain_event', 'liberonda_forms_fonts_event', 'liberonda_forms_vault_sweep', 'liberonda_forms_confirm_event', 'liberonda_forms_payment_event', 'liberonda_forms_drafts_event', 'liberonda_forms_places_event' );
 
 	/**
 	 * Full table name.
@@ -28,7 +28,7 @@ class Install {
 	 */
 	public static function table( $name ) {
 		global $wpdb;
-		return $wpdb->prefix . 'opf_' . $name;
+		return $wpdb->prefix . 'liberonda_forms_' . $name;
 	}
 
 	/**
@@ -39,7 +39,7 @@ class Install {
 		add_filter( 'site_status_tests', array( Settings::class, 'health_tests' ) );
 		add_action( 'wp_initialize_site', array( __CLASS__, 'prepare_site' ), 100 );
 		// Every request comes here: only one of those arriving after an update changes the tables.
-		if ( OPENFORMS_DB_VERSION !== get_option( 'opf_db_version' ) && Spam\Counter::lock( 'upgrade', 0 ) ) {
+		if ( LIBERONDA_FORMS_DB_VERSION !== get_option( 'liberonda_forms_db_version' ) && Spam\Counter::lock( 'upgrade', 0 ) ) {
 			self::upgrade();
 			Spam\Counter::unlock( 'upgrade' );
 		}
@@ -97,8 +97,8 @@ class Install {
 			wp_unschedule_hook( $hook );
 		}
 		// State of the queue without WP-Cron: of no use to a plugin that no longer runs.
-		delete_option( 'opf_view_at' );
-		foreach ( array( 'opf_mail_down', 'opf_queue_ran', 'opf_cron_asked' ) as $name ) {
+		delete_option( 'liberonda_forms_view_at' );
+		foreach ( array( 'liberonda_forms_mail_down', 'liberonda_forms_queue_ran', 'liberonda_forms_cron_asked' ) as $name ) {
 			delete_transient( $name );
 		}
 	}
@@ -303,10 +303,10 @@ class Install {
 			}
 		}
 
-		add_option( 'opf_settings', array() );
+		add_option( 'liberonda_forms_settings', array() );
 		self::find_vault();
 		Settings::secret();
-		update_option( 'opf_db_version', OPENFORMS_DB_VERSION );
+		update_option( 'liberonda_forms_db_version', LIBERONDA_FORMS_DB_VERSION );
 	}
 
 	/** The files of visitors, their folders and what protected them: only names this plugin makes. */
@@ -336,14 +336,14 @@ class Install {
 	/** The closed folders of the tab "After sending": one, unless a copy of another site was put here. */
 	private static function vaults() {
 		$uploads = wp_upload_dir( null, false );
-		return array_values( array_filter( preg_grep( '~/openforms-private-[0-9a-f]{32}$~D', (array) glob( $uploads['basedir'] . '/openforms-private-*' ) ), 'is_dir' ) );
+		return array_values( array_filter( preg_grep( '~/liberonda-forms-private-[0-9a-f]{32}$~D', (array) glob( $uploads['basedir'] . '/liberonda-forms-private-*' ) ), 'is_dir' ) );
 	}
 
 	/** Its secret name always goes with the plugin, its files only with the data: installing again finds them. */
 	private static function find_vault() {
-		$found = get_option( 'opf_vault' ) ? array() : self::vaults();
+		$found = get_option( 'liberonda_forms_vault' ) ? array() : self::vaults();
 		if ( $found ) {
-			add_option( 'opf_vault', substr( $found[0], -32 ), '', false );
+			add_option( 'liberonda_forms_vault', substr( $found[0], -32 ), '', false );
 		}
 	}
 
@@ -387,7 +387,7 @@ class Install {
 	 * @param \WP_Site $site New site.
 	 */
 	public static function prepare_site( $site ) {
-		if ( ! isset( get_site_option( 'active_sitewide_plugins', array() )[ plugin_basename( OPENFORMS_FILE ) ] ) ) {
+		if ( ! isset( get_site_option( 'active_sitewide_plugins', array() )[ plugin_basename( LIBERONDA_FORMS_FILE ) ] ) ) {
 			return;
 		}
 		switch_to_blog( $site->blog_id );
@@ -410,28 +410,28 @@ class Install {
 	 */
 	public static function uninstall() {
 		global $wpdb;
-		$settings = (array) get_option( 'opf_settings', array() );
+		$settings = (array) get_option( 'liberonda_forms_settings', array() );
 		// Keys and scheduled jobs are never left behind.
-		delete_option( 'opf_secret' );
-		delete_option( 'opf_words_key' );
+		delete_option( 'liberonda_forms_secret' );
+		delete_option( 'liberonda_forms_words_key' );
 		// The secret name of the folder for private files; the files themselves are data.
-		delete_option( 'opf_vault' );
+		delete_option( 'liberonda_forms_vault' );
 		// State of the running plugin: a count of lost messages, when cron was seen, entry ids to check.
-		delete_option( 'opf_mail_lost' );
+		delete_option( 'liberonda_forms_mail_lost' );
 		// It holds the password of a mail server.
-		delete_option( 'opf_mail_server' );
-		delete_option( 'opf_unchecked' );
-		delete_option( 'opf_cron_seen' );
-		delete_option( 'opf_domain_queue' );
-		delete_option( 'opf_layers' );
+		delete_option( 'liberonda_forms_mail_server' );
+		delete_option( 'liberonda_forms_unchecked' );
+		delete_option( 'liberonda_forms_cron_seen' );
+		delete_option( 'liberonda_forms_domain_queue' );
+		delete_option( 'liberonda_forms_layers' );
 		self::unschedule();
 		// Transients only count and cache: they never outlive the plugin.
-		$names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", '\_transient\_opf\_%', '\_transient\_timeout\_opf\_%' ) ); // phpcs:ignore WordPress.DB
+		$names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", '\_transient\_liberonda_forms\_%', '\_transient\_timeout\_liberonda_forms\_%' ) ); // phpcs:ignore WordPress.DB
 		foreach ( $names as $name ) {
 			delete_option( $name );
 		}
 		// Settings of integrations may hold API keys: they are secrets too.
-		$names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", 'opf\\_integration\\_%' ) ); // phpcs:ignore WordPress.DB
+		$names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", 'liberonda_forms\\_integration\\_%' ) ); // phpcs:ignore WordPress.DB
 		foreach ( $names as $name ) {
 			delete_option( $name );
 		}
@@ -445,7 +445,7 @@ class Install {
 		}
 		// Those that a plugin for roles gave to single persons.
 		$key = $wpdb->get_blog_prefix() . 'capabilities';
-		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s AND meta_value LIKE %s", $key, '%"opf\\_%' ) ); // phpcs:ignore WordPress.DB
+		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s AND meta_value LIKE %s", $key, '%"liberonda_forms\\_%' ) ); // phpcs:ignore WordPress.DB
 		foreach ( $ids as $user_id ) {
 			$user = new \WP_User( (int) $user_id );
 			foreach ( array_intersect( self::CAPABILITIES, array_keys( (array) $user->caps ) ) as $cap ) {
@@ -457,22 +457,22 @@ class Install {
 		}
 		// Fonts fetched for the forms.
 		$uploads = wp_upload_dir( null, false );
-		foreach ( array_merge( (array) glob( $uploads['basedir'] . '/openforms/fonts/*.css' ), (array) glob( $uploads['basedir'] . '/openforms/fonts/*.woff2' ) ) as $file ) {
+		foreach ( array_merge( (array) glob( $uploads['basedir'] . '/liberonda-forms/fonts/*.css' ), (array) glob( $uploads['basedir'] . '/liberonda-forms/fonts/*.woff2' ) ) as $file ) {
 			wp_delete_file( $file );
 		}
-		@rmdir( $uploads['basedir'] . '/openforms/fonts' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions -- Fails when it is not there or not empty.
-		self::remove_files( $uploads['basedir'] . '/openforms/files' );
+		@rmdir( $uploads['basedir'] . '/liberonda-forms/fonts' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions -- Fails when it is not there or not empty.
+		self::remove_files( $uploads['basedir'] . '/liberonda-forms/files' );
 		foreach ( self::vaults() as $folder ) {
 			self::remove_vault( $folder );
 		}
 		foreach ( self::TABLES as $name ) {
 			$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', self::table( $name ) ) ); // phpcs:ignore WordPress.DB
 		}
-		// opf_mail_retry, opf_job_retry and opf_form_log_* are data, and go with the rest.
-		$names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", 'opf\_%' ) ); // phpcs:ignore WordPress.DB
+		// liberonda_forms_mail_retry, liberonda_forms_job_retry and liberonda_forms_form_log_* are data, and go with the rest.
+		$names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", 'liberonda_forms\_%' ) ); // phpcs:ignore WordPress.DB
 		foreach ( $names as $name ) {
 			delete_option( $name );
 		}
-		delete_metadata( 'user', 0, 'opf_preferences', '', true );
+		delete_metadata( 'user', 0, 'liberonda_forms_preferences', '', true );
 	}
 }

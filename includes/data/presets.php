@@ -2,25 +2,25 @@
 /**
  * What the ready looks are made of: see Design_Presets.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$opf_sans      = "Inter, Roboto, 'Helvetica Neue', 'Arial Nova', 'Nimbus Sans', Arial, sans-serif";
-$opf_human     = "'Source Sans 3', Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', sans-serif";
-$opf_geometric = "Poppins, Avenir, Montserrat, Corbel, 'URW Gothic', sans-serif";
-$opf_book      = "Lora, Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif";
-$opf_display   = "'Playfair Display', Didot, 'Bodoni MT', 'Noto Serif Display', 'URW Palladio L', P052, serif";
-$opf_slab      = "'Roboto Slab', Rockwell, 'Rockwell Nova', 'DejaVu Serif', 'Sitka Small', serif";
-$opf_mono      = "'JetBrains Mono', ui-monospace, 'Cascadia Code', Menlo, Consolas, 'DejaVu Sans Mono', monospace";
-$opf_round     = "Nunito, ui-rounded, 'Hiragino Maru Gothic ProN', Quicksand, 'Arial Rounded MT Bold', Calibri, sans-serif";
+$liberonda_forms_sans      = "Inter, Roboto, 'Helvetica Neue', 'Arial Nova', 'Nimbus Sans', Arial, sans-serif";
+$liberonda_forms_human     = "'Source Sans 3', Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', sans-serif";
+$liberonda_forms_geometric = "Poppins, Avenir, Montserrat, Corbel, 'URW Gothic', sans-serif";
+$liberonda_forms_book      = "Lora, Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif";
+$liberonda_forms_display   = "'Playfair Display', Didot, 'Bodoni MT', 'Noto Serif Display', 'URW Palladio L', P052, serif";
+$liberonda_forms_slab      = "'Roboto Slab', Rockwell, 'Rockwell Nova', 'DejaVu Serif', 'Sitka Small', serif";
+$liberonda_forms_mono      = "'JetBrains Mono', ui-monospace, 'Cascadia Code', Menlo, Consolas, 'DejaVu Sans Mono', monospace";
+$liberonda_forms_round     = "Nunito, ui-rounded, 'Hiragino Maru Gothic ProN', Quicksand, 'Arial Rounded MT Bold', Calibri, sans-serif";
 
 return array(
 	'minimal'    => array(
 		'accent'           => '#111111',
 		'text'             => '#111111',
-		'font'             => $opf_sans,
+		'font'             => $liberonda_forms_sans,
 		'font_size'        => '16px',
 		'background'       => '#ffffff',
 		'padding'          => '32px',
@@ -44,7 +44,7 @@ return array(
 	'underline'  => array(
 		'accent'           => '#c2410c',
 		'text'             => '#1c1917',
-		'font'             => $opf_human,
+		'font'             => $liberonda_forms_human,
 		'font_size'        => '16px',
 		'background'       => '#ffffff',
 		'padding'          => '32px',
@@ -71,7 +71,7 @@ return array(
 	'filled'     => array(
 		'accent'           => '#2563eb',
 		'text'             => '#0f172a',
-		'font'             => $opf_sans,
+		'font'             => $liberonda_forms_sans,
 		'font_size'        => '16px',
 		'background'       => '#ffffff',
 		'padding'          => '32px',
@@ -100,7 +100,7 @@ return array(
 	'compact'    => array(
 		'accent'           => '#0f62fe',
 		'text'             => '#161616',
-		'font'             => $opf_sans,
+		'font'             => $liberonda_forms_sans,
 		'font_size'        => '14px',
 		'background'       => '#ffffff',
 		'padding'          => '20px',
@@ -200,7 +200,7 @@ return array(
 	'floating'   => array(
 		'accent'           => '#0d7377',
 		'text'             => '#17252a',
-		'font'             => $opf_sans,
+		'font'             => $liberonda_forms_sans,
 		'background'       => '#ffffff',
 		'padding'          => '36px',
 		'gap'              => '26px',
@@ -226,7 +226,7 @@ return array(
 	'cloud'      => array(
 		'accent'           => '#4353d9',
 		'text'             => '#1f2544',
-		'font'             => $opf_geometric,
+		'font'             => $liberonda_forms_geometric,
 		'font_size'        => '16px',
 		'background'       => '#ffffff',
 		'padding'          => '40px',
@@ -259,7 +259,7 @@ return array(
 	'glass'      => array(
 		'accent'           => '#ffffff',
 		'text'             => '#ffffff',
-		'font'             => $opf_sans,
+		'font'             => $liberonda_forms_sans,
 		'scheme'           => 'dark',
 		'font_size'        => '16px',
 		'background'       => '#4338a8',
@@ -303,7 +303,7 @@ return array(
 	'sunset'     => array(
 		'accent'           => '#c2255c',
 		'text'             => '#2b1620',
-		'font'             => $opf_geometric,
+		'font'             => $liberonda_forms_geometric,
 		'font_size'        => '16px',
 		'background'       => '#fffaf5',
 		'background_gradient' => '#ffeaf0',
@@ -339,7 +339,7 @@ return array(
 	'corporate'  => array(
 		'accent'           => '#12467f',
 		'text'             => '#1b2733',
-		'font'             => $opf_human,
+		'font'             => $liberonda_forms_human,
 		'background'       => '#ffffff',
 		'padding'          => '36px',
 		'gap'              => '22px',
@@ -369,7 +369,7 @@ return array(
 	'finance'    => array(
 		'accent'           => '#0b5d43',
 		'text'             => '#12211b',
-		'font'             => $opf_sans,
+		'font'             => $liberonda_forms_sans,
 		'font_size'        => '16px',
 		'background'       => '#f6f9f7',
 		'padding'          => '40px',
@@ -394,14 +394,14 @@ return array(
 		'button_padding_x' => '34px',
 		'button_padding_y' => '14px',
 		'button_hover_background' => '#084431',
-		'section_font'     => $opf_book,
+		'section_font'     => $liberonda_forms_book,
 		'section_size'     => '24px',
 		'section_weight'   => '500',
 	),
 	'medical'    => array(
 		'accent'           => '#0b7285',
 		'text'             => '#12323a',
-		'font'             => $opf_human,
+		'font'             => $liberonda_forms_human,
 		'font_size'        => '17px',
 		'background'       => '#f0fafb',
 		'padding'          => '36px',
@@ -429,7 +429,7 @@ return array(
 	'shop'       => array(
 		'accent'           => '#111827',
 		'text'             => '#111827',
-		'font'             => $opf_sans,
+		'font'             => $liberonda_forms_sans,
 		'font_size'        => '16px',
 		'background'       => '#ffffff',
 		'padding'          => '32px',
@@ -462,7 +462,7 @@ return array(
 	'estate'     => array(
 		'accent'           => '#5b5141',
 		'text'             => '#2b2822',
-		'font'             => $opf_geometric,
+		'font'             => $liberonda_forms_geometric,
 		'font_size'        => '16px',
 		'background'       => '#f3f0ea',
 		'padding'          => '48px',
@@ -495,7 +495,7 @@ return array(
 	'editorial'  => array(
 		'accent'           => '#a11d21',
 		'text'             => '#1f1b16',
-		'font'             => $opf_book,
+		'font'             => $liberonda_forms_book,
 		'font_size'        => '17px',
 		'background'       => '#fdfbf7',
 		'padding'          => '44px',
@@ -520,7 +520,7 @@ return array(
 		'button_padding_x' => '40px',
 		'button_padding_y' => '14px',
 		'button_hover_background' => '#a11d21',
-		'section_font'     => $opf_display,
+		'section_font'     => $liberonda_forms_display,
 		'section_size'     => '32px',
 		'section_weight'   => '700',
 		'section_line'     => '#1f1b16',
@@ -528,7 +528,7 @@ return array(
 	'luxury'     => array(
 		'accent'           => '#d4b06a',
 		'text'             => '#f3ead8',
-		'font'             => $opf_geometric,
+		'font'             => $liberonda_forms_geometric,
 		'scheme'           => 'dark',
 		'font_size'        => '17px',
 		'background'       => '#14110d',
@@ -538,7 +538,7 @@ return array(
 		'form_border'      => '#d4b06a',
 		'form_border_width' => '1px',
 		'form_radius'      => '0',
-		'label_font'       => $opf_display,
+		'label_font'       => $liberonda_forms_display,
 		'label_weight'     => '400',
 		'label_size'       => '18px',
 		'label_color'      => '#e3c78f',
@@ -561,7 +561,7 @@ return array(
 		'button_padding_x' => '44px',
 		'button_padding_y' => '17px',
 		'button_hover_shadow' => '0 0 28px rgba(212,176,106,0.35)',
-		'section_font'     => $opf_display,
+		'section_font'     => $liberonda_forms_display,
 		'section_size'     => '30px',
 		'section_weight'   => '400',
 		'section_color'    => '#e3c78f',
@@ -572,7 +572,7 @@ return array(
 	'wedding'    => array(
 		'accent'           => '#9a4a5e',
 		'text'             => '#43303a',
-		'font'             => $opf_book,
+		'font'             => $liberonda_forms_book,
 		'font_size'        => '17px',
 		'background'       => '#fdf5f4',
 		'padding'          => '48px',
@@ -582,7 +582,7 @@ return array(
 		'form_border_width' => '1px',
 		'form_radius'      => '4px',
 		'field_variant'    => 'underlined',
-		'label_font'       => $opf_display,
+		'label_font'       => $liberonda_forms_display,
 		'label_weight'     => '400',
 		'label_size'       => '18px',
 		'label_gap'        => '0',
@@ -593,7 +593,7 @@ return array(
 		'radius'           => '0',
 		'error'            => '#a3242f',
 		'button_text'      => '#ffffff',
-		'button_font'      => $opf_display,
+		'button_font'      => $liberonda_forms_display,
 		'button_size'      => '18px',
 		'button_weight'    => '400',
 		'button_radius'    => '40px',
@@ -601,14 +601,14 @@ return array(
 		'button_padding_x' => '48px',
 		'button_padding_y' => '13px',
 		'button_hover_background' => '#7d3a4c',
-		'section_font'     => $opf_display,
+		'section_font'     => $liberonda_forms_display,
 		'section_size'     => '30px',
 		'section_weight'   => '400',
 	),
 	'nature'     => array(
 		'accent'           => '#45633a',
 		'text'             => '#2a3324',
-		'font'             => $opf_human,
+		'font'             => $liberonda_forms_human,
 		'font_size'        => '17px',
 		'background'       => '#eef1e4',
 		'padding'          => '40px',
@@ -633,14 +633,14 @@ return array(
 		'button_padding_x' => '36px',
 		'button_padding_y' => '14px',
 		'button_hover_background' => '#334b2b',
-		'section_font'     => $opf_book,
+		'section_font'     => $liberonda_forms_book,
 		'section_size'     => '26px',
 		'icon_color'       => '#45633a',
 	),
 	'playful'    => array(
 		'accent'           => '#7a3ee8',
 		'text'             => '#2a1a4a',
-		'font'             => $opf_round,
+		'font'             => $liberonda_forms_round,
 		'font_size'        => '17px',
 		'background'       => '#fff7dc',
 		'padding'          => '36px',
@@ -729,7 +729,7 @@ return array(
 	'pastel'     => array(
 		'accent'           => '#6d4bb8',
 		'text'             => '#3a3156',
-		'font'             => $opf_round,
+		'font'             => $liberonda_forms_round,
 		'font_size'        => '16px',
 		'background'       => '#efe9ff',
 		'background_gradient' => '#ffe9e0',
@@ -762,7 +762,7 @@ return array(
 	'retro'      => array(
 		'accent'           => '#a63d12',
 		'text'             => '#3b2416',
-		'font'             => $opf_slab,
+		'font'             => $liberonda_forms_slab,
 		'font_size'        => '16px',
 		'background'       => '#f8e9cb',
 		'padding'          => '38px',
@@ -803,7 +803,7 @@ return array(
 	'dark'       => array(
 		'accent'           => '#6ea8fe',
 		'text'             => '#e8eaed',
-		'font'             => $opf_sans,
+		'font'             => $liberonda_forms_sans,
 		'scheme'           => 'dark',
 		'font_size'        => '16px',
 		'background'       => '#1b1d21',
@@ -836,7 +836,7 @@ return array(
 	'midnight'   => array(
 		'accent'           => '#7ce0d3',
 		'text'             => '#e9f1ff',
-		'font'             => $opf_geometric,
+		'font'             => $liberonda_forms_geometric,
 		'scheme'           => 'dark',
 		'font_size'        => '16px',
 		'background'       => '#0c1a3a',
@@ -874,7 +874,7 @@ return array(
 	'neon'       => array(
 		'accent'           => '#22e6ff',
 		'text'             => '#eafcff',
-		'font'             => $opf_sans,
+		'font'             => $liberonda_forms_sans,
 		'scheme'           => 'dark',
 		'font_size'        => '16px',
 		'background'       => '#07060f',
@@ -921,7 +921,7 @@ return array(
 	'terminal'   => array(
 		'accent'           => '#4af07a',
 		'text'             => '#b9f7c8',
-		'font'             => $opf_mono,
+		'font'             => $liberonda_forms_mono,
 		'font_size'        => '15px',
 		'scheme'           => 'dark',
 		'background'       => '#0b120d',

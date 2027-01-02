@@ -2,10 +2,10 @@
 /**
  * Stored forms and their published versions.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,7 +17,7 @@ class Forms {
 	// Lists, totals and the shape of a form.
 	use Form_Queries;
 
-	const GROUP = 'openforms';
+	const GROUP = 'liberonda_forms';
 
 	const STATUSES = array( 'draft', 'published', 'closed' );
 
@@ -83,7 +83,7 @@ class Forms {
 		$id  = $ok ? (int) $wpdb->insert_id : 0;
 		wp_cache_delete( 'form_' . $id, self::GROUP );
 		if ( $id ) {
-			self::announce( 'openforms_form_created', $id, $doc );
+			self::announce( 'liberonda_forms_form_created', $id, $doc );
 		}
 		return $id;
 	}
@@ -128,7 +128,7 @@ class Forms {
 			}
 		);
 		if ( $saved ) {
-			self::announce( 'openforms_form_saved', (int) $id, $doc );
+			self::announce( 'liberonda_forms_form_saved', (int) $id, $doc );
 			self::published_now( (int) $id, $version );
 		}
 		return $saved;
@@ -164,7 +164,7 @@ class Forms {
 			}
 		);
 		if ( $version && 'published' !== $before ) {
-			self::announce( 'openforms_form_status_changed', $id, 'published', $before );
+			self::announce( 'liberonda_forms_form_status_changed', $id, 'published', $before );
 		}
 		self::published_now( $id, $version );
 		return $version;
@@ -176,7 +176,7 @@ class Forms {
 		$live = $version ? self::version( $id, $version ) : null;
 		if ( $live ) {
 			unset( $live['version'] );
-			self::announce( 'openforms_form_published', $id, $version, $live );
+			self::announce( 'liberonda_forms_form_published', $id, $version, $live );
 		}
 	}
 
@@ -240,9 +240,9 @@ class Forms {
 		$previous = $row['status'];
 		$ok       = self::update( $id, array( 'status' => $status ) );
 		if ( $ok && $previous !== $status ) {
-			self::announce( 'openforms_form_status_changed', $id, $status, $previous );
+			self::announce( 'liberonda_forms_form_status_changed', $id, $status, $previous );
 			if ( 'closed' === $status ) {
-				self::announce( 'openforms_form_closed', $id );
+				self::announce( 'liberonda_forms_form_closed', $id );
 			}
 		}
 		return $ok;
@@ -261,7 +261,7 @@ class Forms {
 		}
 		$doc = $form['doc'];
 		/* translators: %s: form title. */
-		$doc['title'] = sprintf( __( '%s (copy)', 'openforms' ), $doc['title'] );
+		$doc['title'] = sprintf( __( '%s (copy)', 'liberonda-forms' ), $doc['title'] );
 		return self::create( Restrictions::portable( $doc, 'copy' ), $form['doc'] );
 	}
 
@@ -291,12 +291,12 @@ class Forms {
 		if ( class_exists( __NAMESPACE__ . '\\Integrations' ) ) {
 			Integrations::forget_form( $id );
 		}
-		delete_option( 'opf_form_log_' . $id );
+		delete_option( 'liberonda_forms_form_log_' . $id );
 		wp_cache_delete( 'form_' . $id, self::GROUP );
 		for ( $version = 1; $version <= $row['version']; $version++ ) {
 			wp_cache_delete( 'version_' . $id . '_' . $version, self::GROUP );
 		}
-		self::announce( 'openforms_form_deleted', $id );
+		self::announce( 'liberonda_forms_form_deleted', $id );
 		return true;
 	}
 

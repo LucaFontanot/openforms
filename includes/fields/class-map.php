@@ -2,13 +2,13 @@
 /**
  * A map.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Fields;
-use OpenForms\Icons;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Icons;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,7 +24,7 @@ class Map extends Display {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Map', 'openforms' );
+		return __( 'Map', 'liberonda-forms' );
 	}
 
 	/** Extra settings. */
@@ -33,7 +33,7 @@ class Map extends Display {
 			array(
 				'key'     => 'map_source',
 				'type'    => 'select',
-				'label'   => __( 'Map', 'openforms' ),
+				'label'   => __( 'Map', 'liberonda-forms' ),
 				'choices' => array(
 					'osm'    => 'OpenStreetMap',
 					'google' => 'Google Maps',
@@ -41,10 +41,10 @@ class Map extends Display {
 				'default' => 'osm',
 				'group'   => 'content',
 			),
-			array( 'key' => 'map_address', 'type' => 'text', 'label' => __( 'Address', 'openforms' ), 'help' => __( 'Shown on the page. Google Maps also looks for it.', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
-			array( 'key' => 'map_point', 'type' => 'text', 'label' => __( 'Latitude and longitude', 'openforms' ), 'help' => __( 'Two numbers, like 41.8902, 12.4922. OpenStreetMap needs them.', 'openforms' ), 'default' => '', 'group' => 'content' ),
-			array( 'key' => 'zoom', 'type' => 'number', 'label' => __( 'Zoom', 'openforms' ), 'help' => __( 'From 3, a continent, to 19, a building.', 'openforms' ), 'default' => 15, 'min' => 3, 'max' => 19, 'group' => 'look' ),
-			array( 'key' => 'map_height', 'type' => 'number', 'label' => __( 'Height in pixels', 'openforms' ), 'default' => 300, 'min' => 120, 'max' => 900, 'group' => 'look' ),
+			array( 'key' => 'map_address', 'type' => 'text', 'label' => __( 'Address', 'liberonda-forms' ), 'help' => __( 'Shown on the page. Google Maps also looks for it.', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
+			array( 'key' => 'map_point', 'type' => 'text', 'label' => __( 'Latitude and longitude', 'liberonda-forms' ), 'help' => __( 'Two numbers, like 41.8902, 12.4922. OpenStreetMap needs them.', 'liberonda-forms' ), 'default' => '', 'group' => 'content' ),
+			array( 'key' => 'zoom', 'type' => 'number', 'label' => __( 'Zoom', 'liberonda-forms' ), 'help' => __( 'From 3, a continent, to 19, a building.', 'liberonda-forms' ), 'default' => 15, 'min' => 3, 'max' => 19, 'group' => 'look' ),
+			array( 'key' => 'map_height', 'type' => 'number', 'label' => __( 'Height in pixels', 'liberonda-forms' ), 'default' => 300, 'min' => 120, 'max' => 900, 'group' => 'look' ),
 		);
 	}
 
@@ -80,10 +80,10 @@ class Map extends Display {
 		$point = self::point( $field['map_point'] );
 		if ( ! $point && ( 'osm' === $field['map_source'] || '' !== $field['map_point'] ) ) {
 			/* translators: %s: field label. */
-			$out['map_point'] = sprintf( __( 'The map "%s" needs a latitude and a longitude, like 41.8902, 12.4922.', 'openforms' ), Fields::called( $field ) );
+			$out['map_point'] = sprintf( __( 'The map "%s" needs a latitude and a longitude, like 41.8902, 12.4922.', 'liberonda-forms' ), Fields::called( $field ) );
 		} elseif ( ! $point && '' === $field['map_address'] ) {
 			/* translators: %s: field label. */
-			$out['map_address'] = sprintf( __( 'The map "%s" needs an address.', 'openforms' ), Fields::called( $field ) );
+			$out['map_address'] = sprintf( __( 'The map "%s" needs an address.', 'liberonda-forms' ), Fields::called( $field ) );
 		}
 
 		return $out;
@@ -119,7 +119,7 @@ class Map extends Display {
 
 	/** A point in every language. */
 	private static function degrees( $number ): string {
-		return \OpenForms\Formula::decimal( (float) $number, 6, true );
+		return \Liberonda\Forms\Formula::decimal( (float) $number, 6, true );
 	}
 
 	/**
@@ -136,11 +136,11 @@ class Map extends Display {
 		}
 		$title = '' !== $field['label'] ? $field['label'] : $this->name();
 
-		return '<div class="opf-facade opf-map opf-box" style="--opf-map:' . (int) $this->number_setting( $field, 'map_height', 300 ) . 'px"><a class="opf-facade-go" href="' . esc_url( $found[1] ) . '" target="_blank" rel="noopener" data-opf-embed="map" data-opf-src="' . esc_url( $found[0] ) . '" data-opf-title="' . esc_attr( $title ) . '">'
-			. '<span class="opf-map-pin">' . Icons::svg( 'map-pin' ) . '</span>' . ( '' === $field['map_address'] ? '' : '<span class="opf-map-address">' . esc_html( $field['map_address'] ) . '</span>' )
-			. '<span class="opf-map-show">' . esc_html__( 'Show the map', 'openforms' ) . '</span>'
+		return '<div class="lbf-facade lbf-map lbf-box" style="--lbf-map:' . (int) $this->number_setting( $field, 'map_height', 300 ) . 'px"><a class="lbf-facade-go" href="' . esc_url( $found[1] ) . '" target="_blank" rel="noopener" data-lbf-embed="map" data-lbf-src="' . esc_url( $found[0] ) . '" data-lbf-title="' . esc_attr( $title ) . '">'
+			. '<span class="lbf-map-pin">' . Icons::svg( 'map-pin' ) . '</span>' . ( '' === $field['map_address'] ? '' : '<span class="lbf-map-address">' . esc_html( $field['map_address'] ) . '</span>' )
+			. '<span class="lbf-map-show">' . esc_html__( 'Show the map', 'liberonda-forms' ) . '</span>'
 			/* translators: %s: name of a site, such as OpenStreetMap. */
-			. '<span class="opf-facade-note">' . esc_html( sprintf( __( 'It is loaded from %s', 'openforms' ), $found[2] ) ) . '</span></a></div>';
+			. '<span class="lbf-facade-note">' . esc_html( sprintf( __( 'It is loaded from %s', 'liberonda-forms' ), $found[2] ) ) . '</span></a></div>';
 	}
 
 	/**

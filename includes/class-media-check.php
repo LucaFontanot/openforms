@@ -2,10 +2,10 @@
 /**
  * Files of the media library that a form uses.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,9 +37,9 @@ class Media_Check {
 			return null;
 		}
 		return Rest::error(
-			'opf_media',
+			'liberonda_forms_media',
 			/* translators: %s: numbers of files, for example #12, #15. */
-			sprintf( __( 'You may not use these files of the media library, or they are no longer there: %s. Choose others.', 'openforms' ), '#' . implode( ', #', $not ) ),
+			sprintf( __( 'You may not use these files of the media library, or they are no longer there: %s. Choose others.', 'liberonda-forms' ), '#' . implode( ', #', $not ) ),
 			403,
 			array( 'media' => $not )
 		);
@@ -76,29 +76,29 @@ class Media_Check {
 			$name = '' !== $item['name'] ? $item['name'] : $item['subject'];
 			if ( $item['attach']['files'] ) {
 				/* translators: %s: name of an e-mail. */
-				$left[] = sprintf( __( 'attachments of the e-mail "%s"', 'openforms' ), $name );
+				$left[] = sprintf( __( 'attachments of the e-mail "%s"', 'liberonda-forms' ), $name );
 			}
 			$item['attach']['files'] = array();
 			if ( self::ids( array( 'notifications' => array( $item ) ) ) ) {
 				/* translators: %s: name of an e-mail. */
-				$left[] = sprintf( __( 'pictures of the e-mail "%s"', 'openforms' ), $name );
+				$left[] = sprintf( __( 'pictures of the e-mail "%s"', 'liberonda-forms' ), $name );
 			}
 		}
 		$show = isset( $doc['settings']['display'] ) ? $doc['settings']['display'] : array();
 		if ( self::ids( array( 'settings' => array( 'display' => $show ) ) ) ) {
-			$left[] = __( 'pictures of the way the form shows', 'openforms' );
+			$left[] = __( 'pictures of the way the form shows', 'liberonda-forms' );
 		}
 		if ( self::ids( array( 'settings' => array_diff_key( $doc['settings'], array( 'display' => 1 ) ) ) ) ) {
-			$left[] = __( 'logo of the e-mails', 'openforms' );
+			$left[] = __( 'logo of the e-mails', 'liberonda-forms' );
 		}
 		foreach ( $doc['fields'] as $field ) {
 			if ( self::ids( array( 'fields' => array( $field ) ) ) ) {
 				/* translators: %s: key of a field. */
-				$left[] = sprintf( __( 'pictures of the field "%s"', 'openforms' ), $field['key'] );
+				$left[] = sprintf( __( 'pictures of the field "%s"', 'liberonda-forms' ), $field['key'] );
 			}
 		}
 		if ( self::ids( array( 'design' => $doc['design'] ) ) ) {
-			$left[] = __( 'background picture', 'openforms' );
+			$left[] = __( 'background picture', 'liberonda-forms' );
 		}
 		return ! $left ? $doc : self::each( $doc, '__return_zero' );
 	}
@@ -122,7 +122,7 @@ class Media_Check {
 		if ( ! $new ) {
 			return array();
 		}
-		$sent = current_user_can( 'opf_read_entries' ) ? array() : self::from_entries( $new );
+		$sent = current_user_can( 'liberonda_forms_read_entries' ) ? array() : self::from_entries( $new );
 		return array_values(
 			array_filter(
 				$new,

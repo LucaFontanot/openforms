@@ -2,10 +2,10 @@
 /**
  * Web address.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class Url extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Website', 'openforms' );
+		return __( 'Website', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -74,7 +74,7 @@ class Url extends Input {
 			return array();
 		}
 
-		return array( 'invalid' => $this->error( $field, 'invalid', __( 'Write a web address, for example https://example.com.', 'openforms' ) ) );
+		return array( 'invalid' => $this->error( $field, 'invalid', __( 'Write a web address, for example https://example.com.', 'liberonda-forms' ) ) );
 	}
 
 	/**

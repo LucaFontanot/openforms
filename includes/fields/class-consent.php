@@ -2,10 +2,10 @@
 /**
  * Shared base of privacy and terms.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,8 +27,8 @@ abstract class Consent extends Input {
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'privacy_url', 'type' => 'text', 'label' => __( 'Address of the privacy policy', 'openforms' ), 'help' => __( 'Empty uses the privacy page of WordPress.', 'openforms' ), 'default' => '' ),
-			array( 'key' => 'terms_url', 'type' => 'text', 'label' => __( 'Address of the terms', 'openforms' ), 'default' => '' ),
+			array( 'key' => 'privacy_url', 'type' => 'text', 'label' => __( 'Address of the privacy policy', 'liberonda-forms' ), 'help' => __( 'Empty uses the privacy page of WordPress.', 'liberonda-forms' ), 'default' => '' ),
+			array( 'key' => 'terms_url', 'type' => 'text', 'label' => __( 'Address of the terms', 'liberonda-forms' ), 'default' => '' ),
 		);
 	}
 
@@ -75,7 +75,7 @@ abstract class Consent extends Input {
 
 	/** What to say when the box is not ticked. */
 	protected function missing(): string {
-		return __( 'Tick this box to continue.', 'openforms' );
+		return __( 'Tick this box to continue.', 'liberonda-forms' );
 	}
 
 	/**
@@ -118,10 +118,10 @@ abstract class Consent extends Input {
 	 * @param array $ctx   Context.
 	 */
 	public function control( array $field, $value, array $ctx ): string {
-		return '<label class="opf-choice opf-consent"><input type="checkbox" '
+		return '<label class="lbf-choice lbf-consent"><input type="checkbox" '
 			. trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $ctx ) )
 			. ' value="1"' . ( '1' === $value ? ' checked' : '' ) . '> <span>' . $this->text( $field )
-			. ( empty( $ctx['required'] ) ? '' : ' <span class="opf-required" aria-hidden="true">*</span>' ) . '</span></label>';
+			. ( empty( $ctx['required'] ) ? '' : ' <span class="lbf-required" aria-hidden="true">*</span>' ) . '</span></label>';
 	}
 
 	/**
@@ -132,6 +132,6 @@ abstract class Consent extends Input {
 	 * @param string $lang  Locale.
 	 */
 	public function format( $value, array $field, string $lang ): string {
-		return '1' === $value ? __( 'Yes', 'openforms' ) : __( 'No', 'openforms' );
+		return '1' === $value ? __( 'Yes', 'liberonda-forms' ) : __( 'No', 'liberonda-forms' );
 	}
 }

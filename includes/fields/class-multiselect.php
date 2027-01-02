@@ -2,10 +2,10 @@
 /**
  * Several choices from a list.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class Multiselect extends Choice {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Multiple choice menu', 'openforms' );
+		return __( 'Multiple choice menu', 'liberonda-forms' );
 	}
 
 	/** Icon name. */

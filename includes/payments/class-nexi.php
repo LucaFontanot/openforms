@@ -2,10 +2,10 @@
 /**
  * Nexi XPay.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -36,23 +36,23 @@ class Nexi extends Gateway {
 		return array(
 			'name'     => 'Nexi XPay',
 			'category' => 'payment',
-			'text'     => __( 'Cards and other methods on the payment page of Nexi. Single payments.', 'openforms' ),
+			'text'     => __( 'Cards and other methods on the payment page of Nexi. Single payments.', 'liberonda-forms' ),
 			'steps'    => array(
-				__( 'In the XPay back office open Terminals, then API keys, and create a key for your terminal.', 'openforms' ),
-				__( 'For tests use the key of the sandbox that Nexi gives to developers.', 'openforms' ),
-				__( 'A contract with an alias and a MAC key only is of the older kind: ask Nexi for a terminal with API keys.', 'openforms' ),
+				__( 'In the XPay back office open Terminals, then API keys, and create a key for your terminal.', 'liberonda-forms' ),
+				__( 'For tests use the key of the sandbox that Nexi gives to developers.', 'liberonda-forms' ),
+				__( 'A contract with an alias and a MAC key only is of the older kind: ask Nexi for a terminal with API keys.', 'liberonda-forms' ),
 			),
 			'link'     => 'https://xpay.nexigroup.com/',
 		);
 	}
 
 	public function label(): string {
-		return __( 'Card', 'openforms' );
+		return __( 'Card', 'liberonda-forms' );
 	}
 
 	protected function pair(): array {
 		return array(
-			self::secret( __( 'API key', 'openforms' ), 'secret' ),
+			self::secret( __( 'API key', 'liberonda-forms' ), 'secret' ),
 		);
 	}
 
@@ -70,9 +70,9 @@ class Nexi extends Gateway {
 	public function test() {
 		$found = $this->get( '/orders', array( 'maxRecords' => 1 ) );
 		if ( is_wp_error( $found ) ) {
-			return 401 === self::refusal( $found ) ? self::no( __( 'Nexi did not accept the key. Check that it is for the mode you chose: the sandbox has keys of its own.', 'openforms' ) ) : $found;
+			return 401 === self::refusal( $found ) ? self::no( __( 'Nexi did not accept the key. Check that it is for the mode you chose: the sandbox has keys of its own.', 'liberonda-forms' ) ) : $found;
 		}
-		return $this->testing() ? __( 'Nexi XPay, sandbox', 'openforms' ) : __( 'Nexi XPay, live', 'openforms' );
+		return $this->testing() ? __( 'Nexi XPay, sandbox', 'liberonda-forms' ) : __( 'Nexi XPay, live', 'liberonda-forms' );
 	}
 
 	public function start( array $payment, array $order ) {
@@ -162,7 +162,7 @@ class Nexi extends Gateway {
 		}
 		$last = $all ? (string) self::at( end( $all ), 'operationResult' ) : '';
 		if ( in_array( $last, self::FAILED, true ) ) {
-			return self::answer( 'failed', $more + array( 'error' => __( 'The card was refused.', 'openforms' ) ) );
+			return self::answer( 'failed', $more + array( 'error' => __( 'The card was refused.', 'liberonda-forms' ) ) );
 		}
 		return self::answer( in_array( $last, array( 'AUTHORIZED', 'PENDING' ), true ) ? 'processing' : 'waiting', $more );
 	}
@@ -183,7 +183,7 @@ class Nexi extends Gateway {
 		}
 		$id = (string) self::at( self::taken( $all ), 'operationId' );
 		if ( '' === $id ) {
-			return self::no( __( 'Nexi does not say which operation to refund. Do it in its back office.', 'openforms' ) );
+			return self::no( __( 'Nexi does not say which operation to refund. Do it in its back office.', 'liberonda-forms' ) );
 		}
 		$out = $this->call( 'POST', '/operations/' . rawurlencode( $id ) . '/refunds', array(
 			'json'    => array(

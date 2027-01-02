@@ -2,13 +2,13 @@
 /**
  * How a form shows: what the owner can choose, cleaned.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Display;
+namespace Liberonda\Forms\Display;
 
-use OpenForms\After\Clean;
-use OpenForms\Cleaner;
+use Liberonda\Forms\After\Clean;
+use Liberonda\Forms\Cleaner;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -85,7 +85,7 @@ class Options {
 			'side'        => Cleaner::choice( Cleaner::at( $in, 'side' ), array( 'start', 'end', 'top' ) ),
 			'button'      => Clean::flag( $in, 'button' ),
 			'button_at'   => Cleaner::choice( Cleaner::at( $in, 'button_at' ), array( 'corner-end', 'corner-start', 'edge-end', 'edge-start' ) ),
-			'button_icon' => \OpenForms\Schema::icon( Cleaner::at( $in, 'button_icon' ) ),
+			'button_icon' => \Liberonda\Forms\Schema::icon( Cleaner::at( $in, 'button_icon' ) ),
 		);
 	}
 

@@ -1,65 +1,65 @@
 /* A form that is closed for now, its countdown, and the places next to the choices. */
 
-.opf .opf-limits {
+.lbf .lbf-limits {
 	display: grid;
 	gap: 1em;
 	outline: none;
 }
 
-.opf .opf-limits > * {
+.lbf .lbf-limits > * {
 	margin: 0;
 }
 
-.opf .opf-limits + .opf-form {
+.lbf .lbf-limits + .lbf-form {
 	margin-block-start: 1.25em;
 }
 
-.opf .opf-countdown {
+.lbf .lbf-countdown {
 	margin: 0;
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
 }
 
-.opf .opf-limits-button {
+.lbf .lbf-limits-button {
 	display: inline-block;
 }
 
-.opf .opf-password-ask {
+.lbf .lbf-password-ask {
 	display: grid;
 	gap: 0.5em;
 	max-inline-size: 30rem;
 }
 
-.opf .opf-password-row {
+.lbf .lbf-password-row {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.6em;
 }
 
-.opf .opf-password-row > .opf-input {
+.lbf .lbf-password-row > .lbf-input {
 	flex: 1 1 12rem;
 	inline-size: auto;
 	min-inline-size: 0;
 }
 
-.opf .opf-places {
+.lbf .lbf-places {
 	font-size: 0.875em;
 	font-variant-numeric: tabular-nums;
 	opacity: 0.85;
 }
 
-.opf .opf-places:not(:empty)::before {
+.lbf .lbf-places:not(:empty)::before {
 	content: "(";
 }
 
-.opf .opf-places:not(:empty)::after {
+.lbf .lbf-places:not(:empty)::after {
 	content: ")";
 }
 
-.opf .opf-full:not(:has(:checked)) {
+.lbf .lbf-full:not(:has(:checked)) {
 	cursor: not-allowed;
 }
 
-.opf .opf-full:not(:has(:checked)) > :not(.opf-places) {
+.lbf .lbf-full:not(:has(:checked)) > :not(.lbf-places) {
 	opacity: 0.6;
 }

@@ -2,13 +2,13 @@
 /**
  * E-mail addresses and domains a form accepts or refuses.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Restrictions;
+namespace Liberonda\Forms\Restrictions;
 
-use OpenForms\Cleaner;
-use OpenForms\Email_Address;
+use Liberonda\Forms\Cleaner;
+use Liberonda\Forms\Email_Address;
 
 defined( 'ABSPATH' ) || exit;
 

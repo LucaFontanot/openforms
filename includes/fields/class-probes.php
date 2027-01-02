@@ -2,10 +2,10 @@
 /**
  * The words of the server for the script of the page.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -47,14 +47,14 @@ trait Probes {
 	/** Names of the errors whose text the owner may rewrite. */
 	protected static function named( array $codes ): array {
 		$names = array(
-			'invalid' => __( 'Message when the answer is not in the right form', 'openforms' ),
-			'min'     => __( 'Message when too small or too early', 'openforms' ),
-			'max'     => __( 'Message when too large or too late', 'openforms' ),
-			'step'    => __( 'Message when the number is between two steps', 'openforms' ),
-			'kind'    => __( 'Message for a kind of file that is not accepted', 'openforms' ),
-			'size'    => __( 'Message for a file that is too large', 'openforms' ),
-			'few'     => __( 'Message when there are too few', 'openforms' ),
-			'many'    => __( 'Message when there are too many', 'openforms' ),
+			'invalid' => __( 'Message when the answer is not in the right form', 'liberonda-forms' ),
+			'min'     => __( 'Message when too small or too early', 'liberonda-forms' ),
+			'max'     => __( 'Message when too large or too late', 'liberonda-forms' ),
+			'step'    => __( 'Message when the number is between two steps', 'liberonda-forms' ),
+			'kind'    => __( 'Message for a kind of file that is not accepted', 'liberonda-forms' ),
+			'size'    => __( 'Message for a file that is too large', 'liberonda-forms' ),
+			'few'     => __( 'Message when there are too few', 'liberonda-forms' ),
+			'many'    => __( 'Message when there are too many', 'liberonda-forms' ),
 		);
 		return array_intersect_key( $names, array_flip( $codes ) );
 	}

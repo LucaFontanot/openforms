@@ -38,13 +38,13 @@ $arrived = static function ( $form, array $doc, $case ) {
 	}
 	$field = array_column( $doc['fields'], null, 'key' )['file'];
 	return array_map( static function ( $name ) use ( $form, $field ) {
-		if ( ! OpenForms\\Upload_Rules::named( $name, OpenForms\\Upload_Rules::extensions( $field ) ) ) {
+		if ( ! Liberonda\\Forms\\Upload_Rules::named( $name, Liberonda\\Forms\\Upload_Rules::extensions( $field ) ) ) {
 			return '!kind:' . $name;
 		}
 		$bytes = base64_decode( '${ PNG }' );
-		$row   = OpenForms\\Upload_Store::create( $form, 'file', $name, strlen( $bytes ) );
-		file_put_contents( OpenForms\\Upload_Store::path( $row ), $bytes );
-		return OpenForms\\Uploads::finish( $row, $field );
+		$row   = Liberonda\\Forms\\Upload_Store::create( $form, 'file', $name, strlen( $bytes ) );
+		file_put_contents( Liberonda\\Forms\\Upload_Store::path( $row ), $bytes );
+		return Liberonda\\Forms\\Uploads::finish( $row, $field );
 	}, $case[1] );
 };
 `;
@@ -87,8 +87,8 @@ function newCases( tricky ) {
 
 // Runs in the page. Gives a value as a visitor does: true when the field holds it, false when it
 // cannot be given, undefined for a field that is filled in like any other.
-async function opfFill( key, value ) {
-	const field = document.querySelector( `[data-opf-field="${ key }"]` );
+async function lbfFill( key, value ) {
+	const field = document.querySelector( `[data-lbf-field="${ key }"]` );
 	const until = async ( done ) => {
 		for ( let n = 0; ! done(); n++ ) {
 			if ( n > 200 ) {
@@ -99,9 +99,9 @@ async function opfFill( key, value ) {
 	};
 	if ( 'rows' === key ) {
 		const wanted = Object.values( value );
-		const rows = () => [ ...field.querySelectorAll( '[data-opf-rows] > [data-opf-row]' ) ];
+		const rows = () => [ ...field.querySelectorAll( '[data-lbf-rows] > [data-lbf-row]' ) ];
 		for ( let n = 0; n < 9 && rows().length !== wanted.length; n++ ) {
-			( rows().length < wanted.length ? field.querySelector( '[data-opf-row-add]' ) : rows().pop().querySelector( '.opf-row-remove' ) ).click();
+			( rows().length < wanted.length ? field.querySelector( '[data-lbf-row-add]' ) : rows().pop().querySelector( '.lbf-row-remove' ) ).click();
 		}
 		rows().forEach( ( row, n ) => [ 'a', 'n' ].forEach( ( part ) => {
 			const input = row.querySelector( `[name$="[${ part }]"]` );
@@ -115,40 +115,40 @@ async function opfFill( key, value ) {
 		return true;
 	}
 	if ( 'ranking' === key ) {
-		const list = field.querySelector( '[data-opf-ranks]' );
-		const order = () => [ ...list.querySelectorAll( '.opf-rank' ) ].map( ( item ) => item.dataset.opfValue );
-		delete list.dataset.opfOrdered;
+		const list = field.querySelector( '[data-lbf-ranks]' );
+		const order = () => [ ...list.querySelectorAll( '.lbf-rank' ) ].map( ( item ) => item.dataset.lbfValue );
+		delete list.dataset.lbfOrdered;
 		if ( ! value.length ) {
 			return true;
 		}
 		if ( order()[ 0 ] === value[ 0 ] ) {
-			const keep = field.querySelector( '.opf-rank-keep' );
+			const keep = field.querySelector( '.lbf-rank-keep' );
 			keep.hidden = false;
 			keep.click();
 		} else {
-			list.querySelectorAll( '.opf-rank-move' )[ 1 ].click();
+			list.querySelectorAll( '.lbf-rank-move' )[ 1 ].click();
 		}
 		return JSON.stringify( order() ) === JSON.stringify( value );
 	}
 	if ( 'file' === key ) {
-		for ( let gone; ( gone = field.querySelector( '.opf-file .opf-file-act:last-child' ) ); ) {
+		for ( let gone; ( gone = field.querySelector( '.lbf-file .lbf-file-act:last-child' ) ); ) {
 			gone.click();
 		}
 		if ( ! value.length ) {
 			return true;
 		}
 		const all = new DataTransfer();
-		const bytes = Uint8Array.from( atob( window.opfPng ), ( one ) => one.charCodeAt( 0 ) );
+		const bytes = Uint8Array.from( atob( window.liberondaFormsPng ), ( one ) => one.charCodeAt( 0 ) );
 		value.forEach( ( name ) => all.items.add( new File( [ bytes ], name, { type: 'image/png' } ) ) );
 		const input = field.querySelector( 'input[type="file"]' );
 		input.files = all.files;
 		input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
-		await until( () => [ ...field.querySelectorAll( '.opf-file' ) ].every( ( row ) => row.classList.contains( 'opf-file-bad' ) || row.querySelector( 'input' ).value ) );
-		return field.querySelectorAll( '.opf-file' ).length === value.length;
+		await until( () => [ ...field.querySelectorAll( '.lbf-file' ) ].every( ( row ) => row.classList.contains( 'lbf-file-bad' ) || row.querySelector( 'input' ).value ) );
+		return field.querySelectorAll( '.lbf-file' ).length === value.length;
 	}
 	if ( 'signature' === key ) {
-		const [ draw, type ] = field.querySelectorAll( '.opf-sign-ways button' );
-		const name = field.querySelector( '.opf-sign-typed input' );
+		const [ draw, type ] = field.querySelectorAll( '.lbf-sign-ways button' );
+		const name = field.querySelector( '.lbf-sign-typed input' );
 		const canvas = field.querySelector( 'canvas' );
 		// A pointer made by a script cannot be captured.
 		canvas.setPointerCapture = () => {};
@@ -159,7 +159,7 @@ async function opfFill( key, value ) {
 			return true;
 		}
 		draw.click();
-		const clear = field.querySelector( '.opf-sign-bar > button:last-child' );
+		const clear = field.querySelector( '.lbf-sign-bar > button:last-child' );
 		clear.click();
 		if ( value.image ) {
 			const box = canvas.getBoundingClientRect();
@@ -172,4 +172,4 @@ async function opfFill( key, value ) {
 	return undefined;
 }
 
-module.exports = { PNG, FIELDS, ARRIVED, GIVEN, newCases, opfFill };
+module.exports = { PNG, FIELDS, ARRIVED, GIVEN, newCases, lbfFill };

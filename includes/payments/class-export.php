@@ -2,12 +2,12 @@
 /**
  * Payments as a CSV file.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Exporter;
+use Liberonda\Forms\Exporter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Export {
 
-	const ACTION = 'opf_payments_export';
+	const ACTION = 'liberonda_forms_payments_export';
 
 	/** Add hooks. */
 	public static function init() {
@@ -36,10 +36,10 @@ class Export {
 		);
 	}
 
-	/** admin-post.php?action=opf_payments_export. */
+	/** admin-post.php?action=liberonda_forms_payments_export. */
 	public static function download() {
-		if ( ! current_user_can( 'opf_read_entries' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'openforms' ), '', array( 'response' => 403 ) );
+		if ( ! current_user_can( 'liberonda_forms_read_entries' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'liberonda-forms' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( self::ACTION );
 		$args = array_intersect_key( wp_unslash( $_GET ), array_flip( array_diff( Listing::ARGS, array( 'page', 'per_page' ) ) ) );
@@ -49,7 +49,7 @@ class Export {
 		}
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=UTF-8' );
-		header( 'Content-Disposition: attachment; filename="openforms-payments-' . gmdate( 'Y-m-d' ) . '.csv"' );
+		header( 'Content-Disposition: attachment; filename="liberonda-forms-payments-' . gmdate( 'Y-m-d' ) . '.csv"' );
 		header( 'X-Content-Type-Options: nosniff' );
 		self::write( $args, fopen( 'php://output', 'w' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- the stream of a download.
 		exit;
@@ -64,21 +64,21 @@ class Export {
 		fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- the stream of a download.
 		$line(
 			array(
-				__( 'Number', 'openforms' ),
-				__( 'Date (UTC)', 'openforms' ),
-				__( 'Paid on (UTC)', 'openforms' ),
-				__( 'Status', 'openforms' ),
-				__( 'Amount', 'openforms' ),
-				__( 'Given back', 'openforms' ),
-				__( 'Currency', 'openforms' ),
-				__( 'How it was paid', 'openforms' ),
-				__( 'Test', 'openforms' ),
-				__( 'Form', 'openforms' ),
-				__( 'Entry', 'openforms' ),
-				__( 'E-mail address', 'openforms' ),
-				__( 'Discount code', 'openforms' ),
-				__( 'Payment reference', 'openforms' ),
-				__( 'Number at the provider', 'openforms' ),
+				__( 'Number', 'liberonda-forms' ),
+				__( 'Date (UTC)', 'liberonda-forms' ),
+				__( 'Paid on (UTC)', 'liberonda-forms' ),
+				__( 'Status', 'liberonda-forms' ),
+				__( 'Amount', 'liberonda-forms' ),
+				__( 'Given back', 'liberonda-forms' ),
+				__( 'Currency', 'liberonda-forms' ),
+				__( 'How it was paid', 'liberonda-forms' ),
+				__( 'Test', 'liberonda-forms' ),
+				__( 'Form', 'liberonda-forms' ),
+				__( 'Entry', 'liberonda-forms' ),
+				__( 'E-mail address', 'liberonda-forms' ),
+				__( 'Discount code', 'liberonda-forms' ),
+				__( 'Payment reference', 'liberonda-forms' ),
+				__( 'Number at the provider', 'liberonda-forms' ),
 			)
 		);
 		$args['per_page'] = 200;
@@ -104,7 +104,7 @@ class Export {
 						Units::decimal( $row['refunded'], $row['currency'] ),
 						$row['currency'],
 						$item['method'],
-						'test' === $row['mode'] ? __( 'Yes', 'openforms' ) : '',
+						'test' === $row['mode'] ? __( 'Yes', 'liberonda-forms' ) : '',
 						$item['form_title'],
 						$row['entry_id'] ? $row['entry_id'] : '',
 						$item['who'],

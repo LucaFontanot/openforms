@@ -2,10 +2,10 @@
 /**
  * Retention, export and erasure.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ class Privacy {
 	/** Add hooks. */
 	public static function init() {
 		add_action( 'init', array( self::class, 'schedule' ) );
-		add_action( 'opf_daily_event', Hooks::safe( array( self::class, 'cleanup' ) ) );
+		add_action( 'liberonda_forms_daily_event', Hooks::safe( array( self::class, 'cleanup' ) ) );
 		add_filter( 'wp_privacy_personal_data_exporters', array( self::class, 'exporters' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( self::class, 'erasers' ) );
 		add_action( 'admin_init', array( self::class, 'policy' ) );
@@ -30,8 +30,8 @@ class Privacy {
 
 	/** Make sure the daily event exists. */
 	public static function schedule() {
-		if ( ! wp_next_scheduled( 'opf_daily_event' ) ) {
-			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'opf_daily_event' );
+		if ( ! wp_next_scheduled( 'liberonda_forms_daily_event' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'liberonda_forms_daily_event' );
 		}
 	}
 
@@ -124,25 +124,25 @@ class Privacy {
 		foreach ( $rows as $row ) {
 			$items = array(
 				array(
-					'name'  => __( 'Date (UTC)', 'openforms' ),
+					'name'  => __( 'Date (UTC)', 'liberonda-forms' ),
 					'value' => $row['created_at'],
 				),
 				array(
-					'name'  => __( 'Subject', 'openforms' ),
+					'name'  => __( 'Subject', 'liberonda-forms' ),
 					'value' => Entries::readable( $row['subject'] ),
 				),
 			);
 			// A message about somebody else's answers, sent to staff, stays theirs.
 			if ( ! $row['entry_id'] || in_array( (int) $row['entry_id'], $own, true ) ) {
 				$items[] = array(
-					'name'  => __( 'Text', 'openforms' ),
+					'name'  => __( 'Text', 'liberonda-forms' ),
 					'value' => Entries::readable( $row['body_text'] ),
 				);
 			}
 			$out[] = array(
-				'group_id'    => 'openforms-mail',
-				'group_label' => __( 'E-mails sent to you', 'openforms' ),
-				'item_id'     => 'openforms-mail-' . $row['id'],
+				'group_id'    => 'liberonda-forms-mail',
+				'group_label' => __( 'E-mails sent to you', 'liberonda-forms' ),
+				'item_id'     => 'liberonda-forms-mail-' . $row['id'],
 				'data'        => $items,
 			);
 		}
@@ -179,8 +179,8 @@ class Privacy {
 
 	/** Register the exporter. */
 	public static function exporters( $list ) {
-		$list['openforms'] = array(
-			'exporter_friendly_name' => __( 'OpenForms entries', 'openforms' ),
+		$list['liberonda-forms'] = array(
+			'exporter_friendly_name' => __( 'Liberonda Forms entries', 'liberonda-forms' ),
 			'callback'               => array( self::class, 'export' ),
 		);
 		return $list;
@@ -188,8 +188,8 @@ class Privacy {
 
 	/** Register the eraser. */
 	public static function erasers( $list ) {
-		$list['openforms'] = array(
-			'eraser_friendly_name' => __( 'OpenForms entries', 'openforms' ),
+		$list['liberonda-forms'] = array(
+			'eraser_friendly_name' => __( 'Liberonda Forms entries', 'liberonda-forms' ),
 			'callback'             => array( self::class, 'erase' ),
 		);
 		return $list;
@@ -205,25 +205,25 @@ class Privacy {
 			$form  = Forms::get( $entry['form_id'] );
 			$items = array(
 				array(
-					'name'  => __( 'Form', 'openforms' ),
+					'name'  => __( 'Form', 'liberonda-forms' ),
 					'value' => $form ? $form['title'] : (string) $entry['form_id'],
 				),
 				array(
-					'name'  => __( 'Date (UTC)', 'openforms' ),
+					'name'  => __( 'Date (UTC)', 'liberonda-forms' ),
 					'value' => $entry['created_at'],
 				),
 				array(
-					'name'  => __( 'Page', 'openforms' ),
+					'name'  => __( 'Page', 'liberonda-forms' ),
 					'value' => $entry['source_url'],
 				),
 				array(
-					'name'  => __( 'Language', 'openforms' ),
+					'name'  => __( 'Language', 'liberonda-forms' ),
 					'value' => $entry['lang'],
 				),
 			);
 			if ( $entry['ip'] ) {
 				$items[] = array(
-					'name'  => __( 'IP address', 'openforms' ),
+					'name'  => __( 'IP address', 'liberonda-forms' ),
 					'value' => $entry['ip'],
 				);
 			}
@@ -243,14 +243,14 @@ class Privacy {
 			$items  = array_merge( $items, Integrations::personal_data( $id ), Payments\Tags::personal( $id ) );
 			if ( Restrictions::waiting( $id ) ) {
 				$items[] = array(
-					'name'  => __( 'Waiting list', 'openforms' ),
-					'value' => __( 'Waiting for a place', 'openforms' ),
+					'name'  => __( 'Waiting list', 'liberonda-forms' ),
+					'value' => __( 'Waiting for a place', 'liberonda-forms' ),
 				);
 			}
 			$data[] = array(
-				'group_id'    => 'openforms-entries',
-				'group_label' => __( 'Messages sent through forms', 'openforms' ),
-				'item_id'     => 'openforms-entry-' . $id,
+				'group_id'    => 'liberonda-forms-entries',
+				'group_label' => __( 'Messages sent through forms', 'liberonda-forms' ),
+				'item_id'     => 'liberonda-forms-entry-' . $id,
 				'data'        => $items,
 			);
 		}
@@ -308,19 +308,19 @@ class Privacy {
 
 	private static function ip_sentence() {
 		return Settings::get( 'privacy.store_ip' ) || self::form_settings( 'store_ip' )
-			? __( 'Your IP address is stored with the message.', 'openforms' )
-			: __( 'Your IP address is not stored.', 'openforms' );
+			? __( 'Your IP address is stored with the message.', 'liberonda-forms' )
+			: __( 'Your IP address is not stored.', 'liberonda-forms' );
 	}
 
 	private static function retention_sentence() {
 		$days = (int) Cleaner::whole( Settings::get( 'privacy.retention_days' ) );
 		if ( $days > 0 ) {
 			/* translators: %d: number of days. */
-			$text = sprintf( _n( 'Messages are deleted %d day after they were sent.', 'Messages are deleted %d days after they were sent.', $days, 'openforms' ), $days );
+			$text = sprintf( _n( 'Messages are deleted %d day after they were sent.', 'Messages are deleted %d days after they were sent.', $days, 'liberonda-forms' ), $days );
 		} else {
-			$text = __( 'Messages are kept until the owner of the site deletes them.', 'openforms' );
+			$text = __( 'Messages are kept until the owner of the site deletes them.', 'liberonda-forms' );
 		}
-		return self::form_settings( 'retention_days' ) ? $text . ' ' . __( 'Some forms set another time.', 'openforms' ) : $text;
+		return self::form_settings( 'retention_days' ) ? $text . ' ' . __( 'Some forms set another time.', 'liberonda-forms' ) : $text;
 	}
 
 	/** Text offered to the privacy policy guide of WordPress. */
@@ -329,18 +329,18 @@ class Privacy {
 			return;
 		}
 		$texts = array(
-			__( 'When you send a form on this site, we store what you wrote, the date, the language and the page you sent it from. If you are logged in, the message is linked to your account.', 'openforms' ),
-			__( 'To stop unwanted messages, the site scores each one on the server itself. It counts messages per network with a hash that changes every day.', 'openforms' ),
+			__( 'When you send a form on this site, we store what you wrote, the date, the language and the page you sent it from. If you are logged in, the message is linked to your account.', 'liberonda-forms' ),
+			__( 'To stop unwanted messages, the site scores each one on the server itself. It counts messages per network with a hash that changes every day.', 'liberonda-forms' ),
 			self::ip_sentence(),
-			__( 'A form that may be sent a limited number of times from a browser keeps a random number in that browser, and the site keeps a hash of it with the message. It is of no use on another form or another site.', 'openforms' ),
-			__( 'Messages are sent by e-mail to the people who answer them. If you ask for a copy, it goes to the address you wrote in the form.', 'openforms' ),
+			__( 'A form that may be sent a limited number of times from a browser keeps a random number in that browser, and the site keeps a hash of it with the message. It is of no use on another form or another site.', 'liberonda-forms' ),
+			__( 'Messages are sent by e-mail to the people who answer them. If you ask for a copy, it goes to the address you wrote in the form.', 'liberonda-forms' ),
 			self::retention_sentence(),
-			__( 'You can ask to see or delete your messages. What you receive holds your answers and the e-mails sent to you; it does not hold the score given against unwanted messages or the internal notes of the staff.', 'openforms' ),
+			__( 'You can ask to see or delete your messages. What you receive holds your answers and the e-mails sent to you; it does not hold the score given against unwanted messages or the internal notes of the staff.', 'liberonda-forms' ),
 		);
 		if ( Settings::get( 'stats.enabled' ) ) {
-			$texts[] = __( 'We count how many people see, start and send our forms, by day, kind of device, page, language and the site they came from. These numbers say nothing about a single person, and no cookie is used.', 'openforms' );
+			$texts[] = __( 'We count how many people see, start and send our forms, by day, kind of device, page, language and the site they came from. These numbers say nothing about a single person, and no cookie is used.', 'liberonda-forms' );
 		}
 		$texts = array_merge( $texts, Services\Policy::texts() );
-		wp_add_privacy_policy_content( 'OpenForms', wp_kses_post( '<p>' . implode( '</p><p>', $texts ) . '</p>' ) );
+		wp_add_privacy_policy_content( 'Liberonda Forms', wp_kses_post( '<p>' . implode( '</p><p>', $texts ) . '</p>' ) );
 	}
 }

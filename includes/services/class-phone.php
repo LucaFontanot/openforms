@@ -2,12 +2,12 @@
 /**
  * Phone numbers as SMS services want them.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
-use OpenForms\Spam\Counter;
+use Liberonda\Forms\Spam\Counter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,7 +33,7 @@ class Phone {
 	/** An international number, or an error that says what to do. */
 	public static function international( $number ) {
 		$clean = self::clean( $number );
-		return preg_match( '/^\+[1-9]\d{6,14}$/', $clean ) ? $clean : new \WP_Error( 'opf_phone', __( 'The phone number has no country prefix, such as +39. Switch on the country choice of the phone field.', 'openforms' ), array( 'retry' => false ) );
+		return preg_match( '/^\+[1-9]\d{6,14}$/', $clean ) ? $clean : new \WP_Error( 'liberonda_forms_phone', __( 'The phone number has no country prefix, such as +39. Switch on the country choice of the phone field.', 'liberonda-forms' ), array( 'retry' => false ) );
 	}
 
 	/**
@@ -47,10 +47,10 @@ class Phone {
 		 * @param int    $most   50.
 		 * @param string $number Number.
 		 */
-		$most = (int) \OpenForms\Submission::filtered( 'openforms_texts_per_number', 50, $number );
+		$most = (int) \Liberonda\Forms\Submission::filtered( 'liberonda_forms_texts_per_number', 50, $number );
 		if ( Counter::attempt( 'text' . md5( Counter::hash( $number ) ), $most, DAY_IN_SECONDS ) ) {
 			return true;
 		}
-		return new \WP_Error( 'opf_phone_limit', __( 'Not sent: this number has had too many texts today.', 'openforms' ), array( 'retry' => false ) );
+		return new \WP_Error( 'liberonda_forms_phone_limit', __( 'Not sent: this number has had too many texts today.', 'liberonda-forms' ), array( 'retry' => false ) );
 	}
 }

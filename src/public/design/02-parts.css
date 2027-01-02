@@ -1,84 +1,84 @@
 /* Icons in the boxes. */
 
-.opf .opf-ico {
+.lbf .lbf-ico {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	flex: 1;
 	min-inline-size: 0;
 }
 
-.opf .opf-ico > :is(.opf-ico-mark, input, select, textarea) {
+.lbf .lbf-ico > :is(.lbf-ico-mark, input, select, textarea) {
 	grid-area: 1 / 1;
 }
 
-.opf .opf-ico-mark {
-	--opf-mark: calc(var(--opf-icon_size, 1.25em) + 1.5em);
+.lbf .lbf-ico-mark {
+	--lbf-mark: calc(var(--lbf-icon_size, 1.25em) + 1.5em);
 	z-index: 1;
 	display: grid;
 	place-items: center;
 	align-self: center;
 	justify-self: start;
-	inline-size: var(--opf-mark);
+	inline-size: var(--lbf-mark);
 	pointer-events: none;
 }
 
-.opf .opf-ico-end > .opf-ico-mark {
+.lbf .lbf-ico-end > .lbf-ico-mark {
 	justify-self: end;
 }
 
-.opf .opf-ico-top > .opf-ico-mark {
+.lbf .lbf-ico-top > .lbf-ico-mark {
 	align-self: start;
 	padding-block-start: 0.75em;
 }
 
-.opf .opf-field .opf-ico.opf-ico-start > :is(input, select, textarea):not([type="checkbox"]),
-.opf .opf-field .opf-ico.opf-ico-start > .opf-cal-host input {
-	padding-inline-start: calc(var(--opf-icon_size, 1.25em) + 1.35em);
+.lbf .lbf-field .lbf-ico.lbf-ico-start > :is(input, select, textarea):not([type="checkbox"]),
+.lbf .lbf-field .lbf-ico.lbf-ico-start > .lbf-cal-host input {
+	padding-inline-start: calc(var(--lbf-icon_size, 1.25em) + 1.35em);
 }
 
-.opf .opf-field .opf-ico.opf-ico-end > :is(input, textarea):not([type="checkbox"]) {
-	padding-inline-end: calc(var(--opf-icon_size, 1.25em) + 1.35em);
+.lbf .lbf-field .lbf-ico.lbf-ico-end > :is(input, textarea):not([type="checkbox"]) {
+	padding-inline-end: calc(var(--lbf-icon_size, 1.25em) + 1.35em);
 }
 
 /* Room for the line between the icon and the text. */
-.opf-d-icon_separator .opf-field .opf-ico.opf-ico-start > :is(input, select, textarea):not([type="checkbox"]),
-.opf-d-icon_separator .opf-field .opf-ico.opf-ico-start > .opf-cal-host input {
-	padding-inline-start: calc(var(--opf-icon_size, 1.25em) + 2.1em);
+.lbf-d-icon_separator .lbf-field .lbf-ico.lbf-ico-start > :is(input, select, textarea):not([type="checkbox"]),
+.lbf-d-icon_separator .lbf-field .lbf-ico.lbf-ico-start > .lbf-cal-host input {
+	padding-inline-start: calc(var(--lbf-icon_size, 1.25em) + 2.1em);
 }
 
-.opf-d-icon_separator .opf-field .opf-ico.opf-ico-end > :is(input, textarea):not([type="checkbox"]) {
-	padding-inline-end: calc(var(--opf-icon_size, 1.25em) + 2.1em);
+.lbf-d-icon_separator .lbf-field .lbf-ico.lbf-ico-end > :is(input, textarea):not([type="checkbox"]) {
+	padding-inline-end: calc(var(--lbf-icon_size, 1.25em) + 2.1em);
 }
 
 /* Beside the arrow of a list, not over it. */
-.opf .opf-field .opf-ico.opf-ico-end > select:not([multiple]) {
-	padding-inline-end: calc(var(--opf-icon_size, 1.25em) + 2.9em);
+.lbf .lbf-field .lbf-ico.lbf-ico-end > select:not([multiple]) {
+	padding-inline-end: calc(var(--lbf-icon_size, 1.25em) + 2.9em);
 }
 
-.opf .opf-ico-end:has(> select) > .opf-ico-mark {
+.lbf .lbf-ico-end:has(> select) > .lbf-ico-mark {
 	margin-inline-end: 1.6em;
 }
 
-.opf .opf-label > .opf-icon {
+.lbf .lbf-label > .lbf-icon {
 	margin-inline-end: 0.45em;
 	vertical-align: -0.25em;
 }
 
-.opf .opf-actions .opf-submit:has(> .opf-icon) {
+.lbf .lbf-actions .lbf-submit:has(> .lbf-icon) {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: 0.55em;
 }
 
-.opf .opf-submit > .opf-icon {
+.lbf .lbf-submit > .lbf-icon {
 	inline-size: 1.2em;
 	block-size: 1.2em;
 }
 
 /* Tooltips. They open without a script too: under the pointer or when the button has the focus. */
 
-.opf .opf-tip {
+.lbf .lbf-tip {
 	position: relative;
 	display: inline-block;
 	block-size: 1.5rem;
@@ -89,23 +89,23 @@
 	vertical-align: middle;
 }
 
-.opf .opf-has-tip > .opf-label,
-.opf .opf-has-tip .opf-inbox > .opf-label {
+.lbf .lbf-has-tip > .lbf-label,
+.lbf .lbf-has-tip .lbf-inbox > .lbf-label {
 	display: inline-block;
 	/* The letters of the form around may be taller than those of the label: they do not push it. */
 	vertical-align: top;
 }
 
-.opf .opf-has-tip > fieldset > legend {
+.lbf .lbf-has-tip > fieldset > legend {
 	float: inline-start;
 	inline-size: auto;
 }
 
-.opf .opf-has-tip > fieldset > .opf-tip ~ * {
+.lbf .lbf-has-tip > fieldset > .lbf-tip ~ * {
 	clear: both;
 }
 
-.opf .opf-tip button.opf-tip-button.opf-tip-button {
+.lbf .lbf-tip button.lbf-tip-button.lbf-tip-button {
 	display: grid;
 	place-items: center;
 	inline-size: 1.5rem;
@@ -122,7 +122,7 @@
 	cursor: help;
 }
 
-.opf .opf-tip-text {
+.lbf .lbf-tip-text {
 	position: absolute;
 	inset-block-end: calc(100% + 0.5rem);
 	left: 50%;
@@ -131,21 +131,21 @@
 	max-inline-size: min(17rem, 80vi);
 	padding: 0.55rem 0.75rem;
 	border-radius: 0.4rem;
-	background: var(--opf-tooltip_background, #1d2327);
+	background: var(--lbf-tooltip_background, #1d2327);
 	box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
-	color: var(--opf-tooltip_text, #fff);
+	color: var(--lbf-tooltip_text, #fff);
 	font: 400 0.875rem/1.45 system-ui, sans-serif;
 	letter-spacing: normal;
 	text-align: start;
 	text-transform: none;
 	visibility: hidden;
 	opacity: 0;
-	transform: translateX(calc(-50% + var(--opf-tip-shift, 0px)));
+	transform: translateX(calc(-50% + var(--lbf-tip-shift, 0px)));
 	transition: opacity 0.12s;
 }
 
 /* The pointer can go from the button to the words. */
-.opf .opf-tip-text::after {
+.lbf .lbf-tip-text::after {
 	content: "";
 	position: absolute;
 	inset-inline: 0;
@@ -153,51 +153,51 @@
 	block-size: 0.6rem;
 }
 
-.opf .opf-tip.opf-tip-below .opf-tip-text {
+.lbf .lbf-tip.lbf-tip-below .lbf-tip-text {
 	inset-block: calc(100% + 0.5rem) auto;
 }
 
-.opf .opf-tip.opf-tip-below .opf-tip-text::after {
+.lbf .lbf-tip.lbf-tip-below .lbf-tip-text::after {
 	inset-block: auto 100%;
 }
 
-.opf .opf-tip:is(:hover, :focus-within, .opf-open):not(.opf-shut) .opf-tip-text {
+.lbf .lbf-tip:is(:hover, :focus-within, .lbf-open):not(.lbf-shut) .lbf-tip-text {
 	visibility: visible;
 	opacity: 1;
 }
 
 /* No label to stand beside: on the corner of the field. */
-.opf-has-tip:is(.opf-l-inside, .opf-no-label, :has(> .opf-consent)) {
+.lbf-has-tip:is(.lbf-l-inside, .lbf-no-label, :has(> .lbf-consent)) {
 	position: relative;
 }
 
-.opf .opf-has-tip:is(.opf-l-inside, .opf-no-label) .opf-tip {
+.lbf .lbf-has-tip:is(.lbf-l-inside, .lbf-no-label) .lbf-tip {
 	position: absolute;
 	inset-block-start: -0.75rem;
 	inset-inline-end: 0.6rem;
 	z-index: 2;
 	margin-block: 0;
 	border-radius: 50%;
-	background: var(--opf-background, Canvas);
+	background: var(--lbf-background, Canvas);
 }
 
-.opf .opf-has-tip:has(> .opf-consent) {
+.lbf .lbf-has-tip:has(> .lbf-consent) {
 	padding-inline-end: 2.25rem;
 }
 
-.opf .opf-has-tip:has(> .opf-consent) .opf-tip {
+.lbf .lbf-has-tip:has(> .lbf-consent) .lbf-tip {
 	position: absolute;
 	inset-block-start: 0;
 	inset-inline-end: 0;
 	margin-block: 0;
 }
 
-@container opf (min-width: 34rem) {
-	.opf .opf-l-side.opf-has-tip > .opf-label {
+@container lbf (min-width: 34rem) {
+	.lbf .lbf-l-side.lbf-has-tip > .lbf-label {
 		padding-inline-end: 2rem;
 	}
 
-	.opf .opf-l-side.opf-has-tip > .opf-tip {
+	.lbf .lbf-l-side.lbf-has-tip > .lbf-tip {
 		grid-area: 1 / 1;
 		justify-self: end;
 		align-self: start;
@@ -205,70 +205,70 @@
 	}
 }
 
-.opf .opf-help:has(+ :is(input, select, textarea, .opf-ico, .opf-choices, .opf-parts, .opf-inbox)) {
+.lbf .lbf-help:has(+ :is(input, select, textarea, .lbf-ico, .lbf-choices, .lbf-parts, .lbf-inbox)) {
 	margin-block: 0 0.45em;
 }
 
 /* Labels that move: in the empty box they stand where the answer goes. */
 
-.opf .opf-float .opf-label {
+.lbf .lbf-float .lbf-label {
 	z-index: 2;
 	margin: 0;
 	padding: 0;
 	inset-block-start: 0.5rem;
-	inset-inline: var(--opf-field_padding_x, 0.85em) 2em;
+	inset-inline: var(--lbf-field_padding_x, 0.85em) 2em;
 	inline-size: fit-content;
 	/* Made smaller by scale: an em stays an em, so the label starts where the text does. */
-	font-size: var(--opf-field_size, 1em);
+	font-size: var(--lbf-field_size, 1em);
 	line-height: 1.3;
 	scale: 0.75;
 	transform-origin: 0 0;
 	transition: inset-block-start 0.14s, scale 0.14s, color 0.14s;
 }
 
-[dir="rtl"] .opf .opf-float .opf-label {
+[dir="rtl"] .lbf .lbf-float .lbf-label {
 	transform-origin: 100% 0;
 }
 
-.opf .opf-float.opf-has-icon-start .opf-label {
-	inset-inline-start: calc(var(--opf-icon_size, 1.25em) + 1.35em);
+.lbf .lbf-float.lbf-has-icon-start .lbf-label {
+	inset-inline-start: calc(var(--lbf-icon_size, 1.25em) + 1.35em);
 }
 
-.opf .opf-float:has(:is(input, textarea):placeholder-shown:not(:focus, :-webkit-autofill, .opf-pop *)) .opf-label {
-	inset-block-start: calc((var(--opf-field_height, 3.4rem) - 1.3em) / 2);
+.lbf .lbf-float:has(:is(input, textarea):placeholder-shown:not(:focus, :-webkit-autofill, .lbf-pop *)) .lbf-label {
+	inset-block-start: calc((var(--lbf-field_height, 3.4rem) - 1.3em) / 2);
 	scale: 1;
 }
 
-.opf .opf-float :is(input, textarea):placeholder-shown:not(:focus)::placeholder {
+.lbf .lbf-float :is(input, textarea):placeholder-shown:not(:focus)::placeholder {
 	opacity: 0;
 }
 
-.opf .opf-float:focus-within .opf-label {
-	color: var(--opf-focus_border, var(--opf-accent));
+.lbf .lbf-float:focus-within .lbf-label {
+	color: var(--lbf-focus_border, var(--lbf-accent));
 }
 
-.opf .opf-field.opf-float.opf-float-inside :is(input, select, textarea):not([type="checkbox"]) {
-	min-block-size: max(3.4rem, var(--opf-field_height, 3.4rem));
+.lbf .lbf-field.lbf-float.lbf-float-inside :is(input, select, textarea):not([type="checkbox"]) {
+	min-block-size: max(3.4rem, var(--lbf-field_height, 3.4rem));
 	padding-block: 1.5rem 0.4rem;
 }
 
-.opf .opf-field.opf-float textarea:not([type="checkbox"]) {
+.lbf .lbf-field.lbf-float textarea:not([type="checkbox"]) {
 	min-block-size: 8rem;
 }
 
-.opf .opf-field.opf-float.opf-float-border :is(input, select, textarea):not([type="checkbox"]) {
-	min-block-size: var(--opf-field_height, 3.4rem);
+.lbf .lbf-field.lbf-float.lbf-float-border :is(input, select, textarea):not([type="checkbox"]) {
+	min-block-size: var(--lbf-field_height, 3.4rem);
 	padding-block: 0.8rem;
 }
 
 /* On the line, a small piece of the colour behind hides it. */
-.opf .opf-float-border .opf-label {
+.lbf .lbf-float-border .lbf-label {
 	inset-block-start: -0.49em;
 	margin-inline-start: -0.35em;
 	padding-inline: 0.35em;
-	background: linear-gradient(var(--opf-background, var(--opf-field_background, Canvas)) 55%, var(--opf-field_background, var(--opf-background, Canvas)) 55%);
+	background: linear-gradient(var(--lbf-background, var(--lbf-field_background, Canvas)) 55%, var(--lbf-field_background, var(--lbf-background, Canvas)) 55%);
 }
 
-.opf .opf-float-border:has(:is(input, textarea):placeholder-shown:not(:focus, :-webkit-autofill, .opf-pop *)) .opf-label {
+.lbf .lbf-float-border:has(:is(input, textarea):placeholder-shown:not(:focus, :-webkit-autofill, .lbf-pop *)) .lbf-label {
 	background: none;
 }

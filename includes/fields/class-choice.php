@@ -2,12 +2,12 @@
 /**
  * Shared base of the fields with a list of options.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Fields;
+use Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -47,26 +47,26 @@ abstract class Choice extends Input {
 		$settings = array_merge(
 			Option_Sources::settings(),
 			array(
-				array( 'key' => 'other', 'type' => 'toggle', 'label' => __( 'Allow another answer', 'openforms' ), 'default' => false, 'group' => 'choices' ),
-				array( 'key' => 'other_label', 'type' => 'text', 'label' => __( 'Text of the other answer', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'choices', 'show_if' => array( 'other' => true ) ),
+				array( 'key' => 'other', 'type' => 'toggle', 'label' => __( 'Allow another answer', 'liberonda-forms' ), 'default' => false, 'group' => 'choices' ),
+				array( 'key' => 'other_label', 'type' => 'text', 'label' => __( 'Text of the other answer', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'choices', 'show_if' => array( 'other' => true ) ),
 			)
 		);
 
 		if ( $this->multiple() ) {
-			$settings[] = array( 'key' => 'none', 'type' => 'toggle', 'label' => __( 'Offer “None of these”', 'openforms' ), 'help' => __( 'Choosing it clears the other choices.', 'openforms' ), 'default' => false, 'group' => 'choices' );
-			$settings[] = array( 'key' => 'none_label', 'type' => 'text', 'label' => __( 'Text of “None of these”', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'choices', 'show_if' => array( 'none' => true ) );
-			$settings[] = array( 'key' => 'min_choices', 'type' => 'number', 'label' => __( 'Fewest choices', 'openforms' ), 'default' => 0, 'group' => 'limits' );
-			$settings[] = array( 'key' => 'max_choices', 'type' => 'number', 'label' => __( 'Most choices', 'openforms' ), 'default' => 0, 'group' => 'limits' );
+			$settings[] = array( 'key' => 'none', 'type' => 'toggle', 'label' => __( 'Offer “None of these”', 'liberonda-forms' ), 'help' => __( 'Choosing it clears the other choices.', 'liberonda-forms' ), 'default' => false, 'group' => 'choices' );
+			$settings[] = array( 'key' => 'none_label', 'type' => 'text', 'label' => __( 'Text of “None of these”', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'choices', 'show_if' => array( 'none' => true ) );
+			$settings[] = array( 'key' => 'min_choices', 'type' => 'number', 'label' => __( 'Fewest choices', 'liberonda-forms' ), 'default' => 0, 'group' => 'limits' );
+			$settings[] = array( 'key' => 'max_choices', 'type' => 'number', 'label' => __( 'Most choices', 'liberonda-forms' ), 'default' => 0, 'group' => 'limits' );
 		}
 		if ( $this->laid_out() ) {
 			if ( $this->multiple() ) {
-				$settings[] = array( 'key' => 'select_all', 'type' => 'toggle', 'label' => __( 'Offer “Select all”', 'openforms' ), 'default' => false, 'group' => 'choices' );
+				$settings[] = array( 'key' => 'select_all', 'type' => 'toggle', 'label' => __( 'Offer “Select all”', 'liberonda-forms' ), 'default' => false, 'group' => 'choices' );
 			}
-			$settings[] = array( 'key' => 'shuffle', 'type' => 'toggle', 'label' => __( 'Random order', 'openforms' ), 'help' => __( 'Another order at each visit, so that none is favoured.', 'openforms' ), 'default' => false, 'group' => 'choices' );
+			$settings[] = array( 'key' => 'shuffle', 'type' => 'toggle', 'label' => __( 'Random order', 'liberonda-forms' ), 'help' => __( 'Another order at each visit, so that none is favoured.', 'liberonda-forms' ), 'default' => false, 'group' => 'choices' );
 
 			return array_merge( $settings, $this->look_settings() );
 		}
-		$settings[] = array( 'key' => 'searchable', 'type' => 'toggle', 'label' => __( 'Search in the list', 'openforms' ), 'help' => __( 'People can type to find a choice, and see its picture and description.', 'openforms' ), 'default' => $this->multiple(), 'group' => 'look' );
+		$settings[] = array( 'key' => 'searchable', 'type' => 'toggle', 'label' => __( 'Search in the list', 'liberonda-forms' ), 'help' => __( 'People can type to find a choice, and see its picture and description.', 'liberonda-forms' ), 'default' => $this->multiple(), 'group' => 'look' );
 
 		return $settings;
 	}
@@ -106,7 +106,7 @@ abstract class Choice extends Input {
 		if ( ! empty( $field['none'] ) ) {
 			$options[] = array(
 				'value' => self::NONE,
-				'label' => ! empty( $field['none_label'] ) ? $field['none_label'] : __( 'None of these', 'openforms' ),
+				'label' => ! empty( $field['none_label'] ) ? $field['none_label'] : __( 'None of these', 'liberonda-forms' ),
 			);
 		}
 
@@ -192,35 +192,35 @@ abstract class Choice extends Input {
 		$free = array();
 		foreach ( (array) $value as $item ) {
 			if ( self::OTHER === $item && ! empty( $field['other'] ) ) {
-				return array( 'other' => $this->error( $field, 'other', __( 'Write your answer next to “Other”.', 'openforms' ) ) );
+				return array( 'other' => $this->error( $field, 'other', __( 'Write your answer next to “Other”.', 'liberonda-forms' ) ) );
 			}
 			if ( ! in_array( $item, $allowed, true ) && ! ( isset( $field['stored'] ) && in_array( $item, (array) $field['stored'], true ) ) ) {
 				// Free text, but never an option that is not offered now.
 				if ( empty( $field['other'] ) || isset( $options[ $item ] ) || self::length( $item ) > 200 ) {
-					return array( 'invalid' => $this->error( $field, 'invalid', __( 'Choose one of the options in the list.', 'openforms' ) ) );
+					return array( 'invalid' => $this->error( $field, 'invalid', __( 'Choose one of the options in the list.', 'liberonda-forms' ) ) );
 				}
 				$free[] = $item;
 			}
 		}
 
 		if ( count( $free ) > 1 ) {
-			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Choose one of the options in the list.', 'openforms' ) ) );
+			return array( 'invalid' => $this->error( $field, 'invalid', __( 'Choose one of the options in the list.', 'liberonda-forms' ) ) );
 		}
 
 		if ( in_array( self::NONE, (array) $value, true ) ) {
-			return 1 === count( (array) $value ) ? array() : array( 'none' => $this->error( $field, 'none', __( '“None of these” cannot be chosen together with other answers.', 'openforms' ) ) );
+			return 1 === count( (array) $value ) ? array() : array( 'none' => $this->error( $field, 'none', __( '“None of these” cannot be chosen together with other answers.', 'liberonda-forms' ) ) );
 		}
 		if ( $this->multiple() ) {
 			$count = count( (array) $value );
 			$min = $this->number_setting( $field, 'min_choices', 0 );
 			if ( $min && $count < $min ) {
 				/* translators: %d: number of choices. */
-				return array( 'min_choices' => $this->error( $field, 'min_choices', sprintf( __( 'Choose at least %d.', 'openforms' ), $min ) ) );
+				return array( 'min_choices' => $this->error( $field, 'min_choices', sprintf( __( 'Choose at least %d.', 'liberonda-forms' ), $min ) ) );
 			}
 			$max = $this->number_setting( $field, 'max_choices', 0 );
 			if ( $max && $count > $max ) {
 				/* translators: %d: number of choices. */
-				return array( 'max_choices' => $this->error( $field, 'max_choices', sprintf( __( 'Choose no more than %d.', 'openforms' ), $max ) ) );
+				return array( 'max_choices' => $this->error( $field, 'max_choices', sprintf( __( 'Choose no more than %d.', 'liberonda-forms' ), $max ) ) );
 			}
 		}
 
@@ -238,7 +238,7 @@ abstract class Choice extends Input {
 		$offer = count( self::options( array( 'none' => false ) + $field ) ) + ( empty( $field['other'] ) ? 0 : 1 );
 		if ( ! $out && empty( $field['choices_from'] ) && $offer && $least > $offer ) {
 			/* translators: 1: field label, 2: number of choices asked, 3: number of choices offered. */
-			$out['min_choices'] = sprintf( __( 'The field "%1$s" asks for at least %2$d choices, but offers only %3$d.', 'openforms' ), Fields::called( $field ), $least, $offer );
+			$out['min_choices'] = sprintf( __( 'The field "%1$s" asks for at least %2$d choices, but offers only %3$d.', 'liberonda-forms' ), Fields::called( $field ), $least, $offer );
 		}
 
 		return $out;
@@ -246,7 +246,7 @@ abstract class Choice extends Input {
 
 	/** What to say when nothing is chosen. */
 	protected function missing(): string {
-		return __( 'Choose an option.', 'openforms' );
+		return __( 'Choose an option.', 'liberonda-forms' );
 	}
 
 	/**

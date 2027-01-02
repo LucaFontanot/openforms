@@ -43,8 +43,8 @@ jobs:
         run: node --test tests/e2e/logic.test.mjs tests/e2e/calc.test.mjs tests/e2e/phone.test.mjs tests/e2e/references.test.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: openforms
-          path: dist/openforms.zip
+          name: liberonda-forms
+          path: dist/liberonda-forms.zip
           if-no-files-found: error
 
   syntax:
@@ -75,9 +75,9 @@ jobs:
           - { name: 'WordPress 6.5 and PHP 7.4', image: 'wordpress:php7.4-apache', cli: 'wordpress:cli-php7.4', wordpress: '6.5.5' }
           - { name: 'newest WordPress', image: 'wordpress:php8.3-apache', cli: 'wordpress:cli-php8.3', wordpress: '' }
     env:
-      OPF_WP_IMAGE: ${{ matrix.image }}
-      OPF_CLI_IMAGE: ${{ matrix.cli }}
-      OPF_WP_VERSION: ${{ matrix.wordpress }}
+      LIBERONDA_FORMS_WP_IMAGE: ${{ matrix.image }}
+      LIBERONDA_FORMS_CLI_IMAGE: ${{ matrix.cli }}
+      LIBERONDA_FORMS_WP_VERSION: ${{ matrix.wordpress }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -110,7 +110,7 @@ jobs:
       - run: npm ci && npm run build
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: openforms
+          name: liberonda-forms
           path: dist
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq gettext
       - run: tests/env/setup.sh

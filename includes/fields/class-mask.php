@@ -2,10 +2,10 @@
 /**
  * Text with a fixed shape.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class Mask extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Fixed format', 'openforms' );
+		return __( 'Fixed format', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -39,7 +39,7 @@ class Mask extends Input {
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'mask', 'type' => 'text', 'label' => __( 'Format', 'openforms' ), 'help' => __( '9 is a digit, a is a letter, * is either. Anything else is written as it is.', 'openforms' ), 'default' => '', 'group' => 'format' ),
+			array( 'key' => 'mask', 'type' => 'text', 'label' => __( 'Format', 'liberonda-forms' ), 'help' => __( '9 is a digit, a is a letter, * is either. Anything else is written as it is.', 'liberonda-forms' ), 'default' => '', 'group' => 'format' ),
 			self::unique_setting(),
 		);
 	}
@@ -100,7 +100,7 @@ class Mask extends Input {
 		}
 
 		/* translators: %s: pattern such as 99-aa. */
-		$message = sprintf( __( 'Use this format: %s (9 is a digit, a is a letter).', 'openforms' ), $mask );
+		$message = sprintf( __( 'Use this format: %s (9 is a digit, a is a letter).', 'liberonda-forms' ), $mask );
 
 		return array( 'invalid' => $this->error( $field, 'invalid', $message ) );
 	}
@@ -121,7 +121,7 @@ class Mask extends Input {
 			$value,
 			$ctx,
 			array(
-				'data-opf-mask' => $mask,
+				'data-lbf-mask' => $mask,
 				// The numeric keypad has no dashes or dots.
 				'inputmode'     => preg_match( '/^9+$/', $mask ) ? 'numeric' : '',
 				'maxlength'     => '' === $mask ? 200 : self::length( $mask ),

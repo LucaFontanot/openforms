@@ -1,5 +1,5 @@
 /**
- * OpenForms signatures: drawn with smooth lines that get thinner with speed, or typed and drawn
+ * Liberonda Forms signatures: drawn with smooth lines that get thinner with speed, or typed and drawn
  * in a handwriting font. What is sent is a small picture, dark ink on white.
  */
 ( function () {
@@ -8,15 +8,15 @@
 	const pads = new WeakMap();
 	const pad = ( { key }, api ) => pads.get( api.field( key ) || {} );
 
-	( window.opfTypes = window.opfTypes || {} ).signature = {
+	( window.liberondaFormsTypes = window.liberondaFormsTypes || {} ).signature = {
 		read: ( field, api ) => {
 			const one = pad( field, api );
 			return one ? one.value() : api.controls( field.key ).map( ( el ) => el.value.trim() ).find( Boolean ) || '';
 		},
 		// Nobody else signs: a rule can only clear it.
 		write: ( field, api, value ) => '' === value && pad( field, api )?.clear( true ),
-		check: ( field, api, state ) => ( state.required && ! ( window.opfTypes.signature.read( field, api ) ) ? [ 'required' ] : null ),
-		shown: ( field, api ) => ( window.opfTypes.signature.read( field, api ) ? '\u2713' : '' ),
+		check: ( field, api, state ) => ( state.required && ! ( window.liberondaFormsTypes.signature.read( field, api ) ) ? [ 'required' ] : null ),
+		shown: ( field, api ) => ( window.liberondaFormsTypes.signature.read( field, api ) ? '\u2713' : '' ),
 	};
 
 	const make = ( tag, props, ...children ) => {
@@ -29,32 +29,32 @@
 	};
 	const WIDTH = 600;
 
-	( window.opfModules = window.opfModules || {} ).signature = ( form, api ) => {
+	( window.liberondaFormsModules = window.liberondaFormsModules || {} ).signature = ( form, api ) => {
 		const words = api.config.texts.ui;
 		for ( const field of api.config.fields ) {
 			const wrap = 'signature' === field.type ? api.field( field.key ) : null;
-			const root = wrap?.querySelector( '[data-opf-sign]' );
+			const root = wrap?.querySelector( '[data-lbf-sign]' );
 			if ( ! root ) {
 				continue;
 			}
-			const { opfSign: ways, opfName: name } = root.dataset;
-			const typed = root.querySelector( '.opf-sign-typed' );
+			const { lbfSign: ways, lbfName: name } = root.dataset;
+			const typed = root.querySelector( '.lbf-sign-typed' );
 			const input = typed.querySelector( 'input' );
 			const kept = root.querySelector( 'input[type="hidden"]' );
-			const note = root.querySelector( '.opf-sign-kept' );
-			const ink = getComputedStyle( root ).getPropertyValue( '--opf-ink' ).trim() || '#111827';
+			const note = root.querySelector( '.lbf-sign-kept' );
+			const ink = getComputedStyle( root ).getPropertyValue( '--lbf-ink' ).trim() || '#111827';
 			const both = 'both' === ways;
 			const canvas = make( 'canvas', { 'aria-hidden': 'true' } );
-			const hint = make( 'span', { class: 'opf-sign-hint' }, words.signHere );
-			const board = make( 'span', { class: 'opf-sign-pad opf-box', role: 'img', tabindex: '0', 'aria-label': both ? words.signPad : words.signOnly }, canvas, hint );
+			const hint = make( 'span', { class: 'lbf-sign-hint' }, words.signHere );
+			const board = make( 'span', { class: 'lbf-sign-pad lbf-box', role: 'img', tabindex: '0', 'aria-label': both ? words.signPad : words.signOnly }, canvas, hint );
 			const image = make( 'input', { type: 'hidden', name: name + '[image]', form: form.id } );
 			const mark = make( 'input', { type: 'hidden', name: name + '[mark]', form: form.id } );
-			const live = make( 'span', { class: 'opf-sr', 'aria-live': 'polite' } );
-			const act = ( text ) => make( 'button', { type: 'button', class: 'opf-sign-act' }, text );
+			const live = make( 'span', { class: 'lbf-sr', 'aria-live': 'polite' } );
+			const act = ( text ) => make( 'button', { type: 'button', class: 'lbf-sign-act' }, text );
 			const [ draw, type, undo, clear ] = [ words.signDraw, words.signType, words.signUndo, words.signClear ].map( act );
-			const bar = make( 'span', { class: 'opf-sign-bar' }, undo, clear );
+			const bar = make( 'span', { class: 'lbf-sign-bar' }, undo, clear );
 			if ( both ) {
-				bar.prepend( make( 'span', { class: 'opf-sign-ways' }, draw, type ) );
+				bar.prepend( make( 'span', { class: 'lbf-sign-ways' }, draw, type ) );
 			}
 			// Lines as shares of the pad, so that turning the phone does not cut them.
 			let lines = [];

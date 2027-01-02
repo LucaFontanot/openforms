@@ -11,23 +11,23 @@ export function EntriesEdit( { attributes, setAttributes } ) {
 	const { formId, view, layout, perPage, search } = attributes;
 	const props = useBlockProps();
 	if ( ! formById( formId ) ) {
-		return <div { ...props }><Picker label={ __( 'Form entries', 'openforms' ) } value={ formId } onChange={ ( id ) => setAttributes( { formId: id } ) } /></div>;
+		return <div { ...props }><Picker label={ __( 'Form entries', 'liberonda-forms' ) } value={ formId } onChange={ ( id ) => setAttributes( { formId: id } ) } /></div>;
 	}
 	return (
 		<div { ...props }>
 			<InspectorControls>
-				<PanelBody title={ __( 'Entries', 'openforms' ) }>
+				<PanelBody title={ __( 'Entries', 'liberonda-forms' ) }>
 					<FormSelect value={ formId } onChange={ ( id ) => setAttributes( { formId: id } ) } />
-					<SelectControl __nextHasNoMarginBottom __next40pxDefaultSize label={ __( 'Who sees what', 'openforms' ) } value={ view } onChange={ ( value ) => setAttributes( { view: value } ) } options={ [ { value: 'own', label: __( 'Each person their own', 'openforms' ) }, { value: 'public', label: __( 'Everybody the approved ones', 'openforms' ) } ] } />
-					<SelectControl __nextHasNoMarginBottom __next40pxDefaultSize label={ __( 'Look', 'openforms' ) } value={ layout } onChange={ ( value ) => setAttributes( { layout: value } ) } options={ [ { value: '', label: __( 'As the form says', 'openforms' ) }, { value: 'table', label: __( 'Table', 'openforms' ) }, { value: 'cards', label: __( 'Cards', 'openforms' ) } ] } />
-					<RangeControl __nextHasNoMarginBottom __next40pxDefaultSize label={ __( 'Entries on a page', 'openforms' ) } help={ __( '0 for the number of the form.', 'openforms' ) } min={ 0 } max={ 100 } value={ perPage } onChange={ ( value ) => setAttributes( { perPage: value || 0 } ) } />
-					<ToggleControl __nextHasNoMarginBottom label={ __( 'Search', 'openforms' ) } checked={ search } onChange={ ( value ) => setAttributes( { search: value } ) } />
-					{ manageUrl && <ExternalLink href={ manageUrl }>{ __( 'Choose the answers in the form, under “After sending”', 'openforms' ) }</ExternalLink> }
+					<SelectControl __nextHasNoMarginBottom __next40pxDefaultSize label={ __( 'Who sees what', 'liberonda-forms' ) } value={ view } onChange={ ( value ) => setAttributes( { view: value } ) } options={ [ { value: 'own', label: __( 'Each person their own', 'liberonda-forms' ) }, { value: 'public', label: __( 'Everybody the approved ones', 'liberonda-forms' ) } ] } />
+					<SelectControl __nextHasNoMarginBottom __next40pxDefaultSize label={ __( 'Look', 'liberonda-forms' ) } value={ layout } onChange={ ( value ) => setAttributes( { layout: value } ) } options={ [ { value: '', label: __( 'As the form says', 'liberonda-forms' ) }, { value: 'table', label: __( 'Table', 'liberonda-forms' ) }, { value: 'cards', label: __( 'Cards', 'liberonda-forms' ) } ] } />
+					<RangeControl __nextHasNoMarginBottom __next40pxDefaultSize label={ __( 'Entries on a page', 'liberonda-forms' ) } help={ __( '0 for the number of the form.', 'liberonda-forms' ) } min={ 0 } max={ 100 } value={ perPage } onChange={ ( value ) => setAttributes( { perPage: value || 0 } ) } />
+					<ToggleControl __nextHasNoMarginBottom label={ __( 'Search', 'liberonda-forms' ) } checked={ search } onChange={ ( value ) => setAttributes( { search: value } ) } />
+					{ manageUrl && <ExternalLink href={ manageUrl }>{ __( 'Choose the answers in the form, under “After sending”', 'liberonda-forms' ) }</ExternalLink> }
 				</PanelBody>
 			</InspectorControls>
 			<Disabled>
-				<ServerSideRender block="openforms/entries" attributes={ attributes } skipBlockSupportAttributes
-					EmptyResponsePlaceholder={ () => <p>{ __( 'Nothing to show here. Turn on “Show the entries on a page” in the form, under “After sending”, and publish it.', 'openforms' ) }</p> } />
+				<ServerSideRender block="liberonda-forms/entries" attributes={ attributes } skipBlockSupportAttributes
+					EmptyResponsePlaceholder={ () => <p>{ __( 'Nothing to show here. Turn on “Show the entries on a page” in the form, under “After sending”, and publish it.', 'liberonda-forms' ) }</p> } />
 			</Disabled>
 		</div>
 	);

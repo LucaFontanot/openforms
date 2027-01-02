@@ -2,12 +2,12 @@
 /**
  * What an entry costs.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Payments;
+namespace Liberonda\Forms\Payments;
 
-use OpenForms\Calculations;
+use Liberonda\Forms\Calculations;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,7 +31,7 @@ class Quote {
 	 *               what the person must put right, "part" the box it is about.
 	 */
 	public static function of( array $doc, array $values, $form_id = 0, $lang = '' ) {
-		$lang     = '' !== (string) $lang ? $lang : \OpenForms\Languages::current();
+		$lang     = '' !== (string) $lang ? $lang : \Liberonda\Forms\Languages::current();
 		$set      = Form_Settings::of( $doc );
 		$currency = Form_Settings::currency( $doc );
 		$field    = Form_Settings::field( $doc );
@@ -76,14 +76,14 @@ class Quote {
 		$rest = $out['subtotal'] - $out['discount'];
 		if ( ! empty( $set['tax'] ) && '' !== $set['tax_rate'] ) {
 			$points           = Units::points( $set['tax_rate'] );
-			$name             = '' !== $set['tax_label'] ? $set['tax_label'] : __( 'VAT', 'openforms' );
-			$out['tax_label'] = $name . ' ' . \OpenForms\Fields\Number::show( $set['tax_rate'], $lang, false ) . '%';
+			$name             = '' !== $set['tax_label'] ? $set['tax_label'] : __( 'VAT', 'liberonda-forms' );
+			$out['tax_label'] = $name . ' ' . \Liberonda\Forms\Fields\Number::show( $set['tax_rate'], $lang, false ) . '%';
 			// Inside the price it is the price less the price without it.
 			$out['tax'] = $out['tax_included'] ? $rest - Units::share( $rest, 10000, 10000 + $points ) : Units::share( $rest, $points );
 		}
 		$out['total'] = $rest + ( $out['tax_included'] ? 0 : $out['tax'] );
 		if ( $out['total'] > Units::MOST && '' === $out['problem'] ) {
-			$out['problem'] = __( 'This amount is too large to be paid online.', 'openforms' );
+			$out['problem'] = __( 'This amount is too large to be paid online.', 'liberonda-forms' );
 			$out['part']    = 'amount';
 		}
 		if ( 'always' === $set['repeat'] || ( 'choice' === $set['repeat'] && ! empty( $answer['repeat'] ) ) ) {
@@ -125,7 +125,7 @@ class Quote {
 		}
 		$out['part'] = 'amount';
 		if ( null === $units || $units <= 0 ) {
-			$out['problem'] = __( 'Choose an amount.', 'openforms' );
+			$out['problem'] = __( 'Choose an amount.', 'liberonda-forms' );
 			return 0;
 		}
 		if ( in_array( $units, $given, true ) ) {
@@ -135,13 +135,13 @@ class Quote {
 		$least = '' === $set['min'] ? 0 : (int) Units::of( $set['min'], $currency );
 		$most  = '' === $set['max'] ? 0 : (int) Units::of( $set['max'], $currency );
 		if ( ! $set['other'] && $given ) {
-			$out['problem'] = __( 'Choose one of the amounts.', 'openforms' );
+			$out['problem'] = __( 'Choose one of the amounts.', 'liberonda-forms' );
 		} elseif ( $units < $least ) {
 			/* translators: %s: amount. */
-			$out['problem'] = sprintf( __( 'Choose at least %s.', 'openforms' ), Units::show( $least, $currency, $lang ) );
+			$out['problem'] = sprintf( __( 'Choose at least %s.', 'liberonda-forms' ), Units::show( $least, $currency, $lang ) );
 		} elseif ( $most && $units > $most ) {
 			/* translators: %s: amount. */
-			$out['problem'] = sprintf( __( 'Choose %s at most.', 'openforms' ), Units::show( $most, $currency, $lang ) );
+			$out['problem'] = sprintf( __( 'Choose %s at most.', 'liberonda-forms' ), Units::show( $most, $currency, $lang ) );
 		} else {
 			$out['part'] = '';
 			return $units;
@@ -151,7 +151,7 @@ class Quote {
 
 	private static function line( $label, $quantity, $price, $amount ) {
 		return array(
-			'label'    => \OpenForms\Entries::cut( (string) $label, 200 ),
+			'label'    => \Liberonda\Forms\Entries::cut( (string) $label, 200 ),
 			'quantity' => (string) $quantity,
 			'price'    => (int) $price,
 			'amount'   => (int) $amount,
@@ -167,7 +167,7 @@ class Quote {
 			$rows[] = array(
 				'kind'   => 'line',
 				/* translators: 1: name of a product, 2: how many, 3: price of one. */
-				'label'  => $many ? sprintf( __( '%1$s, %2$s at %3$s', 'openforms' ), $line['label'], \OpenForms\Fields\Number::show( $line['quantity'], $lang, true ), Units::show( $line['price'], $code, $lang ) ) : $line['label'],
+				'label'  => $many ? sprintf( __( '%1$s, %2$s at %3$s', 'liberonda-forms' ), $line['label'], \Liberonda\Forms\Fields\Number::show( $line['quantity'], $lang, true ), Units::show( $line['price'], $code, $lang ) ) : $line['label'],
 				'amount' => Units::show( $line['amount'], $code, $lang ),
 			);
 		}
@@ -175,7 +175,7 @@ class Quote {
 			$rows[] = array(
 				'kind'   => 'discount',
 				/* translators: %s: discount code. */
-				'label'  => sprintf( __( 'Discount %s', 'openforms' ), $quote['code'] ),
+				'label'  => sprintf( __( 'Discount %s', 'liberonda-forms' ), $quote['code'] ),
 				'amount' => Units::show( -$quote['discount'], $code, $lang ),
 			);
 		}
@@ -188,14 +188,14 @@ class Quote {
 		}
 		$rows[] = array(
 			'kind'   => 'total',
-			'label'  => $quote['repeat'] ? self::rhythm( $quote['repeat'] ) : __( 'Total', 'openforms' ),
+			'label'  => $quote['repeat'] ? self::rhythm( $quote['repeat'] ) : __( 'Total', 'liberonda-forms' ),
 			'amount' => Units::show( $quote['total'], $code, $lang ),
 		);
 		if ( $quote['tax'] && $quote['tax_included'] ) {
 			$rows[] = array(
 				'kind'   => 'included',
 				/* translators: %s: name and rate of a tax. */
-				'label'  => sprintf( __( 'Includes %s', 'openforms' ), $quote['tax_label'] ),
+				'label'  => sprintf( __( 'Includes %s', 'liberonda-forms' ), $quote['tax_label'] ),
 				'amount' => Units::show( $quote['tax'], $code, $lang ),
 			);
 		}
@@ -207,19 +207,19 @@ class Quote {
 		$every = (int) $repeat['every'];
 		$words = array(
 			/* translators: %d: number of days. */
-			'day'   => 1 === $every ? __( 'Every day', 'openforms' ) : sprintf( _n( 'Every %d day', 'Every %d days', $every, 'openforms' ), $every ),
+			'day'   => 1 === $every ? __( 'Every day', 'liberonda-forms' ) : sprintf( _n( 'Every %d day', 'Every %d days', $every, 'liberonda-forms' ), $every ),
 			/* translators: %d: number of weeks. */
-			'week'  => 1 === $every ? __( 'Every week', 'openforms' ) : sprintf( _n( 'Every %d week', 'Every %d weeks', $every, 'openforms' ), $every ),
+			'week'  => 1 === $every ? __( 'Every week', 'liberonda-forms' ) : sprintf( _n( 'Every %d week', 'Every %d weeks', $every, 'liberonda-forms' ), $every ),
 			/* translators: %d: number of months. */
-			'month' => 1 === $every ? __( 'Every month', 'openforms' ) : sprintf( _n( 'Every %d month', 'Every %d months', $every, 'openforms' ), $every ),
+			'month' => 1 === $every ? __( 'Every month', 'liberonda-forms' ) : sprintf( _n( 'Every %d month', 'Every %d months', $every, 'liberonda-forms' ), $every ),
 			/* translators: %d: number of years. */
-			'year'  => 1 === $every ? __( 'Every year', 'openforms' ) : sprintf( _n( 'Every %d year', 'Every %d years', $every, 'openforms' ), $every ),
+			'year'  => 1 === $every ? __( 'Every year', 'liberonda-forms' ) : sprintf( _n( 'Every %d year', 'Every %d years', $every, 'liberonda-forms' ), $every ),
 		);
 		$text  = $words[ $repeat['unit'] ];
 		$times = (int) $repeat['times'];
 		if ( $times ) {
 			/* translators: 1: "Every month", 2: number of payments. */
-			$text = sprintf( _n( '%1$s, %2$d payment', '%1$s, %2$d payments', $times, 'openforms' ), $text, $times );
+			$text = sprintf( _n( '%1$s, %2$d payment', '%1$s, %2$d payments', $times, 'liberonda-forms' ), $text, $times );
 		}
 		return $text;
 	}

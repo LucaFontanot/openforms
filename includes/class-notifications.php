@@ -2,10 +2,10 @@
 /**
  * Who is told about an accepted entry.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -168,7 +168,7 @@ class Notifications {
 		if ( ! $to && ! $extra ) {
 			$name = isset( $n['name'] ) ? (string) $n['name'] : '';
 			/* translators: %s: name of the notification. */
-			$why = sprintf( __( 'The notification "%s" was not sent: there is no valid recipient.', 'openforms' ), $name );
+			$why = sprintf( __( 'The notification "%s" was not sent: there is no valid recipient.', 'liberonda-forms' ), $name );
 			Entries::note( $entry['id'], $why, 'event', 0 );
 			Mailer::queue(
 				array(
@@ -184,7 +184,7 @@ class Notifications {
 		$due = Mail_Design::due( $n, $entry );
 		if ( null === $due ) {
 			/* translators: %s: name of the notification. */
-			Entries::note( $entry['id'], sprintf( __( 'The notification "%s" was not sent: the date it counts from is missing, or its moment has passed.', 'openforms' ), isset( $n['name'] ) ? (string) $n['name'] : '' ), 'event', 0 );
+			Entries::note( $entry['id'], sprintf( __( 'The notification "%s" was not sent: the date it counts from is missing, or its moment has passed.', 'liberonda-forms' ), isset( $n['name'] ) ? (string) $n['name'] : '' ), 'event', 0 );
 			return;
 		}
 		$headers = array();
@@ -232,7 +232,7 @@ class Notifications {
 			Mailer::queue(
 				( $sendable ? array() : array(
 					'status' => 'failed',
-					'error'  => __( 'Not sent: too many messages to this address in one hour. You can send it again from here.', 'openforms' ),
+					'error'  => __( 'Not sent: too many messages to this address in one hour. You can send it again from here.', 'liberonda-forms' ),
 				) ) + array(
 					'entry_id'  => $entry['id'],
 					'form_id'   => $entry['form_id'],

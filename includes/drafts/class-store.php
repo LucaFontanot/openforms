@@ -2,14 +2,14 @@
 /**
  * The table of the drafts.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Drafts;
+namespace Liberonda\Forms\Drafts;
 
-use OpenForms\Install;
-use OpenForms\Settings;
-use OpenForms\Upload_Store;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Settings;
+use Liberonda\Forms\Upload_Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  * A draft is found only by its token, of which the table holds a keyed hash. The reminder has a
  * token of its own, because the first one is not known here any more.
  *
- * "data" is { opf: the answers as posted, to: address that asked for the link, remind: address of
+ * "data" is { liberonda_forms: the answers as posted, to: address that asked for the link, remind: address of
  * the reminder, mine: the person asked to save it }.
  *
  * @internal
@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
 class Store {
 
 	const EMPTY_DATA = array(
-		'opf'    => array(),
+		'liberonda_forms'    => array(),
 		'to'     => '',
 		'remind' => '',
 		'mine'   => false,
@@ -146,7 +146,7 @@ class Store {
 		$done = false !== $wpdb->delete( Install::table( 'drafts' ), array( 'id' => $row['id'] ) );
 		if ( $done ) {
 			// A file that an entry took is not waiting any more, and stays.
-			foreach ( self::uids( $row['data']['opf'] ) as $uid ) {
+			foreach ( self::uids( $row['data']['liberonda_forms'] ) as $uid ) {
 				$file = Upload_Store::get( $uid );
 				if ( $file && $file['form_id'] === $row['form_id'] ) {
 					Upload_Store::discard( $file );

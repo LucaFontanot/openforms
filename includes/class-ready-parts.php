@@ -2,10 +2,10 @@
 /**
  * What the ready forms are made of.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -64,17 +64,17 @@ class Ready_Parts {
 
 	/** First and last name. */
 	public static function name( array $more = array() ) {
-		return self::field( 'name', 'name', __( 'Name', 'openforms' ), $more + array( 'required' => true ) );
+		return self::field( 'name', 'name', __( 'Name', 'liberonda-forms' ), $more + array( 'required' => true ) );
 	}
 
 	/** The address that answers go to. */
 	public static function email( array $more = array() ) {
-		return self::field( 'email', 'email', __( 'E-mail', 'openforms' ), $more + array( 'required' => true, 'width' => 'half', 'icon' => 'mail' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
+		return self::field( 'email', 'email', __( 'E-mail', 'liberonda-forms' ), $more + array( 'required' => true, 'width' => 'half', 'icon' => 'mail' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
 	}
 
 	/** A number to call. */
 	public static function phone( array $more = array() ) {
-		return self::field( 'phone', 'phone', __( 'Phone', 'openforms' ), $more + array( 'width' => 'half' ) );
+		return self::field( 'phone', 'phone', __( 'Phone', 'liberonda-forms' ), $more + array( 'width' => 'half' ) );
 	}
 
 	/** A longer answer. */
@@ -165,7 +165,7 @@ class Ready_Parts {
 	public static function doc( array $form ) {
 		$fields = $form['fields'];
 		if ( ! isset( $form['consent'] ) || $form['consent'] ) {
-			$fields[] = self::field( 'privacy', 'privacy', __( 'I have read the [privacy policy](privacy).', 'openforms' ), array( 'required' => true ) );
+			$fields[] = self::field( 'privacy', 'privacy', __( 'I have read the [privacy policy](privacy).', 'liberonda-forms' ), array( 'required' => true ) );
 		}
 		$mails = array( self::to_owner( $form, $fields ) );
 		if ( isset( $form['letter'] ) ) {
@@ -187,11 +187,11 @@ class Ready_Parts {
 	private static function to_owner( array $form, array $fields ) {
 		return array(
 			'id'        => 'n00000a',
-			'name'      => __( 'To me', 'openforms' ),
+			'name'      => __( 'To me', 'liberonda-forms' ),
 			'to'        => array( '{site:email}' ),
 			'reply_to'  => in_array( 'email', array_column( $fields, 'key' ), true ) ? 'email' : '',
 			'subject'   => $form['subject'],
-			'preheader' => __( 'Received on {entry:date}', 'openforms' ),
+			'preheader' => __( 'Received on {entry:date}', 'liberonda-forms' ),
 			'format'    => 'blocks',
 			'blocks'    => array(
 				array(
@@ -202,7 +202,7 @@ class Ready_Parts {
 				array(
 					'id'   => 'b000002',
 					'type' => 'text',
-					'html' => self::paragraphs( array( isset( $form['lead'] ) ? $form['lead'] : __( 'Somebody filled in this form on {entry:date}.', 'openforms' ) ) ),
+					'html' => self::paragraphs( array( isset( $form['lead'] ) ? $form['lead'] : __( 'Somebody filled in this form on {entry:date}.', 'liberonda-forms' ) ) ),
 				),
 				array(
 					'id'     => 'b000003',
@@ -212,7 +212,7 @@ class Ready_Parts {
 				array(
 					'id'    => 'b000004',
 					'type'  => 'button',
-					'label' => __( 'Open the entry', 'openforms' ),
+					'label' => __( 'Open the entry', 'liberonda-forms' ),
 					'url'   => '{entry:link}',
 				),
 			),
@@ -222,7 +222,7 @@ class Ready_Parts {
 	private static function to_person( array $letter, array $fields ) {
 		$places = array_flip( array_column( $fields, 'key' ) );
 		$needed = ! empty( $fields[ $places['email'] ]['required'] );
-		$hello  = isset( $places['name'] ) ? __( 'Hello {field:name},', 'openforms' ) : __( 'Hello,', 'openforms' );
+		$hello  = isset( $places['name'] ) ? __( 'Hello {field:name},', 'liberonda-forms' ) : __( 'Hello,', 'liberonda-forms' );
 		$blocks = array(
 			array(
 				'type' => 'heading',
@@ -249,7 +249,7 @@ class Ready_Parts {
 		}
 		return array(
 			'id'      => 'n00000b',
-			'name'    => __( 'To the person', 'openforms' ),
+			'name'    => __( 'To the person', 'liberonda-forms' ),
 			'to'      => array( '{field:email}' ),
 			// Without an address there is nobody to write to.
 			'when'    => $needed ? null : self::all( self::rule( 'email', '', 'filled' ) ),

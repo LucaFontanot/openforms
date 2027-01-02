@@ -2,18 +2,18 @@
 /**
  * The waiting list.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Restrictions;
+namespace Liberonda\Forms\Restrictions;
 
-use OpenForms\Entries;
-use OpenForms\Forms;
-use OpenForms\Install;
-use OpenForms\Notifications;
-use OpenForms\Spam\Counter;
-use OpenForms\Submission;
-use OpenForms\Submission_Record;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Notifications;
+use Liberonda\Forms\Spam\Counter;
+use Liberonda\Forms\Submission;
+use Liberonda\Forms\Submission_Record;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,7 +28,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Waiting {
 
-	const EVENT = 'opf_places_event';
+	const EVENT = 'liberonda_forms_places_event';
 
 	/** Forms whose places may have become free in this request. */
 	private static $due = array();
@@ -38,12 +38,12 @@ class Waiting {
 
 	/** Add hooks. */
 	public static function init() {
-		add_action( 'openforms_entry_status_changed', array( self::class, 'moved' ), 5, 3 );
-		add_action( 'openforms_entry_updated', array( self::class, 'updated' ), 10, 3 );
-		add_action( 'openforms_entry_deleted', array( self::class, 'deleted' ), 10, 2 );
-		add_action( 'openforms_form_deleted', array( self::class, 'forget' ) );
+		add_action( 'liberonda_forms_entry_status_changed', array( self::class, 'moved' ), 5, 3 );
+		add_action( 'liberonda_forms_entry_updated', array( self::class, 'updated' ), 10, 3 );
+		add_action( 'liberonda_forms_entry_deleted', array( self::class, 'deleted' ), 10, 2 );
+		add_action( 'liberonda_forms_form_deleted', array( self::class, 'forget' ) );
 		// More places than before.
-		add_action( 'openforms_form_published', array( self::class, 'due' ) );
+		add_action( 'liberonda_forms_form_published', array( self::class, 'due' ) );
 		add_action( self::EVENT, array( self::class, 'cron' ) );
 	}
 
@@ -104,7 +104,7 @@ class Waiting {
 			return false;
 		}
 		if ( ! self::has( $entry['id'], 'told' ) && self::mark( $entry, 'told' ) ) {
-			Entries::note( $entry['id'], __( 'On the waiting list: the e-mails wait for a place.', 'openforms' ), 'event', 0 );
+			Entries::note( $entry['id'], __( 'On the waiting list: the e-mails wait for a place.', 'liberonda-forms' ), 'event', 0 );
 			Notifications::send( $entry, $doc, isset( self::$fresh[ $entry['id'] ] ) ? Counter::client_ip() : '', 'waiting' );
 		}
 
@@ -164,7 +164,7 @@ class Waiting {
 	private static function note_over( array $entry, array $doc, array $missing ) {
 		foreach ( $missing as list( $key, $value ) ) {
 			/* translators: %s: name of a choice. */
-			Entries::note( $entry['id'], sprintf( __( 'More entries than places: "%s" was full when this entry got it.', 'openforms' ), Places::label( $doc, $key, $value ) ), 'event', 0 );
+			Entries::note( $entry['id'], sprintf( __( 'More entries than places: "%s" was full when this entry got it.', 'liberonda-forms' ), Places::label( $doc, $key, $value ) ), 'event', 0 );
 		}
 	}
 
@@ -206,7 +206,7 @@ class Waiting {
 		global $wpdb;
 		$wpdb->delete( Install::table( 'marks' ), array( 'entry_id' => (int) $id ) );
 		// Old entries that the retention rule removes were for something that is over.
-		if ( is_array( $entry ) && ! doing_action( 'opf_daily_event' ) ) {
+		if ( is_array( $entry ) && ! doing_action( 'liberonda_forms_daily_event' ) ) {
 			self::due( $entry['form_id'] );
 		}
 	}
@@ -370,7 +370,7 @@ class Waiting {
 			return;
 		}
 		$doc = Entries::doc( $entry );
-		Entries::note( $id, __( 'Got a place from the waiting list.', 'openforms' ), 'event', $user_id );
+		Entries::note( $id, __( 'Got a place from the waiting list.', 'liberonda-forms' ), 'event', $user_id );
 		// First the delivery: an address that has to be confirmed is asked for then, and the e-mails
 		// that need it wait for that too.
 		Submission::deliver( $entry, $doc, true );

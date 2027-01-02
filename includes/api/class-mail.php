@@ -2,13 +2,13 @@
 /**
  * The mail queue, for other plugins.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Api;
+namespace Liberonda\Forms\Api;
 
-use OpenForms\Languages;
-use OpenForms\Mailer;
+use Liberonda\Forms\Languages;
+use Liberonda\Forms\Mailer;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +25,7 @@ class Mail {
 	 * @param array $args to (address or list), subject, message (simple HTML or plain text),
 	 *                    entry_id, form_id (to file it with them).
 	 * @return int[]|\WP_Error One id for each address, 0 for one that could not be written yet
-	 *                         and will be tried again; opf_address or opf_invalid.
+	 *                         and will be tried again; liberonda_forms_address or liberonda_forms_invalid.
 	 */
 	public static function queue( array $args ) {
 		$recipients = (array) ( isset( $args['to'] ) ? $args['to'] : array() );
@@ -37,10 +37,10 @@ class Mail {
 		$subject = isset( $args['subject'] ) ? trim( (string) $args['subject'] ) : '';
 		$message = isset( $args['message'] ) ? trim( (string) $args['message'] ) : '';
 		if ( ! $to || count( $valid ) !== count( $to ) ) {
-			return new \WP_Error( 'opf_address', __( 'That is not an e-mail address.', 'openforms' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'liberonda_forms_address', __( 'That is not an e-mail address.', 'liberonda-forms' ), array( 'status' => 400 ) );
 		}
 		if ( '' === $subject || '' === $message ) {
-			return new \WP_Error( 'opf_invalid', __( 'An e-mail needs a subject and a message.', 'openforms' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'liberonda_forms_invalid', __( 'An e-mail needs a subject and a message.', 'liberonda-forms' ), array( 'status' => 400 ) );
 		}
 		$locale = get_locale();
 		$html   = Languages::in(
@@ -70,7 +70,7 @@ class Mail {
 	 * The log of the queue, newest first, without the bodies. Does not check the current user.
 	 *
 	 * @param array $args entry, status (queued, held, sending, sent, failed), page, per_page.
-	 * @return array|\WP_Error items, total; opf_invalid.
+	 * @return array|\WP_Error items, total; liberonda_forms_invalid.
 	 */
 	public static function log( array $args = array() ) {
 		if ( ! Args::single( $args, array( 'entry', 'status', 'page', 'per_page' ) ) ) {
@@ -83,9 +83,9 @@ class Mail {
 	 * Sends a message of the log again. Does not check the current user.
 	 *
 	 * @param int $id Message.
-	 * @return true|\WP_Error opf_not_found.
+	 * @return true|\WP_Error liberonda_forms_not_found.
 	 */
 	public static function resend( $id ) {
-		return Mailer::resend( Args::id( $id ) ) ? true : new \WP_Error( 'opf_not_found', __( 'There is no message to send again with this number.', 'openforms' ), array( 'status' => 404 ) );
+		return Mailer::resend( Args::id( $id ) ) ? true : new \WP_Error( 'liberonda_forms_not_found', __( 'There is no message to send again with this number.', 'liberonda-forms' ), array( 'status' => 404 ) );
 	}
 }

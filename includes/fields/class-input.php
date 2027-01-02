@@ -2,13 +2,13 @@
 /**
  * Shared base of the field types that are not plain text.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Countries;
-use OpenForms\Schema;
+use Liberonda\Forms\Countries;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -121,7 +121,7 @@ abstract class Input extends Field {
 	 * @param string $part  Part of a composed value.
 	 */
 	protected function input( $type, array $field, $value, array $ctx, array $extra = array(), $part = '' ): string {
-		$extra = array_filter( $extra, 'strlen' ) + array( 'class' => 'opf-input' );
+		$extra = array_filter( $extra, 'strlen' ) + array( 'class' => 'lbf-input' );
 
 		return '<input type="' . esc_attr( $type ) . '" ' . trim( $this->attrs( $field, $ctx, $extra, $part ) )
 			. ' value="' . self::val( $value ) . '">';
@@ -165,7 +165,7 @@ abstract class Input extends Field {
 	 * What to say when a required value is missing.
 	 */
 	protected function missing(): string {
-		return __( 'Fill in this field.', 'openforms' );
+		return __( 'Fill in this field.', 'liberonda-forms' );
 	}
 
 	/**
@@ -205,11 +205,11 @@ abstract class Input extends Field {
 
 		if ( $length < $min ) {
 			/* translators: %d: number of characters. */
-			return array( 'minlength' => $this->error( $field, 'minlength', sprintf( __( 'Write at least %d characters.', 'openforms' ), $min ) ) );
+			return array( 'minlength' => $this->error( $field, 'minlength', sprintf( __( 'Write at least %d characters.', 'liberonda-forms' ), $min ) ) );
 		}
 		if ( $length > $max ) {
 			/* translators: %d: number of characters. */
-			return array( 'maxlength' => $this->error( $field, 'maxlength', sprintf( __( 'Write at most %d characters.', 'openforms' ), $max ) ) );
+			return array( 'maxlength' => $this->error( $field, 'maxlength', sprintf( __( 'Write at most %d characters.', 'liberonda-forms' ), $max ) ) );
 		}
 
 		return array();

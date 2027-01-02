@@ -2,13 +2,13 @@
 /**
  * Mailster.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,10 +25,10 @@ class Mailster extends Service {
 		return array(
 			'name'     => 'Mailster',
 			'category' => 'email',
-			'text'     => __( 'Adds subscribers to the lists of the Mailster plugin on this site.', 'openforms' ),
+			'text'     => __( 'Adds subscribers to the lists of the Mailster plugin on this site.', 'liberonda-forms' ),
 			'link'     => '',
 			'steps'    => array(
-				__( 'Install and activate the plugin on this site: there is no key to enter.', 'openforms' ),
+				__( 'Install and activate the plugin on this site: there is no key to enter.', 'liberonda-forms' ),
 			),
 		);
 	}
@@ -46,15 +46,15 @@ class Mailster extends Service {
 	}
 
 	public function test() {
-		return $this->configured() ? __( 'Installed on this site', 'openforms' ) : self::no( __( 'The plugin is not active on this site.', 'openforms' ) );
+		return $this->configured() ? __( 'Installed on this site', 'liberonda-forms' ) : self::no( __( 'The plugin is not active on this site.', 'liberonda-forms' ) );
 	}
 
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a subscriber', 'openforms' ),
+				'label'  => __( 'Add or update a subscriber', 'liberonda-forms' ),
 				'fields' => array(
-					self::value( 'lists', __( 'Lists', 'openforms' ), 'many', array( 'source' => 'lists' ) ),
+					self::value( 'lists', __( 'Lists', 'liberonda-forms' ), 'many', array( 'source' => 'lists' ) ),
 					self::email(),
 					self::first(),
 					self::last(),
@@ -105,7 +105,7 @@ class Mailster extends Service {
 			) + array(
 				'email'   => $email,
 				'status'  => $status,
-				'referer' => 'OpenForms',
+				'referer' => 'Liberonda Forms',
 			) + $d->custom(),
 			true
 		);

@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Color;
+namespace LiberondaFormsLib\Mpdf\Color;
 
-use OpenFormsLib\Mpdf\Mpdf;
+use LiberondaFormsLib\Mpdf\Mpdf;
 
 class ColorSpaceRestrictor
 {
@@ -14,12 +14,12 @@ class ColorSpaceRestrictor
 	const RESTRICT_TO_CMYK_SPOT_GRAYSCALE = 3;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	private $mpdf;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Color\ColorModeConverter
+	 * @var \LiberondaFormsLib\Mpdf\Color\ColorModeConverter
 	 */
 	private $colorModeConverter;
 
@@ -34,8 +34,8 @@ class ColorSpaceRestrictor
 	 *     2 - allow RGB / SPOT COLOR / Grayscale [convert CMYK->RGB]
 	 *     3 - allow CMYK / SPOT COLOR / Grayscale [convert RGB->CMYK]
 	 *
-	 * @param \OpenFormsLib\Mpdf\Mpdf $mpdf
-	 * @param \OpenFormsLib\Mpdf\Color\ColorModeConverter $colorModeConverter
+	 * @param \LiberondaFormsLib\Mpdf\Mpdf $mpdf
+	 * @param \LiberondaFormsLib\Mpdf\Color\ColorModeConverter $colorModeConverter
 	 * @param int $mode
 	 */
 	public function __construct(Mpdf $mpdf, ColorModeConverter $colorModeConverter)
@@ -85,7 +85,7 @@ class ColorSpaceRestrictor
 	private function restrictSpotColorSpace($c, &$PDFAXwarnings = [])
 	{
 		if (!isset($this->mpdf->spotColorIDs[$c[1]])) {
-				throw new \OpenFormsLib\Mpdf\MpdfException('Error: Spot colour has not been defined - ' . $this->mpdf->spotColorIDs[$c[1]]);
+				throw new \LiberondaFormsLib\Mpdf\MpdfException('Error: Spot colour has not been defined - ' . $this->mpdf->spotColorIDs[$c[1]]);
 		}
 
 		if ($this->mpdf->PDFA) {

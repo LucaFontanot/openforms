@@ -2,13 +2,13 @@
 /**
  * Airtable.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Storage;
+namespace Liberonda\Forms\Services\Storage;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,18 +25,18 @@ class Airtable extends Service {
 		return array(
 			'name'     => 'Airtable',
 			'category' => 'storage',
-			'text'     => __( 'Adds or updates records of a table.', 'openforms' ),
+			'text'     => __( 'Adds or updates records of a table.', 'liberonda-forms' ),
 			'link'     => 'https://airtable.com/create/tokens',
 			'steps'    => array(
-				__( 'On the page of personal access tokens choose Create token.', 'openforms' ),
-				__( 'Add the scopes data.records:read, data.records:write and schema.bases:read, and the bases it may use. Copy the token here.', 'openforms' ),
+				__( 'On the page of personal access tokens choose Create token.', 'liberonda-forms' ),
+				__( 'Add the scopes data.records:read, data.records:write and schema.bases:read, and the bases it may use. Copy the token here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'Personal access token', 'openforms' ) ),
+			self::secret( __( 'Personal access token', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -55,11 +55,11 @@ class Airtable extends Service {
 	public function actions(): array {
 		return array(
 			'record' => array(
-				'label'  => __( 'Add a record', 'openforms' ),
+				'label'  => __( 'Add a record', 'liberonda-forms' ),
 				'fields' => array(
-					self::pick( 'base', __( 'Base', 'openforms' ), 'bases', array( 'required' => true ) ),
-					self::pick( 'table', __( 'Table', 'openforms' ), 'tables', array( 'required' => true, 'needs' => array( 'base' ) ) ),
-					self::pick( 'match', __( 'Update the record where this is the same', 'openforms' ), 'fields', array( 'needs' => array( 'base', 'table' ), 'help' => __( 'Leave empty to always add a new record.', 'openforms' ) ) ),
+					self::pick( 'base', __( 'Base', 'liberonda-forms' ), 'bases', array( 'required' => true ) ),
+					self::pick( 'table', __( 'Table', 'liberonda-forms' ), 'tables', array( 'required' => true, 'needs' => array( 'base' ) ) ),
+					self::pick( 'match', __( 'Update the record where this is the same', 'liberonda-forms' ), 'fields', array( 'needs' => array( 'base', 'table' ), 'help' => __( 'Leave empty to always add a new record.', 'liberonda-forms' ) ) ),
 				),
 				'more'   => array( 'source' => 'fields', 'needs' => array( 'base', 'table' ) ),
 			),
@@ -96,7 +96,7 @@ class Airtable extends Service {
 	public function send( Delivery $d ) {
 		$fields = $d->custom();
 		if ( ! $fields ) {
-			return self::no( __( 'No column has been given a value yet.', 'openforms' ) );
+			return self::no( __( 'No column has been given a value yet.', 'liberonda-forms' ) );
 		}
 		$path = '/' . rawurlencode( $d->get( 'base' ) ) . '/' . rawurlencode( $d->get( 'table' ) );
 		$body = array(

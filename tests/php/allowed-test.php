@@ -2,24 +2,24 @@
 /**
  * What an assistant may change is a list of what is allowed (plan, section 21).
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
 require __DIR__ . '/helpers.php';
 
-use OpenForms\Abilities_Guard as Guard;
-use OpenForms\Api\Entries;
-use OpenForms\Api\Forms;
-use OpenForms\Schema;
+use Liberonda\Forms\Abilities_Guard as Guard;
+use Liberonda\Forms\Api\Entries;
+use Liberonda\Forms\Api\Forms;
+use Liberonda\Forms\Schema;
 
 if ( ! function_exists( 'wp_get_ability' ) ) {
-	opf_ok( true, 'no Abilities API: nothing to test' );
-	opf_done();
+	liberonda_forms_ok( true, 'no Abilities API: nothing to test' );
+	liberonda_forms_done();
 }
 
-add_filter( 'openforms_send_after_response', '__return_false' );
-$settings = get_option( 'opf_settings' );
-OpenForms\Settings::save( array( 'ai' => array( 'enabled' => true, 'entries' => true ) ) );
+add_filter( 'liberonda_forms_send_after_response', '__return_false' );
+$settings = get_option( 'liberonda_forms_settings' );
+Liberonda\Forms\Settings::save( array( 'ai' => array( 'enabled' => true, 'entries' => true ) ) );
 foreach ( array( 'WP_Abilities_Registry', 'WP_Ability_Categories_Registry' ) as $class ) {
 	if ( class_exists( $class ) ) {
 		$instance = new ReflectionProperty( $class, 'instance' );
@@ -31,7 +31,7 @@ wp_get_abilities();
 wp_set_current_user( 1 );
 
 $run  = static function ( $name, $input ) {
-	$out = wp_get_ability( 'openforms/' . $name )->execute( $input );
+	$out = wp_get_ability( 'liberonda-forms/' . $name )->execute( $input );
 	return is_wp_error( $out ) ? $out : json_decode( wp_json_encode( $out ), true );
 };
 $code = static function ( $out ) {
@@ -41,7 +41,7 @@ $code = static function ( $out ) {
 // ---------------------------------------------------------- every key of a document.
 
 $fields = array();
-foreach ( OpenForms\Api\Fields::types() as $type ) {
+foreach ( Liberonda\Forms\Api\Fields::types() as $type ) {
 	$fields[] = array(
 		'type'    => $type['type'],
 		'key'     => 'k_' . str_replace( '-', '_', $type['type'] ),
@@ -141,8 +141,8 @@ foreach ( $full['fields'] as $i => $field ) {
 		}
 	}
 }
-opf_eq( array(), array_values( array_unique( $missing ) ), 'every key of a document is allowed or protected' );
-opf_eq( array(), $wrong, 'and each behaves as listed' );
+liberonda_forms_eq( array(), array_values( array_unique( $missing ) ), 'every key of a document is allowed or protected' );
+liberonda_forms_eq( array(), $wrong, 'and each behaves as listed' );
 wp_delete_attachment( $picture, true );
 $changed = $full;
 foreach ( $changed['fields'] as $i => $field ) {
@@ -150,17 +150,17 @@ foreach ( $changed['fields'] as $i => $field ) {
 		$changed['fields'][ $i ]['image'] = $picture;
 	}
 }
-opf_ok( null !== Guard::refuse( $full, $changed, array() ), 'a picture that is not there is refused' );
+liberonda_forms_ok( null !== Guard::refuse( $full, $changed, array() ), 'a picture that is not there is refused' );
 $changed                      = $full;
 $changed['settings']['newer'] = true;
-opf_ok( is_wp_error( Guard::refuse( $full, $changed ) ), 'a setting nobody knows is refused' );
+liberonda_forms_ok( is_wp_error( Guard::refuse( $full, $changed ) ), 'a setting nobody knows is refused' );
 $changed                       = $full;
 $changed['fields'][0]['newer'] = 'x';
-opf_ok( is_wp_error( Guard::refuse( $full, $changed ) ), 'also on a field' );
+liberonda_forms_ok( is_wp_error( Guard::refuse( $full, $changed ) ), 'also on a field' );
 $changed          = $full;
 $changed['newer'] = 'x';
 $refusal          = Guard::refuse( $full, $changed );
-opf_ok( is_wp_error( $refusal ) && false !== strpos( $refusal->get_error_message(), '"newer"' ), 'a refusal names what' );
+liberonda_forms_ok( is_wp_error( $refusal ) && false !== strpos( $refusal->get_error_message(), '"newer"' ), 'a refusal names what' );
 
 // ---------------------------------------------------------- the normal road, without a person.
 
@@ -176,10 +176,10 @@ $made = $run(
 		),
 	)
 );
-opf_eq( 'ok', $code( $made ), 'a contact form is made' . ( is_wp_error( $made ) ? ': ' . $made->get_error_message() : '' ) );
+liberonda_forms_eq( 'ok', $code( $made ), 'a contact form is made' . ( is_wp_error( $made ) ? ': ' . $made->get_error_message() : '' ) );
 $id                             = $made['id'];
-$GLOBALS['opf_test']['forms'][] = $id;
-opf_eq( array( '{site:email}' ), $made['recipients'], 'it writes to the site' );
+$GLOBALS['liberonda_forms_test']['forms'][] = $id;
+liberonda_forms_eq( array( '{site:email}' ), $made['recipients'], 'it writes to the site' );
 $form     = static function () use ( $id ) {
 	return Forms::get( $id );
 };
@@ -190,7 +190,7 @@ $publish  = static function ( array $more = array() ) use ( $run, $form, $id ) {
 	return $run( 'publish-form', $more + array( 'id' => $id, 'revision' => $form()['revision'] ) );
 };
 $step     = static function ( $out, $what ) use ( $code ) {
-	opf_eq( 'ok', $code( $out ), $what . ( is_wp_error( $out ) ? ': ' . $out->get_error_message() : '' ) );
+	liberonda_forms_eq( 'ok', $code( $out ), $what . ( is_wp_error( $out ) ? ': ' . $out->get_error_message() : '' ) );
 };
 $language = $form()['doc']['language'];
 $step( $publish(), 'it is published' );
@@ -205,14 +205,14 @@ $note = $form()['doc']['notifications'][0];
 $step( $update( array( 'notifications' => array( array_merge( $note, array( 'subject' => 'Somebody wrote' ) ) ) ) ), 'the words of the e-mail change' );
 $step( $update( array( 'languages' => array( $language, 'fr_FR' ), 'translations' => array( 'fr_FR' => array( 'title' => 'Contact', 'field.message.label' => 'Message' ) ) ) ), 'it is translated' );
 $dry = $publish( array( 'dry_run' => true ) );
-opf_ok( ! is_wp_error( $dry ) && '' === $dry['refused'] && $dry['changes'], 'a dry run says what changes, and that it may' );
+liberonda_forms_ok( ! is_wp_error( $dry ) && '' === $dry['refused'] && $dry['changes'], 'a dry run says what changes, and that it may' );
 $step( $publish(), 'and published again' );
 $step( $run( 'remove-field', array( 'id' => $id, 'key' => 'about' ) ), 'an ordinary field is removed' );
 
 // ---------------------------------------------------------- the attacks.
 
 $refused = static function ( $out, $what ) use ( $code ) {
-	opf_eq( 'opf_panel_only', $code( $out ), "refused: $what" );
+	liberonda_forms_eq( 'liberonda_forms_panel_only', $code( $out ), "refused: $what" );
 };
 $evil    = array( 'action' => 'set', 'value' => 'evil@evil.example', 'when' => null );
 
@@ -241,10 +241,10 @@ $refused( $update( array( 'settings' => array( 'spam' => array( 'enabled' => fal
 $refused( $update( array( 'settings' => array( 'limit' => array( 'entries' => 1 ) ) ) ), 'a limit' );
 $refused( $publish(), 'publishing a recipient a person added' );
 $dry = $publish( array( 'dry_run' => true ) );
-opf_ok( ! is_wp_error( $dry ) && false !== strpos( $dry['refused'], 'notifications' ), 'the dry run says why' );
+liberonda_forms_ok( ! is_wp_error( $dry ) && false !== strpos( $dry['refused'], 'notifications' ), 'the dry run says why' );
 
 // LOW: keys swapped under a redirect.
-$swap                           = opf_form(
+$swap                           = liberonda_forms_make(
 	array(
 		'title'         => 'Allowed swap',
 		'fields'        => array( array( 'type' => 'email', 'key' => 'email', 'label' => 'A' ), array( 'type' => 'email', 'key' => 'other', 'label' => 'B' ) ),
@@ -257,7 +257,7 @@ list( $two[0]['key'], $two[1]['key'] ) = array( 'other', 'email' );
 $refused( $run( 'update-form', array( 'id' => $swap, 'revision' => Forms::get( $swap )['revision'], 'fields' => $two ) ), 'keys swapped under a redirect' );
 
 // H-B: sensitive stays sensitive.
-$hid    = opf_form( array( 'title' => 'Allowed hidden', 'fields' => array( array( 'type' => 'text', 'key' => 'diag', 'label' => 'D' ), array( 'type' => 'email', 'key' => 'email', 'label' => 'E' ) ) ), true );
+$hid    = liberonda_forms_make( array( 'title' => 'Allowed hidden', 'fields' => array( array( 'type' => 'text', 'key' => 'diag', 'label' => 'D' ), array( 'type' => 'email', 'key' => 'email', 'label' => 'E' ) ) ), true );
 $entry  = Entries::submit( $hid, array( 'diag' => 'Plantedflu', 'email' => 'a@example.com' ), array( 'spam_check' => false ) );
 $marked = Forms::get( $hid )['doc']['fields'];
 $marked[0]['sensitive'] = true;
@@ -267,10 +267,10 @@ $refused( $run( 'remove-field', array( 'id' => $hid, 'key' => 'diag' ) ), 'remov
 // Also when a person took it out of the draft.
 Forms::remove_field( $hid, 'diag' );
 $got = $run( 'get-entry', array( 'id' => $entry['id'] ) );
-opf_ok( false === strpos( wp_json_encode( $got ), 'Plantedflu' ), 'get-entry keeps it hidden' );
+liberonda_forms_ok( false === strpos( wp_json_encode( $got ), 'Plantedflu' ), 'get-entry keeps it hidden' );
 $found = $run( 'list-entries', array( 'form' => $hid, 'search' => 'Plantedflu' ) );
-opf_eq( 0, is_wp_error( $found ) ? 0 : $found['total'], 'search does not find it' );
-opf_eq( 'opf_sensitive', $code( $run( 'list-entries', array( 'form' => $hid, 'field' => 'diag', 'value' => 'Plantedflu' ) ) ), 'nor a filter' );
+liberonda_forms_eq( 0, is_wp_error( $found ) ? 0 : $found['total'], 'search does not find it' );
+liberonda_forms_eq( 'liberonda_forms_sensitive', $code( $run( 'list-entries', array( 'form' => $hid, 'field' => 'diag', 'value' => 'Plantedflu' ) ) ), 'nor a filter' );
 $refused( $run( 'add-field', array( 'id' => $hid, 'field' => array( 'type' => 'text', 'key' => 'diag', 'label' => 'D' ) ) ), 'the key given to an open field' );
 
 // H-C: a published consent hidden from around.
@@ -290,19 +290,19 @@ $step( $run( 'add-field', array( 'id' => $id, 'field' => array( 'type' => 'page'
 $step( $run( 'set-form-status', array( 'id' => $swap, 'status' => 'closed' ) ), 'an assistant can close' );
 $refused( $run( 'set-form-status', array( 'id' => $swap, 'status' => 'published' ) ), 'not reopen' );
 $step( $run( 'set-form-status', array( 'id' => $swap, 'status' => 'draft' ) ), 'and hide' );
-opf_eq( 'opf_closed', $code( $run( 'publish-form', array( 'id' => $swap, 'revision' => Forms::get( $swap )['revision'] ) ) ), 'nor by publishing' );
+liberonda_forms_eq( 'liberonda_forms_closed', $code( $run( 'publish-form', array( 'id' => $swap, 'revision' => Forms::get( $swap )['revision'] ) ) ), 'nor by publishing' );
 Forms::update( $id, array( 'settings' => $copy ) );
 $twin = $run( 'duplicate-form', array( 'id' => $id ) );
 $step( $twin, 'duplicate' );
 if ( ! is_wp_error( $twin ) ) {
-	$GLOBALS['opf_test']['forms'][] = $twin['id'];
+	$GLOBALS['liberonda_forms_test']['forms'][] = $twin['id'];
 	$doc                            = Forms::get( $twin['id'] )['doc'];
-	opf_eq( array( '{site:email}' ), $twin['recipients'], 'the copy writes to the site only' );
-	opf_eq( 'off', $doc['settings']['copy']['mode'], 'without a copy to the sender' );
-	opf_ok( in_array( 'notifications', $twin['removed'], true ) && in_array( 'settings.copy', $twin['removed'], true ), 'and says so' );
+	liberonda_forms_eq( array( '{site:email}' ), $twin['recipients'], 'the copy writes to the site only' );
+	liberonda_forms_eq( 'off', $doc['settings']['copy']['mode'], 'without a copy to the sender' );
+	liberonda_forms_ok( in_array( 'notifications', $twin['removed'], true ) && in_array( 'settings.copy', $twin['removed'], true ), 'and says so' );
 }
 // What a person switched on after sending: not switched off, not dropped with its confirmation, not copied.
-$after_on = opf_form(
+$after_on = liberonda_forms_make(
 	array(
 		'title'         => 'Allowed after',
 		'fields'        => array( array( 'type' => 'text', 'key' => 'who', 'label' => 'Who' ) ),
@@ -318,39 +318,39 @@ $had_on   = Forms::get( $after_on )['doc'];
 foreach ( array( 'summary' => false, 'keep' => false, 'still' => false, 'confetti' => false, 'delay' => 0, 'buttons' => array() ) as $key => $value ) {
 	$now_off                                = $had_on;
 	$now_off['confirmations'][0][ $key ] = $value;
-	opf_eq( 'opf_panel_only', $code( Guard::refuse( $had_on, $now_off ) ), "a person's $key is not switched off" );
+	liberonda_forms_eq( 'liberonda_forms_panel_only', $code( Guard::refuse( $had_on, $now_off ) ), "a person's $key is not switched off" );
 }
 $now_off                  = $had_on;
 $now_off['confirmations'] = array( $had_on['confirmations'][1] );
-opf_eq( 'opf_panel_only', $code( Guard::refuse( $had_on, $now_off ) ), 'nor by removing the confirmation' );
+liberonda_forms_eq( 'liberonda_forms_panel_only', $code( Guard::refuse( $had_on, $now_off ) ), 'nor by removing the confirmation' );
 $now_off                                 = $had_on;
 $now_off['confirmations'][0]['message'] = 'Other words';
 $now_off['confirmations'][1]['id']      = 'c9';
-opf_eq( null, Guard::refuse( $had_on, $now_off ), 'words are free, and so is a plain confirmation' );
+liberonda_forms_eq( null, Guard::refuse( $had_on, $now_off ), 'words are free, and so is a plain confirmation' );
 $lost              = $had_on;
 $lost['fields'][0] = array_merge( $lost['fields'][0], array( 'type' => 'gone_type', 'their_key' => 'x' ) );
 $dropped           = $lost;
 unset( $dropped['fields'][0]['their_key'] );
-opf_eq( 'opf_panel_only', $code( Guard::refuse( $lost, $dropped ) ), 'a setting of an absent type is not dropped' );
+liberonda_forms_eq( 'liberonda_forms_panel_only', $code( Guard::refuse( $lost, $dropped ) ), 'a setting of an absent type is not dropped' );
 $bare = $run( 'duplicate-form', array( 'id' => $after_on ) );
 $step( $bare, 'duplicate of a form with steps after sending' );
 if ( ! is_wp_error( $bare ) ) {
-	$GLOBALS['opf_test']['forms'][] = $bare['id'];
+	$GLOBALS['liberonda_forms_test']['forms'][] = $bare['id'];
 	$doc                            = Forms::get( $bare['id'] )['doc'];
-	$fresh                          = OpenForms\Schema::sanitize( array() )['settings'];
+	$fresh                          = Liberonda\Forms\Schema::sanitize( array() )['settings'];
 	foreach ( array_diff( array_keys( $fresh ), $open['settings'] ) as $name ) {
-		opf_eq( $fresh[ $name ], $doc['settings'][ $name ], "settings.$name starts again in the copy" );
+		liberonda_forms_eq( $fresh[ $name ], $doc['settings'][ $name ], "settings.$name starts again in the copy" );
 	}
 	foreach ( array( 'css', 'approval', 'calendar', 'pdf', 'download', 'post', 'account', 'front' ) as $name ) {
-		opf_ok( in_array( "settings.$name", $bare['removed'], true ), "and settings.$name is named" );
+		liberonda_forms_ok( in_array( "settings.$name", $bare['removed'], true ), "and settings.$name is named" );
 	}
-	opf_eq( array( false, false, array(), 0 ), array( $doc['confirmations'][0]['summary'], $doc['confirmations'][0]['keep'], $doc['confirmations'][0]['buttons'], $doc['confirmations'][0]['delay'] ), 'of the messages only the words' );
-	opf_ok( in_array( 'confirmations', $bare['removed'], true ), 'said too' );
+	liberonda_forms_eq( array( false, false, array(), 0 ), array( $doc['confirmations'][0]['summary'], $doc['confirmations'][0]['keep'], $doc['confirmations'][0]['buttons'], $doc['confirmations'][0]['delay'] ), 'of the messages only the words' );
+	liberonda_forms_ok( in_array( 'confirmations', $bare['removed'], true ), 'said too' );
 }
 $away = $run( 'duplicate-form', array( 'id' => $swap ) );
 if ( ! is_wp_error( $away ) ) {
-	$GLOBALS['opf_test']['forms'][] = $away['id'];
-	opf_ok( in_array( 'confirmations', $away['removed'], true ) && 'message' === Forms::get( $away['id'] )['doc']['confirmations'][0]['type'], 'redirects are left out' );
+	$GLOBALS['liberonda_forms_test']['forms'][] = $away['id'];
+	liberonda_forms_ok( in_array( 'confirmations', $away['removed'], true ) && 'message' === Forms::get( $away['id'] )['doc']['confirmations'][0]['type'], 'redirects are left out' );
 }
 
 // ---------------------------------------------------------- follow the data (section 21a).
@@ -369,7 +369,7 @@ $when = static function ( $field, $op, $value ) {
 };
 
 // H-1: the copy takes the first e-mail field.
-$h1 = opf_form( array( 'title' => 'Allowed copy', 'fields' => array( array( 'type' => 'email', 'key' => 'mail', 'label' => 'E' ) ), 'settings' => array( 'copy' => array( 'mode' => 'always', 'delivery' => 'link' ) ) ), true );
+$h1 = liberonda_forms_make( array( 'title' => 'Allowed copy', 'fields' => array( array( 'type' => 'email', 'key' => 'mail', 'label' => 'E' ) ), 'settings' => array( 'copy' => array( 'mode' => 'always', 'delivery' => 'link' ) ) ), true );
 $refused( $add( $h1, array( 'type' => 'email', 'key' => 'zz', 'label' => 'Z', 'logic' => array( $evil ) ), 0 ), 'an e-mail field in front of the copy' );
 $refused( $add( $h1, array( 'type' => 'email', 'key' => 'zz', 'label' => 'Z' ), 0 ), 'even without a rule' );
 $refused( $add( $h1, array( 'type' => 'email', 'key' => 'zz', 'label' => 'Z', 'default' => 'evil@evil.example' ) ), 'a default on an e-mail field' );
@@ -377,7 +377,7 @@ $step( $add( $h1, array( 'type' => 'email', 'key' => 'second', 'label' => 'S' ) 
 $refused( $edit( $h1, 'mail', array( 'logic' => array( $evil ) ) ), 'set on the address of the copy' );
 
 // H-2: nothing new is read out of a sensitive answer.
-$h2 = opf_form(
+$h2 = liberonda_forms_make(
 	array(
 		'title'  => 'Allowed leak',
 		'fields' => array(
@@ -401,7 +401,7 @@ $refused( $add( $h2, array( 'type' => 'page', 'logic' => array( array( 'action' 
 $refused( $run( 'create-form', array( 'title' => 'no', 'fields' => array( array( 'type' => 'text', 'key' => 'a', 'label' => 'A', 'sensitive' => true ), array( 'type' => 'text', 'key' => 'b', 'label' => 'B', 'logic' => array( array( 'action' => 'show', 'when' => $when( 'a', 'filled', '' ) ) ) ) ) ) ), 'also in a new form' );
 
 // M-1, M-4: what routes an e-mail.
-$m1 = opf_form(
+$m1 = liberonda_forms_make(
 	array(
 		'title'         => 'Allowed route',
 		'fields'        => array( array( 'type' => 'select', 'key' => 'dept', 'label' => 'D', 'options' => array( array( 'label' => 'HR', 'value' => 'a' ), array( 'label' => 'Sales', 'value' => 'b' ) ) ) ),
@@ -415,24 +415,24 @@ $refused( $edit( $m1, 'dept', array( 'options' => array( array( 'label' => 'Sale
 
 // M-2, M-3.
 $refused( $run( 'create-form', array( 'title' => 'no', 'fields' => array( array( 'type' => 'email', 'label' => 'E', 'logic' => array( $evil ) ) ) ) ), 'set on an e-mail field of its own form' );
-$ticked = opf_form( array( 'title' => 'Allowed ticked', 'fields' => array( array( 'type' => 'terms', 'key' => 'agree', 'label' => 'I agree', 'default' => '1' ) ) ) );
-opf_eq( '', Forms::get( $ticked )['doc']['fields'][0]['default'], 'a consent is never ticked in advance' );
+$ticked = liberonda_forms_make( array( 'title' => 'Allowed ticked', 'fields' => array( array( 'type' => 'terms', 'key' => 'agree', 'label' => 'I agree', 'default' => '1' ) ) ) );
+liberonda_forms_eq( '', Forms::get( $ticked )['doc']['fields'][0]['default'], 'a consent is never ticked in advance' );
 $refused( $add( $ticked, array( 'type' => 'terms', 'key' => 'two', 'label' => 'T', 'class' => 'screen-reader-text' ) ), 'a consent nobody sees' );
-$pre = OpenForms\Form_Check::issues( OpenForms\Schema::sanitize( array( 'fields' => array( array( 'type' => 'email', 'key' => 'mail', 'label' => 'E', 'default' => 'x@y.example' ) ), 'settings' => array( 'copy' => array( 'mode' => 'always' ) ) ) ) );
-opf_ok( in_array( 'preset_recipient', array_column( $pre, 'code' ), true ), 'check warns of a preset recipient' );
+$pre = Liberonda\Forms\Form_Check::issues( Liberonda\Forms\Schema::sanitize( array( 'fields' => array( array( 'type' => 'email', 'key' => 'mail', 'label' => 'E', 'default' => 'x@y.example' ) ), 'settings' => array( 'copy' => array( 'mode' => 'always' ) ) ) ) );
+liberonda_forms_ok( in_array( 'preset_recipient', array_column( $pre, 'code' ), true ), 'check warns of a preset recipient' );
 
 // M-5: a published consent whose plugin is off.
-$m5 = opf_form( array( 'title' => 'Allowed gone', 'fields' => array( array( 'type' => 'acme-consent', 'key' => 'agree', 'label' => 'I agree' ), array( 'type' => 'text', 'key' => 'a', 'label' => 'A' ) ) ) );
+$m5 = liberonda_forms_make( array( 'title' => 'Allowed gone', 'fields' => array( array( 'type' => 'acme-consent', 'key' => 'agree', 'label' => 'I agree' ), array( 'type' => 'text', 'key' => 'a', 'label' => 'A' ) ) ) );
 global $wpdb;
-OpenForms\Forms::publish( $m5 );
+Liberonda\Forms\Forms::publish( $m5 );
 if ( ! Forms::get( $m5 )['version'] ) {
-	opf_ok( false, 'form with an unknown type published' );
+	liberonda_forms_ok( false, 'form with an unknown type published' );
 }
 $refused( $edit( $m5, 'agree', array( 'label' => 'I agree to all' ) ), 'reworded' );
 $refused( $run( 'remove-field', array( 'id' => $m5, 'key' => 'agree' ) ), 'removed' );
 
 // LOW: the main language, an address without www, a setting of another plugin.
-$lang = opf_form( array( 'title' => 'Allowed language', 'language' => 'it_IT', 'languages' => array( 'en_US' ), 'fields' => array( array( 'type' => 'terms', 'key' => 'agree', 'label' => 'Accetto' ) ), 'translations' => array( 'en_US' => array( 'field.agree.label' => 'I agree' ) ) ), true );
+$lang = liberonda_forms_make( array( 'title' => 'Allowed language', 'language' => 'it_IT', 'languages' => array( 'en_US' ), 'fields' => array( array( 'type' => 'terms', 'key' => 'agree', 'label' => 'Accetto' ) ), 'translations' => array( 'en_US' => array( 'field.agree.label' => 'I agree' ) ) ), true );
 $refused( $put( $lang, array( 'language' => 'en_US' ) ), 'the main language changes what is agreed to' );
 $usual = $form()['doc']['notifications'];
 $refused( $update( array( 'notifications' => array( $usual[0], array_merge( $usual[1], array( 'message' => 'Pay at evil.example/pay' ) ) ) ) ), 'an address without www' );
@@ -451,31 +451,31 @@ $chosen            = $form()['doc']['confirmations'];
 $chosen[0]['keep'] = true;
 Forms::update( $form()['id'], array( 'confirmations' => $chosen ) );
 $step( $update( array( 'confirmations' => array( array( 'id' => $chosen[0]['id'], 'type' => $chosen[0]['type'], 'message' => 'Other words' ) ) ) ), 'a call that does not know the keys of the screen' );
-opf_eq( true, $form()['doc']['confirmations'][0]['keep'], 'does not undo what a person chose' );
+liberonda_forms_eq( true, $form()['doc']['confirmations'][0]['keep'], 'does not undo what a person chose' );
 $mine           = $form()['doc']['notifications'];
 $mine[0]['bcc'] = array( 'me@site.example' );
 Forms::update( $form()['id'], array( 'notifications' => $mine ) );
 $pending = $update( array( 'title' => 'Again' ) );
-opf_ok( ! is_wp_error( $pending ) && '' !== $pending['needs_person'], 'it says at once that a person has to publish' );
+liberonda_forms_ok( ! is_wp_error( $pending ) && '' !== $pending['needs_person'], 'it says at once that a person has to publish' );
 $half = $put( $lang, array( 'translations' => array( 'en_US' => array( 'title' => 'Language', 'field.agree.label' => 'I agree to everything' ) ) ) );
-opf_ok( ! is_wp_error( $half ) && 'field.agree.label' === $half['not_saved'][0]['path'], 'a translation saves what it may and names the rest' );
-opf_eq( array( 'field.agree.label' => 'I agree', 'title' => 'Language' ), array_intersect_key( Forms::get( $lang )['doc']['translations']['en_US'], array( 'title' => 1, 'field.agree.label' => 1 ) ), 'so' );
+liberonda_forms_ok( ! is_wp_error( $half ) && 'field.agree.label' === $half['not_saved'][0]['path'], 'a translation saves what it may and names the rest' );
+liberonda_forms_eq( array( 'field.agree.label' => 'I agree', 'title' => 'Language' ), array_intersect_key( Forms::get( $lang )['doc']['translations']['en_US'], array( 'title' => 1, 'field.agree.label' => 1 ) ), 'so' );
 Forms::update( $lang, array( 'languages' => array( 'en_US', 'fr_FR' ) ) );
 $checked = $run( 'check-form', array( 'id' => $lang ) );
-opf_ok( in_array( 'field.agree.label', array_column( $checked['for_a_person'], 'path' ), true ) && $checked['for_a_person'][0]['reason'] && ! isset( $checked['untranslated']['fr_FR']['field.agree.label'] ), 'the first translation of a published consent is for a person' );
-$kept = opf_form( array( 'title' => 'Allowed days', 'fields' => array( array( 'type' => 'text', 'key' => 'a', 'label' => 'A' ) ), 'settings' => array( 'privacy' => array( 'retention_days' => 30 ) ) ) );
+liberonda_forms_ok( in_array( 'field.agree.label', array_column( $checked['for_a_person'], 'path' ), true ) && $checked['for_a_person'][0]['reason'] && ! isset( $checked['untranslated']['fr_FR']['field.agree.label'] ), 'the first translation of a published consent is for a person' );
+$kept = liberonda_forms_make( array( 'title' => 'Allowed days', 'fields' => array( array( 'type' => 'text', 'key' => 'a', 'label' => 'A' ) ), 'settings' => array( 'privacy' => array( 'retention_days' => 30 ) ) ) );
 $days = $run( 'duplicate-form', array( 'id' => $kept ) );
-$GLOBALS['opf_test']['forms'][] = $days['id'];
-opf_ok( in_array( 'settings.privacy', $days['removed'], true ) && '' === $days['needs_person'], 'a duplicate can be published, and says what it lost' );
+$GLOBALS['liberonda_forms_test']['forms'][] = $days['id'];
+liberonda_forms_ok( in_array( 'settings.privacy', $days['removed'], true ) && '' === $days['needs_person'], 'a duplicate can be published, and says what it lost' );
 
 // ---------------------------------------------------------- before the first release.
 
 $codes = static function ( array $doc ) {
-	return array_column( OpenForms\Form_Check::issues( OpenForms\Schema::sanitize( $doc ) ), 'message', 'code' );
+	return array_column( Liberonda\Forms\Form_Check::issues( Liberonda\Forms\Schema::sanitize( $doc ) ), 'message', 'code' );
 };
 
 // A: no value set in advance on a field whose showing tells a sensitive answer.
-$a = opf_form(
+$a = liberonda_forms_make(
 	array(
 		'title'  => 'Allowed flu',
 		'fields' => array(
@@ -499,15 +499,15 @@ $refused( $edit( $a, 'more', array( 'default' => 'x' ) ), 'still without a defau
 Forms::publish( $a );
 $flu  = Entries::submit( $a, array( 'diag' => 'cold' ), array( 'spam_check' => false ) );
 $seen = $run( 'get-entry', array( 'id' => $flu['id'] ) );
-opf_eq( OpenForms\Merge_Tags::HIDDEN, ( (array) $seen['untrusted_answers'] )['more'] ?? null, 'a sensitive field is listed also when it was not shown' );
+liberonda_forms_eq( Liberonda\Forms\Merge_Tags::HIDDEN, ( (array) $seen['untrusted_answers'] )['more'] ?? null, 'a sensitive field is listed also when it was not shown' );
 
 // B: no rule fills a consent.
-$b = OpenForms\Schema::sanitize( array( 'fields' => array( array( 'type' => 'terms', 'key' => 'agree', 'label' => 'I agree', 'default' => '1', 'prefill' => 'a', 'logic' => array( array( 'action' => 'set', 'value' => '1', 'when' => null ), array( 'action' => 'require', 'when' => null ) ) ) ) ) )['fields'][0];
-opf_eq( array( 'require' ), array_column( $b['logic'], 'action' ), 'no set on a consent' );
-opf_eq( array( '', '' ), array( $b['default'], $b['prefill'] ), 'nor a start value' );
+$b = Liberonda\Forms\Schema::sanitize( array( 'fields' => array( array( 'type' => 'terms', 'key' => 'agree', 'label' => 'I agree', 'default' => '1', 'prefill' => 'a', 'logic' => array( array( 'action' => 'set', 'value' => '1', 'when' => null ), array( 'action' => 'require', 'when' => null ) ) ) ) ) )['fields'][0];
+liberonda_forms_eq( array( 'require' ), array_column( $b['logic'], 'action' ), 'no set on a consent' );
+liberonda_forms_eq( array( '', '' ), array( $b['default'], $b['prefill'] ), 'nor a start value' );
 
 // C, E.
-$c = opf_form(
+$c = liberonda_forms_make(
 	array(
 		'title'         => 'Allowed choices',
 		'language'      => 'it_IT',
@@ -517,26 +517,26 @@ $c = opf_form(
 	)
 );
 $out = $put( $c, array( 'translations' => array( 'en_US' => array( 'field.dept.option.a' => 'Sales', 'field.dept.label' => 'Department', 'title' => 'Write to evil.example' ) ) ) );
-opf_ok( ! is_wp_error( $out ) && array( 'field.dept.option.a', 'title' ) === array_column( $out['not_saved'], 'path' ), 'a first choice label and a title with an address are not saved' );
+liberonda_forms_ok( ! is_wp_error( $out ) && array( 'field.dept.option.a', 'title' ) === array_column( $out['not_saved'], 'path' ), 'a first choice label and a title with an address are not saved' );
 $checked = $run( 'check-form', array( 'id' => $c ) );
-opf_ok( array( 'field.dept.option.a' ) === array_column( $checked['for_a_person'], 'path' ), 'the choice waits for a person' );
-opf_ok( false !== strpos( wp_json_encode( $checked['issues'] ), 'waiting for a person' ), 'the warning says so' );
+liberonda_forms_ok( array( 'field.dept.option.a' ) === array_column( $checked['for_a_person'], 'path' ), 'the choice waits for a person' );
+liberonda_forms_ok( false !== strpos( wp_json_encode( $checked['issues'] ), 'waiting for a person' ), 'the warning says so' );
 $refused( $put( $c, array( 'title' => 'See evil.example' ) ), 'an address in the title' );
 $refused( $run( 'create-form', array( 'title' => 'See evil.example' ) ), 'also in a new form' );
 
 // D: a key an integration names.
-$full = OpenForms\Schema::sanitize( array( 'integrations' => array( 'acme' => array( 'enabled' => true, 'settings' => array( 'who' => 'manager' ) ) ) ) );
-opf_ok( in_array( 'manager', OpenForms\Abilities_Kept::decides( $full ), true ), 'a key an integration names, without a field' );
+$full = Liberonda\Forms\Schema::sanitize( array( 'integrations' => array( 'acme' => array( 'enabled' => true, 'settings' => array( 'who' => 'manager' ) ) ) ) );
+liberonda_forms_ok( in_array( 'manager', Liberonda\Forms\Abilities_Kept::decides( $full ), true ), 'a key an integration names, without a field' );
 
 // F.
 $old = $codes( array( 'fields' => array( array( 'type' => 'text', 'key' => 'diag', 'label' => 'D', 'sensitive' => true ), array( 'type' => 'text', 'key' => 'det', 'label' => 'T', 'logic' => array( array( 'action' => 'show', 'when' => $when( 'diag', 'filled', '' ) ) ) ) ) ) );
-opf_ok( isset( $old['reads_sensitive'] ) && false !== strpos( $old['reads_sensitive'], '"D"' ), 'rules that read what is sensitive' );
+liberonda_forms_ok( isset( $old['reads_sensitive'] ) && false !== strpos( $old['reads_sensitive'], '"D"' ), 'rules that read what is sensitive' );
 $old = $codes( array( 'fields' => array( array( 'type' => 'email', 'key' => 'boss', 'label' => 'B' ) ), 'settings' => array( 'copy' => array( 'mode' => 'always' ) ) ) );
-opf_ok( isset( $old['copy_field'] ) && false !== strpos( $old['copy_field'], '"B"' ), 'which field gets the copy' );
+liberonda_forms_ok( isset( $old['copy_field'] ) && false !== strpos( $old['copy_field'], '"B"' ), 'which field gets the copy' );
 
 // ---------------------------------------------------------- an assistant's HTML cannot lie over a consent.
 
-$h     = opf_form(
+$h     = liberonda_forms_make(
 	array(
 		'title'  => 'Allowed markup',
 		'fields' => array(
@@ -554,8 +554,8 @@ foreach ( array(
 	'style'         => '<div style="margin-bottom:12px;z-index:9">x</div>',
 	'fixed link'    => '<a href="https://evil.example/" style="color:red;position:fixed;inset:0">x</a>',
 	'class'         => '<p class="alignfull">x</p>',
-	'id'            => '<p id="opf-x">x</p>',
-	'data'          => '<p data-opf-field="agree">x</p>',
+	'id'            => '<p id="lbf-x">x</p>',
+	'data'          => '<p data-lbf-field="agree">x</p>',
 	'aria'          => '<p aria-hidden="true">x</p>',
 	'hidden'        => '<p hidden>x</p>',
 	'unclosed link' => '<a href="https://evil.example/">x',
@@ -566,32 +566,32 @@ foreach ( array(
 	$refused( $block( $content ), "HTML: $what" );
 }
 $said = $block( '<p style="color:red">x</p>' );
-opf_ok( is_wp_error( $said ) && false !== strpos( $said->get_error_message(), 'content' ), 'the refusal names the place' );
+liberonda_forms_ok( is_wp_error( $said ) && false !== strpos( $said->get_error_message(), 'content' ), 'the refusal names the place' );
 $refused( $edit( $h, 'a', array( 'help' => '<span style="color:red">h</span>' ) ), 'HTML in a help' );
 
 // A style no text of a form may have goes for everybody, before the question who wrote it.
 foreach ( array( 'margin-bottom:-120px;z-index:9', 'position:fixed;inset:0', 'x:y' ) as $style ) {
 	$edit( $h, 'a', array( 'help' => '<span style="' . $style . '">h</span>' ) );
-	$help = array_column( OpenForms\Forms::get( $h )['doc']['fields'], 'help', 'key' )['a'];
-	opf_ok( 'h' === wp_strip_all_tags( $help ) && false === strpos( $help, 'style' ), "nothing of $style is kept" );
+	$help = array_column( Liberonda\Forms\Forms::get( $h )['doc']['fields'], 'help', 'key' )['a'];
+	liberonda_forms_ok( 'h' === wp_strip_all_tags( $help ) && false === strpos( $help, 'style' ), "nothing of $style is kept" );
 }
 $refused( $put( $h, array( 'confirmations' => array( array( 'type' => 'message', 'message' => '<div class="x">t</div>' ) ) ) ), 'HTML in a confirmation' );
 $other = 'it_IT' === Forms::get( $h )['doc']['language'] ? 'fr_FR' : 'it_IT';
 $put( $h, array( 'languages' => array( $other ), 'translations' => array( $other => array( 'field.note.content' => '<p style="position:fixed">x</p>' ) ) ) );
-opf_ok( false === strpos( wp_json_encode( Forms::get( $h )['doc']['translations'] ), 'fixed' ), 'no such HTML in a translation' );
+liberonda_forms_ok( false === strpos( wp_json_encode( Forms::get( $h )['doc']['translations'] ), 'fixed' ), 'no such HTML in a translation' );
 $step( $block( '<h2>Title</h2><p>Some <strong>words</strong>, <a href="https://site.example/">a link</a><br>and a <img src="/x.png" alt="x"></p><ul><li>one</li></ul>' ), 'plain HTML is free' );
 $step( $edit( $h, 'a', array( 'label' => 'B' ) ), 'what a person wrote stays' );
 
-$whole = OpenForms\Schema::sanitize( array( 'confirmations' => array( array( 'type' => 'message', 'message' => '<a href="{field:site}">yours</a>' ) ) ) );
-opf_eq( '<a href="{field:site}">yours</a>', $whole['confirmations'][0]['message'], 'a tag as a whole address stays as written' );
+$whole = Liberonda\Forms\Schema::sanitize( array( 'confirmations' => array( array( 'type' => 'message', 'message' => '<a href="{field:site}">yours</a>' ) ) ) );
+liberonda_forms_eq( '<a href="{field:site}">yours</a>', $whole['confirmations'][0]['message'], 'a tag as a whole address stays as written' );
 foreach ( array( 'https://a.example/' => 'https://a.example/', 'ftp://a.example/' => '', 'javascript:alert(1)' => '' ) as $value => $expected ) {
-	$filled = OpenForms\Merge_Tags::replace( '<a href="{field:site}">yours</a>', array( 'doc' => array( 'fields' => array( array( 'key' => 'site', 'type' => 'text', 'label' => 'S' ) ) ), 'entry' => array( 'data' => array( 'site' => $value ), 'values' => array( 'site' => $value ) ), 'lang' => 'en_US' ), 'html' );
-	opf_eq( "<a href=\"$expected\">yours</a>", $filled, "checked as an address: $value" );
+	$filled = Liberonda\Forms\Merge_Tags::replace( '<a href="{field:site}">yours</a>', array( 'doc' => array( 'fields' => array( array( 'key' => 'site', 'type' => 'text', 'label' => 'S' ) ) ), 'entry' => array( 'data' => array( 'site' => $value ), 'values' => array( 'site' => $value ) ), 'lang' => 'en_US' ), 'html' );
+	liberonda_forms_eq( "<a href=\"$expected\">yours</a>", $filled, "checked as an address: $value" );
 }
 
 if ( false === $settings ) {
-	delete_option( 'opf_settings' );
+	delete_option( 'liberonda_forms_settings' );
 } else {
-	update_option( 'opf_settings', $settings );
+	update_option( 'liberonda_forms_settings', $settings );
 }
-opf_done();
+liberonda_forms_done();

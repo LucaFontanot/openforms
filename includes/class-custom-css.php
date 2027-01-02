@@ -2,10 +2,10 @@
 /**
  * CSS written by the owner, for one form or for all forms of the site.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  * Kept as typed, and made safe each time it is printed: every selector is tied to the form, so a
  * rule for "input" never reaches the search box of the theme.
  *
- * In the code "&", ".opf" and ":root" are the form itself. Rules inside rules, @import and
+ * In the code "&", ".lbf" and ":root" are the form itself. Rules inside rules, @import and
  * @charset are left out, as is every declaration that could run a script.
  */
 class Custom_Css {
@@ -86,7 +86,7 @@ class Custom_Css {
 	public static function for_form( array $form ): string {
 		$site = (string) Settings::get( 'custom_css' );
 		$own  = isset( $form['doc']['settings']['css']['code'] ) ? (string) $form['doc']['settings']['css']['code'] : '';
-		return ( '' === $site ? '' : self::scope( $site, '.opf' ) ) . ( '' === $own ? '' : self::scope( $own, '.opf.opf-f-' . (int) $form['id'] ) );
+		return ( '' === $site ? '' : self::scope( $site, '.lbf' ) ) . ( '' === $own ? '' : self::scope( $own, '.lbf.lbf-f-' . (int) $form['id'] ) );
 	}
 
 	/**
@@ -101,7 +101,7 @@ class Custom_Css {
 		$key = md5( $root . '|' . $code );
 		if ( ! isset( $done[ $key ] ) ) {
 			// An id that is nowhere: with it these rules win over every rule of the plugin.
-			$done[ $key ] = self::rules( self::uncomment( self::text( $code ) ), $root . ':not(#opf-)', 0 );
+			$done[ $key ] = self::rules( self::uncomment( self::text( $code ) ), $root . ':not(#lbf-)', 0 );
 		}
 		return $done[ $key ];
 	}
@@ -226,7 +226,7 @@ class Custom_Css {
 				continue;
 			}
 			// The form itself, also when only the start of the selector names it.
-			$own   = preg_replace( '/^(?:&|:root|\.opf(?![\w-]))/', '', $one, 1, $count );
+			$own   = preg_replace( '/^(?:&|:root|\.lbf(?![\w-]))/', '', $one, 1, $count );
 			$out[] = $count ? $root . $own : $root . ' ' . $one;
 		}
 		return implode( ',', array_unique( $out ) );

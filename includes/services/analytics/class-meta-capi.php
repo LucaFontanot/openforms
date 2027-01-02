@@ -2,14 +2,14 @@
 /**
  * Meta Conversions API.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Analytics;
+namespace Liberonda\Forms\Services\Analytics;
 
-use OpenForms\Letters;
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Letters;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,21 +26,21 @@ class Meta_Capi extends Service {
 		return array(
 			'name'     => 'Meta Conversions API',
 			'category' => 'analytics',
-			'text'     => __( 'Reports each entry to Meta for your campaigns on Facebook and Instagram, from the server.', 'openforms' ),
+			'text'     => __( 'Reports each entry to Meta for your campaigns on Facebook and Instagram, from the server.', 'liberonda-forms' ),
 			'link'     => 'https://business.facebook.com/events_manager2',
 			'steps'    => array(
-				__( 'In the Events Manager of Meta open your dataset (pixel), Settings, and copy its ID.', 'openforms' ),
-				__( 'In the same page, under Conversions API, choose Generate access token and copy it here.', 'openforms' ),
-				__( 'E-mail address, phone number and name are sent as SHA-256 hashes only. Ask for consent in the form and choose that box in the connection.', 'openforms' ),
+				__( 'In the Events Manager of Meta open your dataset (pixel), Settings, and copy its ID.', 'liberonda-forms' ),
+				__( 'In the same page, under Conversions API, choose Generate access token and copy it here.', 'liberonda-forms' ),
+				__( 'E-mail address, phone number and name are sent as SHA-256 hashes only. Ask for consent in the form and choose that box in the connection.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::setting( 'pixel', __( 'ID of the dataset (pixel)', 'openforms' ), array( 'required' => true ) ),
-			self::secret( __( 'Access token', 'openforms' ), 'token' ),
-			self::setting( 'test_code', __( 'Test event code', 'openforms' ), array( 'help' => __( 'From the page Test events. Only used by the test button and for tests from a form.', 'openforms' ) ) ),
+			self::setting( 'pixel', __( 'ID of the dataset (pixel)', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::secret( __( 'Access token', 'liberonda-forms' ), 'token' ),
+			self::setting( 'test_code', __( 'Test event code', 'liberonda-forms' ), array( 'help' => __( 'From the page Test events. Only used by the test button and for tests from a form.', 'liberonda-forms' ) ) ),
 		);
 	}
 
@@ -59,17 +59,17 @@ class Meta_Capi extends Service {
 	public function actions(): array {
 		return array(
 			'event' => array(
-				'label'  => __( 'Send an event', 'openforms' ),
+				'label'  => __( 'Send an event', 'liberonda-forms' ),
 				'fields' => array(
-					self::value( 'event', __( 'Name of the event', 'openforms' ), 'text', array( 'required' => true, 'default' => 'Lead', 'help' => __( 'Such as Lead, Contact, CompleteRegistration or SubmitApplication.', 'openforms' ) ) ),
-					self::value( 'email', __( 'E-mail address', 'openforms' ), 'text', array( 'guess' => 'email' ) ),
+					self::value( 'event', __( 'Name of the event', 'liberonda-forms' ), 'text', array( 'required' => true, 'default' => 'Lead', 'help' => __( 'Such as Lead, Contact, CompleteRegistration or SubmitApplication.', 'liberonda-forms' ) ) ),
+					self::value( 'email', __( 'E-mail address', 'liberonda-forms' ), 'text', array( 'guess' => 'email' ) ),
 					self::phone(),
 					self::first(),
 					self::last(),
-					self::value( 'value', __( 'Value', 'openforms' ) ),
-					self::value( 'currency', __( 'Currency', 'openforms' ), 'text', array( 'default' => 'EUR' ) ),
+					self::value( 'value', __( 'Value', 'liberonda-forms' ) ),
+					self::value( 'currency', __( 'Currency', 'liberonda-forms' ), 'text', array( 'default' => 'EUR' ) ),
 				),
-				'more'   => array( 'free' => true, 'help' => __( 'More details of the event, sent as they are: no personal data.', 'openforms' ) ),
+				'more'   => array( 'free' => true, 'help' => __( 'More details of the event, sent as they are: no personal data.', 'liberonda-forms' ) ),
 			),
 		);
 	}
@@ -116,7 +116,7 @@ class Meta_Capi extends Service {
 		$body = array( 'data' => array( $event ) );
 		if ( $d->test ) {
 			if ( '' === trim( $this->key( 'test_code' ) ) ) {
-				return self::no( __( 'Enter a test event code in the settings of the integration first: otherwise the test would count as a real entry.', 'openforms' ) );
+				return self::no( __( 'Enter a test event code in the settings of the integration first: otherwise the test would count as a real entry.', 'liberonda-forms' ) );
 			}
 			$body['test_event_code'] = trim( $this->key( 'test_code' ) );
 		}

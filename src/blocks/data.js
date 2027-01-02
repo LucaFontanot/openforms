@@ -1,5 +1,5 @@
 // The forms of the site, printed by the server with the editor.
-const data = window.openformsBlocks || { forms: [], manage: '' };
+const data = window.liberondaFormsBlocks || { forms: [], manage: '' };
 
 export const forms = data.forms;
 // What can be styled in a block, and the ready looks: see Blocks::looks().

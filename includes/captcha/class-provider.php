@@ -2,13 +2,13 @@
 /**
  * Base of the services that tell people from programs.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Captcha;
+namespace Liberonda\Forms\Captcha;
 
-use OpenForms\Services\Connection;
-use OpenForms\Services\Http;
+use Liberonda\Forms\Services\Connection;
+use Liberonda\Forms\Services\Http;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -70,8 +70,8 @@ abstract class Provider extends Connection {
 
 	public function keys(): array {
 		return array(
-			self::setting( 'site_key', __( 'Site key', 'openforms' ), array( 'required' => true ) ),
-			self::secret( __( 'Secret key', 'openforms' ), 'secret_key' ),
+			self::setting( 'site_key', __( 'Site key', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::secret( __( 'Secret key', 'liberonda-forms' ), 'secret_key' ),
 		);
 	}
 
@@ -128,10 +128,10 @@ abstract class Provider extends Connection {
 		}
 		if ( ! $this->is_ours( isset( $data['hostname'] ) ? $data['hostname'] : null ) ) {
 			/* translators: %s: name of a website. */
-			return self::verdict( 'fail', sprintf( __( 'The check was solved on another website (%s).', 'openforms' ), \OpenForms\Entries::cut( sanitize_text_field( (string) $data['hostname'] ), 100 ) ) );
+			return self::verdict( 'fail', sprintf( __( 'The check was solved on another website (%s).', 'liberonda-forms' ), \Liberonda\Forms\Entries::cut( sanitize_text_field( (string) $data['hostname'] ), 100 ) ) );
 		}
 		if ( ! empty( $data['action'] ) && $action !== $data['action'] ) {
-			return self::verdict( 'fail', __( 'The check was solved for another form.', 'openforms' ) );
+			return self::verdict( 'fail', __( 'The check was solved for another form.', 'liberonda-forms' ) );
 		}
 		return $this->scored( isset( $data['score'] ) ? (float) $data['score'] : null );
 	}
@@ -147,7 +147,7 @@ abstract class Provider extends Connection {
 	/** Waits for a person, who also sees when it is the keys. */
 	protected static function unclear( $said ) {
 		/* translators: %s: words or code of the service. */
-		return self::verdict( 'fail', sprintf( __( 'The check was not valid (%s). If real entries say this too, look at the keys: the site key and the secret key have to belong together.', 'openforms' ), $said ) );
+		return self::verdict( 'fail', sprintf( __( 'The check was not valid (%s). If real entries say this too, look at the keys: the site key and the secret key have to belong together.', 'liberonda-forms' ), $said ) );
 	}
 
 	/** Whether a token can be one at all: letters, digits and the signs of encoded data. */
@@ -158,7 +158,7 @@ abstract class Provider extends Connection {
 	/** Pass, with the score when there is one. */
 	protected function scored( $score ) {
 		return static::SCORED && null === $score
-			? self::verdict( 'down', __( 'The service gave no score: the keys are of another kind of reCAPTCHA.', 'openforms' ), null, true )
+			? self::verdict( 'down', __( 'The service gave no score: the keys are of another kind of reCAPTCHA.', 'liberonda-forms' ), null, true )
 			: self::verdict( 'pass', '', $score );
 	}
 
@@ -180,16 +180,16 @@ abstract class Provider extends Connection {
 		 *
 		 * @param string[] $hosts Hosts.
 		 */
-		$hosts = (array) \OpenForms\Submission::filtered( 'openforms_captcha_hosts', array( wp_parse_url( home_url(), PHP_URL_HOST ), wp_parse_url( site_url(), PHP_URL_HOST ) ) );
+		$hosts = (array) \Liberonda\Forms\Submission::filtered( 'liberonda_forms_captcha_hosts', array( wp_parse_url( home_url(), PHP_URL_HOST ), wp_parse_url( site_url(), PHP_URL_HOST ) ) );
 		return in_array( $plain( $host ), array_map( $plain, $hosts ), true );
 	}
 
 	/** An invented token: the service says that it is wrong, or that the secret key is. */
 	public function test() {
-		$result = $this->verify( 'openforms-test', 'openforms' );
+		$result = $this->verify( 'liberonda_forms_test', 'liberonda_forms' );
 		if ( in_array( $result['state'], array( 'down', 'fail' ), true ) ) {
-			return self::no( '' !== $result['why'] ? $result['why'] : __( 'The service did not answer.', 'openforms' ) );
+			return self::no( '' !== $result['why'] ? $result['why'] : __( 'The service did not answer.', 'liberonda-forms' ) );
 		}
-		return __( 'The secret key works. Open the preview of a form to see whether the site key does too.', 'openforms' );
+		return __( 'The secret key works. Open the preview of a form to see whether the site key does too.', 'liberonda-forms' );
 	}
 }

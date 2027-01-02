@@ -2,10 +2,10 @@
 /**
  * User name.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class Username extends Input {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'User name', 'openforms' );
+		return __( 'User name', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -58,7 +58,7 @@ class Username extends Input {
 			return array();
 		}
 
-		return array( 'invalid' => $this->error( $field, 'invalid', __( 'Use 3 to 60 letters, digits, spaces or . _ - @', 'openforms' ) ) );
+		return array( 'invalid' => $this->error( $field, 'invalid', __( 'Use 3 to 60 letters, digits, spaces or . _ - @', 'liberonda-forms' ) ) );
 	}
 
 	/**

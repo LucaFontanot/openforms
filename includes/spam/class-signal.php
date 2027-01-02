@@ -2,10 +2,10 @@
 /**
  * Contract of one anti-bot signal.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Spam;
+namespace Liberonda\Forms\Spam;
 
 defined( 'ABSPATH' ) || exit;
 

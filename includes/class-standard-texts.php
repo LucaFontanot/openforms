@@ -1,11 +1,11 @@
 <?php
 /**
- * The words OpenForms puts in a form by itself, and their translations written by the owner.
+ * The words Liberonda Forms puts in a form by itself, and their translations written by the owner.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 class Standard_Texts {
 
 	/** Name given to the boxes, only to find their labels. */
-	const PROBE = 'opf-probe';
+	const PROBE = 'lbf-probe';
 
 	/**
 	 * Paths that may have a translation without an original in the document.
@@ -69,9 +69,9 @@ class Standard_Texts {
 			// Of a field in the rows of a group the path names the group first.
 			list( , $key, $kind, $code ) = explode( '.', preg_replace( '/^field\.[a-z0-9_]+\.fields\./', 'field.', $path ), 4 );
 			if ( 'part_labels' === $kind ) {
-				$what = __( 'Name of a box', 'openforms' );
+				$what = __( 'Name of a box', 'liberonda-forms' );
 			} else {
-				$what = isset( $names[ $key ][1][ $code ] ) ? $names[ $key ][1][ $code ] : __( 'Message when left empty', 'openforms' );
+				$what = isset( $names[ $key ][1][ $code ] ) ? $names[ $key ][1][ $code ] : __( 'Message when left empty', 'liberonda-forms' );
 			}
 			$out[ $path ] = array(
 				'group'    => $names[ $key ][0],

@@ -2,15 +2,15 @@
 /**
  * Salesforce.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Crm;
+namespace Liberonda\Forms\Services\Crm;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Http;
-use OpenForms\Services\Service;
-use OpenForms\Services\Vault;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Http;
+use Liberonda\Forms\Services\Service;
+use Liberonda\Forms\Services\Vault;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,21 +37,21 @@ class Salesforce extends Service {
 		return array(
 			'name'     => 'Salesforce',
 			'category' => 'crm',
-			'text'     => __( 'Creates or updates leads, contacts, cases or any other object through the API.', 'openforms' ),
+			'text'     => __( 'Creates or updates leads, contacts, cases or any other object through the API.', 'liberonda-forms' ),
 			'link'     => 'https://login.salesforce.com/',
 			'steps'    => array(
-				__( 'In Salesforce open Setup, External Client App Manager, New External Client App. Under API switch on OAuth with the scope "Manage user data via APIs (api)" and the Client Credentials Flow.', 'openforms' ),
-				__( 'In the policies of the app switch on the Client Credentials Flow and choose the user it acts as.', 'openforms' ),
-				__( 'Copy the consumer key and the consumer secret here, and the address of your domain from Setup, My Domain.', 'openforms' ),
+				__( 'In Salesforce open Setup, External Client App Manager, New External Client App. Under API switch on OAuth with the scope "Manage user data via APIs (api)" and the Client Credentials Flow.', 'liberonda-forms' ),
+				__( 'In the policies of the app switch on the Client Credentials Flow and choose the user it acts as.', 'liberonda-forms' ),
+				__( 'Copy the consumer key and the consumer secret here, and the address of your domain from Setup, My Domain.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::setting( 'domain', __( 'My Domain address', 'openforms' ), array( 'required' => true, 'placeholder' => 'https://example.my.salesforce.com', 'hosts' => self::HOSTS ) ),
-			self::setting( 'client_id', __( 'Consumer key', 'openforms' ), array( 'required' => true ) ),
-			self::secret( __( 'Consumer secret', 'openforms' ), 'client_secret' ),
+			self::setting( 'domain', __( 'My Domain address', 'liberonda-forms' ), array( 'required' => true, 'placeholder' => 'https://example.my.salesforce.com', 'hosts' => self::HOSTS ) ),
+			self::setting( 'client_id', __( 'Consumer key', 'liberonda-forms' ), array( 'required' => true ) ),
+			self::secret( __( 'Consumer secret', 'liberonda-forms' ), 'client_secret' ),
 		);
 	}
 
@@ -63,7 +63,7 @@ class Salesforce extends Service {
 	const VERSION = 'v62.0';
 
 	protected function call( $method, $path, array $args = array() ) {
-		$name  = 'opf_salesforce_' . md5( $this->base() . $this->key( 'client_id' ) . $this->key( 'client_secret' ) );
+		$name  = 'liberonda_forms_salesforce_' . md5( $this->base() . $this->key( 'client_id' ) . $this->key( 'client_secret' ) );
 		$token = Vault::open( get_transient( $name ) );
 		if ( '' === $token ) {
 			$answer = Http::send(
@@ -79,7 +79,7 @@ class Salesforce extends Service {
 			);
 			if ( is_wp_error( $answer ) ) {
 				$data = (array) $answer->get_error_data();
-				return isset( $data['http'] ) && 400 === $data['http'] ? new \WP_Error( 'opf_service_auth', $answer->get_error_message(), $data ) : $answer;
+				return isset( $data['http'] ) && 400 === $data['http'] ? new \WP_Error( 'liberonda_forms_service_auth', $answer->get_error_message(), $data ) : $answer;
 			}
 			$token = self::account( $answer['data'], 'access_token' );
 			if ( '' === $token ) {
@@ -89,7 +89,7 @@ class Salesforce extends Service {
 		}
 		$args['headers'] = array( 'Authorization' => 'Bearer ' . $token );
 		$answer          = parent::call( $method, $path, $args );
-		if ( is_wp_error( $answer ) && 'opf_service_auth' === $answer->get_error_code() ) {
+		if ( is_wp_error( $answer ) && 'liberonda_forms_service_auth' === $answer->get_error_code() ) {
 			// The session may have ended early; the next attempt asks for a new one.
 			delete_transient( $name );
 		}
@@ -103,10 +103,10 @@ class Salesforce extends Service {
 	public function actions(): array {
 		return array(
 			'record' => array(
-				'label'  => __( 'Create a record', 'openforms' ),
+				'label'  => __( 'Create a record', 'liberonda-forms' ),
 				'fields' => array(
-					self::pick( 'object', __( 'Object', 'openforms' ), 'objects', array( 'required' => true, 'default' => 'Lead' ) ),
-					self::value( 'match', __( 'Update when this is the same', 'openforms' ), 'pick', array( 'choices' => array( '' => __( 'Always create a new one', 'openforms' ), 'Email' => __( 'E-mail', 'openforms' ) ), 'default' => '' ) ),
+					self::pick( 'object', __( 'Object', 'liberonda-forms' ), 'objects', array( 'required' => true, 'default' => 'Lead' ) ),
+					self::value( 'match', __( 'Update when this is the same', 'liberonda-forms' ), 'pick', array( 'choices' => array( '' => __( 'Always create a new one', 'liberonda-forms' ), 'Email' => __( 'E-mail', 'liberonda-forms' ) ), 'default' => '' ) ),
 				),
 				'more'   => array( 'source' => 'fields', 'needs' => array( 'object' ) ),
 			),
@@ -143,7 +143,7 @@ class Salesforce extends Service {
 		$object = preg_replace( '/\W/', '', $d->get( 'object' ) );
 		$record = $d->custom();
 		if ( ! $record ) {
-			return self::no( __( 'No field of Salesforce has been given a value yet.', 'openforms' ) );
+			return self::no( __( 'No field of Salesforce has been given a value yet.', 'liberonda-forms' ) );
 		}
 		$path = '/services/data/' . self::VERSION . '/sobjects/' . $object;
 		if ( 'Email' === $d->get( 'match' ) && ! empty( $record['Email'] ) ) {

@@ -39,7 +39,7 @@ export function Popover( { anchor, onClose, children, label, width = 280, classN
 		const el = ref.current;
 		const before = document.activeElement;
 		if ( focus ) {
-			const first = el.querySelector( '[data-of-first]' ) || el.querySelector( FOCUS );
+			const first = el.querySelector( '[data-lbf-a-first]' ) || el.querySelector( FOCUS );
 			first && first.focus( { preventScroll: true } );
 		}
 		const sized = window.ResizeObserver && new window.ResizeObserver( put );
@@ -47,7 +47,7 @@ export function Popover( { anchor, onClose, children, label, width = 280, classN
 		const away = ( e ) => {
 			const path = e.composedPath ? e.composedPath() : [];
 			// Another panel opened from this one lies outside it in the page, not in meaning.
-			if ( path.includes( el ) || path.includes( anchor ) || path.some( ( n ) => n.dataset && n.dataset.ofPopover && Number( n.dataset.ofPopover ) > Number( el.dataset.ofPopover ) ) ) {
+			if ( path.includes( el ) || path.includes( anchor ) || path.some( ( n ) => n.dataset && n.dataset.lbfAPopover && Number( n.dataset.lbfAPopover ) > Number( el.dataset.lbfAPopover ) ) ) {
 				return;
 			}
 			onCloseRef.current();
@@ -66,14 +66,14 @@ export function Popover( { anchor, onClose, children, label, width = 280, classN
 	}, [] );
 	const onCloseRef = useRef( onClose );
 	onCloseRef.current = onClose;
-	const depth = useRef( document.querySelectorAll( '[data-of-popover]' ).length + 1 );
+	const depth = useRef( document.querySelectorAll( '[data-lbf-a-popover]' ).length + 1 );
 	// An open dialog covers everything else: the panel must be inside it.
 	const root = useRef( ( anchor && anchor.closest && anchor.closest( 'dialog[open]' ) ) || document.body );
 	return createPortal(
 		<div
 			ref={ ref }
-			data-of-popover={ depth.current }
-			className={ cx( 'of-app of-popover', className ) }
+			data-lbf-a-popover={ depth.current }
+			className={ cx( 'lbf-a-app lbf-a-popover', className ) }
 			role="dialog"
 			aria-label={ label }
 			// See-through, not hidden: what is hidden cannot take the focus.
@@ -101,7 +101,7 @@ export function Popover( { anchor, onClose, children, label, width = 280, classN
 export function Drop( { button, children, label, width, side, className } ) {
 	const [ at, setAt ] = useState( null );
 	return (
-		<span className="of-drop">
+		<span className="lbf-a-drop">
 			{ button( { onClick: ( e ) => setAt( at ? null : e.currentTarget ), 'aria-expanded': !! at, 'aria-haspopup': 'dialog' } ) }
 			{ at && <Popover anchor={ at } label={ label } width={ width } side={ side } className={ className } onClose={ () => setAt( null ) }>{ children( () => setAt( null ) ) }</Popover> }
 		</span>

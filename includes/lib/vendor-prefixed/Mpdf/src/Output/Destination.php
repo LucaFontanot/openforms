@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Output;
+namespace LiberondaFormsLib\Mpdf\Output;
 
 class Destination
 {

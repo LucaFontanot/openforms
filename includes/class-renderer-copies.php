@@ -17,10 +17,10 @@
  *
  * A new page (the template or the head) forgets all of it.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -76,7 +76,7 @@ trait Renderer_Copies {
 
 	private static function dom( $id ) {
 		self::$numbers[ $id ] = isset( self::$numbers[ $id ] ) ? self::$numbers[ $id ] + 1 : 1;
-		return 1 === self::$numbers[ $id ] ? 'opf-' . $id : 'opf-' . $id . '-' . self::$numbers[ $id ];
+		return 1 === self::$numbers[ $id ] ? 'lbf-' . $id : 'lbf-' . $id . '-' . self::$numbers[ $id ];
 	}
 
 	/** What the copy printed here posts: the same when the page is made again for the answer. */
@@ -95,7 +95,7 @@ trait Renderer_Copies {
 		}
 		$count = (int) $count + 1;
 		// Three digits, as the receiving side expects; from 100, apart from the numbers of copies.
-		return 'opf-' . $id . '-' . ( 100 + crc32( $here . '|' . $count ) % 900 );
+		return 'lbf-' . $id . '-' . ( 100 + crc32( $here . '|' . $count ) % 900 );
 	}
 
 	/**
@@ -104,7 +104,7 @@ trait Renderer_Copies {
 	 */
 	public static function code(): string {
 		$theme = wp_get_theme();
-		return hash( 'crc32b', OPENFORMS_VERSION . '|' . filemtime( __FILE__ ) . '|' . get_bloginfo( 'version' ) . '|' . $theme->get_stylesheet() . '|' . $theme->get( 'Version' ) );
+		return hash( 'crc32b', LIBERONDA_FORMS_VERSION . '|' . filemtime( __FILE__ ) . '|' . get_bloginfo( 'version' ) . '|' . $theme->get_stylesheet() . '|' . $theme->get( 'Version' ) );
 	}
 
 	/** The group of parts printed here. */
@@ -149,10 +149,10 @@ trait Renderer_Copies {
 		}
 		$result = self::$results[ $id ];
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- only chooses where a message shows.
-		$sent = isset( $_POST['opf_instance'] ) ? sanitize_key( wp_unslash( $_POST['opf_instance'] ) ) : '';
+		$sent = isset( $_POST['liberonda_forms_instance'] ) ? sanitize_key( wp_unslash( $_POST['liberonda_forms_instance'] ) ) : '';
 		// After the redirect the signed link says which copy was sent.
 		if ( '' === $sent ) {
-			$sent = empty( $result['instance'] ) ? 'opf-' . $id : $result['instance'];
+			$sent = empty( $result['instance'] ) ? 'lbf-' . $id : $result['instance'];
 		}
 		if ( $sent !== $form['instance'] ) {
 			return $sent === $form['dom'] ? $result : null;
@@ -183,7 +183,7 @@ trait Renderer_Copies {
 		// A form of the content that is closed before them, or holds nothing of ours, is another matter.
 		foreach ( $forms[0] as $form ) {
 			// Our blocks and shortcodes, or blocks that may bring them from elsewhere.
-			if ( preg_match( '~\[openforms|<!-- wp:(openforms/|block |pattern |template-part )~i', $form ) ) {
+			if ( preg_match( '~\[liberonda_forms|<!-- wp:(liberonda-forms/|block |pattern |template-part )~i', $form ) ) {
 				return true;
 			}
 		}

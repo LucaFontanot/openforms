@@ -2,10 +2,10 @@
 /**
  * Requests to outside services.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -72,7 +72,7 @@ class Http {
 				'headers'     => $headers,
 				'body'        => $body,
 				// The version of the plugin and the address of the site are nobody's business.
-				'user-agent'  => 'OpenForms for WordPress',
+				'user-agent'  => 'Liberonda Forms for WordPress',
 			)
 		);
 		if ( null !== self::$watched ) {
@@ -80,17 +80,17 @@ class Http {
 			self::$watched[] = array(
 				'method' => $method,
 				'url'    => Vault::clean( $url ),
-				'body'   => is_string( $body ) && preg_match( '//u', $body ) ? \OpenForms\Entries::cut( Vault::clean( $body ), 4000 ) : ( null === $body ? '' : size_format( strlen( $body ) ) ),
+				'body'   => is_string( $body ) && preg_match( '//u', $body ) ? \Liberonda\Forms\Entries::cut( Vault::clean( $body ), 4000 ) : ( null === $body ? '' : size_format( strlen( $body ) ) ),
 				'status' => $error ? 0 : (int) wp_remote_retrieve_response_code( $response ),
-				'answer' => \OpenForms\Entries::cut( Vault::clean( $error ? $response->get_error_message() : wp_check_invalid_utf8( wp_remote_retrieve_body( $response ), true ) ), 4000 ),
+				'answer' => \Liberonda\Forms\Entries::cut( Vault::clean( $error ? $response->get_error_message() : wp_check_invalid_utf8( wp_remote_retrieve_body( $response ), true ) ), 4000 ),
 			);
 		}
 		if ( is_wp_error( $response ) ) {
-			$blocked = 'opf_service_address' === $response->get_error_code();
+			$blocked = 'liberonda_forms_service_address' === $response->get_error_code();
 			return new \WP_Error(
-				$blocked ? 'opf_service_address' : 'opf_service_unreachable',
+				$blocked ? 'liberonda_forms_service_address' : 'liberonda_forms_service_unreachable',
 				/* translators: %s: error message. */
-				$blocked ? $response->get_error_message() : sprintf( __( 'The service cannot be reached: %s', 'openforms' ), $response->get_error_message() ),
+				$blocked ? $response->get_error_message() : sprintf( __( 'The service cannot be reached: %s', 'liberonda-forms' ), $response->get_error_message() ),
 				array( 'retry' => ! $blocked )
 			);
 		}
@@ -116,7 +116,7 @@ class Http {
 		 * @param string $host    Host.
 		 * @param string $url     Whole address.
 		 */
-		$private  = (bool) \OpenForms\Submission::filtered( 'openforms_allow_private_hosts', false, $host, $url );
+		$private  = (bool) \Liberonda\Forms\Submission::filtered( 'liberonda_forms_allow_private_hosts', false, $host, $url );
 		$external = static function ( $is, $asked ) use ( $private, $host ) {
 			return $is || ( $private && strtolower( $asked ) === strtolower( $host ) );
 		};
@@ -159,24 +159,24 @@ class Http {
 		if ( '' === $said && false === stripos( $answer['body'], '<html' ) ) {
 			$said = trim( wp_strip_all_tags( $answer['body'] ) );
 		}
-		$said = \OpenForms\Entries::cut( Vault::clean( $said ), 300 );
+		$said = \Liberonda\Forms\Entries::cut( Vault::clean( $said ), 300 );
 		if ( 401 === $status || 403 === $status ) {
-			$code = 'opf_service_auth';
-			$text = __( 'The service did not accept the key, or the key may not do this.', 'openforms' );
+			$code = 'liberonda_forms_service_auth';
+			$text = __( 'The service did not accept the key, or the key may not do this.', 'liberonda-forms' );
 		} elseif ( $status >= 300 && $status < 400 ) {
-			$code = 'opf_service_moved';
-			$text = __( 'The address answers with a redirect. Use the address it leads to.', 'openforms' );
+			$code = 'liberonda_forms_service_moved';
+			$text = __( 'The address answers with a redirect. Use the address it leads to.', 'liberonda-forms' );
 		} elseif ( 429 === $status ) {
-			$code = 'opf_service_busy';
-			$text = __( 'The service asks to slow down.', 'openforms' );
+			$code = 'liberonda_forms_service_busy';
+			$text = __( 'The service asks to slow down.', 'liberonda-forms' );
 		} elseif ( $status >= 500 ) {
-			$code = 'opf_service_down';
+			$code = 'liberonda_forms_service_down';
 			/* translators: %d: HTTP status. */
-			$text = sprintf( __( 'The service has a problem of its own (%d).', 'openforms' ), $status );
+			$text = sprintf( __( 'The service has a problem of its own (%d).', 'liberonda-forms' ), $status );
 		} else {
-			$code = 'opf_service_refused';
+			$code = 'liberonda_forms_service_refused';
 			/* translators: %d: HTTP status. */
-			$text = sprintf( __( 'The service refused the request (%d).', 'openforms' ), $status );
+			$text = sprintf( __( 'The service refused the request (%d).', 'liberonda-forms' ), $status );
 		}
 		return new \WP_Error(
 			$code,
@@ -230,7 +230,7 @@ class Http {
 	 * @return array { body, type }.
 	 */
 	public static function multipart( array $parts, $subtype = 'form-data' ) {
-		$line = 'opf' . wp_generate_password( 24, false );
+		$line = 'lbf' . wp_generate_password( 24, false );
 		$body = '';
 		foreach ( $parts as $part ) {
 			$body .= "--$line\r\n";

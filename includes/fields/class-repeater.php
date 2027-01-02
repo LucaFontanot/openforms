@@ -2,15 +2,15 @@
 /**
  * Fields the visitor fills in as often as needed.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Fields;
-use OpenForms\Repeater\Check;
-use OpenForms\Repeater\Rows;
-use OpenForms\Repeater\View;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Repeater\Check;
+use Liberonda\Forms\Repeater\Rows;
+use Liberonda\Forms\Repeater\View;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,7 +27,7 @@ class Repeater extends Field {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Repeating group', 'openforms' );
+		return __( 'Repeating group', 'liberonda-forms' );
 	}
 
 	/** Group in the panel. */
@@ -55,28 +55,28 @@ class Repeater extends Field {
 		$own = array( 'rows_from' => '' );
 
 		return array(
-			array( 'key' => 'row_title', 'type' => 'text', 'label' => __( 'Title of each one', 'openforms' ), 'help' => __( '{n} becomes its number: "Person {n}" shows as Person 1, Person 2.', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
-			array( 'key' => 'add_text', 'type' => 'text', 'label' => __( 'Text of the add button', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'content', 'show_if' => $own ),
-			array( 'key' => 'start_rows', 'type' => 'number', 'label' => __( 'How many at the start', 'openforms' ), 'default' => 1, 'min' => 0, 'max' => 20, 'group' => 'limits', 'show_if' => $own ),
-			array( 'key' => 'min_rows', 'type' => 'number', 'label' => __( 'At least', 'openforms' ), 'default' => 0, 'min' => 0, 'max' => Rows::MOST, 'group' => 'limits', 'show_if' => $own ),
-			array( 'key' => 'max_rows', 'type' => 'number', 'label' => __( 'At most', 'openforms' ), 'default' => 10, 'min' => 1, 'max' => Rows::MOST, 'group' => 'limits' ),
+			array( 'key' => 'row_title', 'type' => 'text', 'label' => __( 'Title of each one', 'liberonda-forms' ), 'help' => __( '{n} becomes its number: "Person {n}" shows as Person 1, Person 2.', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
+			array( 'key' => 'add_text', 'type' => 'text', 'label' => __( 'Text of the add button', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'content', 'show_if' => $own ),
+			array( 'key' => 'start_rows', 'type' => 'number', 'label' => __( 'How many at the start', 'liberonda-forms' ), 'default' => 1, 'min' => 0, 'max' => 20, 'group' => 'limits', 'show_if' => $own ),
+			array( 'key' => 'min_rows', 'type' => 'number', 'label' => __( 'At least', 'liberonda-forms' ), 'default' => 0, 'min' => 0, 'max' => Rows::MOST, 'group' => 'limits', 'show_if' => $own ),
+			array( 'key' => 'max_rows', 'type' => 'number', 'label' => __( 'At most', 'liberonda-forms' ), 'default' => 10, 'min' => 1, 'max' => Rows::MOST, 'group' => 'limits' ),
 			array(
 				'key'     => 'rows_from',
 				'type'    => 'field',
 				'types'   => array( 'number', 'quantity', 'slider', 'scale', 'select', 'radio' ),
-				'label'   => __( 'Take the number from another field', 'openforms' ),
-				'help'    => __( 'For example "How many people?". There are then as many as that answer says, and no buttons to add or remove.', 'openforms' ),
+				'label'   => __( 'Take the number from another field', 'liberonda-forms' ),
+				'help'    => __( 'For example "How many people?". There are then as many as that answer says, and no buttons to add or remove.', 'liberonda-forms' ),
 				'default' => '',
 				'group'   => 'advanced',
 			),
 			array(
 				'key'     => 'layout',
 				'type'    => 'select',
-				'label'   => __( 'Arrangement', 'openforms' ),
+				'label'   => __( 'Arrangement', 'liberonda-forms' ),
 				'choices' => array(
-					'cards'   => __( 'Cards', 'openforms' ),
-					'table'   => __( 'Table, one line each', 'openforms' ),
-					'compact' => __( 'Compact, without boxes', 'openforms' ),
+					'cards'   => __( 'Cards', 'liberonda-forms' ),
+					'table'   => __( 'Table, one line each', 'liberonda-forms' ),
+					'compact' => __( 'Compact, without boxes', 'liberonda-forms' ),
 				),
 				'default' => 'cards',
 				'group'   => 'look',
@@ -140,8 +140,8 @@ class Repeater extends Field {
 	/** Errors with a text of the owner's. */
 	public function error_codes(): array {
 		return array(
-			'min_rows' => __( 'Message when there are too few', 'openforms' ),
-			'max_rows' => __( 'Message when there are too many', 'openforms' ),
+			'min_rows' => __( 'Message when there are too few', 'liberonda-forms' ),
+			'max_rows' => __( 'Message when there are too many', 'liberonda-forms' ),
 		);
 	}
 
@@ -154,7 +154,7 @@ class Repeater extends Field {
 		$texts = parent::texts( $field );
 		foreach ( Rows::fields( $field ) as $inner ) {
 			$type = Fields::get( $inner['type'] );
-			foreach ( $type ? $type->texts( $inner ) : \OpenForms\Schema::common_texts( $inner ) as $suffix => $text ) {
+			foreach ( $type ? $type->texts( $inner ) : \Liberonda\Forms\Schema::common_texts( $inner ) as $suffix => $text ) {
 				$texts[ 'fields.' . $inner['key'] . '.' . $suffix ] = $text;
 			}
 		}
@@ -225,7 +225,7 @@ class Repeater extends Field {
 		if ( $count < $least ) {
 			return $count || $least > 1
 				? array( 'min_rows' => $this->few( $field, $least ) )
-				: array( 'required' => $this->error( $field, 'required', __( 'Fill in at least one.', 'openforms' ) ) );
+				: array( 'required' => $this->error( $field, 'required', __( 'Fill in at least one.', 'liberonda-forms' ) ) );
 		}
 		if ( $count > $most ) {
 			return array( 'max_rows' => $this->many( $field, $most ) );
@@ -236,12 +236,12 @@ class Repeater extends Field {
 
 	/** Too few, in words. */
 	private function few( array $field, $least ): string {
-		return str_replace( '{n}', (string) $least, $this->error( $field, 'min_rows', __( 'Fill in at least {n}.', 'openforms' ) ) );
+		return str_replace( '{n}', (string) $least, $this->error( $field, 'min_rows', __( 'Fill in at least {n}.', 'liberonda-forms' ) ) );
 	}
 
 	/** Too many, in words. */
 	private function many( array $field, $most ): string {
-		return str_replace( '{n}', (string) $most, $this->error( $field, 'max_rows', __( 'There can be at most {n}.', 'openforms' ) ) );
+		return str_replace( '{n}', (string) $most, $this->error( $field, 'max_rows', __( 'There can be at most {n}.', 'liberonda-forms' ) ) );
 	}
 
 	/**
@@ -262,29 +262,29 @@ class Repeater extends Field {
 				'title' => View::title_pattern( $field ),
 			),
 			'messages' => array(
-				'min_rows' => $this->error( $field, 'min_rows', __( 'Fill in at least {n}.', 'openforms' ) ),
-				'max_rows' => $this->error( $field, 'max_rows', __( 'There can be at most {n}.', 'openforms' ) ),
+				'min_rows' => $this->error( $field, 'min_rows', __( 'Fill in at least {n}.', 'liberonda-forms' ) ),
+				'max_rows' => $this->error( $field, 'max_rows', __( 'There can be at most {n}.', 'liberonda-forms' ) ),
 			),
 			'words'    => array(
 				/* translators: %s: name of a row, such as Person 2. */
-				'rowAdded'   => __( '%s added', 'openforms' ),
+				'rowAdded'   => __( '%s added', 'liberonda-forms' ),
 				/* translators: %s: name of a row, such as Person 2. */
-				'rowRemoved' => __( '%s removed', 'openforms' ),
+				'rowRemoved' => __( '%s removed', 'liberonda-forms' ),
 				/* translators: 1: name of a row, 2: its new place, 3: how many rows there are. */
-				'rowMoved'   => __( '%1$s is now number %2$s of %3$s', 'openforms' ),
+				'rowMoved'   => __( '%1$s is now number %2$s of %3$s', 'liberonda-forms' ),
 				/* translators: %s: number of rows. */
-				'rowsNow'    => __( 'There are now %s.', 'openforms' ),
-				'rowUndo'    => __( 'Undo', 'openforms' ),
+				'rowsNow'    => __( 'There are now %s.', 'liberonda-forms' ),
+				'rowUndo'    => __( 'Undo', 'liberonda-forms' ),
 				/* translators: %s: name of a row, such as Person 2. */
-				'rowBack'    => __( '%s is back', 'openforms' ),
+				'rowBack'    => __( '%s is back', 'liberonda-forms' ),
 				/* translators: %s: name of a row, such as Person 2. */
-				'rowRemove'  => __( 'Remove %s', 'openforms' ),
+				'rowRemove'  => __( 'Remove %s', 'liberonda-forms' ),
 				/* translators: %s: name of a row, such as Person 2. */
-				'rowCopy'    => __( 'Duplicate %s', 'openforms' ),
+				'rowCopy'    => __( 'Duplicate %s', 'liberonda-forms' ),
 				/* translators: %s: name of a row, such as Person 2. */
-				'rowUp'      => __( 'Move %s up', 'openforms' ),
+				'rowUp'      => __( 'Move %s up', 'liberonda-forms' ),
 				/* translators: %s: name of a row, such as Person 2. */
-				'rowDown'    => __( 'Move %s down', 'openforms' ),
+				'rowDown'    => __( 'Move %s down', 'liberonda-forms' ),
 			),
 		);
 	}

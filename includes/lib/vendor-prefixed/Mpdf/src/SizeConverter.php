@@ -1,12 +1,12 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
-use OpenFormsLib\Psr\Log\LoggerInterface;
-use OpenFormsLib\Mpdf\Log\Context as LogContext;
-use OpenFormsLib\Mpdf\PsrLogAwareTrait\PsrLogAwareTrait;
+use LiberondaFormsLib\Psr\Log\LoggerInterface;
+use LiberondaFormsLib\Mpdf\Log\Context as LogContext;
+use LiberondaFormsLib\Mpdf\PsrLogAwareTrait\PsrLogAwareTrait;
 
-class SizeConverter implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
+class SizeConverter implements \LiberondaFormsLib\Psr\Log\LoggerAwareInterface
 {
 
 	use PsrLogAwareTrait;
@@ -16,7 +16,7 @@ class SizeConverter implements \OpenFormsLib\Psr\Log\LoggerAwareInterface
 	private $defaultFontSize;
 
 	/**
-	 * @var \OpenFormsLib\Mpdf\Mpdf
+	 * @var \LiberondaFormsLib\Mpdf\Mpdf
 	 */
 	private $mpdf;
 

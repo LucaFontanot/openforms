@@ -92,7 +92,7 @@ export function useForm( form, onProblem ) {
 		try {
 			return await put( `/forms/${ form.id }`, body() );
 		} catch ( e ) {
-			if ( ! e || e.code !== 'opf_conflict' ) {
+			if ( ! e || e.code !== 'liberonda_forms_conflict' ) {
 				throw e;
 			}
 			const theirs = await get( `/forms/${ form.id }` );
@@ -128,7 +128,7 @@ export function useForm( form, onProblem ) {
 			revision.current = out.revision;
 			const before = meta.version;
 			setMeta( metaOf( out ) );
-			toast( __( 'Published. Visitors see this version now.', 'openforms' ) );
+			toast( __( 'Published. Visitors see this version now.', 'liberonda-forms' ) );
 			if ( ! before ) {
 				setPublished( true );
 			}
@@ -162,16 +162,16 @@ export function useForm( form, onProblem ) {
 				const out = await post( '/forms/check', { id: form.id, doc: live.current.doc } ).catch( () => result );
 				setIssues( out.issues || [] );
 				if ( ( out.issues || [] ).some( ( i ) => i.level === 'error' ) ) {
-					toast( __( 'Not published: fix the problems listed first.', 'openforms' ), 'error' );
+					toast( __( 'Not published: fix the problems listed first.', 'liberonda-forms' ), 'error' );
 					return false;
 				}
 				await send( force );
 			} else if ( kind === 'save' && ( changed || force ) ) {
-				toast( __( 'Saved. Visitors still see the last published version.', 'openforms' ) );
+				toast( __( 'Saved. Visitors still see the last published version.', 'liberonda-forms' ) );
 			}
 			return true;
 		} catch ( e ) {
-			if ( e && e.code === 'opf_conflict' ) {
+			if ( e && e.code === 'liberonda_forms_conflict' ) {
 				setConflict( { kind, error: '' } );
 			} else {
 				if ( e && e.data && e.data.issues ) {
@@ -212,7 +212,7 @@ export function useForm( form, onProblem ) {
 			setAuto( 'saved' );
 		} catch ( e ) {
 			missed.current++;
-			setAuto( e && e.code === 'opf_conflict' ? 'stopped' : 'failed' );
+			setAuto( e && e.code === 'liberonda_forms_conflict' ? 'stopped' : 'failed' );
 		} finally {
 			storing.current = false;
 		}

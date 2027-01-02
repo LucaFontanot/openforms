@@ -2,15 +2,15 @@
 /**
  * Who may send a form, when and how many times.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Restrictions;
+namespace Liberonda\Forms\Restrictions;
 
-use OpenForms\Install;
-use OpenForms\Entries;
-use OpenForms\Settings;
-use OpenForms\Submission;
+use Liberonda\Forms\Install;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Settings;
+use Liberonda\Forms\Submission;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -113,7 +113,7 @@ class Rules {
 		 * @param string $country Two capital letters, or '' when not known: then the visitor may enter.
 		 * @param string $ip      Address of the visitor.
 		 */
-		$country = Submission::filtered( 'openforms_visitor_country', '', $ip );
+		$country = Submission::filtered( 'liberonda_forms_visitor_country', '', $ip );
 		$country = is_string( $country ) ? strtoupper( $country ) : '';
 
 		return ! preg_match( '/^[A-Z]{2}$/D', $country ) || in_array( $country, $countries['list'], true ) === ( 'only' === $countries['mode'] );

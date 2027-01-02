@@ -2,10 +2,10 @@
 /**
  * Entries as CSV or JSON files.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,15 +20,15 @@ class Exporter {
 
 	/** Add hooks. */
 	public static function init() {
-		add_action( 'admin_post_opf_export', array( self::class, 'download' ) );
+		add_action( 'admin_post_liberonda_forms_export', array( self::class, 'download' ) );
 	}
 
-	/** admin-post.php?action=opf_export. */
+	/** admin-post.php?action=liberonda_forms_export. */
 	public static function download() {
-		if ( ! current_user_can( 'opf_read_entries' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'openforms' ), '', array( 'response' => 403 ) );
+		if ( ! current_user_can( 'liberonda_forms_read_entries' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'liberonda-forms' ), '', array( 'response' => 403 ) );
 		}
-		check_admin_referer( 'opf_export' );
+		check_admin_referer( 'liberonda_forms_export' );
 		$request = wp_unslash( $_GET );
 		$format  = isset( $request['format'] ) && 'json' === $request['format'] ? 'json' : 'csv';
 		$args    = self::filters( $request );
@@ -38,7 +38,7 @@ class Exporter {
 		}
 		nocache_headers();
 		header( 'Content-Type: ' . ( 'json' === $format ? 'application/json' : 'text/csv' ) . '; charset=UTF-8' );
-		header( 'Content-Disposition: attachment; filename="openforms-' . gmdate( 'Y-m-d' ) . '.' . $format . '"' );
+		header( 'Content-Disposition: attachment; filename="liberonda-forms-' . gmdate( 'Y-m-d' ) . '.' . $format . '"' );
 		header( 'X-Content-Type-Options: nosniff' );
 		$out = fopen( 'php://output', 'w' );
 		self::write( $format, $args, $out, isset( $request['rows'] ) && 'lines' === $request['rows'] );
@@ -70,7 +70,7 @@ class Exporter {
 				return isset( $wp_locale->number_format['decimal_point'] ) ? $wp_locale->number_format['decimal_point'] : '.';
 			}
 		);
-		$chosen = Submission::filtered( 'openforms_csv_separator', ',' === $mark ? ';' : ',' );
+		$chosen = Submission::filtered( 'liberonda_forms_csv_separator', ',' === $mark ? ';' : ',' );
 		// One byte that the rest of the format does not use.
 		return is_string( $chosen ) && 1 === strlen( $chosen ) && false === strpos( "\"\r\n", $chosen ) ? $chosen : ',';
 	}
@@ -78,12 +78,12 @@ class Exporter {
 	/** A status as the panel calls it; what a filter made of it stays. */
 	private static function status( $status ) {
 		$names = array(
-			'new'        => __( 'New', 'openforms' ),
-			'read'       => __( 'Read', 'openforms' ),
-			'archived'   => __( 'Archived', 'openforms' ),
-			'quarantine' => __( 'In quarantine', 'openforms' ),
-			'spam'       => __( 'Spam', 'openforms' ),
-			'trash'      => __( 'In the bin', 'openforms' ),
+			'new'        => __( 'New', 'liberonda-forms' ),
+			'read'       => __( 'Read', 'liberonda-forms' ),
+			'archived'   => __( 'Archived', 'liberonda-forms' ),
+			'quarantine' => __( 'In quarantine', 'liberonda-forms' ),
+			'spam'       => __( 'Spam', 'liberonda-forms' ),
+			'trash'      => __( 'In the bin', 'liberonda-forms' ),
 		);
 		return isset( $names[ $status ] ) ? $names[ $status ] : $status;
 	}
@@ -150,12 +150,12 @@ class Exporter {
 	public static function write( $format, array $filters, $out, $lines = false ) {
 		$columns = self::columns( $filters, $lines && 'csv' === $format );
 		$fixed   = array(
-			'id'         => __( 'Number', 'openforms' ),
-			'form_id'    => __( 'Form', 'openforms' ),
-			'created_at' => __( 'Date (UTC)', 'openforms' ),
-			'status'     => __( 'Status', 'openforms' ),
-			'lang'       => __( 'Language', 'openforms' ),
-			'source_url' => __( 'Page', 'openforms' ),
+			'id'         => __( 'Number', 'liberonda-forms' ),
+			'form_id'    => __( 'Form', 'liberonda-forms' ),
+			'created_at' => __( 'Date (UTC)', 'liberonda-forms' ),
+			'status'     => __( 'Status', 'liberonda-forms' ),
+			'lang'       => __( 'Language', 'liberonda-forms' ),
+			'source_url' => __( 'Page', 'liberonda-forms' ),
 		);
 		// Only where somebody was asked for money.
 		$paid   = Payments\Tags::asked( $filters );
@@ -167,7 +167,7 @@ class Exporter {
 			$mark = self::separator();
 			// After the number of the form, its title.
 			$titles = array_values( $fixed );
-			array_splice( $titles, 2, 0, array( __( 'Form title', 'openforms' ) ) );
+			array_splice( $titles, 2, 0, array( __( 'Form title', 'liberonda-forms' ) ) );
 			fputcsv( $out, array_map( array( self::class, 'cell' ), array_merge( $titles, array_values( $columns ) ) ), $mark, '"', '' );
 		}
 		$after = 0;
@@ -193,7 +193,7 @@ class Exporter {
 				foreach ( array_keys( $fixed ) as $key ) {
 					$base[ $key ] = $entry[ $key ];
 				}
-				$filtered = Submission::filtered( 'openforms_export_row', $base + array( 'fields' => $rows ), $entry, $format );
+				$filtered = Submission::filtered( 'liberonda_forms_export_row', $base + array( 'fields' => $rows ), $entry, $format );
 				// The columns are already written: a filter changes values, not which there are.
 				if ( is_array( $filtered ) && isset( $filtered['fields'] ) && is_array( $filtered['fields'] ) ) {
 					$base = array_replace( $base, array_intersect_key( $filtered, $base ) );

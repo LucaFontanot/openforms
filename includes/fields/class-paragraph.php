@@ -2,12 +2,12 @@
 /**
  * A text.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Schema;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,13 +23,13 @@ class Paragraph extends Display {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Text', 'openforms' );
+		return __( 'Text', 'liberonda-forms' );
 	}
 
 	/** Extra settings. */
 	public function settings(): array {
 		return array(
-			array( 'key' => 'content', 'type' => 'rich', 'label' => __( 'Text', 'openforms' ), 'default' => '', 'group' => 'content' ),
+			array( 'key' => 'content', 'type' => 'rich', 'label' => __( 'Text', 'liberonda-forms' ), 'default' => '', 'group' => 'content' ),
 			self::side(),
 		);
 	}
@@ -55,6 +55,6 @@ class Paragraph extends Display {
 	 * @param array $ctx   Context.
 	 */
 	public function control( array $field, $value, array $ctx ): string {
-		return '<div class="opf-text opf-at-' . esc_attr( $field['text_align'] ) . '">' . wp_kses_post( wpautop( $field['content'] ) ) . '</div>';
+		return '<div class="lbf-text lbf-at-' . esc_attr( $field['text_align'] ) . '">' . wp_kses_post( wpautop( $field['content'] ) ) . '</div>';
 	}
 }

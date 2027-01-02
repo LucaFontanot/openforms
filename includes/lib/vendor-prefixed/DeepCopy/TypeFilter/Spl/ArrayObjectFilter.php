@@ -1,8 +1,8 @@
 <?php
-namespace OpenFormsLib\DeepCopy\TypeFilter\Spl;
+namespace LiberondaFormsLib\DeepCopy\TypeFilter\Spl;
 
-use OpenFormsLib\DeepCopy\DeepCopy;
-use OpenFormsLib\DeepCopy\TypeFilter\TypeFilter;
+use LiberondaFormsLib\DeepCopy\DeepCopy;
+use LiberondaFormsLib\DeepCopy\TypeFilter\TypeFilter;
 
 /**
  * In PHP 7.4 the storage of an ArrayObject isn't returned as

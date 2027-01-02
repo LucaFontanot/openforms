@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Css;
+namespace LiberondaFormsLib\Mpdf\Css;
 
-use OpenFormsLib\Mpdf\Color\ColorConverter;
+use LiberondaFormsLib\Mpdf\Color\ColorConverter;
 
 class InlinePropertyConverter
 {

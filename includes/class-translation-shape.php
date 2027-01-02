@@ -2,10 +2,10 @@
 /**
  * Whether a translation is only a translation.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -30,24 +30,24 @@ class Translation_Shape {
 		$text     = (string) $text;
 		// First: what follows is not made for a text of any size.
 		if ( self::too_long( $original, $text ) ) {
-			return __( 'It is much longer than the original.', 'openforms' );
+			return __( 'It is much longer than the original.', 'liberonda-forms' );
 		}
 		$new      = array_diff( self::found( Merge_Tags::PATTERN, $text ), self::found( Merge_Tags::PATTERN, $original ) );
 		if ( $new ) {
 			/* translators: %s: placeholder such as {field:email}. */
-			return sprintf( __( 'The original has no placeholder %s.', 'openforms' ), reset( $new ) );
+			return sprintf( __( 'The original has no placeholder %s.', 'liberonda-forms' ), reset( $new ) );
 		}
 		$comments = '/<[!?].*?(?:-->|>|$)|<(script|style)\b.*?(?:<\/\1\s*>|$)/is';
 		if ( array_diff( self::found( $comments, $text ), self::found( $comments, $original ) ) ) {
-			return __( 'Comments, styles and scripts cannot be added or changed.', 'openforms' );
+			return __( 'Comments, styles and scripts cannot be added or changed.', 'liberonda-forms' );
 		}
 		if ( ! self::elements_fit( $original, $text ) ) {
-			return __( 'It has an element or an attribute that the original has not.', 'openforms' );
+			return __( 'It has an element or an attribute that the original has not.', 'liberonda-forms' );
 		}
 		$address = self::new_address( $original, $text );
 		if ( '' !== $address ) {
 			/* translators: %s: web address. */
-			return sprintf( __( 'The address %s is not in the original and is not on this site.', 'openforms' ), $address );
+			return sprintf( __( 'The address %s is not in the original and is not on this site.', 'liberonda-forms' ), $address );
 		}
 		// A link written as [words](address) is not a shortcode.
 		$links = '/\[[^\]\[]*\]\([^()\s]*\)/u';
@@ -57,7 +57,7 @@ class Translation_Shape {
 			preg_match( '/[A-Za-z][A-Za-z0-9_-]*/', $code, $name );
 			if ( shortcode_exists( $name[0] ) || false !== strpos( $code, '=' ) ) {
 				/* translators: %s: shortcode. */
-				return sprintf( __( 'The original has no shortcode %s.', 'openforms' ), $code );
+				return sprintf( __( 'The original has no shortcode %s.', 'liberonda-forms' ), $code );
 			}
 		}
 		return '';

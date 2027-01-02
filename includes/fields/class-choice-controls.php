@@ -2,10 +2,10 @@
 /**
  * The controls of a list of choices.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -38,7 +38,7 @@ trait Choice_Controls {
 	 * @param array $field Field.
 	 */
 	protected static function other_label( array $field ): string {
-		return ! empty( $field['other_label'] ) ? $field['other_label'] : __( 'Other', 'openforms' );
+		return ! empty( $field['other_label'] ) ? $field['other_label'] : __( 'Other', 'liberonda-forms' );
 	}
 
 	/**
@@ -54,7 +54,7 @@ trait Choice_Controls {
 		$own['name']     = $ctx['name'] . '[other]';
 		$own['required'] = false;
 
-		return '<input type="text" ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $own, array( 'class' => 'opf-input', 'maxlength' => 200, 'aria-label' => self::other_label( $field ) ) ) )
+		return '<input type="text" ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $own, array( 'class' => 'lbf-input', 'maxlength' => 200, 'aria-label' => self::other_label( $field ) ) ) )
 			. ' value="' . self::val( self::free( $value, $field ) ) . '">';
 	}
 
@@ -88,7 +88,7 @@ trait Choice_Controls {
 		}
 
 		$html = '<span class="' . esc_attr( self::list_class( $field ) ) . '"' . self::list_style( $field )
-			. ( empty( $field['shuffle'] ) ? '' : ' data-opf-shuffle' ) . ( empty( $field['select_all'] ) ? '' : ' data-opf-all="' . esc_attr__( 'Select all', 'openforms' ) . '"' ) . '>';
+			. ( empty( $field['shuffle'] ) ? '' : ' data-lbf-shuffle' ) . ( empty( $field['select_all'] ) ? '' : ' data-lbf-all="' . esc_attr__( 'Select all', 'liberonda-forms' ) . '"' ) . '>';
 		$i    = 0;
 		foreach ( $options as $option ) {
 			$key = (string) $option['value'];
@@ -141,9 +141,9 @@ trait Choice_Controls {
 			$own['name'] .= '[]';
 		}
 
-		$first = ! empty( $field['placeholder'] ) ? $field['placeholder'] : __( 'Choose…', 'openforms' );
-		$html  = '<select ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $own, array( 'class' => 'opf-input' ) ) ) . ( $multiple ? ' multiple' : '' )
-			. ( $search ? ' data-opf-combo="' . esc_attr( $first ) . '"' : '' ) . '>';
+		$first = ! empty( $field['placeholder'] ) ? $field['placeholder'] : __( 'Choose…', 'liberonda-forms' );
+		$html  = '<select ' . trim( $this->attrs( array_merge( $field, array( 'placeholder' => '' ) ), $own, array( 'class' => 'lbf-input' ) ) ) . ( $multiple ? ' multiple' : '' )
+			. ( $search ? ' data-lbf-combo="' . esc_attr( $first ) . '"' : '' ) . '>';
 		if ( ! $multiple ) {
 			$html .= '<option value="">' . esc_html( $first ) . '</option>';
 		}
@@ -172,12 +172,12 @@ trait Choice_Controls {
 	/** Words of a list that can be searched. */
 	protected static function combo_words(): array {
 		return array(
-			'comboFind'   => __( 'Search', 'openforms' ),
-			'comboNone'   => __( 'Nothing found', 'openforms' ),
+			'comboFind'   => __( 'Search', 'liberonda-forms' ),
+			'comboNone'   => __( 'Nothing found', 'liberonda-forms' ),
 			/* translators: %s: a choice. */
-			'comboRemove' => __( 'Remove %s', 'openforms' ),
+			'comboRemove' => __( 'Remove %s', 'liberonda-forms' ),
 			/* translators: %d: number of choices. */
-			'comboCount'  => __( '%d results', 'openforms' ),
+			'comboCount'  => __( '%d results', 'liberonda-forms' ),
 		);
 	}
 

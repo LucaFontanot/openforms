@@ -2,13 +2,13 @@
 /**
  * ActiveCampaign.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,19 +25,19 @@ class Activecampaign extends Service {
 		return array(
 			'name'     => 'ActiveCampaign',
 			'category' => 'email',
-			'text'     => __( 'Adds contacts to lists, with tags and custom fields.', 'openforms' ),
+			'text'     => __( 'Adds contacts to lists, with tags and custom fields.', 'liberonda-forms' ),
 			'link'     => 'https://www.activecampaign.com/login',
 			'steps'    => array(
-				__( 'In ActiveCampaign open Settings, then Developer.', 'openforms' ),
-				__( 'Copy the URL and the Key into the two boxes here.', 'openforms' ),
+				__( 'In ActiveCampaign open Settings, then Developer.', 'liberonda-forms' ),
+				__( 'Copy the URL and the Key into the two boxes here.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::setting( 'url', __( 'API URL', 'openforms' ), array( 'required' => true, 'placeholder' => 'https://youraccount.api-us1.com' ) ),
-			self::secret( __( 'API key', 'openforms' ) ),
+			self::setting( 'url', __( 'API URL', 'liberonda-forms' ), array( 'required' => true, 'placeholder' => 'https://youraccount.api-us1.com' ) ),
+			self::secret( __( 'API key', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -56,9 +56,9 @@ class Activecampaign extends Service {
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
-					self::value( 'lists', __( 'Lists', 'openforms' ), 'many', array( 'source' => 'lists', 'required' => true ) ),
+					self::value( 'lists', __( 'Lists', 'liberonda-forms' ), 'many', array( 'source' => 'lists', 'required' => true ) ),
 					self::email(),
 					self::first(),
 					self::last(),

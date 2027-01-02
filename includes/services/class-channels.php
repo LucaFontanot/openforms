@@ -2,10 +2,10 @@
 /**
  * Services that are nothing but an address to post to.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,9 +33,9 @@ abstract class Channels extends Service {
 			array(
 				'key'      => 'channels',
 				'type'     => 'channels',
-				'label'    => __( 'Channels', 'openforms' ),
+				'label'    => __( 'Channels', 'liberonda-forms' ),
 				'required' => true,
-				'help'     => __( 'One address for each channel. Give it the name you want to see in the forms.', 'openforms' ),
+				'help'     => __( 'One address for each channel. Give it the name you want to see in the forms.', 'liberonda-forms' ),
 			),
 		);
 	}
@@ -65,7 +65,7 @@ abstract class Channels extends Service {
 			return $url;
 		}
 		/* translators: %s: name of a service. */
-		return self::no( sprintf( __( 'This is not an address of %s.', 'openforms' ), $this->name() ) );
+		return self::no( sprintf( __( 'This is not an address of %s.', 'liberonda-forms' ), $this->name() ) );
 	}
 
 	/** Says hello in every channel: these addresses cannot be tried any other way. */
@@ -73,7 +73,7 @@ abstract class Channels extends Service {
 		$names = array();
 		foreach ( $this->channels() as $channel ) {
 			$url    = $this->checked( $channel['url'] );
-			$answer = is_wp_error( $url ) ? $url : $this->post( $url, __( 'The forms of the website can now write here.', 'openforms' ), get_option( 'blogname' ), false, '' );
+			$answer = is_wp_error( $url ) ? $url : $this->post( $url, __( 'The forms of the website can now write here.', 'liberonda-forms' ), get_option( 'blogname' ), false, '' );
 			if ( is_wp_error( $answer ) ) {
 				return new \WP_Error( $answer->get_error_code(), $channel['name'] . ': ' . $answer->get_error_message(), $answer->get_error_data() );
 			}
@@ -84,17 +84,17 @@ abstract class Channels extends Service {
 
 	public function actions(): array {
 		$fields = array(
-			self::pick( 'channel', __( 'Channel', 'openforms' ), 'channels', array( 'required' => true ) ),
+			self::pick( 'channel', __( 'Channel', 'liberonda-forms' ), 'channels', array( 'required' => true ) ),
 			self::subject(),
 			self::message( '', array( 'default' => '{all_fields}' ) ),
-			self::flag( 'link', __( 'Add a link to the entry in OpenForms', 'openforms' ), array( 'default' => true ) ),
+			self::flag( 'link', __( 'Add a link to the entry in Liberonda Forms', 'liberonda-forms' ), array( 'default' => true ) ),
 		);
 		if ( $this->can_ping() ) {
-			$fields[] = self::flag( 'everyone', __( 'Notify everyone in the channel', 'openforms' ) );
+			$fields[] = self::flag( 'everyone', __( 'Notify everyone in the channel', 'liberonda-forms' ) );
 		}
 		return array(
 			'post' => array(
-				'label'  => __( 'Post a message', 'openforms' ),
+				'label'  => __( 'Post a message', 'liberonda-forms' ),
 				'fields' => $fields,
 			),
 		);
@@ -107,6 +107,6 @@ abstract class Channels extends Service {
 				return is_wp_error( $url ) ? $url : self::done( $this->post( $url, $d->get( 'message' ), $d->get( 'subject' ), $d->on( 'everyone' ), $d->on( 'link' ) ? $d->fill( '{entry:link}', 'line' ) : '' ) );
 			}
 		}
-		return self::no( __( 'The channel chosen in the form no longer exists.', 'openforms' ) );
+		return self::no( __( 'The channel chosen in the form no longer exists.', 'liberonda-forms' ) );
 	}
 }

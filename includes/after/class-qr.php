@@ -2,12 +2,12 @@
 /**
  * QR codes.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Letters;
+use Liberonda\Forms\Letters;
 
 defined( 'ABSPATH' ) || exit;
 

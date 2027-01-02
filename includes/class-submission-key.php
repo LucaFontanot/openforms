@@ -2,10 +2,10 @@
 /**
  * Which stored message a request repeats.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,7 +27,7 @@ class Submission_Key {
 	public static function find( $form_id, array $doc, array $post, array $data, array $meta ) {
 		self::$doc   = $doc;
 		self::$given = array_flip( array_column( wp_list_filter( $doc['fields'], array( 'type' => 'serial' ) ), 'key' ) );
-		$token = isset( $post['opf_token'] ) && is_string( $post['opf_token'] ) && strlen( $post['opf_token'] ) < 1000 ? $post['opf_token'] : '';
+		$token = isset( $post['liberonda_forms_token'] ) && is_string( $post['liberonda_forms_token'] ) && strlen( $post['liberonda_forms_token'] ) < 1000 ? $post['liberonda_forms_token'] : '';
 		$read  = $token ? Settings::unsign( 'token', $token ) : null;
 		$state = $token ? 'bad' : 'missing';
 		$key   = '';
@@ -51,7 +51,7 @@ class Submission_Key {
 			$key   = md5( $form_id . '|' . $read['n'] );
 			$old   = Entries::by_key( $key );
 			// The message this token sent may have been deleted since: the token stays spent.
-			if ( $old ? ! self::same( $old['data'], $data ) : (bool) get_transient( 'opf_spent_' . $key ) ) {
+			if ( $old ? ! self::same( $old['data'], $data ) : (bool) get_transient( 'liberonda_forms_spent_' . $key ) ) {
 				// Another message with a spent token: it is kept, but looked at.
 				$state = 'used';
 				$key   = md5( $form_id . '|' . $read['n'] . '|' . self::said( $data ) );
@@ -123,9 +123,9 @@ class Submission_Key {
 		return array( $key, $old );
 	}
 
-	/** The opf_try of a request, or '' when it is not 32 hex digits. */
+	/** The liberonda_forms_try of a request, or '' when it is not 32 hex digits. */
 	private static function attempt_of( array $post ) {
-		return isset( $post['opf_try'] ) && is_string( $post['opf_try'] ) && preg_match( '/^[0-9a-f]{32}$/iD', $post['opf_try'] ) ? strtolower( $post['opf_try'] ) : '';
+		return isset( $post['liberonda_forms_try'] ) && is_string( $post['liberonda_forms_try'] ) && preg_match( '/^[0-9a-f]{32}$/iD', $post['liberonda_forms_try'] ) ? strtolower( $post['liberonda_forms_try'] ) : '';
 	}
 
 	/** Fields whose number is given while saving: a message sent again does not have it yet. */

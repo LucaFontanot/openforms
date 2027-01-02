@@ -37,7 +37,7 @@ const INSIDE = {
 	bar: <g>{ LINES }<path d="M4 43h88v9a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#0f4a3c" /><path d="M12 49.500h38" stroke="#fff" strokeWidth="3" strokeLinecap="round" /><rect x="64" y="46" width="21" height="7" rx="2" fill="#ffc145" /></g>,
 };
 export const Sketch = ( { name } ) => (
-	<svg className="of-show__art" viewBox="0 0 96 60" aria-hidden="true" focusable="false">
+	<svg className="lbf-a-show__art" viewBox="0 0 96 60" aria-hidden="true" focusable="false">
 		<rect x="4" y="3" width="88" height="53" rx="4" fill="#fff" />
 		{ INSIDE[ name ] }
 		<path d="M4 11V7a4 4 0 0 1 4-4h80a4 4 0 0 1 4 4v4z" fill="#dfe9e3" />
@@ -56,4 +56,4 @@ const STEPS = {
 	dots: <g>{ [ 17, 32, 47 ].map( ( x, i ) => <circle key={ x } cx={ x } cy="15" r={ i ? 3.5 : 5 } fill={ i ? '#8fbfa8' : GREEN } /> ) }</g>,
 	tabs: <g><path d="M5 22h54" stroke={ GREEN } strokeWidth="1.800" /><path d="M7 22V9h17v13z" fill={ GREEN } /><path d="M26 22V9h14v13M42 22V9h14v13" fill="none" stroke="#8fbfa8" strokeWidth="1.800" /></g>,
 };
-export const ProgressSketch = ( { name } ) => <svg className="of-show__steps" width="64" height="30" viewBox="0 0 64 30" aria-hidden="true" focusable="false">{ STEPS[ name ] }</svg>;
+export const ProgressSketch = ( { name } ) => <svg className="lbf-a-show__steps" width="64" height="30" viewBox="0 0 64 30" aria-hidden="true" focusable="false">{ STEPS[ name ] }</svg>;

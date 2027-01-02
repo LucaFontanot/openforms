@@ -2,18 +2,18 @@
 /**
  * Unfinished entries in the panel.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Drafts;
+namespace Liberonda\Forms\Drafts;
 
-use OpenForms\Entries;
-use OpenForms\Fields;
-use OpenForms\Forms;
-use OpenForms\Hooks;
-use OpenForms\Merge_Tags;
-use OpenForms\Rest;
-use OpenForms\Uploads;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Forms;
+use Liberonda\Forms\Hooks;
+use Liberonda\Forms\Merge_Tags;
+use Liberonda\Forms\Rest;
+use Liberonda\Forms\Uploads;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,16 +34,16 @@ class Panel {
 
 	/** Register the routes. */
 	public static function routes() {
-		Rest::route( '/admin/drafts', 'GET', array( self::class, 'index' ), 'opf_read_entries' );
-		Rest::route( '/admin/drafts/(?P<id>\d{1,18})', 'GET', array( self::class, 'show' ), 'opf_read_entries' );
-		Rest::route( '/admin/drafts/(?P<id>\d{1,18})', 'DELETE', array( self::class, 'delete' ), 'opf_read_entries' );
-		Rest::route( '/admin/drafts/(?P<id>\d{1,18})/entry', 'POST', array( self::class, 'entry' ), 'opf_read_entries' );
+		Rest::route( '/admin/drafts', 'GET', array( self::class, 'index' ), 'liberonda_forms_read_entries' );
+		Rest::route( '/admin/drafts/(?P<id>\d{1,18})', 'GET', array( self::class, 'show' ), 'liberonda_forms_read_entries' );
+		Rest::route( '/admin/drafts/(?P<id>\d{1,18})', 'DELETE', array( self::class, 'delete' ), 'liberonda_forms_read_entries' );
+		Rest::route( '/admin/drafts/(?P<id>\d{1,18})/entry', 'POST', array( self::class, 'entry' ), 'liberonda_forms_read_entries' );
 	}
 
 	/** The draft of a request, if the owner may see it. */
 	private static function row( \WP_REST_Request $request ) {
 		$row = Store::get( (int) $request['id'] );
-		return $row && $row['shown'] && strtotime( $row['expires_at'] . ' UTC' ) > time() ? $row : Rest::error( 'not_found', __( 'This unfinished entry is not here any more: it was sent, deleted or kept for too long.', 'openforms' ), 404 );
+		return $row && $row['shown'] && strtotime( $row['expires_at'] . ' UTC' ) > time() ? $row : Rest::error( 'not_found', __( 'This unfinished entry is not here any more: it was sent, deleted or kept for too long.', 'liberonda-forms' ), 404 );
 	}
 
 	/** GET admin/drafts: form, page. */
@@ -69,7 +69,7 @@ class Panel {
 		if ( is_wp_error( $row ) ) {
 			return $row;
 		}
-		return Store::delete( $row ) ? array( 'deleted' => true ) : Rest::error( 'failed', __( 'It could not be deleted.', 'openforms' ), 500 );
+		return Store::delete( $row ) ? array( 'deleted' => true ) : Rest::error( 'failed', __( 'It could not be deleted.', 'liberonda-forms' ), 500 );
 	}
 
 	/** A draft as the panel shows it. */
@@ -139,7 +139,7 @@ class Panel {
 			}
 		);
 		if ( ! $doc || ! $answers ) {
-			return Rest::error( 'empty', __( 'There is nothing to keep: no answer is readable.', 'openforms' ), 422 );
+			return Rest::error( 'empty', __( 'There is nothing to keep: no answer is readable.', 'liberonda-forms' ), 422 );
 		}
 		$id = Entries::create(
 			array(
@@ -153,11 +153,11 @@ class Panel {
 			)
 		);
 		if ( ! $id ) {
-			return Rest::error( 'failed', __( 'The entry could not be saved.', 'openforms' ), 500 );
+			return Rest::error( 'failed', __( 'The entry could not be saved.', 'liberonda-forms' ), 500 );
 		}
 		Uploads::claim( Entries::get( $id ), $doc );
 		/* translators: %s: date and time. */
-		Entries::note( $id, sprintf( __( 'Kept from an unfinished entry of %s. The visitor did not press the send button, and no e-mail was sent.', 'openforms' ), get_date_from_gmt( $row['updated_at'], get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ) ), 'event', 0 );
+		Entries::note( $id, sprintf( __( 'Kept from an unfinished entry of %s. The visitor did not press the send button, and no e-mail was sent.', 'liberonda-forms' ), get_date_from_gmt( $row['updated_at'], get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ) ), 'event', 0 );
 		Store::delete( $row );
 		/**
 		 * Fires when somebody keeps an unfinished entry as an entry.
@@ -165,7 +165,7 @@ class Panel {
 		 * @param int $entry_id Entry.
 		 * @param int $form_id  Form.
 		 */
-		Hooks::action( 'openforms_draft_to_entry', $id, $row['form_id'] );
+		Hooks::action( 'liberonda_forms_draft_to_entry', $id, $row['form_id'] );
 		return array( 'id' => $id );
 	}
 }

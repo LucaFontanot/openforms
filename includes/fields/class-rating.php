@@ -2,13 +2,13 @@
 /**
  * Stars, hearts, thumbs or faces.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Formula;
-use OpenForms\Icons;
+use Liberonda\Forms\Formula;
+use Liberonda\Forms\Icons;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,7 +26,7 @@ class Rating extends Points {
 
 	/** Name shown in the panel. */
 	public function name(): string {
-		return __( 'Rating', 'openforms' );
+		return __( 'Rating', 'liberonda-forms' );
 	}
 
 	/** Extra settings. */
@@ -37,35 +37,35 @@ class Rating extends Points {
 			array(
 				'key'     => 'symbol',
 				'type'    => 'select',
-				'label'   => __( 'Symbol', 'openforms' ),
+				'label'   => __( 'Symbol', 'liberonda-forms' ),
 				'choices' => array(
-					'star'   => __( 'Stars', 'openforms' ),
-					'heart'  => __( 'Hearts', 'openforms' ),
-					'thumb'  => __( 'Thumbs', 'openforms' ),
-					'thumbs' => __( 'Thumb up or down', 'openforms' ),
-					'faces'  => __( 'Faces', 'openforms' ),
-					'icon'   => __( 'Another icon', 'openforms' ),
+					'star'   => __( 'Stars', 'liberonda-forms' ),
+					'heart'  => __( 'Hearts', 'liberonda-forms' ),
+					'thumb'  => __( 'Thumbs', 'liberonda-forms' ),
+					'thumbs' => __( 'Thumb up or down', 'liberonda-forms' ),
+					'faces'  => __( 'Faces', 'liberonda-forms' ),
+					'icon'   => __( 'Another icon', 'liberonda-forms' ),
 				),
 				'default' => 'star',
 				'group'   => 'content',
 			),
-			array( 'key' => 'symbol_icon', 'type' => 'icon', 'label' => __( 'Icon', 'openforms' ), 'default' => 'flame', 'group' => 'content', 'show_if' => array( 'symbol' => 'icon' ) ),
-			array( 'key' => 'points', 'type' => 'number', 'label' => __( 'How many', 'openforms' ), 'help' => __( 'From 3 to 10. Faces are always five.', 'openforms' ), 'default' => 5, 'min' => 3, 'max' => 10, 'group' => 'content', 'show_if' => $counted ),
-			array( 'key' => 'half', 'type' => 'toggle', 'label' => __( 'Allow halves', 'openforms' ), 'default' => false, 'group' => 'content', 'show_if' => $counted ),
-			array( 'key' => 'point_names', 'type' => 'textarea', 'label' => __( 'Names of the points', 'openforms' ), 'help' => __( 'One on each line, the lowest first. The name of the chosen point is shown.', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
+			array( 'key' => 'symbol_icon', 'type' => 'icon', 'label' => __( 'Icon', 'liberonda-forms' ), 'default' => 'flame', 'group' => 'content', 'show_if' => array( 'symbol' => 'icon' ) ),
+			array( 'key' => 'points', 'type' => 'number', 'label' => __( 'How many', 'liberonda-forms' ), 'help' => __( 'From 3 to 10. Faces are always five.', 'liberonda-forms' ), 'default' => 5, 'min' => 3, 'max' => 10, 'group' => 'content', 'show_if' => $counted ),
+			array( 'key' => 'half', 'type' => 'toggle', 'label' => __( 'Allow halves', 'liberonda-forms' ), 'default' => false, 'group' => 'content', 'show_if' => $counted ),
+			array( 'key' => 'point_names', 'type' => 'textarea', 'label' => __( 'Names of the points', 'liberonda-forms' ), 'help' => __( 'One on each line, the lowest first. The name of the chosen point is shown.', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'content' ),
 			array(
 				'key'     => 'symbol_size',
 				'type'    => 'select',
-				'label'   => __( 'Size', 'openforms' ),
+				'label'   => __( 'Size', 'liberonda-forms' ),
 				'choices' => array(
-					'small'  => __( 'Small', 'openforms' ),
-					'medium' => __( 'Medium', 'openforms' ),
-					'large'  => __( 'Large', 'openforms' ),
+					'small'  => __( 'Small', 'liberonda-forms' ),
+					'medium' => __( 'Medium', 'liberonda-forms' ),
+					'large'  => __( 'Large', 'liberonda-forms' ),
 				),
 				'default' => 'medium',
 				'group'   => 'look',
 			),
-			array( 'key' => 'symbol_color', 'type' => 'color', 'label' => __( 'Colour', 'openforms' ), 'default' => '', 'group' => 'look' ),
+			array( 'key' => 'symbol_color', 'type' => 'color', 'label' => __( 'Colour', 'liberonda-forms' ), 'default' => '', 'group' => 'look' ),
 		);
 	}
 
@@ -77,7 +77,7 @@ class Rating extends Points {
 	public function sanitize_config( array $field ): array {
 		$field                 = parent::sanitize_config( $field );
 		$field['points']       = is_int( $field['points'] ) ? max( 3, min( 10, $field['points'] ) ) : $field['points'];
-		$field['symbol_icon']  = \OpenForms\Schema::icon( $field['symbol_icon'] );
+		$field['symbol_icon']  = \Liberonda\Forms\Schema::icon( $field['symbol_icon'] );
 		$field['symbol_color'] = (string) sanitize_hex_color( $field['symbol_color'] );
 
 		return $field;
@@ -106,8 +106,8 @@ class Rating extends Points {
 		$names = self::lines( $field['point_names'] );
 		if ( 'thumbs' === $field['symbol'] ) {
 			return array(
-				'0' => ! empty( $names[0] ) ? $names[0] : __( 'I do not like it', 'openforms' ),
-				'1' => ! empty( $names[1] ) ? $names[1] : __( 'I like it', 'openforms' ),
+				'0' => ! empty( $names[0] ) ? $names[0] : __( 'I do not like it', 'liberonda-forms' ),
+				'1' => ! empty( $names[1] ) ? $names[1] : __( 'I like it', 'liberonda-forms' ),
 			);
 		}
 		$count  = $this->count( $field );
@@ -128,7 +128,7 @@ class Rating extends Points {
 			return $name;
 		}
 		/* translators: 1: points given, 2: most points. */
-		$text = sprintf( __( '%1$s of %2$s', 'openforms' ), Number::show( (string) $key, $lang ), $this->count( $field ) );
+		$text = sprintf( __( '%1$s of %2$s', 'liberonda-forms' ), Number::show( (string) $key, $lang ), $this->count( $field ) );
 
 		return '' === $name ? $text : $name . ' (' . $text . ')';
 	}
@@ -161,7 +161,7 @@ class Rating extends Points {
 			foreach ( $inside as $key => $name ) {
 				$key     = (string) $key;
 				$say     = $this->said_as( $field, $key, $name, $ctx['lang'] );
-				$inputs .= '<label class="opf-mark-pick' . ( false !== strpos( $key, '.' ) ? ' opf-mark-half' : '' ) . '" title="' . esc_attr( $say ) . '">' . $this->point( $field, $key, $value, $ctx, $first, $say ) . '</label>';
+				$inputs .= '<label class="lbf-mark-pick' . ( false !== strpos( $key, '.' ) ? ' lbf-mark-half' : '' ) . '" title="' . esc_attr( $say ) . '">' . $this->point( $field, $key, $value, $ctx, $first, $say ) . '</label>';
 				$first   = false;
 			}
 			if ( 'thumbs' === $field['symbol'] ) {
@@ -169,12 +169,12 @@ class Rating extends Points {
 			} else {
 				$icon = $single ? self::FACES[ $n - 1 ] : $symbols[ $field['symbol'] ];
 			}
-			$html .= '<span class="opf-mark">' . Icons::svg( $icon, array( 'class' => 'opf-mark-empty' ) ) . ( $single ? '' : Icons::svg( $icon, array( 'class' => 'opf-mark-full' ) ) ) . $inputs . '</span>';
+			$html .= '<span class="lbf-mark">' . Icons::svg( $icon, array( 'class' => 'lbf-mark-empty' ) ) . ( $single ? '' : Icons::svg( $icon, array( 'class' => 'lbf-mark-full' ) ) ) . $inputs . '</span>';
 		}
-		$color = $field['symbol_color'] ? ' style="--opf-mark:' . esc_attr( $field['symbol_color'] ) . '"' : '';
+		$color = $field['symbol_color'] ? ' style="--lbf-mark:' . esc_attr( $field['symbol_color'] ) . '"' : '';
 
-		return '<span class="opf-rating opf-rating-' . esc_attr( $field['symbol_size'] ) . ( $single ? ' opf-rating-one' : '' ) . '" data-opf-rating' . $color . '><span class="opf-marks">' . $html . '</span>'
-			. ( '' === trim( $field['point_names'] ) && 'thumbs' !== $field['symbol'] ? '' : '<span class="opf-mark-name" aria-hidden="true"></span>' ) . '</span>';
+		return '<span class="lbf-rating lbf-rating-' . esc_attr( $field['symbol_size'] ) . ( $single ? ' lbf-rating-one' : '' ) . '" data-lbf-rating' . $color . '><span class="lbf-marks">' . $html . '</span>'
+			. ( '' === trim( $field['point_names'] ) && 'thumbs' !== $field['symbol'] ? '' : '<span class="lbf-mark-name" aria-hidden="true"></span>' ) . '</span>';
 	}
 
 	/**

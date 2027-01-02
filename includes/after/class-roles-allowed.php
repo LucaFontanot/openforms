@@ -2,10 +2,10 @@
 /**
  * Roles a form may give.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 class Roles_Allowed {
 
 	/** Whoever has one of these can reach further than their own things. */
-	const REFUSED = '/^(manage_|activate_|install_|delete_plugins|delete_themes|update_|edit_(users|plugins|themes|files|dashboard|theme_options|others_|private_)|delete_(users|others_|private_|site)|create_(users|sites)|list_users|promote_|remove_users|add_users|switch_themes|customize|unfiltered_|import$|export$|setup_network|upgrade_network|moderate_comments|read_private_|view_site_health|resume_|level_([2-9]|10)$|opf_|publish_pages|edit_pages|administrator$|super_admin$|view_woocommerce|assign_product|edit_shop|edit_products?$|publish_shop)/';
+	const REFUSED = '/^(manage_|activate_|install_|delete_plugins|delete_themes|update_|edit_(users|plugins|themes|files|dashboard|theme_options|others_|private_)|delete_(users|others_|private_|site)|create_(users|sites)|list_users|promote_|remove_users|add_users|switch_themes|customize|unfiltered_|import$|export$|setup_network|upgrade_network|moderate_comments|read_private_|view_site_health|resume_|level_([2-9]|10)$|liberonda_forms_|publish_pages|edit_pages|administrator$|super_admin$|view_woocommerce|assign_product|edit_shop|edit_products?$|publish_shop)/';
 
 	/** Whether a role is safe to give. */
 	public static function safe( $role ) {

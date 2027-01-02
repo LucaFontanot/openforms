@@ -2,10 +2,10 @@
 /**
  * What all storage services do.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,42 +33,42 @@ trait Stores_Files {
 	public function actions(): array {
 		return array(
 			'save' => array(
-				'label'  => __( 'Save files', 'openforms' ),
+				'label'  => __( 'Save files', 'liberonda-forms' ),
 				'fields' => array_merge(
 					$this->place(),
 					array(
 						self::value(
 							'what',
-							__( 'What to save', 'openforms' ),
+							__( 'What to save', 'liberonda-forms' ),
 							'pick',
 							array(
 								'choices' => array(
-									'both'    => __( 'Files of the visitor and the entry', 'openforms' ),
-									'files'   => __( 'Only the files of the visitor', 'openforms' ),
-									'message' => __( 'Only the entry', 'openforms' ),
+									'both'    => __( 'Files of the visitor and the entry', 'liberonda-forms' ),
+									'files'   => __( 'Only the files of the visitor', 'liberonda-forms' ),
+									'message' => __( 'Only the entry', 'liberonda-forms' ),
 								),
 								'default' => 'both',
 							)
 						),
 						self::value(
 							'format',
-							__( 'The entry as', 'openforms' ),
+							__( 'The entry as', 'liberonda-forms' ),
 							'pick',
 							array(
 								'choices' => array(
-									'txt'  => __( 'Text (.txt)', 'openforms' ),
-									'json' => __( 'Data (.json)', 'openforms' ),
+									'txt'  => __( 'Text (.txt)', 'liberonda-forms' ),
+									'json' => __( 'Data (.json)', 'liberonda-forms' ),
 								),
 								'default' => 'txt',
 							)
 						),
 						self::value(
 							'prefix',
-							__( 'Start of each file name', 'openforms' ),
+							__( 'Start of each file name', 'liberonda-forms' ),
 							'text',
 							array(
 								'default' => '{entry:id}-',
-								'help'    => __( 'Keeps the files of two entries apart.', 'openforms' ),
+								'help'    => __( 'Keeps the files of two entries apart.', 'liberonda-forms' ),
 							)
 						),
 					)
@@ -84,10 +84,10 @@ trait Stores_Files {
 		foreach ( 'message' === $what ? array() : $d->files() as $file ) {
 			if ( $file['size'] > Files::MOST ) {
 				/* translators: 1: name of a file, 2: size. */
-				return self::no( sprintf( __( '%1$s is larger than %2$s and was not sent.', 'openforms' ), $file['name'], size_format( Files::MOST ) ) );
+				return self::no( sprintf( __( '%1$s is larger than %2$s and was not sent.', 'liberonda-forms' ), $file['name'], size_format( Files::MOST ) ) );
 			}
 			$bytes  = file_get_contents( $file['path'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-			$answer = false === $bytes ? self::no( __( 'A file can no longer be read.', 'openforms' ) ) : $this->put( Files::name( $start . $file['name'] ), $bytes, $file['type'], $d );
+			$answer = false === $bytes ? self::no( __( 'A file can no longer be read.', 'liberonda-forms' ) ) : $this->put( Files::name( $start . $file['name'] ), $bytes, $file['type'], $d );
 			if ( is_wp_error( $answer ) ) {
 				return $answer;
 			}
@@ -98,13 +98,13 @@ trait Stores_Files {
 			$bytes  = $json
 				? wp_json_encode( Payload::entry( $d ), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES )
 				: $d->fill( "{form:title} #{entry:id}\n{entry:date}\n\n{all_fields}\n" );
-			$answer = $this->put( Files::name( $start . __( 'entry', 'openforms' ) . ( $json ? '.json' : '.txt' ) ), $bytes, $json ? 'application/json' : 'text/plain; charset=utf-8', $d );
+			$answer = $this->put( Files::name( $start . __( 'entry', 'liberonda-forms' ) . ( $json ? '.json' : '.txt' ) ), $bytes, $json ? 'application/json' : 'text/plain; charset=utf-8', $d );
 			if ( is_wp_error( $answer ) ) {
 				return $answer;
 			}
 			++$count;
 		}
 		/* translators: %d: number of files. */
-		return $count ? sprintf( _n( '%d file saved.', '%d files saved.', $count, 'openforms' ), $count ) : __( 'This entry has no files.', 'openforms' );
+		return $count ? sprintf( _n( '%d file saved.', '%d files saved.', $count, 'liberonda-forms' ), $count ) : __( 'This entry has no files.', 'liberonda-forms' );
 	}
 }

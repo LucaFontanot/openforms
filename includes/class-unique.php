@@ -2,10 +2,10 @@
 /**
  * Answers that may be given only once.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -86,9 +86,9 @@ class Unique {
 			$field = $one['field'];
 			$same  = $one['key'] . ' ' . strtolower( $one['value'] );
 			if ( isset( $here[ $same ] ) ) {
-				$errors[ $one['name'] ] = array( 'message' => __( 'This answer is already in another row. Use another one.', 'openforms' ) );
+				$errors[ $one['name'] ] = array( 'message' => __( 'This answer is already in another row. Use another one.', 'liberonda-forms' ) );
 			} elseif ( self::holder( $form_id, $one['key'], $one['value'], (int) $except ) ) {
-				$errors[ $one['name'] ] = array( 'message' => ! empty( $field['errors']['unique'] ) ? $field['errors']['unique'] : __( 'This answer was already given in another message. Use another one.', 'openforms' ) );
+				$errors[ $one['name'] ] = array( 'message' => ! empty( $field['errors']['unique'] ) ? $field['errors']['unique'] : __( 'This answer was already given in another message. Use another one.', 'liberonda-forms' ) );
 			}
 			$here[ $same ] = true;
 		}
@@ -130,7 +130,7 @@ class Unique {
 		}
 		$ask    = (bool) array_intersect_key( $new, array_flip( array_column( self::fields( $doc ), 'key' ) ) );
 		$lock   = 'limit' . (int) $entry['form_id'];
-		$failed = new \WP_Error( 'opf_not_saved', __( 'The change could not be saved.', 'openforms' ), array( 'status' => 500 ) );
+		$failed = new \WP_Error( 'liberonda_forms_not_saved', __( 'The change could not be saved.', 'liberonda-forms' ), array( 'status' => 500 ) );
 		if ( $ask && ! Spam\Counter::lock( $lock, 10 ) ) {
 			return $failed;
 		}
@@ -146,8 +146,8 @@ class Unique {
 					}
 				}
 				return new \WP_Error(
-					'opf_invalid',
-					__( 'Please check the fields marked below.', 'openforms' ),
+					'liberonda_forms_invalid',
+					__( 'Please check the fields marked below.', 'liberonda-forms' ),
 					array(
 						'status' => 422,
 						'errors' => array_map( 'strval', array_combine( array_keys( $taken ), array_column( $taken, 'message' ) ) ),
@@ -183,7 +183,7 @@ class Unique {
 				continue;
 			}
 			/* translators: 1: name of the field, 2: number of the other message. */
-			$text = sprintf( __( 'Duplicate: the answer to "%1$s" is also in entry %2$d, although it may be given only once.', 'openforms' ), '' !== $field['label'] ? $field['label'] : $field['key'], $other );
+			$text = sprintf( __( 'Duplicate: the answer to "%1$s" is also in entry %2$d, although it may be given only once.', 'liberonda-forms' ), '' !== $field['label'] ? $field['label'] : $field['key'], $other );
 			if ( ! in_array( $text, $said, true ) ) {
 				Entries::note( $id, $text, 'event' );
 			}

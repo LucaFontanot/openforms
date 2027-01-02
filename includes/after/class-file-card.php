@@ -2,13 +2,13 @@
 /**
  * How a file to download looks: in an e-mail, on a page and in plain text.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Mail_Render;
-use OpenForms\Merge_Tags;
+use Liberonda\Forms\Mail_Render;
+use Liberonda\Forms\Merge_Tags;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -44,7 +44,7 @@ class File_Card {
 		}
 		$day = wp_date( get_option( 'date_format' ), $until );
 		/* translators: %s: a date. */
-		return sprintf( _n( 'The link works until %s.', 'The links work until %s.', $count, 'openforms' ), $day );
+		return sprintf( _n( 'The link works until %s.', 'The links work until %s.', $count, 'liberonda-forms' ), $day );
 	}
 
 	/**
@@ -72,16 +72,16 @@ class File_Card {
 				'style' => 'filled',
 				'wide'  => true,
 			);
-			$out  .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate"><tr><td class="opf-tint opf-ink" bgcolor="' . $look['tint'] . '" align="' . $align . '" style="' . esc_attr( $cell ) . '">'
-				. '<div class="opf-ink" style="' . esc_attr( 'margin:0;font-size:18px;line-height:1.35;font-weight:700;color:' . $look['text'] ) . '">' . $name . '</div>'
-				. ( '' !== $about ? '<div class="opf-soft" style="' . esc_attr( 'margin:2px 0 0;font-size:14px;line-height:1.5;color:' . $look['soft'] ) . '">' . esc_html( $about ) . '</div>' : '' )
+			$out  .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate"><tr><td class="lbf-tint lbf-ink" bgcolor="' . $look['tint'] . '" align="' . $align . '" style="' . esc_attr( $cell ) . '">'
+				. '<div class="lbf-ink" style="' . esc_attr( 'margin:0;font-size:18px;line-height:1.35;font-weight:700;color:' . $look['text'] ) . '">' . $name . '</div>'
+				. ( '' !== $about ? '<div class="lbf-soft" style="' . esc_attr( 'margin:2px 0 0;font-size:14px;line-height:1.5;color:' . $look['soft'] ) . '">' . esc_html( $about ) . '</div>' : '' )
 				. '<div style="font-size:0;line-height:14px;height:14px">&nbsp;</div>'
 				// Read aloud, one button is told from the next.
 				. Mail_Render::button( $link, $align, $look, ' aria-label="' . esc_attr( $button ) . ': ' . $name . '"' )
 				. '</td></tr></table>' . $gap;
 		}
 		$ends = self::until( $until, count( $files ) );
-		return $out . ( $out && '' !== $ends ? '<div class="opf-soft" style="' . esc_attr( 'margin:0 0 20px;font-size:14px;line-height:1.5;color:' . $look['soft'] ) . '">' . esc_html( $ends ) . '</div>' : '' );
+		return $out . ( $out && '' !== $ends ? '<div class="lbf-soft" style="' . esc_attr( 'margin:0 0 20px;font-size:14px;line-height:1.5;color:' . $look['soft'] ) . '">' . esc_html( $ends ) . '</div>' : '' );
 	}
 
 	/** For the thank-you screen and the page of a confirmed address. */
@@ -91,12 +91,12 @@ class File_Card {
 			$name  = Merge_Tags::safe( $file['name'] );
 			$kind  = self::kind( $file );
 			$size  = self::size( $file );
-			$list .= '<li>' . ( '' !== $kind ? '<span class="opf-after-kind">' . esc_html( $kind ) . '</span>' : '' )
-				. '<span class="opf-after-file"><strong>' . $name . '</strong>' . ( '' !== $size ? ' <small>' . esc_html( $size ) . '</small>' : '' ) . '</span>'
-				. '<a class="opf-after-button wp-element-button" href="' . esc_url( $file['link'] ) . '" rel="nofollow">' . esc_html( $button ) . '<span class="opf-sr"> ' . $name . '</span></a></li>';
+			$list .= '<li>' . ( '' !== $kind ? '<span class="lbf-after-kind">' . esc_html( $kind ) . '</span>' : '' )
+				. '<span class="lbf-after-file"><strong>' . $name . '</strong>' . ( '' !== $size ? ' <small>' . esc_html( $size ) . '</small>' : '' ) . '</span>'
+				. '<a class="lbf-after-button wp-element-button" href="' . esc_url( $file['link'] ) . '" rel="nofollow">' . esc_html( $button ) . '<span class="lbf-sr"> ' . $name . '</span></a></li>';
 		}
 		$ends = self::until( $until, count( $files ) );
-		return $list ? '<ul>' . $list . '</ul>' . ( '' !== $ends ? '<p class="opf-after-until">' . esc_html( $ends ) . '</p>' : '' ) : '';
+		return $list ? '<ul>' . $list . '</ul>' . ( '' !== $ends ? '<p class="lbf-after-until">' . esc_html( $ends ) . '</p>' : '' ) : '';
 	}
 
 	/** For who reads plain text: the address has a line of its own, so that it can be opened. */

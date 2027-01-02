@@ -2,10 +2,10 @@
 /**
  * Links in free text.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Spam;
+namespace Liberonda\Forms\Spam;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -46,13 +46,13 @@ class Links extends Signal {
 		$count = $ctx['links'];
 		if ( $count ) {
 			/* translators: %d: number of links. */
-			$out[] = $this->reason( 'links', 1 === $count ? 10 : ( 2 === $count ? 25 : 35 ), sprintf( _n( 'Contains %d link.', 'Contains %d links.', $count, 'openforms' ), $count ) );
+			$out[] = $this->reason( 'links', 1 === $count ? 10 : ( 2 === $count ? 25 : 35 ), sprintf( _n( 'Contains %d link.', 'Contains %d links.', $count, 'liberonda-forms' ), $count ) );
 			if ( preg_match( self::SHORTENERS, $ctx['text'] ) ) {
-				$out[] = $this->reason( 'short_link', 10, __( 'Contains a shortened or chat link.', 'openforms' ) );
+				$out[] = $this->reason( 'short_link', 10, __( 'Contains a shortened or chat link.', 'liberonda-forms' ) );
 			}
 		}
 		if ( ! empty( $ctx['links_in_name'] ) ) {
-			$out[] = $this->reason( 'link_name', 20, __( 'A name contains a link.', 'openforms' ) );
+			$out[] = $this->reason( 'link_name', 20, __( 'A name contains a link.', 'liberonda-forms' ) );
 		}
 		return $out;
 	}

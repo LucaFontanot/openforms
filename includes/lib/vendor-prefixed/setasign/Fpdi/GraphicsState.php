@@ -3,15 +3,15 @@
 /**
  * This file is part of FPDI
  *
- * @package   OpenFormsLib\setasign\Fpdi
+ * @package   LiberondaFormsLib\setasign\Fpdi
  * @copyright Copyright (c) 2026 Setasign GmbH & Co. KG (https://www.setasign.com)
  * @license   http://opensource.org/licenses/mit-license The MIT License
  */
 
-namespace OpenFormsLib\setasign\Fpdi;
+namespace LiberondaFormsLib\setasign\Fpdi;
 
-use OpenFormsLib\setasign\Fpdi\Math\Matrix;
-use OpenFormsLib\setasign\Fpdi\Math\Vector;
+use LiberondaFormsLib\setasign\Fpdi\Math\Matrix;
+use LiberondaFormsLib\setasign\Fpdi\Math\Vector;
 
 /**
  * A simple graphic state class which holds the current transformation matrix.

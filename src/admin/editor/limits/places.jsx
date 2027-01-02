@@ -43,35 +43,35 @@ export const withPlaceRenamed = ( doc, key, from, to ) => {
 
 // In the details of a choice.
 export function OptionPlaces( { doc, change, field, value } ) {
-	return hasPlaces( field ) ? <Text label={ __( 'Places', 'openforms' ) } help={ __( 'How many people may take this choice. Empty means no limit. The waiting list is in the settings of the form.', 'openforms' ) } inputMode="numeric" value={ String( placeOf( doc, field.key, value ) ) } onChange={ ( v ) => setPlace( change, field.key, value, v ) } /> : null;
+	return hasPlaces( field ) ? <Text label={ __( 'Places', 'liberonda-forms' ) } help={ __( 'How many people may take this choice. Empty means no limit. The waiting list is in the settings of the form.', 'liberonda-forms' ) } inputMode="numeric" value={ String( placeOf( doc, field.key, value ) ) } onChange={ ( v ) => setPlace( change, field.key, value, v ) } /> : null;
 }
 
 export function Places( { doc, change } ) {
 	const fields = doc.fields.filter( hasPlaces );
 	if ( ! fields.length ) {
-		return <p className="of-muted">{ __( 'Add a field with choices first: a date, a room, a shift. Each choice can then have its places.', 'openforms' ) }</p>;
+		return <p className="lbf-a-muted">{ __( 'Add a field with choices first: a date, a room, a shift. Each choice can then have its places.', 'liberonda-forms' ) }</p>;
 	}
 	return (
-		<div className="of-stack">
+		<div className="lbf-a-stack">
 			{ fields.map( ( field ) => {
 				const now = placesOf( doc, field.key );
 				return (
-					<fieldset key={ field.id } className="of-places">
+					<fieldset key={ field.id } className="lbf-a-places">
 						<legend>{ fieldLabel( field ) }</legend>
 						<ul>
 							{ ( field.options || [] ).map( ( o ) => (
 								<li key={ o.value }>
 									<span>{ o.label || o.value }</span>
-									<input className="of-input" inputMode="numeric" placeholder={ __( 'No limit', 'openforms' ) } aria-label={ sprintf( __( 'Places for “%s”', 'openforms' ), o.label || o.value ) } value={ String( placeOf( doc, field.key, o.value ) ) } onChange={ ( e ) => setPlace( change, field.key, o.value, e.target.value ) } />
+									<input className="lbf-a-input" inputMode="numeric" placeholder={ __( 'No limit', 'liberonda-forms' ) } aria-label={ sprintf( __( 'Places for “%s”', 'liberonda-forms' ), o.label || o.value ) } value={ String( placeOf( doc, field.key, o.value ) ) } onChange={ ( e ) => setPlace( change, field.key, o.value, e.target.value ) } />
 								</li>
 							) ) }
 						</ul>
-						{ now.options.length > 0 && <Switch label={ __( 'Show how many places are left', 'openforms' ) } checked={ now.show } onChange={ ( show ) => edit( change, field.key, ( p ) => ( { ...p, show } ) ) } /> }
-						{ now.options.length > 0 && <Choice label={ __( 'When a choice is full', 'openforms' ) } value={ now.waiting } onChange={ ( waiting ) => edit( change, field.key, ( p ) => ( { ...p, waiting } ) ) } options={ [
-							{ value: 'off', label: __( 'Nobody else can choose it', 'openforms' ) },
-							{ value: 'hand', label: __( 'Waiting list, I give the places', 'openforms' ) },
-							{ value: 'auto', label: __( 'Waiting list, the next one gets the place', 'openforms' ) },
-						] } help={ now.waiting === 'off' ? '' : __( 'Who waits gets no e-mail of the form yet, except one you write for the waiting list, under E-mails.', 'openforms' ) } /> }
+						{ now.options.length > 0 && <Switch label={ __( 'Show how many places are left', 'liberonda-forms' ) } checked={ now.show } onChange={ ( show ) => edit( change, field.key, ( p ) => ( { ...p, show } ) ) } /> }
+						{ now.options.length > 0 && <Choice label={ __( 'When a choice is full', 'liberonda-forms' ) } value={ now.waiting } onChange={ ( waiting ) => edit( change, field.key, ( p ) => ( { ...p, waiting } ) ) } options={ [
+							{ value: 'off', label: __( 'Nobody else can choose it', 'liberonda-forms' ) },
+							{ value: 'hand', label: __( 'Waiting list, I give the places', 'liberonda-forms' ) },
+							{ value: 'auto', label: __( 'Waiting list, the next one gets the place', 'liberonda-forms' ) },
+						] } help={ now.waiting === 'off' ? '' : __( 'Who waits gets no e-mail of the form yet, except one you write for the waiting list, under E-mails.', 'liberonda-forms' ) } /> }
 					</fieldset>
 				);
 			} ) }

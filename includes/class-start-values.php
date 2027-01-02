@@ -2,10 +2,10 @@
 /**
  * What a field starts with, when that depends on who opens the page, where and when.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -190,7 +190,7 @@ class Start_Values {
 		 * @param bool   $safe Whether it looks safe.
 		 * @param string $key  Meta key.
 		 */
-		return (bool) Submission::filtered( 'openforms_user_meta_allowed', $safe, $key );
+		return (bool) Submission::filtered( 'liberonda_forms_user_meta_allowed', $safe, $key );
 	}
 
 	/**
@@ -201,7 +201,7 @@ class Start_Values {
 	 */
 	public static function me( \WP_REST_Request $request ) {
 		$site = $request->get_header( 'sec_fetch_site' );
-		$doc  = '1' === $request->get_header( 'x_opf_me' ) && in_array( (string) $site, array( '', 'same-origin' ), true ) ? Forms::published( (int) $request['form'] ) : null;
+		$doc  = '1' === $request->get_header( 'x_liberonda_forms_me' ) && in_array( (string) $site, array( '', 'same-origin' ), true ) ? Forms::published( (int) $request['form'] ) : null;
 		$user = $doc ? (int) wp_validate_auth_cookie( '', 'logged_in' ) : 0;
 
 		$response = new \WP_REST_Response( array( 'user' => (object) ( $user ? self::of_user( $doc, $user ) : array() ) ) );

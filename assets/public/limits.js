@@ -3,7 +3,7 @@
 ( function () {
 	'use strict';
 
-	const KEY = 'opf_browser';
+	const KEY = 'liberonda_forms_browser';
 	const MINUTE = 60000;
 	let drift = 0;
 
@@ -25,7 +25,7 @@
 	/** How things are now, or null when the site does not answer. */
 	const ask = async ( set ) => {
 		const path = `${ set.rest }limits/${ set.id }`;
-		const headers = browser() ? { 'X-OPF-Browser': browser() } : {};
+		const headers = browser() ? { 'X-Liberonda-Forms-Browser': browser() } : {};
 		try {
 			const response = await window.fetch( `${ path }${ path.includes( '?' ) ? '&' : '?' }lang=${ encodeURIComponent( set.lang ) }&page=${ Number( set.page ) || 0 }`, { headers, cache: 'no-store' } );
 			const state = response.ok ? await response.json() : null;
@@ -39,10 +39,10 @@
 	/** Gets the page again past the caches. Not twice in ten minutes: then the page would go round. */
 	const again = () => {
 		const url = new URL( window.location.href );
-		if ( Date.now() - Number( url.searchParams.get( 'opf_open' ) || 0 ) < 10 * MINUTE ) {
+		if ( Date.now() - Number( url.searchParams.get( 'liberonda_forms_open' ) || 0 ) < 10 * MINUTE ) {
 			return false;
 		}
-		url.searchParams.set( 'opf_open', Date.now() );
+		url.searchParams.set( 'liberonda_forms_open', Date.now() );
 		window.location.replace( url );
 		return true;
 	};
@@ -63,10 +63,10 @@
 
 	/** Counts down in an element, and says when it is over. Without the words of the browser the date stays. */
 	const count = ( root, lang, done ) => {
-		for ( const line of root.querySelectorAll( '.opf-countdown[data-opf-until]:not([data-opf-runs])' ) ) {
-			line.dataset.opfRuns = 1;
+		for ( const line of root.querySelectorAll( '.lbf-countdown[data-lbf-until]:not([data-lbf-runs])' ) ) {
+			line.dataset.lbfRuns = 1;
 			const tick = () => {
-				const left = Math.ceil( Number( line.dataset.opfUntil ) - ( Date.now() + drift ) / 1000 );
+				const left = Math.ceil( Number( line.dataset.lbfUntil ) - ( Date.now() + drift ) / 1000 );
 				if ( ! line.isConnected || left <= 0 ) {
 					window.clearInterval( timer );
 					if ( line.isConnected ) {
@@ -77,7 +77,7 @@
 					return;
 				}
 				try {
-					const text = line.dataset.opfLeft.replace( '%s', () => wait( left, lang ) );
+					const text = line.dataset.lbfLeft.replace( '%s', () => wait( left, lang ) );
 					if ( line.textContent !== text ) {
 						line.textContent = text;
 					}
@@ -92,14 +92,14 @@
 	const tongue = ( lang ) => ( lang || 'en' ).replace( /_/g, '-' );
 
 	/* A form that was open when the page was made. */
-	( window.opfModules = window.opfModules || {} ).limits = function ( form, api ) {
+	( window.liberondaFormsModules = window.liberondaFormsModules || {} ).limits = function ( form, api ) {
 		const set = api.config.limits;
 		if ( ! set || api.config.done ) {
 			return;
 		}
-		const root = `[data-opf-form="${ form.id }"]`;
-		const whole = form.closest( '.opf-whole' );
-		const blocks = whole ? [ whole ] : [ ...document.querySelectorAll( `.opf-piece${ root }` ) ];
+		const root = `[data-lbf-form="${ form.id }"]`;
+		const whole = form.closest( '.lbf-whole' );
+		const blocks = whole ? [ whole ] : [ ...document.querySelectorAll( `.lbf-piece${ root }` ) ];
 		const where = { id: api.config.id, rest: api.config.rest, lang: api.config.lang, page: set.page };
 		let places = set.places;
 		let notice = null;
@@ -108,36 +108,36 @@
 		const gone = [];
 
 		if ( set.browser && browser( true ) ) {
-			form.append( Object.assign( document.createElement( 'input' ), { type: 'hidden', name: 'opf_browser', value: browser() } ) );
+			form.append( Object.assign( document.createElement( 'input' ), { type: 'hidden', name: 'liberonda_forms_browser', value: browser() } ) );
 		}
 
 		const mark = ( el, text, free ) => {
 			const option = 'OPTION' === el.tagName;
 			if ( option ) {
-				el.dataset.opfName = el.dataset.opfName ?? el.text;
-				const name = text ? `${ el.dataset.opfName } (${ text })` : el.dataset.opfName;
+				el.dataset.lbfName = el.dataset.lbfName ?? el.text;
+				const name = text ? `${ el.dataset.lbfName } (${ text })` : el.dataset.lbfName;
 				if ( el.text !== name ) {
 					el.text = name;
 				}
 			} else {
 				const label = el.closest( 'label' );
-				let note = label?.querySelector( '.opf-places' );
+				let note = label?.querySelector( '.lbf-places' );
 				if ( label && text && ! note ) {
-					note = Object.assign( document.createElement( 'span' ), { className: 'opf-places' } );
+					note = Object.assign( document.createElement( 'span' ), { className: 'lbf-places' } );
 					label.append( ' ', note );
 				}
 				if ( note && note.textContent !== text ) {
 					note.textContent = text;
 				}
-				label?.classList.toggle( 'opf-full', ! free );
+				label?.classList.toggle( 'lbf-full', ! free );
 			}
 			// What was chosen stays chosen: the site says so if the place is gone.
 			if ( ! free && ! ( option ? el.selected : el.checked ) ) {
 				el.disabled = true;
-				el.dataset.opfFull = 1;
-			} else if ( el.dataset.opfFull ) {
+				el.dataset.lbfFull = 1;
+			} else if ( el.dataset.lbfFull ) {
 				el.disabled = false;
-				delete el.dataset.opfFull;
+				delete el.dataset.lbfFull;
 			}
 		};
 		const draw = () => {
@@ -172,14 +172,14 @@
 				return;
 			}
 			if ( ! notice ) {
-				notice = Object.assign( document.createElement( 'div' ), { className: 'opf-limits' } );
+				notice = Object.assign( document.createElement( 'div' ), { className: 'lbf-limits' } );
 				notice.setAttribute( 'role', 'status' );
 				if ( whole ) {
 					whole.prepend( notice );
 				} else if ( blocks.length ) {
 					// The parts hide one by one, so the notice has a box of its own that looks like theirs.
 					holder = blocks[ 0 ].cloneNode( false );
-					delete holder.dataset.opfForm;
+					delete holder.dataset.lbfForm;
 					holder.append( notice );
 					blocks[ 0 ].before( holder );
 				}
@@ -211,8 +211,8 @@
 
 	/* A box that took the place of a form. */
 	const closed = ( box ) => {
-		const set = JSON.parse( box.dataset.opfLimits );
-		delete box.dataset.opfLimits;
+		const set = JSON.parse( box.dataset.lbfLimits );
+		delete box.dataset.lbfLimits;
 		const refresh = async () => {
 			const state = await ask( set );
 			if ( ! state || ! box.isConnected ) {
@@ -232,11 +232,11 @@
 		count( box, tongue( set.lang ), refresh );
 		refresh();
 	};
-	const start = () => document.querySelectorAll( '[data-opf-limits]' ).forEach( closed );
+	const start = () => document.querySelectorAll( '[data-lbf-limits]' ).forEach( closed );
 	if ( 'loading' === document.readyState ) {
 		document.addEventListener( 'DOMContentLoaded', start );
 	} else {
 		start();
 	}
-	document.addEventListener( 'opf:boot', start );
+	document.addEventListener( 'liberonda_forms:boot', start );
 } )();

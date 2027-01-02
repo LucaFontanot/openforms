@@ -2,10 +2,10 @@
 /**
  * Base of the services that receive the messages of a form.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services;
+namespace Liberonda\Forms\Services;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -102,7 +102,7 @@ abstract class Service extends Connection {
 
 	/** An answer without what it should bring: may be better the next time. */
 	protected static function incomplete() {
-		return new \WP_Error( 'opf_service_down', __( 'The service gave an answer in which something is missing. Nothing was sent; it is tried again later.', 'openforms' ), array( 'retry' => true ) );
+		return new \WP_Error( 'liberonda_forms_service_down', __( 'The service gave an answer in which something is missing. Nothing was sent; it is tried again later.', 'liberonda-forms' ), array( 'retry' => true ) );
 	}
 
 	/** A list inside an answer. */
@@ -136,7 +136,7 @@ abstract class Service extends Connection {
 	/** For services that do not say whose key it is: how many lists it shows. */
 	protected static function counted( $items ) {
 		/* translators: %d: number of lists. */
-		return is_wp_error( $items ) ? $items : sprintf( _n( '%d list found', '%d lists found', count( $items ), 'openforms' ), count( $items ) );
+		return is_wp_error( $items ) ? $items : sprintf( _n( '%d list found', '%d lists found', count( $items ), 'liberonda-forms' ), count( $items ) );
 	}
 
 	/** True, or the error. */
@@ -154,27 +154,27 @@ abstract class Service extends Connection {
 	}
 
 	protected static function email() {
-		return self::value( 'email', __( 'E-mail address', 'openforms' ), 'text', array( 'required' => true, 'guess' => 'email' ) );
+		return self::value( 'email', __( 'E-mail address', 'liberonda-forms' ), 'text', array( 'required' => true, 'guess' => 'email' ) );
 	}
 
 	protected static function first() {
-		return self::value( 'first', __( 'First name', 'openforms' ), 'text', array( 'guess' => 'first' ) );
+		return self::value( 'first', __( 'First name', 'liberonda-forms' ), 'text', array( 'guess' => 'first' ) );
 	}
 
 	protected static function last( array $more = array() ) {
-		return $more + self::value( 'last', __( 'Last name', 'openforms' ), 'text', array( 'guess' => 'last' ) );
+		return $more + self::value( 'last', __( 'Last name', 'liberonda-forms' ), 'text', array( 'guess' => 'last' ) );
 	}
 
 	protected static function whole_name() {
-		return self::value( 'name', __( 'Name', 'openforms' ), 'text', array( 'guess' => 'name' ) );
+		return self::value( 'name', __( 'Name', 'liberonda-forms' ), 'text', array( 'guess' => 'name' ) );
 	}
 
 	protected static function phone( array $more = array() ) {
-		return $more + self::value( 'phone', __( 'Phone number', 'openforms' ), 'text', array( 'guess' => 'phone' ) );
+		return $more + self::value( 'phone', __( 'Phone number', 'liberonda-forms' ), 'text', array( 'guess' => 'phone' ) );
 	}
 
 	protected static function company() {
-		return self::value( 'company', __( 'Company', 'openforms' ), 'text', array( 'guess' => 'company' ) );
+		return self::value( 'company', __( 'Company', 'liberonda-forms' ), 'text', array( 'guess' => 'company' ) );
 	}
 
 	protected static function pick( $name, $label, $source, array $more = array() ) {
@@ -182,11 +182,11 @@ abstract class Service extends Connection {
 	}
 
 	protected static function mailing_list( array $more = array() ) {
-		return $more + self::pick( 'list', __( 'List', 'openforms' ), 'lists', array( 'required' => true ) );
+		return $more + self::pick( 'list', __( 'List', 'liberonda-forms' ), 'lists', array( 'required' => true ) );
 	}
 
 	protected static function tag_names( $source = '' ) {
-		return self::value( 'tags', __( 'Tags', 'openforms' ), 'tags', array( 'help' => __( 'Separated by commas.', 'openforms' ) ) + ( $source ? array( 'source' => $source ) : array() ) );
+		return self::value( 'tags', __( 'Tags', 'liberonda-forms' ), 'tags', array( 'help' => __( 'Separated by commas.', 'liberonda-forms' ) ) + ( $source ? array( 'source' => $source ) : array() ) );
 	}
 
 	protected static function flag( $name, $label, array $more = array() ) {
@@ -194,15 +194,15 @@ abstract class Service extends Connection {
 	}
 
 	protected static function double_opt_in() {
-		return self::flag( 'double', __( 'Ask the person to confirm by e-mail (double opt-in)', 'openforms' ), array( 'default' => true ) );
+		return self::flag( 'double', __( 'Ask the person to confirm by e-mail (double opt-in)', 'liberonda-forms' ), array( 'default' => true ) );
 	}
 
 	/** A text that says everything about the message. */
 	protected static function message( $label = '', array $more = array() ) {
-		return self::value( 'message', '' !== $label ? $label : __( 'Message', 'openforms' ), 'area', $more + array( 'default' => "{form:title}\n\n{all_fields}", 'required' => true ) );
+		return self::value( 'message', '' !== $label ? $label : __( 'Message', 'liberonda-forms' ), 'area', $more + array( 'default' => "{form:title}\n\n{all_fields}", 'required' => true ) );
 	}
 
 	protected static function subject( $label = '' ) {
-		return self::value( 'subject', '' !== $label ? $label : __( 'Title', 'openforms' ), 'text', array( 'default' => '{form:title} #{entry:id}', 'required' => true ) );
+		return self::value( 'subject', '' !== $label ? $label : __( 'Title', 'liberonda-forms' ), 'text', array( 'default' => '{form:title} #{entry:id}', 'required' => true ) );
 	}
 }

@@ -12,15 +12,15 @@ const make = ( tag, className, ...inside ) => {
 
 const slide = ( box ) => {
 	const places = [ ...box.querySelectorAll( 'input[type="range"]' ) ].map( ( el ) => ( el.value - el.min ) / ( el.max - el.min || 1 ) );
-	const at = ( share ) => `calc( ${ share * 100 }% + ${ 0.5 - share } * var( --opf-knob ) )`;
+	const at = ( share ) => `calc( ${ share * 100 }% + ${ 0.5 - share } * var( --lbf-knob ) )`;
 	if ( places.length ) {
-		box.style.setProperty( '--opf-from', places.length > 1 ? at( Math.min( ...places ) ) : '0%' );
-		box.style.setProperty( '--opf-to', at( Math.max( ...places ) ) );
+		box.style.setProperty( '--lbf-from', places.length > 1 ? at( Math.min( ...places ) ) : '0%' );
+		box.style.setProperty( '--lbf-to', at( Math.max( ...places ) ) );
 	}
 };
 
 const phone = ( box ) => {
-	const select = box.querySelector( 'select[data-opf-phone-country]' );
+	const select = box.querySelector( 'select[data-lbf-phone-country]' );
 	if ( ! select ) {
 		return;
 	}
@@ -29,50 +29,50 @@ const phone = ( box ) => {
 	if ( ! option ) {
 		return;
 	}
-	const face = make( 'span', 'opf-combo-face', make( 'span', 'opf-iso', option.value ), make( 'span', 'opf-dial', '+' + option.dataset.code ) );
-	const button = make( 'button', 'opf-combo-button', face );
+	const face = make( 'span', 'lbf-combo-face', make( 'span', 'lbf-iso', option.value ), make( 'span', 'lbf-dial', '+' + option.dataset.code ) );
+	const button = make( 'button', 'lbf-combo-button', face );
 	button.type = 'button';
-	select.classList.add( 'opf-native' );
-	select.after( make( 'span', 'opf-combo opf-dials', button ) );
-	box.classList.add( 'opf-ready' );
+	select.classList.add( 'lbf-native' );
+	select.after( make( 'span', 'lbf-combo lbf-dials', button ) );
+	box.classList.add( 'lbf-ready' );
 };
 
 const sign = ( root ) => {
-	const both = root.dataset.opfSign === 'both';
-	const typed = root.querySelector( '.opf-sign-typed' );
-	if ( root.dataset.opfSign === 'type' || ! typed ) {
+	const both = root.dataset.lbfSign === 'both';
+	const typed = root.querySelector( '.lbf-sign-typed' );
+	if ( root.dataset.lbfSign === 'type' || ! typed ) {
 		return;
 	}
-	const act = ( text ) => make( 'button', 'opf-sign-act', text );
-	const bar = make( 'span', 'opf-sign-bar', act( __( 'Undo', 'openforms' ) ), act( __( 'Clear', 'openforms' ) ) );
+	const act = ( text ) => make( 'button', 'lbf-sign-act', text );
+	const bar = make( 'span', 'lbf-sign-bar', act( __( 'Undo', 'liberonda-forms' ) ), act( __( 'Clear', 'liberonda-forms' ) ) );
 	if ( both ) {
-		const draw = act( __( 'Draw', 'openforms' ) );
+		const draw = act( __( 'Draw', 'liberonda-forms' ) );
 		draw.setAttribute( 'aria-pressed', 'true' );
-		bar.prepend( make( 'span', 'opf-sign-ways', draw, act( __( 'Type', 'openforms' ) ) ) );
+		bar.prepend( make( 'span', 'lbf-sign-ways', draw, act( __( 'Type', 'liberonda-forms' ) ) ) );
 	}
 	typed.hidden = true;
 	typed.style.display = 'none';
-	root.prepend( make( 'span', 'opf-sign-pad opf-box', make( 'span', 'opf-sign-hint', __( 'Sign here with a finger, a pen or the mouse', 'openforms' ) ) ), bar );
+	root.prepend( make( 'span', 'lbf-sign-pad lbf-box', make( 'span', 'lbf-sign-hint', __( 'Sign here with a finger, a pen or the mouse', 'liberonda-forms' ) ) ), bar );
 };
 
 export function dress( stage ) {
 	const each = ( what, how ) => stage.querySelectorAll( what ).forEach( how );
-	each( '.opf-step[hidden]', ( el ) => ( el.hidden = false ) );
+	each( '.lbf-step[hidden]', ( el ) => ( el.hidden = false ) );
 	// A group that starts without rows is drawn with one, so that its fields can be edited.
-	each( '[data-opf-rows]', ( rows ) => {
-		const pattern = rows.parentElement.querySelector( 'template[data-opf-row-template]' );
-		if ( pattern && ! rows.querySelector( '.opf-row' ) ) {
+	each( '[data-lbf-rows]', ( rows ) => {
+		const pattern = rows.parentElement.querySelector( 'template[data-lbf-row-template]' );
+		if ( pattern && ! rows.querySelector( '.lbf-row' ) ) {
 			rows.prepend( pattern.content.cloneNode( true ) );
-			rows.querySelectorAll( '.opf-row-title' ).forEach( ( el ) => ( el.textContent = el.textContent.replace( '{n}', '1' ) ) );
+			rows.querySelectorAll( '.lbf-row-title' ).forEach( ( el ) => ( el.textContent = el.textContent.replace( '{n}', '1' ) ) );
 		}
 	} );
-	each( '[data-opf-row-add]', ( el ) => ( el.hidden = false ) );
-	each( '.opf-files', ( el ) => el.classList.add( 'opf-files-live' ) );
-	each( '.opf-total-later', ( el ) => {
+	each( '[data-lbf-row-add]', ( el ) => ( el.hidden = false ) );
+	each( '.lbf-files', ( el ) => el.classList.add( 'lbf-files-live' ) );
+	each( '.lbf-total-later', ( el ) => {
 		el.nextElementSibling.hidden = false;
 		el.remove();
 	} );
-	each( '[data-opf-slide]', slide );
-	each( '.opf-phone-one', phone );
-	each( '[data-opf-sign]', sign );
+	each( '[data-lbf-slide]', slide );
+	each( '.lbf-phone-one', phone );
+	each( '[data-lbf-sign]', sign );
 }

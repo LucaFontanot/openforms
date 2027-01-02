@@ -18,15 +18,15 @@ export function QuickAdd( { anchor, label, repeats, onPick, onClose } ) {
 		el && el.scrollIntoView( { block: 'nearest' } );
 	}, [ now ] );
 	return (
-		<Popover anchor={ anchor } onClose={ onClose } label={ label } width={ 320 } className="of-quick">
-			<div className="of-quick__search">
+		<Popover anchor={ anchor } onClose={ onClose } label={ label } width={ 320 } className="lbf-a-quick">
+			<div className="lbf-a-quick__search">
 				<Icon name="search" size={ 16 } />
 				<input
-					data-of-first
-					className="of-input"
+					data-lbf-a-first
+					className="lbf-a-input"
 					type="search"
 					value={ text }
-					placeholder={ __( 'Search fields', 'openforms' ) }
+					placeholder={ __( 'Search fields', 'liberonda-forms' ) }
 					aria-label={ label }
 					role="combobox"
 					aria-expanded="true"
@@ -49,7 +49,7 @@ export function QuickAdd( { anchor, label, repeats, onPick, onClose } ) {
 					} }
 				/>
 			</div>
-			<ul ref={ list } id={ id } role="listbox" aria-label={ __( 'Fields', 'openforms' ) }>
+			<ul ref={ list } id={ id } role="listbox" aria-label={ __( 'Fields', 'liberonda-forms' ) }>
 				{ found.map( ( t, i ) => (
 					<li key={ t.type } id={ id + t.type } role="option" aria-selected={ i === now } className={ cx( i === now && 'is-on' ) } onPointerMove={ () => setAt( i ) } onClick={ () => onPick( t.type ) }>
 						<Icon name={ t.icon } size={ 18 } />
@@ -57,7 +57,7 @@ export function QuickAdd( { anchor, label, repeats, onPick, onClose } ) {
 					</li>
 				) ) }
 			</ul>
-			{ ! found.length && <p className="of-muted">{ __( 'No field has that name.', 'openforms' ) }</p> }
+			{ ! found.length && <p className="lbf-a-muted">{ __( 'No field has that name.', 'liberonda-forms' ) }</p> }
 		</Popover>
 	);
 }

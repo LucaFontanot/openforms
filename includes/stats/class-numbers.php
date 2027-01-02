@@ -2,13 +2,13 @@
 /**
  * Averages and distributions.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Stats;
+namespace Liberonda\Forms\Stats;
 
-use OpenForms\Fields;
-use OpenForms\Merge_Tags;
+use Liberonda\Forms\Fields;
+use Liberonda\Forms\Merge_Tags;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -84,16 +84,16 @@ class Numbers {
 			foreach ( $in as $i => $n ) {
 				$from = ( $first + $i ) * $step;
 				/* translators: 1: a number, 2: a larger one that is not included. */
-				$bars[] = self::bar( sprintf( __( '%1$s to under %2$s', 'openforms' ), self::show( $from ), self::show( $from + $step ) ), $n );
+				$bars[] = self::bar( sprintf( __( '%1$s to under %2$s', 'liberonda-forms' ), self::show( $from ), self::show( $from + $step ) ), $n );
 			}
 		}
 		return array(
 			'facts'  => array(
-				array( __( 'Average', 'openforms' ), self::show( array_sum( $numbers ) / count( $numbers ) ) ),
-				array( __( 'Middle value', 'openforms' ), self::show( self::median( $numbers ) ) ),
-				array( __( 'Lowest', 'openforms' ), self::show( $least ) ),
-				array( __( 'Highest', 'openforms' ), self::show( $most ) ),
-				array( __( 'Sum', 'openforms' ), self::show( array_sum( $numbers ) ) ),
+				array( __( 'Average', 'liberonda-forms' ), self::show( array_sum( $numbers ) / count( $numbers ) ) ),
+				array( __( 'Middle value', 'liberonda-forms' ), self::show( self::median( $numbers ) ) ),
+				array( __( 'Lowest', 'liberonda-forms' ), self::show( $least ) ),
+				array( __( 'Highest', 'liberonda-forms' ), self::show( $most ) ),
+				array( __( 'Sum', 'liberonda-forms' ), self::show( array_sum( $numbers ) ) ),
 			),
 			'series' => $bars,
 		);
@@ -129,8 +129,8 @@ class Numbers {
 		$out     = array(
 			'facts'  => array(
 				/* translators: 1: average, 2: the highest that can be given. */
-				array( __( 'Average', 'openforms' ), sprintf( __( '%1$s of %2$s', 'openforms' ), self::show( $average ), self::show( $most ) ) ),
-				array( __( 'Middle value', 'openforms' ), self::show( self::median( $numbers ) ) ),
+				array( __( 'Average', 'liberonda-forms' ), sprintf( __( '%1$s of %2$s', 'liberonda-forms' ), self::show( $average ), self::show( $most ) ) ),
+				array( __( 'Middle value', 'liberonda-forms' ), self::show( self::median( $numbers ) ) ),
 			),
 			'series' => $bars,
 		);
@@ -151,17 +151,17 @@ class Numbers {
 			'groups' => array(
 				array(
 					'tone'  => 'good',
-					'label' => __( 'Would recommend (9 and 10)', 'openforms' ),
+					'label' => __( 'Would recommend (9 and 10)', 'liberonda-forms' ),
 					'n'     => $groups[0],
 				),
 				array(
 					'tone'  => 'even',
-					'label' => __( 'Undecided (7 and 8)', 'openforms' ),
+					'label' => __( 'Undecided (7 and 8)', 'liberonda-forms' ),
 					'n'     => $groups[1],
 				),
 				array(
 					'tone'  => 'bad',
-					'label' => __( 'Would not (0 to 6)', 'openforms' ),
+					'label' => __( 'Would not (0 to 6)', 'liberonda-forms' ),
 					'n'     => $groups[2],
 				),
 			),
@@ -205,11 +205,11 @@ class Numbers {
 			$series[] = self::bar( (string) $label, $n );
 		}
 		$facts = array(
-			array( __( 'First', 'openforms' ), self::date( $first, (string) get_option( 'date_format', 'Y-m-d' ) ) ),
-			array( __( 'Last', 'openforms' ), self::date( $last, (string) get_option( 'date_format', 'Y-m-d' ) ) ),
+			array( __( 'First', 'liberonda-forms' ), self::date( $first, (string) get_option( 'date_format', 'Y-m-d' ) ) ),
+			array( __( 'Last', 'liberonda-forms' ), self::date( $last, (string) get_option( 'date_format', 'Y-m-d' ) ) ),
 		);
 		if ( $lengths ) {
-			$facts[] = array( __( 'Average length in days', 'openforms' ), self::show( array_sum( $lengths ) / count( $lengths ) ) );
+			$facts[] = array( __( 'Average length in days', 'liberonda-forms' ), self::show( array_sum( $lengths ) / count( $lengths ) ) );
 		}
 		return array(
 			'facts'  => $facts,

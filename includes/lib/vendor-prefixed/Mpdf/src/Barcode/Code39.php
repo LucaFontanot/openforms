@@ -1,11 +1,11 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\Barcode;
+namespace LiberondaFormsLib\Mpdf\Barcode;
 
 /**
  * CODE 39 - ANSI MH10.8M-1983 - USD-3 - 3 of 9.
  */
-class Code39 extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \OpenFormsLib\Mpdf\Barcode\BarcodeInterface
+class Code39 extends \LiberondaFormsLib\Mpdf\Barcode\AbstractBarcode implements \LiberondaFormsLib\Mpdf\Barcode\BarcodeInterface
 {
 
 	/**
@@ -91,7 +91,7 @@ class Code39 extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \Open
 		}
 
 		if ($code === false) {
-			throw new \OpenFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid CODE39 barcode value "%s"', $code));
+			throw new \LiberondaFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid CODE39 barcode value "%s"', $code));
 		}
 
 		if ($checksum) {
@@ -109,7 +109,7 @@ class Code39 extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \Open
 			$char = $code[$i];
 			if (!isset($chr[$char])) {
 				// invalid character
-				throw new \OpenFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid CODE39 barcode value "%s"', $code));
+				throw new \LiberondaFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid CODE39 barcode value "%s"', $code));
 			}
 			for ($j = 0; $j < 9; ++$j) {
 				if (($j % 2) == 0) {
@@ -187,7 +187,7 @@ class Code39 extends \OpenFormsLib\Mpdf\Barcode\AbstractBarcode implements \Open
 		for ($i = 0; $i < $clen; ++$i) {
 
 			if (ord($code[$i]) > 127) {
-				throw new \OpenFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid CODE39 barcode value "%s"', $code));
+				throw new \LiberondaFormsLib\Mpdf\Barcode\BarcodeException(sprintf('Invalid CODE39 barcode value "%s"', $code));
 			}
 
 			$code_ext .= $encode[$code[$i]];

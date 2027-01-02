@@ -10,7 +10,7 @@ const isGroup = ( f ) => f.type === 'page' || f.type === 'section';
 export const elementOf = ( stage, f ) => {
 	const key = window.CSS.escape( f.key );
 	// In a row of a repeating group the name says the group and the row too: "people][0][name".
-	return stage.querySelector( `[data-opf-field="${ key }"], [data-opf-section="${ key }"], [data-opf-page="${ key }"]` ) || stage.querySelector( `[data-opf-field$="][${ key }"]` );
+	return stage.querySelector( `[data-lbf-field="${ key }"], [data-lbf-section="${ key }"], [data-lbf-page="${ key }"]` ) || stage.querySelector( `[data-lbf-field$="][${ key }"]` );
 };
 
 // Texts of one field, as path => text. Paths: "label", "part_labels.first", "options.2".
@@ -43,7 +43,7 @@ function textNode( el, text, taken ) {
 	const walker = document.createTreeWalker( el, SHOW_TEXT | SHOW_ELEMENT, {
 		acceptNode: ( n ) => {
 			if ( n.nodeType === 1 ) {
-				return n.matches( '.opf-sr, option, .opf-fields, .of-stub' ) ? FILTER_REJECT : FILTER_SKIP;
+				return n.matches( '.lbf-sr, option, .lbf-fields, .lbf-a-stub' ) ? FILTER_REJECT : FILTER_SKIP;
 			}
 			return FILTER_ACCEPT;
 		},
@@ -75,18 +75,18 @@ export function findMarks( stage, doc ) {
 		if ( isGroup( f ) || repeats( f ) || f.type === 'hidden' ) {
 			return;
 		}
-		el.querySelectorAll( '[data-opf-part]' ).forEach( ( part ) => {
+		el.querySelectorAll( '[data-lbf-part]' ).forEach( ( part ) => {
 			const input = part.querySelector( BOX );
-			input && marks.set( f.id + '|part_placeholders.' + part.dataset.opfPart, { input } );
+			input && marks.set( f.id + '|part_placeholders.' + part.dataset.lbfPart, { input } );
 		} );
 		const input = el.querySelector( BOX );
-		if ( input && ! input.closest( '[data-opf-part]' ) && ! ( f.options || [] ).length ) {
+		if ( input && ! input.closest( '[data-lbf-part]' ) && ! ( f.options || [] ).length ) {
 			marks.set( f.id + '|placeholder', { input } );
 		}
 	} );
-	const actions = [ ...stage.querySelectorAll( '.opf-actions' ) ].pop();
+	const actions = [ ...stage.querySelectorAll( '.lbf-actions' ) ].pop();
 	[ 'submit', 'next', 'back' ].forEach( ( key ) => {
-		const button = actions && actions.querySelector( `.opf-${ key }` );
+		const button = actions && actions.querySelector( `.lbf-${ key }` );
 		const node = button && [ ...button.childNodes ].find( ( n ) => n.nodeType === 3 && n.data.trim() );
 		node && marks.set( 'form|' + key, { node, button } );
 	} );
@@ -97,9 +97,9 @@ export function findMarks( stage, doc ) {
 export function freshen( stage, marks, doc ) {
 	flat( doc.fields ).forEach( ( f ) => {
 		const el = elementOf( stage, f );
-		const width = 'opf-w-' + ( f.width || 'full' );
+		const width = 'lbf-w-' + ( f.width || 'full' );
 		if ( el && ! isGroup( f ) && f.type !== 'hidden' && ! el.classList.contains( width ) ) {
-			[ ...el.classList ].filter( ( c ) => /^opf-w-/.test( c ) ).forEach( ( c ) => el.classList.remove( c ) );
+			[ ...el.classList ].filter( ( c ) => /^lbf-w-/.test( c ) ).forEach( ( c ) => el.classList.remove( c ) );
 			el.classList.add( width );
 		}
 	} );
@@ -127,8 +127,8 @@ export function freshen( stage, marks, doc ) {
 // What visitors do not see still needs a place where it can be picked: hidden fields, breaks
 // between pages, sections without a title, fields the drawing does not have yet.
 export function addStubs( stage, doc ) {
-	stage.querySelectorAll( '.of-stub' ).forEach( ( n ) => n.remove() );
-	const all = stage.querySelector( '.opf-body' ) || stage.querySelector( '.opf-fields' );
+	stage.querySelectorAll( '.lbf-a-stub' ).forEach( ( n ) => n.remove() );
+	const all = stage.querySelector( '.lbf-body' ) || stage.querySelector( '.lbf-fields' );
 	let pages = 0;
 	const lay = ( fields, body ) => {
 		let before = null;
@@ -141,19 +141,19 @@ export function addStubs( stage, doc ) {
 		pages += isPage( f ) ? 1 : 0;
 		const make = ( text, kind ) => {
 			const stub = document.createElement( 'div' );
-			stub.className = 'of-stub' + ( kind ? ' of-stub--' + kind : '' );
-			stub.dataset.ofStub = f.id;
+			stub.className = 'lbf-a-stub' + ( kind ? ' lbf-a-stub--' + kind : '' );
+			stub.dataset.lbfAStub = f.id;
 			stub.textContent = text;
 			return stub;
 		};
 		if ( el && isPage( f ) ) {
-			el.prepend( make( sprintf( __( 'Page %d', 'openforms' ), pages ), 'break' ) );
+			el.prepend( make( sprintf( __( 'Page %d', 'liberonda-forms' ), pages ), 'break' ) );
 		} else if ( el && f.type === 'section' && ! f.label ) {
-			el.prepend( make( __( 'Section without a title', 'openforms' ) ) );
+			el.prepend( make( __( 'Section without a title', 'liberonda-forms' ) ) );
 		} else if ( body && ( ! el || f.type === 'hidden' || ! el.getClientRects().length ) ) {
 			const t = fieldType( f.type );
-			el = make( isPage( f ) ? sprintf( __( 'Page %d', 'openforms' ), pages ) : f.type === 'hidden' ? sprintf( __( '%s: visitors do not see it', 'openforms' ), f.label || t.name ) : f.label || t.name, isPage( f ) && 'break' );
-			const inner = before && before.matches( '[data-opf-page], [data-opf-section]' ) && before.querySelector( '.opf-fields' );
+			el = make( isPage( f ) ? sprintf( __( 'Page %d', 'liberonda-forms' ), pages ) : f.type === 'hidden' ? sprintf( __( '%s: visitors do not see it', 'liberonda-forms' ), f.label || t.name ) : f.label || t.name, isPage( f ) && 'break' );
+			const inner = before && before.matches( '[data-lbf-page], [data-lbf-section]' ) && before.querySelector( '.lbf-fields' );
 			if ( inner ) {
 				inner.prepend( el );
 			} else if ( before ) {
@@ -163,12 +163,12 @@ export function addStubs( stage, doc ) {
 			}
 		}
 		// The fields of a repeating group, in the first of its rows.
-		const row = el && repeats( f ) && el.querySelector( '.opf-row-fields' );
+		const row = el && repeats( f ) && el.querySelector( '.lbf-row-fields' );
 		if ( row && inside( f ).length ) {
 			lay( f.fields, row );
 		} else if ( row ) {
-			const empty = make( __( 'Nothing to fill in yet: add a field here.', 'openforms' ) );
-			delete empty.dataset.ofStub;
+			const empty = make( __( 'Nothing to fill in yet: add a field here.', 'liberonda-forms' ) );
+			delete empty.dataset.lbfAStub;
 			row.prepend( empty );
 		}
 		return el;
@@ -182,7 +182,7 @@ export function measure( stage, doc, sheet ) {
 	const base = sheet.getBoundingClientRect();
 	const boxes = {};
 	flat( doc.fields ).forEach( ( f ) => {
-		const stub = stage.querySelector( `[data-of-stub="${ f.id }"]` );
+		const stub = stage.querySelector( `[data-lbf-a-stub="${ f.id }"]` );
 		const el = elementOf( stage, f );
 		const whole = isGroup( f ) && el ? el : stub || el;
 		if ( ! whole ) {
@@ -191,10 +191,10 @@ export function measure( stage, doc, sheet ) {
 		const r = whole.getBoundingClientRect();
 		let bottom = r.bottom;
 		if ( isGroup( f ) && el ) {
-			const inner = el.querySelector( '.opf-fields' );
+			const inner = el.querySelector( '.lbf-fields' );
 			bottom = inner ? Math.max( r.top + 28, inner.getBoundingClientRect().top - 6 ) : r.bottom;
 		}
-		const rows = el && repeats( f ) && el.querySelector( '[data-opf-rows]' );
+		const rows = el && repeats( f ) && el.querySelector( '[data-lbf-rows]' );
 		if ( rows ) {
 			bottom = Math.max( r.top + 24, rows.getBoundingClientRect().top - 6 );
 		}

@@ -1,9 +1,9 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
-use OpenFormsLib\Mpdf\Utils\Arrays;
-use OpenFormsLib\DeepCopy\DeepCopy;
+use LiberondaFormsLib\Mpdf\Utils\Arrays;
+use LiberondaFormsLib\DeepCopy\DeepCopy;
 
 class TableOfContents
 {

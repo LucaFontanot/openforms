@@ -2,12 +2,12 @@
 /**
  * The placeholders {download}, {pdf} and {calendar}.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\After;
+namespace Liberonda\Forms\After;
 
-use OpenForms\Languages;
+use Liberonda\Forms\Languages;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -59,7 +59,7 @@ class Tags {
 			return File_Card::mail( $links, $links[0]['button'], $links[0]['until'], $ctx['look'], (bool) Languages::is_rtl( empty( $ctx['lang'] ) ? get_locale() : $ctx['lang'] ) );
 		}
 		if ( $cards && 'html' === $mode && ! empty( $ctx['screen'] ) ) {
-			return '<div class="opf-after-files">' . File_Card::screen( $links, $links[0]['button'], $links[0]['until'] ) . '</div>';
+			return '<div class="lbf-after-files">' . File_Card::screen( $links, $links[0]['button'], $links[0]['until'] ) . '</div>';
 		}
 		foreach ( $links as $link ) {
 			if ( 'address' === $mode ) {

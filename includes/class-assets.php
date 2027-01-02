@@ -2,10 +2,10 @@
 /**
  * Scripts and styles of the public forms: only where a form is printed.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -30,15 +30,15 @@ class Assets {
 
 	/** Register the files. */
 	public static function register() {
-		if ( is_readable( OPENFORMS_PATH . 'assets/public/form.css' ) ) {
-			wp_register_style( 'openforms', self::url( 'form', 'css' ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
-			wp_register_style( 'openforms-design', self::url( 'design', 'css' ), array( 'openforms' ), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
+		if ( is_readable( LIBERONDA_FORMS_PATH . 'assets/public/form.css' ) ) {
+			wp_register_style( 'liberonda_forms', self::url( 'form', 'css' ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
+			wp_register_style( 'liberonda_forms_design', self::url( 'design', 'css' ), array( 'liberonda_forms' ), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
 			Style_Parts::register();
 		}
 		foreach ( array_merge( array( 'form' ), self::MODULES ) as $name ) {
 			$url = self::url( $name );
 			if ( $url ) {
-				wp_register_script( 'openforms-' . $name, $url, array(), null, array( 'strategy' => 'defer', 'in_footer' => true ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion, WordPress.Arrays.ArrayDeclarationSpacing
+				wp_register_script( 'liberonda_forms_' . $name, $url, array(), null, array( 'strategy' => 'defer', 'in_footer' => true ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion, WordPress.Arrays.ArrayDeclarationSpacing
 			}
 		}
 	}
@@ -52,28 +52,28 @@ class Assets {
 	 */
 	public static function url( $name, $kind = 'js' ) {
 		$file = 'assets/public/' . $name . '.' . $kind;
-		$path = OPENFORMS_PATH . $file;
+		$path = LIBERONDA_FORMS_PATH . $file;
 		if ( ! is_readable( $path ) ) {
 			return '';
 		}
 		$small = 'assets/public/' . $name . '.min.' . $kind;
-		if ( ! ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) && is_readable( OPENFORMS_PATH . $small ) && filemtime( OPENFORMS_PATH . $small ) >= filemtime( $path ) ) {
+		if ( ! ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) && is_readable( LIBERONDA_FORMS_PATH . $small ) && filemtime( LIBERONDA_FORMS_PATH . $small ) >= filemtime( $path ) ) {
 			$file = $small;
-			$path = OPENFORMS_PATH . $small;
+			$path = LIBERONDA_FORMS_PATH . $small;
 		}
-		return add_query_arg( 'ver', OPENFORMS_VERSION . '.' . filemtime( $path ), OPENFORMS_URL . $file );
+		return add_query_arg( 'ver', LIBERONDA_FORMS_VERSION . '.' . filemtime( $path ), LIBERONDA_FORMS_URL . $file );
 	}
 
 	/** In the head already when the page itself holds a form, so that nothing jumps. */
 	public static function early() {
 		$post = is_singular() ? get_post() : null;
-		if ( $post && ( false !== strpos( $post->post_content, '<!-- wp:openforms/' ) || false !== strpos( $post->post_content, '[openforms' ) ) ) {
+		if ( $post && ( false !== strpos( $post->post_content, '<!-- wp:liberonda-forms/' ) || false !== strpos( $post->post_content, '[liberonda-forms' ) ) ) {
 			self::style();
-			if ( preg_match( '/<!-- wp:openforms\/entries|\[openforms_(entries|login)/', $post->post_content ) ) {
+			if ( preg_match( '/<!-- wp:liberonda-forms\/entries|\[liberonda_forms_(entries|login)/', $post->post_content ) ) {
 				Style_Parts::enqueue( array( 'after' ) );
 			}
 			// The looks of the forms named there too. A block with a look of its own adds it later.
-			preg_match_all( '/"formId":(\d+)|\[openforms\w*[^\]]*?\b(?:id|form)="?(\d+)/', $post->post_content, $found, PREG_SET_ORDER );
+			preg_match_all( '/"formId":(\d+)|\[liberonda_forms\w*[^\]]*?\b(?:id|form)="?(\d+)/', $post->post_content, $found, PREG_SET_ORDER );
 			foreach ( array_slice( $found, 0, 20 ) as $match ) {
 				$id  = (int) end( $match );
 				$doc = Forms::published( $id );
@@ -91,17 +91,17 @@ class Assets {
 	 */
 	public static function need( array $fields ) {
 		self::style();
-		wp_enqueue_script( 'openforms-form' );
+		wp_enqueue_script( 'liberonda_forms_form' );
 		foreach ( Repeater\Rows::flat( $fields ) as $field ) {
 			$type = Fields::get( $field['type'] );
 			foreach ( $type ? $type->scripts( $field ) : array() as $name ) {
 				self::enqueue( $name );
 			}
 			if ( ! empty( $field['prefill'] ) || Start_Values::templates( $field ) ) {
-				wp_enqueue_script( 'openforms-prefill' );
+				wp_enqueue_script( 'liberonda_forms_prefill' );
 			}
 			if ( $type && self::counted( $type, $field ) ) {
-				wp_enqueue_script( 'openforms-counter' );
+				wp_enqueue_script( 'liberonda_forms_counter' );
 			}
 		}
 	}
@@ -111,13 +111,13 @@ class Assets {
 		if ( ! is_string( $name ) || '' === $name ) {
 			return;
 		}
-		if ( wp_script_is( 'openforms-' . $name, 'registered' ) ) {
-			wp_enqueue_script( 'openforms-' . $name );
+		if ( wp_script_is( 'liberonda_forms_' . $name, 'registered' ) ) {
+			wp_enqueue_script( 'liberonda_forms_' . $name );
 		} elseif ( wp_script_is( $name, 'registered' ) ) {
 			wp_enqueue_script( $name );
 		} elseif ( preg_match( '#^(https?:)?//#', $name ) ) {
 			// The address carries its own version, if it has one.
-			wp_enqueue_script( 'openforms-ext-' . md5( $name ), $name, array( 'openforms-form' ), null, true ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
+			wp_enqueue_script( 'liberonda_forms_ext_' . md5( $name ), $name, array( 'liberonda_forms_form' ), null, true ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 		}
 	}
 
@@ -142,7 +142,7 @@ class Assets {
 			return '';
 		}
 		// The second rule keeps the trap out of sight where a content security policy drops style attributes.
-		return '<style>.opf [hidden],.opf[hidden],.opf-form>.opf-nojs{display:none!important}.opf-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>';
+		return '<style>.lbf [hidden],.liberonda_forms[hidden],.lbf-form>.lbf-nojs{display:none!important}.lbf-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>';
 	}
 
 	/** Queue every style, for the editors in which forms come and go. */
@@ -153,7 +153,7 @@ class Assets {
 	/** Queue the style sheet, unless it is switched off. */
 	public static function style() {
 		if ( Settings::get( 'css' ) ) {
-			wp_enqueue_style( 'openforms' );
+			wp_enqueue_style( 'liberonda_forms' );
 		}
 	}
 }

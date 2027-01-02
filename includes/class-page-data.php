@@ -2,14 +2,14 @@
 /**
  * What the script of a form needs to know, and nothing more.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
-use OpenForms\Fields\Choice;
-use OpenForms\Fields\Date;
-use OpenForms\Fields\Number;
+use Liberonda\Forms\Fields\Choice;
+use Liberonda\Forms\Fields\Date;
+use Liberonda\Forms\Fields\Number;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -30,7 +30,7 @@ class Page_Data {
 		$doc  = $form['doc'];
 		$data = array(
 			'id'   => $form['id'],
-			'rest' => rest_url( 'openforms/v1/' ),
+			'rest' => rest_url( 'liberonda-forms/v1/' ),
 			'lang' => $form['lang'],
 		);
 		if ( $done ) {
@@ -141,9 +141,9 @@ class Page_Data {
 		if ( $counted ) {
 			$data['texts']['ui'] += array(
 				/* translators: %s: number of characters. */
-				'left' => __( 'Characters left: %s', 'openforms' ),
+				'left' => __( 'Characters left: %s', 'liberonda-forms' ),
 				/* translators: %s: number of characters. */
-				'over' => __( 'Characters too many: %s', 'openforms' ),
+				'over' => __( 'Characters too many: %s', 'liberonda-forms' ),
 			);
 		}
 		$data['texts']['ui'] += $words;
@@ -393,18 +393,18 @@ class Page_Data {
 	/** Words the script says by itself. */
 	private static function ui() {
 		return array(
-			'check'   => __( 'Please check the fields marked below.', 'openforms' ),
+			'check'   => __( 'Please check the fields marked below.', 'liberonda-forms' ),
 			/* translators: 1: page number, 2: number of pages, 3: page title. */
-			'step'    => __( 'Step %1$s of %2$s: %3$s', 'openforms' ),
+			'step'    => __( 'Step %1$s of %2$s: %3$s', 'liberonda-forms' ),
 			/* translators: 1: page number, 2: number of pages. */
-			'stepOf'  => __( 'Step %1$s of %2$s', 'openforms' ),
-			'sending' => __( 'Sending…', 'openforms' ),
-			'network' => __( 'Your message was not sent. Check the connection and try again: what you wrote is still here.', 'openforms' ),
-			'thanks'  => __( 'Thank you. Your message was sent.', 'openforms' ),
-			'copy'    => __( 'Send me a copy', 'openforms' ),
-			'preview' => __( 'This is a preview. Nothing you send is saved.', 'openforms' ),
-			'yes'     => __( 'Yes', 'openforms' ),
-			'fill'    => __( 'Fill in this field.', 'openforms' ),
+			'stepOf'  => __( 'Step %1$s of %2$s', 'liberonda-forms' ),
+			'sending' => __( 'Sending…', 'liberonda-forms' ),
+			'network' => __( 'Your message was not sent. Check the connection and try again: what you wrote is still here.', 'liberonda-forms' ),
+			'thanks'  => __( 'Thank you. Your message was sent.', 'liberonda-forms' ),
+			'copy'    => __( 'Send me a copy', 'liberonda-forms' ),
+			'preview' => __( 'This is a preview. Nothing you send is saved.', 'liberonda-forms' ),
+			'yes'     => __( 'Yes', 'liberonda-forms' ),
+			'fill'    => __( 'Fill in this field.', 'liberonda-forms' ),
 		);
 	}
 }

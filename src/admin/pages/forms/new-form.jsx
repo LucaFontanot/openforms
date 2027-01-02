@@ -43,39 +43,39 @@ export function Templates( { onPick, busy, focus } ) {
 	};
 	const found = list.filter( ( t ) => ( ! group || t.category === group ) && has( t ) );
 	return (
-		<div className="of-newform">
+		<div className="lbf-a-newform">
 			{ list.length > 6 && (
-				<div className="of-newform__bar">
-					<div className="of-inspector__find"><Icon name="search" size={ 16 } /><input ref={ search } type="search" className="of-input" value={ text } placeholder={ __( 'Search: booking, quote, survey…', 'openforms' ) } aria-label={ __( 'Search the ready forms', 'openforms' ) } onChange={ ( e ) => setText( e.target.value ) } /></div>
-					{ groups.length > 1 && <div className="of-chips" role="group" aria-label={ __( 'Kinds of forms', 'openforms' ) }>
-						{ [ { id: '', name: __( 'All', 'openforms' ) }, ...groups ].map( ( g ) => <button key={ g.id } type="button" aria-pressed={ group === g.id } className={ cx( group === g.id && 'is-on' ) } onClick={ () => setGroup( g.id ) }>{ g.name }</button> ) }
+				<div className="lbf-a-newform__bar">
+					<div className="lbf-a-inspector__find"><Icon name="search" size={ 16 } /><input ref={ search } type="search" className="lbf-a-input" value={ text } placeholder={ __( 'Search: booking, quote, survey…', 'liberonda-forms' ) } aria-label={ __( 'Search the ready forms', 'liberonda-forms' ) } onChange={ ( e ) => setText( e.target.value ) } /></div>
+					{ groups.length > 1 && <div className="lbf-a-chips" role="group" aria-label={ __( 'Kinds of forms', 'liberonda-forms' ) }>
+						{ [ { id: '', name: __( 'All', 'liberonda-forms' ) }, ...groups ].map( ( g ) => <button key={ g.id } type="button" aria-pressed={ group === g.id } className={ cx( group === g.id && 'is-on' ) } onClick={ () => setGroup( g.id ) }>{ g.name }</button> ) }
 					</div> }
 				</div>
 			) }
-			<ul className="of-templates">
+			<ul className="lbf-a-templates">
 				{ ! q && ! group && (
 					<li>
-						<button type="button" data-of-template="empty" disabled={ !! busy } onClick={ () => onPick( { id: '' } ) }>
-							<span className="of-thumb of-thumb--empty" aria-hidden="true"><Icon name="plus" size={ 32 } /></span>
-							<strong>{ __( 'Empty form', 'openforms' ) }</strong>
-							<span>{ __( 'Start from a blank page.', 'openforms' ) }</span>
+						<button type="button" data-lbf-a-template="empty" disabled={ !! busy } onClick={ () => onPick( { id: '' } ) }>
+							<span className="lbf-a-thumb lbf-a-thumb--empty" aria-hidden="true"><Icon name="plus" size={ 32 } /></span>
+							<strong>{ __( 'Empty form', 'liberonda-forms' ) }</strong>
+							<span>{ __( 'Start from a blank page.', 'liberonda-forms' ) }</span>
 						</button>
 					</li>
 				) }
 				{ found.map( ( t ) => (
 					<li key={ t.id }>
-						<button type="button" data-of-template={ t.id } disabled={ !! busy } onClick={ () => onPick( t ) }>
+						<button type="button" data-lbf-a-template={ t.id } disabled={ !! busy } onClick={ () => onPick( t ) }>
 							<FormThumb what={ { template: t.id } } />
 							<strong>{ t.name }</strong>
 							{ t.description && <span>{ t.description }</span> }
-							{ t.examples && <span className="of-templates__note"><Icon name="info" size={ 16 } />{ examplesText() }</span> }
+							{ t.examples && <span className="lbf-a-templates__note"><Icon name="info" size={ 16 } />{ examplesText() }</span> }
 						</button>
 					</li>
 				) ) }
 			</ul>
 			{ ! all && ! failed && <Loading /> }
-			{ failed && <p className="of-muted" role="alert">{ __( 'The ready forms could not be loaded. Close this window and open it again, or start from an empty form.', 'openforms' ) }</p> }
-			{ all && ! found.length && ( q || group ) && <p className="of-muted" role="status">{ __( 'No ready form has that name. Start from an empty one, or try another word.', 'openforms' ) }</p> }
+			{ failed && <p className="lbf-a-muted" role="alert">{ __( 'The ready forms could not be loaded. Close this window and open it again, or start from an empty form.', 'liberonda-forms' ) }</p> }
+			{ all && ! found.length && ( q || group ) && <p className="lbf-a-muted" role="status">{ __( 'No ready form has that name. Start from an empty one, or try another word.', 'liberonda-forms' ) }</p> }
 		</div>
 	);
 }

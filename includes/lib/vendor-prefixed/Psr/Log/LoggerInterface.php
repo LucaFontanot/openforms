@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Psr\Log;
+namespace LiberondaFormsLib\Psr\Log;
 
 /**
  * Describes a logger instance.
@@ -119,7 +119,7 @@ interface LoggerInterface
      *
      * @return void
      *
-     * @throws \OpenFormsLib\Psr\Log\InvalidArgumentException
+     * @throws \LiberondaFormsLib\Psr\Log\InvalidArgumentException
      */
     public function log($level, $message, array $context = array());
 }

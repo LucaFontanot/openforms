@@ -2,13 +2,13 @@
 /**
  * Choices that come from the site instead of being written one by one.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Fields;
+namespace Liberonda\Forms\Fields;
 
-use OpenForms\Countries;
-use OpenForms\Schema;
+use Liberonda\Forms\Countries;
+use Liberonda\Forms\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,31 +27,31 @@ class Option_Sources {
 	/** Settings of every field with choices. */
 	public static function settings(): array {
 		$from = array(
-			''          => __( 'Written here', 'openforms' ),
-			'list'      => __( 'A pasted list', 'openforms' ),
-			'posts'     => __( 'Pages, posts or other contents', 'openforms' ),
-			'terms'     => __( 'Categories, tags or other terms', 'openforms' ),
-			'users'     => __( 'People of the site, by role', 'openforms' ),
-			'countries' => __( 'Countries', 'openforms' ),
+			''          => __( 'Written here', 'liberonda-forms' ),
+			'list'      => __( 'A pasted list', 'liberonda-forms' ),
+			'posts'     => __( 'Pages, posts or other contents', 'liberonda-forms' ),
+			'terms'     => __( 'Categories, tags or other terms', 'liberonda-forms' ),
+			'users'     => __( 'People of the site, by role', 'liberonda-forms' ),
+			'countries' => __( 'Countries', 'liberonda-forms' ),
 		);
 		if ( self::shop() ) {
-			$from['products'] = __( 'Products of WooCommerce', 'openforms' );
+			$from['products'] = __( 'Products of WooCommerce', 'liberonda-forms' );
 		}
 
 		return array(
-			array( 'key' => 'choices_from', 'type' => 'select', 'label' => __( 'Where the choices come from', 'openforms' ), 'choices' => $from, 'default' => '', 'group' => 'choices' ),
-			array( 'key' => 'source_list', 'type' => 'textarea', 'label' => __( 'Choices, one in each line', 'openforms' ), 'help' => __( 'To store something shorter than the text, write it first: IT | Italy', 'openforms' ), 'default' => '', 'translate' => true, 'group' => 'choices', 'show_if' => array( 'choices_from' => 'list' ) ),
-			array( 'key' => 'source_type', 'type' => 'select', 'label' => __( 'Kind of content', 'openforms' ), 'choices' => self::types(), 'default' => 'page', 'group' => 'choices', 'show_if' => array( 'choices_from' => 'posts' ) ),
-			array( 'key' => 'source_taxonomy', 'type' => 'select', 'label' => __( 'Kind of term', 'openforms' ), 'choices' => self::taxonomies(), 'default' => 'category', 'group' => 'choices', 'show_if' => array( 'choices_from' => 'terms' ) ),
-			array( 'key' => 'source_role', 'type' => 'select', 'label' => __( 'Role', 'openforms' ), 'help' => __( 'Every visitor of the form reads the public names of these people.', 'openforms' ), 'choices' => self::roles(), 'default' => '', 'group' => 'choices', 'show_if' => array( 'choices_from' => 'users' ) ),
+			array( 'key' => 'choices_from', 'type' => 'select', 'label' => __( 'Where the choices come from', 'liberonda-forms' ), 'choices' => $from, 'default' => '', 'group' => 'choices' ),
+			array( 'key' => 'source_list', 'type' => 'textarea', 'label' => __( 'Choices, one in each line', 'liberonda-forms' ), 'help' => __( 'To store something shorter than the text, write it first: IT | Italy', 'liberonda-forms' ), 'default' => '', 'translate' => true, 'group' => 'choices', 'show_if' => array( 'choices_from' => 'list' ) ),
+			array( 'key' => 'source_type', 'type' => 'select', 'label' => __( 'Kind of content', 'liberonda-forms' ), 'choices' => self::types(), 'default' => 'page', 'group' => 'choices', 'show_if' => array( 'choices_from' => 'posts' ) ),
+			array( 'key' => 'source_taxonomy', 'type' => 'select', 'label' => __( 'Kind of term', 'liberonda-forms' ), 'choices' => self::taxonomies(), 'default' => 'category', 'group' => 'choices', 'show_if' => array( 'choices_from' => 'terms' ) ),
+			array( 'key' => 'source_role', 'type' => 'select', 'label' => __( 'Role', 'liberonda-forms' ), 'help' => __( 'Every visitor of the form reads the public names of these people.', 'liberonda-forms' ), 'choices' => self::roles(), 'default' => '', 'group' => 'choices', 'show_if' => array( 'choices_from' => 'users' ) ),
 			array(
 				'key'     => 'source_order',
 				'type'    => 'select',
-				'label'   => __( 'Order of the choices', 'openforms' ),
+				'label'   => __( 'Order of the choices', 'liberonda-forms' ),
 				'choices' => array(
-					'name'   => __( 'Alphabetical', 'openforms' ),
-					'newest' => __( 'Newest first', 'openforms' ),
-					'menu'   => __( 'As ordered in the site', 'openforms' ),
+					'name'   => __( 'Alphabetical', 'liberonda-forms' ),
+					'newest' => __( 'Newest first', 'liberonda-forms' ),
+					'menu'   => __( 'As ordered in the site', 'liberonda-forms' ),
 				),
 				'default' => 'name',
 				'group'   => 'choices',
@@ -60,10 +60,10 @@ class Option_Sources {
 			array(
 				'key'     => 'source_value',
 				'type'    => 'select',
-				'label'   => __( 'What is stored', 'openforms' ),
+				'label'   => __( 'What is stored', 'liberonda-forms' ),
 				'choices' => array(
-					'name' => __( 'The name', 'openforms' ),
-					'id'   => __( 'The number (ID)', 'openforms' ),
+					'name' => __( 'The name', 'liberonda-forms' ),
+					'id'   => __( 'The number (ID)', 'liberonda-forms' ),
 				),
 				'default' => 'name',
 				'group'   => 'choices',
@@ -98,7 +98,7 @@ class Option_Sources {
 			}
 		}
 
-		return $out + array( 'page' => __( 'Pages', 'openforms' ) );
+		return $out + array( 'page' => __( 'Pages', 'liberonda-forms' ) );
 	}
 
 	private static function taxonomies(): array {
@@ -107,11 +107,11 @@ class Option_Sources {
 			$out[ $name ] = $taxonomy->labels->name;
 		}
 
-		return $out + array( 'category' => __( 'Categories', 'openforms' ) );
+		return $out + array( 'category' => __( 'Categories', 'liberonda-forms' ) );
 	}
 
 	private static function roles(): array {
-		$out = array( '' => __( 'Choose a role', 'openforms' ) );
+		$out = array( '' => __( 'Choose a role', 'liberonda-forms' ) );
 		foreach ( wp_roles()->get_names() as $role => $name ) {
 			$out[ $role ] = translate_user_role( $name );
 		}
@@ -140,7 +140,7 @@ class Option_Sources {
 		 * @param array[] $options Each with value and label, and perhaps description, icon or image.
 		 * @param array   $field   Field.
 		 */
-		$options = \OpenForms\Submission::filtered( 'openforms_field_options', self::$found[ $key ], $field );
+		$options = \Liberonda\Forms\Submission::filtered( 'liberonda_forms_field_options', self::$found[ $key ], $field );
 
 		return is_array( $options ) ? array_values( array_filter( $options, array( self::class, 'usable' ) ) ) : self::$found[ $key ];
 	}

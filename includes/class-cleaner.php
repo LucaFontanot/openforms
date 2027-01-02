@@ -2,10 +2,10 @@
 /**
  * Cleaning of single values, conditions and the parts of a form around its fields.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -54,7 +54,7 @@ class Cleaner {
 		$text = (string) preg_replace_callback(
 			'~(\b(?:href|src)\s*=\s*(["\']))(\{(?:field|form|entry|site|page|download|pdf|calendar)(?::[a-z0-9_.]+)?\})(?=\2)~',
 			static function ( $m ) use ( &$held ) {
-				$mark          = 'opfaddress' . count( $held ) . 'z';
+				$mark          = 'lbfaddress' . count( $held ) . 'z';
 				$held[ $mark ] = $m[3];
 				return $m[1] . $mark;
 			},
@@ -234,9 +234,9 @@ class Cleaner {
 		$privacy = (array) self::at( $settings, 'privacy', array() );
 		$spam    = (array) self::at( $settings, 'spam', array() );
 		$texts   = array(
-			'submit' => __( 'Send', 'openforms' ),
-			'next'   => __( 'Next', 'openforms' ),
-			'back'   => __( 'Back', 'openforms' ),
+			'submit' => __( 'Send', 'liberonda-forms' ),
+			'next'   => __( 'Next', 'liberonda-forms' ),
+			'back'   => __( 'Back', 'liberonda-forms' ),
 		);
 		foreach ( $texts as $key => $default ) {
 			$value         = self::line( self::at( $settings, $key ) );
@@ -364,7 +364,7 @@ class Cleaner {
 	public static function confirmations( $items ) {
 		$items = array_values( array_filter( (array) $items, 'is_array' ) );
 		if ( ! $items ) {
-			$items = array( array( 'message' => __( 'Thank you. Your answers have been sent.', 'openforms' ) ) );
+			$items = array( array( 'message' => __( 'Thank you. Your answers have been sent.', 'liberonda-forms' ) ) );
 		}
 		$ids   = array();
 		$clean = array();
@@ -393,7 +393,7 @@ class Cleaner {
 		$value = preg_replace_callback(
 			Merge_Tags::PATTERN,
 			static function ( $m ) use ( &$tags ) {
-				$mark          = 'opftag' . count( $tags ) . 'z';
+				$mark          = 'lbftag' . count( $tags ) . 'z';
 				$tags[ $mark ] = $m[0];
 				return $mark;
 			},

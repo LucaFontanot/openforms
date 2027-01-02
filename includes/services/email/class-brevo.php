@@ -2,14 +2,14 @@
 /**
  * Brevo, contacts and SMS.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Email;
+namespace Liberonda\Forms\Services\Email;
 
-use OpenForms\Services\Service;
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Phone;
+use Liberonda\Forms\Services\Service;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Phone;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,17 +26,17 @@ class Brevo extends Service {
 		return array(
 			'name'     => 'Brevo',
 			'category' => 'email',
-			'text'     => __( 'Adds contacts to lists, with double opt-in, and sends SMS messages.', 'openforms' ),
+			'text'     => __( 'Adds contacts to lists, with double opt-in, and sends SMS messages.', 'liberonda-forms' ),
 			'link'     => 'https://app.brevo.com/settings/keys/api',
 			'steps'    => array(
-				__( 'In Brevo open the menu of your account, then SMTP & API, API keys.', 'openforms' ),
-				__( 'Generate a new API key and copy it here. For SMS you need credits in the account.', 'openforms' ),
+				__( 'In Brevo open the menu of your account, then SMTP & API, API keys.', 'liberonda-forms' ),
+				__( 'Generate a new API key and copy it here. For SMS you need credits in the account.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
-		return array( self::secret( __( 'API key', 'openforms' ) ) );
+		return array( self::secret( __( 'API key', 'liberonda-forms' ) ) );
 	}
 
 	protected function base(): string {
@@ -54,22 +54,22 @@ class Brevo extends Service {
 	public function actions(): array {
 		return array(
 			'subscribe' => array(
-				'label'  => __( 'Add or update a contact', 'openforms' ),
+				'label'  => __( 'Add or update a contact', 'liberonda-forms' ),
 				'fields' => array(
-					self::value( 'lists', __( 'Lists', 'openforms' ), 'many', array( 'source' => 'lists', 'required' => true ) ),
+					self::value( 'lists', __( 'Lists', 'liberonda-forms' ), 'many', array( 'source' => 'lists', 'required' => true ) ),
 					self::email(),
-					self::flag( 'double', __( 'Ask the person to confirm by e-mail (double opt-in)', 'openforms' ) ),
-					self::pick( 'template', __( 'Confirmation e-mail', 'openforms' ), 'templates', array( 'help' => __( 'Only for double opt-in. The template needs the tag "optin" in Brevo.', 'openforms' ) ) ),
-					self::value( 'redirect', __( 'Page after the confirmation', 'openforms' ), 'text', array( 'default' => '{site:url}' ) ),
+					self::flag( 'double', __( 'Ask the person to confirm by e-mail (double opt-in)', 'liberonda-forms' ) ),
+					self::pick( 'template', __( 'Confirmation e-mail', 'liberonda-forms' ), 'templates', array( 'help' => __( 'Only for double opt-in. The template needs the tag "optin" in Brevo.', 'liberonda-forms' ) ) ),
+					self::value( 'redirect', __( 'Page after the confirmation', 'liberonda-forms' ), 'text', array( 'default' => '{site:url}' ) ),
 				),
 				'more'   => array( 'source' => 'fields' ),
 			),
 			'sms'       => array(
-				'label'  => __( 'Send an SMS', 'openforms' ),
+				'label'  => __( 'Send an SMS', 'liberonda-forms' ),
 				'fields' => array(
-					self::phone( array( 'required' => true, 'label' => __( 'Send to', 'openforms' ) ) ),
-					self::value( 'sender', __( 'Sender', 'openforms' ), 'text', array( 'required' => true, 'help' => __( 'Up to 11 letters and numbers.', 'openforms' ) ) ),
-					self::message( __( 'Text', 'openforms' ), array( 'default' => '{form:title}' ) ),
+					self::phone( array( 'required' => true, 'label' => __( 'Send to', 'liberonda-forms' ) ) ),
+					self::value( 'sender', __( 'Sender', 'liberonda-forms' ), 'text', array( 'required' => true, 'help' => __( 'Up to 11 letters and numbers.', 'liberonda-forms' ) ) ),
+					self::message( __( 'Text', 'liberonda-forms' ), array( 'default' => '{form:title}' ) ),
 				),
 			),
 		);
@@ -116,7 +116,7 @@ class Brevo extends Service {
 		}
 		if ( $d->on( 'double' ) ) {
 			if ( '' === $d->get( 'template' ) ) {
-				return self::no( __( 'Choose the confirmation e-mail for the double opt-in.', 'openforms' ) );
+				return self::no( __( 'Choose the confirmation e-mail for the double opt-in.', 'liberonda-forms' ) );
 			}
 			$body += array(
 				'includeListIds' => $lists,

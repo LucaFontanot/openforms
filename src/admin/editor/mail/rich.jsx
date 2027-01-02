@@ -10,7 +10,7 @@ const TAG = /\{(?:field|form|entry|site|page|user|date|all_fields|download|pdf|c
 function chip( tag, fields, page = document ) {
 	const el = page.createElement( 'span' );
 	const name = tagName( tag, fields );
-	el.className = 'of-tag' + ( name ? '' : ' is-lost' );
+	el.className = 'lbf-a-tag' + ( name ? '' : ' is-lost' );
 	el.contentEditable = 'false';
 	el.dataset.tag = tag;
 	el.textContent = name || tag;
@@ -247,15 +247,15 @@ export function Rich( { label, help, value = '', onChange, fields = NONE, line, 
 		}
 	};
 	// Buttons must not take the caret away from the text.
-	const tool = ( name, content, action ) => <button type="button" className="of-tool" aria-label={ name } title={ name } onMouseDown={ ( e ) => e.preventDefault() } onClick={ action }>{ content }</button>;
+	const tool = ( name, content, action ) => <button type="button" className="lbf-a-tool" aria-label={ name } title={ name } onMouseDown={ ( e ) => e.preventDefault() } onClick={ action }>{ content }</button>;
 	const Tag = bare ? 'div' : 'span';
 	return (
-		<div className={ cx( 'of-rich', line && 'of-rich--line', bare && 'of-rich--bare' ) }>
-			{ ! bare && <Tag className="of-rich__label" id={ id } onClick={ () => ref.current.focus() }>{ label }{ optional && <span className="of-field__opt">{ __( 'optional', 'openforms' ) }</span> }</Tag> }
-			<div className="of-rich__box">
+		<div className={ cx( 'lbf-a-rich', line && 'lbf-a-rich--line', bare && 'lbf-a-rich--bare' ) }>
+			{ ! bare && <Tag className="lbf-a-rich__label" id={ id } onClick={ () => ref.current.focus() }>{ label }{ optional && <span className="lbf-a-field__opt">{ __( 'optional', 'liberonda-forms' ) }</span> }</Tag> }
+			<div className="lbf-a-rich__box">
 				<div
 					ref={ ref }
-					className="of-rich__text"
+					className="lbf-a-rich__text"
 					contentEditable
 					suppressContentEditableWarning
 					role="textbox"
@@ -281,24 +281,24 @@ export function Rich( { label, help, value = '', onChange, fields = NONE, line, 
 					} }
 					onDrop={ ( e ) => e.preventDefault() }
 				/>
-				<div className="of-rich__tools" role="group" aria-label={ sprintf( __( 'Tools for %s', 'openforms' ), label ) }>
+				<div className="lbf-a-rich__tools" role="group" aria-label={ sprintf( __( 'Tools for %s', 'liberonda-forms' ), label ) }>
 					{ ! line && (
 						<Fragment>
-							{ tool( __( 'Bold', 'openforms' ), <b>B</b>, () => run( 'bold' ) ) }
-							{ tool( __( 'Italic', 'openforms' ), <i>I</i>, () => run( 'italic' ) ) }
-							{ tool( __( 'Link', 'openforms' ), <Draw name="link" />, ( e ) => openLink( e.currentTarget ) ) }
-							{ tool( __( 'List with dots', 'openforms' ), <Draw name="dots" />, () => run( 'insertUnorderedList' ) ) }
-							{ tool( __( 'List with numbers', 'openforms' ), <Draw name="numbers" />, () => run( 'insertOrderedList' ) ) }
-							<span className="of-tool--color" onMouseDownCapture={ mark }><ColorButton label={ __( 'Text colour', 'openforms' ) } value="" fallback="#122b23" onChange={ ( v ) => run( 'foreColor', v.slice( 0, 7 ) ) } /></span>
+							{ tool( __( 'Bold', 'liberonda-forms' ), <b>B</b>, () => run( 'bold' ) ) }
+							{ tool( __( 'Italic', 'liberonda-forms' ), <i>I</i>, () => run( 'italic' ) ) }
+							{ tool( __( 'Link', 'liberonda-forms' ), <Draw name="link" />, ( e ) => openLink( e.currentTarget ) ) }
+							{ tool( __( 'List with dots', 'liberonda-forms' ), <Draw name="dots" />, () => run( 'insertUnorderedList' ) ) }
+							{ tool( __( 'List with numbers', 'liberonda-forms' ), <Draw name="numbers" />, () => run( 'insertOrderedList' ) ) }
+							<span className="lbf-a-tool--color" onMouseDownCapture={ mark }><ColorButton label={ __( 'Text colour', 'liberonda-forms' ) } value="" fallback="#122b23" onChange={ ( v ) => run( 'foreColor', v.slice( 0, 7 ) ) } /></span>
 						</Fragment>
 					) }
-					<button type="button" className="of-tool of-tool--tag" aria-haspopup="dialog" onMouseDown={ ( e ) => e.preventDefault() } onClick={ ( e ) => {
+					<button type="button" className="lbf-a-tool lbf-a-tool--tag" aria-haspopup="dialog" onMouseDown={ ( e ) => e.preventDefault() } onClick={ ( e ) => {
 						mark();
 						setMenu( e.currentTarget );
-					} }>{ __( 'Insert answer', 'openforms' ) }<span className="screen-reader-text"> { sprintf( __( 'into %s', 'openforms' ), label ) }</span></button>
+					} }>{ __( 'Insert answer', 'liberonda-forms' ) }<span className="screen-reader-text"> { sprintf( __( 'into %s', 'liberonda-forms' ), label ) }</span></button>
 				</div>
 			</div>
-			{ help && <p id={ id + '-d' } className="of-field__help">{ help }</p> }
+			{ help && <p id={ id + '-d' } className="lbf-a-field__help">{ help }</p> }
 			{ menu && <TagMenu anchor={ menu } fields={ fields } all={ ! line } onPick={ insert } onClose={ () => setMenu( null ) } /> }
 			{ link && <LinkBox anchor={ link.anchor } url={ link.url } fields={ fields } onSave={ saveLink } onClose={ () => setLink( null ) } /> }
 		</div>

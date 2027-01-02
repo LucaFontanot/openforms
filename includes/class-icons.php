@@ -2,10 +2,10 @@
 /**
  * The icon library: Lucide, as inline SVG.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,7 +19,7 @@ class Icons {
 		add_action(
 			'rest_api_init',
 			static function () {
-				Rest::route( '/admin/icons', 'GET', array( self::class, 'rest' ), 'opf_manage_forms' );
+				Rest::route( '/admin/icons', 'GET', array( self::class, 'rest' ), 'liberonda_forms_manage_forms' );
 			}
 		);
 	}
@@ -28,7 +28,7 @@ class Icons {
 	private static function shapes() {
 		static $shapes = null;
 		if ( null === $shapes ) {
-			$shapes = require OPENFORMS_PATH . 'includes/data/icons/shapes.php';
+			$shapes = require LIBERONDA_FORMS_PATH . 'includes/data/icons/shapes.php';
 		}
 		return $shapes;
 	}
@@ -47,15 +47,15 @@ class Icons {
 	 * An icon as safe HTML, hidden from screen readers: the text beside it says what it means.
 	 *
 	 * @param string $name       Name.
-	 * @param array  $attributes More attributes of the svg element; "class" is added to opf-icon.
+	 * @param array  $attributes More attributes of the svg element; "class" is added to lbf-icon.
 	 * @return string Empty for a name the library does not have.
 	 */
 	public static function svg( $name, array $attributes = array() ): string {
 		if ( ! self::has( $name ) ) {
 			return '';
 		}
-		$class = 'opf-icon' . ( empty( $attributes['class'] ) ? '' : ' ' . $attributes['class'] );
-		$class .= preg_match( '/(^|-)(left|right)(-|$)|^(send|reply|forward|log-in|log-out)/', $name ) && ! preg_match( '/left-right|right-left/', $name ) ? ' opf-icon-flip' : '';
+		$class = 'lbf-icon' . ( empty( $attributes['class'] ) ? '' : ' ' . $attributes['class'] );
+		$class .= preg_match( '/(^|-)(left|right)(-|$)|^(send|reply|forward|log-in|log-out)/', $name ) && ! preg_match( '/left-right|right-left/', $name ) ? ' lbf-icon-flip' : '';
 		unset( $attributes['class'] );
 		$html = '';
 		foreach ( $attributes + array(
@@ -79,24 +79,24 @@ class Icons {
 
 	private static function groups() {
 		return array(
-			'people'     => __( 'People', 'openforms' ),
-			'contact'    => __( 'Contact', 'openforms' ),
-			'places'     => __( 'Places', 'openforms' ),
-			'time'       => __( 'Time', 'openforms' ),
-			'documents'  => __( 'Documents', 'openforms' ),
-			'money'      => __( 'Money and shopping', 'openforms' ),
-			'work'       => __( 'Work and study', 'openforms' ),
-			'delivery'   => __( 'Delivery', 'openforms' ),
-			'travel'     => __( 'Travel', 'openforms' ),
-			'food'       => __( 'Food', 'openforms' ),
-			'health'     => __( 'Health', 'openforms' ),
-			'nature'     => __( 'Nature and animals', 'openforms' ),
-			'leisure'    => __( 'Leisure', 'openforms' ),
-			'home'       => __( 'Home', 'openforms' ),
-			'technology' => __( 'Technology', 'openforms' ),
-			'safety'     => __( 'Safety', 'openforms' ),
-			'signs'      => __( 'Signs and actions', 'openforms' ),
-			'arrows'     => __( 'Arrows', 'openforms' ),
+			'people'     => __( 'People', 'liberonda-forms' ),
+			'contact'    => __( 'Contact', 'liberonda-forms' ),
+			'places'     => __( 'Places', 'liberonda-forms' ),
+			'time'       => __( 'Time', 'liberonda-forms' ),
+			'documents'  => __( 'Documents', 'liberonda-forms' ),
+			'money'      => __( 'Money and shopping', 'liberonda-forms' ),
+			'work'       => __( 'Work and study', 'liberonda-forms' ),
+			'delivery'   => __( 'Delivery', 'liberonda-forms' ),
+			'travel'     => __( 'Travel', 'liberonda-forms' ),
+			'food'       => __( 'Food', 'liberonda-forms' ),
+			'health'     => __( 'Health', 'liberonda-forms' ),
+			'nature'     => __( 'Nature and animals', 'liberonda-forms' ),
+			'leisure'    => __( 'Leisure', 'liberonda-forms' ),
+			'home'       => __( 'Home', 'liberonda-forms' ),
+			'technology' => __( 'Technology', 'liberonda-forms' ),
+			'safety'     => __( 'Safety', 'liberonda-forms' ),
+			'signs'      => __( 'Signs and actions', 'liberonda-forms' ),
+			'arrows'     => __( 'Arrows', 'liberonda-forms' ),
 		);
 	}
 
@@ -106,7 +106,7 @@ class Icons {
 	 * @return array
 	 */
 	public static function panel_data(): array {
-		return array( 'route' => '/openforms/v1/admin/icons' );
+		return array( 'route' => '/liberonda-forms/v1/admin/icons' );
 	}
 
 	/**
@@ -116,7 +116,7 @@ class Icons {
 	 *               an svg element of 24 by 24, drawn with strokes).
 	 */
 	public static function library(): array {
-		$words  = require OPENFORMS_PATH . 'includes/data/icons/groups.php';
+		$words  = require LIBERONDA_FORMS_PATH . 'includes/data/icons/groups.php';
 		$groups = array();
 		foreach ( self::groups() as $id => $label ) {
 			$groups[] = array(

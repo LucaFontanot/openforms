@@ -37,14 +37,14 @@ export const money = ( amount, code ) => {
 };
 
 export const isAmount = ( text ) => text === '' || /^\d{1,8}([.,]\d{1,2})?$/.test( text );
-export const wrong = ( text ) => ( isAmount( text ) ? undefined : __( 'Write a number, such as 19.90.', 'openforms' ) );
+export const wrong = ( text ) => ( isAmount( text ) ? undefined : __( 'Write a number, such as 19.90.', 'liberonda-forms' ) );
 
 export const rhythm = ( set ) => {
 	const n = Number( set.every ) || 1;
 	return {
-		day: n === 1 ? __( 'every day', 'openforms' ) : sprintf( _n( 'every %d day', 'every %d days', n, 'openforms' ), n ),
-		week: n === 1 ? __( 'every week', 'openforms' ) : sprintf( _n( 'every %d week', 'every %d weeks', n, 'openforms' ), n ),
-		month: n === 1 ? __( 'every month', 'openforms' ) : sprintf( _n( 'every %d month', 'every %d months', n, 'openforms' ), n ),
-		year: __( 'every year', 'openforms' ),
+		day: n === 1 ? __( 'every day', 'liberonda-forms' ) : sprintf( _n( 'every %d day', 'every %d days', n, 'liberonda-forms' ), n ),
+		week: n === 1 ? __( 'every week', 'liberonda-forms' ) : sprintf( _n( 'every %d week', 'every %d weeks', n, 'liberonda-forms' ), n ),
+		month: n === 1 ? __( 'every month', 'liberonda-forms' ) : sprintf( _n( 'every %d month', 'every %d months', n, 'liberonda-forms' ), n ),
+		year: __( 'every year', 'liberonda-forms' ),
 	}[ set.unit ];
 };

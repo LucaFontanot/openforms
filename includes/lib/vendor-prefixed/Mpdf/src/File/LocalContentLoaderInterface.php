@@ -1,6 +1,6 @@
 <?php
 
-namespace OpenFormsLib\Mpdf\File;
+namespace LiberondaFormsLib\Mpdf\File;
 
 interface LocalContentLoaderInterface
 {

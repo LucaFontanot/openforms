@@ -2,10 +2,10 @@
 /**
  * History of a form: who changed it through an AI assistant.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,19 +20,19 @@ class Form_Log {
 
 	/** Add a line for the current user. */
 	public static function add( $form_id, $text ) {
-		$lines   = (array) get_option( 'opf_form_log_' . (int) $form_id, array() );
+		$lines   = (array) get_option( 'liberonda_forms_form_log_' . (int) $form_id, array() );
 		$lines[] = array(
 			'user_id' => get_current_user_id(),
 			'text'    => $text,
 			'time'    => current_time( 'mysql', true ),
 		);
-		update_option( 'opf_form_log_' . (int) $form_id, array_slice( $lines, -self::KEEP ), false );
+		update_option( 'liberonda_forms_form_log_' . (int) $form_id, array_slice( $lines, -self::KEEP ), false );
 	}
 
 	/** Lines, newest first: { user, text, created_at (UTC) }. */
 	public static function read( $form_id ) {
 		$out = array();
-		foreach ( array_reverse( (array) get_option( 'opf_form_log_' . (int) $form_id, array() ) ) as $line ) {
+		foreach ( array_reverse( (array) get_option( 'liberonda_forms_form_log_' . (int) $form_id, array() ) ) as $line ) {
 			$user  = get_userdata( $line['user_id'] );
 			$out[] = array(
 				'user'       => $user ? $user->display_name : '',

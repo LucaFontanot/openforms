@@ -2,15 +2,15 @@
 /**
  * The working copy of a form inside the theme, for those who manage forms.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms;
+namespace Liberonda\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Address: /?opf_preview={id}&_wpnonce=… with the nonce action "opf_preview_{id}".
+ * Address: /?liberonda_forms_preview={id}&_wpnonce=… with the nonce action "liberonda_forms_preview_{id}".
  */
 class Preview {
 
@@ -55,8 +55,8 @@ class Preview {
 	public static function url( $id ) {
 		return add_query_arg(
 			array(
-				'opf_preview' => (int) $id,
-				'_wpnonce'    => wp_create_nonce( 'opf_preview_' . (int) $id ),
+				'liberonda_forms_preview' => (int) $id,
+				'_wpnonce'    => wp_create_nonce( 'liberonda_forms_preview_' . (int) $id ),
 			),
 			home_url( '/' )
 		);
@@ -71,24 +71,24 @@ class Preview {
 
 	/** Print the preview instead of the page. */
 	public static function show() {
-		if ( ! isset( $_GET['opf_preview'] ) ) {
+		if ( ! isset( $_GET['liberonda_forms_preview'] ) ) {
 			return;
 		}
-		$id    = absint( $_GET['opf_preview'] );
+		$id    = absint( $_GET['liberonda_forms_preview'] );
 		$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
 		// The panel asks with the nonce of the REST API too, which it already has.
-		if ( ! current_user_can( 'opf_manage_forms' ) || ! ( wp_verify_nonce( $nonce, 'opf_preview_' . $id ) || wp_verify_nonce( $nonce, 'opf_preview' ) || wp_verify_nonce( $nonce, 'wp_rest' ) ) ) {
-			wp_die( esc_html__( 'You cannot see this preview.', 'openforms' ), '', array( 'response' => 403 ) );
+		if ( ! current_user_can( 'liberonda_forms_manage_forms' ) || ! ( wp_verify_nonce( $nonce, 'liberonda_forms_preview_' . $id ) || wp_verify_nonce( $nonce, 'liberonda_forms_preview' ) || wp_verify_nonce( $nonce, 'wp_rest' ) ) ) {
+			wp_die( esc_html__( 'You cannot see this preview.', 'liberonda-forms' ), '', array( 'response' => 403 ) );
 		}
 		$form = Forms::get( $id );
 		if ( ! $form ) {
-			wp_die( esc_html__( 'This form does not exist.', 'openforms' ), '', array( 'response' => 404 ) );
+			wp_die( esc_html__( 'This form does not exist.', 'liberonda-forms' ), '', array( 'response' => 404 ) );
 		}
 
 		$doc = $form['doc'];
 		// The editor posts the draft on the screen: it is cleaned and shown, never stored.
-		if ( isset( $_POST['opf_doc'] ) ) {
-			$sent = json_decode( wp_unslash( $_POST['opf_doc'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Schema::sanitize() cleans it.
+		if ( isset( $_POST['liberonda_forms_doc'] ) ) {
+			$sent = json_decode( wp_unslash( $_POST['liberonda_forms_doc'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Schema::sanitize() cleans it.
 			$doc  = is_array( $sent ) ? Media_Check::without( Schema::sanitize( $sent ), $form['doc'] ) : $doc;
 		}
 
@@ -98,7 +98,7 @@ class Preview {
 		add_filter( 'show_admin_bar', '__return_false' );
 		$title = $doc['title'];
 		add_filter( 'pre_get_document_title', self::document_title( $title ) );
-		if ( isset( $_GET['opf_layer'] ) && class_exists( Display::class ) ) {
+		if ( isset( $_GET['liberonda_forms_layer'] ) && class_exists( Display::class ) ) {
 			Display::preview( $id, $doc );
 			exit;
 		}
@@ -108,7 +108,7 @@ class Preview {
 		if ( Settings::get( 'css' ) ) {
 			Style_Parts::enqueue( array( 'choices', 'design' ) );
 		}
-		if ( isset( $_GET['opf_alone'] ) ) {
+		if ( isset( $_GET['liberonda_forms_alone'] ) ) {
 			self::alone( $html );
 			exit;
 		}
@@ -130,7 +130,7 @@ class Preview {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <?php wp_head(); ?>
 </head>
-<body <?php body_class( 'opf-preview' ); ?>>
+<body <?php body_class( 'lbf-preview' ); ?>>
 <?php wp_body_open(); ?>
 <div class="wp-site-blocks"><?php echo $page; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Blocks of the theme and the renderer. ?></div>
 <?php wp_footer(); ?>
@@ -152,7 +152,7 @@ class Preview {
 	 */
 	private static function alone( $html ) {
 		$own = static function ( $handles ) {
-			return array_values( preg_grep( '/^openforms/', (array) $handles ) );
+			return array_values( preg_grep( '/^liberonda-forms/', (array) $handles ) );
 		};
 		?>
 <!DOCTYPE html>
@@ -160,11 +160,11 @@ class Preview {
 <head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?php echo esc_html__( 'Preview', 'openforms' ); ?></title>
-<style>body{margin:0;padding:clamp(16px,5vw,48px);font:16px/1.5 system-ui,sans-serif;color:#1e1e1e;background:#fff}body>.opf{max-width:680px;margin:0 auto}</style>
+<title><?php echo esc_html__( 'Preview', 'liberonda-forms' ); ?></title>
+<style>body{margin:0;padding:clamp(16px,5vw,48px);font:16px/1.5 system-ui,sans-serif;color:#1e1e1e;background:#fff}body>.lbf{max-width:680px;margin:0 auto}</style>
 		<?php wp_print_styles( $own( wp_styles()->queue ) ); ?>
 </head>
-<body class="opf-preview opf-preview-alone">
+<body class="lbf-preview lbf-preview-alone">
 		<?php
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The renderer.
 		wp_print_scripts( $own( wp_scripts()->queue ) );

@@ -5,7 +5,7 @@ test.describe.configure( { mode: 'serial' } );
 
 let page, id;
 const fields = () => [ field( 'f1', 'name', 'name', 'Your name' ), field( 'f2', 'email', 'email', 'E-mail' ), field( 'f3', 'textarea', 'msg', 'Message' ) ];
-const frame = () => page.frameLocator( '.of-mailpreview iframe' );
+const frame = () => page.frameLocator( '.lbf-a-mailpreview iframe' );
 const part = ( label ) => page.getByRole( 'tablist', { name: 'Parts of the e-mail' } ).getByRole( 'tab', { name: label } ).click();
 const save = async () => {
 	await page.keyboard.press( 'Control+s' );
@@ -21,12 +21,12 @@ test.beforeAll( async ( { browser } ) => {
 test.afterAll( close );
 
 test( 'an old message shows its preview and moves to the designer with its words', async () => {
-	await go( 'openforms&form=' + id, '#messages' );
-	await expect( page.locator( '.of-inboxrow__subject' ) ).toContainText( 'New' );
-	await expect( page.locator( '.of-mailpreview iframe' ) ).toHaveAttribute( 'sandbox', '' );
-	await expect( frame().locator( '.opf-answers' ) ).toContainText( 'Maria Rossi' );
+	await go( 'liberonda-forms&form=' + id, '#messages' );
+	await expect( page.locator( '.lbf-a-inboxrow__subject' ) ).toContainText( 'New' );
+	await expect( page.locator( '.lbf-a-mailpreview iframe' ) ).toHaveAttribute( 'sandbox', '' );
+	await expect( frame().locator( '.lbf-answers' ) ).toContainText( 'Maria Rossi' );
 	await page.getByRole( 'radio', { name: 'Designer' } ).check();
-	await expect( page.locator( '.of-mblock' ) ).toHaveCount( 2 );
+	await expect( page.locator( '.lbf-a-mblock' ) ).toHaveCount( 2 );
 	const note = ( await save() ).notifications[ 0 ];
 	expect( note.format ).toBe( 'blocks' );
 	expect( note.blocks.map( ( b ) => b.type ) ).toEqual( [ 'text', 'answers' ] );
@@ -37,20 +37,20 @@ test( 'an old message shows its preview and moves to the designer with its words
 } );
 
 test( 'an answer goes in as a chip; blocks are added, moved and removed with the keyboard', async () => {
-	const text = page.locator( '.of-mblock[data-type="text"] [role="textbox"]' ).first();
+	const text = page.locator( '.lbf-a-mblock[data-type="text"] [role="textbox"]' ).first();
 	await text.click();
 	await page.keyboard.press( 'Control+End' );
 	await page.keyboard.type( ' from {' );
 	await page.getByRole( 'combobox', { name: 'Search answers and details' } ).fill( 'your name' );
 	await page.keyboard.press( 'Enter' );
-	await expect( text.locator( '.of-tag' ) ).toHaveText( 'Your name' );
+	await expect( text.locator( '.lbf-a-tag' ) ).toHaveText( 'Your name' );
 	await expect( frame().locator( 'body' ) ).toContainText( 'from Maria Rossi' );
 
-	await page.locator( '.of-madd--last' ).last().getByRole( 'button' ).click();
+	await page.locator( '.lbf-a-madd--last' ).last().getByRole( 'button' ).click();
 	await page.getByRole( 'searchbox', { name: 'Search blocks' } ).fill( 'head' );
 	await page.keyboard.press( 'Enter' );
 	await page.keyboard.type( 'Good news' );
-	const grip = page.locator( '.of-mblock[data-type="heading"] > .of-mblock__grip' );
+	const grip = page.locator( '.lbf-a-mblock[data-type="heading"] > .lbf-a-mblock__grip' );
 	await grip.focus();
 	await page.keyboard.press( 'ArrowUp' );
 	await page.keyboard.press( 'ArrowUp' );
@@ -82,12 +82,12 @@ test( 'recipients, look and sending are kept', async () => {
 	expect( note.event ).toBe( 'approved' );
 	expect( note.look.theme ).toBe( 'banner' );
 	expect( note.delay ).toMatchObject( { mode: 'after', amount: 3, unit: 'days' } );
-	await expect( page.locator( '.of-mailitem.is-on' ) ).toContainText( '3 days later' );
+	await expect( page.locator( '.lbf-a-mailitem.is-on' ) ).toContainText( '3 days later' );
 } );
 
 test( 'one click answers the person; a newsletter switches the confirmation on', async () => {
 	await page.getByRole( 'button', { name: /Answer them at once/ } ).click();
-	await expect( page.locator( '.of-inboxrow__subject' ) ).toHaveText( 'We received your message' );
+	await expect( page.locator( '.lbf-a-inboxrow__subject' ) ).toHaveText( 'We received your message' );
 	await button( 'Add an e-mail' ).click();
 	await axe( 'ready e-mails', 'dialog' );
 	await page.getByRole( 'button', { name: /^Newsletter welcome/ } ).click();
@@ -104,7 +104,7 @@ test( 'one click answers the person; a newsletter switches the confirmation on',
 test( 'the confirmation switched on: e-mails to the person wait, those to the team leave', async () => {
 	const note = ( key, to ) => ( { id: key, name: key, enabled: true, to: [ to ], subject: 'S', message: 'M' } );
 	const other = await create( `${ name } confirmation`, fields(), false, { notifications: [ note( 'n000001', 'team@example.com' ), note( 'n000002', '{field:email}' ) ] } );
-	await go( 'openforms&form=' + other, '#messages' );
+	await go( 'liberonda-forms&form=' + other, '#messages' );
 	await page.getByRole( 'button', { name: /Confirm the address/ } ).click();
 	const turn = page.getByRole( 'switch', { name: 'Ask the person to confirm the address' } ).or( page.getByRole( 'checkbox', { name: 'Ask the person to confirm the address' } ) );
 	await turn.click();
@@ -120,16 +120,16 @@ test( 'the confirmation switched on: e-mails to the person wait, those to the te
 	await saved();
 	doc = ( await read( other ) ).doc;
 	expect( doc.notifications.map( ( n ) => !! n.confirmed ) ).toEqual( [ false, true ] );
-	await go( 'openforms&form=' + id, '#messages' );
+	await go( 'liberonda-forms&form=' + id, '#messages' );
 } );
 
 test( 'phone, dark and the plain text; the designer fits a phone', async () => {
 	await page.getByRole( 'button', { name: /Confirm the address/ } ).click();
 	await page.getByRole( 'radio', { name: 'Phone' } ).check();
-	await expect( page.locator( '.of-mailstage.is-phone' ) ).toBeVisible();
+	await expect( page.locator( '.lbf-a-mailstage.is-phone' ) ).toBeVisible();
 	await page.getByRole( 'radio', { name: 'Dark' } ).check();
 	await page.getByText( 'Plain text version' ).click();
-	await expect( page.locator( '.of-mailplain pre' ) ).toContainText( 'Confirm my address' );
+	await expect( page.locator( '.lbf-a-mailplain pre' ) ).toContainText( 'Confirm my address' );
 	await page.setViewportSize( { width: 390, height: 844 } );
 	expect( await page.evaluate( () => document.documentElement.scrollWidth - window.innerWidth ) ).toBeLessThanOrEqual( 0 );
 	await axe( 'e-mails on a phone' );
@@ -137,15 +137,15 @@ test( 'phone, dark and the plain text; the designer fits a phone', async () => {
 } );
 
 test( 'the site has a look, a server without a visible password, and a log that can be searched', async () => {
-	await go( 'openforms-settings', '#email' );
-	await expect( page.frameLocator( '.of-brand__see iframe' ).locator( '.opf-answers' ) ).toBeVisible();
+	await go( 'liberonda-forms-settings', '#email' );
+	await expect( page.frameLocator( '.lbf-a-brand__see iframe' ).locator( '.lbf-answers' ) ).toBeVisible();
 	await page.getByRole( 'switch', { name: 'Send through my mail server' } ).check();
 	await page.getByLabel( 'Service', { exact: true } ).selectOption( 'gmail' );
 	await expect( page.getByLabel( 'Server', { exact: true } ) ).toHaveValue( 'smtp.gmail.com' );
 	await axe( 'settings, e-mail' );
 	// Not saved: the site is shared. The form warns about nothing, it has its own button.
 	expect( JSON.stringify( await api( '/mail/server' ) ) ).not.toContain( '"password"' );
-	await go( 'openforms-mail' );
+	await go( 'liberonda-forms-mail' );
 	await page.getByLabel( 'Search', { exact: true } ).fill( 'nobody-has-this-address' );
 	await expect( page.getByText( 'No e-mail matches' ) ).toBeVisible();
 	await button( 'Show all' ).click();

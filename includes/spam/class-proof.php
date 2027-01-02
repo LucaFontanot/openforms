@@ -2,12 +2,12 @@
 /**
  * The calculation asked in doubtful cases.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Spam;
+namespace Liberonda\Forms\Spam;
 
-use OpenForms\Settings;
+use Liberonda\Forms\Settings;
 
 defined( 'ABSPATH' ) || exit;
 

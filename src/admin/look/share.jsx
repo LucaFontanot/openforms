@@ -17,7 +17,7 @@ export function SaveDesign( { design, onClose } ) {
 		setError( '' );
 		try {
 			setSaved( ( await post( '/designs', { name, design } ) ).saved );
-			toast( sprintf( __( 'Design “%s” saved. You find it under Ready designs in every form.', 'openforms' ), name ) );
+			toast( sprintf( __( 'Design “%s” saved. You find it under Ready designs in every form.', 'liberonda-forms' ), name ) );
 			onClose();
 		} catch ( e ) {
 			setError( errorText( e ) );
@@ -25,8 +25,8 @@ export function SaveDesign( { design, onClose } ) {
 		}
 	};
 	return (
-		<Modal title={ __( 'Save this design', 'openforms' ) } size="small" error={ error } onClose={ onClose } footer={ <Button kind="primary" busy={ busy } disabled={ ! name.trim() } onClick={ save }>{ __( 'Save the design', 'openforms' ) }</Button> }>
-			<Text label={ __( 'Name', 'openforms' ) } help={ __( 'A design with the same name is replaced.', 'openforms' ) } value={ name } maxLength={ 60 } onChange={ setName } onKeyDown={ ( e ) => e.key === 'Enter' && name.trim() && save() } />
+		<Modal title={ __( 'Save this design', 'liberonda-forms' ) } size="small" error={ error } onClose={ onClose } footer={ <Button kind="primary" busy={ busy } disabled={ ! name.trim() } onClick={ save }>{ __( 'Save the design', 'liberonda-forms' ) }</Button> }>
+			<Text label={ __( 'Name', 'liberonda-forms' ) } help={ __( 'A design with the same name is replaced.', 'liberonda-forms' ) } value={ name } maxLength={ 60 } onChange={ setName } onKeyDown={ ( e ) => e.key === 'Enter' && name.trim() && save() } />
 		</Modal>
 	);
 }
@@ -34,7 +34,7 @@ export function SaveDesign( { design, onClose } ) {
 // Only what the table knows: the server cleans the values again when the form is saved.
 function read( text ) {
 	const given = JSON.parse( text );
-	const design = given && ( given.openforms_design || given.design || given );
+	const design = given && ( given.liberonda_forms_design || given.design || given );
 	const out = {};
 	if ( ! design || typeof design !== 'object' || Array.isArray( design ) ) {
 		throw new Error();
@@ -50,7 +50,7 @@ function read( text ) {
 }
 
 export function DesignFile( { design, onUse, onClose } ) {
-	const own = JSON.stringify( { openforms_design: design }, null, '\t' );
+	const own = JSON.stringify( { liberonda_forms_design: design }, null, '\t' );
 	const [ text, setText ] = useState( '' );
 	const [ error, setError ] = useState( '' );
 	const use = ( from ) => {
@@ -58,31 +58,31 @@ export function DesignFile( { design, onUse, onClose } ) {
 			onUse( read( from ) );
 			onClose();
 		} catch ( e ) {
-			setError( __( 'This is not a design of OpenForms.', 'openforms' ) );
+			setError( __( 'This is not a design of Liberonda Forms.', 'liberonda-forms' ) );
 		}
 	};
 	const download = () => {
 		const url = URL.createObjectURL( new window.Blob( [ own ], { type: 'application/json' } ) );
-		const a = Object.assign( document.createElement( 'a' ), { href: url, download: 'openforms-design.json' } );
+		const a = Object.assign( document.createElement( 'a' ), { href: url, download: 'liberonda-forms-design.json' } );
 		a.click();
 		window.setTimeout( () => URL.revokeObjectURL( url ), 1000 );
 	};
 	return (
-		<Modal title={ __( 'Export or import a design', 'openforms' ) } onClose={ onClose } error={ error }>
-			<div className="of-stack">
+		<Modal title={ __( 'Export or import a design', 'liberonda-forms' ) } onClose={ onClose } error={ error }>
+			<div className="lbf-a-stack">
 				<div>
-					<h3>{ __( 'Export', 'openforms' ) }</h3>
-					<p className="of-muted">{ __( 'Pictures stay on this site and are left out of an import.', 'openforms' ) }</p>
-					<div className="of-row">
-						<Button icon="download" onClick={ download }>{ __( 'Download the file', 'openforms' ) }</Button>
-						<Button kind="ghost" icon="copy" onClick={ () => copyText( own ) }>{ __( 'Copy as text', 'openforms' ) }</Button>
+					<h3>{ __( 'Export', 'liberonda-forms' ) }</h3>
+					<p className="lbf-a-muted">{ __( 'Pictures stay on this site and are left out of an import.', 'liberonda-forms' ) }</p>
+					<div className="lbf-a-row">
+						<Button icon="download" onClick={ download }>{ __( 'Download the file', 'liberonda-forms' ) }</Button>
+						<Button kind="ghost" icon="copy" onClick={ () => copyText( own ) }>{ __( 'Copy as text', 'liberonda-forms' ) }</Button>
 					</div>
 				</div>
-				<div className="of-stack">
-					<h3>{ __( 'Import', 'openforms' ) }</h3>
-					<label className="of-field"><span>{ __( 'File of a design', 'openforms' ) }</span><input type="file" accept="application/json,.json" onChange={ ( e ) => e.target.files[ 0 ] && e.target.files[ 0 ].text().then( use ) } /></label>
-					<Area label={ __( 'Or paste its text', 'openforms' ) } rows={ 5 } dir="ltr" value={ text } onChange={ setText } />
-					<div><Button disabled={ ! text.trim() } onClick={ () => use( text ) }>{ __( 'Use this design', 'openforms' ) }</Button></div>
+				<div className="lbf-a-stack">
+					<h3>{ __( 'Import', 'liberonda-forms' ) }</h3>
+					<label className="lbf-a-field"><span>{ __( 'File of a design', 'liberonda-forms' ) }</span><input type="file" accept="application/json,.json" onChange={ ( e ) => e.target.files[ 0 ] && e.target.files[ 0 ].text().then( use ) } /></label>
+					<Area label={ __( 'Or paste its text', 'liberonda-forms' ) } rows={ 5 } dir="ltr" value={ text } onChange={ setText } />
+					<div><Button disabled={ ! text.trim() } onClick={ () => use( text ) }>{ __( 'Use this design', 'liberonda-forms' ) }</Button></div>
 				</div>
 			</div>
 		</Modal>
@@ -98,19 +98,19 @@ export function FromForm( { formId, onUse, onClose } ) {
 			const design = other.doc.design;
 			onUse( design && ! Array.isArray( design ) ? design : {} );
 			onClose();
-			toast( sprintf( __( 'This form now looks like “%s”', 'openforms' ), f.title ) );
+			toast( sprintf( __( 'This form now looks like “%s”', 'liberonda-forms' ), f.title ) );
 		} catch ( e ) {
 			setError( errorText( e ) );
 		}
 	};
 	return (
-		<Modal title={ __( 'Copy the design of another form', 'openforms' ) } onClose={ onClose } error={ error }>
+		<Modal title={ __( 'Copy the design of another form', 'liberonda-forms' ) } onClose={ onClose } error={ error }>
 			<Loaded state={ state }>
 				{ ( data ) => {
 					const list = ( Array.isArray( data ) ? data : data.items || data.forms || [] ).filter( ( f ) => Number( f.id ) !== Number( formId ) );
 					return list.length ? (
-						<ul className="of-pickform">{ list.map( ( f ) => <li key={ f.id }><button type="button" onClick={ () => take( f ) }><FormThumb what={ { form: f.id } } stamp={ f.updated_at } /><b>{ f.title || __( '(no name)', 'openforms' ) }</b></button></li> ) }</ul>
-					) : <Notice tone="info">{ __( 'There is no other form yet.', 'openforms' ) }</Notice>;
+						<ul className="lbf-a-pickform">{ list.map( ( f ) => <li key={ f.id }><button type="button" onClick={ () => take( f ) }><FormThumb what={ { form: f.id } } stamp={ f.updated_at } /><b>{ f.title || __( '(no name)', 'liberonda-forms' ) }</b></button></li> ) }</ul>
+					) : <Notice tone="info">{ __( 'There is no other form yet.', 'liberonda-forms' ) }</Notice>;
 				} }
 			</Loaded>
 		</Modal>
@@ -119,28 +119,28 @@ export function FromForm( { formId, onUse, onClose } ) {
 
 // CSS by hand, with the names to write it with.
 const CLASSES = () => [
-	[ '&', __( 'The form itself', 'openforms' ) ],
-	[ '.opf-field', __( 'A field with its label', 'openforms' ) ],
-	[ '.opf-label', __( 'Label', 'openforms' ) ],
-	[ 'input, select, textarea', __( 'Boxes', 'openforms' ) ],
-	[ '.opf-help', __( 'Help text', 'openforms' ) ],
-	[ '.opf-error', __( 'Error of a field', 'openforms' ) ],
-	[ '.opf-choice', __( 'A choice', 'openforms' ) ],
-	[ '.opf-submit', __( 'Send button', 'openforms' ) ],
-	[ '.opf-next, .opf-back', __( 'Buttons between pages', 'openforms' ) ],
-	[ '.opf-section-title', __( 'Title of a section', 'openforms' ) ],
-	[ '.opf-steps, .opf-progress-track', __( 'Progress', 'openforms' ) ],
-	[ '.opf-confirmation', __( 'Message after sending', 'openforms' ) ],
+	[ '&', __( 'The form itself', 'liberonda-forms' ) ],
+	[ '.lbf-field', __( 'A field with its label', 'liberonda-forms' ) ],
+	[ '.lbf-label', __( 'Label', 'liberonda-forms' ) ],
+	[ 'input, select, textarea', __( 'Boxes', 'liberonda-forms' ) ],
+	[ '.lbf-help', __( 'Help text', 'liberonda-forms' ) ],
+	[ '.lbf-error', __( 'Error of a field', 'liberonda-forms' ) ],
+	[ '.lbf-choice', __( 'A choice', 'liberonda-forms' ) ],
+	[ '.lbf-submit', __( 'Send button', 'liberonda-forms' ) ],
+	[ '.lbf-next, .lbf-back', __( 'Buttons between pages', 'liberonda-forms' ) ],
+	[ '.lbf-section-title', __( 'Title of a section', 'liberonda-forms' ) ],
+	[ '.lbf-steps, .lbf-progress-track', __( 'Progress', 'liberonda-forms' ) ],
+	[ '.lbf-confirmation', __( 'Message after sending', 'liberonda-forms' ) ],
 ];
 
 export function CssBox( { value, onChange, site } ) {
 	return (
 		<Fragment>
-			<Area label={ site ? __( 'CSS of all forms', 'openforms' ) : __( 'CSS of this form', 'openforms' ) } help={ __( 'Rules reach only what is inside the form. It never changes the rest of the page.', 'openforms' ) } className="of-input of-code" rows={ 9 } dir="ltr" spellCheck="false" placeholder={ '.opf-label {\n\ttext-transform: uppercase;\n}' } value={ value } onChange={ onChange } />
-			<details className="of-more">
-				<summary>{ __( 'Names you can use', 'openforms' ) }</summary>
-				<dl className="of-classes">
-					{ CLASSES().map( ( [ name, what ] ) => <div key={ name }><dt><button type="button" title={ __( 'Add to the CSS', 'openforms' ) } onClick={ () => onChange( ( value ? value.replace( /\s*$/, '\n\n' ) : '' ) + name + ' {\n\t\n}' ) }><code dir="ltr">{ name }</code></button></dt><dd>{ what }</dd></div> ) }
+			<Area label={ site ? __( 'CSS of all forms', 'liberonda-forms' ) : __( 'CSS of this form', 'liberonda-forms' ) } help={ __( 'Rules reach only what is inside the form. It never changes the rest of the page.', 'liberonda-forms' ) } className="lbf-a-input lbf-a-code" rows={ 9 } dir="ltr" spellCheck="false" placeholder={ '.lbf-label {\n\ttext-transform: uppercase;\n}' } value={ value } onChange={ onChange } />
+			<details className="lbf-a-more">
+				<summary>{ __( 'Names you can use', 'liberonda-forms' ) }</summary>
+				<dl className="lbf-a-classes">
+					{ CLASSES().map( ( [ name, what ] ) => <div key={ name }><dt><button type="button" title={ __( 'Add to the CSS', 'liberonda-forms' ) } onClick={ () => onChange( ( value ? value.replace( /\s*$/, '\n\n' ) : '' ) + name + ' {\n\t\n}' ) }><code dir="ltr">{ name }</code></button></dt><dd>{ what }</dd></div> ) }
 				</dl>
 			</details>
 		</Fragment>

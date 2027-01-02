@@ -1,8 +1,8 @@
 <?php
 
-namespace OpenFormsLib\Mpdf;
+namespace LiberondaFormsLib\Mpdf;
 
-class WatermarkText implements \OpenFormsLib\Mpdf\Watermark
+class WatermarkText implements \LiberondaFormsLib\Mpdf\Watermark
 {
 
 	/** @var string */

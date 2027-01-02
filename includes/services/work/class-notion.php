@@ -2,14 +2,14 @@
 /**
  * Notion.
  *
- * @package OpenForms
+ * @package Liberonda\Forms
  */
 
-namespace OpenForms\Services\Work;
+namespace Liberonda\Forms\Services\Work;
 
-use OpenForms\Entries;
-use OpenForms\Services\Delivery;
-use OpenForms\Services\Service;
+use Liberonda\Forms\Entries;
+use Liberonda\Forms\Services\Delivery;
+use Liberonda\Forms\Services\Service;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,18 +26,18 @@ class Notion extends Service {
 		return array(
 			'name'     => 'Notion',
 			'category' => 'work',
-			'text'     => __( 'Adds a page to a database, with its properties and the whole entry.', 'openforms' ),
+			'text'     => __( 'Adds a page to a database, with its properties and the whole entry.', 'liberonda-forms' ),
 			'link'     => 'https://www.notion.so/profile/integrations',
 			'steps'    => array(
-				__( 'Create an internal integration for your workspace and copy its secret here.', 'openforms' ),
-				__( 'Open the database in Notion, its menu, Connections, and add the integration to it.', 'openforms' ),
+				__( 'Create an internal integration for your workspace and copy its secret here.', 'liberonda-forms' ),
+				__( 'Open the database in Notion, its menu, Connections, and add the integration to it.', 'liberonda-forms' ),
 			),
 		);
 	}
 
 	public function keys(): array {
 		return array(
-			self::secret( __( 'Internal integration secret', 'openforms' ) ),
+			self::secret( __( 'Internal integration secret', 'liberonda-forms' ) ),
 		);
 	}
 
@@ -98,7 +98,7 @@ class Notion extends Service {
 				$time = strtotime( $text );
 				return $time ? array( 'start' => gmdate( 'Y-m-d', $time ) ) : null;
 			case 'checkbox':
-				return ! in_array( strtolower( $text ), array( '0', 'no', 'false', strtolower( __( 'No', 'openforms' ) ) ), true );
+				return ! in_array( strtolower( $text ), array( '0', 'no', 'false', strtolower( __( 'No', 'liberonda-forms' ) ) ), true );
 			case 'url':
 			case 'email':
 			case 'phone_number':
@@ -114,11 +114,11 @@ class Notion extends Service {
 	public function actions(): array {
 		return array(
 			'page' => array(
-				'label'  => __( 'Add a page', 'openforms' ),
+				'label'  => __( 'Add a page', 'liberonda-forms' ),
 				'fields' => array(
-					self::pick( 'source', __( 'Database', 'openforms' ), 'sources', array( 'required' => true ) ),
+					self::pick( 'source', __( 'Database', 'liberonda-forms' ), 'sources', array( 'required' => true ) ),
 					self::subject(),
-					self::message( __( 'Text of the page', 'openforms' ), array( 'required' => false, 'default' => '{all_fields}' ) ),
+					self::message( __( 'Text of the page', 'liberonda-forms' ), array( 'required' => false, 'default' => '{all_fields}' ) ),
 				),
 				'more'   => array( 'source' => 'fields', 'needs' => array( 'source' ) ),
 			),
