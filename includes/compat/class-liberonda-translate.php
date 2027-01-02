@@ -20,7 +20,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class Liberonda_Translate {
 
-	const KEY = 'liberonda_forms_form';
+	/** Type of a form as a source: Liberonda Translate keeps at most 20 characters. */
+	const KEY = 'liberonda_form';
 
 	/** On liberonda_translate_register_sources. An older Liberonda Translate never fires it. */
 	public static function register() {

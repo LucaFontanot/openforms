@@ -74,6 +74,7 @@ $read   = function ( $form_id ) {
 
 // Texts with a mark and a label for people.
 $texts = Translations::texts( $id );
+liberonda_forms_eq( 'liberonda_form', \Liberonda\Forms\Compat\Liberonda_Translate::KEY, 'the name of the source that the two plugins share' );
 liberonda_forms_eq( array( 'Your name', Schema::source_hash( 'Your name' ), false ), array( $texts['field.name.label']['text'], $texts['field.name.label']['hash'], $texts['field.name.label']['html'] ), 'source text and mark' );
 liberonda_forms_ok( $texts['field.name.help']['html'], 'help holds markup' );
 liberonda_forms_ok( false !== strpos( $texts['field.name.label']['label'], 'Your name' ) && false !== strpos( $texts['field.topic.option.a.b']['label'], 'Topic' ), 'labelled by the field' );
