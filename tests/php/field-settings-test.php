@@ -1,6 +1,6 @@
 <?php
 /**
- * Settings of the fields: old and new documents, parts, choices of the site, dates, codes,
+ * Settings of the fields: defaults, parts, choices of the site, dates, codes,
  * answers accepted once, starting values.
  *
  * @package Liberonda\Forms
@@ -35,25 +35,21 @@ function liberonda_forms_html( array $field, $value = '', array $ctx = array() )
 	return Fields::get( $field['type'] )->control( $field, $value, $ctx + array( 'name' => 'liberonda_forms[a]', 'id' => 'f-a', 'form' => 'f', 'lang' => 'en_US', 'required' => false ) );
 }
 
-/* A document of the first version keeps its look; a new field has the new one. */
-$first = array( 'errors' => array(), 'logic' => array(), 'prefill' => '' );
+/* What a field has when its document does not say, and cleaned again it stays the same. */
 foreach ( array(
-	array( 'name', 'label_position', '', 'hidden' ),
-	array( 'phone', 'phone_look', 'separate', 'combined' ),
-	array( 'date', 'date_look', 'native', 'popup' ),
-	array( 'currency', 'currency_look', 'code', 'symbol' ),
-	array( 'richtext', 'toolbar', false, true ),
-	array( 'textarea', 'auto_grow', false, true ),
-	array( 'multiselect', 'searchable', false, true ),
+	array( 'name', 'label_position', 'hidden' ),
+	array( 'phone', 'phone_look', 'combined' ),
+	array( 'date', 'date_look', 'popup' ),
+	array( 'currency', 'currency_look', 'symbol' ),
+	array( 'richtext', 'toolbar', true ),
+	array( 'textarea', 'auto_grow', true ),
+	array( 'multiselect', 'searchable', true ),
 ) as $case ) {
-	list( $type, $key, $old, $new ) = $case;
-	$before = liberonda_forms_made( $type, $first );
-	liberonda_forms_eq( $old, $before[ $key ], "$type from before: $key" );
-	liberonda_forms_eq( $new, liberonda_forms_made( $type )[ $key ], "$type made now: $key" );
-	liberonda_forms_eq( $before, liberonda_forms_made( $type, $before ), "$type: cleaned again it stays the same" );
+	list( $type, $key, $value ) = $case;
+	$made = liberonda_forms_made( $type );
+	liberonda_forms_eq( $value, $made[ $key ], "$type: $key" );
+	liberonda_forms_eq( $made, liberonda_forms_made( $type, $made ), "$type: cleaned again it stays the same" );
 }
-liberonda_forms_eq( 'both', liberonda_forms_made( 'name', $first + array( 'require_both' => true ) )['name_required'], 'both names were asked, and are' );
-liberonda_forms_eq( 'off', liberonda_forms_made( 'address', $first + array( 'show_line2' => false ) )['ask_line2'], 'the second line was off, and is' );
 
 /* Limits that no answer can meet are said at publishing, not before, and never by mistake. */
 $wrong = static function ( $type, array $extra ) {
@@ -123,7 +119,7 @@ liberonda_forms_eq( 'IT', Liberonda\Forms\Fields\Address::fixed( liberonda_forms
 $asked = liberonda_forms_made( 'name', array( 'name_format' => 'first_last' ) );
 $given = array( 'prefix' => 'Dr', 'first' => 'Ada', 'middle' => 'K', 'last' => 'Lovelace', 'suffix' => 'Jr' );
 liberonda_forms_eq( array( 'prefix' => '', 'first' => 'Ada', 'middle' => '', 'last' => 'Lovelace' ), Fields::get( 'name' )->parse( $given, $asked ), 'parts of the name that are not asked stay empty' );
-liberonda_forms_eq( $given, Fields::get( 'name' )->parse( $given, $asked + array( 'stored' => $given ) ), 'an older entry keeps them when it is corrected' );
+liberonda_forms_eq( $given, Fields::get( 'name' )->parse( $given, $asked + array( 'stored' => $given ) ), 'a stored entry keeps them when it is corrected' );
 $range = liberonda_forms_made( 'range' );
 liberonda_forms_eq( Fields::get( 'slider' )->format( '5', $range, 'en_US' ), Fields::get( 'range' )->format( array( 'from' => '5' ), $range, 'en_US' ), 'one end alone' );
 liberonda_forms_eq( '', Fields::get( 'range' )->format( array( 'from' => array( 'x' ) ), $range, 'en_US' ), 'a list is no end' );

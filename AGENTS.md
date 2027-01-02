@@ -12,7 +12,7 @@
 | Prefixes | `liberonda_forms_` (functions, hooks), `LIBERONDA_FORMS_` (constants), `liberonda_forms_` (options, tables, cron, posted names), `lbf-` (CSS) |
 | REST namespace | `liberonda-forms/v1` (public: `token`, `submit`, `upload`, `copy`, `country`, `queue`, `me`, `limits`, `connected`, `seen`, `draft`, `pay/hook/{id}`, `pay/code`; panel: `admin/…`, `translations`, `forms/…/translations`) |
 | Tables | `{prefix}liberonda_forms_` + `forms, versions, entries, values, notes, mail, words, jobs, files, payments, drafts, marks, stats` |
-| Database version | `8` (`LIBERONDA_FORMS_DB_VERSION`). Since 0.3.0: tables `payments`, `drafts`, `marks`, `stats`. Since 0.2.0: table `files`; in `mail` the columns `source` (id of the e-mail in the form) and `attach` |
+| Database version | `1` (`LIBERONDA_FORMS_DB_VERSION`) |
 | Capabilities | `liberonda_forms_manage_forms`, `liberonda_forms_read_entries`, `liberonda_forms_manage_settings`, `liberonda_forms_translate_forms`, `liberonda_forms_refund_payments` (administrator) |
 
 Design (Italian) and contracts between the parts: `docs/superpowers/`, kept by the owner and not in the repository. Public API: `docs/API.md`. Users and developers: `readme.txt`, `README.md`.
@@ -49,7 +49,7 @@ includes/
                          (class-ready-forms.php: ready forms, class-ready-parts.php: what they share, data/templates/: one file per category,
                          names of the categories in data/ready-categories.php)
                          (class-form-queries.php: lists and totals, class-form-notices.php: notes of other plugins)
-  class-fields.php       registry of field types            (fields/: one class per type; traits: field-settings, part of Field; new in this version: `Fields::ADDED`; shared by types: composed, affixed, choice-looks, choice-controls, phone-numbers; option-sources: choices taken from the site, text-kinds: IBAN, VAT, patterns)
+  class-fields.php       registry of field types            (fields/: one class per type; traits: field-settings, part of Field; shared by types: composed, affixed, choice-looks, choice-controls, phone-numbers; option-sources: choices taken from the site, text-kinds: IBAN, VAT, patterns)
   class-start-values.php starting values that depend on the visitor (route `me`: data of the logged-in person)
   class-unique.php       answers accepted once
   class-logic.php        conditions

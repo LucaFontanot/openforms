@@ -4,7 +4,7 @@
  * icon (safe SVG or empty) and icon_first (bool) of the send button.
  *
  * @package Liberonda\Forms
- * @version 1.1
+ * @version 1.0
  */
 
 defined( 'ABSPATH' ) || exit;

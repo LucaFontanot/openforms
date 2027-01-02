@@ -100,17 +100,6 @@ abstract class Field {
 	}
 
 	/**
-	 * Settings a document does not have, when the default of a new field is not what it means.
-	 *
-	 * @param array $field Field as given, not clean.
-	 * @param bool  $old   Whether it was saved by a version without these settings: it keeps its look.
-	 * @return array Setting => value.
-	 */
-	public function inherited( array $field, bool $old ): array {
-		return array();
-	}
-
-	/**
 	 * What the script of the page needs besides the usual limits.
 	 *
 	 * @param array  $field Field, in the language of the page.

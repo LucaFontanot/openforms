@@ -42,7 +42,7 @@ foreach ( $tokens as $row ) {
 }
 liberonda_forms_eq( array(), $ungrouped, 'each key has a group and a name' );
 liberonda_forms_eq( array(), $unruled, 'each key has a rule in the style sheets' );
-liberonda_forms_ok( ! array_diff( array( 'accent', 'text', 'background', 'field_background', 'border', 'error', 'radius', 'border_width', 'gap', 'field_padding', 'font', 'font_size', 'label_weight', 'button_background', 'button_text', 'button_radius', 'button_width', 'scheme' ), $keys ), 'the keys of the first version are still there' );
+liberonda_forms_ok( ! array_diff( array( 'accent', 'text', 'background', 'field_background', 'border', 'error', 'radius', 'border_width', 'gap', 'field_padding', 'font', 'font_size', 'label_weight', 'button_background', 'button_text', 'button_radius', 'button_width', 'scheme' ), $keys ), 'the basic keys are there' );
 
 // Nothing gets out of the attribute.
 $evil = array( 'red;background:url(//x)', 'red}', '"><script>', "red' onload='", 'url(javascript:1)', 'expression(1)', 'red/*', "red\n;x:y", '\\', '1px;x', 'var(--a);x', '</style>' );
@@ -155,14 +155,14 @@ liberonda_forms_eq( array(), $weak, 'every look has a light and a dark side that
 $own = Design::expand( array( 'preset' => 'minimal', 'scheme' => 'dark', 'background' => '#002b36' ) );
 liberonda_forms_ok( '#002b36' === $own['background'] && Design::contrast( $own['text'], 'black' ) > 10, 'a colour of the owner stays in the other scheme' );
 
-// No indent where there is no frame; what 0.1.0 could make keeps its class and its space.
+// No indent where there is no frame; a design that chose nothing about it keeps its class and its space.
 $frame = static function ( array $design ) {
 	return preg_match( '/lbf-(flat|bare)/', Design::attributes( $design )['class'], $m ) ? $m[1] : '';
 };
 liberonda_forms_eq( array( 'flat', 'flat', 'flat' ), array_map( $frame, array( array( 'preset' => 'minimal' ), array( 'preset' => 'underline' ), array( 'preset' => 'filled', 'scheme' => 'light' ) ) ), 'plain paper is in line with the page' );
 liberonda_forms_eq( array( 'bare', 'bare' ), array_map( $frame, array( array( 'preset' => 'medical', 'background' => 'transparent' ), array( 'preset' => 'cloud', 'background' => '#ffffff00', 'form_shadow' => 'none' ) ) ), 'nothing behind it, no indent' );
 liberonda_forms_eq( array( '', '', '', '', '' ), array_map( $frame, array( array( 'preset' => 'minimal', 'padding' => '32px' ), array( 'preset' => 'minimal', 'scheme' => 'dark' ), array( 'preset' => 'minimal', 'background' => '#ffeeaa' ), array( 'preset' => 'compact' ), array( 'preset' => 'cloud', 'background' => 'transparent' ) ) ), 'a frame, or a space that was chosen, stays' );
-liberonda_forms_eq( array( '', '', '' ), array_map( $frame, array( array(), array( 'background' => 'transparent' ), array( 'preset' => 'soft', 'background' => '#ffffff', 'scheme' => 'dark' ) ) ), 'forms made with 0.1.0 are as they were' );
+liberonda_forms_eq( array( '', '', '' ), array_map( $frame, array( array(), array( 'background' => 'transparent' ), array( 'preset' => 'soft', 'background' => '#ffffff', 'scheme' => 'dark' ) ) ), 'without a choice, no class' );
 
 // Layers.
 $merged = Design::merge( array( 'accent' => '#123456' ), array( 'preset' => 'soft' ) );

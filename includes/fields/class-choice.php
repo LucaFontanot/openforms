@@ -77,16 +77,6 @@ abstract class Choice extends Input {
 	}
 
 	/**
-	 * Lists saved by the first version stay the plain ones.
-	 *
-	 * @param array $field Field as given.
-	 * @param bool  $old   Saved by the first version.
-	 */
-	public function inherited( array $field, bool $old ): array {
-		return $old && ! $this->laid_out() ? array( 'searchable' => false ) : array();
-	}
-
-	/**
 	 * Cleans the type settings.
 	 *
 	 * @param array $field Field.

@@ -127,7 +127,7 @@ $there               = array_column( Schema::localize( Schema::sanitize( $two ),
 liberonda_forms_eq( 'Cibo', $there['f_matrix']['matrix_rows'][0]['label'], 'a row in another language' );
 liberonda_forms_eq( 'food', $there['f_matrix']['matrix_rows'][0]['value'], 'with the same value' );
 
-// A form made with an add-on whose type had a name that is now taken.
+// An add-on cannot replace a type of Liberonda Forms, not even with a class that extends it.
 add_filter( 'doing_it_wrong_trigger_error', '__return_false' );
 class Liberonda_Forms_Test_Rating extends Liberonda\Forms\Fields\Text {
 	public function type(): string {
@@ -135,33 +135,10 @@ class Liberonda_Forms_Test_Rating extends Liberonda\Forms\Fields\Text {
 	}
 }
 class Liberonda_Forms_Test_Slider extends Liberonda\Forms\Fields\Slider {}
-$mine = Fields::get( 'rating' );
-Fields::register( new Liberonda_Forms_Test_Rating() );
-liberonda_forms_ok( $mine === Fields::get( 'rating' ), 'the type of Liberonda Forms stays' );
-$slider = Fields::get( 'slider' );
-Fields::register( new Liberonda_Forms_Test_Slider() );
-liberonda_forms_ok( Fields::get( 'slider' ) instanceof Liberonda_Forms_Test_Slider, 'unless the other one extends it' );
-Fields::register( $slider );
-$before = array( 'title' => 'Old', 'fields' => array( array( 'key' => 'stars', 'type' => 'rating', 'label' => 'Stars', 'max' => 7, 'hint' => 'seven <b>is</b> best' ), array( 'key' => 'only', 'type' => 'rating', 'max' => 7 ), array( 'key' => 'kind', 'type' => 'toggle', 'on_text' => 'On', 'maxlength' => 5 ), array( 'key' => 'text', 'type' => 'text', 'left_over' => array( 'x' => 1 ) ) ) );
-$old    = Schema::sanitize( $before );
-liberonda_forms_eq( array( 'max' => 7, 'hint' => 'seven <b>is</b> best' ), $old['fields'][0]['left_over'], 'its settings are kept' );
-liberonda_forms_eq( array( 'max' => 7 ), $old['fields'][1]['left_over'], 'also those with a common name' );
-liberonda_forms_ok( ! isset( $old['fields'][2]['left_over'] ) && ! isset( $old['fields'][3]['left_over'] ), 'not those of a field that changed its kind, nor for other types' );
-liberonda_forms_eq( $old, Schema::sanitize( $old ), 'a second save loses nothing' );
-liberonda_forms_eq( 2, count( array_keys( array_column( Liberonda\Forms\Forms::check( $old ), 'code' ), 'type_taken', true ) ), 'the owner is told' );
-$opened = liberonda_forms_make( $before, true );
-liberonda_forms_ok( false !== strpos( html_entity_decode( Renderer::form( $opened ), ENT_QUOTES ), 'liberonda_forms[stars]' ), 'and the form still opens' );
-// Answers the add-on had stored, of any shape, are shown without a fault.
-foreach ( Liberonda\Forms\Fields::ADDED as $name ) {
-	$field = Schema::sanitize( array( 'fields' => array( array( 'key' => 'k', 'type' => $name ) ) ) )['fields'][0];
-	foreach ( array( 6, 2.5, true, null, 'words', array( 'a', 'b' ), array( 'x' => array( 'y' ) ) ) as $value ) {
-		try {
-			$text = Fields::get( $name )->format( $value, $field, 'en_US' );
-			liberonda_forms_ok( is_string( $text ), "$name shows " . wp_json_encode( $value ) );
-		} catch ( Throwable $e ) {
-			liberonda_forms_ok( false, "$name fails on " . wp_json_encode( $value ) . ': ' . $e->getMessage() );
-		}
-	}
+foreach ( array( 'rating' => new Liberonda_Forms_Test_Rating(), 'slider' => new Liberonda_Forms_Test_Slider() ) as $name => $other ) {
+	$mine = Fields::get( $name );
+	Fields::register( $other );
+	liberonda_forms_ok( $mine === Fields::get( $name ), "$name: the type of Liberonda Forms stays" );
 }
 
 liberonda_forms_done();

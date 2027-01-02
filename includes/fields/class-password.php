@@ -76,19 +76,6 @@ class Password extends Input {
 	}
 
 	/**
-	 * Fields of the first version keep their plain box.
-	 *
-	 * @param array $field Field as given.
-	 * @param bool  $old   Saved by the first version.
-	 */
-	public function inherited( array $field, bool $old ): array {
-		return $old ? array(
-			'show_button' => false,
-			'strength'    => false,
-		) : array();
-	}
-
-	/**
 	 * Cleans the type settings.
 	 *
 	 * @param array $field Field.

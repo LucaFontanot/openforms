@@ -168,7 +168,9 @@ liberonda_forms_eq( 'liberonda_forms_field_class', Fields::register( 'stdClass' 
 require_once $fixtures . 'liberonda-forms-sample-rating/liberonda-forms-sample-rating.php';
 liberonda_forms_sample_rating_register();
 liberonda_forms_eq( 'Sample rating', Fields::get( 'sample_rating' )['name'], 'type registered' );
+add_filter( 'doing_it_wrong_trigger_error', '__return_false' );
 liberonda_forms_eq( 'liberonda_forms_registered', Fields::register( 'Liberonda_Forms_Sample_Rating' )->get_error_code(), 'twice' );
+remove_filter( 'doing_it_wrong_trigger_error', '__return_false' );
 liberonda_forms_ok( isset( Fields::types()['text'], Fields::types()['sample_rating'] ), 'types' );
 $rated = Forms::create(
 	array(

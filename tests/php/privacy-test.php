@@ -133,7 +133,7 @@ liberonda_forms_eq( (int) $saved, Privacy::retention( $plain ), 'else the site' 
 foreach ( array( '1.000', '1,000', ' 30 days', '-1' ) as $written ) {
 	$doubt = liberonda_forms_make( priv_doc( array( 'privacy' => array( 'retention_days' => 10 ) ) ), true );
 	$kept  = priv_send( $doubt, array( 'name' => 'Kept' ) );
-	// As an earlier release could have left it, in the published version.
+	// Written into the published version as no save would.
 	$doc                                       = json_decode( $wpdb->get_var( $wpdb->prepare( 'SELECT doc FROM %i WHERE form_id = %d', $t( 'versions' ), $doubt ) ), true );
 	$doc['settings']['privacy']['retention_days'] = $written;
 	$wpdb->update( $t( 'versions' ), array( 'doc' => wp_json_encode( $doc ) ), array( 'form_id' => $doubt ) );

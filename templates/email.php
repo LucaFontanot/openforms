@@ -6,7 +6,7 @@
  * header, colours, family, width, radius, image, site, footer, address, networks, dark).
  *
  * @package Liberonda\Forms
- * @version 2.0.0
+ * @version 1.0.0
  */
 
 defined( 'ABSPATH' ) || exit;

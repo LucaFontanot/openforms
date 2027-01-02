@@ -402,15 +402,11 @@ class Schema {
 			$clean['prefill'] = '';
 		}
 		// The type may give a common key another default, used only when the document has none.
-		// A document of the first version has every common key of then, and none of the later ones.
-		$old      = isset( $field['errors'], $field['logic'], $field['prefill'] ) && ! array_key_exists( 'icon', $field );
-		$defaults = $known->inherited( $field, $old ) + $known->defaults();
+		$defaults = $known->defaults();
 		foreach ( array_intersect_key( array_diff_key( $defaults, $field ), $clean ) as $name => $value ) {
 			$clean[ $name ] = $value;
 		}
-		$left   = Fields::left_over( array( 'type' => $type ) + $field, array_diff_key( $extra, $defaults ) );
-		$result = array_intersect_key( $known->sanitize_config( $clean + $extra + $defaults ), $clean + $defaults );
-		return $left ? $result + array( 'left_over' => self::deep( $left ) ) : $result;
+		return array_intersect_key( $known->sanitize_config( $clean + $extra + $defaults ), $clean + $defaults );
 	}
 
 	/**

@@ -61,8 +61,8 @@ liberonda_forms_eq( 45, Settings::get( 'spam.challenge' ), 'null does not reset 
 liberonda_forms_eq( array( 'accent' => '#123456' ), array_intersect_key( Settings::get( 'design' ), array( 'accent' => 1 ) ), 'design kept' );
 Settings::save( array( 'design' => array() ) );
 
-// Upgrade from database version 1, with rows: on tables of their own, the site is not touched.
-// The options too: a request arriving meanwhile would see version 1 and upgrade the site itself.
+// A first upgrade, on tables of their own: the site is not touched.
+// The options too: a request arriving meanwhile would see an old version and upgrade the site itself.
 global $wpdb;
 $prefix       = $wpdb->prefix;
 $options      = $wpdb->options;
@@ -71,41 +71,23 @@ $wpdb->query( "CREATE TABLE {$wpdb->prefix}options LIKE $options" );
 $wpdb->query( "INSERT INTO {$wpdb->prefix}options SELECT * FROM $options" );
 $wpdb->options = $wpdb->prefix . 'options';
 wp_cache_flush();
-$collate      = $wpdb->get_charset_collate();
-$values       = Liberonda\Forms\Install::table( 'values' );
-$mail         = Liberonda\Forms\Install::table( 'mail' );
-$wpdb->query( "CREATE TABLE $values (
-  id bigint(20) unsigned NOT NULL auto_increment,
-  entry_id bigint(20) unsigned NOT NULL,
-  form_id bigint(20) unsigned NOT NULL,
-  field_key varchar(40) NOT NULL,
-  value varchar(190) NOT NULL default '',
-  text_value longtext NOT NULL,
-  PRIMARY KEY  (id),
-  KEY entry_id (entry_id),
-  KEY form_field_value (form_id,field_key,value)
-) $collate" );
-$long = str_repeat( 'k', 40 );
-$row  = array( 'entry_id' => 1, 'form_id' => 2, 'field_key' => $long, 'value' => str_repeat( 'v', 190 ), 'text_value' => 'all of it' );
-// Not through insert(), which would remember the old lengths for the rest of this request.
-$wpdb->query( $wpdb->prepare( "INSERT INTO $values (entry_id,form_id,field_key,value,text_value) VALUES (%d,%d,%s,%s,%s)", array_values( $row ) ) );
-update_option( 'liberonda_forms_db_version', '1' );
+update_option( 'liberonda_forms_db_version', '0' );
 // Another request is upgrading: this one leaves the tables to it.
 $other = new wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
 $lock  = 'liberonda_forms_' . md5( DB_NAME . $wpdb->prefix . 'upgrade' );
 $other->get_var( $other->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) );
 Liberonda\Forms\Install::init();
-liberonda_forms_eq( '1', get_option( 'liberonda_forms_db_version' ), 'one upgrade at a time' );
+liberonda_forms_eq( '0', get_option( 'liberonda_forms_db_version' ), 'one upgrade at a time' );
 $other->get_var( $other->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
 Liberonda\Forms\Install::init();
 liberonda_forms_eq( LIBERONDA_FORMS_DB_VERSION, get_option( 'liberonda_forms_db_version' ), 'database version' );
-liberonda_forms_eq( array_map( 'strval', $row ), array_diff_key( (array) $wpdb->get_row( "SELECT * FROM $values", ARRAY_A ), array( 'id' => 0 ) ), 'rows survive' );
-$composed = $long . '.postcode';
-$wpdb->insert( $values, array( 'field_key' => $composed ) + $row );
-liberonda_forms_eq( 1, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $values WHERE field_key = %s", $composed ) ), 'key of a part is stored whole' );
-liberonda_forms_eq( array( '', 'field_key:60', 'value:128' ), array_merge( array( (string) $wpdb->last_error ), array_map( static function ( $p ) { return $p->Column_name . ':' . $p->Sub_part; }, array_slice( $wpdb->get_results( "SHOW INDEX FROM $values WHERE Key_name = 'form_field_value'" ), 1 ) ) ), 'new index' );
 Liberonda\Forms\Install::upgrade();
 liberonda_forms_eq( '', $wpdb->last_error, 'a second run changes nothing' );
+// A key of a part of a field is longer than that of a field.
+$values   = Liberonda\Forms\Install::table( 'values' );
+$composed = str_repeat( 'k', 40 ) . '.postcode';
+$wpdb->insert( $values, array( 'entry_id' => 1, 'form_id' => 2, 'field_key' => $composed, 'value' => str_repeat( 'v', 190 ), 'text_value' => 'all of it' ) );
+liberonda_forms_eq( 1, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $values WHERE field_key = %s", $composed ) ), 'key of a part is stored whole' );
 
 // Every index fits the 767 bytes of old row formats, every table is utf8mb4.
 $long_indexes = array();
@@ -139,7 +121,7 @@ $wpdb->query( "DROP TABLE {$wpdb->options}" );
 list( $wpdb->prefix, $wpdb->options ) = array( $prefix, $options );
 wp_cache_flush();
 
-// Limits of the anti-bot, when saving and when reading what an older release stored.
+// Limits of the anti-bot, when saving.
 $kept = get_option( 'liberonda_forms_settings' );
 $spam = static function ( $values ) {
 	Settings::save( array( 'spam' => $values ) );
@@ -152,8 +134,6 @@ liberonda_forms_eq( array( 10, 60, 3 ), $spam( array( 'challenge' => 0, 'quarant
 foreach ( array( array( 45, 80, 2 ), array( 30, 60, 3 ), array( 20, 40, 4 ) ) as $level ) {
 	liberonda_forms_eq( $level, $spam( array_combine( array( 'challenge', 'quarantine', 'min_seconds' ), $level ) ), 'level of the panel' );
 }
-update_option( 'liberonda_forms_settings', array( 'spam' => array( 'challenge' => 1, 'quarantine' => 5, 'min_seconds' => 900 ) ) );
-liberonda_forms_eq( array( 10, 20, 60 ), array( Settings::get( 'spam.challenge' ), Settings::get( 'spam.quarantine' ), Settings::get( 'spam.min_seconds' ) ), 'raised when read' );
 if ( false === $kept ) {
 	delete_option( 'liberonda_forms_settings' );
 } else {

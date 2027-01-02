@@ -115,8 +115,6 @@ class Install {
 			$t[ $name ] = self::table( $name );
 		}
 
-		self::drop_full_index( $t['values'] );
-
 		dbDelta(
 			array(
 				"CREATE TABLE {$t['forms']} (
@@ -360,25 +358,6 @@ class Install {
 		}
 		@rmdir( $folder );
 		// phpcs:enable
-	}
-
-	/**
-	 * Removes the index of version 1, which covered whole columns: dbDelta() compares indexes
-	 * without their lengths and would leave it. dbDelta() then adds the new one.
-	 *
-	 * @param string $table Table of the values.
-	 */
-	private static function drop_full_index( $table ) {
-		global $wpdb;
-		// On a new site the table does not exist yet: nothing to print.
-		$hidden = $wpdb->suppress_errors( true );
-		$parts  = $wpdb->get_results( $wpdb->prepare( 'SHOW INDEX FROM %i', $table ) ); // phpcs:ignore WordPress.DB
-		foreach ( (array) $parts as $part ) {
-			if ( 'form_field_value' === $part->Key_name && 'field_key' === $part->Column_name && null === $part->Sub_part ) { // phpcs:ignore WordPress.NamingConventions
-				$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i DROP INDEX form_field_value', $table ) ); // phpcs:ignore WordPress.DB
-			}
-		}
-		$wpdb->suppress_errors( $hidden );
 	}
 
 	/**

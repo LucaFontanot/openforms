@@ -112,7 +112,8 @@ $order = static function ( $id, array $more = array() ) use ( $uid ) {
 	);
 };
 $keys  = static function ( $id, array $values ) {
-	update_option( Integrations::OPTION . $id, $values, false );
+	$schema = Liberonda\Forms\Integration_Settings::schema( Liberonda\Forms\Services\Library::find( $id ), 'site_settings' );
+	update_option( Integrations::OPTION . $id, Liberonda\Forms\Integration_Settings::sealed( $schema, $values ), false );
 };
 $do    = static function ( array $payment, callable $work ) {
 	return Gateways::with( $payment, $work );

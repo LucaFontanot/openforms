@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Vault {
 
-	/** Start of an encrypted value. A value without it was stored before there was a vault. */
+	/** Start of an encrypted value. A stored value without it is not used. */
 	const MARK = 'lbfv1:';
 
 	/** @var bool[] Every secret seen by this request, and the parts of it that a service may repeat alone. */
@@ -84,12 +84,11 @@ class Vault {
 		return self::MARK . base64_encode( $nonce . sodium_crypto_secretbox( $text, $nonce, self::key() ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
 	}
 
-	/** The text again; empty when it cannot be read, for example after the salts were changed. */
+	/** The text again; empty when it was not sealed or cannot be read, for example after the salts were changed. */
 	public static function open( $sealed ) {
 		$sealed = is_scalar( $sealed ) ? (string) $sealed : '';
 		if ( 0 !== strpos( $sealed, self::MARK ) ) {
-			self::hide( $sealed );
-			return $sealed;
+			return '';
 		}
 		$bytes = (string) base64_decode( substr( $sealed, strlen( self::MARK ) ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
 		if ( strlen( $bytes ) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES + SODIUM_CRYPTO_SECRETBOX_MACBYTES ) {

@@ -92,9 +92,9 @@ liberonda_forms_ok( false !== strpos( $mail['html'], 'dir="ltr"' ) && false !== 
 $mail = Mail_Design::compose( $doc['notifications'][0], $doc, $entry, 'ar' );
 liberonda_forms_ok( false !== strpos( $mail['html'], 'dir="rtl"' ) && false !== strpos( $mail['html'], 'text-align:right' ), 'right to left' );
 
-// An e-mail written before the designer keeps its words.
+// An e-mail with a plain message, without blocks, keeps its words.
 $old = Schema::sanitize( array( 'fields' => $fields, 'notifications' => array( array( 'to' => array( $owner ), 'subject' => 'S', 'message' => "One\nTwo {field:email}" ) ) ) )['notifications'][0];
-liberonda_forms_eq( array( 'text', "One\nTwo {field:email}", array() ), array( $old['format'], $old['message'], $old['blocks'] ), 'an old message stays as it is' );
+liberonda_forms_eq( array( 'text', "One\nTwo {field:email}", array() ), array( $old['format'], $old['message'], $old['blocks'] ), 'a plain message stays as it is' );
 liberonda_forms_ok( false !== strpos( Mail_Design::compose( $old, $doc, $entry, 'en_US' )['text'], "One\nTwo" ), 'and reads the same' );
 
 // Looks: site, form, e-mail; every design can be read.

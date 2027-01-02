@@ -38,16 +38,6 @@ class Richtext extends Textarea {
 	}
 
 	/**
-	 * Forms of the first version have no buttons.
-	 *
-	 * @param array $field Field as given.
-	 * @param bool  $old   Saved by the first version.
-	 */
-	public function inherited( array $field, bool $old ): array {
-		return parent::inherited( $field, $old ) + ( $old ? array( 'toolbar' => false ) : array() );
-	}
-
-	/**
 	 * The words of the buttons.
 	 *
 	 * @param array  $field Field.

@@ -81,7 +81,7 @@ class Options {
 		);
 	}
 
-	/** The group of a document, complete, also of one saved before it existed. */
+	/** The group of a document, complete, also of one that has none. */
 	public static function of( array $doc ): array {
 		return self::clean( isset( $doc['settings'][ self::NAME ] ) ? (array) $doc['settings'][ self::NAME ] : array() );
 	}

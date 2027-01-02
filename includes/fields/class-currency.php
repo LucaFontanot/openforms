@@ -70,16 +70,6 @@ class Currency extends Number {
 	}
 
 	/**
-	 * Forms of the first version show the code.
-	 *
-	 * @param array $field Field as given.
-	 * @param bool  $old   Saved by the first version.
-	 */
-	public function inherited( array $field, bool $old ): array {
-		return $old ? array( 'currency_look' => 'code' ) : array();
-	}
-
-	/**
 	 * Cleans the type settings.
 	 *
 	 * @param array $field Field.

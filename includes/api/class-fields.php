@@ -47,9 +47,8 @@ class Fields {
 			return true;
 		}
 		if ( Registry::get( $type ) ) {
-			if ( Registry::taken( $type ) ) {
-				Registry::warn( $type );
-			}
+			// Refused there, and said to the author of the add-on.
+			Registry::register( new Field_Guard( $class ) );
 			/* translators: %s: name of a field type. */
 			return new \WP_Error( 'liberonda_forms_registered', sprintf( __( 'A field type named "%s" is already registered.', 'liberonda-forms' ), $type ), array( 'status' => 409 ) );
 		}

@@ -60,8 +60,6 @@ class Settings {
 	 */
 	public static function get( $path = '' ) {
 		$value = self::merge( self::defaults(), (array) get_option( 'liberonda_forms_settings', array() ) );
-		// An older release accepted any number.
-		$value['spam'] = self::limits( (array) $value['spam'] );
 		if ( '' === (string) $path ) {
 			return $value;
 		}

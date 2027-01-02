@@ -84,16 +84,6 @@ class Date extends Input {
 		);
 	}
 
-	/**
-	 * Forms saved by the first version keep the calendar of the browser.
-	 *
-	 * @param array $field Field as given.
-	 * @param bool  $old   Saved by the first version.
-	 */
-	public function inherited( array $field, bool $old ): array {
-		return $old ? array( 'date_look' => 'native' ) : array();
-	}
-
 	/** Errors whose text the owner may rewrite. */
 	public function error_codes(): array {
 		return parent::error_codes() + array(

@@ -29,7 +29,7 @@ $id    = liberonda_forms_make(
 		'title'  => 'lbflook Form',
 		'fields' => array(
 			$group( 'one', 'name' ),
-			$group( 'both', 'name', array( 'require_both' => true ) ),
+			$group( 'both', 'name', array( 'name_required' => 'both' ) ),
 			array(
 				'key'   => 'p1',
 				'type'  => 'page',

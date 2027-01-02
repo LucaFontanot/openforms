@@ -111,19 +111,6 @@ class Phone extends Input {
 		);
 	}
 
-	/**
-	 * Forms of the first version keep their two boxes.
-	 *
-	 * @param array $field Field as given.
-	 * @param bool  $old   Saved by the first version.
-	 */
-	public function inherited( array $field, bool $old ): array {
-		return $old ? array(
-			'phone_look'     => 'separate',
-			'detect_country' => false,
-		) : array();
-	}
-
 	/** Errors the owner may rewrite. */
 	public function error_codes(): array {
 		return parent::error_codes() + self::unique_error();

@@ -238,16 +238,6 @@
 		wrap.prepend( form );
 	};
 
-	// A page cached by 0.1.0 has the colours of the owner in its HTML and asks for form.css only,
-	// which held their rules then. Both sheets set the property, so their addresses do not matter.
-	const dress = ( { challenge } ) => {
-		const old = document.querySelector( '.liberonda_forms[class*="lbf-d-"]:not([class*="lbf-f-"])' );
-		const id = 'liberonda_forms_design-css';
-		if ( old && challenge && ! document.getElementById( id ) && '0' === window.getComputedStyle( old ).getPropertyValue( '--lbf-dressed' ).trim() ) {
-			document.head.append( make( 'link', { id, rel: 'stylesheet', href: challenge.replace( /challenge(\.min)?\.js/, 'design.min.css' ) } ) );
-		}
-	};
-
 	const boot = () => {
 		for ( const script of document.querySelectorAll( 'script[data-lbf-data]' ) ) {
 			const dom = script.dataset.lbfData;
@@ -258,7 +248,6 @@
 			try {
 				adopt( script, dom );
 				const data = JSON.parse( script.textContent );
-				dress( data );
 				start( data, dom );
 			} catch ( error ) {
 				// Nothing may stay hidden in a form the script could not take over.

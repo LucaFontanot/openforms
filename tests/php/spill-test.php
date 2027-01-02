@@ -58,7 +58,7 @@ liberonda_forms_eq( array( $entry + 1 ), array_column( Spill::waiting(), 0 ), 'a
 Spill::retry();
 liberonda_forms_eq( array( array( $entry + 1 ), array() ), array( array_column( Spill::waiting(), 0 ), $rows() ), 'still refused: it goes on waiting' );
 
-// More than one batch, in the form that 0.1.0 wrote.
+// More than one batch.
 $many = array_map( $job, range( 1, Spill::BATCH * 2 + 5 ) );
 update_option( $option, $many, false );
 $broken = false;

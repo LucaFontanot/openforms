@@ -36,16 +36,7 @@ class Mail_Spill {
 		wp_cache_delete( self::$option, 'options' );
 		wp_cache_delete( 'notoptions', 'options' );
 		$list = get_option( self::$option, array() );
-		$list = is_array( $list ) ? array_values( array_filter( $list, 'is_array' ) ) : array();
-		foreach ( $list as $i => $mail ) {
-			// Messages kept by an earlier version have no name yet.
-			$list[ $i ] += array(
-				'uid'   => md5( serialize( $mail ) . $i ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
-				'tries' => 0,
-				'next'  => 0,
-			);
-		}
-		return $list;
+		return is_array( $list ) ? array_values( array_filter( $list, 'is_array' ) ) : array();
 	}
 
 	/** Change the list; the lock keeps two requests from writing over each other. */
@@ -191,8 +182,8 @@ class Mail_Spill {
 	}
 
 	private static function one( array $mail ) {
-		$uid = isset( $mail['uid'] ) ? $mail['uid'] : null;
-		if ( null === $uid || $mail['next'] > time() ) {
+		$uid = $mail['uid'];
+		if ( $mail['next'] > time() ) {
 			return true;
 		}
 		if ( ! empty( $mail['entry_id'] ) ) {

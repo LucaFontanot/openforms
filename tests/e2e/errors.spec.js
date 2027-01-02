@@ -9,10 +9,10 @@ $every = array();
 foreach ( array( 'text', 'textarea', 'richtext', 'name', 'email', 'phone', 'url', 'username', 'password', 'mask', 'number', 'currency', 'select', 'multiselect', 'radio', 'checkboxes', 'yesno', 'date', 'time', 'daterange', 'address', 'country', 'state', 'postcode', 'hidden', 'privacy', 'terms' ) as $type ) {
 	$every[] = $f( $type, 'f_' . $type, ucfirst( $type ), $req + $two );
 }
-$every[] = $f( 'name', 'both', 'Both names', $req + array( 'require_both' => true ) );
-$every[] = $f( 'name', 'long', 'Full name', $req + array( 'show_prefix' => true, 'show_middle' => true ) );
-$every[] = $f( 'name', 'longboth', 'Full name, both', $req + array( 'show_prefix' => true, 'show_middle' => true, 'require_both' => true ) );
-$every[] = $f( 'address', 'fixed', 'Italian address', $req + array( 'country_mode' => 'fixed', 'country' => 'IT', 'show_line2' => false ) );
+$every[] = $f( 'name', 'both', 'Both names', $req + array( 'name_required' => 'both' ) );
+$every[] = $f( 'name', 'long', 'Full name', $req + array( 'name_format' => 'extended', 'show_prefix' => true, 'show_middle' => true ) );
+$every[] = $f( 'name', 'longboth', 'Full name, both', $req + array( 'name_format' => 'extended', 'show_prefix' => true, 'show_middle' => true, 'name_required' => 'both' ) );
+$every[] = $f( 'address', 'fixed', 'Italian address', $req + array( 'country_mode' => 'fixed', 'country' => 'IT', 'ask_line2' => 'off' ) );
 $every[] = $f( 'address', 'short', 'Hong Kong address', $req + array( 'country_mode' => 'fixed', 'country' => 'HK' ) );
 $every[] = $f( 'address', 'first', 'Address with a first country', $req + array( 'country' => 'US' ) );
 $every[] = $f( 'checkboxes', 'two', 'Two at least.', $req + $two + array( 'min_choices' => 2 ) );
@@ -22,14 +22,14 @@ $every[] = $f( 'text', 'asks', 'Why?', $req );
 $forms['every'] = $make( array( 'title' => 'E2E pages every error', 'fields' => $every ) );
 $forms['mixed'] = $make( array( 'title' => 'E2E pages mixed errors', 'fields' => array(
 	$f( 'name', 'n_one', 'One name', $req ),
-	$f( 'name', 'n_both', 'Both', $req + array( 'require_both' => true ) ),
-	$f( 'name', 'n_free', 'Optional both', array( 'require_both' => true ) ),
+	$f( 'name', 'n_both', 'Both', $req + array( 'name_required' => 'both' ) ),
+	$f( 'name', 'n_free', 'Optional both', array( 'name_required' => 'both' ) ),
 	$f( 'daterange', 'd_need', 'Stay', $req ),
 	$f( 'daterange', 'd_free', 'Optional stay' ),
 	$f( 'address', 'a_need', 'Home', $req + array( 'country_mode' => 'fixed', 'country' => 'IT' ) ),
 	$f( 'address', 'a_free', 'Optional home', array( 'country_mode' => 'fixed', 'country' => 'IT' ) ),
 	$f( 'address', 'a_pick', 'Optional elsewhere' ),
-	$f( 'name', 'n_mid', 'Middle only', $req + array( 'show_middle' => true ) ),
+	$f( 'name', 'n_mid', 'Middle only', $req + array( 'name_format' => 'extended', 'show_middle' => true ) ),
 	$f( 'phone', 'tel', 'Telephone' ),
 ) ) );
 $forms['shop'] = $make( array( 'title' => 'E2E pages shop', 'fields' => array(

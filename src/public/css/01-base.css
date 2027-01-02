@@ -13,8 +13,6 @@
 	--lbf-error: color-mix(in srgb, #d5281b 50%, currentColor);
 	--lbf-soft: color-mix(in srgb, currentColor 7%, transparent);
 	--lbf-accent: var(--wp--preset--color--accent, currentColor);
-	/* 1 in design.css: tells the script which of the two is in the page. */
-	--lbf-dressed: 0;
 	box-sizing: border-box;
 	container: lbf / inline-size;
 	inline-size: 100%;

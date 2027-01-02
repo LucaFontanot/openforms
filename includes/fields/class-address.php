@@ -97,16 +97,6 @@ class Address extends Place {
 	}
 
 	/**
-	 * The setting of the second line under its first name.
-	 *
-	 * @param array $field Field as given.
-	 * @param bool  $old   Saved by the first version.
-	 */
-	public function inherited( array $field, bool $old ): array {
-		return isset( $field['show_line2'] ) && ! rest_sanitize_boolean( $field['show_line2'] ) ? array( 'ask_line2' => 'off' ) : array();
-	}
-
-	/**
 	 * Cleans the type settings.
 	 *
 	 * @param array $field Field.

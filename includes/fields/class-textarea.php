@@ -50,16 +50,6 @@ class Textarea extends Input {
 	}
 
 	/**
-	 * Forms of the first version keep a box of one height.
-	 *
-	 * @param array $field Field as given.
-	 * @param bool  $old   Saved by the first version.
-	 */
-	public function inherited( array $field, bool $old ): array {
-		return $old ? array( 'auto_grow' => false ) : array();
-	}
-
-	/**
 	 * Cleans the type settings.
 	 *
 	 * @param array $field Field.

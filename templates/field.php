@@ -4,7 +4,7 @@
  * icon (beside the label, safe SVG or empty), tooltip (escaped, or empty), help_above (bool), inside (bool: the label is in the box).
  *
  * @package Liberonda\Forms
- * @version 1.1
+ * @version 1.0
  */
 
 defined( 'ABSPATH' ) || exit;

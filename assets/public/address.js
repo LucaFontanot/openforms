@@ -77,7 +77,7 @@
 	const apply = ( box, config, data ) => {
 		let after = box.querySelector( '[data-lbf-part="country"]' );
 		// For the check before sending.
-		const ask = config.ask || {};
+		const ask = config.ask;
 		const needs = data.format.filter( ( name ) => 'required' === ask[ name ] || ( ! ask[ name ] && data.required.includes( name ) ) );
 		box.dataset.lbfNeeds = needs.join( ' ' );
 

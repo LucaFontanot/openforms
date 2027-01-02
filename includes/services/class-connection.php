@@ -162,7 +162,7 @@ abstract class Connection extends Integration {
 	/** Whatever must never be written down: keys, addresses that work like keys, tokens. */
 	public function hidden() {
 		foreach ( $this->keys() as $item ) {
-			// Reading a key, even one from before there was a vault, makes it known as a secret.
+			// Reading a key makes it known as a secret.
 			$value = $this->key( $item['key'] );
 			if ( 'secret' === $item['type'] ) {
 				Vault::hide( $value );

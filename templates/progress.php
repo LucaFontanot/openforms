@@ -3,7 +3,7 @@
  * Progress through the pages, shown by the script. $data: id, type (bar|percent|steps|dots|tabs), titles (escaped), label (escaped).
  *
  * @package Liberonda\Forms
- * @version 1.1
+ * @version 1.0
  */
 
 defined( 'ABSPATH' ) || exit;

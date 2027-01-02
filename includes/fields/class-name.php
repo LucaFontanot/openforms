@@ -119,21 +119,6 @@ class Name extends Input {
 	}
 
 	/**
-	 * Settings under the names they had first.
-	 *
-	 * @param array $field Field as given.
-	 * @param bool  $old   Saved by the first version.
-	 */
-	public function inherited( array $field, bool $old ): array {
-		$asked = ! empty( $field['show_prefix'] ) || ! empty( $field['show_middle'] ) || ! empty( $field['show_suffix'] );
-
-		return ( $old ? array( 'label_position' => '' ) : array() ) + array(
-			'name_format'   => $asked ? 'extended' : 'first_last',
-			'name_required' => empty( $field['require_both'] ) ? 'any' : 'both',
-		);
-	}
-
-	/**
 	 * Cleans the type settings.
 	 *
 	 * @param array $field Field.

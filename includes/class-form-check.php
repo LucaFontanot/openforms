@@ -45,9 +45,6 @@ class Form_Check {
 			if ( ! $type ) {
 				/* translators: %s: field label. */
 				$add( 'warning', 'unknown_type', sprintf( __( 'The field "%s" needs a plugin that is not active. Visitors do not see it.', 'liberonda-forms' ), Fields::called( $field ) ), $field['key'] );
-			} elseif ( ! empty( $field['left_over'] ) ) {
-				/* translators: 1: field label, 2: name of a kind of field. */
-				$add( 'warning', 'type_taken', sprintf( __( 'The field "%1$s" was made by another plugin. Liberonda Forms now has a kind of field with the same name, "%2$s", and uses its own: look at its settings and try the form. What the other plugin had set is kept. When all is well, put a new field in its place and this note goes away.', 'liberonda-forms' ), Fields::called( $field ), $type->name() ), $field['key'] );
 			}
 		}
 		$decides = array_flip( Abilities_Kept::decides( $doc ) );

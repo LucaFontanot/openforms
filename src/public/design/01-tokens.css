@@ -91,8 +91,6 @@
 }
 
 .lbf {
-	--lbf-dressed: 1;
-
 	/* The form itself. */
 	&.lbf-d-max_width { max-inline-size: var(--lbf-max_width); }
 	&.lbf-d-align-center { margin-inline: auto; }

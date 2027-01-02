@@ -14,7 +14,7 @@ use Liberonda\Forms\Payments\Flow;
 use Liberonda\Forms\Payments\Gateways;
 use Liberonda\Forms\Payments\Store;
 
-update_option( Integrations::OPTION . 'paypal', array( 'mode' => 'test', 'test_client' => 'client', 'test_secret' => 'shh', 'test_hook' => 'WH-1' ), false );
+liberonda_forms_pay_keys( 'paypal', array( 'mode' => 'test', 'test_client' => 'client', 'test_secret' => 'shh', 'test_hook' => 'WH-1' ) );
 
 $pp = (object) array(
 	'asked'  => array(),

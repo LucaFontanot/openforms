@@ -37,7 +37,12 @@ register_shutdown_function(
 		}
 	}
 );
-update_option( Integrations::OPTION . 'stripe', array( 'mode' => 'test', 'test_secret' => 'sk_test_abc', 'test_hook' => 'whsec_test' ), false );
+/** Settings of a way to pay as the site stores them: secrets sealed. */
+function liberonda_forms_pay_keys( $id, array $values ) {
+	$schema = Liberonda\Forms\Integration_Settings::schema( Liberonda\Forms\Services\Library::find( $id ), 'site_settings' );
+	update_option( Integrations::OPTION . $id, Liberonda\Forms\Integration_Settings::sealed( $schema, $values ), false );
+}
+liberonda_forms_pay_keys( 'stripe', array( 'mode' => 'test', 'test_secret' => 'sk_test_abc', 'test_hook' => 'whsec_test' ) );
 update_option( Integrations::OPTION . 'bank', array( 'holder' => 'Shop', 'account' => 'IT60X0542811101000000123456' ), false );
 
 // The invented Stripe: sessions by their number, and what was asked of it.

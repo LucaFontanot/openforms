@@ -146,7 +146,7 @@ liberonda_forms_eq( array(), liberonda_forms_codes( $field, array( 'first' => 'A
 liberonda_forms_eq( array(), liberonda_forms_codes( $field, array( 'last' => 'Sukarno' ), array( 'required' => true ) ), 'last name alone' );
 liberonda_forms_eq( array( 'first:required' ), liberonda_forms_codes( $field, array(), array( 'required' => true ) ), 'no name at all: the first is asked for' );
 liberonda_forms_ok( false === strpos( Fields::get( 'name' )->control( $field, null, liberonda_forms_ctx( array( 'required' => true ) ) ), ' required' ), 'browser does not ask for both' );
-$both = liberonda_forms_field( 'name', array( 'require_both' => true ) );
+$both = liberonda_forms_field( 'name', array( 'name_required' => 'both' ) );
 liberonda_forms_eq( array( 'last:required' ), liberonda_forms_codes( $both, array( 'first' => 'Ada' ), array( 'required' => true ) ), 'owner asks both' );
 liberonda_forms_ok( false !== strpos( Fields::get( 'name' )->control( $both, null, liberonda_forms_ctx( array( 'required' => true ) ) ), ' required' ), 'browser asks both' );
 liberonda_forms_eq( 'Ada Lovelace', Fields::get( 'name' )->format( liberonda_forms_parse( $field, array( 'first' => ' Ada ', 'last' => 'Lovelace' ) ), $field, 'en_US' ), 'full name' );
@@ -327,7 +327,7 @@ $neutral = Fields::get( 'address' )->control( $field, null, liberonda_forms_ctx(
 foreach ( array( 'country', 'line1', 'line2', 'city', 'state', 'postcode' ) as $part ) {
 	liberonda_forms_ok( false !== strpos( $neutral, 'name="liberonda_forms[a][' . $part . ']"' ) && false !== strpos( $neutral, 'id="lbf-1-a-' . $part . '"' ), "neutral $part" );
 }
-$fixed = liberonda_forms_field( 'address', array( 'country_mode' => 'fixed', 'country' => 'US', 'show_line2' => false ) );
+$fixed = liberonda_forms_field( 'address', array( 'country_mode' => 'fixed', 'country' => 'US', 'ask_line2' => 'off' ) );
 $html  = Fields::get( 'address' )->control( $fixed, null, liberonda_forms_ctx() );
 liberonda_forms_ok( false !== strpos( $html, 'ZIP code' ) && false !== strpos( $html, '<option value="CA">California' ) && false === strpos( $html, '[line2]' ), 'fixed country' );
 liberonda_forms_eq( 'US', liberonda_forms_parse( $fixed, array( 'country' => 'IT' ) )['country'], 'fixed country wins' );

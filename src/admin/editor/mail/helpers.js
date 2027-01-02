@@ -10,7 +10,7 @@ export const EMPTY_LOOK = { theme: '', accent: '', background: '', card: '', tex
 export const EMPTY_DELAY = { mode: 'now', amount: 1, unit: 'hours', field: '', side: 'before', time: '09:00' };
 export const EMPTY_ATTACH = { uploads: false, csv: false, files: [] };
 
-// Every key, also for an e-mail written before the designer.
+// Every key, also for an e-mail that has a plain message only.
 export const whole = ( n ) => ( {
 	preheader: '',
 	format: 'text',

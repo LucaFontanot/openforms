@@ -132,7 +132,7 @@ class Group {
 	}
 
 	/**
-	 * The group of a document, also of one saved before there was any.
+	 * The group of a document, also of one that has none.
 	 *
 	 * @param array $doc Document.
 	 */

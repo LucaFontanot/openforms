@@ -100,7 +100,7 @@ Extend `Field` and write `type()` (`[a-z][a-z0-9_-]{0,39}`) and `name()`. Overri
 
 Rules of the editor use the stored value, so conditions work on your field as on any other. A method that throws is replaced by the behaviour of a text field, and the error goes to the debug log. When your plugin is off, forms and answers keep the field: the editor shows it with a warning and saves it unchanged, visitors do not see its input.
 
-Begin the name of a type with that of your plugin, as `acme_stars`: a plain name such as `rating` belongs to Liberonda Forms, now or in a later version. `register()` answers `liberonda_forms_registered` for a name that is taken. Forms made with your type before Liberonda Forms had the name still open, with the field of Liberonda Forms; the settings of yours are kept in `left_over`, and the editor tells the owner.
+Begin the name of a type with that of your plugin, as `acme_stars`: a plain name such as `rating` belongs to Liberonda Forms, now or in a later version. A name that is taken, built in or of another plugin, is not replaced: `register()` answers `liberonda_forms_registered` and reports it with `_doing_it_wrong()`.
 
 Put the class and its registration inside `liberonda_forms_loaded`, as below. A plugin that WordPress loads before Liberonda Forms (the order is alphabetical) would otherwise stop the whole site with "class not found".
 
