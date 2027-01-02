@@ -73,6 +73,8 @@ test( 'site settings of an integration: the secret is never shown, empty keeps, 
 	await own.getByRole( 'button', { name: 'Save', exact: true } ).click();
 	await expect( own ).toContainText( 'One is stored and is never shown.' );
 	await expect( key ).toHaveValue( '' );
+	// The connection is still being tried: Enter does nothing while the button is busy.
+	await expect( own.locator( 'button[aria-busy]' ) ).toHaveCount( 0 );
 	await account.fill( 'north' );
 	await account.press( 'Enter' );
 	await expect( own.getByRole( 'button', { name: 'Save', exact: true } ) ).toBeDisabled();
