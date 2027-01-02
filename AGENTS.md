@@ -23,6 +23,8 @@ Design (Italian) and contracts between the parts: `docs/superpowers/`, kept by t
 - A form has a working copy and published versions. Visitors see versions only. Saving and publishing check the revision under a row lock (`Form_Lock`).
 - A message is saved before anything else happens to it. Nothing the anti-bot stops is thrown away; a failing filter or mail never turns a saved message into an error.
 - Cached pages have no nonce: public routes do nothing in the name of a user. No cookies for visitors.
+- A public route says so: `Rest::ANYONE` and a comment with the reason. An empty capability lets nobody in.
+- Styles and scripts go through WordPress (`wp_enqueue_*`, `Assets::inline_style()`, `Assets::tag()` where no queue is printed, `wp_get_inline_script_tag()`), never a tag written by hand. E-mails and PDFs are the exception.
 - No request to outside services unless the owner switches that service on. A form with no service on makes none, and nothing of an outside service loads in a page unless its form uses it. Only a captcha and a payment may make the visitor wait, with a short timeout. DNS is asked by WP-Cron, or when an administrator presses the button that checks the sender.
 - Keys of services: only in site settings, encrypted (`Services\Vault`), never in a document or sent back to the browser. Requests go through `Services\Http`, which refuses private hosts.
 - The conditions of `class-logic.php` and of the script agree: `tests/vectors/logic.json`. So do the telephone numbers of `Phone_Numbers` and of `assets/public/phone.js`: `tests/vectors/phone.json`.
