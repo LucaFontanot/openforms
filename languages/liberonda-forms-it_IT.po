@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Liberonda Forms\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/liberonda-forms\n"
-"POT-Creation-Date: 2027-01-02T12:59:33+00:00\n"
+"POT-Creation-Date: 2027-01-02T13:19:06+00:00\n"
 "Language: it_IT\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -22,9 +22,9 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. Plugin Name of the plugin
-#: liberonda-forms.php includes/class-abilities.php includes/class-settings.php
-msgid "Liberonda Forms"
-msgstr "Liberonda Forms"
+#: liberonda-forms.php
+msgid "Liberonda Forms – Multilingual Form Builder"
+msgstr "Liberonda Forms – Moduli multilingue"
 
 #. Description of the plugin
 #: liberonda-forms.php
@@ -920,7 +920,7 @@ msgstr ""
 "minuscole, numeri, - e _."
 
 #. translators: %s: name of a field type.
-#: includes/api/class-fields.php
+#: includes/api/class-fields.php includes/class-fields.php
 #, php-format
 msgid "A field type named \"%s\" is already registered."
 msgstr "Un tipo di campo chiamato \"%s\" è già registrato."
@@ -1617,6 +1617,10 @@ msgstr ""
 msgid "Copied from form %d through an AI assistant."
 msgstr "Copiato dal modulo %d tramite un assistente IA."
 
+#: includes/class-abilities-forms.php
+msgid "You are not allowed to read entries."
+msgstr "Non hai i permessi per leggere i messaggi ricevuti."
+
 #. translators: %s: name of a field type.
 #: includes/class-abilities-forms.php
 #, php-format
@@ -1804,6 +1808,10 @@ msgstr "Una scelta che decide chi riceve un'email: la scrive una persona."
 #, php-format
 msgid "%d of them are waiting for a person."
 msgstr "%d di questi aspettano una persona."
+
+#: includes/class-abilities.php includes/class-settings.php
+msgid "Liberonda Forms"
+msgstr "Liberonda Forms"
 
 #: includes/class-abilities.php
 msgid "Build forms and read what was sent through them."
@@ -3054,16 +3062,6 @@ msgstr ""
 "(%s), quindi potrebbe non essere avvenuto. Ciò che quel plugin registra, "
 "come un consenso di Liberonda Privacy, può mancare per questo messaggio."
 
-#. translators: %s: name of a field type.
-#: includes/class-fields.php
-#, php-format
-msgid ""
-"Liberonda Forms has a field type named \"%s\" of its own. Begin the name of "
-"yours with that of your plugin."
-msgstr ""
-"Liberonda Forms ha già un tipo di campo chiamato \"%s\". Fai iniziare il "
-"nome del tuo con quello del tuo plugin."
-
 #: includes/class-font-files.php
 msgid "The answer of Google Fonts could not be read."
 msgstr "Non è stato possibile leggere la risposta di Google Fonts."
@@ -3161,21 +3159,6 @@ msgid ""
 "The field \"%s\" needs a plugin that is not active. Visitors do not see it."
 msgstr ""
 "Il campo \"%s\" richiede un plugin non attivo. I visitatori non lo vedono."
-
-#. translators: 1: field label, 2: name of a kind of field.
-#: includes/class-form-check.php
-#, php-format
-msgid ""
-"The field \"%1$s\" was made by another plugin. Liberonda Forms now has a "
-"kind of field with the same name, \"%2$s\", and uses its own: look at its "
-"settings and try the form. What the other plugin had set is kept. When all "
-"is well, put a new field in its place and this note goes away."
-msgstr ""
-"Il campo \"%1$s\" era di un altro plugin. Ora Liberonda Forms ha un tipo di "
-"campo con lo stesso nome, \"%2$s\", e usa il proprio: guarda le sue "
-"impostazioni e prova il modulo. Quello che l'altro plugin aveva impostato è "
-"conservato. Quando va tutto bene, metti al suo posto un campo nuovo e questo "
-"avviso sparisce."
 
 #. translators: %s: field label.
 #: includes/class-form-check.php

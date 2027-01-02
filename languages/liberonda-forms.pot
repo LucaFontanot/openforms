@@ -8,17 +8,15 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T21:47:28+00:00\n"
-"Project-Id-Version: Liberonda Forms 0.3.0\n"
+"POT-Creation-Date: 2027-01-02T13:19:06+00:00\n"
+"Project-Id-Version: Liberonda Forms – Multilingual Form Builder 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/liberonda-forms\n"
 "X-Domain: liberonda-forms\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 #: liberonda-forms.php:3
-#: includes/class-abilities.php:36
-#: includes/class-settings.php:149
-msgid "Liberonda Forms"
+msgid "Liberonda Forms – Multilingual Form Builder"
 msgstr ""
 
 #. Description of the plugin
@@ -89,7 +87,7 @@ msgstr ""
 
 #: includes/after/class-accounts.php:239
 #: includes/after/class-accounts.php:261
-#: includes/after/class-front-entries.php:167
+#: includes/after/class-front-entries.php:169
 #: includes/restrictions/class-screen.php:188
 #: src/admin/editor/limits/messages.jsx:43
 msgid "Log in"
@@ -380,43 +378,43 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: includes/after/class-front-entries.php:155
+#: includes/after/class-front-entries.php:157
 msgid "This form shows no entries on pages. Turn it on in its tab \"After sending\"."
 msgstr ""
 
-#: includes/after/class-front-entries.php:160
+#: includes/after/class-front-entries.php:162
 msgid "Choose in the form which answers everybody may read."
 msgstr ""
 
-#: includes/after/class-front-entries.php:167
+#: includes/after/class-front-entries.php:169
 msgid "Log in to see what you sent."
 msgstr ""
 
-#: includes/after/class-front-entries.php:184
+#: includes/after/class-front-entries.php:186
 #: src/admin/editor/add-to-page.jsx:47
 msgid "Nothing found."
 msgstr ""
 
-#: includes/after/class-front-entries.php:184
+#: includes/after/class-front-entries.php:186
 #: src/admin/editor/after/places.jsx:66
 #: src/admin/look/gallery.jsx:67
 msgid "Nothing here yet."
 msgstr ""
 
-#: includes/after/class-front-entries.php:212
+#: includes/after/class-front-entries.php:214
 msgid "Being checked"
 msgstr ""
 
-#: includes/after/class-front-entries.php:213
+#: includes/after/class-front-entries.php:215
 msgid "Accepted"
 msgstr ""
 
-#: includes/after/class-front-entries.php:214
+#: includes/after/class-front-entries.php:216
 msgid "Not accepted"
 msgstr ""
 
-#: includes/after/class-front-entries.php:231
-#: includes/after/class-front-entries.php:239
+#: includes/after/class-front-entries.php:233
+#: includes/after/class-front-entries.php:241
 #: includes/after/class-pdf-document.php:247
 #: includes/class-merge-tags.php:373
 #: includes/data/templates/business.php:220
@@ -432,16 +430,16 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
-#: includes/after/class-front-entries.php:232
+#: includes/after/class-front-entries.php:234
 #: src/admin/pages/forms.jsx:106
 #: src/admin/pages/mail.jsx:109
 msgid "Actions"
 msgstr ""
 
-#: includes/after/class-front-entries.php:270
 #: includes/after/class-front-entries.php:272
+#: includes/after/class-front-entries.php:274
 #: includes/fields/class-choice-controls.php:175
-#: includes/fields/class-phone.php:280
+#: includes/fields/class-phone.php:267
 #: src/admin/editor/after/places.jsx:61
 #: src/admin/pages/entries.jsx:198
 #: src/admin/pages/mail.jsx:120
@@ -450,22 +448,22 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: includes/after/class-front-entries.php:282
+#: includes/after/class-front-entries.php:284
 msgid "Pages of the list"
 msgstr ""
 
-#: includes/after/class-front-entries.php:283
+#: includes/after/class-front-entries.php:285
 msgid "Previous"
 msgstr ""
 
-#: includes/after/class-front-entries.php:285
+#: includes/after/class-front-entries.php:287
 #: src/admin/pages/unfinished.jsx:18
 #: src/admin/ui/overlays.jsx:96
 #, js-format,php-format
 msgid "Page %1$d of %2$d"
 msgstr ""
 
-#: includes/after/class-front-entries.php:286
+#: includes/after/class-front-entries.php:288
 #: includes/class-cleaner.php:238
 #: src/admin/editor/canvas.jsx:201
 msgid "Next"
@@ -876,12 +874,13 @@ msgid "The name of a field type has up to 40 lowercase letters, numbers, - and _
 msgstr ""
 
 #. translators: %s: name of a field type.
-#: includes/api/class-fields.php:54
+#: includes/api/class-fields.php:53
+#: includes/class-fields.php:43
 #, php-format
 msgid "A field type named \"%s\" is already registered."
 msgstr ""
 
-#: includes/api/class-fields.php:82
+#: includes/api/class-fields.php:81
 msgid "There is no field type with this name."
 msgstr ""
 
@@ -1036,7 +1035,7 @@ msgstr ""
 #: includes/captcha/class-akismet.php:44
 #: includes/captcha/class-friendly.php:47
 #: includes/captcha/class-recaptcha-enterprise.php:50
-#: includes/payments/class-mollie.php:61
+#: includes/payments/class-mollie.php:66
 #: includes/payments/class-nexi.php:55
 #: includes/payments/class-sumup.php:54
 #: includes/services/crm/class-freshsales.php:48
@@ -1457,92 +1456,96 @@ msgstr ""
 msgid "Copied from form %d through an AI assistant."
 msgstr ""
 
+#: includes/class-abilities-forms.php:356
+msgid "You are not allowed to read entries."
+msgstr ""
+
 #. translators: %s: name of a field type.
-#: includes/class-abilities-forms.php:459
+#: includes/class-abilities-forms.php:467
 #, php-format
 msgid "There is no field type \"%s\". list-field-types gives the types."
 msgstr ""
 
 #. translators: %s: id of an integration.
-#: includes/class-abilities-forms.php:481
+#: includes/class-abilities-forms.php:489
 #, php-format
 msgid "There is no integration \"%s\". list-field-types gives the integrations."
 msgstr ""
 
 #. translators: %s: list of operators.
-#: includes/class-abilities-forms.php:505
+#: includes/class-abilities-forms.php:513
 #, php-format
 msgid "A rule is {\"field\",\"op\",\"value\"} or a group {\"match\",\"rules\"}, at most five deep. \"op\" is one of: %s."
 msgstr ""
 
 #. translators: %s: locale.
-#: includes/class-abilities-forms.php:523
+#: includes/class-abilities-forms.php:531
 #, php-format
 msgid "Put \"%s\" in \"languages\" before translating into it; the main language has no translations."
 msgstr ""
 
 #. translators: 1: names, 2: names.
-#: includes/class-abilities-forms.php:529
+#: includes/class-abilities-forms.php:537
 #, php-format
 msgid "There is no text \"%1$s\". The paths of this form are: %2$s."
 msgstr ""
 
-#: includes/class-abilities-guard.php:259
+#: includes/class-abilities-guard.php:257
 msgid "a person connects a form to other services"
 msgstr ""
 
-#: includes/class-abilities-guard.php:262
+#: includes/class-abilities-guard.php:260
 msgid "it is not among the things an assistant may change"
 msgstr ""
 
-#: includes/class-abilities-guard.php:282
+#: includes/class-abilities-guard.php:280
 msgid "a link or address with a {tag}"
 msgstr ""
 
-#: includes/class-abilities-guard.php:282
+#: includes/class-abilities-guard.php:280
 msgid "it would send answers to whoever owns the address"
 msgstr ""
 
-#: includes/class-abilities-guard.php:285
+#: includes/class-abilities-guard.php:283
 msgid "the title is shown in e-mails and pages: a person writes an address in it"
 msgstr ""
 
-#: includes/class-abilities-guard.php:361
+#: includes/class-abilities-guard.php:359
 msgid "an assistant sets no initial value and no \"set\" rule on an e-mail field"
 msgstr ""
 
-#: includes/class-abilities-guard.php:376
+#: includes/class-abilities-guard.php:374
 msgid "it decides where answers go, what is kept or who can send the form"
 msgstr ""
 
 #. translators: %s: {site:email}.
-#: includes/class-abilities-guard.php:396
+#: includes/class-abilities-guard.php:394
 #, php-format
 msgid "a new form sends its e-mail to %s, always, with no copies, rules or addresses in the text"
 msgstr ""
 
-#: includes/class-abilities-guard.php:407
+#: includes/class-abilities-guard.php:405
 msgid "who gets an e-mail, and when, is set by a person (keep the \"id\" of the e-mails you send back)"
 msgstr ""
 
-#: includes/class-abilities-guard.php:420
+#: includes/class-abilities-guard.php:418
 msgid "the words of an e-mail can change, but no {tag} or address can be added to them"
 msgstr ""
 
-#: includes/class-abilities-guard.php:433
+#: includes/class-abilities-guard.php:431
 msgid "where visitors are sent is set by a person"
 msgstr ""
 
-#: includes/class-abilities-guard.php:504
+#: includes/class-abilities-guard.php:502
 msgid "it is a setting an assistant does not know"
 msgstr ""
 
-#: includes/class-abilities-guard.php:522
+#: includes/class-abilities-guard.php:520
 msgid "its answers are or were marked as sensitive: it is not opened, removed, renamed or changed in type"
 msgstr ""
 
 #. translators: 1: what was to be changed, 2: why not.
-#: includes/class-abilities-guard.php:584
+#: includes/class-abilities-guard.php:582
 #, php-format
 msgid "\"%1$s\" cannot be changed by an assistant: %2$s. Ask a person to do it in the Liberonda Forms panel."
 msgstr ""
@@ -1589,6 +1592,11 @@ msgstr ""
 #: includes/class-abilities-partial.php:144
 #, php-format
 msgid "%d of them are waiting for a person."
+msgstr ""
+
+#: includes/class-abilities.php:36
+#: includes/class-settings.php:147
+msgid "Liberonda Forms"
 msgstr ""
 
 #: includes/class-abilities.php:37
@@ -1780,7 +1788,7 @@ msgstr ""
 #: includes/data/templates/survey.php:54
 #: includes/data/templates/survey.php:73
 #: includes/drafts/class-view.php:108
-#: templates/draft.php:60
+#: templates/draft.php:66
 #: src/admin/editor/canvas.jsx:201
 #: src/admin/editor/mail/preview.jsx:71
 #: src/admin/look/thumb.jsx:15
@@ -2281,7 +2289,7 @@ msgid "Semibold"
 msgstr ""
 
 #: includes/class-design-tokens.php:37
-#: includes/fields/class-richtext.php:63
+#: includes/fields/class-richtext.php:53
 #: src/admin/editor/mail/rich.jsx:287
 msgid "Bold"
 msgstr ""
@@ -2623,7 +2631,7 @@ msgid "Upright"
 msgstr ""
 
 #: includes/class-design-tokens.php:103
-#: includes/fields/class-richtext.php:64
+#: includes/fields/class-richtext.php:54
 #: src/admin/editor/mail/rich.jsx:288
 msgid "Italic"
 msgstr ""
@@ -3062,12 +3070,6 @@ msgstr ""
 msgid "A check of another plugin failed when this entry was received (%s), so it may not have taken place. What that plugin records, such as a consent of Liberonda Privacy, can be missing for this entry."
 msgstr ""
 
-#. translators: %s: name of a field type.
-#: includes/class-fields.php:64
-#, php-format
-msgid "Liberonda Forms has a field type named \"%s\" of its own. Begin the name of yours with that of your plugin."
-msgstr ""
-
 #: includes/class-font-files.php:41
 #: includes/class-font-files.php:130
 msgid "The answer of Google Fonts could not be read."
@@ -3171,87 +3173,81 @@ msgstr ""
 msgid "The field \"%s\" needs a plugin that is not active. Visitors do not see it."
 msgstr ""
 
-#. translators: 1: field label, 2: name of a kind of field.
-#: includes/class-form-check.php:50
-#, php-format
-msgid "The field \"%1$s\" was made by another plugin. Liberonda Forms now has a kind of field with the same name, \"%2$s\", and uses its own: look at its settings and try the form. What the other plugin had set is kept. When all is well, put a new field in its place and this note goes away."
-msgstr ""
-
 #. translators: %s: field label.
-#: includes/class-form-check.php:58
+#: includes/class-form-check.php:55
 #, php-format
 msgid "The field \"%s\" chooses who gets an e-mail or where the visitor goes, and has a value set in advance or by a rule. Check that it is what you want."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/class-form-check.php:84
+#: includes/class-form-check.php:81
 #, php-format
 msgid "Rules read the field \"%s\", which is sensitive: what they show or fill tells something about the answer."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/class-form-check.php:91
+#: includes/class-form-check.php:88
 #, php-format
 msgid "The copy to the sender goes to the first e-mail field that is filled in, now \"%s\". Choose the field in the settings of the copy."
 msgstr ""
 
-#: includes/class-form-check.php:103
+#: includes/class-form-check.php:100
 msgid "Add at least one field that people can fill in."
 msgstr ""
 
 #. translators: %d: number of levels.
-#: includes/class-form-check.php:112
+#: includes/class-form-check.php:109
 #, php-format
 msgid "A condition has more than %d levels of groups."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/class-form-check.php:115
+#: includes/class-form-check.php:112
 #, php-format
 msgid "A rule of the field \"%s\" is not finished: choose the field it looks at."
 msgstr ""
 
-#: includes/class-form-check.php:115
+#: includes/class-form-check.php:112
 msgid "A condition of an e-mail or a message is not finished: choose the field it looks at."
 msgstr ""
 
 #. translators: 1: field label, 2: label of a group of fields.
-#: includes/class-form-check.php:119
+#: includes/class-form-check.php:116
 #, php-format
 msgid "A condition uses \"%1$s\", which has an answer in each row of \"%2$s\". Only the fields of the same row can look at it; from outside, use the number of rows."
 msgstr ""
 
 #. translators: %s: field key.
-#: includes/class-form-check.php:122
+#: includes/class-form-check.php:119
 #, php-format
 msgid "A condition uses the field \"%s\", which does not exist."
 msgstr ""
 
 #. translators: 1: a value, 2: field label.
-#: includes/class-form-check.php:133
+#: includes/class-form-check.php:130
 #, php-format
 msgid "A condition compares with \"%1$s\", which is not a choice of \"%2$s\"."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/class-form-check.php:162
+#: includes/class-form-check.php:159
 #, php-format
 msgid "The field \"%s\" has two options with the same value."
 msgstr ""
 
-#: includes/class-form-check.php:166
+#: includes/class-form-check.php:163
 #: src/admin/editor/form-settings.jsx:76
 msgid "Stop after this many entries"
 msgstr ""
 
-#: includes/class-form-check.php:167
-#: includes/class-settings.php:103
+#: includes/class-form-check.php:164
+#: includes/class-settings.php:101
 #: src/admin/editor/form-settings.jsx:86
 #: src/admin/pages/settings.jsx:119
 msgid "Delete entries after this many days"
 msgstr ""
 
-#: includes/class-form-check.php:168
+#: includes/class-form-check.php:165
 #: src/admin/editor/after/download.jsx:133
 #: src/admin/editor/after/pdf.jsx:223
 #: src/admin/editor/copy.jsx:28
@@ -3261,48 +3257,48 @@ msgid "Days the link works"
 msgstr ""
 
 #. translators: 1: name of a setting, 2: what it holds.
-#: includes/class-form-check.php:178
-#: includes/class-settings.php:117
+#: includes/class-form-check.php:175
+#: includes/class-settings.php:115
 #, php-format
 msgid "\"%2$s\" in \"%1$s\" cannot be read as a whole number. Write digits only, like 1000."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/class-form-check.php:187
+#: includes/class-form-check.php:184
 #, php-format
 msgid "Whether \"%s\" is visible depends on itself."
 msgstr ""
 
-#: includes/class-form-check.php:197
+#: includes/class-form-check.php:194
 msgid "No e-mail tells you about new answers."
 msgstr ""
 
 #. translators: %s: name of the e-mail.
-#: includes/class-form-check.php:202
+#: includes/class-form-check.php:199
 #, php-format
 msgid "The e-mail \"%s\" has no recipient."
 msgstr ""
 
 #. translators: %s: field key.
-#: includes/class-form-check.php:208
+#: includes/class-form-check.php:205
 #, php-format
 msgid "A placeholder or setting uses the field \"%s\", which does not exist."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/class-form-check.php:243
+#: includes/class-form-check.php:240
 #, php-format
 msgid "\"%s\" can link to your privacy policy: choose the page of the site that holds it, or make one. Until then visitors read the words without a link."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/class-form-check.php:250
+#: includes/class-form-check.php:247
 #, php-format
 msgid "The field \"%s\" links to the terms, but has no address for them, so visitors get no link."
 msgstr ""
 
 #. translators: 1: field label, 2: name of a parameter of the address, 3: another name.
-#: includes/class-form-check.php:278
+#: includes/class-form-check.php:275
 #, php-format
 msgid "The field \"%1$s\": WordPress reads \"%2$s\" in the address itself, so the page would not open. Choose another name, such as \"%3$s\"."
 msgstr ""
@@ -3389,8 +3385,8 @@ msgstr ""
 #: includes/data/templates/booking.php:90
 #: includes/data/templates/hospitality.php:22
 #: includes/data/templates/property.php:25
-#: includes/fields/class-date.php:453
-#: includes/fields/class-date.php:454
+#: includes/fields/class-date.php:443
+#: includes/fields/class-date.php:444
 #: includes/fields/class-time.php:24
 #: includes/services/work/class-google-calendar.php:59
 #: src/admin/editor/after/places.jsx:19
@@ -3909,15 +3905,15 @@ msgstr ""
 msgid "Write the name of the server before you switch it on."
 msgstr ""
 
-#: includes/class-mail-spill.php:82
+#: includes/class-mail-spill.php:73
 msgid "An e-mail could not be queued and was not kept, because too many are already waiting. What was sent is in this entry."
 msgstr ""
 
-#: includes/class-mail-spill.php:84
+#: includes/class-mail-spill.php:75
 msgid "An e-mail could not be queued. It will be tried again."
 msgstr ""
 
-#: includes/class-mail-spill.php:269
+#: includes/class-mail-spill.php:260
 msgid "An e-mail could not be queued after several attempts and was given up. What was sent is in this entry."
 msgstr ""
 
@@ -4352,7 +4348,7 @@ msgid "Number (ID) of the page"
 msgstr ""
 
 #: includes/class-merge-tags.php:396
-#: includes/fields/class-name.php:170
+#: includes/fields/class-name.php:155
 msgid "Full name"
 msgstr ""
 
@@ -4406,7 +4402,7 @@ msgid "Another detail of the profile, by its key"
 msgstr ""
 
 #: includes/class-merge-tags.php:404
-#: includes/fields/class-date.php:415
+#: includes/fields/class-date.php:405
 msgid "Today"
 msgstr ""
 
@@ -4709,7 +4705,7 @@ msgstr ""
 msgid "You cannot see this preview."
 msgstr ""
 
-#: includes/class-preview.php:163
+#: includes/class-preview.php:170
 #: src/admin/editor/commands.jsx:39
 #: src/admin/editor/index.jsx:166
 #: src/admin/editor/index.jsx:204
@@ -4895,7 +4891,7 @@ msgstr ""
 msgid "New page"
 msgstr ""
 
-#: includes/class-renderer-fields.php:285
+#: includes/class-renderer-fields.php:286
 msgid "(required)"
 msgstr ""
 
@@ -4956,8 +4952,8 @@ msgstr ""
 #: includes/class-rest-mail.php:71
 #: includes/class-rest-mail.php:85
 #: includes/payments/class-flow.php:230
-#: includes/payments/class-notice.php:52
-#: includes/payments/class-notice.php:139
+#: includes/payments/class-notice.php:53
+#: includes/payments/class-notice.php:140
 #: includes/payments/class-rest-payments.php:45
 #: includes/payments/class-store.php:237
 #: includes/services/class-rest-services.php:62
@@ -5024,22 +5020,22 @@ msgstr ""
 msgid "This is how the e-mails of your forms look."
 msgstr ""
 
-#: includes/class-rest-public.php:43
-#: includes/class-rest-uploads.php:84
+#: includes/class-rest-public.php:44
+#: includes/class-rest-uploads.php:85
 #: includes/class-submission.php:156
 #: includes/drafts/class-saving.php:71
 msgid "This form is not available."
 msgstr ""
 
-#: includes/class-rest-public.php:95
+#: includes/class-rest-public.php:96
 msgid "The copy can no longer be sent."
 msgstr ""
 
-#: includes/class-rest-public.php:109
+#: includes/class-rest-public.php:110
 msgid "Too many copies were asked for. Please try again later."
 msgstr ""
 
-#: includes/class-rest-public.php:117
+#: includes/class-rest-public.php:118
 msgid "The copy is on its way."
 msgstr ""
 
@@ -5060,29 +5056,29 @@ msgstr ""
 msgid "This site has no plugin that can propose translations."
 msgstr ""
 
-#: includes/class-rest-uploads.php:79
+#: includes/class-rest-uploads.php:80
 msgid "The page was open for too long. Reload it and try again."
 msgstr ""
 
-#: includes/class-rest-uploads.php:96
+#: includes/class-rest-uploads.php:97
 msgid "This file is empty."
 msgstr ""
 
-#: includes/class-rest-uploads.php:107
-#: includes/class-rest-uploads.php:167
+#: includes/class-rest-uploads.php:108
+#: includes/class-rest-uploads.php:168
 msgid "The file could not be saved. Please try again later."
 msgstr ""
 
-#: includes/class-rest-uploads.php:131
+#: includes/class-rest-uploads.php:132
 #: includes/class-signature-image.php:155
 msgid "Too many files are arriving. Please try again later."
 msgstr ""
 
-#: includes/class-rest-uploads.php:146
+#: includes/class-rest-uploads.php:147
 msgid "This file is no longer there. Choose it again."
 msgstr ""
 
-#: includes/class-rest-uploads.php:159
+#: includes/class-rest-uploads.php:160
 msgid "A part of the file did not arrive."
 msgstr ""
 
@@ -5102,36 +5098,36 @@ msgstr ""
 msgid "You can give only the rights you have yourself."
 msgstr ""
 
-#: includes/class-settings.php:104
+#: includes/class-settings.php:102
 #: src/admin/pages/settings.jsx:127
 msgid "Delete the numbers after this many days"
 msgstr ""
 
-#: includes/class-settings.php:105
+#: includes/class-settings.php:103
 msgid "Ask for a check from this score"
 msgstr ""
 
-#: includes/class-settings.php:106
+#: includes/class-settings.php:104
 msgid "Put in quarantine from this score"
 msgstr ""
 
-#: includes/class-settings.php:107
+#: includes/class-settings.php:105
 msgid "Fastest a person fills in a form, in seconds"
 msgstr ""
 
-#: includes/class-settings.php:132
+#: includes/class-settings.php:130
 msgid "Liberonda Forms settings"
 msgstr ""
 
-#: includes/class-settings.php:146
+#: includes/class-settings.php:144
 msgid "Some Liberonda Forms settings cannot be read"
 msgstr ""
 
-#: includes/class-settings.php:146
+#: includes/class-settings.php:144
 msgid "Liberonda Forms settings can be read"
 msgstr ""
 
-#: includes/class-settings.php:152
+#: includes/class-settings.php:150
 msgid "Every number is written in digits."
 msgstr ""
 
@@ -13078,7 +13074,7 @@ msgstr ""
 #. translators: %s: names of fields.
 #: includes/drafts/class-plain.php:121
 #: includes/drafts/class-view.php:96
-#: templates/draft.php:51
+#: templates/draft.php:57
 #, php-format
 msgid "These are never kept, please fill them in again: %s."
 msgstr ""
@@ -13165,13 +13161,13 @@ msgstr ""
 
 #. translators: %s: date.
 #: includes/drafts/class-view.php:102
-#: templates/draft.php:44
+#: templates/draft.php:50
 #, php-format
 msgid "Use this link to continue on any device, until %s. Whoever has it can read your answers."
 msgstr ""
 
 #: includes/drafts/class-view.php:103
-#: templates/draft.php:46
+#: templates/draft.php:52
 msgid "Your link"
 msgstr ""
 
@@ -13191,7 +13187,7 @@ msgid "The link is selected: copy it with your keyboard."
 msgstr ""
 
 #: includes/drafts/class-view.php:107
-#: templates/draft.php:59
+#: templates/draft.php:65
 msgid "Or send it to this e-mail address"
 msgstr ""
 
@@ -13212,7 +13208,7 @@ msgstr ""
 msgid "Your answers are on their way…"
 msgstr ""
 
-#: includes/drafts/class-visitor.php:103
+#: includes/drafts/class-visitor.php:104
 msgid "Done. If the address is right, the link arrives in a few minutes."
 msgstr ""
 
@@ -13283,51 +13279,51 @@ msgstr ""
 msgid "Leave empty to allow all."
 msgstr ""
 
-#: includes/fields/class-address.php:264
+#: includes/fields/class-address.php:254
 msgid "Write at most 200 characters."
 msgstr ""
 
-#: includes/fields/class-address.php:272
-#: includes/fields/class-address.php:279
+#: includes/fields/class-address.php:262
+#: includes/fields/class-address.php:269
 #: includes/fields/class-country.php:76
 msgid "Choose a country from the list."
 msgstr ""
 
 #. translators: %s: country name.
-#: includes/fields/class-address.php:285
+#: includes/fields/class-address.php:275
 #, php-format
 msgid "Choose %s, as you did above."
 msgstr ""
 
-#: includes/fields/class-address.php:294
+#: includes/fields/class-address.php:284
 #: includes/fields/class-state.php:62
 msgid "Choose one from the list, or write its full name."
 msgstr ""
 
 #. translators: %s: example of a postal code.
-#: includes/fields/class-address.php:298
+#: includes/fields/class-address.php:288
 #: includes/fields/class-postcode.php:62
 #, php-format
 msgid "Check the postal code. Example: %s."
 msgstr ""
 
-#: includes/fields/class-address.php:314
+#: includes/fields/class-address.php:304
 msgid "Write the street and number."
 msgstr ""
 
-#: includes/fields/class-address.php:315
+#: includes/fields/class-address.php:305
 msgid "Fill in the second line."
 msgstr ""
 
-#: includes/fields/class-address.php:316
+#: includes/fields/class-address.php:306
 msgid "Write the city."
 msgstr ""
 
-#: includes/fields/class-address.php:317
+#: includes/fields/class-address.php:307
 msgid "Fill in the state, province or region."
 msgstr ""
 
-#: includes/fields/class-address.php:318
+#: includes/fields/class-address.php:308
 msgid "Write the postal code."
 msgstr ""
 
@@ -13495,7 +13491,7 @@ msgid "Select all"
 msgstr ""
 
 #: includes/fields/class-choice-controls.php:144
-#: includes/fields/class-phone.php:244
+#: includes/fields/class-phone.php:231
 #: includes/fields/class-place.php:98
 #: includes/fields/class-place.php:129
 #: includes/fields/class-time.php:240
@@ -13511,7 +13507,7 @@ msgid "Choose…"
 msgstr ""
 
 #: includes/fields/class-choice-controls.php:176
-#: includes/fields/class-phone.php:281
+#: includes/fields/class-phone.php:268
 msgid "Nothing found"
 msgstr ""
 
@@ -13535,13 +13531,13 @@ msgstr ""
 
 #. translators: %d: number of choices.
 #: includes/fields/class-choice-controls.php:180
-#: includes/fields/class-phone.php:283
+#: includes/fields/class-phone.php:270
 #, php-format
 msgid "%d results"
 msgstr ""
 
 #: includes/fields/class-choice-looks.php:26
-#: includes/fields/class-richtext.php:65
+#: includes/fields/class-richtext.php:55
 #: includes/services/class-service.php:185
 #: includes/services/work/class-clickup.php:62
 #: includes/services/work/class-trello.php:63
@@ -13686,43 +13682,43 @@ msgstr ""
 msgid "People can type to find a choice, and see its picture and description."
 msgstr ""
 
-#: includes/fields/class-choice.php:109
+#: includes/fields/class-choice.php:99
 msgid "None of these"
 msgstr ""
 
-#: includes/fields/class-choice.php:195
+#: includes/fields/class-choice.php:185
 msgid "Write your answer next to “Other”."
 msgstr ""
 
-#: includes/fields/class-choice.php:200
-#: includes/fields/class-choice.php:207
+#: includes/fields/class-choice.php:190
+#: includes/fields/class-choice.php:197
 #: includes/fields/class-matrix.php:197
 msgid "Choose one of the options in the list."
 msgstr ""
 
-#: includes/fields/class-choice.php:211
+#: includes/fields/class-choice.php:201
 msgid "“None of these” cannot be chosen together with other answers."
 msgstr ""
 
 #. translators: %d: number of choices.
-#: includes/fields/class-choice.php:218
+#: includes/fields/class-choice.php:208
 #, php-format
 msgid "Choose at least %d."
 msgstr ""
 
 #. translators: %d: number of choices.
-#: includes/fields/class-choice.php:223
+#: includes/fields/class-choice.php:213
 #, php-format
 msgid "Choose no more than %d."
 msgstr ""
 
 #. translators: 1: field label, 2: number of choices asked, 3: number of choices offered.
-#: includes/fields/class-choice.php:241
+#: includes/fields/class-choice.php:231
 #, php-format
 msgid "The field \"%1$s\" asks for at least %2$d choices, but offers only %3$d."
 msgstr ""
 
-#: includes/fields/class-choice.php:249
+#: includes/fields/class-choice.php:239
 msgid "Choose an option."
 msgstr ""
 
@@ -13897,86 +13893,86 @@ msgstr ""
 msgid "The one of the browser"
 msgstr ""
 
-#: includes/fields/class-date.php:100
+#: includes/fields/class-date.php:90
 msgid "Message for a day that cannot be chosen"
 msgstr ""
 
-#: includes/fields/class-date.php:101
+#: includes/fields/class-date.php:91
 msgid "Message when the time is missing or not offered"
 msgstr ""
 
 #. translators: 1: field label, 2: what cannot be read.
-#: includes/fields/class-date.php:141
+#: includes/fields/class-date.php:131
 #, php-format
 msgid "The field \"%1$s\": \"%2$s\" is not a date that can be blocked. Write it like 2027-08-15, 2027-08-01 to 2027-08-20, or 12-25."
 msgstr ""
 
-#: includes/fields/class-date.php:301
-#: includes/fields/class-date.php:396
+#: includes/fields/class-date.php:291
+#: includes/fields/class-date.php:386
 msgid "Choose both the date and the time."
 msgstr ""
 
-#: includes/fields/class-date.php:303
+#: includes/fields/class-date.php:293
 msgid "Choose one of the times in the list."
 msgstr ""
 
-#: includes/fields/class-date.php:306
+#: includes/fields/class-date.php:296
 msgid "Write a date that exists, for example 2027-01-31."
 msgstr ""
 
 #. translators: %s: date.
-#: includes/fields/class-date.php:314
+#: includes/fields/class-date.php:304
 #, php-format
 msgid "Choose %s or a later date."
 msgstr ""
 
 #. translators: %s: date.
-#: includes/fields/class-date.php:318
+#: includes/fields/class-date.php:308
 #, php-format
 msgid "Choose %s or an earlier date."
 msgstr ""
 
-#: includes/fields/class-date.php:333
-#: includes/fields/class-date.php:395
+#: includes/fields/class-date.php:323
+#: includes/fields/class-date.php:385
 msgid "This day is not available. Choose another one."
 msgstr ""
 
-#: includes/fields/class-date.php:409
+#: includes/fields/class-date.php:399
 msgid "Open the calendar"
 msgstr ""
 
-#: includes/fields/class-date.php:410
+#: includes/fields/class-date.php:400
 msgid "Choose a date"
 msgstr ""
 
-#: includes/fields/class-date.php:411
+#: includes/fields/class-date.php:401
 msgid "Previous month"
 msgstr ""
 
-#: includes/fields/class-date.php:412
+#: includes/fields/class-date.php:402
 msgid "Next month"
 msgstr ""
 
-#: includes/fields/class-date.php:413
+#: includes/fields/class-date.php:403
 msgid "Year"
 msgstr ""
 
-#: includes/fields/class-date.php:414
+#: includes/fields/class-date.php:404
 msgid "Month"
 msgstr ""
 
-#: includes/fields/class-date.php:416
+#: includes/fields/class-date.php:406
 #: includes/fields/class-signature.php:156
 #: src/admin/editor/dress.js:47
 #: src/admin/stats/answers.jsx:21
 msgid "Clear"
 msgstr ""
 
-#: includes/fields/class-date.php:417
+#: includes/fields/class-date.php:407
 msgid "not available"
 msgstr ""
 
-#: includes/fields/class-date.php:418
+#: includes/fields/class-date.php:408
 msgid "Now choose the last day."
 msgstr ""
 
@@ -14159,43 +14155,43 @@ msgstr ""
 msgid "The field \"%1$s\" can accept no answer: \"%2$s\" is %3$s, but \"%4$s\" is %5$s. Change one of the two."
 msgstr ""
 
-#: includes/fields/class-field.php:220
+#: includes/fields/class-field.php:209
 #: includes/fields/class-probes.php:50
 #: includes/fields/class-text.php:142
 msgid "Message when the answer is not in the right form"
 msgstr ""
 
-#: includes/fields/class-field.php:221
+#: includes/fields/class-field.php:210
 msgid "Message when too short"
 msgstr ""
 
-#: includes/fields/class-field.php:222
+#: includes/fields/class-field.php:211
 msgid "Message when too long"
 msgstr ""
 
-#: includes/fields/class-field.php:223
+#: includes/fields/class-field.php:212
 #: includes/fields/class-probes.php:51
 msgid "Message when too small or too early"
 msgstr ""
 
-#: includes/fields/class-field.php:224
+#: includes/fields/class-field.php:213
 #: includes/fields/class-probes.php:52
 msgid "Message when too large or too late"
 msgstr ""
 
-#: includes/fields/class-field.php:225
+#: includes/fields/class-field.php:214
 msgid "Message when too few are chosen"
 msgstr ""
 
-#: includes/fields/class-field.php:226
+#: includes/fields/class-field.php:215
 msgid "Message when too many are chosen"
 msgstr ""
 
-#: includes/fields/class-field.php:301
+#: includes/fields/class-field.php:290
 msgid "This field is required."
 msgstr ""
 
-#: includes/fields/class-field.php:306
+#: includes/fields/class-field.php:295
 msgid "Choose one of the options."
 msgstr ""
 
@@ -14736,23 +14732,23 @@ msgstr ""
 msgid "Start with the name of who is logged in"
 msgstr ""
 
-#: includes/fields/class-name.php:243
+#: includes/fields/class-name.php:228
 msgid "Write your first name."
 msgstr ""
 
-#: includes/fields/class-name.php:244
+#: includes/fields/class-name.php:229
 msgid "Write your last name."
 msgstr ""
 
-#: includes/fields/class-name.php:253
+#: includes/fields/class-name.php:238
 msgid "Write your name."
 msgstr ""
 
-#: includes/fields/class-name.php:257
+#: includes/fields/class-name.php:242
 msgid "Write at most 100 characters."
 msgstr ""
 
-#: includes/fields/class-name.php:263
+#: includes/fields/class-name.php:248
 msgid "Choose a title from the list."
 msgstr ""
 
@@ -14930,7 +14926,7 @@ msgid "Password"
 msgstr ""
 
 #: includes/fields/class-password.php:49
-#: includes/fields/class-password.php:212
+#: includes/fields/class-password.php:199
 msgid "Write the password again"
 msgstr ""
 
@@ -14967,52 +14963,52 @@ msgstr ""
 msgid "a sign, such as ! or -"
 msgstr ""
 
-#: includes/fields/class-password.php:107
+#: includes/fields/class-password.php:94
 msgid "Message when something that must be there is missing"
 msgstr ""
 
 #. translators: %s: list such as "a capital letter, a number".
-#: includes/fields/class-password.php:119
+#: includes/fields/class-password.php:106
 #, php-format
 msgid "The password must contain: %s."
 msgstr ""
 
 #. translators: %d: number of characters.
-#: includes/fields/class-password.php:146
+#: includes/fields/class-password.php:133
 #, php-format
 msgid "Use at least %d characters."
 msgstr ""
 
-#: includes/fields/class-password.php:156
+#: includes/fields/class-password.php:143
 msgid "Write the same password in both boxes."
 msgstr ""
 
-#: includes/fields/class-password.php:176
+#: includes/fields/class-password.php:163
 msgid "Show the password"
 msgstr ""
 
-#: includes/fields/class-password.php:177
+#: includes/fields/class-password.php:164
 msgid "Hide the password"
 msgstr ""
 
-#: includes/fields/class-password.php:179
+#: includes/fields/class-password.php:166
 msgid "Very weak"
 msgstr ""
 
-#: includes/fields/class-password.php:180
+#: includes/fields/class-password.php:167
 msgid "Weak"
 msgstr ""
 
-#: includes/fields/class-password.php:181
+#: includes/fields/class-password.php:168
 msgid "Fair"
 msgstr ""
 
-#: includes/fields/class-password.php:182
+#: includes/fields/class-password.php:169
 #: src/admin/pages/settings-mail.jsx:116
 msgid "Good"
 msgstr ""
 
-#: includes/fields/class-password.php:183
+#: includes/fields/class-password.php:170
 msgid "Strong"
 msgstr ""
 
@@ -15092,33 +15088,33 @@ msgstr ""
 msgid "Only the number"
 msgstr ""
 
-#: includes/fields/class-phone.php:174
+#: includes/fields/class-phone.php:161
 msgid "Write the number without the extension."
 msgstr ""
 
-#: includes/fields/class-phone.php:184
+#: includes/fields/class-phone.php:171
 msgid "011 does not call abroad from this country. Write + and the country code instead, for example +39."
 msgstr ""
 
 #. translators: %s: calling code with its plus, such as +39.
-#: includes/fields/class-phone.php:192
+#: includes/fields/class-phone.php:179
 #, php-format
 msgid "It is not clear whether this number starts with the country code. Write it in full, beginning with %s."
 msgstr ""
 
 #. translators: %s: example of a telephone number.
-#: includes/fields/class-phone.php:201
+#: includes/fields/class-phone.php:188
 #, php-format
 msgid "Check the number. Choose the country, or write it in full, for example %s."
 msgstr ""
 
 #. translators: %s: name and calling code of a country.
-#: includes/fields/class-phone.php:285
+#: includes/fields/class-phone.php:272
 #, php-format
 msgid "Country: %s"
 msgstr ""
 
-#: includes/fields/class-phone.php:286
+#: includes/fields/class-phone.php:273
 msgid "Choose the country"
 msgstr ""
 
@@ -15197,7 +15193,7 @@ msgid "Choose this product to continue."
 msgstr ""
 
 #: includes/fields/class-product.php:204
-#: includes/fields/class-richtext.php:70
+#: includes/fields/class-richtext.php:60
 #: src/admin/editor/languages.jsx:161
 #: src/admin/editor/logic.jsx:44
 #: src/admin/editor/messages.jsx:107
@@ -15559,15 +15555,15 @@ msgstr ""
 msgid "Without them, or without JavaScript, people can write the tags."
 msgstr ""
 
-#: includes/fields/class-richtext.php:62
+#: includes/fields/class-richtext.php:52
 msgid "Formatting"
 msgstr ""
 
-#: includes/fields/class-richtext.php:66
+#: includes/fields/class-richtext.php:56
 msgid "Numbered list"
 msgstr ""
 
-#: includes/fields/class-richtext.php:67
+#: includes/fields/class-richtext.php:57
 #: src/admin/editor/after/confirmation.jsx:32
 #: src/admin/editor/mail/block-settings.jsx:128
 #: src/admin/editor/mail/rich-menus.jsx:107
@@ -15575,15 +15571,15 @@ msgstr ""
 msgid "Link"
 msgstr ""
 
-#: includes/fields/class-richtext.php:68
+#: includes/fields/class-richtext.php:58
 msgid "Remove the formatting"
 msgstr ""
 
-#: includes/fields/class-richtext.php:69
+#: includes/fields/class-richtext.php:59
 msgid "Address of the link"
 msgstr ""
 
-#: includes/fields/class-richtext.php:71
+#: includes/fields/class-richtext.php:61
 msgid "Remove the link"
 msgstr ""
 
@@ -15961,23 +15957,23 @@ msgstr ""
 msgid "Most words"
 msgstr ""
 
-#: includes/fields/class-textarea.php:79
+#: includes/fields/class-textarea.php:69
 msgid "Message when there are too few words"
 msgstr ""
 
-#: includes/fields/class-textarea.php:80
+#: includes/fields/class-textarea.php:70
 msgid "Message when there are too many words"
 msgstr ""
 
 #. translators: %d: number of words.
-#: includes/fields/class-textarea.php:103
+#: includes/fields/class-textarea.php:93
 #, php-format
 msgid "Write at least %d word."
 msgid_plural "Write at least %d words."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/fields/class-textarea.php:103
+#: includes/fields/class-textarea.php:93
 #, php-format
 msgid "Write at most %d word."
 msgid_plural "Write at most %d words."
@@ -15985,19 +15981,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of words.
-#: includes/fields/class-textarea.php:146
+#: includes/fields/class-textarea.php:136
 #, php-format
 msgid "Words left: %s"
 msgstr ""
 
 #. translators: %s: number of words.
-#: includes/fields/class-textarea.php:148
+#: includes/fields/class-textarea.php:138
 #, php-format
 msgid "Words too many: %s"
 msgstr ""
 
 #. translators: 1: words written, 2: most words.
-#: includes/fields/class-textarea.php:150
+#: includes/fields/class-textarea.php:140
 #, php-format
 msgid "%1$s / %2$s words"
 msgstr ""
@@ -16554,7 +16550,7 @@ msgstr ""
 
 #. translators: %s: amount.
 #: includes/payments/class-codes.php:60
-#: includes/payments/class-notice.php:166
+#: includes/payments/class-notice.php:167
 #, php-format
 msgid "This discount code needs a total of at least %s."
 msgstr ""
@@ -16683,39 +16679,39 @@ msgstr ""
 msgid "Marked as paid by hand"
 msgstr ""
 
-#: includes/payments/class-mollie.php:46
+#: includes/payments/class-mollie.php:51
 msgid "iDEAL, Bancontact, cards, PayPal, SEPA and more, on the payment page of Mollie. Subscriptions too."
 msgstr ""
 
-#: includes/payments/class-mollie.php:48
+#: includes/payments/class-mollie.php:53
 msgid "In the Mollie dashboard open Developers, then API keys, and copy the key for tests and the live key."
 msgstr ""
 
-#: includes/payments/class-mollie.php:49
+#: includes/payments/class-mollie.php:54
 msgid "Switch on the ways to pay you want in the settings of your Mollie profile. Subscriptions need cards or SEPA direct debit."
 msgstr ""
 
-#: includes/payments/class-mollie.php:56
+#: includes/payments/class-mollie.php:61
 msgid "Card, bank and other methods"
 msgstr ""
 
-#: includes/payments/class-mollie.php:61
+#: includes/payments/class-mollie.php:66
 msgid "Starts with test_ or live_."
 msgstr ""
 
-#: includes/payments/class-mollie.php:75
+#: includes/payments/class-mollie.php:80
 msgid "This is not a key for tests: those start with test_."
 msgstr ""
 
-#: includes/payments/class-mollie.php:75
+#: includes/payments/class-mollie.php:80
 msgid "This is not a live key: those start with live_."
 msgstr ""
 
-#: includes/payments/class-mollie.php:197
+#: includes/payments/class-mollie.php:211
 msgid "Mollie could not make the refund."
 msgstr ""
 
-#: includes/payments/class-mollie.php:265
+#: includes/payments/class-mollie.php:279
 msgid "Mollie knows no customer for this payment."
 msgstr ""
 
@@ -16755,7 +16751,7 @@ msgstr ""
 msgid "Nexi does not say which operation to refund. Do it in its back office."
 msgstr ""
 
-#: includes/payments/class-notice.php:146
+#: includes/payments/class-notice.php:147
 msgid "Too many codes were tried. Try again in an hour."
 msgstr ""
 
@@ -17536,15 +17532,15 @@ msgstr ""
 msgid "%1$s at %2$s"
 msgstr ""
 
-#: includes/restrictions/class-live.php:105
+#: includes/restrictions/class-live.php:106
 msgid "Write a password."
 msgstr ""
 
-#: includes/restrictions/class-live.php:115
+#: includes/restrictions/class-live.php:116
 msgid "This entry does not exist any more."
 msgstr ""
 
-#: includes/restrictions/class-live.php:118
+#: includes/restrictions/class-live.php:119
 msgid "This entry is not on the waiting list."
 msgstr ""
 
@@ -20188,50 +20184,50 @@ msgstr ""
 msgid "Home page"
 msgstr ""
 
-#: templates/draft.php:39
+#: templates/draft.php:45
 msgid "Go back with your browser: what you wrote is still there."
 msgstr ""
 
-#: templates/draft.php:47
+#: templates/draft.php:53
 msgid "In a browser without JavaScript, open the page of the form and paste the link under it."
 msgstr ""
 
-#: templates/draft.php:67
+#: templates/draft.php:73
 msgid "Continue now"
 msgstr ""
 
-#: templates/pay.php:54
+#: templates/pay.php:60
 msgid "Test mode: no money moves."
 msgstr ""
 
-#: templates/pay.php:81
+#: templates/pay.php:87
 msgid "Go to the payment page"
 msgstr ""
 
-#: templates/pay.php:86
+#: templates/pay.php:92
 msgid "Pay in another way"
 msgstr ""
 
 #. translators: %s: number of a payment.
-#: templates/pay.php:94
+#: templates/pay.php:100
 #, php-format
 msgid "Reference: %s"
 msgstr ""
 
 #. translators: %s: number of the entry.
-#: templates/pdf-contract.php:29
+#: templates/pdf-contract.php:30
 #, php-format
 msgid "document %s"
 msgstr ""
 
 #. translators: 1: number of the entry, 2: date.
-#: templates/pdf-summary.php:33
+#: templates/pdf-summary.php:34
 #, php-format
 msgid "Number %1$s, %2$s"
 msgstr ""
 
 #. translators: %s: date.
-#: templates/receipt.php:47
+#: templates/receipt.php:53
 #, php-format
 msgid "This link works until %s."
 msgstr ""
