@@ -296,7 +296,7 @@ body.lbf-screen { background: #fff6e3; }
 }
 /* The bar stays put, so that a toast never lies on the page when it is scrolled. */
 @media screen and (max-width: 600px) {
-	#wpadminbar { position: fixed; }
+	.lbf-screen #wpadminbar { position: fixed; }
 }
 /* The spam levels one under the other on a phone. */
 @media (max-width: 600px) {

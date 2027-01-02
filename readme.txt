@@ -1,10 +1,10 @@
-=== Liberonda Forms ===
+=== Liberonda Forms – Multilingual Form Builder ===
 Contributors: lucafont
 Tags: forms, contact form, multilingual, anti-spam, privacy
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -217,7 +217,7 @@ Only for a form that asks for a payment, with a provider you connected. When a p
 * Nexi XPay: amount, title, reference, language and e-mail address of the person. [Terms](https://www.nexi.it/it/trasparenza), [privacy](https://www.nexi.it/it/privacy).
 * PagBank (PagSeguro): amount, title and reference. [Terms](https://pagbank.com.br/sobre/regras-de-uso), [privacy](https://sobreuol.noticias.uol.com.br/normas-de-seguranca-e-privacidade/pagbank/).
 * PayPal: amount, title, reference and language. For subscriptions a product and a plan with title and amount are added to your account. [Terms](https://www.paypal.com/legalhub/useragreement-full), [privacy](https://www.paypal.com/legalhub/privacy-full).
-* PayFast: amount, title, reference, e-mail address of the person, your merchant ID and merchant key. The browser of the person brings them there in a signed form, as PayFast asks. Its notices are sent back to it by your server, to have them confirmed. Its terms are on [its site](https://payfast.io/), [privacy](https://payfast.io/privacy-policy/).
+* PayFast: amount, title, reference, e-mail address of the person, your merchant ID and merchant key. The browser of the person brings them there in a signed form, as PayFast asks. Its notices are sent back to it by your server, to have them confirmed. [Terms](https://payfast.io/legal/general-terms-conditions/), [privacy](https://payfast.io/privacy-policy/).
 * Razorpay: amount, title, reference and e-mail address of the person; for a subscription no address. [Terms](https://razorpay.com/terms/), [privacy](https://razorpay.com/privacy-policy/).
 * Satispay: amount and reference. When you enter an activation code, your server sends it with the public key it made. [Terms](https://www.satispay.com/en-it/legal-hub/terms-and-conditions/business/), [privacy](https://www.satispay.com/en-it/legal-hub/privacy-policy/).
 * Square: amount, title, reference and e-mail address of the person. For subscriptions a plan with title and amount is added to your catalogue. [Terms](https://squareup.com/us/en/legal/general/ua), [privacy](https://squareup.com/us/en/legal/general/privacy).
@@ -243,34 +243,5 @@ Names and marks of services and social networks belong to their owners. They onl
 
 == Changelog ==
 
-= 0.3.0 =
-* Payments with Stripe, PayPal, Mollie, Satispay, Nexi, SumUp, Square, Authorize.net, Razorpay, PagBank, PayFast, bank transfer or in person: fixed amounts, totals, donations, subscriptions, discount codes, taxes and refunds. A page lists what was paid.
-* New tab Display: one question at a time, pop-up, corner box, side panel, full screen or bar, with rules for when, where and to whom it opens. A page that shows only the form.
-* Save and continue later, answers kept in the browser, unfinished entries and one reminder.
-* Limits: opening hours, entries for each day or person, password, age, roles, e-mail addresses, countries, places for each choice with a waiting list.
-* Statistics without cookies, and a summary of the answers with charts.
-* Groups of fields that repeat, also in totals, e-mails, PDFs and exports.
-* For developers: new hooks and routes, listed in the API document. "payment" and "repeater" are now field types of Liberonda Forms: a type of another plugin with one of these names must be renamed.
-
-= 0.2.0 =
-* New fields: file upload, signature, rating, scale, table of answers, ranking, slider, switch, colour, product, quantity, calculation, progressive number, and titles, texts, pictures, videos, maps, notices, buttons, lines and spaces.
-* New editor: the form is edited as visitors see it, with the settings of each field beside it.
-* Design: 31 ready looks, settings for every part of a form or of one field, icons, Google Fonts kept on the site, your own CSS.
-* E-mail designer with blocks and themes, attachments, confirmation of the address, own mail server, check of the sender.
-* Integrations page with 63 services. Captchas and Akismet.
-* After sending: files, PDF, calendar, accounts, posts, approval, entries on pages.
-* 88 ready forms.
-* Names and addresses: "Names of the boxes" can be hidden or shown inside them.
-* Languages: every text of a form is listed beside its translation, names of boxes and error messages included, and the page says when a translation is not published yet.
-* For developers: new hooks, listed in the API document. A field type of another plugin whose name Liberonda Forms now uses must be renamed.
-
-= 0.1.0 =
-* First version: form editor, form blocks, entries, e-mail, copy for the sender, local anti-bot with quarantine and privacy tools.
-
-== Upgrade Notice ==
-
-= 0.3.0 =
-The tables of the database are updated by themselves. Make a backup first. If the site keeps its pages in a cache, empty it after the update. Payments are new: try them in the test mode of your provider before you ask for money.
-
-= 0.2.0 =
-The tables of the database are updated by themselves. Make a backup first. If the site keeps its pages in a cache, empty it after the update. If another plugin adds field types, check them.
+= 1.0.0 =
+* First release.

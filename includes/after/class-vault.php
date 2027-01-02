@@ -213,7 +213,7 @@ class Vault {
 		if ( '' === $dir || false === file_put_contents( $path, 'liberonda-forms-probe' ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
 			return null;
 		}
-		$answer = wp_remote_get( self::address( $path ), array( 'timeout' => 5, 'sslverify' => false ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
+		$answer = wp_remote_get( self::address( $path ), array( 'timeout' => 5, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing, WordPress.NamingConventions.PrefixAllGlobals -- WordPress' own filter for requests of a site to itself.
 		wp_delete_file( $path );
 		return is_wp_error( $answer ) ? null : 'liberonda-forms-probe' === wp_remote_retrieve_body( $answer );
 	}

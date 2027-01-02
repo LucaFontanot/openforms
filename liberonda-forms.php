@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name:       Liberonda Forms
+ * Plugin Name:       Liberonda Forms – Multilingual Form Builder
  * Description:       Free and open multilingual forms that work with and without JavaScript, with stored entries, e-mail, a local anti-bot and privacy tools.
- * Version:           0.3.0
+ * Version:           1.0.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Luca Fontanot
@@ -16,8 +16,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LIBERONDA_FORMS_VERSION', '0.3.0' );
-define( 'LIBERONDA_FORMS_DB_VERSION', '8' );
+define( 'LIBERONDA_FORMS_VERSION', '1.0.0' );
+define( 'LIBERONDA_FORMS_DB_VERSION', '1' );
 define( 'LIBERONDA_FORMS_API_VERSION', '1.0' );
 define( 'LIBERONDA_FORMS_FILE', __FILE__ );
 define( 'LIBERONDA_FORMS_PATH', plugin_dir_path( __FILE__ ) );
