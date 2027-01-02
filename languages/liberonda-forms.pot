@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-02T13:26:07+00:00\n"
+"POT-Creation-Date: 2027-01-02T13:55:51+00:00\n"
 "Project-Id-Version: Liberonda Forms – Multilingual Form Builder 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/liberonda-forms\n"
 "X-Domain: liberonda-forms\n"
@@ -972,7 +972,7 @@ msgstr ""
 #: includes/class-rest-translations.php:49
 #: includes/class-transfer.php:51
 #: includes/class-translations.php:171
-#: includes/compat/class-liberonda-translate.php:153
+#: includes/compat/class-liberonda-translate.php:154
 #: includes/stats/class-figures.php:53
 #: includes/stats/class-reports.php:47
 msgid "This form does not exist."
@@ -1606,7 +1606,7 @@ msgstr ""
 #: includes/class-admin.php:31
 #: includes/class-admin.php:40
 #: includes/class-blocks.php:64
-#: includes/compat/class-liberonda-translate.php:35
+#: includes/compat/class-liberonda-translate.php:36
 #: src/admin/pages/forms.jsx:117
 #: src/admin/pages/translate.jsx:16
 msgid "Forms"
@@ -1691,7 +1691,7 @@ msgstr ""
 #: includes/compat/class-elementor-form.php:28
 #: includes/compat/class-elementor-form.php:56
 #: includes/compat/class-elementor-form.php:89
-#: includes/compat/class-liberonda-translate.php:36
+#: includes/compat/class-liberonda-translate.php:37
 #: includes/drafts/class-personal.php:96
 #: includes/payments/class-export.php:76
 #: includes/services/email/class-kit.php:60
