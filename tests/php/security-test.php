@@ -20,7 +20,7 @@ use Liberonda\Forms\Spam\Counter;
 global $wpdb;
 $p = $wpdb->prefix . 'liberonda_forms_';
 
-/* A stored answer with a shortcode is never left where WordPress would run it. */
+/* Neither a stored answer nor the search term is left where WordPress would run it as a shortcode. */
 
 $form = liberonda_forms_make(
 	array(
@@ -43,6 +43,14 @@ liberonda_forms_ok( false !== strpos( $html, 'gallery' ), 'the answer is on the 
 liberonda_forms_ok( false === strpos( $html, '[gallery' ), 'the shortcode [liberonda_forms_entries] seals it' );
 $html = Front_Entries::render_block( array( 'formId' => $form, 'view' => 'public' ) );
 liberonda_forms_ok( false !== strpos( $html, 'gallery' ) && false === strpos( $html, '[gallery' ), 'and so does the block' );
+preg_match( '/id="(liberonda_forms_e\d+p)"/', $html, $found );
+$_GET[ $found[1] . 'q' ] = '[audio]';
+$html                    = Front_Entries::shortcode( array( 'form' => $form, 'view' => 'public' ) );
+liberonda_forms_ok( false !== strpos( $html, 'audio' ), 'the search term is in its box' );
+liberonda_forms_ok( false === strpos( $html, '[audio' ), 'the shortcode seals it' );
+$html = Front_Entries::render_block( array( 'formId' => $form, 'view' => 'public' ) );
+liberonda_forms_ok( false !== strpos( $html, 'audio' ) && false === strpos( $html, '[audio' ), 'and so does the block' );
+unset( $_GET[ $found[1] . 'q' ] );
 
 /* The numbers of entries are for those who may read entries. */
 
