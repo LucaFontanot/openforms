@@ -21,10 +21,11 @@ class Rest_Public {
 
 	/** Register the routes. */
 	public static function routes() {
-		Rest::route( '/token/(?P<form>\d{1,10})', 'GET', array( self::class, 'token' ), '' );
-		Rest::route( '/submit/(?P<form>\d{1,10})', 'POST', array( self::class, 'submit' ), '' );
-		Rest::route( '/copy', 'POST', array( self::class, 'copy' ), '' );
-		Rest::route( '/queue', 'POST', array( self::class, 'queue' ), '' );
+		// Public: visitors send messages. Tokens, validation, anti-bot and rate limits stand in for a nonce.
+		Rest::route( '/token/(?P<form>\d{1,10})', 'GET', array( self::class, 'token' ), Rest::ANYONE );
+		Rest::route( '/submit/(?P<form>\d{1,10})', 'POST', array( self::class, 'submit' ), Rest::ANYONE );
+		Rest::route( '/copy', 'POST', array( self::class, 'copy' ), Rest::ANYONE );
+		Rest::route( '/queue', 'POST', array( self::class, 'queue' ), Rest::ANYONE );
 	}
 
 	private static function respond( array $data, $status = 200 ) {

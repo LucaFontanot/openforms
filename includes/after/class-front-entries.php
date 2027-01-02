@@ -14,6 +14,7 @@ use Liberonda\Forms\Forms;
 use Liberonda\Forms\Languages;
 use Liberonda\Forms\Merge_Tags;
 use Liberonda\Forms\Schema;
+use Liberonda\Forms\Seal;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -66,7 +67,7 @@ class Front_Entries {
 	/** The block. */
 	public static function render_block( $atts ) {
 		$html = self::render( (array) $atts );
-		return $html ? '<div ' . get_block_wrapper_attributes() . '>' . $html . '</div>' : '';
+		return $html ? '<div ' . get_block_wrapper_attributes() . '>' . Seal::html( $html ) . '</div>' : '';
 	}
 
 	/**
@@ -87,7 +88,7 @@ class Front_Entries {
 			$atts,
 			'liberonda_forms_entries'
 		);
-		return self::render(
+		$html = self::render(
 			array(
 				'formId'  => absint( $atts['form'] ),
 				'view'    => $atts['view'],
@@ -96,6 +97,7 @@ class Front_Entries {
 				'search'  => ! in_array( strtolower( (string) $atts['search'] ), array( 'no', '0', 'false' ), true ),
 			)
 		);
+		return Seal::html( $html );
 	}
 
 	/** What a published form allows: { part, doc, fields: key => field }, or null. */

@@ -29,7 +29,8 @@ class Start_Values {
 
 	/** Register the route. */
 	public static function routes() {
-		Rest::route( '/me/(?P<form>\d{1,10})', 'GET', array( self::class, 'me' ), '' );
+		// Public: a cached page asks for the values of whoever is looking, and only the cookie of that person gets any.
+		Rest::route( '/me/(?P<form>\d{1,10})', 'GET', array( self::class, 'me' ), Rest::ANYONE );
 	}
 
 	/**

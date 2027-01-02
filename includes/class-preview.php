@@ -152,7 +152,7 @@ class Preview {
 	 */
 	private static function alone( $html ) {
 		$own = static function ( $handles ) {
-			return array_values( preg_grep( '/^liberonda-forms/', (array) $handles ) );
+			return array_values( preg_grep( '/^liberonda_forms/', (array) $handles ) );
 		};
 		?>
 <!DOCTYPE html>

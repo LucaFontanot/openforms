@@ -40,8 +40,9 @@ class Notice {
 
 	/** Register the routes. */
 	public static function routes() {
-		Rest::route( '/pay/hook/(?P<id>[a-z]{2,20})', 'GET, POST', array( self::class, 'receive' ), '' );
-		Rest::route( '/pay/code', 'POST', array( self::class, 'code' ), '' );
+		// Public: providers have no account here. Signatures are verified, or the provider is asked what happened.
+		Rest::route( '/pay/hook/(?P<id>[a-z]{2,20})', 'GET, POST', array( self::class, 'receive' ), Rest::ANYONE );
+		Rest::route( '/pay/code', 'POST', array( self::class, 'code' ), Rest::ANYONE );
 	}
 
 	/** GET or POST pay/hook/{id}. */

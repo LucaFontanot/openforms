@@ -28,7 +28,8 @@ class Routes {
 
 	/** Register. */
 	public static function routes() {
-		Rest::route( '/seen', 'POST', array( self::class, 'seen' ), '' );
+		// Public: the script tells what was looked at. Only daily counters grow, and programs are left out.
+		Rest::route( '/seen', 'POST', array( self::class, 'seen' ), Rest::ANYONE );
 		$day  = array( 'type' => 'string', 'default' => '' );
 		$form = array( 'type' => 'integer', 'default' => 0, 'minimum' => 0 );
 		Rest::route(

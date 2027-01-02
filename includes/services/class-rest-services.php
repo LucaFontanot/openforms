@@ -41,7 +41,7 @@ class Rest_Services {
 		Rest::route( '/admin/captcha', 'GET', array( Captcha::class, 'panel_data' ), $forms );
 		Rest::route( '/admin/captcha', 'PUT', array( self::class, 'save_captcha' ), $keys );
 		// Services send the owner back here after signing in. It only leads on to the panel.
-		Rest::route( '/connected', 'GET', array( OAuth::class, 'pass_on' ), '' );
+		Rest::route( '/connected', 'GET', array( OAuth::class, 'pass_on' ), Rest::ANYONE );
 	}
 
 	/** What the list of the panel shows of a service, on top of Integrations::describe(). */

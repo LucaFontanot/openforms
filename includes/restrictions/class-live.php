@@ -25,7 +25,8 @@ class Live {
 
 	/** Register the routes. */
 	public static function routes() {
-		Rest::route( '/limits/(?P<form>\d{1,10})', 'GET', array( self::class, 'state' ), '' );
+		// Public: whether the form is open and how many places are left, as the page itself shows.
+		Rest::route( '/limits/(?P<form>\d{1,10})', 'GET', array( self::class, 'state' ), Rest::ANYONE );
 		Rest::route( '/admin/limits/password', 'POST', array( self::class, 'password' ), 'liberonda_forms_manage_forms' );
 		Rest::route( '/admin/entries/(?P<id>\d+)/place', 'POST', array( self::class, 'place' ), 'liberonda_forms_read_entries' );
 	}

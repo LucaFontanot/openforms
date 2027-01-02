@@ -67,7 +67,7 @@ class Assets {
 	/** In the head already when the page itself holds a form, so that nothing jumps. */
 	public static function early() {
 		$post = is_singular() ? get_post() : null;
-		if ( $post && ( false !== strpos( $post->post_content, '<!-- wp:liberonda-forms/' ) || false !== strpos( $post->post_content, '[liberonda-forms' ) ) ) {
+		if ( $post && ( false !== strpos( $post->post_content, '<!-- wp:liberonda-forms/' ) || false !== strpos( $post->post_content, '[liberonda_forms' ) ) ) {
 			self::style();
 			if ( preg_match( '/<!-- wp:liberonda-forms\/entries|\[liberonda_forms_(entries|login)/', $post->post_content ) ) {
 				Style_Parts::enqueue( array( 'after' ) );

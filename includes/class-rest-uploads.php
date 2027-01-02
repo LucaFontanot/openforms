@@ -22,9 +22,10 @@ class Rest_Uploads {
 
 	/** Register the routes. */
 	public static function routes() {
-		Rest::route( '/upload/(?P<form>\d{1,10})', 'POST', array( self::class, 'start' ), '' );
-		Rest::route( '/upload/piece', 'POST', array( self::class, 'piece' ), '' );
-		Rest::route( '/upload/remove', 'POST', array( self::class, 'remove' ), '' );
+		// Public: visitors send files. Each step checks the token of the form, sizes, types and limits by network.
+		Rest::route( '/upload/(?P<form>\d{1,10})', 'POST', array( self::class, 'start' ), Rest::ANYONE );
+		Rest::route( '/upload/piece', 'POST', array( self::class, 'piece' ), Rest::ANYONE );
+		Rest::route( '/upload/remove', 'POST', array( self::class, 'remove' ), Rest::ANYONE );
 	}
 
 	private static function respond( array $data, $status = 200 ) {

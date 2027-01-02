@@ -17,16 +17,22 @@ class Rest {
 	const NS = 'liberonda-forms/v1';
 
 	/**
+	 * The route is public: visitors have no account and cached pages have no nonce. What such a
+	 * route does is never done in the name of a user; it checks and limits what it is given.
+	 */
+	const ANYONE = 'anyone';
+
+	/**
 	 * Adds a route. Call it on rest_api_init.
 	 *
 	 * @param string          $path       Path after liberonda-forms/v1, such as "/admin/forms".
 	 * @param string          $methods    Methods, such as "GET" or "PUT, PATCH".
 	 * @param callable        $callback   Gets the WP_REST_Request.
-	 * @param string|callable $capability Capability needed, a permission callback, or "" for everyone.
+	 * @param string|callable $capability Capability needed, a permission callback, or self::ANYONE. Empty lets nobody in.
 	 * @param array           $args       Route arguments.
 	 */
 	public static function route( $path, $methods, $callback, $capability, array $args = array() ) {
-		if ( '' === $capability ) {
+		if ( self::ANYONE === $capability ) {
 			$permission = '__return_true';
 		} elseif ( is_string( $capability ) ) {
 			$permission = static function () use ( $capability ) {

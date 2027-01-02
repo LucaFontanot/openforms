@@ -7,6 +7,8 @@
 
 namespace Liberonda\Forms\Payments;
 
+use Liberonda\Forms\Spam\Counter;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -20,6 +22,9 @@ class Mollie extends Gateway {
 	use Provider_Values;
 
 	const ID      = 'mollie';
+
+	/** Unknown ids that one network may send in an hour. */
+	const UNKNOWN = 30;
 	const REPEATS = true;
 
 	/** The address for notices goes with each payment. */
@@ -174,10 +179,19 @@ class Mollie extends Gateway {
 		if ( Store::by( self::ID, 'ref', $id ) ) {
 			return array( 'ref' => $id );
 		}
-		// A payment Mollie made by itself, for a subscription.
+		// A payment Mollie made by itself, for a subscription. Anybody can send an id: after too many that
+		// Mollie does not know, one network is not listened to for a while, and Mollie sends again later.
+		$net = 'mnu' . Counter::hash( Counter::network( Counter::client_ip() ) );
+		if ( Counter::count( $net ) >= self::UNKNOWN ) {
+			return new \WP_Error( 'liberonda_forms_pay_later', 'Please send this again later.' );
+		}
 		$got = $this->get( '/payments/' . rawurlencode( $id ) );
 		if ( is_wp_error( $got ) ) {
-			return 404 === self::refusal( $got ) ? array() : $got;
+			if ( 404 !== self::refusal( $got ) ) {
+				return $got;
+			}
+			Counter::add( $net );
+			return array();
 		}
 		$subscription = (string) self::at( $got, 'subscriptionId' );
 		return '' !== $subscription ? array( 'subscription' => $subscription ) : array_filter( array(

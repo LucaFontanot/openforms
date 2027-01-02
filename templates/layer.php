@@ -33,4 +33,4 @@ $liberonda_forms_cross = '<svg viewBox="0 0 24 24" width="20" height="20" fill="
 </div>
 <div class="lbf-layer-strip" role="region" aria-label="<?php echo $data['name']; ?>" hidden><p><?php echo $data['strip']; ?></p><button type="button" data-lbf-layer-more><?php echo $data['text']; ?></button><button type="button" class="lbf-layer-close" data-lbf-layer-close aria-label="<?php esc_attr_e( 'Close', 'liberonda-forms' ); ?>"><?php echo $liberonda_forms_cross; ?></button></div>
 </div>
-<noscript class="lbf-layer-plain"><div id="liberonda-forms-<?php echo $data['id']; ?>" style="max-width:40rem;margin:2rem auto;padding:0 1rem"><?php echo $data['form']; ?></div></noscript>
+<noscript class="lbf-layer-plain"><div id="lbf-open-<?php echo $data['id']; ?>" style="max-width:40rem;margin:2rem auto;padding:0 1rem"><?php echo $data['form']; ?></div></noscript>

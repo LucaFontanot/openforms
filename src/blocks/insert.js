@@ -11,7 +11,7 @@ const { __ } = window.wp.i18n;
 // The page the address asked for.
 const asked = Number( new URLSearchParams( window.location.search ).get( 'post' ) );
 // Remembers that somebody else was writing the page, over the reload of "Take over".
-const SKIPPED = 'liberonda-forms-insert-skipped';
+const SKIPPED = 'liberonda_forms_insert_skipped';
 const NOTICE = 'liberonda-forms-inserted';
 
 // A reload does not add it again: the address no longer asks for it.

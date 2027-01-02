@@ -268,9 +268,12 @@ foreach ( $users as $who => $uid ) {
 	wp_set_current_user( $uid );
 	$may = in_array( $who, array( 'admin', 'forms' ), true );
 	foreach ( array( 'list-forms' => null, 'get-form' => array( 'id' => $id ), 'get-form-statistics' => array( 'id' => $id ) ) as $name => $input ) {
-		liberonda_forms_eq( $may ? 'ok' : 'ability_invalid_permissions', liberonda_forms_code( liberonda_forms_run( $name, $input ) ), "$who: $name" );
+		// The numbers of entries are only for who may read entries too.
+		$counts = $may && 'forms' === $who && 'get-form-statistics' === $name;
+		$answer = $may ? 'ok' : 'ability_invalid_permissions';
+		liberonda_forms_eq( $counts ? 'liberonda_forms_forbidden' : $answer, liberonda_forms_code( liberonda_forms_run( $name, $input ) ), "$who: $name" );
 		$status = liberonda_forms_run_rest( $name, $input )[0];
-		liberonda_forms_eq( $may ? 200 : ( $uid ? 403 : 401 ), $status, "$who over REST: $name" );
+		liberonda_forms_eq( $may && ! $counts ? 200 : ( $uid ? 403 : 401 ), $status, "$who over REST: $name" );
 	}
 	if ( ! $may ) {
 		liberonda_forms_eq( 'ability_invalid_permissions', liberonda_forms_code( liberonda_forms_run( 'create-form', array( 'title' => 'no' ) ) ), "$who: cannot create" );

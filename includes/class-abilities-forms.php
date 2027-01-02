@@ -81,7 +81,7 @@ class Abilities_Forms {
 		return array(
 			'items' => array_map(
 				static function ( $form ) {
-					return array_intersect_key( $form, array_flip( array( 'id', 'title', 'status', 'version', 'revision', 'entries', 'updated_at' ) ) );
+					return array_intersect_key( $form, array_flip( self::readable( array( 'id', 'title', 'status', 'version', 'revision', 'entries', 'updated_at' ) ) ) );
 				},
 				$found['items']
 			),
@@ -352,6 +352,9 @@ class Abilities_Forms {
 	}
 
 	public static function statistics( $input ) {
+		if ( ! current_user_can( 'liberonda_forms_read_entries' ) ) {
+			return new \WP_Error( 'liberonda_forms_forbidden', __( 'You are not allowed to read entries.', 'liberonda-forms' ), array( 'status' => 403 ) );
+		}
 		$form = Forms_Api::get( $input['id'] );
 		if ( is_wp_error( $form ) ) {
 			return $form;
@@ -359,6 +362,11 @@ class Abilities_Forms {
 		$numbers              = Entries::statistics( $form['id'], isset( $input['days'] ) ? (int) $input['days'] : 30 );
 		$numbers['statuses']  = (object) $numbers['statuses'];
 		return array( 'id' => $form['id'] ) + $numbers;
+	}
+
+	/** Keys of a form that this person may be told: how many entries it has is for those who read them. */
+	private static function readable( array $keys ) {
+		return current_user_can( 'liberonda_forms_read_entries' ) ? $keys : array_diff( $keys, array( 'entries' ) );
 	}
 
 	private static function log( $id, $text ) {
@@ -412,7 +420,7 @@ class Abilities_Forms {
 			'integrations' => (object) ( isset( $doc['integrations'] ) ? $doc['integrations'] : array() ),
 		);
 		$doc['fields'] = array_map( array( self::class, 'mapped' ), $doc['fields'] );
-		$out = array_intersect_key( $form, array_flip( array( 'id', 'title', 'status', 'version', 'revision', 'changed', 'entries', 'updated_at' ) ) );
+		$out = array_intersect_key( $form, array_flip( self::readable( array( 'id', 'title', 'status', 'version', 'revision', 'changed', 'entries', 'updated_at' ) ) ) );
 		$out += array(
 			'recipients' => self::recipients( $form['doc'] ),
 			'doc'        => array_merge( $doc, $maps ),

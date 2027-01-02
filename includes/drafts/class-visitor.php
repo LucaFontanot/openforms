@@ -27,8 +27,9 @@ class Visitor {
 
 	/** Register the routes. */
 	public static function routes() {
+		// Public: visitors keep their unfinished answers. A draft is opened only with its secret token; sending links is rate limited.
 		foreach ( array( '' => 'save', '/mail' => 'mail', '/open' => 'open', '/drop' => 'drop' ) as $path => $method ) {
-			Rest::route( '/draft/(?P<form>\d{1,10})' . $path, 'POST', array( self::class, $method ), '' );
+			Rest::route( '/draft/(?P<form>\d{1,10})' . $path, 'POST', array( self::class, $method ), Rest::ANYONE );
 		}
 	}
 
