@@ -60,6 +60,8 @@ class Settings {
 	 */
 	public static function get( $path = '' ) {
 		$value = self::merge( self::defaults(), (array) get_option( 'liberonda_forms_settings', array() ) );
+		// The option may have been written by other code: the levels are read as the panel would save them.
+		$value['spam'] = self::limits( (array) $value['spam'] );
 		if ( '' === (string) $path ) {
 			return $value;
 		}
