@@ -51,6 +51,7 @@ $frame = 'max-width:' . (int) $look['width'] . 'px;border-radius:' . (int) $look
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
 <title><?php echo $inert( $data['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></title>
+<?php /* An e-mail: no queue of WordPress reaches it. */ ?>
 <style>
 	.lbf-answers th { text-align: <?php echo esc_attr( $align ); ?>; }
 	.lbf-card a { color: <?php echo esc_attr( $look['link'] ); ?>; }

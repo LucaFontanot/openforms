@@ -23,7 +23,10 @@ $data = isset( $data ) && is_array( $data ) ? $data : get_defined_vars();
 <meta http-equiv="refresh" content="10;url=<?php echo esc_url( $data['refresh'] ); ?>">
 <?php endif; ?>
 <title><?php echo esc_html( $data['heading'] . ' - ' . $data['site'] ); ?></title>
-<style>
+<?php
+wp_register_style( 'liberonda_forms_pay_page', false, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- No file.
+ob_start();
+?>
 	:root { --line: #d4d7dc; --soft: #f4f5f7; --accent: #1d4ed8; --on: #fff; --warn: #fff4d6; --warn-text: #5c3d00; }
 	@media (prefers-color-scheme: dark) { :root { --line: #474b52; --soft: #24272c; --accent: #9db8ff; --on: #10131a; --warn: #4a3a10; --warn-text: #ffe9b0; } }
 	* { box-sizing: border-box; }
@@ -46,7 +49,10 @@ $data = isset( $data ) && is_array( $data ) ? $data : get_defined_vars();
 	.box > :last-child { margin-block-end: 0; }
 	.small { font-size: .9375rem; }
 	h2 { font-size: 1.125rem; margin: 1.5rem 0 .25rem; }
-</style>
+<?php
+wp_add_inline_style( 'liberonda_forms_pay_page', ob_get_clean() );
+wp_print_styles( 'liberonda_forms_pay_page' );
+?>
 </head>
 <body>
 <main>
@@ -61,7 +67,7 @@ $data = isset( $data ) && is_array( $data ) ? $data : get_defined_vars();
 	<p><?php echo esc_html( $data['text'] ); ?></p>
 <?php endif; ?>
 <?php if ( '' !== $data['html'] ) : ?>
-	<div class="box"><?php echo $data['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cleaned before. ?></div>
+	<div class="box"><?php echo wp_kses_post( $data['html'] ); ?></div>
 <?php endif; ?>
 <?php if ( $data['rows'] ) : ?>
 	<table aria-label="<?php echo esc_attr( '' !== $data['name'] ? $data['name'] : $data['heading'] ); ?>">
@@ -80,7 +86,7 @@ $data = isset( $data ) && is_array( $data ) ? $data : get_defined_vars();
 	<?php endforeach; ?>
 		<button type="submit"><?php esc_html_e( 'Go to the payment page', 'liberonda-forms' ); ?></button>
 	</form>
-	<script>document.getElementById( 'lbf-pay' ).submit();</script>
+	<?php wp_print_inline_script_tag( "document.getElementById( 'lbf-pay' ).submit();" ); ?>
 <?php elseif ( $data['ways'] ) : ?>
 	<?php if ( $data['other'] ) : ?>
 	<h2><?php esc_html_e( 'Pay in another way', 'liberonda-forms' ); ?></h2>

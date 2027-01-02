@@ -22,12 +22,18 @@ $show = static function ( $text ) {
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title><?php echo $show( $data['title'] . ' - ' . $data['site'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></title>
-<style>
+<?php
+wp_register_style( 'liberonda_forms_receipt_page', false, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- No file.
+ob_start();
+?>
 	body { margin: 0; padding: 1.5rem; font-family: system-ui, sans-serif; line-height: 1.5; }
 	main { max-width: 40rem; margin-inline: auto; overflow-wrap: anywhere; }
 	dt { font-weight: 600; margin-block-start: 1rem; }
 	dd { margin: 0; white-space: pre-wrap; }
-</style>
+<?php
+wp_add_inline_style( 'liberonda_forms_receipt_page', ob_get_clean() );
+wp_print_styles( 'liberonda_forms_receipt_page' );
+?>
 </head>
 <body>
 <main>

@@ -178,6 +178,7 @@ trait Renderer_Fields {
 		}
 		/**
 		 * The HTML of one field. A result that is not a string is ignored.
+		 * Only code on the site can add this filter. No wp_kses(): it would remove the controls, SVG and data attributes of a form.
 		 *
 		 * @param string $html    Field, wrapper included.
 		 * @param array  $field   The field in the language of the page.

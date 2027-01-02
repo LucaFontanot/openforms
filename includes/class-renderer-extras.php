@@ -24,6 +24,7 @@ trait Renderer_Extras {
 	private static function extras( array $form ) {
 		/**
 		 * Safe HTML that another plugin adds to a form. It is printed as it is, once per copy.
+		 * Only code on the site can add this filter. No wp_kses(): it would remove the controls, SVG and data attributes of a form.
 		 *
 		 * @param string $html    Empty, or what an earlier callback added.
 		 * @param int    $form_id Form.

@@ -22,7 +22,10 @@ $show = static function ( $text ) {
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title><?php echo $show( $data['title'] . ' - ' . $look['site'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></title>
-<style>
+<?php
+wp_register_style( 'liberonda_forms_confirm_page', false, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- No file.
+ob_start();
+?>
 	body { margin: 0; min-height: 100vh; display: grid; place-items: center; box-sizing: border-box; padding: 1.5rem; background: <?php echo esc_attr( $look['background'] ); ?>; color: <?php echo esc_attr( $look['text'] ); ?>; font: 1.0625rem/1.6 <?php echo wp_strip_all_tags( $look['family'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- one of our own lists of fonts. ?>; }
 	main { width: 100%; max-width: 30rem; box-sizing: border-box; padding: 2.5rem; background: <?php echo esc_attr( $look['card'] ); ?>; border-radius: <?php echo (int) $look['radius']; ?>px; overflow-wrap: anywhere; }
 	h1 { margin: 1.5rem 0 .75rem; font-size: 1.75rem; line-height: 1.2; }
@@ -41,7 +44,10 @@ $show = static function ( $text ) {
 	.lbf-after-until { margin: 0; }
 	.lbf-after-button { flex: 1 1 100%; box-sizing: border-box; padding: .8rem 1.4rem; border-radius: <?php echo esc_attr( $look['corner'] ); ?>; background: <?php echo esc_attr( $look['accent'] ); ?>; color: <?php echo esc_attr( $look['on'] ); ?>; font-weight: 700; text-align: center; text-decoration: none; }
 	.lbf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-</style>
+<?php
+wp_add_inline_style( 'liberonda_forms_confirm_page', ob_get_clean() );
+wp_print_styles( 'liberonda_forms_confirm_page' );
+?>
 </head>
 <body>
 <main>

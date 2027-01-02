@@ -7,6 +7,8 @@
 
 namespace Liberonda\Forms\Display;
 
+use Liberonda\Forms\Assets;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -28,13 +30,13 @@ class Sample {
 <head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
+<?php ob_start(); ?>
 .lbf-sample{max-width:64rem;margin:0 auto;padding:clamp(1rem,4vw,3rem);opacity:.45}
 .lbf-sample i{display:block;height:.8em;margin:0 0 .9em;border-radius:.4em;background:currentColor;opacity:.22}
 .lbf-sample nav{display:flex;gap:1.5rem;justify-content:flex-end;margin-bottom:3.5rem}
 .lbf-sample nav i{width:4rem}.lbf-sample nav i:first-child{width:8rem;margin-inline-end:auto}
 .lbf-sample .t{width:60%;height:2.2em}.lbf-sample .p{height:14rem;border-radius:.6rem;margin:2rem 0}
-</style>
+		<?php Assets::inline_style( 'liberonda_forms_sample', ob_get_clean() ); ?>
 		<?php wp_head(); ?>
 </head>
 <body <?php body_class( 'lbf-preview' ); ?>>

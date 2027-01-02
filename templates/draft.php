@@ -18,14 +18,20 @@ defined( 'ABSPATH' ) || exit;
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light dark">
 <title><?php echo esc_html( $data['title'] . ' - ' . $data['site'] ); ?></title>
-<style>
+<?php
+wp_register_style( 'liberonda_forms_draft_page', false, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- No file.
+ob_start();
+?>
 	body { margin: 0; padding: 1.5rem; font-family: system-ui, sans-serif; line-height: 1.5; }
 	main { max-width: 40rem; margin-inline: auto; overflow-wrap: anywhere; }
 	label { display: block; }
 	input { box-sizing: border-box; inline-size: 100%; }
 	input, button { min-block-size: 2.75rem; padding-inline: .75rem; font: inherit; }
 	button { margin-block-start: .5rem; }
-</style>
+<?php
+wp_add_inline_style( 'liberonda_forms_draft_page', ob_get_clean() );
+wp_print_styles( 'liberonda_forms_draft_page' );
+?>
 </head>
 <body>
 <main>

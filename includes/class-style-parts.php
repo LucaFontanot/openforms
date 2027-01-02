@@ -224,7 +224,7 @@ class Style_Parts {
 			$handle = 'form' === $name ? 'liberonda_forms' : self::handle( $name );
 			if ( ! in_array( $handle, $done, true ) ) {
 				$url   = Assets::url( $name, 'css' );
-				$html .= '' === $url ? '' : '<link rel="stylesheet" href="' . esc_url( $url ) . '">'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- See above.
+				$html .= '' === $url ? '' : Assets::tag( $handle, $url );
 			}
 		}
 		return $html;

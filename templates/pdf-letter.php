@@ -14,6 +14,7 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- body and base are safe HTML and CSS; colours are checked codes.
 $end = $data['rtl'] ? 'left' : 'right';
 ?>
+<?php /* A PDF: mPDF reads this HTML, no queue of WordPress reaches it. */ ?>
 <style><?php echo $data['base']; ?>
 .rule{border-top:.6mm solid <?php echo $data['color']; ?>;width:22mm;margin:0 0 12mm}
 .answers th{color:#5b6470;font-weight:normal}

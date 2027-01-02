@@ -142,7 +142,42 @@ class Assets {
 			return '';
 		}
 		// The second rule keeps the trap out of sight where a content security policy drops style attributes.
-		return '<style>.lbf [hidden],.liberonda_forms[hidden],.lbf-form>.lbf-nojs{display:none!important}.lbf-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>';
+		if ( ! wp_style_is( 'liberonda_forms_bare', 'registered' ) ) {
+			wp_register_style( 'liberonda_forms_bare', false, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- No file.
+			wp_add_inline_style( 'liberonda_forms_bare', '.lbf [hidden],.liberonda_forms[hidden],.lbf-form>.lbf-nojs{display:none!important}.lbf-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}' );
+		}
+		return self::tag( 'liberonda_forms_bare' );
+	}
+
+	/**
+	 * Registers CSS that has no file and queues it.
+	 *
+	 * @param string $handle Handle.
+	 * @param string $css    CSS.
+	 */
+	public static function inline_style( $handle, $css ) {
+		if ( ! wp_style_is( $handle, 'registered' ) ) {
+			wp_register_style( $handle, false, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- No file.
+			wp_add_inline_style( $handle, $css );
+		}
+		wp_enqueue_style( $handle );
+	}
+
+	/**
+	 * The tag WordPress writes for one style, where nothing prints the queue: a page of the plugin
+	 * with no wp_head(), or a form that arrives after it.
+	 *
+	 * @param string $handle Handle.
+	 * @param string $url    Address, for a handle not yet registered.
+	 * @return string
+	 */
+	public static function tag( $handle, $url = false ): string {
+		if ( ! wp_style_is( $handle, 'registered' ) ) {
+			wp_register_style( $handle, $url, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- The address carries it.
+		}
+		ob_start();
+		wp_styles()->do_item( $handle );
+		return ob_get_clean();
 	}
 
 	/** Queue every style, for the editors in which forms come and go. */

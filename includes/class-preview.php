@@ -145,6 +145,13 @@ class Preview {
 		exit;
 	}
 
+	/** The page around a form shown alone. */
+	private static function alone_style() {
+		wp_register_style( 'liberonda_forms_alone', false, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- No file.
+		wp_add_inline_style( 'liberonda_forms_alone', 'body{margin:0;padding:clamp(16px,5vw,48px);font:16px/1.5 system-ui,sans-serif;color:#1e1e1e;background:#fff}body>.lbf{max-width:680px;margin:0 auto}' );
+		return 'liberonda_forms_alone';
+	}
+
 	/**
 	 * The form on an empty page: nothing of the theme, so that its own look stands out.
 	 *
@@ -161,8 +168,10 @@ class Preview {
 <meta charset="<?php bloginfo( 'charset' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?php echo esc_html__( 'Preview', 'liberonda-forms' ); ?></title>
-<style>body{margin:0;padding:clamp(16px,5vw,48px);font:16px/1.5 system-ui,sans-serif;color:#1e1e1e;background:#fff}body>.lbf{max-width:680px;margin:0 auto}</style>
-		<?php wp_print_styles( $own( wp_styles()->queue ) ); ?>
+		<?php
+		echo Assets::tag( self::alone_style() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress.
+		wp_print_styles( $own( wp_styles()->queue ) );
+		?>
 </head>
 <body class="lbf-preview lbf-preview-alone">
 		<?php

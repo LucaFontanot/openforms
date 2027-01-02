@@ -193,7 +193,14 @@ trait Renderer_Frame {
 	}
 
 	private static function json( array $form, $done = false ) {
-		return '<script type="application/json" id="' . esc_attr( $form['dom'] ) . '-data" data-lbf-data="' . esc_attr( $form['dom'] ) . '">'
-			. wp_json_encode( Page_Data::build( $form, $done ), JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>';
+		// With "<" and "&" as escapes, no text of the form can close the tag.
+		return wp_get_inline_script_tag(
+			wp_json_encode( Page_Data::build( $form, $done ), JSON_HEX_TAG | JSON_HEX_AMP ),
+			array(
+				'type'          => 'application/json',
+				'id'            => $form['dom'] . '-data',
+				'data-lbf-data' => $form['dom'],
+			)
+		);
 	}
 }

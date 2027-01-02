@@ -14,15 +14,19 @@ defined( 'ABSPATH' ) || exit;
 <head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<?php if ( isset( $liberonda_forms_html ) ) { ?>
-<style>
+<?php
+if ( isset( $liberonda_forms_html ) ) {
+	ob_start();
+	?>
 body.lbf-window{margin:0;min-height:100vh;min-height:100svh}
 .lbf-window>main{display:flow-root;max-width:none;margin:0;padding:0}
 .lbf-window>main>:not(.lbf-one){max-width:42rem;margin-inline:auto;padding-inline:clamp(1rem,5vw,2rem)}
 .lbf-window>main>.lbf-window-title{margin-block:clamp(1.5rem,8vh,5rem) 1.5rem}
 .lbf-window>main>.lbf-whole:not(.lbf-one){margin-block-end:clamp(2rem,8vh,5rem)}
-</style>
-<?php } ?>
+	<?php
+	\Liberonda\Forms\Assets::inline_style( 'liberonda_forms_window', ob_get_clean() );
+}
+?>
 <?php wp_head(); ?>
 </head>
 <body <?php body_class( 'lbf-window' ); ?>>

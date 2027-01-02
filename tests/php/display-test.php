@@ -114,7 +114,7 @@ Layers::footer();
 $foot = ob_get_clean();
 liberonda_forms_ok( false !== strpos( $foot, 'data-lbf-layer="' . $popup . '"' ), 'the layer is printed once asked' );
 liberonda_forms_ok( 1 === preg_match( '#<noscript class="lbf-layer-plain"><div id="lbf-open-' . $popup . '".*<form .*</noscript>#s', $foot ), 'the form waits inside noscript' );
-preg_match( '#id="lbf-layers">(.*?)</script>#s', $foot, $found );
+preg_match( '#<script[^>]*id="lbf-layers"[^>]*>(.*?)</script>#s', $foot, $found );
 $data = isset( $found[1] ) ? json_decode( $found[1], true ) : array();
 liberonda_forms_eq( $popup, isset( $data[0]['id'] ) ? $data[0]['id'] : 0, 'its data is there' );
 liberonda_forms_ok( ! isset( $data[0]['comes'] ), 'it does not open by itself' );

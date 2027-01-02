@@ -115,7 +115,7 @@ trait Renderer_Looks {
 		$html = Style_Parts::links( $parts, $inline );
 		foreach ( Fonts::sheets( ...$designs ) as $slug => $url ) {
 			if ( $inline ) {
-				$html .= '<link rel="stylesheet" href="' . esc_url( $url ) . '">'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Nothing prints the queue here.
+				$html .= Assets::tag( 'liberonda_forms_font_' . $slug, $url );
 			} else {
 				wp_enqueue_style( 'liberonda_forms_font_' . $slug, $url, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the address carries it.
 			}
@@ -123,15 +123,12 @@ trait Renderer_Looks {
 		if ( '' === $css ) {
 			return $html;
 		}
-		if ( $inline ) {
-			return $html . '<style>' . $css . '</style>';
-		}
 		$handle = 'liberonda_forms_css_' . $id;
-		if ( ! wp_style_is( $handle, 'registered' ) ) {
-			wp_register_style( $handle, false, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- No file.
-			wp_add_inline_style( $handle, $css );
+		Assets::inline_style( $handle, $css );
+		// Nothing prints the queue for a form that comes by AJAX, REST or after the footer.
+		if ( $inline ) {
+			$html .= Assets::tag( $handle );
 		}
-		wp_enqueue_style( $handle );
 		return $html;
 	}
 }

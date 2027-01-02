@@ -129,7 +129,7 @@ Renderer::reset();
 $page        = Renderer::form( $id );
 unset( $_GET['ref'] );
 liberonda_forms_ok( false === strpos( $page, 'leak' ), 'the page is the same for every address' );
-preg_match( '~<script type="application/json"[^>]*data-lbf-data="[^"]*">(.*?)</script>~s', $page, $found );
+preg_match( '~<script[^>]*data-lbf-data="[^"]*"[^>]*>(.*?)</script>~s', $page, $found );
 $data = json_decode( isset( $found[1] ) ? $found[1] : '{}', true );
 $item = array_column( isset( $data['fields'] ) ? $data['fields'] : array(), null, 'key' );
 liberonda_forms_eq( 'who', isset( $item['who']['prefill'] ) ? $item['who']['prefill'] : null, 'prefill travels' );

@@ -201,7 +201,13 @@ class Layers {
 		wp_enqueue_style( 'liberonda_forms_layer' );
 		$data = array_column( $layers, 'data' );
 		echo implode( '', array_column( $layers, 'html' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the templates and the renderer.
-			. '<script type="application/json" id="lbf-layers">' . wp_json_encode( $now ? array_merge( array( 'now' => true ), $data[0] ) : $data, JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON with tags encoded.
+			. wp_get_inline_script_tag( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON with tags encoded.
+				wp_json_encode( $now ? array_merge( array( 'now' => true ), $data[0] ) : $data, JSON_HEX_TAG | JSON_HEX_AMP ),
+				array(
+					'type' => 'application/json',
+					'id'   => 'lbf-layers',
+				)
+			);
 	}
 
 	/**
